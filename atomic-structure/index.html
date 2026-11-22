@@ -1,0 +1,821 @@
+<title>Atom Quest H2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Rubik:wght@600;800&family=Silkscreen&display=swap">
+<style>
+/* Layout: a sticky graph-paper 3D stage (voxel models + technical labels) beside a scrolling notes panel; one chapter on screen at a time. */
+:root{
+  --bg:#eef2f8; --surface:#ffffff; --stage:#f8fafd; --grid:rgba(20,33,58,.075);
+  --ink:#14213a; --ink2:#46546f; --muted:#76829a; --line:#d3dbe9;
+  --proton:#d93a40; --neutron:#7f8aa0; --electron:#1677e0;
+  --accent:#f5b800; --accent-ink:#7d5b00; --hl:#d9541e; --ok:#16855a; --bad:#c7343a;
+  --f-display:"Rubik","Arial Black",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-pixel:"Silkscreen","IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1220; --surface:#131c30; --stage:#0f1829; --grid:rgba(200,215,245,.07);
+    --ink:#e9eef8; --ink2:#b5c0d6; --muted:#8492ad; --line:#28334c;
+    --proton:#f2686c; --neutron:#9aa6bd; --electron:#58a6ff;
+    --accent:#f5b800; --accent-ink:#f5c93a; --hl:#ff8a4c; --ok:#3ccf91; --bad:#f2686c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1220; --surface:#131c30; --stage:#0f1829; --grid:rgba(200,215,245,.07);
+  --ink:#e9eef8; --ink2:#b5c0d6; --muted:#8492ad; --line:#28334c;
+  --proton:#f2686c; --neutron:#9aa6bd; --electron:#58a6ff;
+  --accent:#f5b800; --accent-ink:#f5c93a; --hl:#ff8a4c; --ok:#3ccf91; --bad:#f2686c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.app{max-width:1360px;margin:0 auto;padding-block:12px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "panel";gap:12px}
+.head{grid-area:head;min-width:0}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand b{font-family:var(--f-display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.brand span{font-family:var(--f-pixel);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 6px;scrollbar-width:thin}
+.chip,.btn{font:500 .8rem var(--f-mono);color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);border-radius:4px;padding:5px 9px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 var(--ink)}
+.chip:active,.btn:active{transform:translateY(2px);box-shadow:none}
+.chip[aria-pressed="true"],.chip[aria-current="true"]{background:var(--accent);color:#14213a}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--electron);outline-offset:2px}
+.chip i{font-family:var(--f-pixel);font-style:normal;font-size:.68rem;margin-right:5px;opacity:.7}
+.btn.big{font:600 .92rem var(--f-display);padding:9px 16px;background:var(--accent);color:#14213a}
+.btn.ghost{background:var(--surface)}
+
+.stage{grid-area:stage;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:46vh;min-height:300px;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;
+  background-color:var(--stage);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;font:500 .7rem/1.2 var(--f-mono);color:var(--ink);white-space:nowrap;padding-left:22px;will-change:transform}
+.lbl::before{content:"";position:absolute;left:0;top:50%;width:18px;height:1px;background:var(--ink)}
+.lbl::after{content:"";position:absolute;left:-3px;top:50%;width:5px;height:5px;margin-top:-2.5px;background:var(--ink);border-radius:50%}
+.lbl span{background:color-mix(in srgb,var(--stage) 82%,transparent);padding:1px 4px;border-radius:2px}
+.lbl.tag{padding-left:0;font-weight:600;font-size:.74rem}
+.lbl.tag::before,.lbl.tag::after{display:none}
+.figno{position:absolute;left:10px;top:8px;font:.66rem var(--f-pixel);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;pointer-events:none}
+.hint{position:absolute;right:10px;top:8px;font:.66rem var(--f-mono);color:var(--muted);pointer-events:none}
+.hud{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(transparent,color-mix(in srgb,var(--stage) 92%,transparent) 30%)}
+.hud .row{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding-bottom:3px}
+.hud .row::-webkit-scrollbar{display:none}
+.read{font:.76rem/1.4 var(--f-mono);color:var(--ink2);margin:0}
+.read b{color:var(--ink)}
+.step{display:flex;align-items:center;gap:4px;font:.72rem var(--f-mono);flex:none}
+.step output{min-width:2ch;text-align:center;font-weight:600;font-size:.9rem;font-variant-numeric:tabular-nums}
+.step .dot{width:9px;height:9px;flex:none}
+.nuc{font:800 1.5rem/1 var(--f-display);display:inline-flex;align-items:center;gap:2px;flex:none}
+.nuc .az{display:inline-flex;flex-direction:column;align-items:flex-end;font:600 .62rem/1.15 var(--f-mono)}
+.nuc sup{font:600 .7rem var(--f-mono);align-self:flex-start}
+input[type=range]{flex:1 1 120px;min-width:90px;accent-color:var(--electron)}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--ink2);font-size:.9rem}
+
+.panel{grid-area:panel;min-width:0;background:var(--surface);border:1.5px solid var(--ink);border-radius:6px;padding:20px 18px 16px}
+.ch{display:flex;flex-direction:column;gap:14px;max-width:66ch}
+.eyebrow{font:.7rem var(--f-pixel);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.06em;margin:0}
+h1,h2{font-family:var(--f-display);font-weight:800;letter-spacing:-.015em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.7rem,4.4vw,2.4rem)} h2{font-size:clamp(1.45rem,3.6vw,1.9rem)}
+h3{font:600 .78rem var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);margin:6px 0 0}
+p,ul,ol{margin:0} ul,ol{padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+.story{border-left:4px solid var(--accent);padding:2px 0 2px 14px;font-style:italic;color:var(--ink2);display:flex;flex-direction:column;gap:8px}
+.def{font:500 .9rem/1.5 var(--f-mono);background:var(--bg);border:1px dashed var(--muted);border-radius:4px;padding:10px 12px}
+.real{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border:1.5px solid var(--ink);border-radius:4px;padding:10px 12px;font-size:.93rem;display:flex;flex-direction:column;gap:6px}
+.real h3,.watch h3{margin:0;color:var(--ink)}
+.watch{border:1.5px solid var(--hl);border-radius:4px;padding:10px 12px;font-size:.93rem;display:flex;flex-direction:column;gap:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{font:600 .7rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);background:var(--bg)}
+.sw{display:inline-block;width:10px;height:10px;margin-right:6px}
+.mono{font-family:var(--f-mono);font-size:.92em}
+.cfg{font:600 1rem var(--f-mono)} .cfg sup{font-size:.68em}
+.chart{position:relative}
+.chart svg{display:block;min-width:540px;width:100%;height:auto}
+.chart text{font:10px var(--f-mono);fill:var(--ink2)}
+.chart .gl{stroke:var(--line);stroke-width:1} .chart .ax{stroke:var(--muted);stroke-width:1}
+.chart .ser{fill:none;stroke:var(--electron);stroke-width:2;stroke-linejoin:round}
+.chart .pt{fill:var(--electron);stroke:var(--surface);stroke-width:2}
+.chart .dip{fill:var(--hl);stroke:var(--surface);stroke-width:2}
+.chart .jump{stroke:var(--hl);stroke-width:3}
+.chart .sel{fill:none;stroke:var(--ink);stroke-width:1.5}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .per{stroke:var(--muted);stroke-dasharray:3 4}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);font:.74rem var(--f-mono);padding:4px 7px;border-radius:3px;transform:translate(-50%,-130%);white-space:nowrap;z-index:2}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:.74rem var(--f-mono);color:var(--ink2)}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:5px;background:var(--electron);border-radius:50%}
+.legend i.d{background:var(--hl);border-radius:0;transform:rotate(45deg)}
+details{font-size:.86rem} summary{cursor:pointer;font:.76rem var(--f-mono);color:var(--ink2)}
+.rowc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.q{border:1px solid var(--line);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.q p{font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.opt{font:500 .84rem var(--f-mono);text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:4px;padding:7px 9px;cursor:pointer}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.fb{font-size:.88rem;color:var(--ink2);min-height:1.2em}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.recap div{border:1px solid var(--line);border-radius:4px;padding:9px 11px;font-size:.88rem}
+.recap b{display:block;font:600 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--accent-ink);margin-bottom:3px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+.src{font-size:.78rem;color:var(--muted);margin-top:12px}
+@media (min-width:920px){
+  .app{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"stage head" "stage panel";grid-template-rows:auto 1fr;column-gap:18px;padding-block:16px 28px}
+  .stage{top:calc(16px + env(safe-area-inset-top,0px));height:calc(100vh - 32px);height:calc(100dvh - 32px);align-self:start}
+  .panel{padding:26px 26px 18px}
+  .lbl{font-size:.76rem}
+}
+@media (prefers-reduced-motion: reduce){ .chip:active,.btn:active{transform:none} }
+</style>
+
+<div class="app">
+  <header class="head">
+    <div class="brand"><b>Atom Quest</b><span>H2 Chemistry · Atomic Structure</span></div>
+    <nav class="chips" id="nav" aria-label="Chapters"></nav>
+  </header>
+
+  <section class="stage" id="stage" aria-label="3D model">
+    <canvas id="gl"></canvas>
+    <div class="layer" id="layer"></div>
+    <div class="figno" id="figno">Fig. 0</div>
+    <div class="hint">drag to rotate</div>
+    <div class="hud" id="hud">
+      <div data-hud="0"><div class="row"><button class="btn big" id="salt0" data-salt>Sprinkle salt into the flame</button></div></div>
+      <div data-hud="1" hidden><p class="read"><b>Sodium-23</b> · 11 p⁺, 12 n, 11 e⁻ · shell sketch, not to scale</p></div>
+      <div data-hud="2" hidden>
+        <p class="read" id="fieldRead"></p>
+        <div class="row" id="fieldChips"></div>
+      </div>
+      <div data-hud="3" hidden>
+        <div class="row"><span class="nuc" id="nuc"></span><p class="read" id="nucRead"></p></div>
+        <div class="row">
+          <div class="step" data-k="p"><span class="dot" style="background:var(--proton)"></span>p⁺<button class="chip" data-d="-1" aria-label="Remove a proton">−</button><output>6</output><button class="chip" data-d="1" aria-label="Add a proton">+</button></div>
+          <div class="step" data-k="n"><span class="dot" style="background:var(--neutron)"></span>n<button class="chip" data-d="-1" aria-label="Remove a neutron">−</button><output>6</output><button class="chip" data-d="1" aria-label="Add a neutron">+</button></div>
+          <div class="step" data-k="e"><span class="dot" style="background:var(--electron)"></span>e⁻<button class="chip" data-d="-1" aria-label="Remove an electron">−</button><output>6</output><button class="chip" data-d="1" aria-label="Add an electron">+</button></div>
+        </div>
+        <div class="row" id="presets"></div>
+      </div>
+      <div data-hud="4" hidden>
+        <p class="read" id="orbRead"></p>
+        <div class="row" id="orbChips"></div>
+      </div>
+      <div data-hud="5" hidden>
+        <p class="read" id="cfgRead"></p>
+        <div class="row">
+          <button class="chip" id="zDown" aria-label="Previous element">−</button>
+          <input type="range" id="zRange" min="1" max="36" value="26" aria-label="Proton number">
+          <button class="chip" id="zUp" aria-label="Next element">+</button>
+        </div>
+        <div class="row" id="qChips"></div>
+      </div>
+      <div data-hud="6" hidden>
+        <p class="read" id="ieRead"></p>
+        <div class="row" id="ieChips"></div>
+      </div>
+      <div data-hud="7" hidden><div class="row"><button class="btn big" data-salt>Sprinkle salt again</button><p class="read">Each firework colour is a different metal's energy gap.</p></div></div>
+    </div>
+  </section>
+
+  <article class="panel">
+    <!-- 0 -->
+    <section class="ch" data-ch="0">
+      <p class="eyebrow">Chapter 0 · The hook</p>
+      <h1>The yellow flash</h1>
+      <div class="story">
+        <p>Friday, 4.47 pm. Everyone else has left the lab. Kai is packing up when a few grains of table salt slide off the spatula and into the Bunsen flame.</p>
+        <p>The blue flame flares bright yellow. A second later it is blue again.</p>
+        <p>"Salt is white. The flame is blue. So where did the yellow come from?"</p>
+        <p>BLOX, the lab's dented cleaning bot, whirs over. "You won't find that answer at your size. Hold still."</p>
+        <p>Kai shrinks. Ten times smaller. A thousand. Ten billion. One sodium atom fills the sky.</p>
+      </div>
+      <p>Try it yourself: press <b>Sprinkle salt</b> on the model. To explain that flash you need the whole of H2 Atomic Structure, and the six stops below cover it.</p>
+      <ol>
+        <li><b>Particles.</b> What an atom is made of.</li>
+        <li><b>Electric field.</b> How each particle swerves between charged plates.</li>
+        <li><b>Isotopes.</b> Counting protons, neutrons and electrons.</li>
+        <li><b>Orbitals.</b> Where electrons really are: s, p and d shapes.</li>
+        <li><b>Configuration.</b> The order electrons fill up, and the exceptions.</li>
+        <li><b>Ionisation energy.</b> How hard it is to pull an electron off, and what that reveals.</li>
+      </ol>
+      <p>Chapter 7 returns to the lab and answers Kai's question.</p>
+    </section>
+
+    <!-- 1 -->
+    <section class="ch" data-ch="1" hidden>
+      <p class="eyebrow">Chapter 1 · Subatomic particles</p>
+      <h2>Inside a sodium atom</h2>
+      <div class="story"><p>At this size the atom is almost all nothing. Far below hangs a tight knot of red and grey blocks. Around it, eleven blue specks that never sit still.</p></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Particle</th><th>Relative mass</th><th>Relative charge</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sw" style="background:var(--proton)"></span>Proton, p</td><td>1</td><td>+1</td><td>Nucleus</td></tr>
+          <tr><td><span class="sw" style="background:var(--neutron)"></span>Neutron, n</td><td>1</td><td>0</td><td>Nucleus</td></tr>
+          <tr><td><span class="sw" style="background:var(--electron)"></span>Electron, e⁻</td><td><sup>1</sup>⁄<sub>1840</sub></td><td>−1</td><td>Around the nucleus</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li>Protons and neutrons are <b>nucleons</b>. They sit in the nucleus, which holds nearly all the mass and all the positive charge.</li>
+        <li>Electrons carry almost no mass but take up almost all the volume.</li>
+        <li>An atom is neutral, so <b>number of electrons = number of protons</b>.</li>
+        <li>Masses and charges are quoted <i>relative</i> to a proton. You do not need the values in kg or coulombs.</li>
+      </ul>
+      <div class="real"><h3>In real life</h3>
+        <p>A nucleus is roughly 100 000 times smaller than its atom. Blow one atom up to the size of the National Stadium dome and the nucleus is a small bead on the centre spot. The model on this page cheats heavily on scale so that you can see both.</p></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="ch" data-ch="2" hidden>
+      <p class="eyebrow">Chapter 2 · Behaviour in an electric field</p>
+      <h2>Who swerves, and by how much</h2>
+      <div class="story"><p>BLOX fires particles between two charged plates. "Same speed for everyone. Watch who swerves."</p></div>
+      <ul>
+        <li><b>Protons</b> (positive) bend towards the <b>negative</b> plate.</li>
+        <li><b>Electrons</b> (negative) bend towards the <b>positive</b> plate, and far more sharply because they are 1840 times lighter.</li>
+        <li><b>Neutrons</b> have no charge and go straight through.</li>
+      </ul>
+      <div class="def">angle of deflection ∝ charge ÷ mass &nbsp;(q/m)</div>
+      <p>Direction comes from the sign of the charge. Size comes from q/m. Pick a particle on the model to compare it with the proton.</p>
+      <h3>Worked example</h3>
+      <p>A beam of protons is deflected by 4.0°. Under the same conditions:</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Particle</th><th>q/m</th><th>Angle</th><th>Towards</th></tr></thead>
+        <tbody>
+          <tr><td>¹H⁺</td><td>1/1 = 1</td><td>4.0°</td><td>− plate</td></tr>
+          <tr><td>²H⁺</td><td>1/2</td><td>2.0°</td><td>− plate</td></tr>
+          <tr><td>⁴He²⁺</td><td>2/4 = 1/2</td><td>2.0°</td><td>− plate</td></tr>
+          <tr><td>¹⁶O²⁻</td><td>2/16 = 1/8</td><td>0.5°</td><td>+ plate</td></tr>
+        </tbody>
+      </table></div>
+      <div class="watch"><h3>Exam watch</h3><p>Use the <b>nucleon number</b> of the particular isotope as the mass, and state the direction as well as the angle. An ion and its parent atom have the same mass for this purpose.</p></div>
+      <div class="real"><h3>In real life</h3>
+        <p>A mass spectrometer sorts ions by exactly this ratio. It is how airport swabs detect explosive residue, how anti-doping labs find banned drugs, and how relative isotopic masses are measured. Old tube televisions steered a beam of electrons across the screen with fields in the same way.</p></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="ch" data-ch="3" hidden>
+      <p class="eyebrow">Chapter 3 · Proton number, nucleon number, isotopes</p>
+      <h2>Reading an atom's ID</h2>
+      <div class="story"><p>"Every atom carries an ID," says BLOX. "Count the red blocks and you know the element. Go on, build one."</p></div>
+      <ul>
+        <li><b>Proton (atomic) number, Z</b>: number of protons. It fixes the element.</li>
+        <li><b>Nucleon (mass) number, A</b>: protons + neutrons.</li>
+        <li>Neutrons = A − Z.</li>
+        <li>Electrons = Z − (charge). Na⁺ has 11 − 1 = 10. O²⁻ has 8 + 2 = 10.</li>
+      </ul>
+      <div class="def">Isotopes are atoms of the same element with the same number of protons but different numbers of neutrons.</div>
+      <ul>
+        <li>Isotopes have the <b>same chemical properties</b>, because they have the same number and arrangement of electrons.</li>
+        <li>They differ in <b>physical properties</b> that depend on mass, such as density and rate of diffusion.</li>
+        <li>Species with the same number of electrons are <b>isoelectronic</b>: O²⁻, F⁻, Ne, Na⁺ and Mg²⁺ all have 10.</li>
+      </ul>
+      <div class="watch"><h3>Exam watch</h3><p>Changing electrons makes an <b>ion</b>. Changing neutrons makes an <b>isotope</b>. Changing protons makes a <b>different element</b>. The builder lets you make nuclides that do not exist in nature, so use the presets for real ones.</p></div>
+      <div class="real"><h3>In real life</h3>
+        <p><b>Carbon-14</b> decays at a steady rate, so the fraction left in bone or wood dates it. <b>Fluorine-18</b> is attached to glucose for hospital PET scans, where it lights up fast-growing tumours. Chlorine is about 75% ³⁵Cl and 25% ³⁷Cl, which is why its relative atomic mass is 35.5 and not a whole number.</p></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="ch" data-ch="4" hidden>
+      <p class="eyebrow">Chapter 4 · Shells, subshells, orbitals</p>
+      <h2>Where electrons really live</h2>
+      <div class="story"><p>"The rings were a lie. A useful one," says BLOX, wiping them away. "Electrons don't orbit. They live in orbitals."</p></div>
+      <div class="def">An orbital is a region of space around the nucleus where there is a high probability of finding an electron. Each orbital holds at most 2 electrons, with opposite spins.</div>
+      <p>Electrons are organised at three levels: <b>principal quantum shell</b> (n = 1, 2, 3…) → <b>subshell</b> (s, p, d, f) → <b>orbital</b>.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Shell n</th><th>Subshells</th><th>Orbitals (n²)</th><th>Max electrons (2n²)</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>1s</td><td>1</td><td>2</td></tr>
+          <tr><td>2</td><td>2s, 2p</td><td>1 + 3 = 4</td><td>8</td></tr>
+          <tr><td>3</td><td>3s, 3p, 3d</td><td>1 + 3 + 5 = 9</td><td>18</td></tr>
+          <tr><td>4</td><td>4s, 4p, 4d, 4f</td><td>1 + 3 + 5 + 7 = 16</td><td>32</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Shapes you must be able to draw</h3>
+      <ul>
+        <li><b>s</b>: spherical and non-directional. 2s is the same shape as 1s, only larger.</li>
+        <li><b>p</b>: dumbbell. Three per subshell, p<sub>x</sub>, p<sub>y</sub>, p<sub>z</sub>, at right angles along the axes.</li>
+        <li><b>d</b>: five per subshell. d<sub>xy</sub>, d<sub>yz</sub>, d<sub>xz</sub> have four lobes <i>between</i> the axes. d<sub>x²−y²</sub> has four lobes <i>along</i> the x and y axes. d<sub>z²</sub> is a dumbbell along z with a ring around its middle.</li>
+      </ul>
+      <h3>Energy</h3>
+      <ul>
+        <li>Orbitals in the same subshell have the same energy (they are <b>degenerate</b>).</li>
+        <li>Within a shell, s &lt; p &lt; d. Higher n means larger orbitals and higher energy.</li>
+        <li>An empty 4s is slightly <b>lower</b> in energy than 3d, so 4s fills first.</li>
+      </ul>
+      <div class="watch"><h3>Exam watch</h3><p>Label the axes on every orbital sketch. For d orbitals the marks go to whether the lobes lie on the axes or between them.</p></div>
+      <div class="real"><h3>In real life</h3>
+        <p>Because orbitals have fixed energies, an electron moving between two of them absorbs or gives out one exact amount of energy. A ruby is red because Cr³⁺ ions absorb green light as electrons hop between split 3d orbitals. You will meet that again in Transition Elements.</p></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="ch" data-ch="5" hidden>
+      <p class="eyebrow">Chapter 5 · Electronic configuration</p>
+      <h2>The electron hotel</h2>
+      <div class="story"><p>"Think of it as a hotel," says BLOX. "Cheapest floor first. Two guests to a room, facing opposite ways. And nobody shares until every room on the floor has someone in it."</p></div>
+      <ol>
+        <li><b>Aufbau principle.</b> Electrons fill orbitals from the lowest energy up: 1s 2s 2p 3s 3p 4s 3d 4p.</li>
+        <li><b>Pauli exclusion principle.</b> An orbital holds at most two electrons, and they must have opposite spins.</li>
+        <li><b>Hund's rule.</b> Orbitals in a subshell are occupied singly, with parallel spins, before any pairing. This keeps inter-electron repulsion low.</li>
+      </ol>
+      <p>Drag the slider from H to Kr and watch the rooms fill. Then give the atom a charge.</p>
+      <h3>Writing it down</h3>
+      <p>Fill 4s before 3d, but <b>write</b> 3d before 4s: iron is <span class="cfg">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup> 3d<sup>6</sup> 4s<sup>2</sup></span>, or <span class="cfg">[Ar] 3d<sup>6</sup> 4s<sup>2</sup></span>.</p>
+      <h3>Two anomalies to memorise</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Element</th><th>Expected</th><th>Actual</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Cr (24)</td><td class="mono">[Ar] 3d⁴ 4s²</td><td class="mono"><b>[Ar] 3d⁵ 4s¹</b></td><td>Six singly occupied orbitals: less inter-electron repulsion, so lower energy.</td></tr>
+          <tr><td>Cu (29)</td><td class="mono">[Ar] 3d⁹ 4s²</td><td class="mono"><b>[Ar] 3d¹⁰ 4s¹</b></td><td>A fully filled 3d subshell is more stable.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Ions</h3>
+      <ul>
+        <li>Anions: add electrons to the next available orbital. Cl⁻ is <span class="mono">[Ne] 3s² 3p⁶</span>.</li>
+        <li>Cations: remove from the <b>highest principal quantum shell</b> first. For d-block metals that means <b>4s goes before 3d</b>. Once 3d holds electrons, they repel the 4s electrons to a higher energy.</li>
+        <li>Fe²⁺ is <span class="mono">[Ar] 3d⁶</span>. Fe³⁺ is <span class="mono">[Ar] 3d⁵</span>.</li>
+      </ul>
+      <div class="real"><h3>In real life</h3>
+        <p>Lithium is <span class="mono">1s² 2s¹</span>. That single 2s electron leaves easily, and a lithium-ion battery is built on shuttling it. The iron in your haemoglobin is Fe²⁺ (3d⁶). Rust is Fe³⁺ (3d⁵). One electron separates carrying oxygen from flaking off a gate.</p></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="ch" data-ch="6" hidden>
+      <p class="eyebrow">Chapter 6 · Ionisation energy</p>
+      <h2>The cost of one electron</h2>
+      <div class="story"><p>BLOX grabs the outermost electron and pulls. "How hard I have to pull tells you where it lives."</p></div>
+      <div class="def">First ionisation energy: the energy required to remove one mole of electrons from one mole of gaseous atoms to form one mole of singly charged gaseous cations.<br>X(g) → X⁺(g) + e⁻</div>
+      <h3>Three factors</h3>
+      <ul>
+        <li><b>Nuclear charge.</b> More protons pull harder: IE rises.</li>
+        <li><b>Shielding</b> by inner-shell electrons weakens that pull: IE falls.</li>
+        <li><b>Distance</b> from the nucleus. An electron in a higher shell is further out and held less tightly: IE falls.</li>
+      </ul>
+      <h3>First ionisation energy, H to Ca</h3>
+      <div class="legend"><span><i></i>first IE</span><span><i class="d"></i>dips against the trend</span></div>
+      <div class="scroll"><div class="chart" id="chartA"></div></div>
+      <details><summary>Show the values as a table</summary><div class="scroll" id="tableA"></div></details>
+      <ul>
+        <li><b>Across a period</b> IE generally rises. Nuclear charge increases while shielding stays about the same, so the outer electrons are held more tightly.</li>
+        <li><b>Dip from Group 2 to 13</b> (Be → B, Mg → Al). The electron removed is in a p subshell, which is higher in energy than the s subshell of the same shell.</li>
+        <li><b>Dip from Group 15 to 16</b> (N → O, P → S). The electron removed is one of a pair in the same p orbital. Repulsion between the pair makes it easier to remove.</li>
+        <li><b>Down a group</b> IE falls. Each element has one more shell, so greater distance and shielding outweigh the larger nuclear charge.</li>
+      </ul>
+      <h3>Successive ionisation energies</h3>
+      <div class="rowc" id="succChips"></div>
+      <div class="scroll"><div class="chart" id="chartB"></div></div>
+      <p id="succNote"></p>
+      <ul>
+        <li>Successive IEs always increase. Each electron leaves an ion that is more positive than the last, with the same nuclear charge holding fewer electrons.</li>
+        <li>A <b>large jump</b> means the next electron comes from an inner shell, closer to the nucleus and less shielded. The number of electrons removed before the first large jump is the number of valence electrons, which gives the group.</li>
+      </ul>
+      <div class="watch"><h3>Exam watch</h3><p>Every explanation needs the same chain: nuclear charge, shielding, distance, therefore strength of attraction, therefore energy needed. For the dips, name the subshell and say "higher energy" or "inter-electron repulsion".</p></div>
+      <div class="real"><h3>In real life</h3>
+        <p>Caesium has one of the lowest first ionisation energies of any element, so even visible light knocks its electron out. That made it the standard coating for photocells. Helium has the highest, so nothing takes its electrons. It will not burn, which is why it replaced hydrogen in airships and balloons. Sodium fizzing on water is a low first IE in action.</p></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="ch" data-ch="7" hidden>
+      <p class="eyebrow">Chapter 7 · The answer</p>
+      <h2>Why the flame turned yellow</h2>
+      <div class="story">
+        <p>Kai is full size again, spatula still in hand.</p>
+        <p>"The flame's heat kicks sodium's outer electron from 3s up to 3p. It can't stay. It drops back, and pays out the difference as light. The gap is always the same size, so the light is always the same colour."</p>
+        <p>BLOX beeps. "589 nanometres. Yellow. Now wipe the bench."</p>
+      </div>
+      <p>Electrons occupy orbitals with fixed energies. Different elements have different gaps, so each gives its own colour. Flame colours go a little beyond the H2 syllabus, but they rest on this chapter's central idea.</p>
+      <div class="real"><h3>In real life</h3>
+        <p>National Day fireworks are flame tests in the sky: <b>strontium</b> salts for red, <b>barium</b> for green, <b>copper</b> for blue, <b>sodium</b> for yellow. Orange sodium street lamps and red neon signs work the same way, with electricity doing the job of the flame.</p></div>
+      <h3>The chapter on one screen</h3>
+      <div class="recap">
+        <div><b>Particles</b>p: mass 1, charge +1. n: mass 1, charge 0. e⁻: mass 1/1840, charge −1.</div>
+        <div><b>Electric field</b>Angle ∝ q/m. Positive ions go to the − plate, negative to the + plate, neutrons straight on.</div>
+        <div><b>Counting</b>Z = protons. A = protons + neutrons. Electrons = Z − charge. Isotopes differ only in neutrons.</div>
+        <div><b>Orbitals</b>s sphere, p dumbbell ×3, d ×5. Two electrons per orbital, opposite spins. Shell n holds 2n².</div>
+        <div><b>Configuration</b>Fill 1s 2s 2p 3s 3p 4s 3d 4p. Cr is 3d⁵4s¹, Cu is 3d¹⁰4s¹. Cations lose 4s before 3d.</div>
+        <div><b>Ionisation energy</b>Up across a period, down a group. Dips at Groups 13 and 16. Big jump shows the group.</div>
+      </div>
+      <h3>Check yourself</h3>
+      <div id="quiz" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+
+    <div class="nav">
+      <button class="btn ghost" id="prev">← Back</button>
+      <button class="btn big" id="next">Shrink down →</button>
+    </div>
+    <p class="src">Built from the Singapore H2 Chemistry (9729) Atomic Structure syllabus. Ionisation energies in kJ mol⁻¹ are standard data-booklet values. 3D models are schematic and not to scale.</p>
+  </article>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ───────── data ───────── */
+const CH=['Hook','Particles','Electric field','Isotopes','Orbitals','Configuration','Ionisation energy','Answer'];
+const FIG=['Fig. 0 · school lab','Fig. 1 · sodium-23','Fig. 2 · parallel charged plates','Fig. 3 · nuclide builder','Fig. 4 · orbital shapes','Fig. 5 · energy-level diagram','Fig. 6 · removing an electron','Fig. 7 · emission'];
+const NEXT=['Shrink down →','Fire the beam →','Build an atom →','Erase the rings →','Check in the electrons →','Pull one off →','Back to the lab →','Start again ↺'];
+const EL='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr'.split(' ');
+const NAME='hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton'.split(' ');
+const IE1=[1312,2372,520,900,801,1086,1402,1314,1681,2081,496,738,578,786,1012,1000,1251,1521,419,590];
+const SUCC={Na:[496,4562,6910,9543,13354,16613,20117,25496,28932,141362,159076],
+            Mg:[738,1451,7733,10543,13630,18020,21711,25661,31653,35458,169988,189368],
+            Al:[578,1817,2745,11577,14842,18379,23326,27465,31853,38473,42647,201266,222316]};
+const SUB=[['1s',1,0,2],['2s',2,0,2],['2p',2,1,6],['3s',3,0,2],['3p',3,1,6],['4s',4,0,2],['3d',3,2,10],['4p',4,1,6]];
+const ANION={1:1,7:3,8:2,9:1,15:3,16:2,17:1,34:2,35:1};
+const qStr=q=>q===0?'':(Math.abs(q)>1?Math.abs(q):'')+(q>0?'+':'−');
+const sup=s=>String(s).replace(/[0-9+\-−]/g,c=>({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','−':'⁻'})[c]);
+
+function config(Z,q){
+  const c={}; SUB.forEach(s=>c[s[0]]=0);
+  let n=q<0?Z-q:Z;
+  for(const s of SUB){const k=Math.min(n,s[3]);c[s[0]]=k;n-=k;}
+  if(q>=0){
+    if(Z===24){c['3d']=5;c['4s']=1;} if(Z===29){c['3d']=10;c['4s']=1;}
+    const ord=SUB.slice().sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
+    for(let i=0;i<q;i++){const s=ord.find(s=>c[s[0]]>0); if(s)c[s[0]]--;}
+  }
+  return c;
+}
+function cfgText(c){
+  const ord=SUB.slice().sort((a,b)=>a[1]-b[1]||a[2]-b[2]).filter(s=>c[s[0]]>0);
+  const tot=ord.reduce((a,s)=>a+c[s[0]],0);
+  const full=ord.map(s=>s[0]+sup(c[s[0]])).join(' ')||'no electrons';
+  let short=full;
+  const cores=[[18,'Ar',['1s','2s','2p','3s','3p']],[10,'Ne',['1s','2s','2p']],[2,'He',['1s']]];
+  for(const [n,sym,subs] of cores){
+    if(tot>=n&&subs.every(k=>c[k]===SUB.find(s=>s[0]===k)[3])){
+      const rest=ord.filter(s=>!subs.includes(s[0])).map(s=>s[0]+sup(c[s[0]])).join(' ');
+      short='['+sym+']'+(rest?' '+rest:''); break;
+    }
+  }
+  return {full,short,tot};
+}
+
+/* ───────── chapter navigation (works without WebGL) ───────── */
+let cur=0; const hooks={enter:()=>{}};
+const nav=$('#nav');
+CH.forEach((n,i)=>{const b=document.createElement('button');b.className='chip';b.innerHTML='<i>'+i+'</i>'+n;b.onclick=()=>go(i);nav.appendChild(b);});
+function go(i,first){
+  cur=(i+CH.length)%CH.length;
+  $$('.ch').forEach(s=>s.hidden=+s.dataset.ch!==cur);
+  $$('[data-hud]').forEach(s=>s.hidden=+s.dataset.hud!==cur);
+  $$('.chip',nav).forEach((b,k)=>{b.setAttribute('aria-current',k===cur?'true':'false');if(k===cur&&!first)b.scrollIntoView({block:'nearest',inline:'center'});});
+  $('#figno').textContent=FIG[cur]; $('#next').textContent=NEXT[cur]; $('#prev').disabled=cur===0;
+  if(!first)window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+  hooks.enter(cur,first);
+}
+$('#prev').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.matches('input,button'))return;if(e.key==='ArrowRight')go(Math.min(cur+1,7));if(e.key==='ArrowLeft')go(Math.max(cur-1,0));});
+
+/* ───────── charts ───────── */
+function tipify(wrap){
+  const tip=document.createElement('div');tip.className='tip';tip.hidden=true;wrap.appendChild(tip);
+  const show=e=>{const t=e.target.closest('[data-tip]');if(!t){tip.hidden=true;return;}
+    const r=wrap.getBoundingClientRect(),b=t.getBoundingClientRect();
+    tip.textContent=t.dataset.tip;tip.hidden=false;tip.style.left=(b.left+b.width/2-r.left)+'px';tip.style.top=(b.top+b.height/2-r.top)+'px';};
+  wrap.addEventListener('pointermove',show);wrap.addEventListener('click',show);wrap.addEventListener('pointerleave',()=>tip.hidden=true);
+}
+let ieSel=11;
+function drawA(){
+  const W=600,H=300,l=46,r=14,t=30,b=34,x=i=>l+i*(W-l-r)/19,y=v=>H-b-v/2500*(H-t-b);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="First ionisation energy of the first 20 elements"><text x="'+l+'" y="12">First IE / kJ mol⁻¹</text>';
+  for(let v=0;v<=2500;v+=500)s+='<line class="'+(v?'gl':'ax')+'" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-6)+'" y="'+(y(v)+3)+'" text-anchor="end">'+v+'</text>';
+  [[1.5,'Period 2'],[9.5,'Period 3'],[17.5,'Period 4']].forEach(p=>{s+='<line class="per" x1="'+x(p[0])+'" x2="'+x(p[0])+'" y1="'+t+'" y2="'+(H-b)+'"/><text x="'+(x(p[0])+5)+'" y="'+(t+8)+'">'+p[1]+'</text>';});
+  s+='<polyline class="ser" points="'+IE1.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+  IE1.forEach((v,i)=>{const dip=[4,7,12,15].includes(i),cx=x(i),cy=y(v);
+    s+=dip?'<rect class="dip" x="'+(cx-4.5)+'" y="'+(cy-4.5)+'" width="9" height="9" transform="rotate(45 '+cx+' '+cy+')"/>':'<circle class="pt" cx="'+cx+'" cy="'+cy+'" r="4"/>';
+    if(i+1===ieSel)s+='<circle class="sel" cx="'+cx+'" cy="'+cy+'" r="9"/>';
+    s+='<text x="'+cx+'" y="'+(H-b+14)+'" text-anchor="middle"'+(i+1===ieSel?' style="font-weight:600;fill:var(--ink)"':'')+'>'+EL[i]+'</text>';
+    s+='<circle class="hit" cx="'+cx+'" cy="'+cy+'" r="13" data-tip="'+EL[i]+' (Z = '+(i+1)+'): '+v+' kJ mol⁻¹"/>';});
+  s+='<text x="'+l+'" y="'+(H-4)+'">element, in order of proton number</text></svg>';
+  const w=$('#chartA');w.innerHTML=s;tipify(w);
+}
+let succSel='Na';
+function drawB(){
+  const d=SUCC[succSel],N=d.length,W=600,H=250,l=46,r=14,t=26,b=34,x=i=>l+18+i*(W-l-r-36)/(N-1),y=v=>H-b-(v-2.5)/3*(H-t-b),lg=d.map(Math.log10);
+  let j=0,best=0;for(let i=0;i<5;i++){const k=d[i+1]/d[i];if(k>best){best=k;j=i;}}
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Successive ionisation energies of '+succSel+'"><text x="'+l+'" y="12">lg (IE / kJ mol⁻¹)</text>';
+  for(let v=2.5;v<=5.5;v+=.5)s+='<line class="'+(v>2.5?'gl':'ax')+'" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-6)+'" y="'+(y(v)+3)+'" text-anchor="end">'+v.toFixed(1)+'</text>';
+  s+='<polyline class="ser" points="'+lg.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+  s+='<line class="jump" x1="'+x(j)+'" y1="'+y(lg[j])+'" x2="'+x(j+1)+'" y2="'+y(lg[j+1])+'"/>';
+  d.forEach((v,i)=>{s+='<circle class="pt" cx="'+x(i)+'" cy="'+y(lg[i])+'" r="4"/><text x="'+x(i)+'" y="'+(H-b+14)+'" text-anchor="middle">'+(i+1)+'</text><circle class="hit" cx="'+x(i)+'" cy="'+y(lg[i])+'" r="13" data-tip="IE'+(i+1)+' of '+succSel+': '+v.toLocaleString('en-US')+' kJ mol⁻¹"/>';});
+  s+='<text x="'+l+'" y="'+(H-4)+'">number of the electron removed</text></svg>';
+  const w=$('#chartB');w.innerHTML=s;tipify(w);
+  const g={Na:1,Mg:2,Al:13}[succSel];
+  $('#succNote').innerHTML='<b>'+succSel+':</b> the first large jump comes after electron '+(j+1)+' (IE rises about '+best.toFixed(1)+' times). So '+succSel+' has '+(j+1)+' valence electron'+(j?'s':'')+' and is in <b>Group '+g+'</b>. The second jump, near the end, is where removal reaches the 1s shell.';
+}
+['Na','Mg','Al'].forEach(k=>{const b=document.createElement('button');b.className='chip';b.textContent=k;b.onclick=()=>{succSel=k;$$('#succChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));drawB();};b.setAttribute('aria-pressed',k==='Na');$('#succChips').appendChild(b);});
+drawA();drawB();
+$('#tableA').innerHTML='<table><thead><tr><th>Z</th><th>Element</th><th>First IE / kJ mol⁻¹</th></tr></thead><tbody>'+IE1.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+EL[i]+'</td><td>'+v+'</td></tr>').join('')+'</tbody></table>';
+
+/* ───────── quiz ───────── */
+const QUIZ=[
+ ['Same speed, same field. Which ion is deflected through the largest angle?',['¹H⁺','²H⁺','⁴He²⁺','⁷Li⁺'],0,'¹H⁺ has the largest q/m (1/1). ²H⁺ and ⁴He²⁺ both have 1/2, and ⁷Li⁺ has 1/7.'],
+ ['What is the electronic configuration of Fe²⁺? (Fe: Z = 26)',['[Ar] 3d⁴ 4s²','[Ar] 3d⁶','[Ar] 3d⁵ 4s¹','[Ar] 3d⁶ 4s²'],1,'Fe is [Ar] 3d⁶ 4s². Cations lose the 4s electrons first, leaving [Ar] 3d⁶.'],
+ ['An element has successive IEs of 578, 1817, 2745 and 11 577 kJ mol⁻¹. Which group is it in?',['Group 1','Group 2','Group 13','Group 14'],2,'The large jump comes after the third electron, so there are three valence electrons: Group 13 (this is aluminium).'],
+ ['Why is the first IE of sulfur lower than that of phosphorus?',['S has a smaller nuclear charge','The S electron is in a higher shell','Repulsion between paired 3p electrons in S','S has more shielding shells'],2,'S is 3p⁴, so one 3p orbital holds a pair. Inter-electron repulsion in that orbital makes one of them easier to remove than P\'s unpaired 3p³ electrons.']
+];
+QUIZ.forEach((q,qi)=>{const d=document.createElement('div');d.className='q';d.innerHTML='<p>'+(qi+1)+'. '+q[0]+'</p><div class="opts">'+q[1].map((o,i)=>'<button class="opt" id="q'+qi+'o'+i+'" data-i="'+i+'">'+o+'</button>').join('')+'</div><div class="fb" aria-live="polite"></div>';
+  d.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const ok=+b.dataset.i===q[2];$$('.opt',d).forEach(o=>o.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');$('.fb',d).textContent=ok?'Correct. '+q[3]:'Not quite. Try another option.';});
+  $('#quiz').appendChild(d);});
+
+/* ───────── 3D ───────── */
+const stage=$('#stage'),canvas=$('#gl'),layer=$('#layer');
+function noGL(){canvas.remove();$('.hint').remove();const d=document.createElement('div');d.className='nogl';d.textContent='The 3D model needs WebGL, which is not available here. The notes, charts and quiz still work.';stage.insertBefore(d,layer);go(0,true);}
+if(!window.THREE){noGL();return;}
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(e){noGL();return;}
+const T=THREE,V3=T.Vector3;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,200);
+scene.add(new T.HemisphereLight(0xffffff,0x7788aa,.8));
+const sun=new T.DirectionalLight(0xffffff,.7);sun.position.set(5,10,7);scene.add(sun);
+const controls=T.OrbitControls?new T.OrbitControls(camera,canvas):{target:new V3(),update(){camera.lookAt(this.target);}};
+controls.enableZoom=false;controls.enablePan=false;controls.enableDamping=false;
+
+const COL={p:0xe5484d,n:0x8c96a8,e:0x1f8fff,y:0xf5b800,o:0xff8a4c,v:0x9b5de5,g:0x2fb67c};
+const lam=(c,o)=>new T.MeshLambertMaterial(Object.assign({color:c},o||{}));
+const boxG=new T.BoxGeometry(1,1,1),edgeG=new T.EdgesGeometry(boxG);
+const edgeMat=new T.LineBasicMaterial({color:0x0e1830,transparent:true,opacity:.55});
+const inkMat=new T.LineBasicMaterial({color:0x14213a});
+const dashMat=new T.LineDashedMaterial({color:0x14213a,dashSize:.14,gapSize:.1,transparent:true,opacity:.7});
+function theme(){const c=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#14213a';inkMat.color.set(c);dashMat.color.set(c);}
+theme();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+function block(w,h,d,c,x,y,z,mat){const m=new T.Mesh(boxG,mat||lam(c));m.scale.set(w,h,d);m.position.set(x||0,y||0,z||0);m.add(new T.LineSegments(edgeG,edgeMat));return m;}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// voxel sphere as one merged geometry (surface voxels only), diameter 1
+function voxelBall(r){
+  const inS=(x,y,z)=>x*x+y*y+z*z<=r*r+.6,pts=[];
+  for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)for(let z=-r;z<=r;z++)
+    if(inS(x,y,z)&&!(inS(x+1,y,z)&&inS(x-1,y,z)&&inS(x,y+1,z)&&inS(x,y-1,z)&&inS(x,y,z+1)&&inS(x,y,z-1)))pts.push([x,y,z]);
+  const s=1/(2*r+1),bp=boxG.attributes.position.array,bn=boxG.attributes.normal.array,bi=boxG.index.array;
+  const P=new Float32Array(pts.length*bp.length),N=new Float32Array(pts.length*bn.length),I=new Uint16Array(pts.length*bi.length);
+  pts.forEach((p,k)=>{for(let i=0;i<bp.length;i++){P[k*bp.length+i]=(bp[i]*.94+p[i%3])*s;N[k*bn.length+i]=bn[i];}for(let i=0;i<bi.length;i++)I[k*bi.length+i]=bi[i]+k*24;});
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setIndex(new T.BufferAttribute(I,1));return g;
+}
+const ballG=voxelBall(2),matP=lam(COL.p),matN=lam(COL.n),matE=lam(COL.e);
+function ring(r){const pts=[];for(let i=0;i<=72;i++){const a=i/72*Math.PI*2;pts.push(new V3(Math.cos(a)*r,0,Math.sin(a)*r));}const l=new T.Line(new T.BufferGeometry().setFromPoints(pts),dashMat);l.computeLineDistances();return l;}
+function clear(g){while(g.children.length){const c=g.children.pop();if(c.geometry&&c.geometry!==boxG&&c.geometry!==ballG&&c.geometry!==edgeG)c.geometry.dispose();}}
+
+// labels: HTML tags projected from 3D anchors
+const labels=[];
+function label(html,sc,at,tag){const el=document.createElement('div');el.className='lbl'+(tag?' tag':'');el.innerHTML='<span>'+html+'</span>';el.hidden=true;layer.appendChild(el);const L={el,sc,at,set(h){el.firstChild.innerHTML=h;}};labels.push(L);return L;}
+const tmp=new V3();
+function placeLabels(w,h){for(const L of labels){if(!L.sc.includes(cur)){continue;}
+  if(L.at.isObject3D)L.at.getWorldPosition(tmp);else tmp.copy(typeof L.at==='function'?L.at():L.at);
+  tmp.project(camera);const x=(tmp.x*.5+.5)*w,y=(-tmp.y*.5+.5)*h;
+  L.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translateY(-50%)'+(L.el.classList.contains('tag')?' translateX(-50%)':'');
+  L.el.style.visibility=tmp.z<1&&x>-40&&x<w+10&&y>0&&y<h?'visible':'hidden';}}
+
+/* atom builder shared by chapters 1, 3, 6 */
+const SHELL=[2,8,8,2];
+function buildAtom(g,p,n,e,seed){
+  clear(g);const d=.6,R=rng(seed||p*31+n),cand=[];
+  for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(let k=-3;k<=3;k++)if((i+j+k)%2===0)cand.push([i,j,k,i*i+j*j+k*k+R()*.3]);
+  cand.sort((a,b)=>a[3]-b[3]);
+  const kinds=[];for(let i=0;i<p;i++)kinds.push(1);for(let i=0;i<n;i++)kinds.push(0);
+  for(let i=kinds.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[kinds[i],kinds[j]]=[kinds[j],kinds[i]];}
+  let nr=d/2;const nuc=new T.Group();
+  kinds.forEach((k,i)=>{const c=cand[i],m=new T.Mesh(ballG,k?matP:matN);m.scale.setScalar(d);m.position.set(c[0],c[1],c[2]).multiplyScalar(d*.66);nr=Math.max(nr,m.position.length()+d/2);nuc.add(m);});
+  g.add(nuc);
+  const els=[],radii=[];let left=e;
+  for(let s=0;s<SHELL.length&&left>0;s++){const k=Math.min(left,SHELL[s]);left-=k;const r=nr+.9+s*.85;radii.push(r);g.add(ring(r));
+    for(let i=0;i<k;i++){const m=block(.26,.26,.26,0,0,0,0,matE);g.add(m);els.push({m,r,a:i/k*Math.PI*2+s*.7,s});}}
+  return {nuc,els,radii,nr};
+}
+function spin(a,t){for(const e of a.els){if(e.hold)continue;const an=e.a+t*(.9-e.s*.18);e.m.position.set(Math.cos(an)*e.r,0,Math.sin(an)*e.r);e.m.rotation.y=-an;}}
+
+const S=[]; // scene groups by index
+function G(){const g=new T.Group();g.visible=false;scene.add(g);return g;}
+
+/* ── lab (chapters 0 and 7) ── */
+const lab=G();let flameMix=0,saltT=-9;const flame=[],grains=[],bursts=[];
+const flameMat=new T.MeshBasicMaterial({color:0x3aa0ff}),flameCore=new T.MeshBasicMaterial({color:0xbfe3ff});
+let bot,kaiArm;
+(function(){
+  lab.add(block(15,.4,10,0x9fb0c9,0,-.2,0));
+  lab.add(block(7,2,2.6,0x8a6844,0,1,0));lab.add(block(7.5,.3,3,0x2c3b57,0,2.15,0));
+  lab.add(block(.9,.2,.9,0x6c7890,.6,2.4,0));lab.add(block(.3,1.1,.3,0xb8c2d0,.6,3.05,0));
+  const R=rng(7);
+  for(let i=0;i<16;i++){const y=i/15,core=i%3===0,m=new T.Mesh(boxG,core?flameCore:flameMat);const o={m,x:.6+(R()-.5)*.34*(1-y),y:3.7+y*1.3,z:(R()-.5)*.34*(1-y),ph:R()*6,s:.34*(1-y*.7)*(core?.6:1)};flame.push(o);lab.add(m);}
+  // salt shaker
+  lab.add(block(.4,.6,.4,0xf2f4f8,-1.3,2.6,.5));lab.add(block(.44,.14,.44,0x8c96a8,-1.3,2.97,.5));
+  for(let i=0;i<10;i++){const m=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0xffffff}));m.scale.setScalar(.09);m.visible=false;grains.push({m,ox:(R()-.5)*.5,oz:(R()-.5)*.3,d:R()*.35});lab.add(m);}
+  // flasks
+  [[2.4,0x2fb67c],[3,0xe5484d],[-2.6,0x9b5de5]].forEach(f=>{lab.add(block(.5,.6,.5,f[1],f[0],2.6,-.6,lam(f[1],{transparent:true,opacity:.8})));lab.add(block(.2,.35,.2,0xdfe6f2,f[0],3.07,-.6));});
+  // Kai: a generic block figure
+  const kai=new T.Group(),skin=0xf2c79a;kai.position.set(-4.7,0,.4);kai.rotation.y=.5;
+  kai.add(block(.45,1.1,.45,0x263a66,-.26,.55,0));kai.add(block(.45,1.1,.45,0x263a66,.26,.55,0));
+  kai.add(block(1,1.2,.5,COL.g,0,1.7,0));
+  kai.add(block(.4,1.1,.4,skin,-.72,1.72,0));
+  kaiArm=new T.Group();kaiArm.position.set(.72,2.2,0);kaiArm.add(block(.4,1.1,.4,skin,0,-.5,0));kaiArm.rotation.z=1.25;kai.add(kaiArm);
+  const cv=document.createElement('canvas');cv.width=cv.height=32;const cx=cv.getContext('2d');cx.fillStyle='#f2c79a';cx.fillRect(0,0,32,32);cx.fillStyle='#14213a';cx.fillRect(8,11,4,6);cx.fillRect(20,11,4,6);cx.fillRect(11,22,10,3);
+  const tx=new T.CanvasTexture(cv);tx.magFilter=T.NearestFilter;const sm=lam(skin),head=new T.Mesh(boxG,[sm,sm,sm,sm,new T.MeshLambertMaterial({map:tx}),sm]);
+  head.scale.setScalar(.8);head.position.set(0,2.72,0);head.add(new T.LineSegments(edgeG,edgeMat));kai.add(head);
+  kai.add(block(.88,.26,.88,0x2a1d14,0,3.2,0));lab.add(kai);
+  label('Kai',[0,7],head);
+  // BLOX
+  bot=new T.Group();bot.position.set(3.6,3.9,.8);bot.rotation.y=-.5;
+  bot.add(block(.9,.9,.9,COL.y));bot.add(block(.62,.3,.06,0x14213a,0,.08,.46));
+  const eye=new T.MeshBasicMaterial({color:0x58d6ff});[-.15,.15].forEach(x=>{const m=new T.Mesh(boxG,eye);m.scale.set(.12,.14,.04);m.position.set(x,.08,.5);bot.add(m);});
+  bot.add(block(.08,.3,.08,0x6c7890,0,.6,0));bot.add(block(.16,.16,.16,COL.p,0,.8,0));lab.add(bot);
+  label('BLOX',[0,7],bot);
+  label('Bunsen flame',[0],new V3(.6,4.3,0));
+  label('NaCl',[0],new V3(-1.3,2.9,.5));
+  label('Na: 3p → 3s, 589 nm',[7],new V3(.6,4.3,0));
+  // fireworks for the finale
+  [[0xff4d5a,-5,7.2,'Sr · red'],[0x3ddc84,-1.6,8.6,'Ba · green'],[0x4aa8ff,2,7.6,'Cu · blue'],[0xffc21a,5.2,8.4,'Na · yellow']].forEach((f,k)=>{
+    const im=new T.InstancedMesh(boxG,new T.MeshBasicMaterial({color:f[0]}),40),dirs=[],Rf=rng(50+k);
+    for(let i=0;i<40;i++){const u=Rf()*2-1,a=Rf()*6.283,q=Math.sqrt(1-u*u);dirs.push(new V3(q*Math.cos(a),u,q*Math.sin(a)));}
+    im.position.set(f[1],f[2],-5);im.visible=false;lab.add(im);bursts.push({im,dirs,off:k*.27});label(f[3],[7],new V3(f[1],f[2]+2.7,-5),true);});
+})();
+const M4=new T.Matrix4(),Q=new T.Quaternion(),SC=new V3(),PS=new V3();
+function labUpdate(t,dt,rt){
+  const target=cur===7?1:(rt-saltT<3.2?1:0);flameMix+=(target-flameMix)*Math.min(1,dt*5);
+  flameMat.color.setRGB(.23+.77*flameMix,.63+.13*flameMix,1-.9*flameMix);flameCore.color.setRGB(.75+.25*flameMix,.89+.05*flameMix,1-.5*flameMix);
+  for(const f of flame){const k=f.s*(1+.25*Math.sin(rt*9+f.ph))*(1+.35*flameMix);f.m.scale.setScalar(k);f.m.position.set(f.x+Math.sin(rt*7+f.ph)*.03,f.y+(f.y-3.7)*.3*flameMix,f.z);}
+  const st=rt-saltT;for(const g of grains){const k=(st-g.d)/.7;g.m.visible=k>0&&k<1;if(g.m.visible)g.m.position.set(-.5+g.ox*(1-k)+1.1*k,4.9-k*k*1.0+Math.sin(k*3.14)*.5,g.oz*(1-k));}
+  kaiArm.rotation.z=1.25+(st<1?Math.sin(st*18)*.12:0);
+  bot.position.y=3.9+Math.sin(t*1.6)*.15;
+  for(const b of bursts){b.im.visible=cur===7;if(!b.im.visible)continue;const ph=(t*.42+b.off)%1,r=(1-Math.pow(1-ph,3))*2.3,s=(1-ph)*.24;
+    b.dirs.forEach((d,i)=>{PS.copy(d).multiplyScalar(r);PS.y-=ph*ph*.7;SC.setScalar(Math.max(s,.001));M4.compose(PS,Q,SC);b.im.setMatrixAt(i,M4);});b.im.instanceMatrix.needsUpdate=true;}
+}
+$$('[data-salt]').forEach(b=>b.onclick=()=>{saltT=performance.now()/1000;});
+S[0]={g:lab,cam:{p:[6,6.6,12],t:[0,3,0],w:11.5},up:labUpdate};
+S[7]={g:lab,cam:{p:[0,6.4,17],t:[0,4.6,-1.5],w:14.5},up:labUpdate};
+
+/* ── chapter 1: sodium atom ── */
+const g1=G();const a1=buildAtom(g1,11,12,11);
+label('nucleus: 11 p⁺ + 12 n',[1],a1.nuc);label('electron, e⁻',[1],a1.els[10].m);label('shell (energy level)',[1],()=>tmp.set(-a1.radii[1]*.7,0,a1.radii[1]*.7).applyMatrix4(g1.matrixWorld));
+S[1]={g:g1,cam:{p:[0,7.5,10],t:[0,0,0],w:10},up(t,dt){spin(a1,t);g1.rotation.y+=dt*.12;}};
+
+/* ── chapter 2: electric field ── */
+const g2=G();const SPEC=[
+ {id:'¹H⁺',q:1,m:1},{id:'n',q:0,m:1},{id:'e⁻',q:-1,m:1/1840},{id:'²H⁺',q:1,m:2},{id:'⁴He²⁺',q:2,m:4},{id:'⁷Li⁺',q:1,m:7},{id:'¹⁶O²⁻',q:-2,m:16},{id:'²⁷Al³⁺',q:3,m:27}];
+let fSel=SPEC[0],fLine,fPts=[],fBall,refPts;
+function traj(s){const vs=Math.max(-6,Math.min(6,s)),pts=[];
+  for(let i=0;i<=90;i++){const x=-6+i*13/90;let y=0;if(x>4)y=-vs-vs*(x-4)/4;else if(x>-4){const u=x+4;y=-vs*u*u/64;}
+    if(x<=4&&Math.abs(y)>2.3){pts.push(new V3(x,Math.sign(y)*2.3,0));break;}pts.push(new V3(x,y,0));}
+  return pts;}
+(function(){
+  g2.add(block(8,.3,3,COL.p,0,2.6,0));g2.add(block(8,.3,3,0x3b6cf6,0,-2.6,0));
+  g2.add(block(1.2,.8,.8,0x5a6680,-6.8,0,0));g2.add(block(.5,.3,.3,0x2c3b57,-6,0,0));
+  label('+ plate',[2],new V3(-3.4,2.85,1.5),true);label('− plate',[2],new V3(-3.4,-2.35,1.5),true);label('source',[2],new V3(-6.8,.5,0),true);
+  refPts=traj(1);const rl=new T.Line(new T.BufferGeometry().setFromPoints(refPts),dashMat);rl.computeLineDistances();g2.add(rl);
+  label('¹H⁺ reference, 4.0°',[2],refPts[refPts.length-1]);
+  fBall=new T.Mesh(ballG,lam(COL.p));fBall.scale.setScalar(.5);g2.add(fBall);
+  const end=label('',[2],()=>fPts[fPts.length-1]||tmp.set(0,0,0));
+  SPEC.forEach(sp=>{const b=document.createElement('button');b.className='chip';b.textContent=sp.id;b.onclick=()=>pick(sp);$('#fieldChips').appendChild(b);sp.b=b;});
+  function pick(sp){fSel=sp;SPEC.forEach(s=>s.b.setAttribute('aria-pressed',s===sp));
+    if(fLine){g2.remove(fLine);fLine.geometry.dispose();}
+    const s=sp.q/sp.m,c=sp.q>0?COL.p:sp.q<0?COL.e:COL.n;fPts=traj(s);
+    fLine=new T.Line(new T.BufferGeometry().setFromPoints(fPts),new T.LineBasicMaterial({color:c}));g2.add(fLine);fBall.material.color.setHex(c);
+    end.set(sp.id);end.el.style.display=sp.id==='¹H⁺'?'none':'';
+    const r=$('#fieldRead');
+    if(sp.q===0)r.innerHTML='<b>n</b>: no charge, so no force. Passes straight through.';
+    else if(sp.m<1)r.innerHTML='<b>e⁻</b>: q/m is 1840 × the proton\'s. It swerves to the <b>+ plate</b> almost at once (sketch not to scale).';
+    else{const a=Math.abs(s)*4;r.innerHTML='<b>'+sp.id+'</b>: q/m = '+Math.abs(sp.q)+'/'+sp.m+' → '+(Math.abs(s)===1?'':Math.abs(s).toFixed(3).replace(/0+$/,'')+' × 4.0° = ')+'<b>'+a.toFixed(a<1?2:1)+'°</b> towards the <b>'+(sp.q>0?'−':'+')+' plate</b>';}
+  }
+  pick(SPEC[4]);
+})();
+S[2]={g:g2,cam:{p:[0,1.2,17],t:[.3,0,0],w:15.5},up(t){const k=reduced?.8:(t*.5)%1,f=k*(fPts.length-1),i=Math.floor(f);fBall.position.lerpVectors(fPts[i],fPts[Math.min(i+1,fPts.length-1)],f-i);}};
+
+/* ── chapter 3: nuclide builder ── */
+const g3=G();let a3,st3={p:6,n:8,e:6};const nucLbl=label('',[3],()=>tmp.set(0,0,0));
+function build3(){
+  a3=buildAtom(g3,st3.p,st3.n,st3.e);
+  const A=st3.p+st3.n,q=st3.p-st3.e,sym=EL[st3.p-1];
+  $('#nuc').innerHTML='<span class="az"><span>'+A+'</span><span>'+st3.p+'</span></span>'+sym+'<sup>'+qStr(q)+'</sup>';
+  $('#nucRead').innerHTML='<b>'+NAME[st3.p-1]+'-'+A+'</b> · '+(q===0?'neutral atom':(q>0?'cation':'anion')+', charge '+qStr(q))+'<br>Z = '+st3.p+' · A = '+A+' · neutrons = '+st3.n+' · electrons = '+st3.e;
+  $$('.step').forEach(s=>$('output',s).textContent=st3[s.dataset.k]);
+  nucLbl.set(st3.p+' p⁺ + '+st3.n+' n');
+}
+$$('.step').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k,lim={p:[1,20],n:[0,24],e:[0,20]}[k];st3[k]=Math.max(lim[0],Math.min(lim[1],st3[k]+ +b.dataset.d));build3();}));
+[['¹²C',6,6,6],['¹⁴C',6,8,6],['³⁵Cl',17,18,17],['³⁷Cl',17,20,17],['²³Na⁺',11,12,10],['¹⁶O²⁻',8,8,10],['¹⁸F',9,9,9]].forEach(p=>{const b=document.createElement('button');b.className='chip';b.textContent=p[0];b.onclick=()=>{st3={p:p[1],n:p[2],e:p[3]};build3();};$('#presets').appendChild(b);});
+build3();
+S[3]={g:g3,cam:{p:[0,8,10.5],t:[0,-.6,0],w:11},up(t,dt){spin(a3,t);g3.rotation.y+=dt*.1;}};
+
+/* ── chapter 4: orbitals as voxel clouds ── */
+const g4=G(),orbHold=new T.Group();g4.add(orbHold);let orbMesh;
+const ex=(r,a)=>Math.exp(-r/a);
+const ORB=[
+ ['1s',COL.y,(x,y,z,r)=>r<.34?1:0,.5,'<b>1s</b>: spherical. The electron is equally likely to be found in any direction.'],
+ ['2s',COL.y,(x,y,z,r)=>r<.58?1:0,.5,'<b>2s</b>: same shape as 1s, but larger and higher in energy.'],
+ ['2pₓ',COL.e,(x,y,z,r)=>x*ex(r,.22),.42,'<b>2pₓ</b>: dumbbell along the x-axis. Zero electron density at the nucleus.'],
+ ['2p_y',COL.e,(x,y,z,r)=>y*ex(r,.22),.42,'<b>2p_y</b>: identical dumbbell, along the y-axis.'],
+ ['2p_z',COL.e,(x,y,z,r)=>z*ex(r,.22),.42,'<b>2p_z</b>: identical dumbbell, along the z-axis. The three 2p orbitals have equal energy.'],
+ ['3d_xy',COL.v,(x,y,z,r)=>x*y*ex(r,.16),.4,'<b>3d_xy</b>: four lobes in the xy plane, <b>between</b> the x and y axes.'],
+ ['3d_yz',COL.v,(x,y,z,r)=>y*z*ex(r,.16),.4,'<b>3d_yz</b>: four lobes in the yz plane, between the axes.'],
+ ['3d_xz',COL.v,(x,y,z,r)=>x*z*ex(r,.16),.4,'<b>3d_xz</b>: four lobes in the xz plane, between the axes.'],
+ ['3d_x²−y²',COL.v,(x,y,z,r)=>(x*x-y*y)*ex(r,.16),.4,'<b>3d_x²−y²</b>: four lobes <b>along</b> the x and y axes.'],
+ ['3d_z²',COL.v,(x,y,z,r)=>(3*z*z-r*r)*ex(r,.16),.3,'<b>3d_z²</b>: two lobes along the z-axis with a ring (doughnut) in the xy plane.']
+];
+function buildOrb(o){
+  const H=14,N=2*H+1,sc=1.9,v=new Float32Array(N*N*N);let mx=0;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++){const x=(i-H)/H,y=(j-H)/H,z=(k-H)/H,f=Math.abs(o[2](x,y,z,Math.sqrt(x*x+y*y+z*z)));v[(i*N+j)*N+k]=f;if(f>mx)mx=f;}
+  const th=mx*o[3],at=(i,j,k)=>i>=0&&j>=0&&k>=0&&i<N&&j<N&&k<N&&v[(i*N+j)*N+k]>=th,pts=[];
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++)if(at(i,j,k)&&!(at(i+1,j,k)&&at(i-1,j,k)&&at(i,j+1,k)&&at(i,j-1,k)&&at(i,j,k+1)&&at(i,j,k-1)))pts.push(i,j,k);
+  if(orbMesh){orbHold.remove(orbMesh);orbMesh.dispose&&orbMesh.dispose();}
+  const n=pts.length/3;orbMesh=new T.InstancedMesh(boxG,lam(o[1]),n);const s=sc/H;SC.setScalar(s*.92);
+  for(let a=0;a<n;a++){PS.set((pts[a*3]-H)*s,(pts[a*3+2]-H)*s,(pts[a*3+1]-H)*s);M4.compose(PS,Q,SC);orbMesh.setMatrixAt(a,M4);} // chem z is drawn up
+  orbHold.add(orbMesh);$('#orbRead').innerHTML=o[4];
+}
+(function(){
+  const L=2.5;[[L,0,0,'x'],[0,L,0,'z'],[0,0,L,'y']].forEach(a=>{const e=new V3(a[0],a[1],a[2]);g4.add(new T.Line(new T.BufferGeometry().setFromPoints([e.clone().negate(),e]),inkMat));
+    label(a[3],[4],()=>tmp.copy(e).multiplyScalar(1.06).applyMatrix4(g4.matrixWorld),true);});
+  ORB.forEach((o,i)=>{const b=document.createElement('button');b.className='chip';b.innerHTML=o[0].replace(/_(\S+)/,'<sub>$1</sub>');b.onclick=()=>{$$('#orbChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));buildOrb(o);};b.setAttribute('aria-pressed',i===4);$('#orbChips').appendChild(b);});
+  buildOrb(ORB[4]);
+})();
+S[4]={g:g4,cam:{p:[5.2,3.6,7.4],t:[0,0,0],w:6.2},up(t,dt){g4.rotation.y+=dt*.18;}};
+
+/* ── chapter 5: energy-level "hotel" ── */
+const g5=G(),rooms={};let Z5=26,q5=0;
+(function(){
+  const X={0:[-4.6],1:[-2.5,-1.4,-.3],2:[1.5,2.6,3.7,4.8,5.9]},Y={'1s':0,'2s':1.5,'2p':2.2,'3s':3.5,'3p':4.2,'4s':5.3,'3d':5.8,'4p':6.6},C={0:COL.y,1:COL.e,2:COL.v};
+  const upM=lam(COL.e),dnM=lam(COL.o),cone=new T.ConeGeometry(.15,.22,4);
+  function arrow(up){const g=new T.Group(),m=up?upM:dnM;g.add(block(.09,.34,.09,0,0,0,0,m));const h=new T.Mesh(cone,m);h.position.y=up?.27:-.27;if(!up)h.rotation.z=Math.PI;g.add(h);g.visible=false;return g;}
+  SUB.forEach(s=>{const y=Y[s[0]],xs=X[s[2]];rooms[s[0]]=[];
+    xs.forEach(x=>{const fr=new T.LineSegments(edgeG,inkMat);fr.scale.set(1,.8,.6);fr.position.set(x,y,0);g5.add(fr);
+      const fl=new T.Mesh(boxG,lam(C[s[2]],{transparent:true,opacity:.35}));fl.scale.set(1,.06,.6);fl.position.set(x,y-.4,0);g5.add(fl);
+      const u=arrow(true),d=arrow(false);u.position.set(x-.2,y,0);d.position.set(x+.2,y,0);g5.add(u,d);rooms[s[0]].push([u,d]);});
+    label(s[0],[5],new V3(xs[0]-.95,y,0),true);});
+  g5.add(new T.Line(new T.BufferGeometry().setFromPoints([new V3(-6.3,-.4,0),new V3(-6.3,7,0)]),inkMat));
+  const hd=new T.Mesh(cone,new T.MeshBasicMaterial({color:0x7c88a0}));hd.position.set(-6.3,7.1,0);g5.add(hd);
+  label('energy',[5],new V3(-6.3,7.55,0),true);
+  [-2,-1,0,1,2,3].forEach(q=>{const b=document.createElement('button');b.className='chip';b.dataset.q=q;b.textContent=q===0?'atom':'ion '+qStr(q);b.onclick=()=>{q5=q;draw5();};$('#qChips').appendChild(b);});
+})();
+function okQ(Z,q){if(q===0)return true;if(q>0)return q<=Z&&![2,10,18,36].includes(Z);return -q<=(ANION[Z]||0);}
+function draw5(){
+  if(!okQ(Z5,q5))q5=0;
+  const c=config(Z5,q5),tx=cfgText(c);
+  SUB.forEach(s=>{const k=rooms[s[0]].length,n=c[s[0]];rooms[s[0]].forEach((r,i)=>{r[0].visible=i<Math.min(n,k);r[1].visible=i<n-k;});});
+  $$('#qChips .chip').forEach(b=>{const q=+b.dataset.q;b.disabled=!okQ(Z5,q);b.setAttribute('aria-pressed',q===q5);});
+  $('#zRange').value=Z5;
+  let note='';
+  if(q5===0&&Z5===24)note=' · anomaly: 3d⁵ 4s¹, not 3d⁴ 4s²';
+  else if(q5===0&&Z5===29)note=' · anomaly: 3d¹⁰ 4s¹, not 3d⁹ 4s²';
+  else if(q5>0&&Z5>=21&&Z5<=30)note=' · 4s electrons leave before 3d';
+  else if(q5===0&&[7,15,33].includes(Z5))note=' · Hund: three unpaired p electrons';
+  $('#cfgRead').innerHTML='<b>'+EL[Z5-1]+sup(qStr(q5))+'</b> · Z = '+Z5+' · '+tx.tot+' e⁻<br><b>'+tx.short+'</b>'+(tx.short!==tx.full&&tx.tot<=20?' = '+tx.full:'')+note;
+}
+$('#zRange').addEventListener('input',e=>{Z5=+e.target.value;draw5();});
+$('#zDown').onclick=()=>{Z5=Math.max(1,Z5-1);draw5();};$('#zUp').onclick=()=>{Z5=Math.min(36,Z5+1);draw5();};
+draw5();
+S[5]={g:g5,cam:{p:[-.1,3.7,15.5],t:[-.1,3.7,0],w:15.5},up(){}};
+
+/* ── chapter 6: ionisation energy ── */
+const g6=G();let a6,out6;const NEU={11:12,12:12,13:14,14:14,15:16,16:16,17:18,18:22};
+const IEN={11:'3s¹. One outer electron, shielded by 10 inner electrons. Lowest in Period 3.',12:'3s². Nuclear charge up, shielding the same: held more tightly than Na.',13:'Dip. The outer electron is in 3p, higher in energy than 3s, so it is easier to remove than Mg\'s.',14:'3p². Nuclear charge keeps rising while shielding stays about constant.',15:'3p³. One electron in each 3p orbital, none paired.',16:'Dip. 3p⁴ has one paired orbital. Repulsion within the pair makes one easier to remove than in P.',17:'3p⁵. Higher nuclear charge again.',18:'3p⁶. Highest nuclear charge in the period, highest first IE.'};
+const arrowG=new T.BufferGeometry().setFromPoints([new V3(),new V3(1,0,0)]),arrow6=new T.Line(arrowG,inkMat);
+const ieLbl=label('',[6],()=>out6?out6.m.getWorldPosition(tmp):tmp.set(0,0,0));
+const zLbl=label('',[6],()=>tmp.set(0,0,0)),shLbl=label('inner shells shield',[6],()=>a6?tmp.set(-a6.radii[1]*.71,0,a6.radii[1]*.71):tmp.set(0,0,0));
+function build6(Z){ieSel=Z;a6=buildAtom(g6,Z,NEU[Z],Z);out6=a6.els[a6.els.length-1];out6.hold=true;out6.m.rotation.y=0;g6.add(arrow6);
+  ieLbl.set('IE₁');zLbl.set('nuclear charge +'+Z);
+  $('#ieRead').innerHTML='<b>'+EL[Z-1]+'</b> · IE₁ = <b>'+IE1[Z-1]+'</b> kJ mol⁻¹<br>'+IEN[Z];
+  $$('#ieChips .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===Z));drawA();}
+for(let z=11;z<=18;z++){const b=document.createElement('button');b.className='chip';b.dataset.z=z;b.textContent=EL[z-1];b.onclick=()=>build6(z);$('#ieChips').appendChild(b);}
+build6(11);
+S[6]={g:g6,cam:{p:[1.4,8.5,11],t:[1.4,-.4,0],w:14.5},up(t){spin(a6,t);const k=reduced?.6:(t%4)/4,pull=k<.2?0:Math.sin((k-.2)/.8*Math.PI)*2.6,r=out6.r+pull;
+  out6.m.position.set(r,0,0);const p=arrowG.attributes.position;p.setXYZ(0,out6.r,0,0);p.setXYZ(1,r,0,0);p.needsUpdate=true;}};
+
+/* ───────── camera + loop ───────── */
+let tw=null,lastW=0;
+function camTo(c,instant){
+  const tg=new V3(c.t[0],c.t[1],c.t[2]);let p=new V3(c.p[0],c.p[1],c.p[2]);
+  const d=p.distanceTo(tg),vw=2*d*Math.tan(camera.fov*Math.PI/360)*camera.aspect;
+  if(c.w&&vw<c.w)p=tg.clone().add(p.sub(tg).multiplyScalar(c.w/vw));
+  if(instant||reduced){camera.position.copy(p);controls.target.copy(tg);camera.lookAt(tg);controls.update();tw=null;return;}
+  tw={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:tg,k:0};
+}
+function offset(){const w=stage.clientWidth,h=stage.clientHeight;if(w&&h)camera.setViewOffset(w,h,0,Math.round($('#hud').offsetHeight*.45),w,h);}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;offset();if(w!==lastW){lastW=w;camTo(S[cur].cam,true);}}
+hooks.enter=(i,first)=>{
+  const seen=new Set();S.forEach((s,k)=>{if(!seen.has(s.g)){s.g.visible=false;seen.add(s.g);}});S[i].g.visible=true;
+  labels.forEach(L=>L.el.hidden=!L.sc.includes(i));
+  offset();camTo(S[i].cam,first);
+};
+new ResizeObserver(resize).observe(stage);
+go(0,true);resize();
+let t=0,last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;if(!reduced)t+=dt;
+  if(tw){tw.k+=dt/.9;const k=Math.min(1,tw.k),e=k*k*(3-2*k);camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0,tw.t1,e);camera.lookAt(controls.target);if(k>=1){tw=null;controls.update();}}
+  else controls.update();
+  S[cur].up(t,reduced?0:dt,now/1000);
+  scene.updateMatrixWorld();
+  renderer.render(scene,camera);
+  placeLabels(stage.clientWidth,stage.clientHeight);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
