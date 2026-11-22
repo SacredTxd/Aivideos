@@ -145,11 +145,11 @@ details{font-size:.86rem} summary{cursor:pointer;font:.76rem var(--f-mono);color
     <div class="hud" id="hud">
       <div data-hud="0"><div class="row"><button class="btn big" id="salt0" data-salt>Sprinkle salt into the flame</button></div></div>
       <div data-hud="1" hidden><p class="read"><b>Sodium-23</b> · 11 p⁺, 12 n, 11 e⁻ · shell sketch, not to scale</p></div>
-      <div data-hud="2" hidden>
+      <div data-hud="3" hidden>
         <p class="read" id="fieldRead"></p>
         <div class="row" id="fieldChips"></div>
       </div>
-      <div data-hud="3" hidden>
+      <div data-hud="2" hidden>
         <div class="row"><span class="nuc" id="nuc"></span><p class="read" id="nucRead"></p></div>
         <div class="row">
           <div class="step" data-k="p"><span class="dot" style="background:var(--proton)"></span>p⁺<button class="chip" data-d="-1" aria-label="Remove a proton">−</button><output>6</output><button class="chip" data-d="1" aria-label="Add a proton">+</button></div>
@@ -175,7 +175,11 @@ details{font-size:.86rem} summary{cursor:pointer;font:.76rem var(--f-mono);color
         <p class="read" id="ieRead"></p>
         <div class="row" id="ieChips"></div>
       </div>
-      <div data-hud="7" hidden><div class="row"><button class="btn big" data-salt>Sprinkle salt again</button><p class="read">Each firework colour is a different metal's energy gap.</p></div></div>
+      <div data-hud="7" hidden>
+        <p class="read" id="jumpRead"></p>
+        <div class="row"><button class="btn big" id="jumpGo">Remove next electron</button><button class="chip" id="jumpReset">Reset</button><span id="jumpChips" style="display:flex;gap:6px"></span></div>
+      </div>
+      <div data-hud="8" hidden><div class="row"><button class="btn big" data-salt>Sprinkle salt again</button><p class="read">Each firework colour is a different metal's energy gap.</p></div></div>
     </div>
   </section>
 
@@ -191,211 +195,339 @@ details{font-size:.86rem} summary{cursor:pointer;font:.76rem var(--f-mono);color
         <p>BLOX, the lab's dented cleaning bot, whirs over. "You won't find that answer at your size. Hold still."</p>
         <p>Kai shrinks. Ten times smaller. A thousand. Ten billion. One sodium atom fills the sky.</p>
       </div>
-      <p>Try it yourself: press <b>Sprinkle salt</b> on the model. To explain that flash you need the whole of H2 Atomic Structure, and the six stops below cover it.</p>
+      <p>Try it yourself: press <b>Sprinkle salt</b> on the model. To explain that flash you need the whole of H2 Atomic Structure, and the seven stops below cover it.</p>
       <ol>
-        <li><b>Particles.</b> What an atom is made of.</li>
-        <li><b>Electric field.</b> How each particle swerves between charged plates.</li>
-        <li><b>Isotopes.</b> Counting protons, neutrons and electrons.</li>
+        <li><b>Inside the atom.</b> Where the mass and the charge are.</li>
+        <li><b>The atom's ID.</b> Z, A, ions and isotopes.</li>
+        <li><b>Beams.</b> How each particle swerves between charged plates.</li>
         <li><b>Orbitals.</b> Where electrons really are: s, p and d shapes.</li>
-        <li><b>Configuration.</b> The order electrons fill up, and the exceptions.</li>
-        <li><b>Ionisation energy.</b> How hard it is to pull an electron off, and what that reveals.</li>
+        <li><b>Configuration.</b> The order electrons fill, Cr and Cu, and ions.</li>
+        <li><b>Ionisation energy.</b> What it costs to pull one electron off.</li>
+        <li><b>Find the jump.</b> Successive ionisation energies as the evidence for shells.</li>
       </ol>
-      <p>Chapter 7 returns to the lab and answers Kai's question.</p>
+      <p>Each stop follows the revision notes, concepts 1.1 to 1.20. Chapter 8 returns to the lab and answers Kai's question.</p>
+      
     </section>
 
     <!-- 1 -->
     <section class="ch" data-ch="1" hidden>
-      <p class="eyebrow">Chapter 1 · Subatomic particles</p>
+      <p class="eyebrow">Chapter 1 · Inside the atom · Notes 1.1</p>
       <h2>Inside a sodium atom</h2>
       <div class="story"><p>At this size the atom is almost all nothing. Far below hangs a tight knot of red and grey blocks. Around it, eleven blue specks that never sit still.</p></div>
       <div class="scroll"><table>
-        <thead><tr><th>Particle</th><th>Relative mass</th><th>Relative charge</th><th>Where</th></tr></thead>
+        <thead><tr><th>Particle</th><th>Relative mass</th><th>Relative charge</th><th>Position</th></tr></thead>
         <tbody>
-          <tr><td><span class="sw" style="background:var(--proton)"></span>Proton, p</td><td>1</td><td>+1</td><td>Nucleus</td></tr>
-          <tr><td><span class="sw" style="background:var(--neutron)"></span>Neutron, n</td><td>1</td><td>0</td><td>Nucleus</td></tr>
-          <tr><td><span class="sw" style="background:var(--electron)"></span>Electron, e⁻</td><td><sup>1</sup>⁄<sub>1840</sub></td><td>−1</td><td>Around the nucleus</td></tr>
+          <tr><td><span class="sw" style="background:var(--proton)"></span>Proton</td><td>1</td><td>+1</td><td>Nucleus</td></tr>
+          <tr><td><span class="sw" style="background:var(--neutron)"></span>Neutron</td><td>1</td><td>0</td><td>Nucleus</td></tr>
+          <tr><td><span class="sw" style="background:var(--electron)"></span>Electron</td><td>About <sup>1</sup>⁄<sub>1840</sub></td><td>−1</td><td>In orbitals outside the nucleus</td></tr>
         </tbody>
       </table></div>
       <ul>
-        <li>Protons and neutrons are <b>nucleons</b>. They sit in the nucleus, which holds nearly all the mass and all the positive charge.</li>
-        <li>Electrons carry almost no mass but take up almost all the volume.</li>
-        <li>An atom is neutral, so <b>number of electrons = number of protons</b>.</li>
-        <li>Masses and charges are quoted <i>relative</i> to a proton. You do not need the values in kg or coulombs.</li>
+        <li><b>Mass.</b> Almost all of it is in the nucleus, because protons and neutrons are much heavier than electrons.</li>
+        <li><b>Charge.</b> All the positive charge is in the nucleus. The negative charge is carried by the electrons outside it.</li>
+        <li><b>Volume.</b> The nucleus is extremely small. Almost all of the atom's volume is the space the electrons occupy, so the atom is mostly empty space.</li>
+        <li>A neutral atom has equal numbers of protons and electrons.</li>
       </ul>
+      <div class="watch"><h3>Exam watch</h3><p>Nuclear charge and overall charge are different things. An Al atom and an Al³⁺ ion both have a nucleus of charge +13. The ion has only ten electrons, which gives it an overall charge of +3.</p></div>
       <div class="real"><h3>In real life</h3>
         <p>A nucleus is roughly 100 000 times smaller than its atom. Blow one atom up to the size of the National Stadium dome and the nucleus is a small bead on the centre spot. The model on this page cheats heavily on scale so that you can see both.</p></div>
     </section>
 
     <!-- 2 -->
     <section class="ch" data-ch="2" hidden>
-      <p class="eyebrow">Chapter 2 · Behaviour in an electric field</p>
+      <p class="eyebrow">Chapter 2 · Z, A, ions and isotopes · Notes 1.2–1.3</p>
+      <h2>Reading an atom's ID</h2>
+      <div class="story"><p>"Every atom carries an ID," says BLOX. "Count the red blocks and you know the element. Go on, build one."</p></div>
+      <ul>
+        <li><b>Proton number, Z</b>: the number of protons in the nucleus. It identifies the element.</li>
+        <li><b>Nucleon number, A</b>: the total number of protons and neutrons in the nucleus.</li>
+        <li>In nuclide notation A sits at the upper left, Z at the lower left and the charge at the upper right.</li>
+      </ul>
+      <div class="def">Protons = Z &nbsp;·&nbsp; Neutrons = A − Z &nbsp;·&nbsp; Electrons = Z − q<br>q is the signed charge: +3 for Al³⁺, −1 for Cl⁻</div>
+      <div class="scroll"><table>
+        <thead><tr><th>Species</th><th>Protons</th><th>Neutrons</th><th>Electrons</th></tr></thead>
+        <tbody>
+          <tr><td>²³Na</td><td>11</td><td>12</td><td>11</td></tr>
+          <tr><td>²³Na⁺</td><td>11</td><td>12</td><td>10</td></tr>
+          <tr><td>³⁵Cl⁻</td><td>17</td><td>18</td><td>18</td></tr>
+          <tr><td>⁵⁶Fe³⁺</td><td>26</td><td>30</td><td>23</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Worked example</h3>
+      <p>How many protons, neutrons and electrons are in ⁶³Cu²⁺ (Z = 29)? Protons = 29. Neutrons = 63 − 29 = 34. A 2+ charge means two electrons lost: 29 − 2 = <b>27</b>.</p>
+      <div class="def">Isotopes are atoms of the same element with the same proton number but different numbers of neutrons.</div>
+      <ul>
+        <li>Isotopes have the <b>same chemical properties</b> because they have the same number of electrons and the same electronic configuration. ³⁵Cl and ³⁷Cl are both [Ne]3s²3p⁵.</li>
+        <li>They have <b>different physical properties</b> that depend on mass, such as density and rate of diffusion.</li>
+        <li>Some isotopes are unstable, but being an isotope does not itself mean being radioactive.</li>
+      </ul>
+      <div class="watch"><h3>Exam watch</h3><p>The same nucleon number does not make isotopes. The proton number must be the same. Do not use electron number to define isotopes either: ³⁵Cl and ³⁵Cl⁻ have the same nucleus and are charge states of the same nuclide. Forming an ion changes the electrons, never the nucleus.</p></div>
+      <div class="real"><h3>In real life</h3>
+        <p>Unstable <b>carbon-14</b> decays at a steady rate, so the fraction left in bone or wood dates it. <b>Fluorine-18</b> is attached to glucose for hospital PET scans, where it lights up fast-growing tumours. Chlorine is about 75% ³⁵Cl and 25% ³⁷Cl, which is why its relative atomic mass is 35.5 and not a whole number.</p></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="ch" data-ch="3" hidden>
+      <p class="eyebrow">Chapter 3 · Beams in an electric field · Notes 1.4</p>
       <h2>Who swerves, and by how much</h2>
       <div class="story"><p>BLOX fires particles between two charged plates. "Same speed for everyone. Watch who swerves."</p></div>
-      <ul>
-        <li><b>Protons</b> (positive) bend towards the <b>negative</b> plate.</li>
-        <li><b>Electrons</b> (negative) bend towards the <b>positive</b> plate, and far more sharply because they are 1840 times lighter.</li>
-        <li><b>Neutrons</b> have no charge and go straight through.</li>
-      </ul>
-      <div class="def">angle of deflection ∝ charge ÷ mass &nbsp;(q/m)</div>
-      <p>Direction comes from the sign of the charge. Size comes from q/m. Pick a particle on the model to compare it with the proton.</p>
-      <h3>Worked example</h3>
-      <p>A beam of protons is deflected by 4.0°. Under the same conditions:</p>
+      <p>The <b>charge</b> decides which way a particle is deflected. The <b>mass</b> helps decide how much.</p>
       <div class="scroll"><table>
-        <thead><tr><th>Particle</th><th>q/m</th><th>Angle</th><th>Towards</th></tr></thead>
+        <thead><tr><th>Particle</th><th>Direction</th><th>Relative deflection at equal speed</th></tr></thead>
         <tbody>
-          <tr><td>¹H⁺</td><td>1/1 = 1</td><td>4.0°</td><td>− plate</td></tr>
+          <tr><td>Proton</td><td>Towards the negative plate</td><td>Small compared with the electron</td></tr>
+          <tr><td>Neutron</td><td>No deflection</td><td>Zero</td></tr>
+          <tr><td>Electron</td><td>Towards the positive plate</td><td>Much larger, about 1840 times the proton's</td></tr>
+        </tbody>
+      </table></div>
+      <div class="def">Same field, same entry speed:<br>magnitude of deflection ∝ |q| / m</div>
+      <ul>
+        <li>Equal charge magnitude, smaller mass → greater deflection.</li>
+        <li>Equal mass, larger charge magnitude → greater deflection.</li>
+        <li>Opposite signs → opposite directions. Use |q|/m for the size only.</li>
+      </ul>
+      <h3>Worked example</h3>
+      <p>A proton ¹H⁺ and a deuteron ²H⁺ enter the same field at equal speed. Both are +1, so both bend towards the negative plate. The deuteron has about twice the mass, so its |q|/m is half as large and the proton is deflected about twice as much. If the proton turns through 4.0°:</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Particle</th><th>|q|/m</th><th>Angle</th><th>Towards</th></tr></thead>
+        <tbody>
+          <tr><td>¹H⁺</td><td>1/1</td><td>4.0°</td><td>− plate</td></tr>
           <tr><td>²H⁺</td><td>1/2</td><td>2.0°</td><td>− plate</td></tr>
           <tr><td>⁴He²⁺</td><td>2/4 = 1/2</td><td>2.0°</td><td>− plate</td></tr>
           <tr><td>¹⁶O²⁻</td><td>2/16 = 1/8</td><td>0.5°</td><td>+ plate</td></tr>
         </tbody>
       </table></div>
-      <div class="watch"><h3>Exam watch</h3><p>Use the <b>nucleon number</b> of the particular isotope as the mass, and state the direction as well as the angle. An ion and its parent atom have the same mass for this purpose.</p></div>
+      <div class="watch"><h3>Exam watch</h3><p><b>Same speed matters.</b> Do not apply this comparison unchanged when the particles are said to have equal kinetic energy. Read the condition in the question before ranking deflections.</p></div>
       <div class="real"><h3>In real life</h3>
-        <p>A mass spectrometer sorts ions by exactly this ratio. It is how airport swabs detect explosive residue, how anti-doping labs find banned drugs, and how relative isotopic masses are measured. Old tube televisions steered a beam of electrons across the screen with fields in the same way.</p></div>
-    </section>
-
-    <!-- 3 -->
-    <section class="ch" data-ch="3" hidden>
-      <p class="eyebrow">Chapter 3 · Proton number, nucleon number, isotopes</p>
-      <h2>Reading an atom's ID</h2>
-      <div class="story"><p>"Every atom carries an ID," says BLOX. "Count the red blocks and you know the element. Go on, build one."</p></div>
-      <ul>
-        <li><b>Proton (atomic) number, Z</b>: number of protons. It fixes the element.</li>
-        <li><b>Nucleon (mass) number, A</b>: protons + neutrons.</li>
-        <li>Neutrons = A − Z.</li>
-        <li>Electrons = Z − (charge). Na⁺ has 11 − 1 = 10. O²⁻ has 8 + 2 = 10.</li>
-      </ul>
-      <div class="def">Isotopes are atoms of the same element with the same number of protons but different numbers of neutrons.</div>
-      <ul>
-        <li>Isotopes have the <b>same chemical properties</b>, because they have the same number and arrangement of electrons.</li>
-        <li>They differ in <b>physical properties</b> that depend on mass, such as density and rate of diffusion.</li>
-        <li>Species with the same number of electrons are <b>isoelectronic</b>: O²⁻, F⁻, Ne, Na⁺ and Mg²⁺ all have 10.</li>
-      </ul>
-      <div class="watch"><h3>Exam watch</h3><p>Changing electrons makes an <b>ion</b>. Changing neutrons makes an <b>isotope</b>. Changing protons makes a <b>different element</b>. The builder lets you make nuclides that do not exist in nature, so use the presets for real ones.</p></div>
-      <div class="real"><h3>In real life</h3>
-        <p><b>Carbon-14</b> decays at a steady rate, so the fraction left in bone or wood dates it. <b>Fluorine-18</b> is attached to glucose for hospital PET scans, where it lights up fast-growing tumours. Chlorine is about 75% ³⁵Cl and 25% ³⁷Cl, which is why its relative atomic mass is 35.5 and not a whole number.</p></div>
+        <p>A mass spectrometer sorts ions by this ratio. It is how airport swabs detect explosive residue, how anti-doping labs find banned drugs, and how relative isotopic masses are measured. Old tube televisions steered a beam of electrons across the screen in the same way.</p></div>
     </section>
 
     <!-- 4 -->
     <section class="ch" data-ch="4" hidden>
-      <p class="eyebrow">Chapter 4 · Shells, subshells, orbitals</p>
+      <p class="eyebrow">Chapter 4 · Orbitals and their shapes · Notes 1.5–1.7</p>
       <h2>Where electrons really live</h2>
       <div class="story"><p>"The rings were a lie. A useful one," says BLOX, wiping them away. "Electrons don't orbit. They live in orbitals."</p></div>
-      <div class="def">An orbital is a region of space around the nucleus where there is a high probability of finding an electron. Each orbital holds at most 2 electrons, with opposite spins.</div>
-      <p>Electrons are organised at three levels: <b>principal quantum shell</b> (n = 1, 2, 3…) → <b>subshell</b> (s, p, d, f) → <b>orbital</b>.</p>
+      <div class="def">An atomic orbital is a region of space associated with a high probability of finding an electron. It is not an electron's path around the nucleus. Each orbital holds at most two electrons.</div>
+      <p>Keep the hierarchy clear: a <b>shell</b> (labelled by the principal quantum number n) contains <b>subshells</b> (s, p, d), and each subshell contains <b>orbitals</b>.</p>
       <div class="scroll"><table>
-        <thead><tr><th>Shell n</th><th>Subshells</th><th>Orbitals (n²)</th><th>Max electrons (2n²)</th></tr></thead>
+        <thead><tr><th>Subshell</th><th>Orbitals</th><th>Max electrons</th><th>Shape</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>1s</td><td>1</td><td>2</td></tr>
-          <tr><td>2</td><td>2s, 2p</td><td>1 + 3 = 4</td><td>8</td></tr>
-          <tr><td>3</td><td>3s, 3p, 3d</td><td>1 + 3 + 5 = 9</td><td>18</td></tr>
-          <tr><td>4</td><td>4s, 4p, 4d, 4f</td><td>1 + 3 + 5 + 7 = 16</td><td>32</td></tr>
+          <tr><td>s</td><td>1</td><td>2</td><td>Spherical</td></tr>
+          <tr><td>p</td><td>3</td><td>6</td><td>Dumbbell, along x, y and z</td></tr>
+          <tr><td>d</td><td>5</td><td>10</td><td>Four-lobed, plus d<sub>z²</sub></td></tr>
         </tbody>
       </table></div>
-      <h3>Shapes you must be able to draw</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Shell</th><th>Subshells needed here</th><th>Max electrons (2n²)</th></tr></thead>
+        <tbody>
+          <tr><td>n = 1</td><td>1s</td><td>2</td></tr>
+          <tr><td>n = 2</td><td>2s, 2p</td><td>8</td></tr>
+          <tr><td>n = 3</td><td>3s, 3p, 3d</td><td>18</td></tr>
+          <tr><td>n = 4</td><td>4s and 4p (higher subshells also exist)</td><td>32</td></tr>
+        </tbody>
+      </table></div>
+      <p>The label 3p⁴ means four electrons in the p subshell of shell 3. It does not mean four p orbitals. A p subshell always has three.</p>
+      <h3>s and p shapes</h3>
       <ul>
-        <li><b>s</b>: spherical and non-directional. 2s is the same shape as 1s, only larger.</li>
-        <li><b>p</b>: dumbbell. Three per subshell, p<sub>x</sub>, p<sub>y</sub>, p<sub>z</sub>, at right angles along the axes.</li>
-        <li><b>d</b>: five per subshell. d<sub>xy</sub>, d<sub>yz</sub>, d<sub>xz</sub> have four lobes <i>between</i> the axes. d<sub>x²−y²</sub> has four lobes <i>along</i> the x and y axes. d<sub>z²</sub> is a dumbbell along z with a ring around its middle.</li>
+        <li>An <b>s</b> orbital is spherically symmetrical about the nucleus.</li>
+        <li>A <b>p</b> orbital is dumbbell-shaped, with two lobes on opposite sides of the nucleus. The three, p<sub>x</sub>, p<sub>y</sub> and p<sub>z</sub>, lie at right angles to one another.</li>
+        <li>Orbitals of the same type get larger and more diffuse as n increases.</li>
+        <li>Orbitals in the same subshell are <b>degenerate</b>: equal in energy in an isolated atom.</li>
       </ul>
-      <h3>Energy</h3>
-      <ul>
-        <li>Orbitals in the same subshell have the same energy (they are <b>degenerate</b>).</li>
-        <li>Within a shell, s &lt; p &lt; d. Higher n means larger orbitals and higher energy.</li>
-        <li>An empty 4s is slightly <b>lower</b> in energy than 3d, so 4s fills first.</li>
-      </ul>
-      <div class="watch"><h3>Exam watch</h3><p>Label the axes on every orbital sketch. For d orbitals the marks go to whether the lobes lie on the axes or between them.</p></div>
+      <h3>The five d shapes (H2 only)</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Orbital</th><th>Where the lobes point</th></tr></thead>
+        <tbody>
+          <tr><td>d<sub>xy</sub></td><td>Between x and y, in the xy plane</td></tr>
+          <tr><td>d<sub>xz</sub></td><td>Between x and z, in the xz plane</td></tr>
+          <tr><td>d<sub>yz</sub></td><td>Between y and z, in the yz plane</td></tr>
+          <tr><td>d<sub>x²−y²</sub></td><td>Along the x and y axes</td></tr>
+          <tr><td>d<sub>z²</sub></td><td>Along z, with a ring in the xy plane</td></tr>
+        </tbody>
+      </table></div>
+      <p>On the model, the two colours show the <b>phase</b> of each lobe. They are not positive and negative charge.</p>
+      <div class="watch"><h3>Exam watch</h3><p>Two lobes are still one p orbital, holding two electrons in total and not two per lobe. A drawing is a boundary surface, not a container or a track. Keep the axis labels on every sketch: a clover shape alone cannot tell d<sub>xy</sub> from d<sub>xz</sub> or d<sub>yz</sub>.</p></div>
       <div class="real"><h3>In real life</h3>
-        <p>Because orbitals have fixed energies, an electron moving between two of them absorbs or gives out one exact amount of energy. A ruby is red because Cr³⁺ ions absorb green light as electrons hop between split 3d orbitals. You will meet that again in Transition Elements.</p></div>
+        <p>The direction a d orbital points matters once other atoms approach. In Transition Elements you will see ligands repel some d orbitals more than others, splitting their energies. That split is why a ruby is red: its Cr³⁺ ions absorb green light as electrons move between the two sets.</p></div>
     </section>
 
     <!-- 5 -->
     <section class="ch" data-ch="5" hidden>
-      <p class="eyebrow">Chapter 5 · Electronic configuration</p>
+      <p class="eyebrow">Chapter 5 · Electronic configuration · Notes 1.8–1.13</p>
       <h2>The electron hotel</h2>
       <div class="story"><p>"Think of it as a hotel," says BLOX. "Cheapest floor first. Two guests to a room, facing opposite ways. And nobody shares until every room on the floor has someone in it."</p></div>
-      <ol>
-        <li><b>Aufbau principle.</b> Electrons fill orbitals from the lowest energy up: 1s 2s 2p 3s 3p 4s 3d 4p.</li>
-        <li><b>Pauli exclusion principle.</b> An orbital holds at most two electrons, and they must have opposite spins.</li>
-        <li><b>Hund's rule.</b> Orbitals in a subshell are occupied singly, with parallel spins, before any pairing. This keeps inter-electron repulsion low.</li>
-      </ol>
-      <p>Drag the slider from H to Kr and watch the rooms fill. Then give the atom a charge.</p>
-      <h3>Writing it down</h3>
-      <p>Fill 4s before 3d, but <b>write</b> 3d before 4s: iron is <span class="cfg">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup> 3d<sup>6</sup> 4s<sup>2</sup></span>, or <span class="cfg">[Ar] 3d<sup>6</sup> 4s<sup>2</sup></span>.</p>
-      <h3>Two anomalies to memorise</h3>
+      <h3>Filling order</h3>
+      <div class="def">1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p</div>
+      <p>Within a shell, s is below p, which is below d. For the same type, energy rises with n. Across shells the order interleaves: in K and Ca the 4s orbital lies just below 3d, so 4s fills first.</p>
       <div class="scroll"><table>
-        <thead><tr><th>Element</th><th>Expected</th><th>Actual</th><th>Why</th></tr></thead>
+        <thead><tr><th>Rule</th><th>What to do</th><th>What it prevents</th></tr></thead>
         <tbody>
-          <tr><td>Cr (24)</td><td class="mono">[Ar] 3d⁴ 4s²</td><td class="mono"><b>[Ar] 3d⁵ 4s¹</b></td><td>Six singly occupied orbitals: less inter-electron repulsion, so lower energy.</td></tr>
-          <tr><td>Cu (29)</td><td class="mono">[Ar] 3d⁹ 4s²</td><td class="mono"><b>[Ar] 3d¹⁰ 4s¹</b></td><td>A fully filled 3d subshell is more stable.</td></tr>
+          <tr><td><b>Aufbau principle</b></td><td>Occupy the lowest available energy orbital first.</td><td>Ground-state electrons sitting in higher levels.</td></tr>
+          <tr><td><b>Pauli exclusion principle</b></td><td>At most two electrons per orbital, with opposite spins.</td><td>Three in a box, or a same-spin pair.</td></tr>
+          <tr><td><b>Hund's rule</b></td><td>Fill degenerate orbitals singly, with parallel spins, before pairing.</td><td>Pairing while an equal-energy orbital is empty.</td></tr>
         </tbody>
       </table></div>
+      <p>A box is one orbital and an arrow is one electron. The arrow shows spin, not the direction of travel. The lowest-energy arrangement is the <b>ground state</b>. Any higher-energy arrangement of the same electrons is an <b>excited state</b>.</p>
+      <p>Drag the slider from H to Kr and watch the rooms fill. Then give the atom a charge.</p>
+      <h3>Writing it down</h3>
+      <p>Electrons = Z. Fill in order, respect each capacity, and check that the superscripts add up. Write 3d before 4s: iron is <span class="cfg">1s<sup>2</sup>2s<sup>2</sup>2p<sup>6</sup>3s<sup>2</sup>3p<sup>6</sup>3d<sup>6</sup>4s<sup>2</sup></span>, or <span class="cfg">[Ar]3d<sup>6</sup>4s<sup>2</sup></span>.</p>
+      <p><b>Selenium, Z = 34.</b> [Ar] covers 18. Add 4s², then 3d¹⁰, then four in 4p. Check: 18 + 2 + 10 + 4 = 34. Answer: <span class="mono">[Ar]3d¹⁰4s²4p⁴</span>, with two unpaired 4p electrons.</p>
+      <h3>Chromium and copper</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Atom</th><th>Simple guide suggests</th><th>Actual ground state</th><th>Unpaired electrons</th></tr></thead>
+        <tbody>
+          <tr><td>Cr, Z = 24</td><td class="mono">[Ar]3d⁴4s²</td><td class="mono"><b>[Ar]3d⁵4s¹</b></td><td>6 (five in 3d, one in 4s)</td></tr>
+          <tr><td>Cu, Z = 29</td><td class="mono">[Ar]3d⁹4s²</td><td class="mono"><b>[Ar]3d¹⁰4s¹</b></td><td>1 (the 4s electron)</td></tr>
+        </tbody>
+      </table></div>
+      <p>3d and 4s are close in energy. Half-filled and filled 3d subshells are used to rationalise these two cases. Learn the two configurations and do not extend the idea to other elements. The total stays the same: Cr still has 24 electrons and Cu 29.</p>
       <h3>Ions</h3>
-      <ul>
-        <li>Anions: add electrons to the next available orbital. Cl⁻ is <span class="mono">[Ne] 3s² 3p⁶</span>.</li>
-        <li>Cations: remove from the <b>highest principal quantum shell</b> first. For d-block metals that means <b>4s goes before 3d</b>. Once 3d holds electrons, they repel the 4s electrons to a higher energy.</li>
-        <li>Fe²⁺ is <span class="mono">[Ar] 3d⁶</span>. Fe³⁺ is <span class="mono">[Ar] 3d⁵</span>.</li>
-      </ul>
+      <p>Find the electron count from the signed charge. Main-group cations lose outer-shell electrons. Anions add electrons to the available orbitals. First-row transition-metal cations lose <b>4s before 3d</b>.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Species</th><th>Electron count</th><th>Configuration</th><th>Unpaired</th></tr></thead>
+        <tbody>
+          <tr><td>Mg²⁺</td><td>12 − 2 = 10</td><td class="mono">1s²2s²2p⁶</td><td>0</td></tr>
+          <tr><td>S²⁻</td><td>16 + 2 = 18</td><td class="mono">[Ne]3s²3p⁶</td><td>0</td></tr>
+          <tr><td>Fe²⁺</td><td>26 − 2 = 24</td><td class="mono">[Ar]3d⁶</td><td>4</td></tr>
+          <tr><td>Fe³⁺</td><td>26 − 3 = 23</td><td class="mono">[Ar]3d⁵</td><td>5</td></tr>
+          <tr><td>Cr³⁺</td><td>24 − 3 = 21</td><td class="mono">[Ar]3d³</td><td>3</td></tr>
+          <tr><td>Cu²⁺</td><td>29 − 2 = 27</td><td class="mono">[Ar]3d⁹</td><td>1</td></tr>
+          <tr><td>Mn²⁺</td><td>25 − 2 = 23</td><td class="mono">[Ar]3d⁵</td><td>5</td></tr>
+          <tr><td>Zn²⁺</td><td>30 − 2 = 28</td><td class="mono">[Ar]3d¹⁰</td><td>0</td></tr>
+          <tr><td>Sc³⁺</td><td>21 − 3 = 18</td><td class="mono">[Ar]</td><td>0</td></tr>
+        </tbody>
+      </table></div>
+      <div class="watch"><h3>Exam watch</h3>
+        <p>"4s fills first" does not mean "4s is always lower". Once 3d is occupied (Sc onwards), 3d is the lower orbital, so the 4s electrons are lost first.</p>
+        <p>Do not subtract from the last term blindly. Fe³⁺ is [Ar]3d⁵, not [Ar]3d³4s². Start from the actual atom, including Cr and Cu.</p></div>
+      <h3>Counting orbitals, pairs and unpaired electrons</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Occupation</th><th>Occupied orbitals</th><th>Electron pairs</th><th>Unpaired</th></tr></thead>
+        <tbody>
+          <tr><td>p¹</td><td>1</td><td>0</td><td>1</td></tr><tr><td>p²</td><td>2</td><td>0</td><td>2</td></tr><tr><td>p³</td><td>3</td><td>0</td><td>3</td></tr>
+          <tr><td>p⁴</td><td>3</td><td>1</td><td>2</td></tr><tr><td>p⁵</td><td>3</td><td>2</td><td>1</td></tr><tr><td>p⁶</td><td>3</td><td>3</td><td>0</td></tr>
+        </tbody>
+      </table></div>
+      <p>Phosphorus, <span class="mono">1s²2s²2p⁶3s²3p³</span>, has three occupied spherical s orbitals, six occupied dumbbell-shaped p orbitals and three unpaired electrons. The model shows these counts for any species you pick.</p>
+      <p><b>Isoelectronic</b> species have the same number of electrons. O²⁻, F⁻, Ne, Na⁺ and Mg²⁺ all have ten. Their radii differ: more protons pull the same ten electrons in more strongly, so the radius shrinks from O²⁻ to Mg²⁺.</p>
       <div class="real"><h3>In real life</h3>
-        <p>Lithium is <span class="mono">1s² 2s¹</span>. That single 2s electron leaves easily, and a lithium-ion battery is built on shuttling it. The iron in your haemoglobin is Fe²⁺ (3d⁶). Rust is Fe³⁺ (3d⁵). One electron separates carrying oxygen from flaking off a gate.</p></div>
+        <p>Lithium is <span class="mono">1s²2s¹</span>. That single 2s electron leaves easily, and a lithium-ion battery is built on shuttling it. The iron in your haemoglobin is Fe²⁺ (3d⁶). Rust is Fe³⁺ (3d⁵). One electron separates carrying oxygen from flaking off a gate.</p></div>
     </section>
 
     <!-- 6 -->
     <section class="ch" data-ch="6" hidden>
-      <p class="eyebrow">Chapter 6 · Ionisation energy</p>
+      <p class="eyebrow">Chapter 6 · Ionisation energy · Notes 1.14–1.17</p>
       <h2>The cost of one electron</h2>
       <div class="story"><p>BLOX grabs the outermost electron and pulls. "How hard I have to pull tells you where it lives."</p></div>
-      <div class="def">First ionisation energy: the energy required to remove one mole of electrons from one mole of gaseous atoms to form one mole of singly charged gaseous cations.<br>X(g) → X⁺(g) + e⁻</div>
-      <h3>Three factors</h3>
-      <ul>
-        <li><b>Nuclear charge.</b> More protons pull harder: IE rises.</li>
-        <li><b>Shielding</b> by inner-shell electrons weakens that pull: IE falls.</li>
-        <li><b>Distance</b> from the nucleus. An electron in a higher shell is further out and held less tightly: IE falls.</li>
-      </ul>
+      <div class="def">The first ionisation energy is the energy required to remove one electron from each atom in one mole of gaseous atoms, forming one mole of singly charged gaseous cations.<br>X(g) → X⁺(g) + e⁻ &nbsp;&nbsp; ΔH = IE₁ &gt; 0</div>
+      <p>It is endothermic, because energy is needed to overcome the attraction between the electron and the nucleus. The gaseous state is essential: it separates removing an electron from melting, vaporising or breaking a lattice.</p>
+      <h3>What controls it</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Factor</th><th>Comparison, others similar</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Nuclear charge</td><td>More protons attract the electron more strongly.</td><td>Higher IE</td></tr>
+          <tr><td>Distance / shell</td><td>An electron further from the nucleus is less strongly attracted.</td><td>Lower IE</td></tr>
+          <tr><td>Shielding</td><td>Inner electrons reduce the attraction felt by an outer electron.</td><td>Lower IE</td></tr>
+          <tr><td>Subshell energy</td><td>In the same shell, a higher-energy p electron is easier to remove than an s electron.</td><td>Explains a dip</td></tr>
+          <tr><td>Spin-pair repulsion</td><td>Two electrons in one orbital repel. Removing one relieves it.</td><td>Explains a dip</td></tr>
+        </tbody>
+      </table></div>
+      <div class="def">identify the electron → compare charge, distance and shielding → state the attraction → state the energy needed</div>
       <h3>First ionisation energy, H to Ca</h3>
       <div class="legend"><span><i></i>first IE</span><span><i class="d"></i>dips against the trend</span></div>
       <div class="scroll"><div class="chart" id="chartA"></div></div>
       <details><summary>Show the values as a table</summary><div class="scroll" id="tableA"></div></details>
       <ul>
-        <li><b>Across a period</b> IE generally rises. Nuclear charge increases while shielding stays about the same, so the outer electrons are held more tightly.</li>
-        <li><b>Dip from Group 2 to 13</b> (Be → B, Mg → Al). The electron removed is in a p subshell, which is higher in energy than the s subshell of the same shell.</li>
-        <li><b>Dip from Group 15 to 16</b> (N → O, P → S). The electron removed is one of a pair in the same p orbital. Repulsion between the pair makes it easier to remove.</li>
-        <li><b>Down a group</b> IE falls. Each element has one more shell, so greater distance and shielding outweigh the larger nuclear charge.</li>
+        <li><b>Across a period</b> IE₁ generally rises. Nuclear charge increases while the added electrons enter the same shell, so shielding changes little and the outer electron is more strongly attracted.</li>
+        <li><b>Down a group</b> IE₁ falls. The electron removed is in a shell further out and more shielded, which outweighs the rise in nuclear charge. Li 519, Na 494, K 418 kJ mol⁻¹.</li>
+        <li><b>Ar → K</b> is a sharp fall: removal switches from 3p to a new, more distant 4s shell.</li>
+        <li><b>Sc → Zn</b> barely changes. The electron removed is 4s, and the extra 3d electrons shield it, largely cancelling the rising nuclear charge.</li>
       </ul>
-      <h3>Successive ionisation energies</h3>
-      <div class="rowc" id="succChips"></div>
-      <div class="scroll"><div class="chart" id="chartB"></div></div>
-      <p id="succNote"></p>
-      <ul>
-        <li>Successive IEs always increase. Each electron leaves an ion that is more positive than the last, with the same nuclear charge holding fewer electrons.</li>
-        <li>A <b>large jump</b> means the next electron comes from an inner shell, closer to the nucleus and less shielded. The number of electrons removed before the first large jump is the number of valence electrons, which gives the group.</li>
-      </ul>
-      <div class="watch"><h3>Exam watch</h3><p>Every explanation needs the same chain: nuclear charge, shielding, distance, therefore strength of attraction, therefore energy needed. For the dips, name the subshell and say "higher energy" or "inter-electron repulsion".</p></div>
+      <h3>The two exceptions</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Comparison</th><th>Electron removed</th><th>Why the second is lower</th></tr></thead>
+        <tbody>
+          <tr><td>Be → B<br>Mg → Al</td><td>s in the first, p in the second</td><td>The p electron is higher in energy, further from the nucleus and partly shielded by the s² pair.</td></tr>
+          <tr><td>N → O<br>P → S</td><td>Unpaired p in the first, paired p in the second</td><td>Extra repulsion within the paired orbital outweighs the greater nuclear charge.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Worked example</h3>
+      <p>Why is IE₁ of K lower than that of Na? K loses a 4s electron and Na a 3s electron. The K electron is further from the nucleus and more shielded by inner shells. These effects outweigh K's greater nuclear charge, so the electron is less strongly attracted and less energy is needed.</p>
+      <div class="watch"><h3>Exam watch</h3>
+        <p>Do not swap the two explanations. The Group 13 dip is about subshell energy, not pairing. For P and S the electron is 3p in both, so pairing is the difference.</p>
+        <p>"More protons" alone is not enough, and "a stable full shell" describes a pattern without explaining it. Shielding is not just the number of electrons: inner-shell electrons shield far better than electrons in the same shell.</p></div>
       <div class="real"><h3>In real life</h3>
         <p>Caesium has one of the lowest first ionisation energies of any element, so even visible light knocks its electron out. That made it the standard coating for photocells. Helium has the highest, so nothing takes its electrons. It will not burn, which is why it replaced hydrogen in airships and balloons. Sodium fizzing on water is a low first IE in action.</p></div>
     </section>
 
     <!-- 7 -->
     <section class="ch" data-ch="7" hidden>
-      <p class="eyebrow">Chapter 7 · The answer</p>
+      <p class="eyebrow">Chapter 7 · Successive ionisation energies · Notes 1.18–1.20</p>
+      <h2>Find the jump</h2>
+      <div class="story"><p>"Now strip it," says BLOX. "One electron at a time. Tell me when it suddenly gets hard."</p></div>
+      <p>Press <b>Remove next electron</b> on the model and watch the energy for each step.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Process</th><th>Equation</th></tr></thead>
+        <tbody>
+          <tr><td>First ionisation of Mg</td><td class="mono">Mg(g) → Mg⁺(g) + e⁻</td></tr>
+          <tr><td>Second ionisation of Mg</td><td class="mono">Mg⁺(g) → Mg²⁺(g) + e⁻</td></tr>
+          <tr><td>nth ionisation of X</td><td class="mono">X<sup>(n−1)+</sup>(g) → X<sup>n+</sup>(g) + e⁻</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li><b>Successive IEs always increase.</b> The nuclear charge is unchanged but there are fewer electrons, so there is less inter-electron repulsion and shielding. The remaining electrons are held more strongly.</li>
+        <li><b>A particularly large jump</b> occurs when removal starts from an inner principal shell, where the electron is closer to the nucleus and less shielded.</li>
+      </ul>
+      <div class="rowc" id="succChips"></div>
+      <div class="scroll"><div class="chart" id="chartB"></div></div>
+      <p id="succNote"></p>
+      <h3>Method</h3>
+      <ol>
+        <li>Work out the rise from each value to the next. The largest rise marks the change of shell.</li>
+        <li>Count the electrons removed before it. That is the number of outer-shell electrons.</li>
+        <li>Map it to the group: 1 → Group 1, 2 → Group 2, 3 → Group 13, 4 → 14, 5 → 15, 6 → 16, 7 → 17, 8 → 18.</li>
+        <li>Use the period, proton number or other data in the question to name the element.</li>
+      </ol>
+      <h3>Worked example</h3>
+      <p>The first five ionisation energies of a Period 3 element are 790, 1580, 3230, 4360 and 16 100 kJ mol⁻¹. The rises are 790, 1650, 1130 and 11 740. The largest comes between IE₄ and IE₅, so four electrons were removed before it: Group 14. In Period 3 that is 3s²3p², so 2 + 8 + 4 = 14 electrons. <b>Silicon</b>, <span class="mono">1s²2s²2p⁶3s²3p²</span>.</p>
+      <div class="watch"><h3>Exam watch</h3>
+        <p>One step removes one electron. Mg(g) → Mg²⁺(g) + 2e⁻ is the <i>sum</i> of the first and second ionisation energies.</p>
+        <p>On a lg(IE) axis, equal steps are equal ratios, so a small-looking jump can be a large factor. Read the values.</p>
+        <p>Do not overclaim from one jump. Two electrons before the jump does not separate Mg from Ca. Scandium (632, 1240, 2390, then 7110) also jumps after the third. Use what the question says about the period or proton number.</p></div>
+      <h3>Unfamiliar contexts</h3>
+      <p>Questions often supply a new rule and ask you to apply it. Underline the rule, find the relevant particle counts or orbital electrons, apply it, then check every condition. Example: "an atom is magnetic if it has at least one unpaired electron". N is 1s²2s²2p³ with three unpaired, so it fits. Ne is 1s²2s²2p⁶ with all paired, so it does not.</p>
+      <div class="real"><h3>In real life</h3>
+        <p>These jumps are the experimental evidence that shells are real. Nobody has seen a shell. Chemists measured how much energy each electron costs to remove, and the pattern of 2, 8, 8 fell out of the numbers.</p></div>
+    </section>
+
+    <!-- 8 -->
+    <section class="ch" data-ch="8" hidden>
+      <p class="eyebrow">Chapter 8 · The answer</p>
       <h2>Why the flame turned yellow</h2>
       <div class="story">
         <p>Kai is full size again, spatula still in hand.</p>
-        <p>"The flame's heat kicks sodium's outer electron from 3s up to 3p. It can't stay. It drops back, and pays out the difference as light. The gap is always the same size, so the light is always the same colour."</p>
+        <p>"The flame's heat kicks sodium's outer electron from 3s up to 3p. That's an excited state, and it can't last. The electron drops back to the ground state and pays out the difference as light. The gap is always the same size, so the light is always the same colour."</p>
         <p>BLOX beeps. "589 nanometres. Yellow. Now wipe the bench."</p>
       </div>
-      <p>Electrons occupy orbitals with fixed energies. Different elements have different gaps, so each gives its own colour. Flame colours go a little beyond the H2 syllabus, but they rest on this chapter's central idea.</p>
+      <p>Electrons sit in a fixed set of energy levels. Different elements have different gaps, so each gives its own colour. Flame colours go a little beyond the syllabus, but they rest on this chapter's big idea.</p>
       <div class="real"><h3>In real life</h3>
         <p>National Day fireworks are flame tests in the sky: <b>strontium</b> salts for red, <b>barium</b> for green, <b>copper</b> for blue, <b>sodium</b> for yellow. Orange sodium street lamps and red neon signs work the same way, with electricity doing the job of the flame.</p></div>
-      <h3>The chapter on one screen</h3>
+      <h3>The chapter at a glance</h3>
       <div class="recap">
-        <div><b>Particles</b>p: mass 1, charge +1. n: mass 1, charge 0. e⁻: mass 1/1840, charge −1.</div>
-        <div><b>Electric field</b>Angle ∝ q/m. Positive ions go to the − plate, negative to the + plate, neutrons straight on.</div>
-        <div><b>Counting</b>Z = protons. A = protons + neutrons. Electrons = Z − charge. Isotopes differ only in neutrons.</div>
-        <div><b>Orbitals</b>s sphere, p dumbbell ×3, d ×5. Two electrons per orbital, opposite spins. Shell n holds 2n².</div>
-        <div><b>Configuration</b>Fill 1s 2s 2p 3s 3p 4s 3d 4p. Cr is 3d⁵4s¹, Cu is 3d¹⁰4s¹. Cations lose 4s before 3d.</div>
-        <div><b>Ionisation energy</b>Up across a period, down a group. Dips at Groups 13 and 16. Big jump shows the group.</div>
+        <div><b>Atoms and isotopes</b>Nucleus: protons + neutrons. Z fixes the element. A = protons + neutrons. Electrons = Z − q. Isotopes: same Z, different neutrons.</div>
+        <div><b>Beams</b>Sign of charge gives direction. At equal speed, size ∝ |q|/m. Neutrons go straight.</div>
+        <div><b>Orbitals</b>Shell → subshell → orbital. s = 1, p = 3, d = 5 orbitals. Two electrons each. s spherical, p dumbbell.</div>
+        <div><b>Configuration</b>Fill 1s 2s 2p 3s 3p 4s 3d 4p. Aufbau, Pauli, Hund. Cr 3d⁵4s¹, Cu 3d¹⁰4s¹. Ions lose 4s before 3d.</div>
+        <div><b>Ionisation energy</b>One electron per atom, gaseous. Rises across a period, falls down a group. Dips at Group 13 and Group 16.</div>
+        <div><b>Using the evidence</b>Successive IEs show the shells. Big jump = new inner shell. Jump position gives the group.</div>
       </div>
+      <h3>Common exam traps</h3>
+      <ul>
+        <li>The same nucleon number does not make isotopes. The proton number must be the same.</li>
+        <li>Do not explain the Group 13 dip with pairing. The p electron is simply higher in energy than the s electron.</li>
+        <li>Greater nuclear charge alone does not explain an ionisation-energy change. Compare shielding, distance and subshell too.</li>
+        <li>Write the configuration of the neutral atom first, then remove electrons for the ion.</li>
+      </ul>
       <h3>Check yourself</h3>
       <div id="quiz" style="display:flex;flex-direction:column;gap:10px"></div>
     </section>
@@ -404,7 +536,7 @@ details{font-size:.86rem} summary{cursor:pointer;font:.76rem var(--f-mono);color
       <button class="btn ghost" id="prev">← Back</button>
       <button class="btn big" id="next">Shrink down →</button>
     </div>
-    <p class="src">Built from the Singapore H2 Chemistry (9729) Atomic Structure syllabus. Ionisation energies in kJ mol⁻¹ are standard data-booklet values. 3D models are schematic and not to scale.</p>
+    <p class="src">Follows the <a href="https://chermistry.com/alchem/notes/atomic-structure/?level=h2" style="color:inherit">chermistry.com Atomic Structure revision notes</a>, concepts 1.1 to 1.20, for the 2026 H2 syllabus (9476). First ionisation energies and the first four successive values are Data Booklet figures. Later successive values are literature figures. 3D models are schematic and not to scale.</p>
   </article>
 </div>
 
@@ -417,15 +549,17 @@ const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ───────── data ───────── */
-const CH=['Hook','Particles','Electric field','Isotopes','Orbitals','Configuration','Ionisation energy','Answer'];
-const FIG=['Fig. 0 · school lab','Fig. 1 · sodium-23','Fig. 2 · parallel charged plates','Fig. 3 · nuclide builder','Fig. 4 · orbital shapes','Fig. 5 · energy-level diagram','Fig. 6 · removing an electron','Fig. 7 · emission'];
-const NEXT=['Shrink down →','Fire the beam →','Build an atom →','Erase the rings →','Check in the electrons →','Pull one off →','Back to the lab →','Start again ↺'];
+const CH=['Hook','Inside the atom','Isotopes','Beams','Orbitals','Configuration','Ionisation energy','Find the jump','Answer'];
+const FIG=['Fig. 0 · school lab','Fig. 1 · sodium-23','Fig. 2 · nuclide builder','Fig. 3 · parallel charged plates','Fig. 4 · orbital shapes','Fig. 5 · energy-level diagram','Fig. 6 · removing an electron','Fig. 7 · successive ionisation','Fig. 8 · emission'];
+const NEXT=['Shrink down →','Build an atom →','Fire the beam →','Erase the rings →','Check in the electrons →','Pull one off →','Strip it bare →','Back to the lab →','Start again ↺'];
 const EL='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr'.split(' ');
 const NAME='hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton'.split(' ');
-const IE1=[1312,2372,520,900,801,1086,1402,1314,1681,2081,496,738,578,786,1012,1000,1251,1521,419,590];
-const SUCC={Na:[496,4562,6910,9543,13354,16613,20117,25496,28932,141362,159076],
-            Mg:[738,1451,7733,10543,13630,18020,21711,25661,31653,35458,169988,189368],
-            Al:[578,1817,2745,11577,14842,18379,23326,27465,31853,38473,42647,201266,222316]};
+const IE1=[1310,2370,519,900,799,1090,1400,1310,1680,2080,494,736,577,786,1060,1000,1260,1520,418,590];
+const SUCC={Na:[494,4560,6940,9540,13354,16613,20117,25496,28932,141362,159076],
+            Mg:[736,1450,7740,10500,13630,18020,21711,25661,31653,35458,169988,189368],
+            Al:[577,1820,2740,11600,14842,18379,23326,27465,31853,38473,42647,201266,222316],
+            Si:[786,1580,3230,4360,16091,19805,23780,29287,33878,38726,45962,50502,235196,257923]};
+const sub=s=>String(s).replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]);
 const SUB=[['1s',1,0,2],['2s',2,0,2],['2p',2,1,6],['3s',3,0,2],['3p',3,1,6],['4s',4,0,2],['3d',3,2,10],['4p',4,1,6]];
 const ANION={1:1,7:3,8:2,9:1,15:3,16:2,17:1,34:2,35:1};
 const qStr=q=>q===0?'':(Math.abs(q)>1?Math.abs(q):'')+(q>0?'+':'−');
@@ -471,7 +605,7 @@ function go(i,first){
   hooks.enter(cur,first);
 }
 $('#prev').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
-document.addEventListener('keydown',e=>{if(e.target.matches('input,button'))return;if(e.key==='ArrowRight')go(Math.min(cur+1,7));if(e.key==='ArrowLeft')go(Math.max(cur-1,0));});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,button'))return;if(e.key==='ArrowRight')go(Math.min(cur+1,8));if(e.key==='ArrowLeft')go(Math.max(cur-1,0));});
 
 /* ───────── charts ───────── */
 function tipify(wrap){
@@ -496,7 +630,7 @@ function drawA(){
   s+='<text x="'+l+'" y="'+(H-4)+'">element, in order of proton number</text></svg>';
   const w=$('#chartA');w.innerHTML=s;tipify(w);
 }
-let succSel='Na';
+let succSel='Mg',k7=0;hooks.succ=()=>drawB();
 function drawB(){
   const d=SUCC[succSel],N=d.length,W=600,H=250,l=46,r=14,t=26,b=34,x=i=>l+18+i*(W-l-r-36)/(N-1),y=v=>H-b-(v-2.5)/3*(H-t-b),lg=d.map(Math.log10);
   let j=0,best=0;for(let i=0;i<5;i++){const k=d[i+1]/d[i];if(k>best){best=k;j=i;}}
@@ -504,22 +638,24 @@ function drawB(){
   for(let v=2.5;v<=5.5;v+=.5)s+='<line class="'+(v>2.5?'gl':'ax')+'" x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(l-6)+'" y="'+(y(v)+3)+'" text-anchor="end">'+v.toFixed(1)+'</text>';
   s+='<polyline class="ser" points="'+lg.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
   s+='<line class="jump" x1="'+x(j)+'" y1="'+y(lg[j])+'" x2="'+x(j+1)+'" y2="'+y(lg[j+1])+'"/>';
-  d.forEach((v,i)=>{s+='<circle class="pt" cx="'+x(i)+'" cy="'+y(lg[i])+'" r="4"/><text x="'+x(i)+'" y="'+(H-b+14)+'" text-anchor="middle">'+(i+1)+'</text><circle class="hit" cx="'+x(i)+'" cy="'+y(lg[i])+'" r="13" data-tip="IE'+(i+1)+' of '+succSel+': '+v.toLocaleString('en-US')+' kJ mol⁻¹"/>';});
+  d.forEach((v,i)=>{s+=(i===k7-1?'<circle class="sel" cx="'+x(i)+'" cy="'+y(lg[i])+'" r="9"/>':'')+'<circle class="pt" cx="'+x(i)+'" cy="'+y(lg[i])+'" r="4"/><text x="'+x(i)+'" y="'+(H-b+14)+'" text-anchor="middle">'+(i+1)+'</text><circle class="hit" cx="'+x(i)+'" cy="'+y(lg[i])+'" r="13" data-tip="IE'+(i+1)+' of '+succSel+': '+v.toLocaleString('en-US')+' kJ mol⁻¹"/>';});
   s+='<text x="'+l+'" y="'+(H-4)+'">number of the electron removed</text></svg>';
   const w=$('#chartB');w.innerHTML=s;tipify(w);
-  const g={Na:1,Mg:2,Al:13}[succSel];
-  $('#succNote').innerHTML='<b>'+succSel+':</b> the first large jump comes after electron '+(j+1)+' (IE rises about '+best.toFixed(1)+' times). So '+succSel+' has '+(j+1)+' valence electron'+(j?'s':'')+' and is in <b>Group '+g+'</b>. The second jump, near the end, is where removal reaches the 1s shell.';
+  const g={Na:1,Mg:2,Al:13,Si:14}[succSel];$$('[data-succ]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.succ===succSel));
+  $('#succNote').innerHTML='<b>'+succSel+':</b> the first large jump comes after electron '+(j+1)+' (IE rises about '+best.toFixed(1)+' times). So '+succSel+' has '+(j+1)+' valence electron'+(j?'s':'')+' and is in <b>Group '+g+'</b>. The second jump, near the end, is where removal reaches the 1s shell. The axis is logarithmic, so read the values, not the heights.';
 }
-['Na','Mg','Al'].forEach(k=>{const b=document.createElement('button');b.className='chip';b.textContent=k;b.onclick=()=>{succSel=k;$$('#succChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));drawB();};b.setAttribute('aria-pressed',k==='Na');$('#succChips').appendChild(b);});
+['#succChips','#jumpChips'].forEach(w=>['Na','Mg','Al','Si'].forEach(k=>{const b=document.createElement('button');b.className='chip';b.textContent=k;b.dataset.succ=k;b.onclick=()=>{succSel=k;k7=0;hooks.succ();};$(w).appendChild(b);}));
 drawA();drawB();
 $('#tableA').innerHTML='<table><thead><tr><th>Z</th><th>Element</th><th>First IE / kJ mol⁻¹</th></tr></thead><tbody>'+IE1.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+EL[i]+'</td><td>'+v+'</td></tr>').join('')+'</tbody></table>';
 
 /* ───────── quiz ───────── */
 const QUIZ=[
- ['Same speed, same field. Which ion is deflected through the largest angle?',['¹H⁺','²H⁺','⁴He²⁺','⁷Li⁺'],0,'¹H⁺ has the largest q/m (1/1). ²H⁺ and ⁴He²⁺ both have 1/2, and ⁷Li⁺ has 1/7.'],
- ['What is the electronic configuration of Fe²⁺? (Fe: Z = 26)',['[Ar] 3d⁴ 4s²','[Ar] 3d⁶','[Ar] 3d⁵ 4s¹','[Ar] 3d⁶ 4s²'],1,'Fe is [Ar] 3d⁶ 4s². Cations lose the 4s electrons first, leaving [Ar] 3d⁶.'],
- ['An element has successive IEs of 578, 1817, 2745 and 11 577 kJ mol⁻¹. Which group is it in?',['Group 1','Group 2','Group 13','Group 14'],2,'The large jump comes after the third electron, so there are three valence electrons: Group 13 (this is aluminium).'],
- ['Why is the first IE of sulfur lower than that of phosphorus?',['S has a smaller nuclear charge','The S electron is in a higher shell','Repulsion between paired 3p electrons in S','S has more shielding shells'],2,'S is 3p⁴, so one 3p orbital holds a pair. Inter-electron repulsion in that orbital makes one of them easier to remove than P\'s unpaired 3p³ electrons.']
+ ['Same speed, same field. Which ion is deflected most?',['¹H⁺','²H⁺','⁴He²⁺','⁷Li⁺'],0,'¹H⁺ has the largest |q|/m (1/1). ²H⁺ and ⁴He²⁺ both have 1/2, and ⁷Li⁺ has 1/7.'],
+ ['How many electrons are in ⁶³Cu²⁺? (Cu: Z = 29)',['27','29','31','34'],0,'Electrons = Z − q = 29 − 2 = 27. The 34 is the neutron count.'],
+ ['What is the electronic configuration of Fe³⁺? (Fe: Z = 26)',['[Ar]3d³4s²','[Ar]3d⁵','[Ar]3d⁶','[Ar]3d⁴4s¹'],1,'Fe is [Ar]3d⁶4s². The two 4s electrons leave first, then one 3d electron: [Ar]3d⁵.'],
+ ['How many unpaired electrons does Cr³⁺ have? (Cr: Z = 24)',['1','3','4','6'],1,'Start from Cr, [Ar]3d⁵4s¹. Remove the 4s electron and two 3d electrons to get [Ar]3d³: three electrons, each in its own d orbital.'],
+ ['A Period 3 element has successive IEs of about 580, 1820, 2740 and 11 600 kJ mol⁻¹. Which element is it?',['Magnesium','Aluminium','Silicon','Phosphorus'],1,'The large jump comes after the third electron, so there are three outer-shell electrons: Group 13. In Period 3 that is aluminium.'],
+ ['Why is the first IE of sulfur lower than that of phosphorus?',['S has a smaller nuclear charge','The S electron is in a higher shell','Repulsion within a paired 3p orbital in S','S has more inner shells'],2,'S is 3p⁴, so one 3p orbital holds a pair. Repulsion within the pair outweighs the greater nuclear charge. In P (3p³) every 3p electron is unpaired.']
 ];
 QUIZ.forEach((q,qi)=>{const d=document.createElement('div');d.className='q';d.innerHTML='<p>'+(qi+1)+'. '+q[0]+'</p><div class="opts">'+q[1].map((o,i)=>'<button class="opt" id="q'+qi+'o'+i+'" data-i="'+i+'">'+o+'</button>').join('')+'</div><div class="fb" aria-live="polite"></div>';
   d.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const ok=+b.dataset.i===q[2];$$('.opt',d).forEach(o=>o.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');$('.fb',d).textContent=ok?'Correct. '+q[3]:'Not quite. Try another option.';});
@@ -622,43 +758,58 @@ let bot,kaiArm;
   const tx=new T.CanvasTexture(cv);tx.magFilter=T.NearestFilter;const sm=lam(skin),head=new T.Mesh(boxG,[sm,sm,sm,sm,new T.MeshLambertMaterial({map:tx}),sm]);
   head.scale.setScalar(.8);head.position.set(0,2.72,0);head.add(new T.LineSegments(edgeG,edgeMat));kai.add(head);
   kai.add(block(.88,.26,.88,0x2a1d14,0,3.2,0));lab.add(kai);
-  label('Kai',[0,7],head);
+  label('Kai',[0,8],head);
   // BLOX
   bot=new T.Group();bot.position.set(3.6,3.9,.8);bot.rotation.y=-.5;
   bot.add(block(.9,.9,.9,COL.y));bot.add(block(.62,.3,.06,0x14213a,0,.08,.46));
   const eye=new T.MeshBasicMaterial({color:0x58d6ff});[-.15,.15].forEach(x=>{const m=new T.Mesh(boxG,eye);m.scale.set(.12,.14,.04);m.position.set(x,.08,.5);bot.add(m);});
   bot.add(block(.08,.3,.08,0x6c7890,0,.6,0));bot.add(block(.16,.16,.16,COL.p,0,.8,0));lab.add(bot);
-  label('BLOX',[0,7],bot);
+  label('BLOX',[0,8],bot);
   label('Bunsen flame',[0],new V3(.6,4.3,0));
   label('NaCl',[0],new V3(-1.3,2.9,.5));
-  label('Na: 3p → 3s, 589 nm',[7],new V3(.6,4.3,0));
+  label('Na: 3p → 3s, 589 nm',[8],new V3(.6,4.3,0));
   // fireworks for the finale
   [[0xff4d5a,-5,7.2,'Sr · red'],[0x3ddc84,-1.6,8.6,'Ba · green'],[0x4aa8ff,2,7.6,'Cu · blue'],[0xffc21a,5.2,8.4,'Na · yellow']].forEach((f,k)=>{
     const im=new T.InstancedMesh(boxG,new T.MeshBasicMaterial({color:f[0]}),40),dirs=[],Rf=rng(50+k);
     for(let i=0;i<40;i++){const u=Rf()*2-1,a=Rf()*6.283,q=Math.sqrt(1-u*u);dirs.push(new V3(q*Math.cos(a),u,q*Math.sin(a)));}
-    im.position.set(f[1],f[2],-5);im.visible=false;lab.add(im);bursts.push({im,dirs,off:k*.27});label(f[3],[7],new V3(f[1],f[2]+2.7,-5),true);});
+    im.position.set(f[1],f[2],-5);im.visible=false;lab.add(im);bursts.push({im,dirs,off:k*.27});label(f[3],[8],new V3(f[1],f[2]+2.1,-5),true);});
 })();
 const M4=new T.Matrix4(),Q=new T.Quaternion(),SC=new V3(),PS=new V3();
 function labUpdate(t,dt,rt){
-  const target=cur===7?1:(rt-saltT<3.2?1:0);flameMix+=(target-flameMix)*Math.min(1,dt*5);
+  const target=cur===8?1:(rt-saltT<3.2?1:0);flameMix+=(target-flameMix)*Math.min(1,dt*5);
   flameMat.color.setRGB(.23+.77*flameMix,.63+.13*flameMix,1-.9*flameMix);flameCore.color.setRGB(.75+.25*flameMix,.89+.05*flameMix,1-.5*flameMix);
   for(const f of flame){const k=f.s*(1+.25*Math.sin(rt*9+f.ph))*(1+.35*flameMix);f.m.scale.setScalar(k);f.m.position.set(f.x+Math.sin(rt*7+f.ph)*.03,f.y+(f.y-3.7)*.3*flameMix,f.z);}
   const st=rt-saltT;for(const g of grains){const k=(st-g.d)/.7;g.m.visible=k>0&&k<1;if(g.m.visible)g.m.position.set(-.5+g.ox*(1-k)+1.1*k,4.9-k*k*1.0+Math.sin(k*3.14)*.5,g.oz*(1-k));}
   kaiArm.rotation.z=1.25+(st<1?Math.sin(st*18)*.12:0);
   bot.position.y=3.9+Math.sin(t*1.6)*.15;
-  for(const b of bursts){b.im.visible=cur===7;if(!b.im.visible)continue;const ph=(t*.42+b.off)%1,r=(1-Math.pow(1-ph,3))*2.3,s=(1-ph)*.24;
+  for(const b of bursts){b.im.visible=cur===8;if(!b.im.visible)continue;const ph=(t*.42+b.off)%1,r=(1-Math.pow(1-ph,3))*2.3,s=(1-ph)*.24;
     b.dirs.forEach((d,i)=>{PS.copy(d).multiplyScalar(r);PS.y-=ph*ph*.7;SC.setScalar(Math.max(s,.001));M4.compose(PS,Q,SC);b.im.setMatrixAt(i,M4);});b.im.instanceMatrix.needsUpdate=true;}
 }
 $$('[data-salt]').forEach(b=>b.onclick=()=>{saltT=performance.now()/1000;});
 S[0]={g:lab,cam:{p:[6,6.6,12],t:[0,3,0],w:11.5},up:labUpdate};
-S[7]={g:lab,cam:{p:[0,6.4,17],t:[0,4.6,-1.5],w:14.5},up:labUpdate};
+S[8]={g:lab,cam:{p:[0,6.4,17],t:[0,4.6,-1.5],w:14.5},up:labUpdate};
 
 /* ── chapter 1: sodium atom ── */
 const g1=G();const a1=buildAtom(g1,11,12,11);
 label('nucleus: 11 p⁺ + 12 n',[1],a1.nuc);label('electron, e⁻',[1],a1.els[10].m);label('shell (energy level)',[1],()=>tmp.set(-a1.radii[1]*.7,0,a1.radii[1]*.7).applyMatrix4(g1.matrixWorld));
 S[1]={g:g1,cam:{p:[0,7.5,10],t:[0,0,0],w:10},up(t,dt){spin(a1,t);g1.rotation.y+=dt*.12;}};
 
-/* ── chapter 2: electric field ── */
+/* ── chapter 2: nuclide builder ── */
+const g3=G();let a3,st3={p:6,n:8,e:6};const nucLbl=label('',[2],()=>tmp.set(0,0,0));
+function build3(){
+  a3=buildAtom(g3,st3.p,st3.n,st3.e);
+  const A=st3.p+st3.n,q=st3.p-st3.e,sym=EL[st3.p-1];
+  $('#nuc').innerHTML='<span class="az"><span>'+A+'</span><span>'+st3.p+'</span></span>'+sym+'<sup>'+qStr(q)+'</sup>';
+  $('#nucRead').innerHTML='<b>'+NAME[st3.p-1]+'-'+A+'</b> · '+(q===0?'neutral atom':(q>0?'cation':'anion')+', charge '+qStr(q))+'<br>Z = '+st3.p+' · A = '+A+' · neutrons = '+st3.n+' · electrons = '+st3.e;
+  $$('.step').forEach(s=>$('output',s).textContent=st3[s.dataset.k]);
+  nucLbl.set(st3.p+' p⁺ + '+st3.n+' n');
+}
+$$('.step').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k,lim={p:[1,20],n:[0,24],e:[0,20]}[k];st3[k]=Math.max(lim[0],Math.min(lim[1],st3[k]+ +b.dataset.d));build3();}));
+[['¹²C',6,6,6],['¹⁴C',6,8,6],['³⁵Cl',17,18,17],['³⁷Cl',17,20,17],['³⁵Cl⁻',17,18,18],['²³Na⁺',11,12,10],['²⁷Al³⁺',13,14,10],['¹⁸F',9,9,9]].forEach(p=>{const b=document.createElement('button');b.className='chip';b.textContent=p[0];b.onclick=()=>{st3={p:p[1],n:p[2],e:p[3]};build3();};$('#presets').appendChild(b);});
+build3();
+S[2]={g:g3,cam:{p:[0,8,10.5],t:[0,-.6,0],w:11},up(t,dt){spin(a3,t);g3.rotation.y+=dt*.1;}};
+
+/* ── chapter 3: electric field ── */
 const g2=G();const SPEC=[
  {id:'¹H⁺',q:1,m:1},{id:'n',q:0,m:1},{id:'e⁻',q:-1,m:1/1840},{id:'²H⁺',q:1,m:2},{id:'⁴He²⁺',q:2,m:4},{id:'⁷Li⁺',q:1,m:7},{id:'¹⁶O²⁻',q:-2,m:16},{id:'²⁷Al³⁺',q:3,m:27}];
 let fSel=SPEC[0],fLine,fPts=[],fBall,refPts;
@@ -669,11 +820,11 @@ function traj(s){const vs=Math.max(-6,Math.min(6,s)),pts=[];
 (function(){
   g2.add(block(8,.3,3,COL.p,0,2.6,0));g2.add(block(8,.3,3,0x3b6cf6,0,-2.6,0));
   g2.add(block(1.2,.8,.8,0x5a6680,-6.8,0,0));g2.add(block(.5,.3,.3,0x2c3b57,-6,0,0));
-  label('+ plate',[2],new V3(-3.4,2.85,1.5),true);label('− plate',[2],new V3(-3.4,-2.35,1.5),true);label('source',[2],new V3(-6.8,.5,0),true);
+  label('+ plate',[3],new V3(-3.4,2.85,1.5),true);label('− plate',[3],new V3(-3.4,-2.35,1.5),true);label('source',[3],new V3(-6.8,.5,0),true);
   refPts=traj(1);const rl=new T.Line(new T.BufferGeometry().setFromPoints(refPts),dashMat);rl.computeLineDistances();g2.add(rl);
-  label('¹H⁺ reference, 4.0°',[2],refPts[refPts.length-1]);
+  label('¹H⁺ reference, 4.0°',[3],refPts[refPts.length-1]);
   fBall=new T.Mesh(ballG,lam(COL.p));fBall.scale.setScalar(.5);g2.add(fBall);
-  const end=label('',[2],()=>fPts[fPts.length-1]||tmp.set(0,0,0));
+  const end=label('',[3],()=>fPts[fPts.length-1]||tmp.set(0,0,0));
   SPEC.forEach(sp=>{const b=document.createElement('button');b.className='chip';b.textContent=sp.id;b.onclick=()=>pick(sp);$('#fieldChips').appendChild(b);sp.b=b;});
   function pick(sp){fSel=sp;SPEC.forEach(s=>s.b.setAttribute('aria-pressed',s===sp));
     if(fLine){g2.remove(fLine);fLine.geometry.dispose();}
@@ -683,34 +834,19 @@ function traj(s){const vs=Math.max(-6,Math.min(6,s)),pts=[];
     const r=$('#fieldRead');
     if(sp.q===0)r.innerHTML='<b>n</b>: no charge, so no force. Passes straight through.';
     else if(sp.m<1)r.innerHTML='<b>e⁻</b>: q/m is 1840 × the proton\'s. It swerves to the <b>+ plate</b> almost at once (sketch not to scale).';
-    else{const a=Math.abs(s)*4;r.innerHTML='<b>'+sp.id+'</b>: q/m = '+Math.abs(sp.q)+'/'+sp.m+' → '+(Math.abs(s)===1?'':Math.abs(s).toFixed(3).replace(/0+$/,'')+' × 4.0° = ')+'<b>'+a.toFixed(a<1?2:1)+'°</b> towards the <b>'+(sp.q>0?'−':'+')+' plate</b>';}
+    else{const a=Math.abs(s)*4;r.innerHTML='<b>'+sp.id+'</b>: |q|/m = '+Math.abs(sp.q)+'/'+sp.m+' → '+(Math.abs(s)===1?'':Math.abs(s).toFixed(3).replace(/0+$/,'')+' × 4.0° = ')+'<b>'+a.toFixed(a<1?2:1)+'°</b> towards the <b>'+(sp.q>0?'−':'+')+' plate</b>';}
   }
   pick(SPEC[4]);
 })();
-S[2]={g:g2,cam:{p:[0,1.2,17],t:[.3,0,0],w:15.5},up(t){const k=reduced?.8:(t*.5)%1,f=k*(fPts.length-1),i=Math.floor(f);fBall.position.lerpVectors(fPts[i],fPts[Math.min(i+1,fPts.length-1)],f-i);}};
-
-/* ── chapter 3: nuclide builder ── */
-const g3=G();let a3,st3={p:6,n:8,e:6};const nucLbl=label('',[3],()=>tmp.set(0,0,0));
-function build3(){
-  a3=buildAtom(g3,st3.p,st3.n,st3.e);
-  const A=st3.p+st3.n,q=st3.p-st3.e,sym=EL[st3.p-1];
-  $('#nuc').innerHTML='<span class="az"><span>'+A+'</span><span>'+st3.p+'</span></span>'+sym+'<sup>'+qStr(q)+'</sup>';
-  $('#nucRead').innerHTML='<b>'+NAME[st3.p-1]+'-'+A+'</b> · '+(q===0?'neutral atom':(q>0?'cation':'anion')+', charge '+qStr(q))+'<br>Z = '+st3.p+' · A = '+A+' · neutrons = '+st3.n+' · electrons = '+st3.e;
-  $$('.step').forEach(s=>$('output',s).textContent=st3[s.dataset.k]);
-  nucLbl.set(st3.p+' p⁺ + '+st3.n+' n');
-}
-$$('.step').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k,lim={p:[1,20],n:[0,24],e:[0,20]}[k];st3[k]=Math.max(lim[0],Math.min(lim[1],st3[k]+ +b.dataset.d));build3();}));
-[['¹²C',6,6,6],['¹⁴C',6,8,6],['³⁵Cl',17,18,17],['³⁷Cl',17,20,17],['²³Na⁺',11,12,10],['¹⁶O²⁻',8,8,10],['¹⁸F',9,9,9]].forEach(p=>{const b=document.createElement('button');b.className='chip';b.textContent=p[0];b.onclick=()=>{st3={p:p[1],n:p[2],e:p[3]};build3();};$('#presets').appendChild(b);});
-build3();
-S[3]={g:g3,cam:{p:[0,8,10.5],t:[0,-.6,0],w:11},up(t,dt){spin(a3,t);g3.rotation.y+=dt*.1;}};
+S[3]={g:g2,cam:{p:[0,1.2,17],t:[.3,0,0],w:15.5},up(t){const k=reduced?.8:(t*.5)%1,f=k*(fPts.length-1),i=Math.floor(f);fBall.position.lerpVectors(fPts[i],fPts[Math.min(i+1,fPts.length-1)],f-i);}};
 
 /* ── chapter 4: orbitals as voxel clouds ── */
 const g4=G(),orbHold=new T.Group();g4.add(orbHold);let orbMesh;
-const ex=(r,a)=>Math.exp(-r/a);
+const ex=(r,a)=>Math.exp(-r/a),phA=new T.Color(COL.e),phB=new T.Color(COL.o);
 const ORB=[
  ['1s',COL.y,(x,y,z,r)=>r<.34?1:0,.5,'<b>1s</b>: spherical. The electron is equally likely to be found in any direction.'],
- ['2s',COL.y,(x,y,z,r)=>r<.58?1:0,.5,'<b>2s</b>: same shape as 1s, but larger and higher in energy.'],
- ['2pₓ',COL.e,(x,y,z,r)=>x*ex(r,.22),.42,'<b>2pₓ</b>: dumbbell along the x-axis. Zero electron density at the nucleus.'],
+ ['2s',COL.y,(x,y,z,r)=>r<.58?1:0,.5,'<b>2s</b>: still spherical, but larger and more diffuse than 1s.'],
+ ['2pₓ',COL.e,(x,y,z,r)=>x*ex(r,.22),.42,'<b>2pₓ</b>: dumbbell along the x-axis. Two lobes, one orbital, two electrons at most. Colours show phase.'],
  ['2p_y',COL.e,(x,y,z,r)=>y*ex(r,.22),.42,'<b>2p_y</b>: identical dumbbell, along the y-axis.'],
  ['2p_z',COL.e,(x,y,z,r)=>z*ex(r,.22),.42,'<b>2p_z</b>: identical dumbbell, along the z-axis. The three 2p orbitals have equal energy.'],
  ['3d_xy',COL.v,(x,y,z,r)=>x*y*ex(r,.16),.4,'<b>3d_xy</b>: four lobes in the xy plane, <b>between</b> the x and y axes.'],
@@ -725,8 +861,10 @@ function buildOrb(o){
   const th=mx*o[3],at=(i,j,k)=>i>=0&&j>=0&&k>=0&&i<N&&j<N&&k<N&&v[(i*N+j)*N+k]>=th,pts=[];
   for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++)if(at(i,j,k)&&!(at(i+1,j,k)&&at(i-1,j,k)&&at(i,j+1,k)&&at(i,j-1,k)&&at(i,j,k+1)&&at(i,j,k-1)))pts.push(i,j,k);
   if(orbMesh){orbHold.remove(orbMesh);orbMesh.dispose&&orbMesh.dispose();}
-  const n=pts.length/3;orbMesh=new T.InstancedMesh(boxG,lam(o[1]),n);const s=sc/H;SC.setScalar(s*.92);
-  for(let a=0;a<n;a++){PS.set((pts[a*3]-H)*s,(pts[a*3+2]-H)*s,(pts[a*3+1]-H)*s);M4.compose(PS,Q,SC);orbMesh.setMatrixAt(a,M4);} // chem z is drawn up
+  const n=pts.length/3;orbMesh=new T.InstancedMesh(boxG,lam(0xffffff),n);const s=sc/H;SC.setScalar(s*.92);
+  for(let a=0;a<n;a++){PS.set((pts[a*3]-H)*s,(pts[a*3+2]-H)*s,(pts[a*3+1]-H)*s);M4.compose(PS,Q,SC);orbMesh.setMatrixAt(a,M4);
+    const x=(pts[a*3]-H)/H,y=(pts[a*3+1]-H)/H,z=(pts[a*3+2]-H)/H;orbMesh.setColorAt(a,o[2](x,y,z,Math.sqrt(x*x+y*y+z*z))>=0?phA:phB);} // chem z is drawn up
+  if(orbMesh.instanceColor)orbMesh.instanceColor.needsUpdate=true;
   orbHold.add(orbMesh);$('#orbRead').innerHTML=o[4];
 }
 (function(){
@@ -760,12 +898,12 @@ function draw5(){
   SUB.forEach(s=>{const k=rooms[s[0]].length,n=c[s[0]];rooms[s[0]].forEach((r,i)=>{r[0].visible=i<Math.min(n,k);r[1].visible=i<n-k;});});
   $$('#qChips .chip').forEach(b=>{const q=+b.dataset.q;b.disabled=!okQ(Z5,q);b.setAttribute('aria-pressed',q===q5);});
   $('#zRange').value=Z5;
+  let occ=0,unp=0;SUB.forEach(s=>{const k=s[3]/2,n=c[s[0]];occ+=Math.min(n,k);unp+=n<=k?n:2*k-n;});
   let note='';
-  if(q5===0&&Z5===24)note=' · anomaly: 3d⁵ 4s¹, not 3d⁴ 4s²';
-  else if(q5===0&&Z5===29)note=' · anomaly: 3d¹⁰ 4s¹, not 3d⁹ 4s²';
-  else if(q5>0&&Z5>=21&&Z5<=30)note=' · 4s electrons leave before 3d';
-  else if(q5===0&&[7,15,33].includes(Z5))note=' · Hund: three unpaired p electrons';
-  $('#cfgRead').innerHTML='<b>'+EL[Z5-1]+sup(qStr(q5))+'</b> · Z = '+Z5+' · '+tx.tot+' e⁻<br><b>'+tx.short+'</b>'+(tx.short!==tx.full&&tx.tot<=20?' = '+tx.full:'')+note;
+  if(q5===0&&Z5===24)note=' · actual ground state, not 3d⁴4s²';
+  else if(q5===0&&Z5===29)note=' · actual ground state, not 3d⁹4s²';
+  else if(q5>0&&Z5>=21&&Z5<=30)note=' · 4s leaves before 3d';
+  $('#cfgRead').innerHTML='<b>'+EL[Z5-1]+sup(qStr(q5))+'</b> · Z = '+Z5+' · '+tx.tot+' e⁻<br><b>'+tx.short+'</b>'+(tx.short!==tx.full&&tx.tot<=20?' = '+tx.full:'')+'<br>'+occ+' occupied orbitals · '+unp+' unpaired'+note;
 }
 $('#zRange').addEventListener('input',e=>{Z5=+e.target.value;draw5();});
 $('#zDown').onclick=()=>{Z5=Math.max(1,Z5-1);draw5();};$('#zUp').onclick=()=>{Z5=Math.min(36,Z5+1);draw5();};
@@ -774,7 +912,7 @@ S[5]={g:g5,cam:{p:[-.1,3.7,15.5],t:[-.1,3.7,0],w:15.5},up(){}};
 
 /* ── chapter 6: ionisation energy ── */
 const g6=G();let a6,out6;const NEU={11:12,12:12,13:14,14:14,15:16,16:16,17:18,18:22};
-const IEN={11:'3s¹. One outer electron, shielded by 10 inner electrons. Lowest in Period 3.',12:'3s². Nuclear charge up, shielding the same: held more tightly than Na.',13:'Dip. The outer electron is in 3p, higher in energy than 3s, so it is easier to remove than Mg\'s.',14:'3p². Nuclear charge keeps rising while shielding stays about constant.',15:'3p³. One electron in each 3p orbital, none paired.',16:'Dip. 3p⁴ has one paired orbital. Repulsion within the pair makes one easier to remove than in P.',17:'3p⁵. Higher nuclear charge again.',18:'3p⁶. Highest nuclear charge in the period, highest first IE.'};
+const IEN={11:'3s¹. One outer electron, shielded by 10 inner electrons. Lowest in Period 3.',12:'3s². Nuclear charge up, shielding the same: held more tightly than Na.',13:'Dip. Al loses a higher-energy 3p electron, further out and partly shielded by the 3s² pair.',14:'3p². Nuclear charge keeps rising while shielding stays about constant.',15:'3p³. One electron in each 3p orbital, none paired.',16:'Dip. S loses one of a 3p pair. Repulsion within the pair outweighs the greater nuclear charge.',17:'3p⁵. Higher nuclear charge again.',18:'3p⁶. Highest nuclear charge in the period, highest first IE.'};
 const arrowG=new T.BufferGeometry().setFromPoints([new V3(),new V3(1,0,0)]),arrow6=new T.Line(arrowG,inkMat);
 const ieLbl=label('',[6],()=>out6?out6.m.getWorldPosition(tmp):tmp.set(0,0,0));
 const zLbl=label('',[6],()=>tmp.set(0,0,0)),shLbl=label('inner shells shield',[6],()=>a6?tmp.set(-a6.radii[1]*.71,0,a6.radii[1]*.71):tmp.set(0,0,0));
@@ -786,6 +924,24 @@ for(let z=11;z<=18;z++){const b=document.createElement('button');b.className='ch
 build6(11);
 S[6]={g:g6,cam:{p:[1.4,8.5,11],t:[1.4,-.4,0],w:14.5},up(t){spin(a6,t);const k=reduced?.6:(t%4)/4,pull=k<.2?0:Math.sin((k-.2)/.8*Math.PI)*2.6,r=out6.r+pull;
   out6.m.position.set(r,0,0);const p=arrowG.attributes.position;p.setXYZ(0,out6.r,0,0);p.setXYZ(1,r,0,0);p.needsUpdate=true;}};
+
+/* ── chapter 7: successive ionisation ── */
+const g7=G(),ZS={Na:11,Mg:12,Al:13,Si:14},fly=block(.26,.26,.26,0,0,0,0,matE);let a7,flyT=-9,flyR=0;
+const z7=label('',[7],()=>tmp.set(0,0,0));
+function build7(){
+  const Z=ZS[succSel],d=SUCC[succSel];a7=buildAtom(g7,Z,NEU[Z],Z-k7);g7.add(fly);fly.visible=false;
+  z7.set('+'+Z+', unchanged');let h;
+  if(k7===0)h='<b>'+succSel+'</b> · '+Z+' e⁻ · nothing removed yet. Take the electrons off one at a time.';
+  else{const sh=e=>e>10?3:e>2?2:1,v=d[k7-1],n=sh(Z-k7+1),pn=sh(Z-k7+2);
+    h='<b>IE'+sub(k7)+' = '+v.toLocaleString('en-US')+'</b> kJ mol⁻¹'+(k7>1?' · '+(v/d[k7-2]).toFixed(1)+' × the one before':'')+'<br>'+
+      (k7>1&&n<pn?'<b>Large jump.</b> This electron came from the inner n = '+n+' shell.':'Removed from the n = '+n+' shell. '+(Z-k7)+' e⁻ left.');}
+  $('#jumpRead').innerHTML=h;$('#jumpGo').disabled=k7>=Z;drawB();
+}
+hooks.succ=build7;
+$('#jumpGo').onclick=()=>{if(k7>=ZS[succSel])return;flyR=a7.radii.length?a7.radii[a7.radii.length-1]:1;flyT=performance.now()/1000;k7++;build7();};
+$('#jumpReset').onclick=()=>{k7=0;build7();};
+build7();
+S[7]={g:g7,cam:{p:[.8,8.5,11],t:[.8,-.4,0],w:12.5},up(t,dt,rt){spin(a7,t);const k=(rt-flyT)/.9;fly.visible=k>=0&&k<1;if(fly.visible)fly.position.set(flyR+k*4.5,0,0);}};
 
 /* ───────── camera + loop ───────── */
 let tw=null,lastW=0;
