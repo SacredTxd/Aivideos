@@ -1,8 +1,8 @@
 <title>Atom Quest H2</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Rubik:wght@600;800&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Rubik:wght@600;800&display=swap">
 <style>
-/* Layout: a sticky graph-paper 3D stage (voxel models + technical labels) beside a scrolling notes panel; one chapter on screen at a time. */
+/* Layout: a sticky graph-paper 3D stage (toon-shaded models + technical labels) beside a scrolling notes panel; one chapter on screen at a time. */
 :root{
   --bg:#eef2f8; --surface:#ffffff; --stage:#f8fafd; --grid:rgba(20,33,58,.075);
   --ink:#14213a; --ink2:#46546f; --muted:#76829a; --line:#d3dbe9;
@@ -11,7 +11,7 @@
   --f-display:"Rubik","Arial Black",system-ui,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-  --f-pixel:"Silkscreen","IBM Plex Mono",ui-monospace,monospace;
+  --f-pixel:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -39,7 +39,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .brand b{font-family:var(--f-display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
 .brand span{font-family:var(--f-pixel);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 6px;scrollbar-width:thin}
-.chip,.btn{font:500 .8rem var(--f-mono);color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);border-radius:4px;padding:5px 9px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 var(--ink)}
+.chip,.btn{font:500 .8rem var(--f-mono);color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 var(--ink)}
 .chip:active,.btn:active{transform:translateY(2px);box-shadow:none}
 .chip[aria-pressed="true"],.chip[aria-current="true"]{background:var(--accent);color:#14213a}
 .chip:disabled{opacity:.35;cursor:not-allowed}
@@ -50,7 +50,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* the 3D stage keeps one light look in both themes: pale sky over graph paper */
 .stage{--stage:#f3f8ff;--grid:rgba(20,33,58,.08);--ink:#14213a;--ink2:#46546f;--muted:#6b7890;--surface:#ffffff;--line:#d3dbe9;--electron:#1677e0;--proton:#d93a40;--neutron:#7f8aa0;color-scheme:light;color:var(--ink);
-  grid-area:stage;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:46vh;min-height:300px;border:1.5px solid #14213a;border-radius:6px;overflow:hidden;
+  grid-area:stage;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:46vh;min-height:300px;border:1.5px solid #14213a;border-radius:14px;overflow:hidden;
   background-color:var(--stage);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(180deg,#cfe6ff 0%,#eef6ff 45%,#fffaf0 100%);background-size:24px 24px,24px 24px,100% 100%}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -215,7 +215,7 @@ details{font-size:.86rem} summary{cursor:pointer;font:.76rem var(--f-mono);color
     <section class="ch" data-ch="1" hidden>
       <p class="eyebrow">Chapter 1 · Inside the atom · Notes 1.1</p>
       <h2>Inside a sodium atom</h2>
-      <div class="story"><p>At this size the atom is almost all nothing. Far below hangs a tight knot of red and grey blocks. Around it, eleven blue specks that never sit still.</p></div>
+      <div class="story"><p>At this size the atom is almost all nothing. Far below hangs a tight cluster of red and grey spheres. Around it, eleven blue specks that never sit still.</p></div>
       <div class="scroll"><table>
         <thead><tr><th>Particle</th><th>Relative mass</th><th>Relative charge</th><th>Position</th></tr></thead>
         <tbody>
@@ -239,7 +239,7 @@ details{font-size:.86rem} summary{cursor:pointer;font:.76rem var(--f-mono);color
     <section class="ch" data-ch="2" hidden>
       <p class="eyebrow">Chapter 2 · Z, A, ions and isotopes · Notes 1.2–1.3</p>
       <h2>Reading an atom's ID</h2>
-      <div class="story"><p>"Every atom carries an ID," says BLOX. "Count the red blocks and you know the element. Go on, build one."</p></div>
+      <div class="story"><p>"Every atom carries an ID," says BLOX. "Count the red ones and you know the element. Go on, build one."</p></div>
       <ul>
         <li><b>Proton number, Z</b>: the number of protons in the nucleus. It identifies the element.</li>
         <li><b>Nucleon number, A</b>: the total number of protons and neutrons in the nucleus.</li>
@@ -670,15 +670,17 @@ if(!window.THREE){noGL();return;}
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(e){noGL();return;}
 const T=THREE,V3=T.Vector3;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,200);
-scene.add(new T.HemisphereLight(0xffffff,0x7788aa,.8));
-const sun=new T.DirectionalLight(0xffffff,.7);sun.position.set(5,10,7);scene.add(sun);
+scene.add(new T.HemisphereLight(0xffffff,0x8fa3c6,.5));
+const sun=new T.DirectionalLight(0xffffff,.62);sun.position.set(7,14,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:45});sun.shadow.radius=4;sun.shadow.bias=-.002;scene.add(sun);
 const controls=T.OrbitControls?new T.OrbitControls(camera,canvas):{target:new V3(),update(){camera.lookAt(this.target);}};
 controls.enableZoom=false;controls.enablePan=false;controls.enableDamping=false;
 
 const COL={p:0xe5484d,n:0x8c96a8,e:0x1f8fff,y:0xf5b800,o:0xff8a4c,v:0x9b5de5,g:0x2fb67c};
-const lam=(c,o)=>new T.MeshLambertMaterial(Object.assign({color:c},o||{}));
+const grad=new T.DataTexture(Uint8Array.from([105,170,225,255]),4,1,T.LuminanceFormat);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;
+const lam=(c,o)=>new T.MeshToonMaterial(Object.assign({color:c,gradientMap:grad},o||{}));
 const boxG=new T.BoxGeometry(1,1,1),edgeG=new T.EdgesGeometry(boxG);
 const edgeMat=new T.LineBasicMaterial({color:0x0e1830,transparent:true,opacity:.55});
 const inkMat=new T.LineBasicMaterial({color:0x14213a});
@@ -688,21 +690,20 @@ theme();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
 new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
-function block(w,h,d,c,x,y,z,mat){const m=new T.Mesh(boxG,mat||lam(c));m.scale.set(w,h,d);m.position.set(x||0,y||0,z||0);m.add(new T.LineSegments(edgeG,edgeMat));return m;}
+function block(w,h,d,c,x,y,z,mat){const m=new T.Mesh(boxG,mat||lam(c));m.scale.set(w,h,d);m.position.set(x||0,y||0,z||0);return m;}
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-// voxel sphere as one merged geometry (surface voxels only), diameter 1
-function voxelBall(r){
-  const inS=(x,y,z)=>x*x+y*y+z*z<=r*r+.6,pts=[];
-  for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)for(let z=-r;z<=r;z++)
-    if(inS(x,y,z)&&!(inS(x+1,y,z)&&inS(x-1,y,z)&&inS(x,y+1,z)&&inS(x,y-1,z)&&inS(x,y,z+1)&&inS(x,y,z-1)))pts.push([x,y,z]);
-  const s=1/(2*r+1),bp=boxG.attributes.position.array,bn=boxG.attributes.normal.array,bi=boxG.index.array;
-  const P=new Float32Array(pts.length*bp.length),N=new Float32Array(pts.length*bn.length),I=new Uint16Array(pts.length*bi.length);
-  pts.forEach((p,k)=>{for(let i=0;i<bp.length;i++){P[k*bp.length+i]=(bp[i]*.94+p[i%3])*s;N[k*bn.length+i]=bn[i];}for(let i=0;i<bi.length;i++)I[k*bi.length+i]=bi[i]+k*24;});
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setIndex(new T.BufferAttribute(I,1));return g;
-}
-const ballG=voxelBall(2),matP=lam(COL.p),matN=lam(COL.n),matE=lam(COL.e);
+// toon kit: smooth spheres and cylinders with an inverted-hull ink outline
+const ballG=new T.SphereGeometry(.5,28,20),cylG=new T.CylinderGeometry(.5,.5,1,28),matP=lam(COL.p),matN=lam(COL.n),matE=lam(0x3aa0ff);
+const outMat=new T.MeshBasicMaterial({color:0x14213a,side:T.BackSide}),haloMat=new T.MeshBasicMaterial({color:0x58b4ff,transparent:true,opacity:.2,depthWrite:false});
+function ink(m,k){const o=new T.Mesh(m.geometry,outMat);o.scale.setScalar(k||1.09);m.add(o);return m;}
+function sph(r,c,x,y,z,sx,sy,sz,mat){const m=new T.Mesh(ballG,mat||lam(c));m.scale.set(2*r*(sx||1),2*r*(sy||1),2*r*(sz||1));m.position.set(x||0,y||0,z||0);return m;}
+function cyl(r,h,c,x,y,z,mat){const m=new T.Mesh(cylG,mat||lam(c));m.scale.set(2*r,h,2*r);m.position.set(x||0,y||0,z||0);return m;}
+function electron(){const m=ink(sph(.15,0,0,0,0,1,1,1,matE),1.14),h=new T.Mesh(ballG,haloMat);h.scale.setScalar(2.1);m.add(h);return m;}
+const blobG=new T.CircleGeometry(1,40),blobMat=(function(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);
+  g.addColorStop(0,'rgba(20,33,58,.20)');g.addColorStop(1,'rgba(20,33,58,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false});})();
+function blob(r,y){const m=new T.Mesh(blobG,blobMat);m.rotation.x=-Math.PI/2;m.scale.setScalar(r);m.position.y=y;return m;}
 function ring(r){const pts=[];for(let i=0;i<=72;i++){const a=i/72*Math.PI*2;pts.push(new V3(Math.cos(a)*r,0,Math.sin(a)*r));}const l=new T.Line(new T.BufferGeometry().setFromPoints(pts),dashMat);l.computeLineDistances();return l;}
-function clear(g){while(g.children.length){const c=g.children.pop();if(c.geometry&&c.geometry!==boxG&&c.geometry!==ballG&&c.geometry!==edgeG)c.geometry.dispose();}}
+function clear(g){while(g.children.length){const c=g.children.pop();if(c.geometry&&c.geometry!==boxG&&c.geometry!==ballG&&c.geometry!==edgeG&&c.geometry!==blobG)c.geometry.dispose();}}
 
 // labels: HTML tags projected from 3D anchors
 const labels=[];
@@ -723,11 +724,12 @@ function buildAtom(g,p,n,e,seed){
   const kinds=[];for(let i=0;i<p;i++)kinds.push(1);for(let i=0;i<n;i++)kinds.push(0);
   for(let i=kinds.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[kinds[i],kinds[j]]=[kinds[j],kinds[i]];}
   let nr=d/2;const nuc=new T.Group();
-  kinds.forEach((k,i)=>{const c=cand[i],m=new T.Mesh(ballG,k?matP:matN);m.scale.setScalar(d);m.position.set(c[0],c[1],c[2]).multiplyScalar(d*.66);nr=Math.max(nr,m.position.length()+d/2);nuc.add(m);});
+  kinds.forEach((k,i)=>{const c=cand[i],m=ink(new T.Mesh(ballG,k?matP:matN),1.07);m.scale.setScalar(d);m.position.set(c[0],c[1],c[2]).multiplyScalar(d*.66);nr=Math.max(nr,m.position.length()+d/2);nuc.add(m);});
   g.add(nuc);
   const els=[],radii=[];let left=e;
   for(let s=0;s<SHELL.length&&left>0;s++){const k=Math.min(left,SHELL[s]);left-=k;const r=nr+.9+s*.85;radii.push(r);g.add(ring(r));
-    for(let i=0;i<k;i++){const m=block(.26,.26,.26,0,0,0,0,matE);g.add(m);els.push({m,r,a:i/k*Math.PI*2+s*.7,s});}}
+    for(let i=0;i<k;i++){const m=electron();g.add(m);els.push({m,r,a:i/k*Math.PI*2+s*.7,s});}}
+  g.add(blob((radii.length?radii[radii.length-1]:nr)+.8,-(nr+1.7)));
   return {nuc,els,radii,nr};
 }
 function spin(a,t){for(const e of a.els){if(e.hold)continue;const an=e.a+t*(.9-e.s*.18);e.m.position.set(Math.cos(an)*e.r,0,Math.sin(an)*e.r);e.m.rotation.y=-an;}}
@@ -735,56 +737,53 @@ function spin(a,t){for(const e of a.els){if(e.hold)continue;const an=e.a+t*(.9-e
 const S=[]; // scene groups by index
 function G(){const g=new T.Group();g.visible=false;scene.add(g);return g;}
 
-/* ── lab (chapters 0 and 7) ── */
+/* ── lab (chapters 0 and 8) ── */
 const lab=G();let flameMix=0,saltT=-9;const flame=[],grains=[],bursts=[];
-const flameMat=new T.MeshBasicMaterial({color:0x3aa0ff}),flameCore=new T.MeshBasicMaterial({color:0xbfe3ff});
+const flameMat=new T.MeshBasicMaterial({color:0x3aa0ff,transparent:true,opacity:.9}),flameCore=new T.MeshBasicMaterial({color:0xbfe3ff});
 let bot,kaiArm;
 (function(){
-  lab.add(block(15,.4,10,0x9fb0c9,0,-.2,0));
-  lab.add(block(7,2,2.6,0x8a6844,0,1,0));lab.add(block(7.5,.3,3,0x2c3b57,0,2.15,0));
-  lab.add(block(.9,.2,.9,0x6c7890,.6,2.4,0));lab.add(block(.3,1.1,.3,0xb8c2d0,.6,3.05,0));
-  const R=rng(7);
-  for(let i=0;i<16;i++){const y=i/15,core=i%3===0,m=new T.Mesh(boxG,core?flameCore:flameMat);const o={m,x:.6+(R()-.5)*.34*(1-y),y:3.7+y*1.3,z:(R()-.5)*.34*(1-y),ph:R()*6,s:.34*(1-y*.7)*(core?.6:1)};flame.push(o);lab.add(m);}
-  // salt shaker
-  lab.add(block(.4,.6,.4,0xf2f4f8,-1.3,2.6,.5));lab.add(block(.44,.14,.44,0x8c96a8,-1.3,2.97,.5));
-  for(let i=0;i<10;i++){const m=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0xffffff}));m.scale.setScalar(.09);m.visible=false;grains.push({m,ox:(R()-.5)*.5,oz:(R()-.5)*.3,d:R()*.35});lab.add(m);}
-  // flasks
-  [[2.4,0x2fb67c],[3,0xe5484d],[-2.6,0x9b5de5]].forEach(f=>{lab.add(block(.5,.6,.5,f[1],f[0],2.6,-.6,lam(f[1],{transparent:true,opacity:.8})));lab.add(block(.2,.35,.2,0xdfe6f2,f[0],3.07,-.6));});
-  // Kai: a generic block figure
-  const kai=new T.Group(),skin=0xf2c79a;kai.position.set(-4.7,0,.4);kai.rotation.y=.5;
-  kai.add(block(.45,1.1,.45,0x263a66,-.26,.55,0));kai.add(block(.45,1.1,.45,0x263a66,.26,.55,0));
-  kai.add(block(1,1.2,.5,COL.g,0,1.7,0));
-  kai.add(block(.4,1.1,.4,skin,-.72,1.72,0));
-  kaiArm=new T.Group();kaiArm.position.set(.72,2.2,0);kaiArm.add(block(.4,1.1,.4,skin,0,-.5,0));kaiArm.rotation.z=1.25;kai.add(kaiArm);
-  const cv=document.createElement('canvas');cv.width=cv.height=32;const cx=cv.getContext('2d');cx.fillStyle='#f2c79a';cx.fillRect(0,0,32,32);cx.fillStyle='#14213a';cx.fillRect(8,11,4,6);cx.fillRect(20,11,4,6);cx.fillRect(11,22,10,3);
-  const tx=new T.CanvasTexture(cv);tx.magFilter=T.NearestFilter;const sm=lam(skin),head=new T.Mesh(boxG,[sm,sm,sm,sm,new T.MeshLambertMaterial({map:tx}),sm]);
-  head.scale.setScalar(.8);head.position.set(0,2.72,0);head.add(new T.LineSegments(edgeG,edgeMat));kai.add(head);
-  kai.add(block(.88,.26,.88,0x2a1d14,0,3.2,0));lab.add(kai);
-  label('Kai',[0,8],head);
-  // BLOX
+  const floor=cyl(9.5,.4,0xa9c3e6,0,-.2,0);lab.add(floor);
+  const top=block(7.6,.3,3,0x34466b,0,2.15,0);lab.add(block(7,2,2.6,0xa67c55,0,1,0),top);
+  lab.add(cyl(.45,.16,0x6c7890,.6,2.38,0),cyl(.14,1,0xc3ccd9,.6,2.95,0));
+  lab.add(cyl(.2,.55,0xf4f6fa,-1.3,2.58,.5),sph(.2,0x8c96a8,-1.3,2.87,.5,1,.5,1));
+  [[2.4,0x2fb67c],[3.1,0xe5484d],[-2.6,0x9b5de5]].forEach(f=>{lab.add(sph(.32,0,f[0],2.62,-.6,1,1,1,lam(f[1],{transparent:true,opacity:.85})),cyl(.09,.42,0xe6ecf5,f[0],3.05,-.6));});
+  // Kai: a rounded cartoon figure
+  const kai=new T.Group(),skin=0xf6c9a0,coat=COL.g;kai.position.set(-4.6,0,.6);kai.rotation.y=.55;
+  [-.22,.22].forEach(x=>kai.add(cyl(.19,.9,0x2b3f6e,x,.5,0),sph(.24,0x1b2540,x,.1,.08,1,.6,1.35)));
+  kai.add(ink(sph(.6,coat,0,1.5,0,1,1.15,.85),1.05),cyl(.15,.8,coat,-.66,1.55,0),sph(.16,skin,-.66,1.1,0));
+  kaiArm=new T.Group();kaiArm.position.set(.58,1.95,0);kaiArm.add(cyl(.15,.85,coat,0,-.42,0),sph(.17,skin,0,-.92,0));kaiArm.rotation.z=1.25;kai.add(kaiArm);
+  const head=ink(sph(.62,skin,0,2.78,0),1.05);kai.add(head,sph(.66,0x2a1d14,0,2.95,-.1,1,.78,1));
+  [-.22,.22].forEach(x=>kai.add(sph(.075,0x14213a,x,2.8,.57,1,1.3,.6),sph(.09,0xf29a9a,x*1.75,2.62,.5,1,.6,.5)));
+  lab.add(kai);label('Kai',[0,8],head);
+  // BLOX: a round hovering bot
   bot=new T.Group();bot.position.set(3.6,3.9,.8);bot.rotation.y=-.5;
-  bot.add(block(.9,.9,.9,COL.y));bot.add(block(.62,.3,.06,0x14213a,0,.08,.46));
-  const eye=new T.MeshBasicMaterial({color:0x58d6ff});[-.15,.15].forEach(x=>{const m=new T.Mesh(boxG,eye);m.scale.set(.12,.14,.04);m.position.set(x,.08,.5);bot.add(m);});
-  bot.add(block(.08,.3,.08,0x6c7890,0,.6,0));bot.add(block(.16,.16,.16,COL.p,0,.8,0));lab.add(bot);
-  label('BLOX',[0,8],bot);
+  bot.add(ink(sph(.5,COL.y),1.06),sph(.36,0x14213a,0,.05,.28,1.1,.62,.7),cyl(.03,.3,0x6c7890,0,.6,0),sph(.09,COL.p,0,.8,0));
+  const eye=new T.MeshBasicMaterial({color:0x58d6ff});[-.14,.14].forEach(x=>bot.add(sph(.07,0,x,.07,.5,1,1.2,.5,eye)));
+  lab.add(bot);label('BLOX',[0,8],bot);
+  lab.traverse(o=>{if(o.isMesh&&o.material!==outMat)o.castShadow=true;});floor.receiveShadow=top.receiveShadow=true;floor.castShadow=false;
+  // flame: nested teardrops
+  [[.36,1.25,flameMat,0],[.26,.95,flameMat,2],[.15,.6,flameCore,4]].forEach(f=>{const m=new T.Mesh(ballG,f[2]);flame.push({m,sx:f[0],sy:f[1],ph:f[3]});lab.add(m);});
+  const R=rng(7);
+  for(let i=0;i<10;i++){const m=new T.Mesh(ballG,new T.MeshBasicMaterial({color:0xffffff}));m.scale.setScalar(.1);m.visible=false;grains.push({m,ox:(R()-.5)*.5,oz:(R()-.5)*.3,d:R()*.35});lab.add(m);}
   label('Bunsen flame',[0],new V3(.6,4.3,0));
   label('NaCl',[0],new V3(-1.3,2.9,.5));
   label('Na: 3p → 3s, 589 nm',[8],new V3(.6,4.3,0));
   // fireworks for the finale
-  [[0xff4d5a,-5,7.2,'Sr · red'],[0x3ddc84,-1.6,8.6,'Ba · green'],[0x4aa8ff,2,7.6,'Cu · blue'],[0xffc21a,5.2,8.4,'Na · yellow']].forEach((f,k)=>{
-    const im=new T.InstancedMesh(boxG,new T.MeshBasicMaterial({color:f[0]}),40),dirs=[],Rf=rng(50+k);
-    for(let i=0;i<40;i++){const u=Rf()*2-1,a=Rf()*6.283,q=Math.sqrt(1-u*u);dirs.push(new V3(q*Math.cos(a),u,q*Math.sin(a)));}
+  const sparkG=new T.SphereGeometry(.5,8,6);
+  [[0xff4d5a,-5,7.2,'Sr · red'],[0x2fc46f,-1.6,8.6,'Ba · green'],[0x3a8dff,2,7.6,'Cu · blue'],[0xf5a800,5.2,8.4,'Na · yellow']].forEach((f,k)=>{
+    const im=new T.InstancedMesh(sparkG,new T.MeshBasicMaterial({color:f[0]}),48),dirs=[],Rf=rng(50+k);
+    for(let i=0;i<48;i++){const u=Rf()*2-1,a=Rf()*6.283,q=Math.sqrt(1-u*u);dirs.push(new V3(q*Math.cos(a),u,q*Math.sin(a)));}
     im.position.set(f[1],f[2],-5);im.visible=false;lab.add(im);bursts.push({im,dirs,off:k*.27});label(f[3],[8],new V3(f[1],f[2]+2.1,-5),true);});
 })();
 const M4=new T.Matrix4(),Q=new T.Quaternion(),SC=new V3(),PS=new V3();
 function labUpdate(t,dt,rt){
   const target=cur===8?1:(rt-saltT<3.2?1:0);flameMix+=(target-flameMix)*Math.min(1,dt*5);
-  flameMat.color.setRGB(.23+.77*flameMix,.63+.13*flameMix,1-.9*flameMix);flameCore.color.setRGB(.75+.25*flameMix,.89+.05*flameMix,1-.5*flameMix);
-  for(const f of flame){const k=f.s*(1+.25*Math.sin(rt*9+f.ph))*(1+.35*flameMix);f.m.scale.setScalar(k);f.m.position.set(f.x+Math.sin(rt*7+f.ph)*.03,f.y+(f.y-3.7)*.3*flameMix,f.z);}
+  flameMat.color.setRGB(.23+.77*flameMix,.63+.13*flameMix,1-.9*flameMix);flameCore.color.setRGB(.75+.25*flameMix,.89+.07*flameMix,1-.45*flameMix);
+  for(const f of flame){const w=f.sx*(1+.1*Math.sin(rt*11+f.ph))*(1+.3*flameMix),h=f.sy*(1+.14*Math.sin(rt*8+f.ph))*(1+.4*flameMix);f.m.scale.set(w,h,w);f.m.position.set(.6+Math.sin(rt*6+f.ph)*.02,3.42+h/2,0);}
   const st=rt-saltT;for(const g of grains){const k=(st-g.d)/.7;g.m.visible=k>0&&k<1;if(g.m.visible)g.m.position.set(-.5+g.ox*(1-k)+1.1*k,4.9-k*k*1.0+Math.sin(k*3.14)*.5,g.oz*(1-k));}
   kaiArm.rotation.z=1.25+(st<1?Math.sin(st*18)*.12:0);
   bot.position.y=3.9+Math.sin(t*1.6)*.15;
-  for(const b of bursts){b.im.visible=cur===8;if(!b.im.visible)continue;const ph=(t*.42+b.off)%1,r=(1-Math.pow(1-ph,3))*2.3,s=(1-ph)*.24;
+  for(const b of bursts){b.im.visible=cur===8;if(!b.im.visible)continue;const ph=(t*.42+b.off)%1,r=(1-Math.pow(1-ph,3))*2.3,s=(1-ph)*.26;
     b.dirs.forEach((d,i)=>{PS.copy(d).multiplyScalar(r);PS.y-=ph*ph*.7;SC.setScalar(Math.max(s,.001));M4.compose(PS,Q,SC);b.im.setMatrixAt(i,M4);});b.im.instanceMatrix.needsUpdate=true;}
 }
 $$('[data-salt]').forEach(b=>b.onclick=()=>{saltT=performance.now()/1000;});
@@ -825,7 +824,7 @@ function traj(s){const vs=Math.max(-6,Math.min(6,s)),pts=[];
   label('+ plate',[3],new V3(-3.4,2.85,1.5),true);label('− plate',[3],new V3(-3.4,-2.35,1.5),true);label('source',[3],new V3(-6.8,.5,0),true);
   refPts=traj(1);const rl=new T.Line(new T.BufferGeometry().setFromPoints(refPts),dashMat);rl.computeLineDistances();g2.add(rl);
   label('¹H⁺ reference, 4.0°',[3],refPts[refPts.length-1]);
-  fBall=new T.Mesh(ballG,lam(COL.p));fBall.scale.setScalar(.5);g2.add(fBall);
+  fBall=ink(new T.Mesh(ballG,lam(COL.p)));fBall.scale.setScalar(.5);g2.add(fBall);
   const end=label('',[3],()=>fPts[fPts.length-1]||tmp.set(0,0,0));
   SPEC.forEach(sp=>{const b=document.createElement('button');b.className='chip';b.textContent=sp.id;b.onclick=()=>pick(sp);$('#fieldChips').appendChild(b);sp.b=b;});
   function pick(sp){fSel=sp;SPEC.forEach(s=>s.b.setAttribute('aria-pressed',s===sp));
@@ -842,32 +841,29 @@ function traj(s){const vs=Math.max(-6,Math.min(6,s)),pts=[];
 })();
 S[3]={g:g2,cam:{p:[0,1.2,17],t:[.3,0,0],w:15.5},up(t){const k=reduced?.8:(t*.5)%1,f=k*(fPts.length-1),i=Math.floor(f);fBall.position.lerpVectors(fPts[i],fPts[Math.min(i+1,fPts.length-1)],f-i);}};
 
-/* ── chapter 4: orbitals as voxel clouds ── */
+/* ── chapter 4: orbitals as smooth polar surfaces ── */
 const g4=G(),orbHold=new T.Group();g4.add(orbHold);let orbMesh;
-const ex=(r,a)=>Math.exp(-r/a),phA=new T.Color(COL.e),phB=new T.Color(COL.o);
+const phA=new T.Color(0x3aa0ff),phB=new T.Color(COL.o),orbMat=new T.MeshToonMaterial({vertexColors:true,gradientMap:grad});
 const ORB=[
- ['1s',COL.y,(x,y,z,r)=>r<.34?1:0,.5,'<b>1s</b>: spherical. The electron is equally likely to be found in any direction.'],
- ['2s',COL.y,(x,y,z,r)=>r<.58?1:0,.5,'<b>2s</b>: still spherical, but larger and more diffuse than 1s.'],
- ['2pₓ',COL.e,(x,y,z,r)=>x*ex(r,.22),.42,'<b>2pₓ</b>: dumbbell along the x-axis. Two lobes, one orbital, two electrons at most. Colours show phase.'],
- ['2p_y',COL.e,(x,y,z,r)=>y*ex(r,.22),.42,'<b>2p_y</b>: identical dumbbell, along the y-axis.'],
- ['2p_z',COL.e,(x,y,z,r)=>z*ex(r,.22),.42,'<b>2p_z</b>: identical dumbbell, along the z-axis. The three 2p orbitals have equal energy.'],
- ['3d_xy',COL.v,(x,y,z,r)=>x*y*ex(r,.16),.4,'<b>3d_xy</b>: four lobes in the xy plane, <b>between</b> the x and y axes.'],
- ['3d_yz',COL.v,(x,y,z,r)=>y*z*ex(r,.16),.4,'<b>3d_yz</b>: four lobes in the yz plane, between the axes.'],
- ['3d_xz',COL.v,(x,y,z,r)=>x*z*ex(r,.16),.4,'<b>3d_xz</b>: four lobes in the xz plane, between the axes.'],
- ['3d_x²−y²',COL.v,(x,y,z,r)=>(x*x-y*y)*ex(r,.16),.4,'<b>3d_x²−y²</b>: four lobes <b>along</b> the x and y axes.'],
- ['3d_z²',COL.v,(x,y,z,r)=>(3*z*z-r*r)*ex(r,.16),.3,'<b>3d_z²</b>: two lobes along the z-axis with a ring (doughnut) in the xy plane.']
+ ['1s',.9,()=>1,'<b>1s</b>: spherical. The electron is equally likely to be found in any direction.'],
+ ['2s',1.45,()=>1,'<b>2s</b>: still spherical, but larger and more diffuse than 1s.'],
+ ['2pₓ',2.1,(x,y,z)=>x,'<b>2pₓ</b>: dumbbell along the x-axis. Two lobes, one orbital, two electrons at most. Colours show phase.'],
+ ['2p_y',2.1,(x,y,z)=>y,'<b>2p_y</b>: identical dumbbell, along the y-axis.'],
+ ['2p_z',2.1,(x,y,z)=>z,'<b>2p_z</b>: identical dumbbell, along the z-axis. The three 2p orbitals have equal energy.'],
+ ['3d_xy',2.2,(x,y,z)=>x*y,'<b>3d_xy</b>: four lobes in the xy plane, <b>between</b> the x and y axes.'],
+ ['3d_yz',2.2,(x,y,z)=>y*z,'<b>3d_yz</b>: four lobes in the yz plane, between the axes.'],
+ ['3d_xz',2.2,(x,y,z)=>x*z,'<b>3d_xz</b>: four lobes in the xz plane, between the axes.'],
+ ['3d_x²−y²',2.2,(x,y,z)=>x*x-y*y,'<b>3d_x²−y²</b>: four lobes <b>along</b> the x and y axes.'],
+ ['3d_z²',2.2,(x,y,z)=>3*z*z-1,'<b>3d_z²</b>: two lobes along the z-axis with a ring in the xy plane.']
 ];
 function buildOrb(o){
-  const H=14,N=2*H+1,sc=1.9,v=new Float32Array(N*N*N);let mx=0;
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++){const x=(i-H)/H,y=(j-H)/H,z=(k-H)/H,f=Math.abs(o[2](x,y,z,Math.sqrt(x*x+y*y+z*z)));v[(i*N+j)*N+k]=f;if(f>mx)mx=f;}
-  const th=mx*o[3],at=(i,j,k)=>i>=0&&j>=0&&k>=0&&i<N&&j<N&&k<N&&v[(i*N+j)*N+k]>=th,pts=[];
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++)if(at(i,j,k)&&!(at(i+1,j,k)&&at(i-1,j,k)&&at(i,j+1,k)&&at(i,j-1,k)&&at(i,j,k+1)&&at(i,j,k-1)))pts.push(i,j,k);
-  if(orbMesh){orbHold.remove(orbMesh);orbMesh.dispose&&orbMesh.dispose();}
-  const n=pts.length/3;orbMesh=new T.InstancedMesh(boxG,lam(0xffffff),n);const s=sc/H;SC.setScalar(s*.92);
-  for(let a=0;a<n;a++){PS.set((pts[a*3]-H)*s,(pts[a*3+2]-H)*s,(pts[a*3+1]-H)*s);M4.compose(PS,Q,SC);orbMesh.setMatrixAt(a,M4);
-    const x=(pts[a*3]-H)/H,y=(pts[a*3+1]-H)/H,z=(pts[a*3+2]-H)/H;orbMesh.setColorAt(a,o[2](x,y,z,Math.sqrt(x*x+y*y+z*z))>=0?phA:phB);} // chem z is drawn up
-  if(orbMesh.instanceColor)orbMesh.instanceColor.needsUpdate=true;
-  orbHold.add(orbMesh);$('#orbRead').innerHTML=o[4];
+  if(orbMesh){orbHold.remove(orbMesh);orbMesh.geometry.dispose();}
+  const g=new T.SphereGeometry(1,120,80),p=g.attributes.position,col=new Float32Array(p.count*3),val=new Float32Array(p.count);let mx=0;
+  for(let i=0;i<p.count;i++){val[i]=o[2](p.getX(i),p.getZ(i),p.getY(i));mx=Math.max(mx,Math.abs(val[i]));} // chem z is drawn up
+  for(let i=0;i<p.count;i++){const k=o[1]*Math.pow(Math.abs(val[i])/mx,.8),c=val[i]>=0?phA:phB;p.setXYZ(i,p.getX(i)*k,p.getY(i)*k,p.getZ(i)*k);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+  g.setAttribute('color',new T.BufferAttribute(col,3));g.computeVertexNormals();
+  orbMesh=new T.Mesh(g,orbMat);const o2=new T.Mesh(g,outMat);o2.scale.setScalar(1.03);orbMesh.add(o2);
+  orbHold.add(orbMesh);$('#orbRead').innerHTML=o[3];
 }
 (function(){
   const L=2.5;[[L,0,0,'x'],[0,L,0,'z'],[0,0,L,'y']].forEach(a=>{const e=new V3(a[0],a[1],a[2]);g4.add(new T.Line(new T.BufferGeometry().setFromPoints([e.clone().negate(),e]),inkMat));
@@ -881,8 +877,8 @@ S[4]={g:g4,cam:{p:[5.2,3.6,7.4],t:[0,0,0],w:6.2},up(t,dt){g4.rotation.y+=dt*.18;
 const g5=G(),rooms={};let Z5=26,q5=0;
 (function(){
   const X={0:[-4.6],1:[-2.5,-1.4,-.3],2:[1.5,2.6,3.7,4.8,5.9]},Y={'1s':0,'2s':1.5,'2p':2.2,'3s':3.5,'3p':4.2,'4s':5.3,'3d':5.8,'4p':6.6},C={0:COL.y,1:COL.e,2:COL.v};
-  const upM=lam(COL.e),dnM=lam(COL.o),cone=new T.ConeGeometry(.15,.22,4);
-  function arrow(up){const g=new T.Group(),m=up?upM:dnM;g.add(block(.09,.34,.09,0,0,0,0,m));const h=new T.Mesh(cone,m);h.position.y=up?.27:-.27;if(!up)h.rotation.z=Math.PI;g.add(h);g.visible=false;return g;}
+  const upM=lam(0x3aa0ff),dnM=lam(COL.o),cone=new T.ConeGeometry(.15,.24,20);
+  function arrow(up){const g=new T.Group(),m=up?upM:dnM;g.add(cyl(.05,.34,0,0,0,0,m));const h=new T.Mesh(cone,m);h.position.y=up?.27:-.27;if(!up)h.rotation.z=Math.PI;g.add(h);g.visible=false;return g;}
   SUB.forEach(s=>{const y=Y[s[0]],xs=X[s[2]];rooms[s[0]]=[];
     xs.forEach(x=>{const fr=new T.LineSegments(edgeG,inkMat);fr.scale.set(1,.8,.6);fr.position.set(x,y,0);g5.add(fr);
       const fl=new T.Mesh(boxG,lam(C[s[2]],{transparent:true,opacity:.35}));fl.scale.set(1,.06,.6);fl.position.set(x,y-.4,0);g5.add(fl);
@@ -928,7 +924,7 @@ S[6]={g:g6,cam:{p:[1.4,8.5,11],t:[1.4,-.4,0],w:14.5},up(t){spin(a6,t);const k=re
   out6.m.position.set(r,0,0);const p=arrowG.attributes.position;p.setXYZ(0,out6.r,0,0);p.setXYZ(1,r,0,0);p.needsUpdate=true;}};
 
 /* ── chapter 7: successive ionisation ── */
-const g7=G(),ZS={Na:11,Mg:12,Al:13,Si:14},fly=block(.26,.26,.26,0,0,0,0,matE);let a7,flyT=-9,flyR=0;
+const g7=G(),ZS={Na:11,Mg:12,Al:13,Si:14},fly=electron();let a7,flyT=-9,flyR=0;
 const z7=label('',[7],()=>tmp.set(0,0,0));
 function build7(){
   const Z=ZS[succSel],d=SUCC[succSel];a7=buildAtom(g7,Z,NEU[Z],Z-k7);g7.add(fly);fly.visible=false;
