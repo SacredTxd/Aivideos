@@ -48,8 +48,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .btn.big{font:600 .92rem var(--f-display);padding:9px 16px;background:var(--accent);color:#14213a}
 .btn.ghost{background:var(--surface)}
 
-.stage{grid-area:stage;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:46vh;min-height:300px;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;
-  background-color:var(--stage);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+/* the 3D stage keeps one light look in both themes: pale sky over graph paper */
+.stage{--stage:#f3f8ff;--grid:rgba(20,33,58,.08);--ink:#14213a;--ink2:#46546f;--muted:#6b7890;--surface:#ffffff;--line:#d3dbe9;--electron:#1677e0;--proton:#d93a40;--neutron:#7f8aa0;color-scheme:light;color:var(--ink);
+  grid-area:stage;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:46vh;min-height:300px;border:1.5px solid #14213a;border-radius:6px;overflow:hidden;
+  background-color:var(--stage);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(180deg,#cfe6ff 0%,#eef6ff 45%,#fffaf0 100%);background-size:24px 24px,24px 24px,100% 100%}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lbl{position:absolute;left:0;top:0;font:500 .7rem/1.2 var(--f-mono);color:var(--ink);white-space:nowrap;padding-left:22px;will-change:transform}
@@ -681,7 +683,7 @@ const boxG=new T.BoxGeometry(1,1,1),edgeG=new T.EdgesGeometry(boxG);
 const edgeMat=new T.LineBasicMaterial({color:0x0e1830,transparent:true,opacity:.55});
 const inkMat=new T.LineBasicMaterial({color:0x14213a});
 const dashMat=new T.LineDashedMaterial({color:0x14213a,dashSize:.14,gapSize:.1,transparent:true,opacity:.7});
-function theme(){const c=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#14213a';inkMat.color.set(c);dashMat.color.set(c);}
+function theme(){const c=getComputedStyle(stage).getPropertyValue('--ink').trim()||'#14213a';inkMat.color.set(c);dashMat.color.set(c);}
 theme();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
 new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
