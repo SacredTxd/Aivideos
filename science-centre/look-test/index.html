@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Science centre look test</title>
+<meta name="claude:search" content="A playable look test for a virtual science centre. Walk a small museum forecourt with a herb garden, a pond and a seesaw station, and switch between three art styles: cel-shaded adventure, low-poly storybook and stylised realism. It has a short quest, a station ring, achievements and three camera modes. A 3D RPG style prototype for comparing visual directions for a school science game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Layout: a full-bleed 3D stage with paper "passport" cards pinned to its corners. One ink colour, one gold accent.
+   Single theme by choice: the cards sit over a daylight scene in every look. */
+:root{
+  --paper:#fffdf6; --ink:#14213a; --ink2:#46546f; --line:#d9dfec;
+  --gold:#f5b800; --cyan:#0a9cc0; --ok:#16855a;
+  --f-display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:ui-monospace,Menlo,Consolas,monospace;
+  --pad:12px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#bfe6ff;color:var(--ink);font:400 15px/1.45 var(--f-body);overflow:hidden;overscroll-behavior:none}
+#app{position:relative;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+
+.card{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+button{font:inherit;color:inherit}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
+/* top-left: name, style switch, camera switch */
+.top{position:absolute;left:max(var(--pad),env(safe-area-inset-left,0px));top:max(var(--pad),env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:calc(100% - 2*var(--pad))}
+.brand{display:flex;align-items:baseline;gap:8px;padding:5px 12px 6px}
+.brand b{font:800 1.15rem/1 var(--f-display);letter-spacing:-.01em}
+.brand span{font:700 .68rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.09em;color:var(--ink2)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:6px 13px 6px 7px;cursor:pointer;box-shadow:0 2px 0 var(--ink);font-weight:700;font-size:.86rem;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.seg button:active{transform:translateY(2px);box-shadow:none}
+.seg button i{font:800 .72rem/1 var(--f-display);font-style:normal;background:var(--ink);color:var(--paper);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;flex:none}
+.seg button[aria-pressed="true"]{background:var(--gold)}
+.seg.small button{padding:4px 11px;font-size:.78rem;font-weight:400}
+.seg.small button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg .short{display:none}
+
+/* top-right: quest tracker */
+.quest{position:absolute;right:max(var(--pad),env(safe-area-inset-right,0px));top:max(var(--pad),env(safe-area-inset-top,0px));width:270px;padding:10px 12px 11px}
+.eyebrow{font:700 .64rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.1em;color:var(--ink2)}
+.quest h2{font:800 1.02rem/1.15 var(--f-display);margin:4px 0 7px;text-wrap:balance}
+.quest ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.86rem}
+.quest li{display:flex;gap:7px;align-items:flex-start;color:var(--ink2)}
+.quest li::before{content:"";width:13px;height:13px;border:1.5px solid var(--ink);border-radius:3px;flex:none;margin-top:3px;background:var(--paper)}
+.quest li.now{color:var(--ink);font-weight:700}
+.quest li.done{text-decoration:line-through;text-decoration-color:var(--ink2)}
+.quest li.done::before{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.4l2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='1.9'/%3E%3C/svg%3E") center/100% no-repeat}
+.xp{margin-top:9px;padding-top:8px;border-top:1.5px dashed var(--line);display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:.76rem;align-items:center}
+.xp b{font-weight:700}
+.xp .bar{grid-column:1/-1;height:8px;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.xp .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .5s}
+.xp .n{font-variant-numeric:tabular-nums;color:var(--ink2)}
+
+/* bottom-left: notes on the current look */
+.look{position:absolute;left:max(var(--pad),env(safe-area-inset-left,0px));bottom:max(var(--pad),env(safe-area-inset-bottom,0px));width:350px;max-width:calc(100% - 2*var(--pad))}
+.look summary{list-style:none;cursor:pointer;padding:9px 12px;display:flex;align-items:center;gap:8px;font:800 .98rem/1.1 var(--f-display)}
+.look summary::-webkit-details-marker{display:none}
+.look summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-135deg) translate(-2px,-2px);flex:none}
+.look[open] summary::after{transform:rotate(45deg) translate(-2px,-2px)}
+.look summary i{font:800 .72rem/1 var(--f-display);font-style:normal;background:var(--gold);border:1.5px solid var(--ink);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;flex:none}
+.look .body{padding:0 12px 11px;font-size:.84rem}
+.look p{margin:0 0 8px}
+.look dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px}
+.look dt{font:700 .64rem/1.9 var(--f-body);text-transform:uppercase;letter-spacing:.09em;color:var(--ink2)}
+.look dd{margin:0}
+
+/* bottom-centre: prompt, dialogue and station card share one slot */
+.slot{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(540px,calc(100% - 2*var(--pad)));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.slot > *{pointer-events:auto}
+.prompt{background:var(--ink);color:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:7px 16px 7px 8px;font-weight:700;font-size:.92rem;display:flex;gap:9px;align-items:center;cursor:pointer;box-shadow:0 3px 0 rgba(20,33,58,.35)}
+.prompt kbd{font:800 .8rem/1 var(--f-display);background:var(--gold);color:var(--ink);border-radius:6px;min-width:24px;height:24px;padding:0 6px;display:grid;place-items:center}
+.prompt.info{cursor:default;background:var(--paper);color:var(--ink)}
+.prompt.info kbd{display:none}
+.prompt.info{padding-left:16px}
+.panel{width:100%;padding:11px 14px 12px}
+.panel .who{font:800 .95rem/1.1 var(--f-display);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.panel .tag{font:700 .64rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.09em;color:var(--cyan)}
+.panel p{margin:6px 0 0;font-size:.95rem}
+.panel .row{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:9px;flex-wrap:wrap}
+.btn{background:var(--gold);border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.86rem;cursor:pointer;box-shadow:0 2px 0 var(--ink);display:inline-flex;gap:7px;align-items:center}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn kbd{font:800 .7rem/1 var(--f-display);background:var(--ink);color:var(--paper);border-radius:5px;padding:3px 5px}
+.moments{display:grid;grid-template-columns:auto 1fr auto;gap:3px 10px;margin-top:8px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.moments span:nth-child(3n+1){font:700 .64rem/2 var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--ink2)}
+.moments b{font-weight:700;text-align:right}
+.verdict{font-weight:700;margin-right:auto;font-size:.9rem}
+.verdict.ok{color:var(--ok)}
+[hidden]{display:none!important}
+
+/* toasts */
+.toasts{position:absolute;left:50%;top:max(64px,env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(420px,calc(100% - 2*var(--pad)))}
+.toast{padding:8px 14px 9px;text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1) both;max-width:100%}
+.toast .eyebrow{display:block;margin-bottom:3px}
+.toast b{font:800 1rem/1.15 var(--f-display)}
+.toast.gold{background:var(--gold)}
+.toast span.sub{display:block;font-size:.84rem;margin-top:2px}
+.toast.out{transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-8px)}
+@keyframes pop{from{opacity:0;transform:translateY(-10px) scale(.92)}to{opacity:1;transform:none}}
+
+/* bottom-right: controls and frame stats */
+.corner{position:absolute;right:max(var(--pad),env(safe-area-inset-right,0px));bottom:max(var(--pad),env(safe-area-inset-bottom,0px));text-align:right;font-size:.74rem;color:var(--ink);pointer-events:none;display:flex;flex-direction:column;gap:5px;align-items:flex-end;max-width:300px}
+.corner > div{background:rgba(255,253,246,.86);border-radius:8px;padding:4px 9px}
+.stats{font-family:var(--f-mono);font-size:.7rem;font-variant-numeric:tabular-nums}
+
+/* touch joystick */
+.stick{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid rgba(255,253,246,.9);background:rgba(20,33,58,.22);pointer-events:none}
+.stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
+
+.fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+.fail div{padding:18px 22px;max-width:420px}
+.fail b{font:800 1.1rem var(--f-display);display:block;margin-bottom:6px}
+
+@media (max-width:820px){
+  .seg .long{display:none}.seg .short{display:inline}
+  .top{right:var(--pad)}
+  .seg{width:100%}
+  .seg button{flex:1 1 0;justify-content:center;padding:6px 8px 6px 6px;font-size:.8rem}
+  .seg.small button{padding:4px 6px}
+  .quest{position:absolute;right:auto;left:max(var(--pad),env(safe-area-inset-left,0px));top:calc(max(var(--pad),env(safe-area-inset-top,0px)) + 124px);width:auto;max-width:230px;padding:7px 10px 8px}
+  .quest h2{font-size:.9rem;margin:3px 0 5px}
+  .quest li:not(.now){display:none}
+  .quest ol{font-size:.82rem}
+  .xp{margin-top:6px;padding-top:6px}
+  .look{left:auto;right:max(var(--pad),env(safe-area-inset-right,0px));width:min(330px,calc(100% - 2*var(--pad)))}
+  .look:not([open]){width:auto}
+  .look:not([open]) summary span{display:none}
+  .look:not([open]) summary::before{content:"About look";font:700 .8rem var(--f-body)}
+  .corner{right:auto;left:max(var(--pad),env(safe-area-inset-left,0px));align-items:flex-start}
+  #hint{display:none}
+  .slot{bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 56px))}
+  .toasts{top:calc(max(var(--pad),env(safe-area-inset-top,0px)) + 124px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .toast{animation:none}.xp .bar i{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="view" tabindex="0" aria-label="3D view of the science centre forecourt. Walk with W A S D or the arrow keys."></canvas>
+
+  <header class="top">
+    <div class="brand card"><b>Science centre</b><span>Look test</span></div>
+    <div class="seg" id="styles" role="group" aria-label="Art style">
+      <button type="button" data-style="toon" aria-pressed="true"><i>A</i><span class="long">Cel-shaded adventure</span><span class="short">Cel-shaded</span></button>
+      <button type="button" data-style="lowpoly" aria-pressed="false"><i>B</i><span class="long">Low-poly storybook</span><span class="short">Low-poly</span></button>
+      <button type="button" data-style="real" aria-pressed="false"><i>C</i><span class="long">Stylised realism</span><span class="short">Realism</span></button>
+    </div>
+    <div class="seg small" id="cams" role="group" aria-label="Camera">
+      <button type="button" data-cam="follow" aria-pressed="true">Follow</button>
+      <button type="button" data-cam="over" aria-pressed="false">Overhead</button>
+      <button type="button" data-cam="first" aria-pressed="false">First person</button>
+    </div>
+  </header>
+
+  <aside class="quest card" aria-live="polite">
+    <span class="eyebrow" id="q-eyebrow">Quest</span>
+    <h2 id="q-title">The curator's tea</h2>
+    <ol id="q-steps"></ol>
+    <div class="xp">
+      <b id="xp-level">Level 1 · Visitor</b><span class="n" id="xp-n">0 XP</span>
+      <div class="bar"><i id="xp-bar"></i></div>
+      <span id="xp-stamps">Passport stamps 0 of 2</span><span class="n" id="xp-ach">0 of 3 badges</span>
+    </div>
+  </aside>
+
+  <details class="look card" id="look" open>
+    <summary><i id="look-key">A</i><span id="look-name">Cel-shaded adventure</span></summary>
+    <div class="body">
+      <p id="look-pitch"></p>
+      <dl>
+        <dt>Build</dt><dd id="look-build"></dd>
+        <dt>Cost</dt><dd id="look-cost"></dd>
+        <dt>Watch</dt><dd id="look-watch"></dd>
+      </dl>
+    </div>
+  </details>
+
+  <div class="slot">
+    <button type="button" class="prompt" id="prompt" hidden><kbd>E</kbd><span id="prompt-text"></span></button>
+    <div class="panel card" id="dialog" hidden>
+      <div class="who"><span id="dlg-who"></span><span class="tag" id="dlg-tag"></span></div>
+      <p id="dlg-text"></p>
+      <div class="row"><button type="button" class="btn" id="dlg-next"><span id="dlg-next-label">Next</span><kbd>E</kbd></button></div>
+    </div>
+    <div class="panel card" id="station" hidden>
+      <div class="who"><span>Station: balance the seesaw</span><span class="tag">Physics 4 · Turning effects of forces</span></div>
+      <p>Moment of a force = force × perpendicular distance from the pivot.</p>
+      <div class="moments">
+        <span>Anticlockwise</span><span id="st-left"></span><b id="st-left-m"></b>
+        <span>Clockwise</span><span>150 N × 2.0 m</span><b>300 N m</b>
+      </div>
+      <div class="row"><span class="verdict" id="st-verdict"></span><button type="button" class="btn" id="st-push">Push the heavy crate<kbd>E</kbd></button></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <div class="corner">
+    <div id="hint">W A S D or arrows to walk · Shift to run · drag to look · click the ground to walk there · E to interact · 1 2 3 switch look</div>
+    <div class="stats" id="stats">starting…</div>
+  </div>
+
+  <div class="stick" id="stick" hidden><i></i></div>
+</div>
+
+<script type="module">
+// Science centre look test: one small forecourt, built three times from the same layout,
+// so the three art directions can be compared like for like. Everything is plain three.js, no build step.
+const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+let THREE;
+
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const $ = id => document.getElementById(id);
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/* ---------------------------------------------------------------- the three looks */
+const LOOKS = {
+  toon: {
+    key: 'A', name: 'Cel-shaded adventure', cam: 'follow',
+    pitch: 'Flat bands of colour, ink outlines, swaying grass and a hero you can see. The closest of the three to a console adventure game.',
+    build: 'Toon materials with a stepped light ramp, inverted-hull outlines and instanced wind grass. Scenery is built in code and mixed with CC0 low-poly kits, re-shaded to match.',
+    cost: 'Light. No HDRIs, lightmaps or large textures, so a hall stays at a few MB and integrated graphics cope.',
+    watch: 'Outlines and grass need a low preset. Tight interiors such as the plane cabin need a closer camera.',
+    sun: [0xfff1d8, 2.7], hemi: [0xd6ecff, 0x8cc56c, 1.25], fog: [0xd9f0ff, 70, 230], exposure: 1, aces: false,
+    sky: [0x2c84e6, 0x93d2ff, 0xe9f7ff], sunGlow: 0.35,
+    pal: {
+      ground: 0x86d05a, groundA: 0x9bdd66, groundB: 0x6cbf4e, bladeRoot: 0x4fae45, bladeTip: 0xcdf06c,
+      path: 0xf4e6c2, pathEdge: 0xdcc893, cobble: 0xe8d6a8, pad: 0xf08a5d, gravel: 0xead9b5,
+      wall: 0xfff7ea, accent: 0xff7d45, accent2: 0x16b3b0, roof: 0x3577e0, glass: 0x9fe3ff, frame: 0x27325a, dark: 0x27325a,
+      wood: 0xd59a57, woodDark: 0x9a6232, trunk: 0x93603a, fence: 0xffffff,
+      leafA: 0x55c44e, leafB: 0x36a653, leafC: 0xa5e052, palm: 0x3fb56a,
+      rock: 0xb4bccd, soil: 0x80502f, metal: 0xd5dbea, stone: 0xe3e6ee, hillA: 0x7ccaa0, hillB: 0x9fdcbb,
+      water: 0x3cc8ea, white: 0xffffff, red: 0xf0443a, blue: 0x4a63ff, pink: 0xff6fa5, yellow: 0xffd447,
+      skin: 0xffcfa0, coat: 0xffffff, hair: 0x2a2340, grey: 0xc9ccd6, trousers: 0x35457f, shoes: 0xf0503c, bag: 0xffb000, apron: 0x16b3b0,
+      crateL: 0xf0443a, crateR: 0x4a63ff, lamp: 0xfff3b0, duck: 0xffffff, beak: 0xffa12b
+    }
+  },
+  lowpoly: {
+    key: 'B', name: 'Low-poly storybook', cam: 'over',
+    pitch: 'Faceted shapes, flat colour and a high camera with click-to-walk, in the manner of a classic browser role-playing game.',
+    build: 'Flat-shaded, vertex-coloured meshes with no textures at all. The world is laid out as data on a grid, with pathfinding for click-to-walk and roofs that lift away when you step indoors.',
+    cost: 'Lightest. It runs on almost anything, is the quickest to build and gives the smallest download.',
+    watch: 'It reads as retro. Fine detail such as cockpit dials or the window bleed hole is harder to show from a high camera.',
+    sun: [0xfff4e0, 2.9], hemi: [0xe4f0ff, 0x93b071, 1.15], fog: [0xe2eff4, 60, 210], exposure: 1, aces: false,
+    sky: [0x6db7ee, 0xc3e5f7, 0xf3f8f6], sunGlow: 0.15,
+    pal: {
+      ground: 0x8cc152, groundA: 0x9bcc5f, groundB: 0x7fb548, bladeRoot: 0x6aa544, bladeTip: 0xa6d468,
+      path: 0xe6d3a3, pathEdge: 0xcdb983, cobble: 0xd8c491, pad: 0xd9825b, gravel: 0xdccb9f,
+      wall: 0xf2e9d8, accent: 0xe9573f, accent2: 0x37bc9b, roof: 0x4a89dc, glass: 0x9ad1f0, frame: 0x434a54, dark: 0x434a54,
+      wood: 0xc68e4d, woodDark: 0x8b5a2b, trunk: 0x7a5230, fence: 0xc68e4d,
+      leafA: 0x5fa84a, leafB: 0x4a8f3f, leafC: 0x8cc152, palm: 0x4f9e5a,
+      rock: 0xaab2bd, soil: 0x6f4a2d, metal: 0xccd1d9, stone: 0xd4d9e0, hillA: 0x79b58c, hillB: 0x93c7a0,
+      water: 0x4fc1e9, white: 0xf5f7fa, red: 0xda4453, blue: 0x5d6fe0, pink: 0xec87c0, yellow: 0xf6bb42,
+      skin: 0xf2c79b, coat: 0xf5f7fa, hair: 0x3b3246, grey: 0xbfc4cc, trousers: 0x3f4c7a, shoes: 0xda4453, bag: 0xf6bb42, apron: 0x37bc9b,
+      crateL: 0xda4453, crateR: 0x5d6fe0, lamp: 0xfff0b0, duck: 0xf5f7fa, beak: 0xf6a23c
+    }
+  },
+  real: {
+    key: 'C', name: 'Stylised realism', cam: 'first',
+    pitch: 'Real-world materials, reflections and soft light, seen in first person. This is the look the current brief asks for.',
+    build: 'Physically based materials, an environment map for reflections, soft shadows and filmic tone mapping. The full version adds authored glTF models, baked lightmaps and compressed textures.',
+    cost: 'Heaviest. Halls of about 25 MB, and it only looks right with authored models and textures. This preview uses code-built shapes, so judge the light and materials, not the modelling.',
+    watch: 'Free asset packs rarely match each other. Mouse-look is awkward on a trackpad, and the result feels more like a tour than a game.',
+    sun: [0xfff0dc, 3.6], hemi: [0xbfd4ea, 0x6f7f5a, 0.35], fog: [0xc6d6e2, 90, 300], exposure: 0.92, aces: true,
+    sky: [0x3b79c0, 0xa6c7e6, 0xe2e9ee], sunGlow: 0.6,
+    pal: {
+      ground: 0x5f8f3c, groundA: 0x6b9a45, groundB: 0x4f7d33, bladeRoot: 0x35602a, bladeTip: 0x93bb5c,
+      path: 0xc3bdb0, pathEdge: 0x9d978b, cobble: 0xb3ad9f, pad: 0xb5603f, gravel: 0xbdb39c,
+      wall: 0xe8e5de, accent: 0xc2573a, accent2: 0x2f7f86, roof: 0x4d5863, glass: 0x7fa6bd, frame: 0x2b3038, dark: 0x2b3038,
+      wood: 0x9c6b3f, woodDark: 0x6e4a2a, trunk: 0x5c4433, fence: 0x9c6b3f,
+      leafA: 0x4c7f36, leafB: 0x3c6a30, leafC: 0x6d9a45, palm: 0x47803f,
+      rock: 0x8c8f93, soil: 0x4f3a2a, metal: 0xb9bec6, stone: 0xcfcdc8, hillA: 0x6f927a, hillB: 0x86a690,
+      water: 0x2a6672, white: 0xf2f1ec, red: 0xb8392f, blue: 0x3f55b8, pink: 0xd9789c, yellow: 0xe0b23c,
+      skin: 0xe6b48c, coat: 0xf2f1ec, hair: 0x2b2530, grey: 0xb5b8be, trousers: 0x333d5c, shoes: 0xb8392f, bag: 0xd9a020, apron: 0x2f7f86,
+      crateL: 0xb8392f, crateR: 0x3f55b8, lamp: 0xfff0c8, duck: 0xf2f1ec, beak: 0xd98a2b
+    }
+  }
+};
+const RING = 0x19d8ff, DONE = 0x2fd67b, GOLD = 0xffc61a, INK = 0x1b2440;
+
+/* ---------------------------------------------------------------- shared layout (identical in every look) */
+const PLAZA = { x: 0, z: 6, r: 7 };
+const POND = { x: -19, z: 4, rx: 7, rz: 5 };
+const PAD = { x: -9, z: 15.6, r: 3.4 };            // rubber pad under the seesaw
+const RING_POS = { x: -9, z: 18.3 };
+const GARDEN = { x0: 13, x1: 27.5, z0: -2, z1: 13.5, gate: [4.6, 7.4] };
+const BEDS = [[17, 2.5], [23, 2.5], [17, 9.5], [23, 9.5]];
+const NPC = { x: 10.6, z: 8.3, face: -2.2 };
+const SUN_DIR = [0.42, 0.62, 0.66];
+const SPAWN = { x: 0, z: 25 };
+const TREES = [
+  [-7.5, 23, 1.1, 'round'], [8, 22.5, 1, 'round'], [-15.5, 27, 1.2, 'round'], [16, 25.5, 1.1, 'round'], [-27, 15, 1.2, 'round'],
+  [-27.5, -7, 1.1, 'round'], [8.5, -8.5, 0.95, 'round'], [27.5, 19.5, 1.15, 'round'], [20.5, 18, 0.9, 'round'], [-4.6, -9.5, 0.85, 'round'],
+  [-22, 23, 1.5, 'umbrella'], [23.5, -9.5, 1.4, 'umbrella'],
+  [-12.3, 10.6, 1, 'palm'], [-25.2, 9.8, 1.15, 'palm'], [-13.4, -1.6, 1.05, 'palm'], [5.9, -12.6, 0.9, 'palm'], [-5.9, -12.6, 0.9, 'palm']
+];
+const HERBS = [
+  { id: 'pea', name: 'butterfly pea', x: 15.6, z: 2.5, markY: 2.25, tag: 'Chemistry 5 · Acid-base chemistry',
+    fact: 'The blue pigment in the petals turns purple or pink in acids and green in alkalis, so the flower works as a natural indicator.' },
+  { id: 'mint', name: 'mint', x: 24.3, z: 9.5, markY: 1.25, tag: 'Biology 2 · Diffusion',
+    fact: 'Crush a leaf and you can soon smell it a few steps away. The scent particles spread from a region of higher concentration to a region of lower concentration.' },
+  { id: 'pandan', name: 'pandan', x: 15.7, z: 9.5, markY: 1.75, tag: 'Biology 10 · Photosynthesis',
+    fact: 'The leaves are green because their cells contain chlorophyll, which absorbs light energy for photosynthesis.' }
+];
+const LAMPS = [[-3.3, 15.5], [3.3, 14], [-3.3, -2], [3.3, -10]];
+// rough canopy and trunk volumes, used to keep the follow camera out of the trees
+const CANOPY = TREES.map(([x, z, s, k]) => k === 'palm' ? { x, y: 5 * s, z, r: 2.6 * s, ry: 0.9 * s } : k === 'umbrella' ? { x, y: 3.8 * s, z, r: 3.9 * s, ry: 1.3 * s } : { x, y: 3.75 * s, z, r: 2.15 * s, ry: 1.75 * s });
+const inCanopy = (x, y, z) => CANOPY.some(c => { const h = (x - c.x) ** 2 + (z - c.z) ** 2; return h / (c.r * c.r) + ((y - c.y) ** 2) / (c.ry * c.ry) < 1 || (h < 0.3 && y < c.y); });
+
+// colliders: circles {x,z,r}, boxes {x0,x1,z0,z1}, ellipses {x,z,rx,rz}
+const COL = { c: [], b: [], e: [] };
+(function colliders() {
+  COL.b.push({ x0: -18.2, x1: 18.2, z0: -31, z1: -15.8 }, { x0: -5.7, x1: 5.7, z0: -16, z1: -14.75 }, { x0: 5.8, x1: 17.7, z0: -15.6, z1: -14.2 });
+  COL.c.push({ x: -13.5, z: -14.5, r: 5.4 }, { x: 5.6, z: -12.5, r: 0.25 }, { x: -5.6, z: -12.5, r: 0.25 });
+  COL.c.push({ x: PLAZA.x, z: PLAZA.z, r: 1.35 }, { x: NPC.x, z: NPC.z, r: 0.42 });
+  COL.e.push({ x: POND.x, z: POND.z, rx: POND.rx - 0.15, rz: POND.rz - 0.15 });
+  COL.b.push({ x0: PAD.x - 2.7, x1: PAD.x + 2.7, z0: PAD.z - 0.4, z1: PAD.z + 0.4 });
+  for (const [x, z] of BEDS) COL.b.push({ x0: x - 2.05, x1: x + 2.05, z0: z - 0.95, z1: z + 0.95 });
+  const G = GARDEN, t = 0.12;
+  COL.b.push({ x0: G.x0 - t, x1: G.x0 + t, z0: G.z0, z1: G.gate[0] }, { x0: G.x0 - t, x1: G.x0 + t, z0: G.gate[1], z1: G.z1 });
+  COL.b.push({ x0: G.x0, x1: G.x1, z0: G.z0 - t, z1: G.z0 + t }, { x0: G.x0, x1: G.x1, z0: G.z1 - t, z1: G.z1 + t }, { x0: G.x1 - t, x1: G.x1 + t, z0: G.z0, z1: G.z1 });
+  for (const [x, z, s, k] of TREES) COL.c.push({ x, z, r: k === 'palm' ? 0.3 : 0.38 * s });
+  for (const [x, z] of LAMPS) COL.c.push({ x, z, r: 0.16 });
+  COL.b.push({ x0: -11.1, x1: -10.5, z0: 3.1, z1: 4.9 }, { x0: 4.1, x1: 4.7, z0: 19.6, z1: 21.4 }, { x0: -4.7, x1: -4.1, z0: -6.9, z1: -5.1 });   // benches
+})();
+function collide(p) {
+  const r = 0.36;
+  for (let pass = 0; pass < 2; pass++) {
+    for (const c of COL.c) {
+      const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + r;
+      if (d < m) { if (d > 1e-4) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; } else p.x += m; }
+    }
+    for (const e of COL.e) {
+      const rx = e.rx + r, rz = e.rz + r, dx = p.x - e.x, dz = p.z - e.z, v = (dx * dx) / (rx * rx) + (dz * dz) / (rz * rz);
+      if (v < 1 && v > 1e-6) { const k = 1 / Math.sqrt(v); p.x = e.x + dx * k; p.z = e.z + dz * k; }
+    }
+    for (const b of COL.b) {
+      const cx = clamp(p.x, b.x0, b.x1), cz = clamp(p.z, b.z0, b.z1), dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
+      if (d >= r) continue;
+      if (d > 1e-4) { p.x = cx + dx / d * r; p.z = cz + dz / d * r; continue; }
+      const l = p.x - b.x0, rr = b.x1 - p.x, t = p.z - b.z0, bb = b.z1 - p.z, m = Math.min(l, rr, t, bb);
+      if (m === l) p.x = b.x0 - r; else if (m === rr) p.x = b.x1 + r; else if (m === t) p.z = b.z0 - r; else p.z = b.z1 + r;
+    }
+  }
+  p.x = clamp(p.x, -31, 31); p.z = clamp(p.z, -15.2, 31);
+}
+// where grass may grow
+function isLawn(x, z) {
+  if (z < -15.4 || Math.abs(x) < 3 && z < 31) return false;
+  if (Math.hypot(x - PLAZA.x, z - PLAZA.z) < PLAZA.r + 0.7) return false;
+  if (Math.abs(z - 6) < 1.6 && x > -12.4 && x < 13.5) return false;
+  if (((x - POND.x) / (POND.rx + 1.2)) ** 2 + ((z - POND.z) / (POND.rz + 1.2)) ** 2 < 1) return false;
+  if (x > GARDEN.x0 - 0.5 && x < GARDEN.x1 + 0.5 && z > GARDEN.z0 - 0.5 && z < GARDEN.z1 + 0.5) return false;
+  if (Math.hypot(x - PAD.x, z - PAD.z) < PAD.r + 0.4) return false;
+  if (Math.hypot(x + 13.5, z + 14.5) < 5.9) return false;
+  if (x > 5.5 && z < -13.8) return false;
+  return true;
+}
+
+/* ---------------------------------------------------------------- small texture helpers */
+function canvasTex(w, h, draw, o = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = o.data ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+  if (o.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(o.repeat[0], o.repeat[1]); }
+  t.anisotropy = 8;
+  return t;
+}
+const css = hex => '#' + hex.toString(16).padStart(6, '0');
+function labelTex(text, bg, fg, w = 512, h = 128, size = 0.56) {
+  return canvasTex(w, h, (g) => {
+    g.fillStyle = css(bg); g.fillRect(0, 0, w, h);
+    g.fillStyle = css(fg); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `800 ${Math.round(h * size)}px "Bricolage Grotesque","Arial Black",sans-serif`;
+    g.fillText(text, w / 2, h / 2 + h * 0.03);
+  });
+}
+function speckleTex(base, a, b, n, size = 256, dot = 2) {
+  const r = rng(7);
+  return canvasTex(size, size, (g) => {
+    g.fillStyle = css(base); g.fillRect(0, 0, size, size);
+    for (let i = 0; i < n; i++) { g.fillStyle = css(r() < 0.5 ? a : b); g.globalAlpha = 0.25 + r() * 0.45; g.fillRect(r() * size, r() * size, dot * (0.5 + r()), dot * (0.5 + r() * 2)); }
+  });
+}
+
+/* ---------------------------------------------------------------- per-look kit: materials, geometry detail, outlines */
+const uTime = { value: 0 };
+function makeKit(id) {
+  const L = LOOKS[id], P = L.pal, low = id === 'lowpoly', toon = id === 'toon', real = id === 'real';
+  const cache = new Map();
+  let ramp = null;
+  if (toon) {
+    ramp = new THREE.DataTexture(new Uint8Array([118, 118, 196, 255]), 4, 1, THREE.RedFormat);
+    ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+  }
+  const hullMat = toon ? new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide }) : null;
+  const hullLeafMat = toon ? new THREE.MeshBasicMaterial({ color: 0x1f5a3a, side: THREE.BackSide }) : null;
+  const lineMat = toon ? new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.75 }) : null;
+  if (toon) addWind(hullLeafMat);
+
+  function base(color, o = {}) {
+    if (o.basic) return new THREE.MeshBasicMaterial({ color });
+    if (toon) return new THREE.MeshToonMaterial({ color, gradientMap: ramp });
+    if (low) return new THREE.MeshLambertMaterial({ color, flatShading: true });
+    return new THREE.MeshStandardMaterial({ color, roughness: o.rough ?? 0.82, metalness: o.metal ?? 0 });
+  }
+  // mat('wall'), mat('metal', {metal:1, rough:.3}), mat(0xff0000, {basic:true})
+  function mat(name, o = {}) {
+    const key = name + '|' + Object.entries(o).join(',');
+    if (cache.has(key)) return cache.get(key);
+    const m = base(typeof name === 'number' ? name : P[name], o);
+    if (o.emissive != null) { m.emissive = new THREE.Color(o.emissive); m.emissiveIntensity = o.ei ?? 1; }
+    if (o.opacity != null) { m.transparent = true; m.opacity = o.opacity; m.depthWrite = false; }
+    if (o.double) m.side = THREE.DoubleSide;
+    if (o.wind) addWind(m);
+    cache.set(key, m); return m;
+  }
+  function textured(name, tex, o = {}) { const m = base(0xffffff, o); m.map = tex; if (o.tint) m.color.set(P[o.tint]); return m; }
+  function addWind(m) {
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uTime = uTime;
+      sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        float wY = max(transformed.y - 1.8, 0.0);
+        transformed.x += sin(uTime * 1.3 + transformed.x * 0.6 + transformed.z * 0.4) * 0.03 * wY;
+        transformed.z += cos(uTime * 1.1 + transformed.z * 0.5 + transformed.x * 0.3) * 0.022 * wY;`);
+    };
+    m.customProgramCacheKey = () => 'wind';
+  }
+  function jitter(g, amt, seed) {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const h = rng(Math.round(x * 97 + y * 389 + z * 911 + seed * 1543))();
+      const k = 1 + (h - 0.5) * 2 * amt;
+      p.setXYZ(i, x * k, y * k, z * k);
+    }
+    return g;
+  }
+  const geo = {
+    sphere: (r, seed = 1) => low ? jitter(new THREE.IcosahedronGeometry(r, 1), 0.14, seed) : new THREE.SphereGeometry(r, 20, 14),
+    ball: (r, d = 1) => low ? new THREE.IcosahedronGeometry(r, d) : new THREE.SphereGeometry(r, 20, 14),
+    cyl: (rt, rb, h, seg = 16, open = false) => new THREE.CylinderGeometry(rt, rb, h, low ? Math.min(seg, 7) : seg, 1, open),
+    cone: (r, h, seg = 14) => new THREE.ConeGeometry(r, h, low ? Math.min(seg, 6) : seg),
+    capsule: (r, len) => new THREE.CapsuleGeometry(r, len, low ? 2 : 5, low ? 6 : 12),
+    box: (w, h, d) => new THREE.BoxGeometry(w, h, d),
+    torus: (r, t, seg = 48) => new THREE.TorusGeometry(r, t, low ? 5 : 10, low ? 12 : seg),
+    disc: (r, seg = 40) => new THREE.CircleGeometry(r, low ? Math.min(seg, 14) : seg)
+  };
+  const K = { id, L, P, low, toon, real, mat, textured, geo, live: false, addWind };
+  // mesh(geometry, material, x, y, z, {rot, scale, ink, leaf, edges, cast, receive, parent})
+  K.mesh = (g, m, x = 0, y = 0, z = 0, o = {}) => {
+    const me = new THREE.Mesh(g, m);
+    me.position.set(x, y, z);
+    if (o.rot) me.rotation.set(o.rot[0], o.rot[1], o.rot[2]);
+    if (o.scale) typeof o.scale === 'number' ? me.scale.setScalar(o.scale) : me.scale.set(o.scale[0], o.scale[1], o.scale[2]);
+    me.castShadow = o.cast ?? true; me.receiveShadow = o.receive ?? true;
+    if (toon && o.ink) {
+      const hm = o.leaf ? hullLeafMat : hullMat;
+      if (K.live) {           // moving object: push the hull out now, in local space
+        const hg = g.clone(), p = hg.attributes.position, n = hg.attributes.normal, s = me.scale;
+        for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * o.ink / s.x, p.getY(i) + n.getY(i) * o.ink / s.y, p.getZ(i) + n.getZ(i) * o.ink / s.z);
+        me.add(new THREE.Mesh(hg, hm));
+      } else {                // static object: bake() pushes it out in world space
+        const h = new THREE.Mesh(g, hm); h.userData.hull = o.ink; h.castShadow = h.receiveShadow = false; me.add(h);
+      }
+    }
+    if (toon && o.edges) me.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 25), lineMat));
+    if (o.parent) o.parent.add(me);
+    return me;
+  };
+  K.asLive = (fn) => { K.live = true; const r = fn(); K.live = false; return r; };
+  return K;
+}
+
+// Merge every mesh under `root` that shares a material into one draw call (and push outline hulls out along their normals).
+// Children flagged userData.live are left alone, so moving parts keep their own transform.
+function bake(root) {
+  root.updateMatrixWorld(true);
+  const items = [];
+  const walk = (o) => {
+    if (o.userData.live || o.isInstancedMesh || o.isSprite) return;
+    if (o.isMesh || o.isLineSegments) items.push(o);
+    for (const c of o.children) walk(c);
+  };
+  for (const c of root.children) walk(c);
+  const buckets = new Map(), v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), rel = new THREE.Matrix4();
+  for (const o of items) {
+    const line = !!o.isLineSegments, key = [o.material.uuid, line, o.castShadow, o.receiveShadow].join('|');
+    let b = buckets.get(key);
+    if (!b) buckets.set(key, b = { o, line, pos: [], nor: [], uv: [], col: [] });
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
+    const A = g.attributes, hull = o.userData.hull || 0;
+    rel.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(rel);
+    for (let i = 0; i < A.position.count; i++) {
+      v.fromBufferAttribute(A.position, i).applyMatrix4(rel);
+      if (!line) {
+        n.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize();
+        if (hull) v.addScaledVector(n, hull);
+        b.nor.push(n.x, n.y, n.z);
+        b.uv.push(A.uv ? A.uv.getX(i) : 0, A.uv ? A.uv.getY(i) : 0);
+        if (A.color) b.col.push(A.color.getX(i), A.color.getY(i), A.color.getZ(i)); else b.col.push(1, 1, 1);
+      }
+      b.pos.push(v.x, v.y, v.z);
+    }
+  }
+  for (const o of items) if (o.parent) o.parent.remove(o);
+  for (const b of buckets.values()) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+    let m;
+    if (b.line) m = new THREE.LineSegments(g, b.o.material);
+    else {
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+      if (b.o.material.vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+      m = new THREE.Mesh(g, b.o.material); m.castShadow = b.o.castShadow; m.receiveShadow = b.o.receiveShadow;
+    }
+    root.add(m);
+  }
+}
+
+/* ---------------------------------------------------------------- scenery builders */
+function buildGround(K, S) {
+  const { P } = K;
+  let m;
+  if (K.low) {
+    const g = new THREE.PlaneGeometry(260, 260, 44, 44).toNonIndexed(); g.rotateX(-Math.PI / 2);
+    const n = g.attributes.position.count, col = new Float32Array(n * 3), r = rng(11), c = new THREE.Color();
+    for (let i = 0; i < n; i += 3) {
+      const k = r(); c.set(k < 0.4 ? P.ground : k < 0.7 ? P.groundA : P.groundB);
+      for (let j = 0; j < 3; j++) col.set([c.r, c.g, c.b], (i + j) * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  } else {
+    const tex = K.toon
+      ? canvasTex(512, 512, (g, w) => {
+          g.fillStyle = css(P.ground); g.fillRect(0, 0, w, w);
+          const r = rng(5);
+          for (let i = 0; i < 260; i++) {
+            const x = r() * w, y = r() * w, rad = 10 + r() * 34, gr = g.createRadialGradient(x, y, 0, x, y, rad), c = r() < 0.5 ? P.groundA : P.groundB;
+            gr.addColorStop(0, css(c) + 'aa'); gr.addColorStop(1, css(c) + '00'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+          }
+        })
+      : speckleTex(P.ground, P.groundA, P.groundB, 5200, 256, 2);
+    if (K.real) { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(56, 56); }
+    const g = new THREE.PlaneGeometry(260, 260); g.rotateX(-Math.PI / 2);
+    m = new THREE.Mesh(g, K.textured('ground', tex, { rough: 1 }));
+  }
+  m.receiveShadow = true; S.add(m);
+  // distant hills for depth
+  const r = rng(3);
+  for (let i = 0; i < 11; i++) {
+    const a = i / 11 * TAU + r() * 0.3, d = 105 + r() * 30, s = 26 + r() * 26;
+    K.mesh(K.geo.sphere(1, i), K.mat(i % 2 ? 'hillA' : 'hillB'), Math.sin(a) * d, -3, Math.cos(a) * d, { scale: [s * 1.6, s * 0.42, s], cast: false, receive: false, parent: S });
+  }
+}
+
+function buildPaths(K, S) {
+  const flat = (g, m, x, y, z) => { g.rotateX(-Math.PI / 2); return K.mesh(g, m, x, y, z, { cast: false, parent: S }); };
+  let path = K.mat('path', { rough: 0.9 }), gravel = K.mat('gravel', { rough: 1 });
+  if (K.real) {
+    const pav = (rep) => { const t = canvasTex(256, 256, (g, w) => {
+      g.fillStyle = css(K.P.pathEdge); g.fillRect(0, 0, w, w); const r = rng(9);
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const v = 188 + Math.floor(r() * 26); g.fillStyle = `rgb(${v},${v - 5},${v - 15})`; g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60); }
+    }, { repeat: rep }); return K.textured('path', t, { rough: 0.85 }); };
+    path = pav([1, 1]);
+    for (const [g, x, y, z, rep] of [[new THREE.PlaneGeometry(5, 47), 0, 0.02, 6.5, [3, 28]], [new THREE.CircleGeometry(PLAZA.r, 48), PLAZA.x, 0.03, PLAZA.z, [8, 8]], [new THREE.PlaneGeometry(7.4, 2.4), 9.9, 0.025, 6, [4, 1.4]], [new THREE.PlaneGeometry(5.6, 2.4), -9.6, 0.025, 6, [3, 1.4]]]) flat(g, pav(rep), x, y, z);
+  } else {
+    flat(new THREE.PlaneGeometry(5, 47), path, 0, 0.02, 6.5);
+    flat(K.geo.disc(PLAZA.r, 48), path, PLAZA.x, 0.03, PLAZA.z);
+    flat(new THREE.PlaneGeometry(7.4, 2.4), path, 9.9, 0.025, 6);
+    flat(new THREE.PlaneGeometry(5.6, 2.4), path, -9.6, 0.025, 6);
+    // scattered cobbles give the flat paths some hand-made detail
+    const r = rng(21), cob = K.mat('cobble', { rough: 0.9 });
+    for (let i = 0; i < 70; i++) {
+      let x, z;
+      if (i < 44) { x = (r() - 0.5) * 4.2; z = -15 + r() * 44; } else { const a = r() * TAU, d = 1.8 + r() * 4.6; x = PLAZA.x + Math.sin(a) * d; z = PLAZA.z + Math.cos(a) * d; }
+      const g = new THREE.CircleGeometry(0.22 + r() * 0.2, K.low ? 6 : 12); g.rotateX(-Math.PI / 2);
+      K.mesh(g, cob, x, 0.04, z, { scale: [1 + r() * 0.6, 1, 1], rot: [0, r() * 3, 0], cast: false, parent: S });
+    }
+  }
+  // plaza rim, garden gravel, seesaw pad, stepping stones
+  const rim = new THREE.RingGeometry(PLAZA.r, PLAZA.r + 0.35, K.low ? 14 : 48); flat(rim, K.mat('pathEdge', { rough: 0.9 }), PLAZA.x, 0.035, PLAZA.z);
+  flat(new THREE.PlaneGeometry(GARDEN.x1 - GARDEN.x0, GARDEN.z1 - GARDEN.z0), gravel, (GARDEN.x0 + GARDEN.x1) / 2, 0.02, (GARDEN.z0 + GARDEN.z1) / 2);
+  flat(K.geo.disc(PAD.r, 40), K.mat('pad', { rough: 0.95 }), PAD.x, 0.03, PAD.z);
+  flat(new THREE.RingGeometry(PAD.r, PAD.r + 0.25, K.low ? 14 : 40), K.mat('pathEdge'), PAD.x, 0.035, PAD.z);
+  for (const [x, z] of [[-3.4, 19.2], [-4.6, 19.6], [-5.8, 19.3]]) K.mesh(K.geo.cyl(0.45, 0.5, 0.08, 10), K.mat('stone', { rough: 0.8 }), x, 0.04, z, { parent: S, cast: false });
+}
+
+function buildCentre(K, S) {
+  const { geo, mat, mesh, P } = K, z0 = -16;
+  const wall = K.real ? K.textured('wall', speckleTex(P.wall, 0xdad6cc, 0xf3f1ea, 900, 256, 3), { rough: 0.9 }) : mat('wall');
+  mesh(geo.box(36, 9, 14), wall, 0, 4.5, z0 - 7, { edges: true, parent: S });
+  mesh(geo.box(36.3, 0.9, 14.3), mat('accent', { rough: 0.6 }), 0, 7.6, z0 - 7, { edges: true, parent: S });
+  mesh(geo.box(37, 0.35, 15), mat('roof', { rough: 0.5, metal: 0.4 }), 0, 9.17, z0 - 7, { edges: true, parent: S });
+  mesh(geo.box(36.2, 0.5, 0.2), mat('stone'), 0, 0.25, z0 + 0.1, { parent: S });
+  // entrance portal, glass wall and doors
+  mesh(geo.box(11.2, 7, 1.2), mat('accent2', { rough: 0.5 }), 0, 3.5, z0 + 0.6, { edges: true, parent: S });
+  let glass;
+  if (K.toon) glass = K.textured('glass', canvasTex(128, 128, (g, w) => {
+    g.fillStyle = css(P.glass); g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineCap = 'round';
+    g.lineWidth = 12; g.beginPath(); g.moveTo(20, 96); g.lineTo(78, 22); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(52, 104); g.lineTo(100, 42); g.stroke();
+  }));
+  else if (K.low) glass = mat('glass');
+  else glass = new THREE.MeshStandardMaterial({ color: 0x24323c, roughness: 0.04, metalness: 0.9, envMapIntensity: 1.6 });
+  mesh(geo.box(9.8, 6.1, 0.1), glass, 0, 3.25, z0 + 1.21, { parent: S, cast: false });
+  const frame = mat('frame', { rough: 0.4, metal: 0.7 });
+  for (const x of [-4.9, -2.45, 0, 2.45, 4.9]) mesh(geo.box(0.12, 6.2, 0.16), frame, x, 3.25, z0 + 1.27, { parent: S });
+  for (const y of [0.15, 2.75, 6.3]) mesh(geo.box(9.9, 0.12, 0.16), frame, 0, y, z0 + 1.27, { parent: S });
+  for (const x of [-0.45, 0.45]) mesh(geo.box(0.06, 0.7, 0.1), mat('metal', { metal: 1, rough: 0.25 }), x, 1.3, z0 + 1.38, { parent: S });
+  // canopy, columns and the name board
+  mesh(geo.box(12.6, 0.3, 4), mat('roof', { rough: 0.5, metal: 0.4 }), 0, 7.2, z0 + 2.4, { edges: true, parent: S });
+  for (const x of [-5.6, 5.6]) mesh(geo.cyl(0.16, 0.16, 7.05, 12), mat('metal', { metal: 1, rough: 0.3 }), x, 3.52, z0 + 3.5, { parent: S, ink: 0.02 });
+  mesh(geo.box(9.6, 1.5, 0.25), mat('dark'), 0, 8.15, z0 + 1.7, { edges: true, parent: S });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(9.3, 1.25), new THREE.MeshBasicMaterial({ map: labelTex('SCIENCE CENTRE', K.real ? 0x2b3038 : P.dark, 0xffffff, 1024, 140, 0.62) }));
+  sign.position.set(0, 8.15, z0 + 1.84); S.add(sign);
+  mesh(geo.box(3, 0.02, 1.6), mat('dark'), 0, 0.03, z0 + 2.3, { parent: S, cast: false });   // door mat
+  // right wing windows
+  for (const x of [8.6, 11.6, 14.6]) for (const y of [2.5, 5.4]) {
+    mesh(geo.box(2.3, 2.1, 0.12), frame, x, y, z0 + 0.03, { parent: S });
+    mesh(geo.box(2.0, 1.8, 0.14), glass, x, y, z0 + 0.05, { parent: S, cast: false });
+  }
+  // planetarium rotunda on the left corner
+  const rx = -13.5, rz = z0 + 1.5;
+  mesh(geo.cyl(5.2, 5.2, 6.4, 32), wall, rx, 3.2, rz, { parent: S, ink: 0.04 });
+  mesh(geo.cyl(5.26, 5.26, 1.5, 32), glass, rx, 4.0, rz, { parent: S, cast: false });
+  mesh(geo.cyl(5.35, 5.35, 0.4, 32), mat('accent', { rough: 0.6 }), rx, 6.5, rz, { parent: S, ink: 0.03 });
+  const dome = K.low ? new THREE.SphereGeometry(5.1, 9, 4, 0, TAU, 0, Math.PI / 2) : new THREE.SphereGeometry(5.1, 32, 12, 0, TAU, 0, Math.PI / 2);
+  mesh(dome, mat('roof', { rough: 0.35, metal: 0.6 }), rx, 6.7, rz, { parent: S, ink: 0.05 });
+  mesh(geo.cyl(0.05, 0.05, 1.6, 6), mat('metal', { metal: 1, rough: 0.3 }), rx, 12.5, rz, { parent: S });
+  mesh(geo.ball(0.22), mat(GOLD, { rough: 0.3, metal: 1 }), rx, 13.3, rz, { parent: S, ink: 0.02 });
+  // hedge, pots and banners
+  mesh(geo.box(11.8, 1.0, 1.2), mat('leafB'), 11.7, 0.5, z0 + 1.1, { edges: true, parent: S });
+  for (const sx of [-1, 1]) {
+    mesh(geo.cyl(0.55, 0.4, 0.7, 12), mat('accent', { rough: 0.7 }), sx * 6.7, 0.35, z0 + 3.4, { parent: S, ink: 0.025 });
+    mesh(geo.sphere(0.62, 4), mat('leafA'), sx * 6.7, 1.05, z0 + 3.4, { parent: S, ink: 0.03, leaf: true });
+    for (let i = 0; i < 5; i++) mesh(geo.ball(0.1, 0), mat(i % 2 ? 'pink' : 'yellow'), sx * 6.7 + Math.sin(i * 1.3) * 0.45, 1.3 + Math.cos(i * 2.1) * 0.2, z0 + 3.4 + Math.cos(i * 1.3) * 0.45, { parent: S });
+    mesh(geo.cyl(0.06, 0.06, 6.4, 8), mat('metal', { metal: 1, rough: 0.3 }), sx * 8.4, 3.2, z0 + 5, { parent: S, ink: 0.015 });
+    mesh(geo.box(1.15, 3.4, 0.05), mat(sx < 0 ? 'accent' : 'accent2', { rough: 0.8 }), sx * 8.4 + 0.66, 4.5, z0 + 5, { parent: S, edges: true });
+    mesh(geo.cyl(0.36, 0.36, 0.06, 20), mat('white'), sx * 8.4 + 0.66, 5.3, z0 + 5.04, { parent: S, rot: [Math.PI / 2, 0, 0], cast: false });
+  }
+}
+
+// a rocket on its pad behind the building: a promise of the launch pad hall
+function buildRocket(K, S) {
+  const { geo, mat, mesh } = K, x = 15, z = -46, o = { parent: S, cast: false, receive: false };
+  mesh(geo.cyl(2.2, 2.2, 26, 20), mat('white', { rough: 0.4 }), x, 16, z, { ...o, ink: 0.07 });
+  mesh(geo.cone(2.2, 6, 20), mat('accent', { rough: 0.4 }), x, 32, z, { ...o, ink: 0.07 });
+  mesh(geo.cyl(2.24, 2.24, 1.6, 20), mat('dark'), x, 22, z, o);
+  for (const sx of [-1, 1]) {
+    mesh(geo.cyl(1.05, 1.05, 14, 14), mat('white', { rough: 0.4 }), x + sx * 3.2, 10, z, { ...o, ink: 0.06 });
+    mesh(geo.cone(1.05, 3, 14), mat('accent', { rough: 0.4 }), x + sx * 3.2, 18.5, z, { ...o, ink: 0.06 });
+  }
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mesh(geo.box(0.35, 30, 0.35), mat('accent2'), x - 8 + dx * 1.5, 15, z + dz * 1.5, o);
+  for (let y = 4; y < 30; y += 5) mesh(geo.box(3.4, 0.3, 3.4), mat('accent2'), x - 8, y, z, o);
+  mesh(geo.box(6, 0.4, 1), mat('accent2'), x - 4.4, 24, z, o);
+}
+
+function buildTree(K, S, x, z, s, kind, seed, far = false) {
+  const { geo, mat, mesh } = K, g = new THREE.Group();
+  g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = seed * 1.7; S.add(g);
+  const ink = far ? 0 : 0.045, trunk = mat('trunk', { rough: 0.95 });
+  const leaf = (n) => K.real ? (K._leaf ??= {})[n] ??= (() => { const m = K.textured(n, speckleTex(K.P[n], K.P.leafB, K.P.leafC, 2400, 128, 3), { rough: 0.95 }); K.addWind(m); return m; })() : mat(n, { wind: true });
+  const blob = (r, lx, ly, lz, name, sc) => mesh(geo.sphere(r, seed + lx * 7 + ly), leaf(name), lx, ly, lz, { parent: g, ink, leaf: true, cast: !far, scale: sc });
+  if (kind === 'palm') {
+    let px = 0;
+    for (let i = 0; i < 5; i++) { mesh(geo.cyl(0.13 - i * 0.008, 0.16 - i * 0.008, 1.05, 7), trunk, px, 0.5 + i, 0, { parent: g, ink: 0.03, rot: [0, 0, -0.07 * i] }); px += 0.07 * i * 0.9; }
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * TAU, f = new THREE.Group(); f.position.set(px, 5.05, 0); f.rotation.y = a; g.add(f);
+      mesh(geo.cone(0.34, 2.5, 5), leaf('palm'), 0, 0.1, 1.05, { parent: f, ink: 0.03, leaf: true, rot: [1.95, 0, 0], scale: [1, 1, 0.22] });
+    }
+    mesh(geo.ball(0.24, 0), mat('woodDark'), px, 5.0, 0, { parent: g });
+    return;
+  }
+  mesh(geo.cyl(0.16, 0.27, 2.6, 8), trunk, 0, 1.3, 0, { parent: g, ink: far ? 0 : 0.03, cast: !far });
+  if (kind === 'umbrella') {
+    blob(2.3, 0, 3.7, 0, 'leafA', [1.25, 0.5, 1.25]); blob(1.6, 1.7, 3.5, 0.6, 'leafB', [1.2, 0.5, 1.2]); blob(1.5, -1.6, 3.6, -0.7, 'leafB', [1.2, 0.5, 1.2]);
+    if (!K.low) blob(1.3, 0.2, 4.3, -0.3, 'leafC', [1.2, 0.5, 1.2]);
+  } else if (K.low) {
+    blob(1.7, 0, 3.6, 0, 'leafA'); blob(1.1, 0.5, 4.7, 0.2, 'leafC');
+  } else {
+    blob(1.5, 0, 3.5, 0, 'leafA'); blob(1.1, 0.95, 3.1, 0.3, 'leafB'); blob(1.0, -0.85, 3.2, -0.4, 'leafB');
+    if (!far) blob(0.95, 0.1, 4.45, 0.2, 'leafC');
+  }
+}
+
+function buildLamp(K, S, x, z) {
+  const { geo, mat, mesh } = K;
+  mesh(geo.cyl(0.06, 0.09, 3.6, 8), mat('dark', { rough: 0.5, metal: 0.6 }), x, 1.8, z, { parent: S, ink: 0.02 });
+  mesh(geo.cyl(0.3, 0.2, 0.12, 10), mat('dark', { rough: 0.5, metal: 0.6 }), x, 3.86, z, { parent: S });
+  mesh(geo.ball(0.24), mat('lamp', { emissive: 0xffe9a0, ei: 0.7 }), x, 3.62, z, { parent: S, ink: 0.02, cast: false });
+}
+function buildBench(K, S, x, z, ry) {
+  const { geo, mat, mesh } = K, g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; S.add(g);
+  const w = mat('wood', { rough: 0.7 }), d = mat('dark', { rough: 0.5, metal: 0.6 });
+  mesh(geo.box(1.8, 0.08, 0.5), w, 0, 0.46, 0, { parent: g, edges: true });
+  mesh(geo.box(1.8, 0.42, 0.07), w, 0, 0.82, -0.24, { parent: g, edges: true, rot: [-0.14, 0, 0] });
+  for (const sx of [-0.75, 0.75]) mesh(geo.box(0.07, 0.46, 0.46), d, sx, 0.23, 0, { parent: g });
+}
+
+function buildGarden(K, S) {
+  const { geo, mat, mesh } = K, G = GARDEN, fence = mat('fence', { rough: 0.8 }), wood = mat('wood', { rough: 0.8 }), woodD = mat('woodDark', { rough: 0.85 });
+  const run = (x0, z0, x1, z1) => {
+    const len = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(len / 1.7)), ang = Math.atan2(x1 - x0, z1 - z0);
+    for (let i = 0; i <= n; i++) mesh(geo.box(0.13, 1.05, 0.13), fence, lerp(x0, x1, i / n), 0.52, lerp(z0, z1, i / n), { parent: S, edges: true });
+    for (const y of [0.42, 0.82]) mesh(geo.box(0.06, 0.09, len), fence, (x0 + x1) / 2, y, (z0 + z1) / 2, { parent: S, rot: [0, ang, 0] });
+  };
+  run(G.x0, G.z0, G.x0, G.gate[0]); run(G.x0, G.gate[1], G.x0, G.z1); run(G.x0, G.z0, G.x1, G.z0); run(G.x0, G.z1, G.x1, G.z1); run(G.x1, G.z0, G.x1, G.z1);
+  // gate arch with a name board
+  for (const z of G.gate) mesh(geo.box(0.2, 2.7, 0.2), wood, G.x0, 1.35, z, { parent: S, edges: true });
+  mesh(geo.box(0.26, 0.24, 3.5), wood, G.x0, 2.75, 6, { parent: S, edges: true });
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.55), new THREE.MeshBasicMaterial({ map: labelTex('HERB GARDEN', K.P.woodDark, 0xfff6dd, 512, 120, 0.6) }));
+  board.position.set(G.x0 - 0.14, 2.75, 6); board.rotation.y = -Math.PI / 2; S.add(board);
+  // raised beds with filler plants
+  const r = rng(31);
+  BEDS.forEach(([cx, cz], bi) => {
+    for (const sz of [-1, 1]) mesh(geo.box(4.1, 0.5, 0.12), wood, cx, 0.25, cz + sz * 0.9, { parent: S, edges: true });
+    for (const sx of [-1, 1]) mesh(geo.box(0.12, 0.5, 1.8), wood, cx + sx * 2, 0.25, cz, { parent: S, edges: true });
+    mesh(geo.box(3.9, 0.42, 1.7), mat('soil', { rough: 1 }), cx, 0.22, cz, { parent: S });
+    for (let i = 0; i < 7; i++) {
+      const x = cx - 1.6 + i * 0.53, z = cz + (r() - 0.5) * 0.9, k = (i + bi) % 4;
+      if (HERBS.some(h => Math.hypot(h.x - x, h.z - z) < 0.75)) continue;
+      if (k === 0) { for (let j = 0; j < 6; j++) { const a = j / 6 * TAU; mesh(geo.cone(0.045, 0.85, 5), mat('leafC'), x + Math.sin(a) * 0.1, 0.8, z + Math.cos(a) * 0.1, { parent: S, rot: [Math.cos(a) * 0.4, 0, -Math.sin(a) * 0.4], ink: 0.012 }); } }
+      else if (k === 1) { mesh(geo.sphere(0.26, i), mat('leafA'), x, 0.62, z, { parent: S, ink: 0.022 }); for (let j = 0; j < 4; j++) mesh(geo.ball(0.055, 0), mat('red'), x + Math.sin(j * 1.9) * 0.24, 0.6 + (j % 2) * 0.14, z + Math.cos(j * 1.9) * 0.24, { parent: S }); }
+      else if (k === 2) { mesh(geo.sphere(0.22, i), mat('leafB'), x, 0.58, z, { parent: S, ink: 0.022 }); mesh(geo.sphere(0.16, i + 2), mat('leafC'), x + 0.12, 0.76, z + 0.05, { parent: S, ink: 0.02 }); }
+      else { mesh(geo.cyl(0.02, 0.02, 0.5, 5), mat('leafB'), x, 0.68, z, { parent: S }); mesh(geo.ball(0.11, 0), mat(i % 2 ? 'pink' : 'yellow'), x, 0.98, z, { parent: S, ink: 0.018 }); }
+    }
+  });
+  // watering can and a stack of pots by the gate, for a lived-in corner
+  mesh(geo.cyl(0.2, 0.2, 0.36, 10), mat('accent2', { rough: 0.4, metal: 0.5 }), 14.2, 0.2, 12.4, { parent: S, ink: 0.02 });
+  mesh(geo.cyl(0.03, 0.05, 0.5, 6), mat('accent2', { rough: 0.4, metal: 0.5 }), 14.5, 0.32, 12.4, { parent: S, rot: [0, 0, -0.9] });
+  for (let i = 0; i < 3; i++) mesh(geo.cyl(0.2, 0.14, 0.24, 9), mat('accent', { rough: 0.8 }), 14.3 + i * 0.5, 0.14, 0.2 - (i % 2) * 0.3, { parent: S, ink: 0.018 });
+}
+
+// the three herbs the quest asks for: each is a live group so it can react when picked
+function buildHerb(K, h) {
+  const { geo, mat, mesh } = K, g = new THREE.Group(); g.position.set(h.x, 0.43, h.z); g.userData.live = true;
+  const plant = new THREE.Group(); g.add(plant);
+  if (h.id === 'pea') {
+    for (const x of [-0.4, 0, 0.4]) mesh(geo.cyl(0.022, 0.022, 1.7, 5), mat('woodDark'), 0, 0.85, x, { parent: plant });
+    for (const y of [0.55, 1.25]) mesh(geo.cyl(0.018, 0.018, 1.0, 5), mat('woodDark'), 0, y, 0, { parent: plant, rot: [Math.PI / 2, 0, 0] });
+    const r = rng(4);
+    for (let i = 0; i < 9; i++) mesh(geo.sphere(0.15 + r() * 0.07, i), mat('leafB'), (r() - 0.5) * 0.16, 0.25 + i * 0.16, (r() - 0.5) * 0.9, { parent: plant, ink: 0.02 });
+    for (let i = 0; i < 8; i++) mesh(geo.ball(0.075, 0), mat('blue'), (r() < 0.5 ? -1 : 1) * 0.17, 0.4 + r() * 1.2, (r() - 0.5) * 0.9, { parent: plant, ink: 0.014 });
+  } else if (h.id === 'mint') {
+    const r = rng(6);
+    for (let i = 0; i < 9; i++) mesh(geo.sphere(0.12 + r() * 0.06, i), mat(i % 3 ? 'leafC' : 'leafA'), (r() - 0.5) * 0.7, 0.12 + r() * 0.2, (r() - 0.5) * 0.7, { parent: plant, ink: 0.018 });
+  } else {
+    for (let i = 0; i < 11; i++) {
+      const a = i / 11 * TAU, f = new THREE.Group(); f.rotation.y = a; plant.add(f);
+      mesh(geo.cone(0.075, 1.05, 4), mat('leafA'), 0, 0.42, 0.22, { parent: f, rot: [0.5 + (i % 3) * 0.16, 0, 0], scale: [1, 1, 0.4], ink: 0.014 });
+    }
+  }
+  const mark = mesh(new THREE.OctahedronGeometry(0.17), mat(GOLD, { basic: true }), 0, h.markY - 0.43, 0, { parent: g, ink: 0.025, cast: false });
+  bake(plant);
+  return { g, plant, mark, markY: h.markY - 0.43 };
+}
+
+function buildPond(K, S) {
+  const { geo, mat, mesh } = K, r = rng(41);
+  const bank = K.geo.disc(1, 40); bank.rotateX(-Math.PI / 2);
+  mesh(bank, mat('path', { rough: 1 }), POND.x, 0.02, POND.z, { scale: [POND.rx + 0.7, 1, POND.rz + 0.7], parent: S, cast: false });
+  for (let i = 0; i < 17; i++) {
+    const a = i / 17 * TAU + r() * 0.2, s = 0.35 + r() * 0.5;
+    mesh(geo.sphere(1, i + 3), mat('rock', { rough: 0.9 }), POND.x + Math.sin(a) * (POND.rx + 0.25), s * 0.25, POND.z + Math.cos(a) * (POND.rz + 0.25), { scale: [s * 1.2, s * 0.7, s], rot: [0, r() * 3, 0], parent: S, ink: 0.03 });
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = r() * TAU, d = 0.25 + r() * 0.6, x = POND.x + Math.sin(a) * POND.rx * d, z = POND.z + Math.cos(a) * POND.rz * d, pr = 0.32 + r() * 0.22;
+    const pad = new THREE.CircleGeometry(pr, K.low ? 7 : 16, 0.5, TAU - 0.9); pad.rotateX(-Math.PI / 2);
+    mesh(pad, mat('leafA', { double: true }), x, 0.11, z, { rot: [0, r() * 6, 0], parent: S, cast: false });
+    if (i % 3 === 0) mesh(geo.ball(0.13, 0), mat('pink'), x, 0.2, z, { parent: S, ink: 0.018, scale: [1, 0.7, 1] });
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = 2.1 + r() * 1.8, x = POND.x + Math.sin(a) * (POND.rx - 0.5), z = POND.z + Math.cos(a) * (POND.rz - 0.5), hgt = 1.1 + r() * 0.8;
+    mesh(geo.cyl(0.02, 0.025, hgt, 5), mat('leafB'), x, hgt / 2, z, { parent: S, rot: [(r() - 0.5) * 0.2, 0, (r() - 0.5) * 0.2] });
+    mesh(geo.capsule(0.045, 0.2), mat('woodDark'), x, hgt, z, { parent: S });
+  }
+}
+function buildWater(K) {
+  let m, tick = () => {};
+  const g = new THREE.CircleGeometry(1, K.low ? 18 : 48);
+  if (K.toon) {
+    m = new THREE.ShaderMaterial({
+      uniforms: { uTime, uA: { value: new THREE.Color(K.P.water) }, uB: { value: new THREE.Color(0x8fe6ff) } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uTime; uniform vec3 uA; uniform vec3 uB; varying vec2 vUv;
+        void main(){ vec2 p = (vUv - 0.5) * 2.0; float d = length(p);
+          float w = sin(p.x * 9.0 + uTime * 0.9) * sin(p.y * 7.0 - uTime * 0.7) + sin((p.x + p.y) * 5.0 + uTime * 0.5);
+          vec3 c = mix(uA, uB, step(0.75, w) * 0.55);
+          float foam = step(0.93 + sin(atan(p.y, p.x) * 9.0 + uTime) * 0.02, d);
+          c = mix(c, vec3(1.0), foam * 0.9);
+          gl_FragColor = vec4(c, 1.0);
+          #include <colorspace_fragment>
+        }`
+    });
+  } else if (K.low) {
+    m = new THREE.MeshLambertMaterial({ color: K.P.water, flatShading: true, transparent: true, opacity: 0.9 });
+    const me = new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 12, 10), m);
+    // mask the plane to the pond ellipse by dropping far corners below the bank
+    const p = me.geometry.attributes.position, base = Float32Array.from(p.array);
+    me.rotation.x = -Math.PI / 2; me.position.set(POND.x, 0.07, POND.z); me.scale.set(POND.rx, POND.rz, 1); me.receiveShadow = true; me.userData.live = true;
+    tick = (t) => { for (let i = 0; i < p.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], out = x * x + y * y > 1.02; p.setZ(i, out ? -0.4 : Math.sin(x * 6 + t * 1.4) * Math.cos(y * 5 + t) * 0.035); } p.needsUpdate = true; };
+    return { mesh: me, tick };
+  } else {
+    // tileable ripple normal map from a small height field
+    const N = 128, hgt = new Float32Array(N * N), r = rng(77), waves = [];
+    for (let i = 0; i < 9; i++) waves.push([Math.round((r() - 0.5) * 10), Math.round((r() - 0.5) * 10), r() * TAU, 0.4 + r()]);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let h = 0; for (const [kx, ky, ph, a] of waves) h += Math.sin((x * kx + y * ky) / N * TAU + ph) * a; hgt[y * N + x] = h; }
+    const nrm = canvasTex(N, N, (c) => {
+      const im = c.createImageData(N, N);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const dx = hgt[y * N + (x + 1) % N] - hgt[y * N + (x + N - 1) % N], dy = hgt[((y + 1) % N) * N + x] - hgt[((y + N - 1) % N) * N + x], i = (y * N + x) * 4;
+        im.data[i] = 128 - dx * 40; im.data[i + 1] = 128 - dy * 40; im.data[i + 2] = 255; im.data[i + 3] = 255;
+      }
+      c.putImageData(im, 0, 0);
+    }, { data: true, repeat: [3, 2.2] });
+    m = new THREE.MeshStandardMaterial({ color: K.P.water, roughness: 0.06, metalness: 0.55, normalMap: nrm, normalScale: new THREE.Vector2(0.35, 0.35), envMapIntensity: 1.5, transparent: true, opacity: 0.93 });
+    tick = (t) => { nrm.offset.set(t * 0.012, t * 0.008); };
+  }
+  const me = new THREE.Mesh(g, m);
+  me.rotation.x = -Math.PI / 2; me.position.set(POND.x, 0.07, POND.z); me.scale.set(POND.rx, POND.rz, 1); me.receiveShadow = true; me.userData.live = true;
+  return { mesh: me, tick };
+}
+function buildDuck(K) {
+  const { geo, mat, mesh } = K, g = new THREE.Group(); g.userData.live = true;
+  mesh(geo.ball(0.26), mat('duck'), 0, 0.14, 0, { parent: g, scale: [0.85, 0.7, 1.25], ink: 0.022 });
+  mesh(geo.ball(0.15), mat('duck'), 0, 0.42, 0.24, { parent: g, ink: 0.02 });
+  mesh(geo.cone(0.06, 0.16, 6), mat('beak'), 0, 0.4, 0.42, { parent: g, rot: [Math.PI / 2, 0, 0] });
+  mesh(geo.cone(0.1, 0.2, 5), mat('duck'), 0, 0.26, -0.32, { parent: g, rot: [-0.9, 0, 0] });
+  for (const s of [-1, 1]) mesh(geo.ball(0.022, 0), mat(INK, { basic: true }), s * 0.075, 0.46, 0.36, { parent: g, cast: false });
+  bake(g);
+  return g;
+}
+
+// plaza centrepiece: an atom emblem with turning rings
+function buildSculpture(K, S) {
+  const { geo, mat, mesh } = K;
+  mesh(geo.cyl(1.3, 1.45, 0.45, 20), mat('stone', { rough: 0.7 }), PLAZA.x, 0.225, PLAZA.z, { parent: S, ink: 0.03 });
+  mesh(geo.cyl(0.95, 1.05, 0.35, 20), mat('stone', { rough: 0.7 }), PLAZA.x, 0.62, PLAZA.z, { parent: S, ink: 0.03 });
+  mesh(geo.cyl(0.09, 0.14, 1.4, 8), mat('dark', { rough: 0.4, metal: 0.8 }), PLAZA.x, 1.45, PLAZA.z, { parent: S, ink: 0.02 });
+  const live = new THREE.Group(); live.userData.live = true; live.position.set(PLAZA.x, 2.6, PLAZA.z);
+  const rings = K.asLive(() => {
+    mesh(geo.ball(0.42, 2), mat(GOLD, { rough: 0.25, metal: 1 }), 0, 0, 0, { parent: live, ink: 0.03 });
+    return [0, 1, 2].map(i => {
+      const h = new THREE.Group(); h.rotation.set(Math.PI / 2 + (i - 1) * 1.05, 0, i * 1.05); live.add(h);
+      const spin = new THREE.Group(); h.add(spin);
+      mesh(geo.torus(1.25, 0.035, 56), mat('accent2', { rough: 0.3, metal: 0.9 }), 0, 0, 0, { parent: spin, ink: 0.018 });
+      mesh(geo.ball(0.12, 1), mat(['accent', 'blue', 'red'][i], { rough: 0.3, metal: 0.4 }), 1.25, 0, 0, { parent: spin, ink: 0.02 });
+      return spin;
+    });
+  });
+  return { live, rings };
+}
+
+// seesaw station: 300 N crate slides along the left arm, 150 N crate sits 2 m from the pivot on the right
+function buildSeesaw(K, S) {
+  const { geo, mat, mesh } = K;
+  const prism = new THREE.CylinderGeometry(0.42, 0.42, 0.9, 3); prism.rotateX(-Math.PI / 2);      // triangular fulcrum, apex up
+  mesh(prism, mat('dark', { rough: 0.5, metal: 0.5 }), PAD.x, 0.21, PAD.z, { parent: S, edges: true });
+  const live = new THREE.Group(); live.userData.live = true; live.position.set(PAD.x, 0.64, PAD.z);
+  let crate;
+  K.asLive(() => {
+    mesh(geo.box(5.3, 0.11, 0.6), mat('wood', { rough: 0.7 }), 0, 0, 0, { parent: live, edges: true });
+    for (let x = -2.5; x <= 2.51; x += 0.5) mesh(geo.box(0.03, 0.115, 0.61), mat('dark'), x, 0, 0, { parent: live, cast: false });
+    const box = (w, col, text) => {
+      const c = new THREE.Group();
+      mesh(geo.box(w, w, w), mat(col, { rough: 0.6 }), 0, w / 2 + 0.06, 0, { parent: c, edges: true });
+      const lab = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, w * 0.42), new THREE.MeshBasicMaterial({ map: labelTex(text, 0xffffff, INK, 256, 120, 0.62) }));
+      lab.position.set(0, w / 2 + 0.06, w / 2 + 0.006); c.add(lab); live.add(c); return c;
+    };
+    crate = box(0.74, 'crateL', '300 N');
+    box(0.56, 'crateR', '150 N').position.x = 2;
+  });
+  return { live, crate };
+}
+
+function buildRing(K) {
+  const g = new THREE.Group(); g.userData.live = true; g.position.set(RING_POS.x, 0, RING_POS.z);
+  const col = new THREE.Color(RING);
+  const ringMat = new THREE.MeshBasicMaterial({ color: col });
+  const torus = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.055, K.low ? 4 : 8, K.low ? 10 : 48), ringMat); torus.rotation.x = Math.PI / 2; torus.position.y = 0.09; g.add(torus);
+  const discMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, depthWrite: false });
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.72, K.low ? 10 : 36), discMat); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.06; g.add(disc);
+  const beamMat = new THREE.ShaderMaterial({
+    uniforms: { uCol: { value: col }, uA: { value: 0.4 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    vertexShader: 'varying float vY; varying float vF; void main(){ vY = uv.y; vec4 mv = modelViewMatrix * vec4(position, 1.0); vF = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz))); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 uCol; uniform float uA; varying float vY; varying float vF; void main(){ gl_FragColor = vec4(uCol, pow(1.0 - vY, 1.6) * vF * vF * uA); }'
+  });
+  const bg = new THREE.CylinderGeometry(0.75, 0.75, 7, K.low ? 10 : 28, 1, true); bg.translate(0, 3.5, 0);
+  g.add(new THREE.Mesh(bg, beamMat));
+  // the tick only shows once the station is complete, so state never depends on colour alone
+  const tick = new THREE.Group(); tick.position.y = 1.9; tick.visible = false; g.add(tick);
+  const tm = new THREE.MeshBasicMaterial({ color: DONE });
+  const a = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.1), tm); a.position.set(-0.2, -0.1, 0); a.rotation.z = 0.75; tick.add(a);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.95, 0.1), tm); b.position.set(0.2, 0.08, 0); b.rotation.z = -0.6; tick.add(b);
+  return { g, torus, disc, tick, beamMat, mats: [ringMat, discMat] };
+}
+
+function buildPerson(K, look) {
+  const { geo, mat, mesh } = K, g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const hs = K.real ? 1.02 : 1.24, ink = 0.022;
+  const legs = [-1, 1].map(s => {
+    const leg = new THREE.Group(); leg.position.set(s * 0.1, 0.78, 0); g.add(leg);
+    mesh(geo.capsule(0.085, 0.46), mat(look.trousers), 0, -0.34, 0, { parent: leg, ink });
+    mesh(geo.ball(0.11), mat(look.shoes), 0, -0.71, 0.05, { parent: leg, ink, scale: [0.95, 0.6, 1.5] });
+    return leg;
+  });
+  mesh(geo.cyl(0.165, 0.245, 0.66, 14), mat(look.coat), 0, 1.0, 0, { parent: body, ink });
+  mesh(geo.ball(0.19), mat(look.coat), 0, 1.3, 0, { parent: body, ink, scale: [1.12, 0.5, 0.86] });
+  const arms = [-1, 1].map(s => {
+    const arm = new THREE.Group(); arm.position.set(s * 0.245, 1.3, 0); body.add(arm);
+    mesh(geo.capsule(0.062, 0.36), mat(look.coat), 0, -0.24, 0, { parent: arm, ink });
+    mesh(geo.ball(0.068), mat('skin'), 0, -0.51, 0, { parent: arm, ink: 0.018 });
+    return arm;
+  });
+  const r = 0.2 * hs, hy = 1.4 + r, head = new THREE.Group(); head.position.set(0, hy, 0); body.add(head);
+  mesh(geo.ball(r, 1), mat('skin'), 0, 0, 0, { parent: head, ink });
+  const hair = K.low ? new THREE.SphereGeometry(r * 1.08, 7, 4, 0, TAU, 0, Math.PI * 0.55) : new THREE.SphereGeometry(r * 1.07, 20, 10, 0, TAU, 0, Math.PI * 0.55);
+  mesh(hair, mat(look.hair, { double: true }), 0, 0.01, -0.012, { parent: head, rot: [-0.38, 0, 0], ink: 0.02 });
+  for (const s of [-1, 1]) mesh(geo.ball(0.028 * hs, 0), mat(INK, { basic: true }), s * 0.075 * hs, 0.0, r * 0.93, { parent: head, cast: false });
+  if (look.bag) mesh(geo.box(0.3, 0.36, 0.14), mat('bag'), 0, 1.08, -0.24, { parent: body, edges: true });
+  if (look.goggles) {       // safety goggles pushed up on the forehead
+    mesh(geo.torus(r * 1.03, 0.02, 24), mat('dark'), 0, r * 0.42, 0, { parent: head, rot: [Math.PI / 2 - 0.2, 0, 0] });
+    for (const s of [-1, 1]) mesh(geo.cyl(0.05, 0.05, 0.04, 10), mat('glass'), s * 0.075 * hs, r * 0.5, r * 0.86, { parent: head, rot: [Math.PI / 2 - 0.4, 0, 0] });
+  }
+  if (look.bun) mesh(geo.ball(0.09 * hs), mat(look.hair), 0, r * 0.85, -r * 0.55, { parent: head, ink: 0.018 });
+  if (look.clipboard) mesh(geo.box(0.22, 0.3, 0.03), mat('wood'), 0.02, -0.5, 0.08, { parent: arms[1], edges: true, rot: [0.3, 0, 0] });
+  for (const part of [...legs, ...arms, head]) { bake(part); part.userData.live = true; }
+  bake(body);
+  return { g, body, legs, arms, head };
+}
+function animPerson(p, phase, moving, t) {
+  const sw = moving ? Math.sin(phase) : 0;
+  p.legs[0].rotation.x = sw * 0.8; p.legs[1].rotation.x = -sw * 0.8;
+  p.arms[0].rotation.x = -sw * 0.65; p.arms[1].rotation.x = sw * 0.65;
+  p.arms[0].rotation.z = -0.07 - (moving ? 0 : Math.sin(t * 1.6) * 0.02); p.arms[1].rotation.z = 0.07 + (moving ? 0 : Math.sin(t * 1.6) * 0.02);
+  p.body.position.y = moving ? Math.abs(Math.cos(phase)) * 0.045 : Math.sin(t * 2) * 0.008;
+  p.body.rotation.x = moving ? 0.09 : 0;
+}
+
+function buildGrass(K, S) {
+  const r = rng(51);
+  if (K.low) {       // a few faceted tufts instead of blades
+    for (let i = 0; i < 300; i++) {
+      const x = -30 + r() * 60, z = -14 + r() * 44; if (!isLawn(x, z)) continue;
+      K.mesh(K.geo.cone(0.14 + r() * 0.1, 0.3 + r() * 0.25, 4), K.mat(r() < 0.5 ? 'bladeRoot' : 'bladeTip'), x, 0.15, z, { parent: S, rot: [0, r() * 3, 0], cast: false });
+    }
+    return null;
+  }
+  const count = K.toon ? 11000 : 15000, H = 0.55, hw = K.toon ? 0.055 : 0.028;
+  const pos = [], idx = [];
+  for (let b = 0; b < 3; b++) {      // three blades fanned out per tuft
+    const a = b * 2.1, c = Math.cos(a), s = Math.sin(a), h = H * (b === 0 ? 1 : 0.72), lean = b === 0 ? 0 : 0.14, o = pos.length / 3;
+    const pts = [[-hw, 0, 0], [hw, 0, 0], [-hw * 0.6, h * 0.55, lean * 0.5], [hw * 0.6, h * 0.55, lean * 0.5], [0, h, lean]];
+    for (const [x, y, z] of pts) pos.push(x * c - z * s + (b ? Math.sin(a) * 0.07 : 0), y, x * s + z * c + (b ? Math.cos(a) * 0.07 : 0));
+    idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3));   // lit like the ground
+  g.setIndex(idx);
+  const m = K.toon ? new THREE.MeshToonMaterial({ gradientMap: K.mat('ground').gradientMap, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = uTime; sh.uniforms.uRoot = { value: new THREE.Color(K.P.bladeRoot) }; sh.uniforms.uTip = { value: new THREE.Color(K.P.bladeTip) };
+    sh.vertexShader = 'uniform float uTime; varying float vH;\n' + sh.vertexShader
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n vH = position.y / ${H.toFixed(2)};`)
+      .replace('#include <project_vertex>', `vec4 mvPosition = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          mvPosition = instanceMatrix * mvPosition;
+        #endif
+        float gs = sin(uTime * 1.7 + mvPosition.x * 0.45 + mvPosition.z * 0.35) * 0.13 + sin(uTime * 3.3 + mvPosition.x * 1.7) * 0.04;
+        mvPosition.x += gs * vH * vH; mvPosition.z += gs * 0.5 * vH * vH;
+        mvPosition = modelViewMatrix * mvPosition;
+        gl_Position = projectionMatrix * mvPosition;`);
+    sh.fragmentShader = 'uniform vec3 uRoot; uniform vec3 uTip; varying float vH;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(uRoot, uTip, clamp(vH, 0.0, 1.0));')
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal);');   // both faces lit from above
+  };
+  m.customProgramCacheKey = () => 'grass' + K.id;
+  const im = new THREE.InstancedMesh(g, m, count), d = new THREE.Object3D();
+  let n = 0;
+  for (let i = 0; i < count * 3 && n < count; i++) {
+    const x = -29 + r() * 58, z = -14.5 + r() * 45; if (!isLawn(x, z)) continue;
+    d.position.set(x, 0, z); d.rotation.y = r() * TAU; const s = 0.7 + r() * 0.75; d.scale.set(s, s * (0.8 + r() * 0.5), s); d.updateMatrix(); im.setMatrixAt(n++, d.matrix);
+  }
+  im.count = n; im.receiveShadow = true; im.frustumCulled = false;
+  return im;
+}
+
+function buildClouds(K) {
+  const g = new THREE.Group(); g.userData.live = true; const r = rng(61), list = [];
+  let spriteMat = null;
+  if (K.real) spriteMat = new THREE.SpriteMaterial({ map: canvasTex(128, 128, (c) => { const gr = c.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(0.5, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); }), depthWrite: false, fog: false, transparent: true });
+  for (let i = 0; i < 9; i++) {
+    const c = new THREE.Group(); c.position.set(-130 + r() * 260, 38 + r() * 22, -150 + r() * 120); c.userData.v = 0.6 + r() * 0.8;
+    const parts = 4 + Math.floor(r() * 3);
+    for (let j = 0; j < parts; j++) {
+      const s = 5 + r() * 5, x = (j - parts / 2) * 6 + r() * 2, y = r() * 2.5;
+      if (K.real) { const sp = new THREE.Sprite(spriteMat); sp.position.set(x, y, r() * 4); sp.scale.set(s * 3.4, s * 2, 1); c.add(sp); }
+      else { const me = new THREE.Mesh(K.low ? new THREE.IcosahedronGeometry(1, 0) : new THREE.SphereGeometry(1, 14, 10), K.mat('white', { basic: true })); me.position.set(x, y, r() * 3); me.scale.set(s * 1.25, s * 0.7, s); me.material.fog = false; c.add(me); }
+    }
+    bake(c); g.add(c); list.push(c);
+  }
+  return { g, list };
+}
+
+function buildButterflies(K) {
+  const g = new THREE.Group(); g.userData.live = true; const list = [], r = rng(71);
+  const wing = new THREE.BufferGeometry();
+  wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.07, 0.17, 0, -0.11, 0.15, 0, 0.09, 0, 0, -0.07, 0.15, 0, 0.09, 0, 0, 0.07], 3)); wing.computeVertexNormals();
+  for (let i = 0; i < 7; i++) {
+    const b = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: K.P[['pink', 'yellow', 'blue', 'white'][i % 4]], side: THREE.DoubleSide });
+    const l = new THREE.Mesh(wing, m), rr = new THREE.Mesh(wing, m); rr.scale.x = -1; b.add(l, rr);
+    b.userData = { cx: i < 5 ? 15 + r() * 10 : -6 + r() * 12, cz: i < 5 ? 1 + r() * 10 : 9 + r() * 12, a: r() * TAU, s: 0.5 + r() * 0.5, l, rr };
+    g.add(b); list.push(b);
+  }
+  return { g, list };
+}
+
+function markerSprite(text, bg) {
+  const t = canvasTex(128, 128, (g) => {
+    g.fillStyle = css(INK); g.beginPath(); g.arc(64, 64, 60, 0, TAU); g.fill();
+    g.fillStyle = css(bg); g.beginPath(); g.arc(64, 64, 51, 0, TAU); g.fill();
+    g.fillStyle = css(INK); g.font = '800 86px "Bricolage Grotesque","Arial Black",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 70);
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: true, fog: false })); s.scale.set(0.62, 0.62, 1);
+  return s;
+}
+
+/* ---------------------------------------------------------------- one complete world per look */
+function buildWorld(id) {
+  const K = makeKit(id), root = new THREE.Group(), S = new THREE.Group();
+  root.add(S);
+  buildGround(K, S); buildPaths(K, S); buildCentre(K, S); buildRocket(K, S); buildGarden(K, S); buildPond(K, S);
+  TREES.forEach(([x, z, s, k], i) => buildTree(K, S, x, z, s, k, i + 1));
+  const r = rng(81);
+  for (let i = 0; i < 30; i++) {            // backdrop trees beyond the walkable area
+    const side = i % 3, x = side === 0 ? -36 - r() * 26 : side === 1 ? 36 + r() * 26 : -60 + r() * 120, z = side === 2 ? 36 + r() * 22 : -24 + r() * 60;
+    buildTree(K, S, x, z, 1.2 + r() * 0.9, i % 5 === 0 ? 'umbrella' : 'round', i + 30, true);
+  }
+  for (const [x, z] of LAMPS) buildLamp(K, S, x, z);
+  buildBench(K, S, -10.8, 4, -Math.PI / 2); buildBench(K, S, 4.4, 20.5, -Math.PI / 2); buildBench(K, S, -4.4, -6, Math.PI / 2);
+  for (let i = 0; i < 46; i++) {            // lawn flowers
+    const x = -28 + r() * 56, z = -13 + r() * 42; if (!isLawn(x, z)) continue;
+    K.mesh(K.geo.cyl(0.015, 0.015, 0.34, 4), K.mat('leafB'), x, 0.17, z, { parent: S, cast: false });
+    K.mesh(K.geo.ball(0.075, 0), K.mat(['pink', 'yellow', 'white'][i % 3]), x, 0.37, z, { parent: S, ink: 0.014, cast: false });
+  }
+  const sculpture = buildSculpture(K, S), seesaw = buildSeesaw(K, S);
+  const grass = buildGrass(K, S);            // low-poly tufts are static and baked; blades are one instanced mesh
+  bake(S);
+  if (grass) root.add(grass);
+  root.add(sculpture.live, seesaw.live);
+  const water = buildWater(K); root.add(water.mesh);
+  const ring = buildRing(K); root.add(ring.g);
+  const clouds = buildClouds(K); root.add(clouds.g);
+  const flies = buildButterflies(K); root.add(flies.g);
+  const ducks = K.asLive(() => [buildDuck(K), buildDuck(K)]); ducks.forEach(d => root.add(d));
+  const herbs = K.asLive(() => HERBS.map(h => buildHerb(K, h))); herbs.forEach(h => root.add(h.g));
+  const hero = K.asLive(() => buildPerson(K, { coat: 'coat', hair: 'hair', trousers: 'trousers', shoes: 'shoes', bag: true, goggles: true }));
+  const heroHold = new THREE.Group(); heroHold.add(hero.g); root.add(heroHold);
+  const npc = K.asLive(() => buildPerson(K, { coat: 'apron', hair: 'grey', trousers: 'dark', shoes: 'woodDark', bun: true, clipboard: true }));
+  npc.g.position.set(NPC.x, 0, NPC.z); npc.g.rotation.y = NPC.face; root.add(npc.g);
+  const bang = markerSprite('!', GOLD), ask = markerSprite('?', GOLD);
+  for (const s of [bang, ask]) { s.position.set(NPC.x, 2.25, NPC.z); root.add(s); }
+  return { id, K, root, grass, water, ring, clouds, flies, ducks, herbs, hero, heroHold, npc, bang, ask, sculpture, seesaw };
+}
+
+/* ---------------------------------------------------------------- game state */
+const state = { style: 'toon', cam: 'follow', x: SPAWN.x, z: SPAWN.z, face: Math.PI, quest: 0, herbs: [false, false, false], station: false, crate: 0, xp: 0, badges: [], seen: ['toon'], camSet: false };
+const CRATE_D = [2.0, 1.5, 1.0, 0.5];
+const LEVELS = [[0, 'Visitor'], [50, 'Explorer'], [120, 'Junior scientist']];
+const BADGES = { fingers: 'Green fingers', balanced: 'Perfectly balanced', looks: 'Seen all three looks' };
+
+async function start(saved) {
+  try { THREE = await import(THREE_URL); }
+  catch (e) {
+    const f = document.createElement('div'); f.className = 'fail';
+    f.innerHTML = '<div class="card"><b>The 3D library did not load</b>This page needs an internet connection to fetch three.js. Check the connection and reload.</div>';
+    $('app').append(f); $('stats').textContent = 'not running'; return;
+  }
+  if (saved && typeof saved === 'object') for (const k of Object.keys(state)) if (k in saved && typeof saved[k] === typeof state[k]) state[k] = saved[k];
+  window.claude?.hot?.snapshot?.(() => state);
+  await Promise.race([document.fonts.load('800 40px "Bricolage Grotesque"').catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+
+  const canvas = $('view');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, 1, 0.25, 600);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.5);
+  sun.position.set(SUN_DIR[0] * 70, SUN_DIR[1] * 70, SUN_DIR[2] * 70 + 5); sun.target.position.set(0, 0, 5);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, near: 5, far: 160 });
+  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04;
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x88aa66, 1);
+  scene.add(sun, sun.target, hemi);
+
+  // sky dome: three-stop gradient with a soft sun glow
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, bot: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(...SUN_DIR).normalize() }, glow: { value: 0.3 } },
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 bot; uniform vec3 sunDir; uniform float glow; varying vec3 vDir;
+      void main(){ vec3 d = normalize(vDir); vec3 c = mix(mid, top, smoothstep(0.0, 0.75, d.y)); c = mix(bot, c, smoothstep(-0.08, 0.16, d.y));
+        float s = max(dot(d, sunDir), 0.0); c += vec3(1.0, 0.93, 0.78) * (pow(s, 900.0) * 3.0 + pow(s, 10.0) * glow);
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 24, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
+  // environment map for the realistic look, rendered once from the sky itself
+  let envTex = null;
+  function makeEnv() {
+    const es = new THREE.Scene(), L = LOOKS.real, m = skyMat.clone();
+    m.uniforms.top.value.set(L.sky[0]); m.uniforms.mid.value.set(L.sky[1]); m.uniforms.bot.value.set(L.sky[2]); m.uniforms.glow.value = 0.8;
+    es.add(new THREE.Mesh(new THREE.SphereGeometry(100, 24, 16), m));
+    const gr = new THREE.Mesh(new THREE.CircleGeometry(100, 24), new THREE.MeshBasicMaterial({ color: 0x4d6b38 })); gr.rotation.x = -Math.PI / 2; gr.position.y = -1; es.add(gr);
+    const pm = new THREE.PMREMGenerator(renderer); envTex = pm.fromScene(es, 0.02).texture; pm.dispose();
+  }
+  // click-to-walk marker, shared by every look
+  const marker = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.32, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false }));
+  marker.rotation.x = -Math.PI / 2; marker.position.y = 0.08; marker.visible = false; scene.add(marker);
+
+  const worlds = {};
+  let W = null;
+  function setStyle(id, fromUser) {
+    if (!LOOKS[id]) id = 'toon';
+    state.style = id;
+    if (!worlds[id]) { worlds[id] = buildWorld(id); scene.add(worlds[id].root); }
+    for (const k in worlds) worlds[k].root.visible = k === id;
+    W = worlds[id];
+    const L = LOOKS[id];
+    sun.color.set(L.sun[0]); sun.intensity = L.sun[1];
+    hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2];
+    scene.fog = new THREE.Fog(L.fog[0], L.fog[1], L.fog[2]);
+    renderer.toneMapping = L.aces ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; renderer.toneMappingExposure = L.exposure;
+    skyMat.uniforms.top.value.set(L.sky[0]); skyMat.uniforms.mid.value.set(L.sky[1]); skyMat.uniforms.bot.value.set(L.sky[2]); skyMat.uniforms.glow.value = L.sunGlow;
+    if (id === 'real') { if (!envTex) makeEnv(); scene.environment = envTex; scene.environmentIntensity = 0.85; } else scene.environment = null;
+    for (const b of $('styles').children) b.setAttribute('aria-pressed', String(b.dataset.style === id));
+    $('look-key').textContent = L.key; $('look-name').textContent = L.name; $('look-pitch').textContent = L.pitch;
+    $('look-build').textContent = L.build; $('look-cost').textContent = L.cost; $('look-watch').textContent = L.watch;
+    if (fromUser) {
+      if (!state.camSet) setCam(L.cam);
+      if (!state.seen.includes(id)) state.seen.push(id);
+      if (state.seen.length === 3) badge('looks');
+    }
+    syncWorld();
+  }
+  // per-look copies of things the game state changes
+  function syncWorld() {
+    if (!W) return;
+    W.herbs.forEach((h, i) => { h.mark.visible = state.quest === 1 && !state.herbs[i]; h.plant.scale.setScalar(state.herbs[i] ? 0.82 : 1); });
+    W.bang.visible = state.quest === 0; W.ask.visible = state.quest === 2;
+    const c = state.station ? DONE : RING; W.ring.mats.forEach(m => m.color.set(c)); W.ring.beamMat.uniforms.uCol.value.set(c); W.ring.tick.visible = state.station;
+    W.heroHold.visible = state.cam !== 'first';
+  }
+
+  /* ----- camera */
+  const cam = { yaw: 0, pitch: 0.3, dist: 7, eff: 7, fpYaw: 0, fpPitch: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), lastDrag: -9 };
+  const CAMS = { follow: { pitch: 0.3, dist: 7, fov: 55, min: 3.5, max: 13 }, over: { pitch: 0.92, dist: 15.5, fov: 42, min: 9, max: 30 }, first: { fov: 72 } };
+  function setCam(id, fromUser) {
+    if (!CAMS[id]) id = 'follow';
+    if (fromUser) state.camSet = true;
+    if (id === 'first' && state.cam !== 'first') { cam.fpYaw = cam.yaw; cam.fpPitch = 0; }
+    if (id !== 'first') { if (state.cam === 'first') cam.yaw = cam.fpYaw; cam.pitch = CAMS[id].pitch; cam.dist = CAMS[id].dist; }
+    state.cam = id; camera.fov = CAMS[id].fov; camera.updateProjectionMatrix();
+    for (const b of $('cams').children) b.setAttribute('aria-pressed', String(b.dataset.cam === id));
+    syncWorld();
+  }
+  function placeCamera(dt, snap) {
+    const k = snap ? 1 : 1 - Math.exp(-dt * 9);
+    if (state.cam === 'first') {
+      camera.position.set(state.x, 1.58, state.z);
+      const cp = Math.cos(cam.fpPitch);
+      camera.lookAt(state.x - Math.sin(cam.fpYaw) * cp, 1.58 + Math.sin(cam.fpPitch), state.z - Math.cos(cam.fpYaw) * cp);
+      return;
+    }
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), tx = state.x, ty = state.cam === 'over' ? 0.9 : 1.35, tz = state.z;
+    let want = cam.dist;
+    if (state.cam === 'follow') {      // walk the view line outwards and stop short of the first canopy
+      for (let d = 1.2; d <= cam.dist; d += 0.3) if (inCanopy(tx + Math.sin(cam.yaw) * cp * d, ty + sp * d, tz + Math.cos(cam.yaw) * cp * d)) { want = Math.max(1.3, d - 0.45); break; }
+    }
+    cam.eff = snap ? want : lerp(cam.eff, want, 1 - Math.exp(-dt * (want < cam.eff ? 12 : 2.5)));
+    let px = tx + Math.sin(cam.yaw) * cp * cam.eff, py = ty + sp * cam.eff, pz = tz + Math.cos(cam.yaw) * cp * cam.eff;
+    if (pz < -14.6 && py < 10.5) { pz = -14.6; }     // keep the lens out of the building
+    cam.pos.lerp(new THREE.Vector3(px, py, pz), k); cam.look.lerp(new THREE.Vector3(tx, ty, tz), snap ? 1 : 1 - Math.exp(-dt * 14));
+    camera.position.copy(cam.pos); camera.lookAt(cam.look);
+  }
+
+  /* ----- input */
+  const keys = new Set(), isTouch = matchMedia('(pointer: coarse)').matches;
+  let moveTarget = null, pending = null, stuck = 0;
+  const stick = { on: false, id: -1, ox: 0, oy: 0, x: 0, y: 0 };
+  const ptr = new Map();
+  if (isTouch) $('hint').textContent = 'Left thumb to walk · drag to look · tap the ground to walk there';
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const onButton = document.activeElement && /BUTTON|SUMMARY/.test(document.activeElement.tagName);
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && !(onButton && e.code === 'Space')) e.preventDefault();
+    if (e.repeat) return;
+    keys.add(e.code);
+    if (e.code === 'KeyE' || (e.code === 'Enter' && !onButton)) interact();
+    if (e.code === 'Digit1') setStyle('toon', true); if (e.code === 'Digit2') setStyle('lowpoly', true); if (e.code === 'Digit3') setStyle('real', true);
+    if (e.code === 'KeyC') setCam({ follow: 'over', over: 'first', first: 'follow' }[state.cam], true);
+  });
+  addEventListener('keyup', (e) => keys.delete(e.code));
+  addEventListener('blur', () => keys.clear());
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.focus({ preventScroll: true }); canvas.setPointerCapture(e.pointerId);
+    const p = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false, stick: false };
+    if (e.pointerType === 'touch' && !stick.on && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.5) {
+      p.stick = true; Object.assign(stick, { on: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0 });
+    }
+    ptr.set(e.pointerId, p);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const p = ptr.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 7) p.moved = true;
+    if (p.stick) {
+      const mx = e.clientX - stick.ox, my = e.clientY - stick.oy, m = Math.hypot(mx, my), k = m > 46 ? 46 / m : 1;
+      stick.x = mx * k / 46; stick.y = my * k / 46;
+      if (p.moved) { const el = $('stick'); el.hidden = false; el.style.left = stick.ox + 'px'; el.style.top = stick.oy + 'px'; el.firstElementChild.style.transform = `translate(${mx * k}px,${my * k}px)`; }
+      return;
+    }
+    if (!p.moved) return;
+    cam.lastDrag = performance.now() / 1000;
+    if (state.cam === 'first') { cam.fpYaw -= dx * 0.0052; cam.fpPitch = clamp(cam.fpPitch - dy * 0.004, -1.1, 1.1); }
+    else { cam.yaw -= dx * 0.0052; cam.pitch = clamp(cam.pitch + dy * 0.004, 0.08, 1.35); }
+  });
+  const up = (e) => {
+    const p = ptr.get(e.pointerId); if (!p) return; ptr.delete(e.pointerId);
+    if (p.stick) { stick.on = false; stick.x = stick.y = 0; $('stick').hidden = true; }
+    if (!p.moved && performance.now() - p.t < 450) clickAt(e.clientX, e.clientY);
+  };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); const c = CAMS[state.cam]; if (c.dist) cam.dist = clamp(cam.dist * (1 + Math.sign(e.deltaY) * 0.1), c.min, c.max); }, { passive: false });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function clickAt(cx, cy) {
+    if (busy()) return;
+    const rc = canvas.getBoundingClientRect(); ndc.set((cx - rc.left) / rc.width * 2 - 1, -(cy - rc.top) / rc.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -0.02) return;
+    const t = -o.y / d.y, x = o.x + d.x * t, z = o.z + d.z * t;
+    if (t > 120) return;
+    // clicking near something you can use walks you up to it and uses it
+    let best = null, bd = 1.7;
+    for (const it of interactables()) { const dd = Math.hypot(it.x - x, it.z - z); if (dd < bd) { bd = dd; best = it; } }
+    const tx = best ? best.sx : x, tz = best ? best.sz : z, q = { x: tx, z: tz }; collide(q);
+    moveTarget = q; pending = best ? best.key : null; stuck = 0;
+    marker.position.set(q.x, 0.08, q.z); marker.visible = true; marker.material.opacity = 0.9;
+  }
+
+  /* ----- things you can use */
+  function interactables() {
+    const list = [{ key: 'npc', x: NPC.x, z: NPC.z, sx: NPC.x - 1.1, sz: NPC.z + 1.0, range: 2.5, label: state.quest === 2 ? 'Give the herbs to the curator' : 'Talk to the curator' }];
+    HERBS.forEach((h, i) => {
+      const can = state.quest === 1 && !state.herbs[i];
+      list.push({ key: 'herb' + i, x: h.x, z: h.z, sx: h.x, sz: h.z + (h.z > 6 ? -1.45 : 1.45), range: 2.0, label: (can ? 'Pick ' : 'Examine ') + h.name });
+    });
+    list.push({ key: 'ring', x: RING_POS.x, z: RING_POS.z, sx: RING_POS.x, sz: RING_POS.z, range: 0, label: '' });
+    return list;
+  }
+  function nearest() {
+    let best = null, bd = 1e9;
+    for (const it of interactables()) { const d = Math.hypot(it.x - state.x, it.z - state.z); if (d < it.range && d < bd) { bd = d; best = it; } }
+    return best;
+  }
+  const inRing = () => Math.hypot(RING_POS.x - state.x, RING_POS.z - state.z) < 0.95;
+  const busy = () => !$('dialog').hidden;
+  function interact() {
+    if (busy()) return nextLine();
+    if (inRing()) return pushCrate();
+    const it = nearest(); if (it) use(it.key);
+  }
+  function use(key) {
+    moveTarget = null; pending = null; marker.visible = false;
+    if (key === 'npc') {
+      state.face = Math.atan2(NPC.x - state.x, NPC.z - state.z);
+      if (state.quest === 0) say([
+        ['The curator', '', 'Welcome to the science centre! I look after the herb garden.'],
+        ['The curator', '', 'I am brewing butterfly pea tea for the Chemistry lab. It changes colour when you add lime juice.'],
+        ['The curator', '', 'Could you pick three herbs for me? Butterfly pea, mint and pandan. They grow in the raised beds.']
+      ], () => { state.quest = 1; toast('Quest started', "The curator's tea", 'Look for the gold markers in the herb garden.'); refresh(); });
+      else if (state.quest === 1) say([['The curator', '', `Butterfly pea, mint and pandan, please. You have ${state.herbs.filter(Boolean).length} of 3 so far.`]]);
+      else if (state.quest === 2) say([
+        ['The curator', '', 'Lovely, thank you. Now watch: a squeeze of lime juice, and the blue tea turns purple.'],
+        ['The curator', 'Chemistry 5 · Acid-base chemistry', 'Lime juice is acidic. The pigment from the petals changes colour in an acid, which makes it a natural indicator.'],
+        ['The curator', '', 'Here is a stamp for your passport. Come back when the Chemistry lab opens.']
+      ], () => { state.quest = 3; addXp(60); toast('Quest complete', "The curator's tea", 'Passport stamp earned · +60 XP', true); refresh(); });
+      else say([['The curator', '', 'The halls are still being built. Try the seesaw station by the lawn while you wait.']]);
+    } else if (key.startsWith('herb')) {
+      const i = +key.slice(4), h = HERBS[i], pick = state.quest === 1 && !state.herbs[i];
+      state.face = Math.atan2(h.x - state.x, h.z - state.z);
+      if (pick) {
+        state.herbs[i] = true; addXp(10); W.herbs[i].g.userData.pop = 1;
+        if (state.herbs.every(Boolean)) { state.quest = 2; badge('fingers'); }
+        refresh();
+      }
+      say([[(pick ? 'Picked: ' : 'Examine: ') + h.name, h.tag, h.fact]], null, 'Got it');
+    }
+  }
+  function pushCrate() {
+    state.crate = (state.crate + 1) % CRATE_D.length;
+    if (CRATE_D[state.crate] === 1 && !state.station) { state.station = true; addXp(40); badge('balanced'); toast('Station complete', 'Balance the seesaw', 'Passport stamp earned · +40 XP', true); }
+    refresh();
+  }
+
+  /* ----- HUD */
+  let lines = [], lineDone = null;
+  function say(l, done, label) { lines = l.slice(); lineDone = done || null; $('dlg-next-label').textContent = label || 'Next'; $('dialog').hidden = false; showLine(); keys.clear(); }
+  function showLine() { const [who, tag, text] = lines[0]; $('dlg-who').textContent = who; $('dlg-tag').textContent = tag; $('dlg-text').textContent = text; if (lines.length === 1 && $('dlg-next-label').textContent === 'Next') $('dlg-next-label').textContent = 'Close'; }
+  function nextLine() { lines.shift(); if (lines.length) return showLine(); $('dialog').hidden = true; const d = lineDone; lineDone = null; if (d) d(); }
+  $('dlg-next').addEventListener('click', nextLine);
+  $('prompt').addEventListener('click', () => interact());
+  $('st-push').addEventListener('click', pushCrate);
+  $('styles').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setStyle(b.dataset.style, true); b.blur(); } });
+  $('cams').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setCam(b.dataset.cam, true); b.blur(); } });
+
+  function toast(eyebrow, title, sub, gold) {
+    const t = document.createElement('div'); t.className = 'toast card' + (gold ? ' gold' : '');
+    const a = document.createElement('span'); a.className = 'eyebrow'; a.textContent = eyebrow;
+    const b = document.createElement('b'); b.textContent = title; t.append(a, b);
+    if (sub) { const c = document.createElement('span'); c.className = 'sub'; c.textContent = sub; t.append(c); }
+    $('toasts').append(t); setTimeout(() => t.classList.add('out'), 4200); setTimeout(() => t.remove(), 4700);
+  }
+  function badge(id) { if (state.badges.includes(id)) return; state.badges.push(id); toast('Badge unlocked', BADGES[id], '', true); refresh(); }
+  function addXp(n) {
+    const before = LEVELS.filter(l => state.xp >= l[0]).length; state.xp += n;
+    const after = LEVELS.filter(l => state.xp >= l[0]).length;
+    if (after > before) setTimeout(() => toast('Level up', `Level ${after} · ${LEVELS[after - 1][1]}`, ''), 900);
+  }
+  function refresh() {
+    const n = state.herbs.filter(Boolean).length, q = state.quest;
+    const steps = [['Talk to the curator by the garden gate', q > 0], [`Pick three herbs from the raised beds (${n} of 3)`, q > 1], ['Take the herbs back to the curator', q > 2]];
+    $('q-eyebrow').textContent = q === 3 ? 'Quest complete' : 'Quest';
+    const ol = $('q-steps'); ol.textContent = '';
+    steps.forEach(([text, done], i) => { const li = document.createElement('li'); li.textContent = text; li.className = done ? 'done' : (i === Math.min(q, 2) ? 'now' : ''); ol.append(li); });
+    if (q === 3) { const li = document.createElement('li'); li.className = 'now'; li.textContent = state.station ? 'All done. Compare the three looks.' : 'Next: the seesaw station on the lawn'; ol.append(li); }
+    const lv = LEVELS.filter(l => state.xp >= l[0]).length, next = LEVELS[lv] ? LEVELS[lv][0] : LEVELS[lv - 1][0], prev = LEVELS[lv - 1][0];
+    $('xp-level').textContent = `Level ${lv} · ${LEVELS[lv - 1][1]}`; $('xp-n').textContent = state.xp + ' XP';
+    $('xp-bar').style.width = (LEVELS[lv] ? clamp((state.xp - prev) / (next - prev), 0, 1) * 100 : 100) + '%';
+    $('xp-stamps').textContent = `Passport stamps ${(q === 3 ? 1 : 0) + (state.station ? 1 : 0)} of 2`;
+    $('xp-ach').textContent = `${state.badges.length} of 3 badges`;
+    const d = CRATE_D[state.crate], m = 300 * d;
+    $('st-left').textContent = `300 N × ${d.toFixed(1)} m`; $('st-left-m').textContent = `${m} N m`;
+    const v = $('st-verdict'); v.className = 'verdict' + (m === 300 ? ' ok' : '');
+    v.textContent = m === 300 ? 'Balanced: the moments are equal.' : m > 300 ? 'The left side goes down.' : 'The right side goes down.';
+    syncWorld();
+  }
+
+  /* ----- frame loop */
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  }
+  let last = performance.now(), t = 0, phase = 0, moving = false, tilt = 0.2, crateX = -2, fAcc = 0, fN = 0, promptKey = '';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min((now - last) / 1000, 0.05); last = now; t += dt; uTime.value = still ? 0 : t;
+    resize();
+
+    // movement: keys and joystick are relative to the camera; a click sets a point to walk to
+    let mx = 0, mz = 0, speed = 4.3;
+    if (!busy()) {
+      const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y;
+      const s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x;
+      const yaw = state.cam === 'first' ? cam.fpYaw : cam.yaw;
+      if (Math.hypot(f, s) > 0.15) {
+        const m = Math.min(1, Math.hypot(f, s)), a = Math.atan2(s, f);
+        mx = (-Math.sin(yaw) * Math.cos(a) + Math.cos(yaw) * Math.sin(a)) * m; mz = (-Math.cos(yaw) * Math.cos(a) - Math.sin(yaw) * Math.sin(a)) * m;
+        if (keys.has('ShiftLeft') || keys.has('ShiftRight')) speed = 7;
+        moveTarget = null; pending = null; marker.visible = false;
+      } else if (moveTarget) {
+        const dx = moveTarget.x - state.x, dz = moveTarget.z - state.z, d = Math.hypot(dx, dz);
+        if (d < 0.14 || stuck > 0.6) { const k = pending; moveTarget = null; pending = null; marker.visible = false; if (k && k !== 'ring') { const it = interactables().find(i => i.key === k); if (it && Math.hypot(it.x - state.x, it.z - state.z) < it.range + 0.4) use(k); } }
+        else { mx = dx / d; mz = dz / d; speed = Math.min(4.6, d / dt); }
+      }
+    }
+    moving = Math.hypot(mx, mz) > 0.01;
+    if (moving) {
+      const q = { x: state.x + mx * speed * dt, z: state.z + mz * speed * dt }; collide(q);
+      const moved = Math.hypot(q.x - state.x, q.z - state.z);
+      stuck = moved < speed * dt * 0.25 ? stuck + dt : 0;
+      phase += moved * 4.2; state.x = q.x; state.z = q.z;
+      let da = Math.atan2(mx, mz) - state.face; da = Math.atan2(Math.sin(da), Math.cos(da)); state.face += da * (1 - Math.exp(-dt * 12));
+      // while walking to a clicked point, ease the follow camera round behind the hero
+      if (moveTarget && state.cam === 'follow' && t - cam.lastDrag > 1.5) { let dy = (state.face + Math.PI) - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * (1 - Math.exp(-dt * 0.9)); }
+    }
+    if (marker.visible) { marker.rotation.z += dt * 2; marker.scale.setScalar(1 + Math.sin(t * 6) * 0.08); }
+
+    // the active world
+    W.heroHold.position.set(state.x, 0, state.z); W.heroHold.rotation.y = state.face;
+    animPerson(W.hero, phase, moving, t); animPerson(W.npc, 0, false, t + 1.3);
+    W.water.tick(t);
+    W.sculpture.rings.forEach((r, i) => { r.rotation.z = t * (0.5 + i * 0.22); }); W.sculpture.live.rotation.y = t * 0.15;
+    for (const c of W.clouds.list) { c.position.x += c.userData.v * dt; if (c.position.x > 150) c.position.x = -150; }
+    for (const b of W.flies.list) {
+      const u = b.userData, a = u.a + t * u.s;
+      b.position.set(u.cx + Math.sin(a) * 2.2 + Math.sin(a * 2.3) * 0.7, 1.1 + Math.sin(a * 1.7) * 0.45, u.cz + Math.cos(a * 0.8) * 2.2);
+      b.rotation.y = a + Math.PI / 2; const fl = Math.sin(t * 22 + u.a) * 0.9; u.l.rotation.z = fl; u.rr.rotation.z = -fl;
+    }
+    W.ducks.forEach((d, i) => { const a = t * 0.16 + i * 2.6, rx = POND.rx * (0.42 + i * 0.16), rz = POND.rz * (0.42 + i * 0.16); d.position.set(POND.x + Math.sin(a) * rx, 0.08 + Math.sin(t * 2 + i) * 0.012, POND.z + Math.cos(a) * rz); d.rotation.y = a + Math.PI / 2; });
+    W.herbs.forEach((h) => { h.mark.rotation.y = t * 2.2; h.mark.position.y = h.markY + Math.sin(t * 3) * 0.06; if (h.g.userData.pop > 0) { h.g.userData.pop = Math.max(0, h.g.userData.pop - dt * 2.5); h.plant.scale.setScalar(0.82 + Math.sin(h.g.userData.pop * Math.PI) * 0.28); } });
+    for (const s of [W.bang, W.ask]) s.position.y = 2.25 + Math.sin(t * 3.2) * 0.07;
+    // station ring: one slow pulse every 1.2 s
+    const pulse = 0.5 + 0.5 * Math.sin(t * TAU / (still ? 2.4 : 1.2));
+    W.ring.torus.scale.setScalar(1 + pulse * 0.06); W.ring.disc.material.opacity = 0.1 + pulse * 0.16; W.ring.beamMat.uniforms.uA.value = (0.34 + pulse * 0.26) * clamp((Math.hypot(RING_POS.x - state.x, RING_POS.z - state.z) - 0.6) / 2.5, 0.22, 1); W.ring.tick.rotation.y = t * 1.4;
+    // seesaw: tilt follows the net moment, the crate slides to its mark
+    const net = 300 * CRATE_D[state.crate] - 300;
+    tilt = lerp(tilt, clamp(net / 300, -1, 1) * 0.2, 1 - Math.exp(-dt * 4)); crateX = lerp(crateX, -CRATE_D[state.crate], 1 - Math.exp(-dt * 6));
+    W.seesaw.live.rotation.z = tilt; W.seesaw.crate.position.x = crateX;
+
+    // prompt, station card
+    const ringNow = inRing() && !busy(), it = !busy() && !ringNow ? nearest() : null;
+    $('station').hidden = !ringNow;
+    const doors = !busy() && !it && !ringNow && state.z < -13.4 && Math.abs(state.x) < 3;
+    const key = it ? it.key + it.label : doors ? 'doors' : '';
+    if (key !== promptKey) {
+      promptKey = key; const p = $('prompt'); p.hidden = !key;
+      p.classList.toggle('info', doors); p.disabled = doors;
+      $('prompt-text').textContent = it ? it.label : 'The halls open in the full build';
+    }
+
+    sky.position.copy(camera.position);
+    placeCamera(dt, false);
+    renderer.render(scene, camera);
+    fAcc += dt; fN++;
+    if (fAcc > 0.5) { const i = renderer.info.render; $('stats').textContent = innerWidth <= 820 ? `${Math.round(fN / fAcc)} fps · ${i.calls} calls` : `${Math.round(fN / fAcc)} fps · ${i.calls} draw calls · ${Math.round(i.triangles / 1000)}k triangles`; fAcc = 0; fN = 0; }
+  }
+
+  if (innerWidth <= 820) $('look').open = false;
+  setStyle(state.style); setCam(state.cam);
+  cam.yaw = cam.fpYaw = state.face + Math.PI;
+  refresh(); resize(); placeCamera(0, true);
+  requestAnimationFrame(frame);
+}
+
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
