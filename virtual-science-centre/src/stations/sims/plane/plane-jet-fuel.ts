@@ -214,7 +214,7 @@ export function createSim(ctx: SimContext): StationSim {
       return model.solved;
     },
     hint() {
-      if (model.solved) return 'Plenty of oxygen: carbon dioxide and water. Too little: carbon monoxide and soot. And the equation balances with 24 C, 52 H and 74 O on each side.';
+      if (model.solved) return 'Plenty of oxygen: carbon dioxide and water. Too little: carbon monoxide and soot, as well as water. And the equation balances with 24 C, 52 H and 74 O on each side.';
       if (!model.seenYellow) return 'The air hole is closed, so the fuel gets too little oxygen. Look at the flame, the glass plate above it and the carbon monoxide detector.';
       if (!model.seenBlue) return 'Now slide the red lever to the right to open the air hole. What happens to the flame, the plate and the detector?';
       if (!model.balanced) {
@@ -229,9 +229,9 @@ export function createSim(ctx: SimContext): StationSim {
       const hole = model.air < 0.02 ? 'closed' : model.air > 0.98 ? 'open' : flame === 'mixed' ? 'half open' : flame === 'blue' ? 'nearly open' : 'nearly closed';
       const what =
         flame === 'yellow'
-          ? 'yellow, smoky flame. Carbon monoxide and soot'
+          ? 'yellow, smoky flame. Carbon monoxide and soot, as well as water'
           : flame === 'blue'
-            ? 'clean blue flame. Carbon dioxide and water; energy is released'
+            ? 'clean blue flame. Carbon dioxide and water'
             : 'flame part blue, part yellow';
       const seen = Number(model.seenYellow) + Number(model.seenBlue);
       const n = atoms(model.slots);
@@ -255,7 +255,7 @@ export function createSim(ctx: SimContext): StationSim {
           id: 'flame',
           position: toWorld(rig.flameTag, tagAt.flame),
           text: flame === 'yellow' ? 'Incomplete combustion' : flame === 'blue' ? 'Complete combustion' : 'Part blue, part yellow',
-          sub: flame === 'yellow' ? 'carbon monoxide + soot' : flame === 'blue' ? 'carbon dioxide + water' : 'open or close the air hole fully',
+          sub: flame === 'yellow' ? 'carbon monoxide + soot + water' : flame === 'blue' ? 'carbon dioxide + water' : 'open or close the air hole fully',
         },
         { id: 'detector', position: toWorld(rig.detectorTag, tagAt.detector), text: model.alarm ? 'Carbon monoxide!' : 'No alarm', sub: 'carbon monoxide detector' },
       ];

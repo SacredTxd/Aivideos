@@ -22,7 +22,11 @@ export const SOLAR = {
   cell: {
     /** electrical power the fuel cell supplies while it runs, in W: the same as the panel at its best */
     power: 20,
-    /** energy released when one mole of hydrogen reacts with oxygen to make liquid water, in J (data-book value, rounded) */
+    /**
+     * energy released when one mole of hydrogen reacts with oxygen to make liquid water, in J (data-book value,
+     * rounded). The fuel tanks station works with bond energies and water as steam: 484 kJ for two moles of
+     * hydrogen, 242 kJ a mole. The two figures differ by the energy given out when the steam condenses.
+     */
     energyPerMole: 286_000,
     /** the fraction of that energy the cell transfers electrically; the rest heats the cell (typical: about half) */
     efficiency: 0.5,
@@ -51,7 +55,7 @@ export const station: Station = {
     'Light from the Sun transfers energy to a spacecraft\u2019s solar panels. The panels transfer part of this energy electrically to the spacecraft\u2019s circuits. No fuel is used up.',
     'You found that the power is greatest when the light meets the panel at right angles. Turn the panel away and less light lands on it, so less energy is transferred each second. Turned 60° away, the panel catches half the light and gives half the power. This is why a spacecraft keeps turning its panels to face the Sun.',
     'Some spacecraft have carried hydrogen fuel cells instead. In a fuel cell, hydrogen reacts with oxygen to generate electricity directly: 2H₂ + O₂ → 2H₂O. It needs both gases, and it works with no sunlight at all.',
-    'Water is the only product of the fuel cell. The equation shows why the cell used twice as large a volume of hydrogen as of oxygen: two molecules of hydrogen react with each molecule of oxygen.',
+    'Water is the only product of the fuel cell. The equation shows why the cell used twice as large a volume of hydrogen as of oxygen (measured at the same temperature and pressure): two molecules of hydrogen react with each molecule of oxygen.',
   ],
   diagram: 'rocket-solar-panels.svg',
   checks: [

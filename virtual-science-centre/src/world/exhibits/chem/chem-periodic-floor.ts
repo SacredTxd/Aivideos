@@ -71,11 +71,11 @@ const STEEL = 0x8b929b;
 const PURPLE = 0x5b49b5;
 /** the colour of Group 1 on the floor table */
 const GROUP1 = '#f08a5d';
-const GREEN = new THREE.Color(0x3fae5a);
-const BLUE = new THREE.Color(0x3b6fd4);
-const VIOLET = new THREE.Color(0x7b3fc4);
+const GREEN = new THREE.Color(0x1f8a3a);
+const BLUE = new THREE.Color(0x2450c8);
+const VIOLET = new THREE.Color(0x5a22b0);
 /** radius of a piece of metal as it leaves the jar */
-const PIECE = 0.036;
+const PIECE = 0.05;
 const BUBBLES = 14;
 
 export function build(kit: ExhibitKit): Exhibit<GroupRig> {
@@ -112,15 +112,18 @@ export function build(kit: ExhibitKit): Exhibit<GroupRig> {
     words(['Group 1: the alkali metals', WORD_EQUATION, `${INDICATOR.name} is ${INDICATOR.neutral} in water and ${INDICATOR.alkaline} in an alkaline solution`], '#1c2233', null),
     { px: 210 },
   );
-  // three glass troughs, and behind each its jar of oil with the metal's name
+  // three glass troughs, and behind each its jar of oil with the metal's name. The glass is one clear mesh of
+  // its own (the hall's window glass is too mirror-like to see the water through).
   const wall = 0.012;
+  const clear: THREE.BufferGeometry[] = [];
+  const pane = (w: number, h: number, d: number, x: number, y: number, z: number) => clear.push(place(new THREE.BoxGeometry(w, h, d), x, y, z));
   METALS.forEach((metal, i) => {
     const x = X[i];
-    kit.glass.box(0.84, 0.3, wall, x, TOP + 0.15, POOL.z + 0.2, 0xe9f5fa);
-    kit.glass.box(0.84, 0.3, wall, x, TOP + 0.15, POOL.z - 0.2, 0xe9f5fa);
-    kit.glass.box(wall, 0.3, 0.4, x - 0.42, TOP + 0.15, POOL.z, 0xe9f5fa);
-    kit.glass.box(wall, 0.3, 0.4, x + 0.42, TOP + 0.15, POOL.z, 0xe9f5fa);
-    kit.glass.cyl(JAR.radius, JAR.radius, JAR.height, x, JAR.base, JAR.z, 0xe9f5fa, 14);
+    pane(0.84, 0.3, wall, x, TOP + 0.15, POOL.z + 0.2);
+    pane(0.84, 0.3, wall, x, TOP + 0.15, POOL.z - 0.2);
+    pane(wall, 0.3, 0.4, x - 0.42, TOP + 0.15, POOL.z);
+    pane(wall, 0.3, 0.4, x + 0.42, TOP + 0.15, POOL.z);
+    clear.push(place(new THREE.CylinderGeometry(JAR.radius, JAR.radius, JAR.height, 14, 1, true), x, JAR.base + JAR.height / 2, JAR.z));
     kit.paint.cyl(JAR.radius - 0.012, JAR.radius - 0.012, 0.2, x, JAR.base + 0.008, JAR.z, 0xd6b24c, 12);
     // lumps of the metal, kept under oil
     kit.steel.box(0.06, 0.035, 0.05, x - 0.02, JAR.base + 0.215, JAR.z + 0.01, 0xb9bcc0, 0.5);
@@ -145,10 +148,16 @@ export function build(kit: ExhibitKit): Exhibit<GroupRig> {
     );
   });
   // the safety screen along the front
-  kit.glass.box(3.4, 0.5, 0.012, 0, TOP + 0.27, -0.4, 0xdff0f7);
+  pane(3.4, 0.5, 0.012, 0, TOP + 0.27, -0.4);
+  const clearGeo = merge(clear);
+  for (const part of clear) part.dispose();
+  const clearMat = new THREE.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.1, roughness: 0.05, metalness: 0, depthWrite: false, side: THREE.DoubleSide });
+  const glass = new THREE.Mesh(clearGeo, clearMat);
+  glass.renderOrder = 4;
+  object.add(glass);
   kit.steel.box(3.46, 0.025, 0.03, 0, TOP + 0.53, -0.4, STEEL);
   for (const x of [-1.72, 1.72]) kit.steel.box(0.03, 0.55, 0.03, x, TOP + 0.275, -0.4, STEEL);
-  kit.plates.add(0.5, 0.06, [-1.4, TOP + 0.06, -0.392], words(['SAFETY SCREEN'], '#b5451b', '#ffffff'), { px: 300 });
+  kit.plates.add(0.5, 0.06, [-1.15, TOP + 0.06, -0.392], words(['SAFETY SCREEN'], '#b5451b', '#ffffff'), { px: 300 });
   // on the ledge: piles of electrons to take, and the three cards
   [1, 2, 8].forEach((n, k) => {
     kit.paint.box(0.36, 0.14, 0.1, TRAY_X[k], LEDGE + 0.07, BOARD.z + 0.08, 0xf2c94c);
@@ -160,7 +169,7 @@ export function build(kit: ExhibitKit): Exhibit<GroupRig> {
   });
 
   /* ---- the water in the three troughs: one mesh, each trough with its own colour ---- */
-  const waterMat = new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0 });
+  const waterMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0 });
   const water = new THREE.InstancedMesh(new THREE.BoxGeometry(0.82, 0.2, 0.38), waterMat, 3);
   const m4 = new THREE.Matrix4();
   const tone = new THREE.Color();
@@ -417,7 +426,7 @@ export function build(kit: ExhibitKit): Exhibit<GroupRig> {
     cardAt: (k, out) => world(out, CARD_X[k], LEDGE + 0.22, BOARD.z + 0.12),
     boardShot(position, target) {
       world(position, 0, 2.3, 2.38);
-      world(target, 0, 2.55, BOARD.z);
+      world(target, 0, 2.47, BOARD.z);
       return 40;
     },
     setWater,
@@ -430,13 +439,13 @@ export function build(kit: ExhibitKit): Exhibit<GroupRig> {
       }
       const metal = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, metalness: 0.4, roughness: 0.6 });
       const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
-      const lilac = new THREE.MeshBasicMaterial({ color: 0xc58cf5, transparent: true, opacity: 0.92, depthWrite: false });
+      const lilac = new THREE.MeshBasicMaterial({ color: 0xb565f5, transparent: true, opacity: 0.92, depthWrite: false });
       const yellow = new THREE.MeshBasicMaterial({ color: 0xffd23a });
       const purple = new THREE.MeshBasicMaterial({ color: 0x8b7be0 });
       const group = new THREE.Group();
       const piece = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), metal);
-      const bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.008, 6, 4), white, BUBBLES);
-      const flame = new THREE.Mesh(place(new THREE.ConeGeometry(0.04, 0.14, 8), 0, 0.07, 0), lilac);
+      const bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.011, 6, 4), white, BUBBLES);
+      const flame = new THREE.Mesh(place(new THREE.ConeGeometry(0.06, 0.22, 8), 0, 0.11, 0), lilac);
       const electrons = new THREE.InstancedMesh(new THREE.SphereGeometry(0.034, 10, 8), yellow, 8);
       const card = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.15, 0.02), purple);
       bubbles.frustumCulled = electrons.frustumCulled = false;
@@ -542,9 +551,11 @@ export function build(kit: ExhibitKit): Exhibit<GroupRig> {
     object,
     rig,
     // the game slides the picture up so that the target sits in the middle of the screen the panel leaves free
-    shot: { position: [0, 2.18, 1.59], target: [0, 1.33, -0.75], fov: 40 },
+    shot: { position: [0, 2.2, 1.75], target: [0, 1.33, -0.75], fov: 40 },
     dispose() {
       freeFx();
+      clearGeo.dispose();
+      clearMat.dispose();
       water.geometry.dispose();
       water.dispose();
       waterMat.dispose();

@@ -371,7 +371,7 @@ export function createSim(ctx: SimContext): StationSim {
         out.push({ id: 'on-gas', position: gasTag, text: 'Force of rocket on gas', sub: `${EXHAUST.force} N backwards` });
       } else if (model.last) {
         const r = model.last;
-        out.push({ id: 'timer', position: displayTag, text: `${r.time.toFixed(2)} s`, sub: `a = 2 × ${EXHAUST.gates.toFixed(1)} m ÷ (${r.time.toFixed(2)} s)² = ${r.acceleration.toFixed(2)} m/s²` });
+        out.push({ id: 'timer', position: displayTag, text: `${r.time.toFixed(2)} s`, sub: `from rest, final speed = 2 × average speed = ${((2 * EXHAUST.gates) / r.time).toFixed(2)} m/s; a = ${((2 * EXHAUST.gates) / r.time).toFixed(2)} m/s ÷ ${r.time.toFixed(2)} s = ${r.acceleration.toFixed(2)} m/s²` });
       } else out.push({ id: 'timer', position: displayTag, text: '0.00 s' });
       return out;
     },

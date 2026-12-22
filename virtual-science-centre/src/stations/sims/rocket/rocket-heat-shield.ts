@@ -230,7 +230,7 @@ export function createSim(ctx: SimContext): StationSim {
         { label: 'Tile in the slot', value: model.slot ? materialOf(model.slot).name : 'None' },
         { label: 'Hot face of the tile', value: model.heating ? `${SHIELD.hot} °C` : 'Hot block drawn back' },
         { label: 'Cabin wall', value: model.heating ? `${deg(model.wall)} after ${Math.floor(model.time)} s` : deg(model.wall) },
-        { label: `Cabin wall after ${SHIELD.seconds} s`, value: results.length ? results.join(', ') : 'No tile tested yet' },
+        { label: `Cabin wall after ${SHIELD.seconds} s (model)`, value: results.length ? results.join(', ') : 'No tile tested yet' },
         model.solved
           ? { label: 'Heat shield on the capsule', value: materialOf(BEST).name, tone: 'ok' as const }
           : { label: 'Heat shield on the capsule', value: f ? `${materialOf(f).name}: not settled yet` : `Test ${SHIELD.need} tiles, then choose` },

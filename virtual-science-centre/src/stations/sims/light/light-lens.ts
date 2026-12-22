@@ -112,14 +112,14 @@ export function createSim(ctx: SimContext): StationSim {
       if (!meetsLens(ray, u)) continue;
       const y = atLens(ray, u);
       // inside F, the third ray travels as if it had come from F: that part is drawn pale
-      if (ray === 'focal' && u < LENS.f) bar(-LENS.f, 0, -u, h, COLOURS[ray], 0.004, 0.55);
+      if (ray === 'focal' && u < LENS.f) bar(-LENS.f, 0, -u, h, COLOURS[ray], 0.005, 0.35);
       bar(-u, h, 0, y, COLOURS[ray], 0.009);
       bar(0, y, stop, afterLens(ray, stop, u), COLOURS[ray], 0.009);
       // the refracted rays spread apart: followed backwards, as virtual rays, they meet at the virtual image
-      if (u < LENS.f) bar(0, y, v, afterLens(ray, v, u), COLOURS[ray], 0.004, 0.55);
+      if (u < LENS.f) bar(0, y, v, afterLens(ray, v, u), COLOURS[ray], 0.005, 0.35);
     }
     // the image: where the rays meet
-    if (Number.isFinite(v) && Math.abs(v) <= END) bar(v, 0, v, afterLens('centre', v, u), 0xb8791a, v > 0 ? 0.014 : 0.008, v > 0 ? 0 : 0.4);
+    if (Number.isFinite(v) && Math.abs(v) <= END) bar(v, 0, v, afterLens('centre', v, u), 0xb8791a, v > 0 ? 0.014 : 0.012, v > 0 ? 0 : 0.25);
     bars.count = count;
     bars.instanceMatrix.needsUpdate = true;
     if (bars.instanceColor) bars.instanceColor.needsUpdate = true;

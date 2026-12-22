@@ -3,9 +3,11 @@
 //
 // The burner. `air` is how far the air hole is open, from 0 to 1.
 //   air above 0.7: plenty of oxygen, complete combustion. The flame is clean and blue; the products are carbon
-//     dioxide and water, and the water shows as a mist on the cold plate.
+//     dioxide and water.
 //   air below 0.3: not enough oxygen, incomplete combustion. The flame is yellow and smoky; soot (carbon)
-//     coats the plate and the carbon monoxide detector sounds.
+//     coats the plate and the carbon monoxide detector sounds. Water still forms.
+//   Water is a product whenever a hydrocarbon burns, complete or not, so a mist gathers on the cold plate
+//   under either flame.
 //   in between the flame is part blue, part yellow, and the station counts it as neither.
 //
 // The equation:  a C₁₂H₂₆ + b O₂ → c CO₂ + d H₂O   (an empty box counts as 1, as in any equation)
@@ -56,8 +58,9 @@ export class FuelModel {
   seenBlue = false;
   /** where a button is swinging the lever to, if one is */
   private airTo: number | null = null;
-  /** seconds the flame has been yellow without a break */
+  /** seconds the flame has been yellow without a break, and blue without a break */
   private yellowFor = 0;
+  private blueFor = 0;
 
   get flame(): Flame {
     return flameOf(this.air);
@@ -132,10 +135,12 @@ export class FuelModel {
     }
     const flame = this.flame;
     this.yellowFor = flame === 'yellow' ? this.yellowFor + dt : 0;
-    // soot stays on the plate; the mist of water forms only in the clean flame and dries off without it
+    this.blueFor = flame === 'blue' ? this.blueFor + dt : 0;
+    // soot (carbon) forms only in the yellow flame and stays on the plate; water forms whenever the fuel burns,
+    // complete or not, so the mist gathers under every flame
     if (flame === 'yellow') this.soot = Math.min(1, this.soot + dt / F.sootTime);
-    this.mist = flame === 'blue' ? Math.min(1, this.mist + dt / F.mistTime) : Math.max(0, this.mist - dt / F.mistTime);
+    this.mist = Math.min(1, this.mist + dt / F.mistTime);
     if (this.soot >= 1 && this.alarm) this.seenYellow = true;
-    if (this.mist >= 1) this.seenBlue = true;
+    if (this.blueFor >= F.mistTime) this.seenBlue = true;
   }
 }

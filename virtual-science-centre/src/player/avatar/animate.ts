@@ -339,9 +339,9 @@ export class Animator {
         const scull = Math.sin(t * 2.4 + side * 0.8);
         arm.rotation.x = lerp(arm.rotation.x, lerp(-0.25 + 0.05 * scull, 0.3, go), sw);
         arm.rotation.y = lerp(arm.rotation.y, 0, sw);
-        // out to the sides when still (0.95 rad from hanging), close along the body when under way
-        arm.rotation.z = lerp(arm.rotation.z, s * (lerp(0.95 + 0.14 * scull, 0.12, go) - ARM_OUT), sw);
-        fore.rotation.x = lerp(fore.rotation.x, lerp(-0.55 + 0.18 * scull, -0.1, go), sw);
+        // a little out to the sides when still (0.6 rad from hanging), close along the body when under way
+        arm.rotation.z = lerp(arm.rotation.z, s * (lerp(0.6 + 0.12 * scull, 0.12, go) - ARM_OUT), sw);
+        fore.rotation.x = lerp(fore.rotation.x, lerp(-0.9 + 0.2 * scull, -0.1, go), sw);
         fore.rotation.y = lerp(fore.rotation.y, 0, sw);
         hand.rotation.x = lerp(hand.rotation.x, 0, sw);
       }

@@ -93,10 +93,21 @@ export function build(kit: ExhibitKit): Exhibit<TitrationRig> {
     kit.steel.beam([B.x - 0.17, y, B.z - 0.24], [B.x, y, B.z], 0.022, 0x3a3f47);
     kit.steel.cyl(0.046, 0.046, 0.04, B.x, y - 0.02, B.z, 0x3a3f47, 10);
   }
-  // the burette: the tube, its taper, the tap's barrel and the tip
-  kit.glass.cyl(0.036, 0.036, 2.44 - 1.7, B.x, 1.7, B.z, 0xe9f5fa, 14);
-  kit.glass.cyl(0.036, 0.014, 0.04, B.x, 1.66, B.z, 0xe9f5fa, 14);
-  kit.glass.cyl(0.011, 0.007, 0.1, B.x, TIP_Y, B.z, 0xe9f5fa, 8);
+  // the burette: the tube, its taper, the tap's barrel and the tip. Its glass, and the pipette's, is one clear
+  // mesh of its own (the hall's window glass is too mirror-like to see the liquid through).
+  const clear: THREE.BufferGeometry[] = [
+    place(new THREE.CylinderGeometry(0.036, 0.036, 2.44 - 1.7, 14, 1, true), B.x, (2.44 + 1.7) / 2, B.z),
+    place(new THREE.CylinderGeometry(0.036, 0.014, 0.04, 14, 1, true), B.x, 1.68, B.z),
+    place(new THREE.CylinderGeometry(0.011, 0.007, 0.1, 8, 1, true), B.x, TIP_Y + 0.05, B.z),
+    place(new THREE.CylinderGeometry(0.011, 0.011, 0.84, 8), -1.58, TOP + 0.062, -0.5, 0, 0, Math.PI / 2),
+    place(new THREE.SphereGeometry(0.04, 10, 8), -1.6, TOP + 0.062, -0.5, 0, 0, 0, [2.2, 1, 1]),
+  ];
+  const clearGeo = merge(clear);
+  for (const part of clear) part.dispose();
+  const clearMat = new THREE.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0, depthWrite: false, side: THREE.DoubleSide });
+  const glass = new THREE.Mesh(clearGeo, clearMat);
+  glass.renderOrder = 3;
+  object.add(glass);
   kit.steel.add(place(new THREE.CylinderGeometry(0.024, 0.024, 0.12, 10), B.x, TAP_Y, B.z, Math.PI / 2), 0xdfe5ea);
   // graduations, every cm³, numbered every ten
   kit.plates.add(
@@ -145,8 +156,6 @@ export function build(kit: ExhibitKit): Exhibit<TitrationRig> {
   kit.plates.add(0.3, 0.07, [-1.3, TOP + 0.3, -0.62], words([INDICATOR.name]), { px: 360 });
   // the 25.0 cm³ pipette, lying on its rests
   for (const x of [-1.92, -1.3]) kit.timber.box(0.04, 0.05, 0.1, x, TOP + 0.025, -0.5, 0xb98a54);
-  kit.glass.add(place(new THREE.CylinderGeometry(0.011, 0.011, 0.84, 8), -1.58, TOP + 0.062, -0.5, 0, 0, Math.PI / 2), 0xe9f5fa);
-  kit.glass.add(place(new THREE.SphereGeometry(0.04, 10, 8), -1.6, TOP + 0.062, -0.5, 0, 0, 0, [2.2, 1, 1]), 0xe9f5fa);
   kit.paint.add(place(new THREE.SphereGeometry(0.045, 10, 8), -2.0, TOP + 0.062, -0.5, 0, 0, 0, [1.25, 1, 1]), 0xc8372d);
   kit.plates.add(0.34, 0.07, [-1.6, TOP + 0.04, -0.42], words(['25.0 cm³ pipette']), { px: 360 });
   // on the front of the bench: what is in the burette and the flask, and the equation
@@ -545,6 +554,8 @@ export function build(kit: ExhibitKit): Exhibit<TitrationRig> {
     shot: { position: [0.05, 1.9, 3.15], target: [0.05, 1.72, -0.83], fov: 40 },
     dispose() {
       freeFx();
+      clearGeo.dispose();
+      clearMat.dispose();
       parts.geometry.dispose();
       partMat.dispose();
       parts.dispose();

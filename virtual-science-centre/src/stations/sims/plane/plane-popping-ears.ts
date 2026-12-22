@@ -189,9 +189,11 @@ export function createSim(ctx: SimContext): StationSim {
   };
 
   const eardrum = (): string => {
-    const whole = Math.round(Math.abs(model.difference));
+    // worked from the two pressures as they are shown, so the three figures on screen always agree
+    const shown = Math.round(model.middle) - Math.round(model.cabin);
+    const whole = Math.abs(shown);
     if (whole === 0) return 'Flat: no pressure difference';
-    return `Pushed ${model.difference > 0 ? 'outwards' : 'inwards'}: ${whole} kPa difference, ${forceShown(model.difference).toFixed(2)} N`;
+    return `Pushed ${shown > 0 ? 'outwards' : 'inwards'}: ${whole} kPa difference, ${forceShown(shown).toFixed(2)} N`;
   };
 
   return {

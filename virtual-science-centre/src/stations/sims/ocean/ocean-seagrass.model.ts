@@ -5,7 +5,7 @@
 // photosynthesis follows the textbook graph for a limiting factor: it rises in step with the light intensity
 // until another factor limits it, then stays level.
 import { SEAGRASS } from '../../data/ocean/ocean-seagrass';
-import { percent, sunlightLeft } from './ocean-fading-light.model';
+import { sunlightLeft } from './ocean-fading-light.model';
 
 /** Fraction of the surface sunlight left at a depth in metres: 1 at the surface. */
 export const lightAt = (depth: number): number => sunlightLeft(depth);
@@ -26,7 +26,8 @@ export const lightLimits = (depth: number): boolean => lightAt(depth) < SEAGRASS
 export const HALF = SEAGRASS.maxRate * SEAGRASS.findFraction;
 
 export const depthText = (depth: number): string => `${depth.toFixed(1)} m`;
-export { percent };
+/** Light as a percentage of the light at the surface, to one decimal place, so that every bubble count can be worked from the figure shown. */
+export const percent = (fraction: number): string => (fraction >= 0.9995 ? '100%' : `${(fraction * 100).toFixed(1)}%`);
 
 export interface Reading {
   /** metres, to a tenth */

@@ -209,13 +209,13 @@ export function createSim(ctx: SimContext): StationSim {
         const crest = kind === 'across';
         out.push({
           id: 'mark',
-          position: tags.mark.set(rig.start + span[0], rig.top + 0.1, crest ? -0.36 : -0.2).applyMatrix4(world),
+          position: tags.mark.set(rig.start + span[0], rig.top + 0.1, crest ? -0.24 : -0.1).applyMatrix4(world),
           text: crest ? 'Crest' : 'Compression',
           sub: crest ? undefined : 'coils closest together',
         });
         out.push({
           id: 'length',
-          position: tags.length.set(rig.start + (span[0] + span[1]) / 2, rig.top + 0.1, rig.ruler.z + 0.22).applyMatrix4(world),
+          position: tags.length.set(rig.start + (span[0] + span[1]) / 2, rig.top, rig.ruler.z + 0.5).applyMatrix4(world),
           text: `Wavelength ${(span[1] - span[0]).toFixed(2)} m`,
           sub: crest ? 'crest to crest' : 'compression to compression',
         });

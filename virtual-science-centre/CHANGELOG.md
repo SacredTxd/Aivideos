@@ -18,6 +18,7 @@
 - Aviation hangar: all nine stations (added wing fuel, alloy and jet fuel). Deep sea dock: all twelve (added diver's air, seagrass and the deep sea food chain). Every station of the first three halls and the campus is now built: 35 in all.
 - Quests for every station of the hangar, the launch pad and the dock, a badge for completing each of them, and a quest from Kai that leads north to the six new parts.
 - Station readings no longer force capitals, which had turned units and symbols such as kPa into KPA.
+- Second independent science review, of the 19 stations added to the hangar, launch pad and dock since the first: no wrong answers, arrows or headline numbers; 1 minor error and 15 smaller points fixed (among them: water forms in incomplete combustion too, the shells meter's "neutral" band, marine snow in the food chain, liquids drawn as liquids, the heat shield's readings marked as a model).
 - Power station, Body hall and Chemistry works: first versions of the halls and their first stations.
 - The student's character can sit on a ride and raise both arms (`player.seat`, `player.armsUp`), and a ride can report itself to the quests (`host.did`).
 - During a station the student's character is hidden when it stands between the camera and the exhibit, and the hint rings go out once the goal is met. The station panel's help line, readings and buttons refresh as the experiment changes.

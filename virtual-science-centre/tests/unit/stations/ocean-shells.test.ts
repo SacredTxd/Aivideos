@@ -50,8 +50,13 @@ describe('shells and carbon dioxide', () => {
   });
   it('the tank turns acidic at the twelfth stroke and ends at pH 6.49: much further than the sea', () => {
     expect(pHAfter(11)).toBeGreaterThan(7);
-    expect(nature(pHAfter(11))).toBe('neutral');
+    // the label follows the reading as shown: 7.02 is alkaline, 6.99 is acidic, and only 7.00 is neutral
+    expect(nature(pHAfter(11))).toBe('alkaline');
     expect(pHAfter(12)).toBeLessThan(7);
+    expect(nature(pHAfter(12))).toBe('acidic');
+    expect(nature(7)).toBe('neutral');
+    expect(nature(7.004)).toBe('neutral');
+    expect(nature(6.994)).toBe('acidic');
     expect(pHAfter(SHELLS.maxDoses)).toBeCloseTo(6.49, 2);
     expect(nature(pHAfter(SHELLS.maxDoses))).toBe('acidic');
     expect(nature(SHELLS.seaPH)).toBe('alkaline');

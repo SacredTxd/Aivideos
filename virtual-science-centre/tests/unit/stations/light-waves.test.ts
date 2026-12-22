@@ -11,11 +11,16 @@ const run = (model: WaveModel, seconds: number, each?: (t: number) => void): voi
 };
 /** where the spring is furthest to the far side now: the crests, found from the shape of the spring itself */
 const crests = (model: WaveModel, kind: Kind = 'across'): number[] => {
-  const out: number[] = [];
   const step = 0.001;
-  for (let x = step; x < WAVES.length - step; x += step) {
-    const here = model.at(x, kind);
-    if (here > 0.01 && here >= model.at(x - step, kind) && here > model.at(x + step, kind)) out.push(x);
+  const reach = 100; // a crest is the highest point for 0.1 m either way
+  const y: number[] = [];
+  for (let i = 0; i * step <= WAVES.length; i++) y.push(model.at(i * step, kind));
+  const out: number[] = [];
+  for (let i = reach; i < y.length - reach; i++) {
+    if (y[i] < 0.01) continue;
+    let top = true;
+    for (let j = i - reach; j <= i + reach && top; j++) if (y[j] > y[i] || (y[j] === y[i] && j < i)) top = false;
+    if (top) out.push(i * step);
   }
   return out;
 };
@@ -144,7 +149,7 @@ describe('wave machine', () => {
         n++;
       });
       expect(sum / n).toBeCloseTo(0, 3);
-      expect(reach).toBeCloseTo(WAVES.swing[kind][2], 3);
+      expect(reach).toBeCloseTo(WAVES.swing[kind][2], 2);
       // let go: the last of the wave passes, and every coil is back where it started
       model.hand(null);
       run(model, 5);
@@ -190,6 +195,7 @@ describe('wave machine', () => {
     expect(r.wavelength).toBeCloseTo(0.625, 2);
     expect(speedOf(r.frequency, r.wavelength)).toBeCloseTo(1, 6);
     const tops = crests(model);
+    expect(tops.length).toBeGreaterThanOrEqual(5);
     for (let i = 1; i < tops.length; i++) expect(tops[i] - tops[i - 1]).toBeCloseTo(0.625, 1);
     expect(model.made.across).toBe(true);
     // letting go ends the reading

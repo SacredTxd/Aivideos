@@ -84,7 +84,7 @@ export function createSim(ctx: SimContext): StationSim {
       return model.solved;
     },
     hint() {
-      if (model.solved) return 'The pure metal gave way both times; the alloy did not. Atoms of other sizes stop its layers sliding.';
+      if (model.solved) return 'The pure metal gave way both times; the alloy did not. Atoms of other sizes stop its layers sliding easily.';
       if (!model.seenSlide) return 'Drag the red knob of the pure aluminium model to the right and watch its upper layers. The tag shows how hard you are pushing.';
       if (!model.seenHold) return 'Now push the alloy model’s bar just as far. How hard can you push before its layers move?';
       return 'Now the bend test: drag the red handle down as far as it goes, then let go. Which strip springs back?';

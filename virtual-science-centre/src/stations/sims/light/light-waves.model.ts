@@ -49,6 +49,8 @@ const TICK = 1 / 240;
 /** a shake counts once the end has gone this far to each side, in m */
 const REACH: Record<Kind, number> = { across: 0.03, along: 0.008 };
 const LIMIT: Record<Kind, number> = { across: WAVES.acrossSpeed, along: WAVES.alongSpeed };
+/** the end eases towards the hand over about this many seconds, so that the jumps of a pointer do not put steps in the spring */
+const EASE = 0.03;
 
 export interface Reading {
   kind: Kind;
@@ -176,7 +178,8 @@ export class WaveModel {
       } else {
         const to = !this.auto && this.kind === k ? this.want : 0;
         const most = LIMIT[k] * TICK;
-        this.end[k] += Math.max(-most, Math.min(most, to - this.end[k]));
+        this.end[k] += Math.max(-most, Math.min(most, ((to - this.end[k]) * TICK) / EASE));
+        if (Math.abs(to - this.end[k]) < 1e-5) this.end[k] = to;
       }
     }
     this.head = (this.head + 1) % this.size;

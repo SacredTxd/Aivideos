@@ -47,5 +47,6 @@
   <text x="320" y="176" text-anchor="end" font-size="11" fill="#5b6577">alkaline</text>
   <text x="180" y="176" text-anchor="middle" font-size="11" fill="#5b6577">pH</text>
   <text x="180" y="210" text-anchor="middle" font-size="12" fill="#14213a">acid + carbonate → salt + water + carbon dioxide</text>
-  <text x="180" y="234" text-anchor="middle" font-size="12" font-weight="700" fill="#14213a">CaCO₃(s) + 2HCl(aq) → CaCl₂(aq) + H₂O(l) + CO₂(g)</text>
+  <text x="180" y="224" text-anchor="middle" font-size="10.5" fill="#5b6577">Example, with hydrochloric acid:</text>
+  <text x="180" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#14213a">CaCO₃(s) + 2HCl(aq) → CaCl₂(aq) + H₂O(l) + CO₂(g)</text>
 </svg>

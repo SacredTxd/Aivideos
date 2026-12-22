@@ -108,6 +108,7 @@ export function buildOceanHall(h: HallCtx): Zone {
   let aboard = false;
   let nearCabin = false;
   let far = false;
+  let tags: THREE.Object3D | null = null;
   let motor: ReturnType<Host['voice']> | null = null;
   const lever = { down: 0, up: 0, lamp: 0 };
 
@@ -268,6 +269,9 @@ export function buildOceanHall(h: HallCtx): Zone {
       const diving = swim.under;
       shellDock.visible = !under && !diving;
       shellCabin.visible = !diving;
+      // the hall's characters, hint rings and name tags stand above the water too
+      tags ??= interior.getObjectByName('ocean-layer') ?? null;
+      if (tags) tags.visible = !diving;
       dockDetail.visible = !under && !diving;
       cabinGroup.visible = under || ((nearCabin || aboard) && !diving);
       seaScene.object.visible = under;

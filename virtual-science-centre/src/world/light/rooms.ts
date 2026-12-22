@@ -63,7 +63,7 @@ export function buildInside(b: Batches, x: Extras, detail: boolean): { colliders
 
   /* ---------------- floors ---------------- */
   const south = H.maxZ + H.wall / 2;
-  b.stone.add(flat(G.maxX - G.minX, south - H.divide, (G.minX + G.maxX) / 2, (south + H.divide) / 2, 0.03), 0xdbd5c7);
+  b.stone.add(flat(G.maxX - G.minX, south - H.divide, (G.minX + G.maxX) / 2, (south + H.divide) / 2, 0.03), 0xb4ada0);
   b.timber.add(flat(S.maxX - H.split, H.divide - S.minZ, (S.maxX + H.split) / 2, (H.divide + S.minZ) / 2, 0.03), 0xb89a72, 'turn');
   b.paint.add(flat(H.split - L.minX, H.divide - L.minZ, (H.split + L.minX) / 2, (H.divide + L.minZ) / 2, 0.03), 0x17181d);
 
@@ -143,6 +143,23 @@ export function buildInside(b: Batches, x: Extras, detail: boolean): { colliders
   zig([L.maxX - 0.2, L.maxZ - 1.0], [-12.4, -2.9], 4.3, 0xff3a30);
 
   /* ---------------- gallery of light ---------------- */
+  // white walls and ceiling, with a skirting and a rail in the hall's colour below the band of high windows
+  const OCHRE = 0x96690a;
+  const wallTop = 3.3;
+  const north = H.divide + T / 2;
+  const run = G.maxZ - north;
+  for (const [wx, out] of [[G.minX, 1], [G.maxX, -1]] as const) {
+    b.paint.box(0.02, wallTop, run, wx + out * 0.01, wallTop / 2, (G.maxZ + north) / 2, WHITE);
+    b.paint.box(0.03, 0.2, run, wx + out * 0.035, 0.13, (G.maxZ + north) / 2, OCHRE);
+    b.paint.box(0.03, 0.08, run, wx + out * 0.035, wallTop, (G.maxZ + north) / 2, OCHRE);
+  }
+  for (const [from, to] of [[G.minX, H.door.from - 0.3], [H.door.to + 0.3, G.maxX]] as const) {
+    b.paint.box(to - from, wallTop, 0.02, (from + to) / 2, wallTop / 2, G.maxZ - 0.01, WHITE);
+    b.paint.box(to - from, 0.2, 0.03, (from + to) / 2, 0.13, G.maxZ - 0.035, OCHRE);
+    b.paint.box(to - from, 0.08, 0.03, (from + to) / 2, wallTop, G.maxZ - 0.035, OCHRE);
+  }
+  for (const [from, to] of [[H.lock.to + 0.05, H.arch.from], [H.arch.to, G.maxX]] as const) b.paint.box(to - from, 0.2, 0.03, (from + to) / 2, 0.13, north + 0.015, OCHRE);
+  b.paint.box(G.maxX - G.minX, 0.02, run, (G.minX + G.maxX) / 2, C - 0.01, (G.maxZ + north) / 2, 0xf4f1ea);
   // lamps in the ceiling and the band of high windows, seen from inside
   for (const cx of [41.5, 49, 56.5]) for (const cz of [-52, -61]) x.glow.box(4.2, 0.05, 1.2, cx, C - 0.03, cz, 0xffffff);
   const sky = 0xe4f0ff;
@@ -304,6 +321,31 @@ export function buildInside(b: Batches, x: Extras, detail: boolean): { colliders
       c.fillText('R', (0.04 + 0.92 * (k / waves)) * w + (k === 0 ? w * 0.012 : 0), h * 0.87);
     }
   }, { ry: -Math.PI / 2, px: 130 });
+  // the wall behind the wave machine: timber below, and a long plate above with a transverse wave drawn across it
+  b.timber.box(0.05, 2.4, S.maxZ - S.minZ, S.minX + 0.025, 1.2, (S.minZ + S.maxZ) / 2, SLAT, 0, 'turn');
+  b.plates.add(4.6, 1.1, [S.minX + 0.012, 3.3, -76.5], (c, w, h) => {
+    c.fillStyle = '#f6f1e4';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#3a2a08';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = `800 ${h * 0.15}px ${FONT}`;
+    c.fillText('A wave transfers energy without transferring matter', w / 2, h * 0.17);
+    c.strokeStyle = '#96690a';
+    c.lineWidth = Math.max(2, h * 0.03);
+    c.lineJoin = 'round';
+    c.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const u = i / 160;
+      const px = (0.05 + 0.9 * u) * w;
+      const py = h * (0.56 - 0.2 * Math.sin(u * 5 * Math.PI * 2));
+      if (i) c.lineTo(px, py);
+      else c.moveTo(px, py);
+    }
+    c.stroke();
+    c.font = `600 ${h * 0.1}px ${BODY}`;
+    c.fillText('Each coil of the spring only vibrates about its own place', w / 2, h * 0.9);
+  }, { ry: Math.PI / 2, px: 120 });
 
   return { colliders };
 }

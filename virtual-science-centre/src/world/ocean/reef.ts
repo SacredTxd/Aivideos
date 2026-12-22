@@ -80,9 +80,10 @@ function reefLit<T extends THREE.MeshStandardMaterial>(material: T, sway: boolea
           vec3 reefUp = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
           float reefFacing = dot(normal, reefUp);
           // ripples of light from the surface, fading with depth
-          vec2 reefUv = vReefWorld.xz * 0.13;
-          float reefC = min(texture2D(uReefCaustic, reefUv + uReefTime * vec2(0.021, 0.013)).r, texture2D(uReefCaustic, reefUv * 1.31 - uReefTime * vec2(0.017, 0.024)).r);
-          float reefRipple = (reefC * 2.6 - 0.35) * max(reefFacing, 0.0) * (1.0 - smoothstep(3.0, 24.0, reefDepth));
+          vec2 reefUv = vReefWorld.xz * 0.16;
+          float reefA = texture2D(uReefCaustic, reefUv + uReefTime * vec2(0.021, 0.013)).r;
+          float reefB = texture2D(uReefCaustic, reefUv * 1.37 + vec2(0.31, 0.17) - uReefTime * vec2(0.017, 0.024)).r;
+          float reefRipple = (min(reefA, reefB) * 1.5 + (reefA + reefB) * 0.2 - 0.13) * max(reefFacing, 0.0) * (1.0 - smoothstep(2.0, 20.0, reefDepth));
           reflectedLight.directDiffuse = vec3(0.0);
           reflectedLight.directSpecular = vec3(0.0);
           reflectedLight.indirectSpecular = vec3(0.0);
@@ -108,31 +109,48 @@ function lightRamp(): THREE.DataTexture {
   return t;
 }
 
-/** A net of bright lines, like the light a rippling surface throws on the sand. Tiles in both directions. */
-function causticTex(): THREE.CanvasTexture {
+/**
+ * A net of lines that tiles in both directions: the edges between scattered cells, bright on dark. Two of them
+ * sliding over each other make the light a rippling surface throws on the sand; one, drawn softly, is the
+ * surface itself seen from below.
+ */
+function netTex(size: number, cells: number, seed: number, width: number, base: [number, number, number], line: [number, number, number], o: { data?: boolean; repeat?: [number, number] }): THREE.CanvasTexture {
+  const r = rng(seed);
+  const pts: [number, number][] = [];
+  for (let i = 0; i < cells; i++) pts.push([r(), r()]);
   return canvasTex(
-    256,
-    256,
-    (c, w, h) => {
-      c.fillStyle = '#000';
-      c.fillRect(0, 0, w, h);
-      const r = rng(88);
-      c.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 70; i++) {
-        const x = r() * w;
-        const y = r() * h;
-        const rad = 14 + r() * 30;
-        for (const [ox, oy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h], [w, h], [-w, -h], [w, -h], [-w, h]]) {
-          const g = c.createRadialGradient(x + ox, y + oy, rad * 0.62, x + ox, y + oy, rad);
-          g.addColorStop(0, 'rgba(255,255,255,0)');
-          g.addColorStop(0.82, 'rgba(255,255,255,0.5)');
-          g.addColorStop(1, 'rgba(255,255,255,0)');
-          c.fillStyle = g;
-          c.fillRect(x + ox - rad, y + oy - rad, rad * 2, rad * 2);
+    size,
+    size,
+    (c) => {
+      const img = c.createImageData(size, size);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const u = x / size;
+        const v = y / size;
+        // distance to the nearest cell centre and to the next nearest, across the edges of the tile as well
+        let d1 = 9;
+        let d2 = 9;
+        for (const [px, py] of pts) {
+          let dx = Math.abs(px - u);
+          let dy = Math.abs(py - v);
+          if (dx > 0.5) dx = 1 - dx;
+          if (dy > 0.5) dy = 1 - dy;
+          const d = Math.hypot(dx, dy);
+          if (d < d1) {
+            d2 = d1;
+            d1 = d;
+          } else if (d < d2) d2 = d;
         }
+        const k = 1 - clamp((d2 - d1) / width, 0, 1);
+        const e = k * k * (3 - 2 * k);
+        const i = (y * size + x) * 4;
+        img.data[i] = base[0] + (line[0] - base[0]) * e;
+        img.data[i + 1] = base[1] + (line[1] - base[1]) * e;
+        img.data[i + 2] = base[2] + (line[2] - base[2]) * e;
+        img.data[i + 3] = 255;
       }
+      c.putImageData(img, 0, 0);
     },
-    { data: true, repeat: [1, 1] },
+    o,
   );
 }
 
@@ -162,9 +180,16 @@ function lump(r: number, detail: number, squash: number, rough: number, paint: (
     paint(x / r, y / r, z / r, _c);
     col.set([_c.r, _c.g, _c.b], i * 3);
   }
+  // rounded, not faceted: each normal points out from the middle, as on the ball the lump was made from
+  const nor = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [p.getX(i), p.getY(i) / (squash * squash), p.getZ(i)];
+    const l = Math.hypot(x, y, z) || 1;
+    nor.set([x / l, y / l, z / l], i * 3);
+  }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', p);
-  out.computeVertexNormals();
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   out.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return out;
 }
@@ -217,6 +242,29 @@ function clam(): THREE.BufferGeometry[] {
   }
   out.push(part(place(new THREE.SphereGeometry(0.4, 10, 5), 0, 0.42, 0, 0, 0, 0, [1.05, 0.32, 0.32]), 0x2f58c8));
   out.push(part(place(new THREE.SphereGeometry(0.32, 8, 4), 0, 0.48, 0, 0, 0, 0, [1.05, 0.2, 0.2]), 0x46c0b0));
+  return out;
+}
+
+/** a sea fan: a flat lattice of ribs and side branches, standing up from a short stem. `size` is its height in metres. */
+function fan(size: number, colour: number, rnd: () => number): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  const stem = size * 0.16;
+  const rib = (len: number, lean: number, x: number, y: number): void => {
+    out.push(part(place(place(new THREE.BoxGeometry(0.013 * size, len, 0.008 * size), 0, len / 2, 0), x, y, 0, 0, 0, lean), colour));
+  };
+  out.push(part(place(new THREE.CylinderGeometry(0.02 * size, 0.035 * size, stem, 5), 0, stem / 2, 0), colour));
+  const n = 11;
+  for (let i = 0; i < n; i++) {
+    const lean = ((i / (n - 1)) * 2 - 1) * 1.15 + (rnd() - 0.5) * 0.1;
+    const len = size * (0.84 - 0.3 * Math.abs(lean) / 1.15) * (0.9 + rnd() * 0.15);
+    rib(len, lean, 0, stem * 0.9);
+    // two side branches off each rib
+    for (const [at, side] of [[0.3, -1], [0.45, 1], [0.62, -1], [0.76, 1]] as const) {
+      const px = -Math.sin(lean) * len * at;
+      const py = stem * 0.9 + Math.cos(lean) * len * at;
+      rib(len * (0.5 - at * 0.34), lean + side * 0.4, px, py);
+    }
+  }
   return out;
 }
 
@@ -338,7 +386,7 @@ export function buildReef(h: HallCtx): Reef {
   };
 
   SHARED.ramp.value = keep(lightRamp());
-  SHARED.caustic.value = keep(causticTex());
+  SHARED.caustic.value = keep(netTex(256, 34, 88, 0.075, [0, 0, 0], [255, 255, 255], { data: true, repeat: [1, 1] }));
   const ground = keep(reefLit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 0 }), false));
   const life = keep(reefLit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, envMapIntensity: 0, flatShading: true, side: THREE.DoubleSide }), true));
   const creature = keep(reefLit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0, envMapIntensity: 0 }), false));
@@ -355,7 +403,7 @@ export function buildReef(h: HallCtx): Reef {
     const y = headY(head);
     if (head.kind === 'brain') {
       // a brain coral: a great tan dome, furrowed
-      still.push(place(lump(head.r, 3, 0.8, 0.05, (x, yy, z, out) => out.set(0xc9b178).multiplyScalar(0.82 + 0.2 * Math.abs(Math.sin(x * 9 + Math.sin(z * 7) * 2.2 + yy * 5)))), head.x, y, head.z));
+      still.push(place(lump(head.r, 3, 0.8, 0.05, (x, yy, z, out) => out.set(0xc9b178).multiplyScalar(0.62 + 0.42 * Math.abs(Math.sin(x * 9 + Math.sin(z * 7) * 2.2 + yy * 5)))), head.x, y, head.z));
       continue;
     }
     if (head.kind === 'boulder') {
@@ -372,7 +420,8 @@ export function buildReef(h: HallCtx): Reef {
       const rr = head.r * Math.sqrt(1 - up * up) * 0.95;
       const kind = [0, 2, 3, 4, 1][Math.floor(rnd() * 5)];
       const size = 0.35 + rnd() * 0.55;
-      growOn(coral(kind, size, CORAL[Math.floor(rnd() * CORAL.length)], rnd), SWAY[kind], size, head.x + Math.cos(a) * rr, y + head.r * up * 0.74 - 0.06, head.z + Math.sin(a) * rr);
+      const hue = CORAL[Math.floor(rnd() * CORAL.length)];
+      growOn(kind === 4 ? fan(size * 1.5, hue, rnd) : coral(kind, size, hue, rnd), SWAY[kind], size, head.x + Math.cos(a) * rr, y + head.r * up * 0.74 - 0.06, head.z + Math.sin(a) * rr);
     }
   }
   for (const p of piles()) {
@@ -393,7 +442,8 @@ export function buildReef(h: HallCtx): Reef {
   // the dock seen from below: its decks are dark shapes on the bright surface, and the ship's hull sits in the water
   for (const a of [PIER, BAY_N, BAY_S, PLATFORM.east, PLATFORM.north, PLATFORM.south]) {
     const under = new THREE.PlaneGeometry(a.maxX - a.minX, a.maxZ - a.minZ);
-    still.push(part(place(under, (a.minX + a.maxX) / 2, SEA - 0.06, (a.minZ + a.maxZ) / 2, Math.PI / 2), 0x34444a));
+    // (a face that looks down gets only a fifth of the light, so this pale colour comes out as deep shade)
+    still.push(part(place(under, (a.minX + a.maxX) / 2, SEA - 0.06, (a.minZ + a.maxZ) / 2, Math.PI / 2), 0x95edff));
   }
   still.push(part(place(new THREE.CylinderGeometry(1, 1, 0.5, 12), (SHIP.minX + SHIP.maxX) / 2, SEA - 0.25, (SHIP.minZ + SHIP.maxZ) / 2, 0, 0, 0, [(SHIP.maxX - SHIP.minX) / 2, 1, (SHIP.maxZ - SHIP.minZ) / 2]), 0x5a302a));
   // the divers' ladder, from the surface down
@@ -422,12 +472,12 @@ export function buildReef(h: HallCtx): Reef {
     const kind = Math.floor(rnd() * 5);
     const colour = CORAL[Math.floor(rnd() * CORAL.length)];
     if (!free(x, z, 0.4) || Math.hypot(x - FINDS[0].x, z - FINDS[0].z) < 1.3) continue;
-    growOn(coral(kind, size, colour, rnd), SWAY[kind], size, x, floorY(x, z) - 0.06, z);
+    growOn(kind === 4 ? fan(size * 1.6, colour, rnd) : coral(kind, size, colour, rnd), SWAY[kind], size, x, floorY(x, z) - 0.06, z, 0, rnd() * Math.PI);
   }
   // the big sea fan a diver can look for, on its own small rock
-  const fan = FINDS[1];
-  growOn(coral(4, 2.1, 0xd0524a, rng(4)), 0.6, 2.1, fan.x, floorY(fan.x, fan.z) + 0.25, fan.z, 0, 0.6);
-  growOn([part(place(new THREE.IcosahedronGeometry(0.55, 1), 0, 0, 0, 0, 0.4, 0, [1.2, 0.6, 1]), 0x86826f)], 0, 1, fan.x, floorY(fan.x, fan.z), fan.z);
+  const big = FINDS[1];
+  growOn(fan(2.3, 0x9a5cc8, rng(4)), 0.5, 2.3, big.x, floorY(big.x, big.z) + 0.25, big.z, 0, 0.6);
+  growOn([part(place(new THREE.IcosahedronGeometry(0.55, 1), 0, 0, 0, 0, 0.4, 0, [1.2, 0.6, 1]), 0x86826f)], 0, 1, big.x, floorY(big.x, big.z), big.z);
   growOn(clam(), 0, 1, FINDS[0].x, floorY(FINDS[0].x, FINDS[0].z) - 0.05, FINDS[0].z, 0, 0.9);
   for (let i = 0; i < 46; i++) {
     const x = A.minX + 3 + rnd() * (A.maxX - A.minX - 6);
@@ -442,19 +492,20 @@ export function buildReef(h: HallCtx): Reef {
   /* ---- the two notice boards at the buoy line ---- */
   const notice = keep(
     canvasTex(512, 256, (c, w, hh) => {
-      c.fillStyle = '#f2c62e';
+      // pale board, dark letters: that contrast is still there when the colours are not
+      c.fillStyle = '#f6f2e4';
       c.fillRect(0, 0, w, hh);
-      c.fillStyle = '#16242c';
-      c.fillRect(10, 10, w - 20, hh - 20);
-      c.fillStyle = '#f2c62e';
+      c.fillStyle = '#14222a';
+      c.fillRect(0, 0, w, 92);
+      c.fillStyle = '#f6f2e4';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.font = `800 56px ${FONT}`;
-      c.fillText('DEEP WATER', w / 2, 78);
-      c.fillStyle = '#f4f1e6';
-      c.font = `600 30px ${BODY}`;
-      c.fillText('Divers: turn back here.', w / 2, 150);
-      c.fillText('The deep is for the submarine.', w / 2, 196);
+      c.font = `800 62px ${FONT}`;
+      c.fillText('DEEP WATER', w / 2, 49);
+      c.fillStyle = '#14222a';
+      c.font = `700 34px ${BODY}`;
+      c.fillText('Divers: turn back here.', w / 2, 142);
+      c.fillText('The deep is for the submarine.', w / 2, 198);
     }),
   );
   const boards: THREE.BufferGeometry[] = [];
@@ -468,35 +519,10 @@ export function buildReef(h: HallCtx): Reef {
   object.add(noticeMesh);
 
   /* ---- the surface, seen from below ---- */
-  const ripples = keep(
-    canvasTex(
-      256,
-      256,
-      (c, w, hh) => {
-        c.fillStyle = '#4fb3d4';
-        c.fillRect(0, 0, w, hh);
-        const r = rng(15);
-        c.globalCompositeOperation = 'lighter';
-        for (let i = 0; i < 90; i++) {
-          const x = r() * w;
-          const y = r() * hh;
-          const rad = 10 + r() * 26;
-          for (const [ox, oy] of [[0, 0], [w, 0], [-w, 0], [0, hh], [0, -hh]]) {
-            const g = c.createRadialGradient(x + ox, y + oy, rad * 0.55, x + ox, y + oy, rad);
-            g.addColorStop(0, 'rgba(255,255,255,0)');
-            g.addColorStop(0.8, 'rgba(225,250,255,0.24)');
-            g.addColorStop(1, 'rgba(255,255,255,0)');
-            c.fillStyle = g;
-            c.fillRect(x + ox - rad, y + oy - rad, rad * 2, rad * 2);
-          }
-        }
-      },
-      { repeat: [22, 22] },
-    ),
-  );
+  const ripples = keep(netTex(256, 40, 15, 0.13, [66, 166, 212], [200, 240, 252], { repeat: [44, 44] }));
   const top = new THREE.PlaneGeometry(260, 260);
   top.rotateX(Math.PI / 2);
-  const surfaceMat = keep(new THREE.MeshBasicMaterial({ map: ripples, color: 0xe4f8ff, fog: true }));
+  const surfaceMat = keep(new THREE.MeshBasicMaterial({ map: ripples, color: new THREE.Color(1.05, 1.1, 1.12), fog: true }));
   const surface = new THREE.Mesh(keep(place(top, -86, SEA, -10)), surfaceMat);
   surface.name = 'ocean-reef-surface';
   object.add(surface);

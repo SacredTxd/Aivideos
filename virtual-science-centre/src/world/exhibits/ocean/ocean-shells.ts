@@ -116,7 +116,7 @@ export function build(kit: ExhibitKit): Exhibit<ShellsRig> {
   };
   kit.plates.add(0.6, 0.16, [TANK.x, 0.66, -0.467], words(['Seawater', `About pH ${SHELLS.seaPH} at the start`]));
   kit.plates.add(0.6, 0.16, [PUMP.x + 0.2, 0.66, -0.467], words(['Hand pump', 'Push down to send carbon dioxide'], '#ffd66b'));
-  kit.plates.add(1.7, 0.22, [0, 0.4, -0.467], words([EQUATION.words, EQUATION.symbols], '#ffffff', true), { px: 520 });
+  kit.plates.add(1.7, 0.22, [0, 0.4, -0.467], words([EQUATION.words, `Example, with hydrochloric acid: ${EQUATION.symbols}`], '#ffffff', true), { px: 520 });
   kit.plates.add(0.11, 0.07, [GAS.x, TOP + 0.3, GAS.z + 0.077], words(['CO₂']));
 
   /* ---- the glass and the water ---- */

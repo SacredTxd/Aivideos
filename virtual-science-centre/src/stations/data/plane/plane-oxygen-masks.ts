@@ -57,7 +57,7 @@ export const station: Station = {
     'Air is about 21% oxygen and 78% nitrogen, on the ground and at 11 000 m. What changes with height is the pressure. At a lower pressure the particles of the air are further apart, so a breath of the same volume holds fewer molecules of every gas, oxygen included.',
     'On the ground the air is at about 101 kPa. In flight the cabin is kept near 75 kPa, and each breath still holds enough oxygen. If the cabin loses its pressure at 11 000 m, the air inside falls towards the outside pressure of about 23 kPa. A breath then holds fewer than a quarter of the oxygen molecules it holds on the ground, although the air is still 21% oxygen.',
     'In the lungs, oxygen diffuses from the air in the alveoli into the blood, where haemoglobin in the red blood cells carries it round the body. With so few oxygen molecules in each breath, the concentration gradient is much less steep, so far less oxygen diffuses into the blood. A passenger would lose consciousness within a minute or so.',
-    'This is why the masks drop when the cabin pressure falls. A mask supplies extra oxygen, so each breath holds enough oxygen molecules again even though the pressure is still low. On this rig about 70% of each breath through the mask is oxygen, and the blood oxygen gauge climbs back.',
+    'This is why the masks drop when the cabin pressure falls. A mask supplies extra oxygen, so each breath holds enough oxygen molecules again even though the pressure is still low. On this rig about 70% of each breath through the mask is oxygen, and the blood oxygen gauge climbs back. (The readings of the blood oxygen gauge are a model.)',
   ],
   diagram: 'plane-oxygen-masks.svg',
   checks: [

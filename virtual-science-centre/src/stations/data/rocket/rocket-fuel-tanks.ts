@@ -46,8 +46,8 @@ export const station: Station = {
   tryIt: 'Pull the hydrogen and oxygen molecules apart, then push the atoms together to make water, and watch the energy level. Then push the piston on the hydrogen, and turn the chiller until the gas becomes a liquid.',
   explain: [
     'Hydrogen burns in oxygen to make water: 2H₂ + O₂ → 2H₂O. First the bonds in the hydrogen and oxygen molecules are broken. Breaking bonds takes in energy: 2 × 436 kJ for the two moles of H\u2060–\u2060H bonds and 496 kJ for the mole of O=O bonds, 1368 kJ in all.',
-    'Then the new bonds are made. Making bonds gives out energy: the four moles of O\u2060–\u2060H bonds in the water give out 4 × 463 kJ = 1852 kJ. More energy is given out than is taken in, so the reaction is exothermic: 1852 kJ − 1368 kJ = 484 kJ is given out. A rocket engine uses this energy.',
-    'Hydrogen and oxygen are gases at room temperature. The particles of a gas are far apart, so a gas takes up a lot of room. Pushing the piston squeezed the gas a little, but it pushed back harder and harder.',
+    'Then the new bonds are made. Making bonds gives out energy: the four moles of O\u2060–\u2060H bonds in the water give out 4 × 463 kJ = 1852 kJ. More energy is given out than is taken in, so the reaction is exothermic: 1852 kJ − 1368 kJ = 484 kJ is given out (with the water formed as steam). A rocket engine uses this energy.',
+    'Hydrogen and oxygen are gases at room temperature. The particles of a gas are far apart, so a gas takes up a lot of room. Pushing the piston squeezed the gas to a fifth of its volume at most, and it pushed back harder and harder.',
     'Cooling makes the particles move more slowly. At −253 °C hydrogen condenses to a liquid (oxygen does at −183 °C). In a liquid the particles are close together, so the same mass takes up about 800 times less room. Carried as cold liquids, the hydrogen and oxygen fit in much smaller tanks.',
   ],
   diagram: 'rocket-fuel-tanks.svg',

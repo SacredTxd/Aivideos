@@ -9,7 +9,7 @@ import { HOME, MARKED, NEST, ROUTE, type HeartRig } from '../../../world/exhibit
 import { fittedShot } from '../../arrows';
 import { HEARTPUMP } from '../../data/body/body-heart';
 import { Hands, alongLine } from '../../hands';
-import type { SimContext, SimLabel, StationSim } from '../types';
+import type { SimContext, StationSim } from '../types';
 import { HeartModel, PLACE_NAMES, VESSEL_OUT, oxygenatedIn, type Pump } from './body-heart.model';
 
 /** seconds a lot of blood takes to move from one place to the next */
@@ -48,7 +48,6 @@ export function createSim(ctx: SimContext): StationSim {
     ventricles: { held: 0, shown: 0, pulse: 0, armed: true, from: 0 },
   };
   const line = { origin: new THREE.Vector3(), dir: new THREE.Vector3() };
-  const cellAt = new THREE.Vector3();
   const spot: [number, number, number] = [0, 0, 0];
   let running = false;
   let valves = { av: 0, arterial: 0 };
@@ -140,7 +139,6 @@ export function createSim(ctx: SimContext): StationSim {
         }
         const marked = lot === 0 && k === 0;
         rig.setBead(lot * per + k, x, y, lift + (marked ? 0.012 : 0), marked ? MARKED : 1, oxygen);
-        if (marked) rig.toWorld(cellAt, x, y + 0.05, lift);
       }
     }
     rig.commit();
@@ -210,10 +208,6 @@ export function createSim(ctx: SimContext): StationSim {
         { id: 'atria', label: 'Squeeze the atria', run: () => tap('atria') },
         { id: 'ventricles', label: 'Squeeze the ventricles', run: () => tap('ventricles') },
       ];
-    },
-    labels(): SimLabel[] {
-      if (!running) return [];
-      return [{ id: 'cell', position: cellAt, text: 'Marked cell' }];
     },
     stop() {
       running = false;

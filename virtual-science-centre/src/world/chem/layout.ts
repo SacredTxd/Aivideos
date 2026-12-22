@@ -98,7 +98,7 @@ export const TANKS = { x: 17.6, zs: [-62.6, -69.1, -75.6], radius: 2.5, height: 
 export const RACK = { x: 14.8, fromZ: -78, toZ: -97.5, y: 4.4 } as const;
 
 /** Mdm Siti, the works chemist, waits in the court beside the way in. */
-export const CHEMIST = { id: 'chem-chemist', name: 'Mdm Siti', role: 'Works chemist', x: 6.5, z: -44.3, yaw: -0.6 } as const;
+export const CHEMIST = { id: 'chem-chemist', name: 'Mdm Siti', role: 'Works chemist', x: 6.2, z: -42.3, yaw: -0.7 } as const;
 
 const EAST = Math.PI / 2;
 const WEST = -Math.PI / 2;

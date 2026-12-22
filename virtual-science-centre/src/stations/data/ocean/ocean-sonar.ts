@@ -47,7 +47,7 @@ export const station: Station = {
     'Sonar sends a pulse of sound down through the water. The pulse is reflected by the seabed and comes back as an echo, and the sonar times how long this takes.',
     'In that time the sound has travelled down to the seabed and back up again, which is twice the distance to the seabed. So distance = speed × time ÷ 2.',
     'Sound travels at about 1500 m/s in seawater. An echo that comes back after 4.0 s means the seabed is 1500 m/s × 4.0 s ÷ 2 = 3000 m away.',
-    'Many sonars use ultrasound: sound with a frequency above 20 kHz, which is too high for people to hear. The console in the cabin plays a ping and its echo so that you can time them. A time taken by hand is only good to about 0.2 s, and in 0.2 s the echo covers 150 m of depth.',
+    'Many sonars use ultrasound: sound with a frequency above 20 kHz, which is too high for people to hear. The console in the cabin plays a ping and its echo so that you can time them. A time taken by hand is only good to about 0.2 s, and an error of 0.2 s in the time changes the answer by 1500 m/s × 0.2 s ÷ 2 = 150 m.',
   ],
   diagram: 'ocean-sonar.svg',
   checks: [

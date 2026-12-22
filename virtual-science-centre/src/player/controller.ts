@@ -255,8 +255,9 @@ export class Player {
       this.position.addScaledVector(v, dt / steps);
       water.confine(this.position, this.swimTilt);
     }
-    // what the limits took away is not carried on as speed
+    // what the limits took away is not carried on as speed, and being pushed clear of something is not a shove
     if (dt > 1e-5) v.copy(this.position).sub(before).divideScalar(dt);
+    if (v.length() > water.fast) v.setLength(water.fast);
     const flat = Math.hypot(v.x, v.z);
     this.speed = flat;
     if (flat > 0.25) this.facing = lerpAngle(this.facing, Math.atan2(v.x, v.z), damp(5, dt));

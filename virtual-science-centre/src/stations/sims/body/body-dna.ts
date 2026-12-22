@@ -13,7 +13,7 @@ import type { Base } from '../../../world/body/layout';
 import { fittedShot } from '../../arrows';
 import { Hands, onPlane } from '../../hands';
 import type { SimContext, SimControl, SimLabel, StationSim } from '../types';
-import { BASES, BASE_NAMES, DnaModel, GUESSES, TEMPLATE, countBases, partnerOf, type Guess } from './body-dna.model';
+import { BASES, BASE_NAMES, DnaModel, GUESSES, TEMPLATE, countBases, type Guess } from './body-dna.model';
 
 /** seconds a block takes from the rack to a gap */
 const FLIGHT = 0.45;
@@ -102,7 +102,8 @@ export function createSim(ctx: SimContext): StationSim {
   for (const base of BASES) {
     hands.add({
       object: rig.rack[base],
-      hint: base === partnerOf(TEMPLATE[0]),
+      // all four glow until they have been handled: a ring on one of them alone would give the first pair away
+      hint: true,
       enabled: () => !model.complete,
       onGrab() {
         // while the question is asked the blocks stay on the rack: a tap on one is the answer
@@ -205,7 +206,7 @@ export function createSim(ctx: SimContext): StationSim {
     },
     hint() {
       if (nudge) return nudge;
-      if (model.asking) return 'Tap the T, C or G block on the rack to give your answer. Think about which base A pairs with.';
+      if (model.asking) return 'Tap the T, C or G block on the rack to give your answer. Then go on building to find out.';
       return 'Drag a block from the rack up to a gap and let go, or tap a block to try it in the next gap. A block that does not fit goes back to the rack.';
     },
     readout() {

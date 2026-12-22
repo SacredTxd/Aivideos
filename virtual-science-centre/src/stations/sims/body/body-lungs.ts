@@ -189,7 +189,7 @@ export function createSim(ctx: SimContext): StationSim {
       // the name tags stand to the side of the model, clear of the balloons and of the handles themselves
       rig.at('mouth', p.tag).addScaledVector(rig.outward, 0.1).addScaledVector(rig.up, -0.32);
       rig.at('diaphragm', p.diaphragm).addScaledVector(rig.outward, 0.58).addScaledVector(rig.up, -0.12);
-      rig.at('ribs', p.ribs).addScaledVector(rig.outward, 0.62).addScaledVector(rig.up, -0.25);
+      rig.at('ribs', p.ribs).addScaledVector(rig.outward, 0.46).addScaledVector(rig.up, -0.2);
       return [
         { id: 'diaphragm', position: p.diaphragm, text: 'Diaphragm', sub: model.diaphragm > 0.5 ? 'pulled down: flat' : 'pushed up: a dome' },
         { id: 'ribs', position: p.ribs, text: 'Ribs', sub: model.ribsLocked ? 'locked for now' : model.ribs > 0.5 ? 'up and out' : 'down and in' },

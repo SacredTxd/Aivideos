@@ -173,7 +173,9 @@ export function build(kit: ExhibitKit): Exhibit<MirrorsRig> {
   return {
     object,
     rig,
-    shot: { position: [0.25, 3.35, 2.45], target: [-0.05, 0.95, 0.63], fov: 44 },
+    // the game puts the target in the middle of the screen that the panel leaves free
+    // (and the camera stays below the room's two overhead beams, which would otherwise cross the picture)
+    shot: { position: [0.15, 3.5, 3.4], target: [0, 0.95, 0.05], fov: 44 },
     dispose() {
       dial.dispose();
       tableMat.dispose();

@@ -45,10 +45,10 @@ export const station: Station = {
   sim: 'ocean-hull',
   tryIt: 'Push the pump handle down, again and again, to raise the pressure of the water in the test chamber. Watch the box hull and the two round hulls, and take the pressure up to 10 250 kPa: the pressure the sea adds 1000 m down.',
   explain: [
-    'The deeper the submarine goes, the greater the pressure of the water on its hull. At a depth of 1000 m the water adds about 10 000 kPa to the pressure at the surface (p = hρg = 1000 m × 1025 kg/m³ × 10 N/kg = 10 250 000 Pa, which is 10 250 kPa).',
+    'The deeper the submarine goes, the greater the pressure of the water on its hull. At a depth of 1000 m the water adds about 10 000 kPa to the pressure at the surface (p = hρg = 1000 m × 1025 kg/m³ × 10 N/kg = 10 250 000 Pa, which is 10 250 kPa). The air inside the hull stays at about the pressure at the surface, so this added pressure is what the hull has to resist.',
     'Pressure is the force acting per unit area: p = F ÷ A, so F = p × A. On a porthole of area 0.03 m², a pressure of 10 000 kPa (10 000 000 Pa) gives a force of about 300 000 N.',
-    'The pressure of the water acts at right angles to every part of the hull. A round shape spreads this load evenly, so no part has to bend. The flat sides of a box bend inwards under the same pressure, so the box hull dents first.',
-    'Thick walls resist the load better than thin ones: of two round hulls, the one with the thinner wall dents first. That is why the hull of a deep-diving submarine is both thick and round.',
+    'The pressure of the water acts at right angles to every part of the hull. On a round hull the pressure squeezes the wall evenly all round, so the wall is compressed, not bent. The flat sides of a box bend inwards under the same pressure, so the box hull dents first.',
+    'Thick walls resist the load better than thin ones: of two round hulls, the one with the thinner wall dents first. That is why the hull of a deep-diving submarine is both thick and round. (The pressures at which the three model hulls dent belong to this exhibit only.)',
   ],
   diagram: 'ocean-hull.svg',
   checks: [

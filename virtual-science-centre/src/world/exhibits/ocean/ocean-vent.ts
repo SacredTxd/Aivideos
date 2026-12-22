@@ -208,7 +208,9 @@ export function build(kit: ExhibitKit): Exhibit<VentRig> {
   /**
    * One box of water, much enlarged. The particles are drawn the same size at every temperature; hotter, they
    * jiggle faster and stand a little further apart, so fewer fit in the box. The spacing is drawn six times
-   * more spread than life, or the change (under 3%) could not be seen.
+   * more spread than life, or the change (under 3%) could not be seen. This is a liquid: the particles are
+   * close together but in no regular arrangement, and they slide slowly past one another (a solid's would
+   * sit in a regular pattern and only vibrate about fixed places).
    */
   const SIDE = 180;
   const particles = (x0: number, y0: number, temperature: number, t: number, colour: string) => {
@@ -223,11 +225,17 @@ export function build(kit: ExhibitKit): Exhibit<VentRig> {
     const swing = 2 + 6 * warm;
     const rate = 5 + 9 * warm;
     g.fillStyle = colour;
-    for (let i = -1; i < 8; i++) {
-      for (let j = -1; j < 8; j++) {
+    for (let i = -2; i < 9; i++) {
+      for (let j = -2; j < 9; j++) {
         const phase = i * 12.9898 + j * 78.233;
-        const x = x0 + SIDE / 2 + (i - 2.5 + (j % 2 ? 0.25 : -0.25)) * gap + Math.sin(t * rate + phase) * swing;
-        const y = y0 + SIDE / 2 + (j - 2.5) * gap + Math.cos(t * rate * 0.83 + phase * 1.7) * swing;
+        // an irregular place for each particle, and a slow drift in which neighbouring rows and columns slide past each other
+        const ox = (((Math.sin(phase * 3.1) * 43758.5453) % 1) + 1) % 1 - 0.5;
+        const oy = (((Math.sin(phase * 5.7) * 24634.6345) % 1) + 1) % 1 - 0.5;
+        const drift = 0.25 + 0.2 * warm;
+        const sx = Math.sin(t * drift + j * 0.9) * 0.45 + ox * 0.36;
+        const sy = Math.sin(t * drift * 0.8 + i * 0.9 + 1.3) * 0.3 + oy * 0.36;
+        const x = x0 + SIDE / 2 + (i - 2.5 + (j % 2 ? 0.25 : -0.25) + sx) * gap + Math.sin(t * rate + phase) * swing;
+        const y = y0 + SIDE / 2 + (j - 2.5 + sy) * gap + Math.cos(t * rate * 0.83 + phase * 1.7) * swing;
         g.beginPath();
         g.arc(x, y, 11, 0, Math.PI * 2);
         g.fill();
@@ -270,7 +278,7 @@ export function build(kit: ExhibitKit): Exhibit<VentRig> {
     g.fillText('further apart. They do not get bigger.', w / 2, 368);
     g.fillStyle = '#6f8aa3';
     g.font = `600 15px ${BODY}`;
-    g.fillText('Much enlarged. The gaps are drawn wider than life.', w / 2, 390);
+    g.fillText('A liquid: the particles slide past one another. Gaps drawn wider than life.', w / 2, 390);
     screenMap.needsUpdate = true;
   };
   draw(VENT.cold, 0);

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 278" role="img" aria-labelledby="mro-t mro-d" font-family="inherit" font-size="12">
+  <title id="mro-t">Osmosis in a potato cell in distilled water and in seawater</title>
+  <desc id="mro-d">Two plant cells. On the left, a cell in distilled water. The water outside has a higher water potential than the cell sap, so the net movement of water molecules is into the cell through the partially permeable cell membrane. The vacuole is large and the cytoplasm is pressed against the cell wall: the cell is turgid. On the right, a cell in seawater. The seawater has a lower water potential than the cell sap, so the net movement of water molecules is out of the cell. The vacuole and cytoplasm have shrunk and the cell membrane has pulled away from the cell wall: the cell is plasmolysed. Below, the model results for a potato strip of 100 millimetres and 10.0 grams: in distilled water 104 millimetres and 10.8 grams, in a dilute sugar solution with the same water potential as the cell sap no change, in seawater 92 millimetres and 8.4 grams.</desc>
+  <defs>
+    <marker id="mro-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1565c0"/></marker>
+    <marker id="mro-l" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4"><circle cx="5" cy="5" r="4" fill="#5b6577"/></marker>
+  </defs>
+
+  <text x="90" y="14" text-anchor="middle" fill="#14213a" font-weight="700" font-size="13">In distilled water</text>
+  <text x="270" y="14" text-anchor="middle" fill="#14213a" font-weight="700" font-size="13">In seawater</text>
+  <text x="90" y="29" text-anchor="middle" fill="#5b6577" font-size="11">higher water potential outside</text>
+  <text x="270" y="29" text-anchor="middle" fill="#5b6577" font-size="11">lower water potential outside</text>
+
+  <!-- turgid cell -->
+  <rect x="40" y="44" width="100" height="92" rx="8" fill="#eef6f8" stroke="#3d6b2c" stroke-width="4"/>
+  <rect x="45" y="49" width="90" height="82" rx="7" fill="#b5dc93" stroke="#4d8f37" stroke-width="1.6"/>
+  <rect x="53" y="57" width="74" height="66" rx="7" fill="#cfdcf6"/>
+  <circle cx="51" cy="55" r="3.4" fill="#3f7a37"/>
+  <!-- plasmolysed cell -->
+  <rect x="220" y="44" width="100" height="92" rx="8" fill="#dcebf0" stroke="#3d6b2c" stroke-width="4"/>
+  <rect x="240" y="60" width="60" height="60" rx="24" fill="#b5dc93" stroke="#4d8f37" stroke-width="1.6"/>
+  <rect x="254" y="74" width="32" height="32" rx="14" fill="#cfdcf6"/>
+  <circle cx="249" cy="72" r="3.4" fill="#3f7a37"/>
+
+  <!-- net movement of water molecules -->
+  <g fill="none" stroke="#1565c0" stroke-width="2.6" marker-end="url(#mro-a)">
+    <path d="M8 74H58"/><path d="M8 106H58"/><path d="M172 74H122"/><path d="M172 106H122"/>
+    <path d="M262 82H200"/><path d="M262 98H200"/><path d="M278 82H340"/><path d="M278 98H340"/>
+  </g>
+
+  <!-- labels -->
+  <g fill="none" stroke="#5b6577" stroke-width="1" marker-end="url(#mro-l)">
+    <path d="M166 150L138 132"/>
+    <path d="M196 150L224 132"/>
+    <path d="M180 172L132 128"/>
+    <path d="M180 172L243 117"/>
+    <path d="M90 150V112"/>
+    <path d="M270 150V100"/>
+  </g>
+  <g fill="#14213a" text-anchor="middle" font-size="11.5">
+    <text x="181" y="160">cell wall</text>
+    <text x="180" y="184">cell membrane (partially permeable)</text>
+    <text x="90" y="162">vacuole swollen:</text>
+    <text x="90" y="175" font-weight="700">turgid</text>
+    <text x="278" y="162">membrane pulled from wall:</text>
+    <text x="278" y="175" font-weight="700">plasmolysed</text>
+  </g>
+  <text x="180" y="200" text-anchor="middle" fill="#1565c0" font-size="11.5">blue arrows: net movement of water molecules, from higher to lower water potential</text>
+
+  <!-- model results -->
+  <line x1="10" y1="208" x2="350" y2="208" stroke="#c9ced8" stroke-width="1"/>
+  <g fill="#14213a" font-size="11.5">
+    <text x="10" y="224" font-weight="700">Potato strip, 100 mm and 10.0 g at the start (model values)</text>
+    <text x="10" y="240">Distilled water: 104 mm, 10.8 g (+8%), firm</text>
+    <text x="10" y="255">Sugar solution, same water potential as cell sap: 100 mm, 10.0 g</text>
+    <text x="10" y="270">Seawater: 92 mm, 8.4 g (−16%), limp</text>
+  </g>
+</svg>

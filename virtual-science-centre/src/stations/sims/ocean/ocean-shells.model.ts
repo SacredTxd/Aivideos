@@ -28,8 +28,11 @@ export const dissolving = (doses: number): boolean => supply(doses) < 1;
 /** How fast the shell loses mass, in % of its starting mass each second. */
 export const lossRate = (doses: number): number => (dissolving(doses) ? SHELLS.dissolve * (1 - supply(doses)) : 0);
 
-/** Acidic below pH 7, alkaline above; within 0.05 of pH 7 the meter cannot tell. */
-export const nature = (pH: number): 'acidic' | 'neutral' | 'alkaline' => (pH < 6.95 ? 'acidic' : pH > 7.05 ? 'alkaline' : 'neutral');
+/** Acidic below pH 7, alkaline above, neutral only at pH 7: judged on the reading as the meter shows it, to two decimal places. */
+export const nature = (pH: number): 'acidic' | 'neutral' | 'alkaline' => {
+  const shown = Math.round(pH * 100);
+  return shown < 700 ? 'acidic' : shown > 700 ? 'alkaline' : 'neutral';
+};
 
 export const pHText = (pH: number): string => pH.toFixed(2);
 export const percentText = (p: number): string => `${p.toFixed(p >= 99.95 || p === Math.round(p) ? 0 : 1)}%`;

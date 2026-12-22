@@ -12,7 +12,7 @@ import { fittedShot } from '../../arrows';
 import { SOLAR } from '../../data/rocket/rocket-solar-panels';
 import { Hands, onPlane, Turner, type Handle } from '../../hands';
 import type { SimContext, SimControl, SimLabel, SimReadout, StationSim } from '../types';
-import { MAX_POWER, RAY_OFFSETS, rayMeets, raysLanding, SolarModel, wrap, type Source } from './rocket-solar-panels.model';
+import { MAX_POWER, RAY_OFFSETS, rayMeets, SolarModel, wrap, type Source } from './rocket-solar-panels.model';
 
 const RAD = Math.PI / 180;
 const GASES: readonly Gas[] = ['hydrogen', 'oxygen'];
@@ -307,7 +307,7 @@ export function createSim(ctx: SimContext): StationSim {
     readout(): SimReadout[] {
       const todo = [model.bestFound ? '' : 'best angle', model.cellDone ? '' : 'fuel cell'].filter(Boolean).join(', then ');
       return [
-        { label: 'Panel turned from the lamp', value: `${Math.round(model.away)}°: ${raysLanding(model.angle)} of ${SOLAR.rays} rays land` },
+        { label: 'Panel turned from the lamp', value: `${Math.round(model.away)}°` },
         { label: `Power to the bulb (${model.source === 'panel' ? 'solar panel' : 'fuel cell'})`, value: `${model.watts.toFixed(1)} W` },
         { label: 'Fuel cell', value: cellText() },
         { label: 'Gas used', value: `H₂ ${(oxygenShown() * 2).toFixed(1)} cm³, O₂ ${oxygenShown().toFixed(1)} cm³` },

@@ -23,12 +23,12 @@
   <text x="56" y="90" text-anchor="middle" font-size="9" fill="#b5451b">gap</text>
   <!-- velocities -->
   <line x1="92" y1="40" x2="138" y2="40" stroke="#5b6577" stroke-width="2.5" marker-end="url(#a)"/>
-  <text x="116" y="34" text-anchor="middle" font-size="9.5" fill="#5b6577">keeps its velocity</text>
+  <text x="116" y="34" text-anchor="middle" font-size="9.5" fill="#5b6577">velocity of passenger: unchanged</text>
   <line x1="30" y1="164" x2="52" y2="164" stroke="#5b6577" stroke-width="2.5" marker-end="url(#a)"/>
-  <text x="58" y="168" font-size="9.5" fill="#5b6577">seat slowing down</text>
+  <text x="58" y="168" font-size="9.5" fill="#5b6577">velocity of seat: decreasing</text>
   <text x="90" y="190" text-anchor="middle" font-size="10.5" fill="#14213a">No resultant force on the</text>
-  <text x="90" y="204" text-anchor="middle" font-size="10.5" fill="#14213a">passenger: inertia keeps</text>
-  <text x="90" y="218" text-anchor="middle" font-size="10.5" fill="#14213a">them moving forward.</text>
+  <text x="90" y="204" text-anchor="middle" font-size="10.5" fill="#14213a">passenger, so they keep moving</text>
+  <text x="90" y="218" text-anchor="middle" font-size="10.5" fill="#14213a">at the same velocity (inertia).</text>
 
   <!-- belt fastened -->
   <text x="270" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14213a">Belt fastened</text>
@@ -47,9 +47,9 @@
   <text x="228" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#0b6f8c">force from</text>
   <text x="228" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#0b6f8c">the belt</text>
   <line x1="286" y1="40" x2="308" y2="40" stroke="#5b6577" stroke-width="2.5" marker-end="url(#a)"/>
-  <text x="297" y="34" text-anchor="middle" font-size="9.5" fill="#5b6577">slowing down</text>
+  <text x="297" y="34" text-anchor="middle" font-size="9.5" fill="#5b6577">velocity: decreasing</text>
   <line x1="250" y1="164" x2="272" y2="164" stroke="#5b6577" stroke-width="2.5" marker-end="url(#a)"/>
-  <text x="278" y="168" font-size="9.5" fill="#5b6577">seat slowing down</text>
+  <text x="278" y="168" font-size="9.5" fill="#5b6577">velocity of seat: decreasing</text>
   <text x="270" y="190" text-anchor="middle" font-size="10.5" fill="#14213a">The belt provides the</text>
   <text x="270" y="204" text-anchor="middle" font-size="10.5" fill="#14213a">resultant force that slows</text>
   <text x="270" y="218" text-anchor="middle" font-size="10.5" fill="#14213a">the passenger with the seat.</text>

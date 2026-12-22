@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="fc-t fc-d" font-family="inherit" font-size="12">
   <title id="fc-t">A deep sea food chain and its energy pyramid</title>
-  <desc id="fc-d">A food chain with arrows that point from the one eaten to the one that eats it: phytoplankton in the sunlit surface water, then zooplankton, then marine snow, which is dead plankton and droppings that sink, then amphipods on the dark sea floor, then rattail fish. Below it an energy pyramid, as an illustration with about a tenth of the energy passed on at each step: phytoplankton 10 000 units, zooplankton 1000, amphipods 100, rattail fish 10. Enrichment: at a hot vent, bacteria make food using chemicals, snails graze on the bacteria and crabs eat the snails.</desc>
+  <desc id="fc-d">A food chain with arrows that show the way the energy goes, from the one eaten, or its remains, to the one that feeds on it: phytoplankton in the sunlit surface water, then zooplankton, then marine snow, which is dead plankton and droppings that sink, then amphipods on the dark sea floor, then rattail fish. Below it an energy pyramid, as an illustration with about a tenth of the energy passed on at each step: phytoplankton 10 000 units, zooplankton 1000, amphipods 100, rattail fish 10. Enrichment: at a hot vent, bacteria make food using chemicals, snails graze on the bacteria and crabs eat the snails.</desc>
   <defs>
     <linearGradient id="fc-sea" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#bfe6f3"/>

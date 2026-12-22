@@ -30,19 +30,19 @@ describe('seagrass and plankton', () => {
     expect(() => StationSchema.parse(station)).not.toThrow();
     expect(station.number).toBe(6);
   });
-  it('uses the same sea as the fading light station: 44% of the light at 10 m, 29% at 20 m, 20% at 30 m', () => {
+  it('uses the same sea as the fading light station: 44.3% of the light at 10 m, 28.6% at 20 m, 19.6% at 30 m', () => {
     for (const d of [0, 5, 10, 20, 30, 60, 100]) {
       expect(lightAt(d)).toBe(sunlightLeft(d));
       expect(lightAt(d)).toBeCloseTo(byHand(d), 10);
     }
     expect(lightAt(0)).toBe(1);
-    expect(percent(lightAt(10))).toBe('44%');
-    expect(percent(lightAt(20))).toBe('29%');
-    expect(percent(lightAt(30))).toBe('20%');
+    expect(percent(lightAt(10))).toBe('44.3%');
+    expect(percent(lightAt(20))).toBe('28.6%');
+    expect(percent(lightAt(30))).toBe('19.6%');
     // the explanation quotes these figures
-    expect(station.explain[1]).toContain('44%');
-    expect(station.explain[1]).toContain('29%');
-    expect(station.explain[1]).toContain('20%');
+    expect(station.explain[1]).toContain('44.3%');
+    expect(station.explain[1]).toContain('28.6%');
+    expect(station.explain[1]).toContain('19.6%');
   });
   it('the rate is level while another factor limits it, and proportional to the light below 40%', () => {
     expect(rateFor(1)).toBe(30);
@@ -68,7 +68,7 @@ describe('seagrass and plankton', () => {
     expect(HALF).toBe(15);
     // the diagram's deeper points
     expect(bubblesAt(40)).toBe(10);
-    expect(percent(lightAt(40))).toBe('14%');
+    expect(percent(lightAt(40))).toBe('13.9%');
     expect(bubblesAt(100)).toBe(2);
     // fewer bubbles the deeper it goes, once light limits the rate
     for (let d = 15; d < 100; d += 5) expect(rateAt(d + 5)).toBeLessThan(rateAt(d));
@@ -118,8 +118,8 @@ describe('seagrass and plankton', () => {
     expect(m.depth).toBe(10);
     count();
     expect(m.step).toBe(2);
-    expect(m.message).toContain('Still 30 with 44%');
-    expect(m.message).toContain('44%');
+    expect(m.message).toContain('Still 30 with 44.3%');
+    expect(m.message).toContain('44.3%');
     lower();
     lower();
     count();
@@ -138,7 +138,7 @@ describe('seagrass and plankton', () => {
     expect(m.depth).toBe(30);
     count();
     expect(m.solved).toBe(true);
-    expect(m.message).toContain('15 bubbles at 30.0 m, with 20% of the light');
+    expect(m.message).toContain('15 bubbles at 30.0 m, with 19.6% of the light');
     // no message is long enough to push the panel over the exhibit
     expect(m.message.length).toBeLessThan(110);
     expect(m.readings.map((r) => r.bubbles)).toEqual([30, 30, 30, 21, 10, 15]);

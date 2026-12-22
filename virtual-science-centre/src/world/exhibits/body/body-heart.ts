@@ -234,7 +234,9 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
   const count = HEARTPUMP.beads * 4;
   const beadGeo = new THREE.SphereGeometry(0.027, 14, 10);
   const beadMat = new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.05 });
-  const beads = new THREE.InstancedMesh(beadGeo, beadMat, count);
+  // one more than the beads: a dark disc behind the marked cell, which shows as a ring round it
+  const beads = new THREE.InstancedMesh(beadGeo, beadMat, count + 1);
+  const RIM = new THREE.Color(0x14213a);
   beads.frustumCulled = false;
   object.add(beads);
   const m = new THREE.Matrix4();
@@ -304,6 +306,11 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
       size.setScalar(scale);
       beads.setMatrixAt(i, m.compose(at.set(x, y, F + STAND_OFF + lift), q.identity(), size));
       beads.setColorAt(i, colour.copy(BLUE).lerp(RED, THREE.MathUtils.clamp(oxygen, 0, 1)));
+      if (scale > 1) {
+        size.set(scale * 1.36, scale * 1.36, 0.2);
+        beads.setMatrixAt(count, m.compose(at.set(x, y, F + STAND_OFF + lift - 0.014), q.identity(), size));
+        beads.setColorAt(count, RIM);
+      }
     },
     commit() {
       beads.instanceMatrix.needsUpdate = true;

@@ -45,8 +45,9 @@
 
   <rect x="256" y="134" width="84" height="84" rx="6" fill="#eef5f8" stroke="#14213a" stroke-width="1.4"/>
   <g fill="#0b6f8c">
-    <circle cx="263" cy="213" r="3"/><circle cx="269.5" cy="213" r="3"/><circle cx="276" cy="213" r="3"/><circle cx="282.5" cy="213" r="3"/>
-    <circle cx="266" cy="207.5" r="3"/><circle cx="272.5" cy="207.5" r="3"/><circle cx="279" cy="207.5" r="3"/><circle cx="289" cy="213" r="3"/>
+    <!-- a liquid: close together, touching, in no regular arrangement -->
+    <circle cx="263" cy="213" r="3"/><circle cx="270.5" cy="212" r="3"/><circle cx="277" cy="214" r="3"/><circle cx="284.5" cy="212.5" r="3"/>
+    <circle cx="291" cy="213.5" r="3"/><circle cx="267" cy="206" r="3"/><circle cx="275" cy="207.5" r="3"/><circle cx="282" cy="205.5" r="3"/>
   </g>
   <text x="298" y="232" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">Liquid at −253 °C</text>
   <text x="298" y="247" text-anchor="middle" fill="#0b6f8c" font-size="12" font-weight="700">about 1/800 the room</text>

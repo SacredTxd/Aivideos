@@ -304,7 +304,7 @@ export function build(kit: ExhibitKit): Exhibit<LungRig> {
     object,
     rig,
     // the game slides the picture up so that the target sits in the middle of the space above the panel
-    shot: { position: [0, 1.7, 2.05], target: [0, 1.7, -0.5], fov: 58 },
+    shot: { position: [0, 1.76, 2.05], target: [0, 1.76, -0.5], fov: 58 },
     dispose() {
       jarGeo.dispose();
       jarMat.dispose();

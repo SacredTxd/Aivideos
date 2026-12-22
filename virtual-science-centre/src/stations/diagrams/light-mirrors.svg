@@ -7,7 +7,7 @@
   </defs>
 
   <!-- the law of reflection -->
-  <text x="110" y="16" text-anchor="middle" fill="#14213a" font-weight="700">Angles are measured from the normal</text>
+  <text x="8" y="16" fill="#14213a" font-weight="700">Angles are measured from the normal</text>
   <rect x="24" y="200" width="172" height="9" fill="url(#lm-h)"/>
   <path d="M24 200H196" stroke="#14213a" stroke-width="2.2"/>
   <path d="M110 200V72" stroke="#14213a" stroke-width="1.4" stroke-dasharray="6 4"/>
@@ -22,10 +22,8 @@
   <path d="M110 164A36 36 0 0 1 133.1 172.4" fill="none" stroke="#1b7fa3" stroke-width="2"/>
   <text x="93" y="158" text-anchor="middle" fill="#8a6408" font-weight="700">i</text>
   <text x="127" y="158" text-anchor="middle" fill="#14607c" font-weight="700">r</text>
-  <text x="30" y="118" fill="#14213a" font-size="12">incident</text>
-  <text x="30" y="132" fill="#14213a" font-size="12">ray</text>
-  <text x="190" y="118" text-anchor="end" fill="#14213a" font-size="12">reflected</text>
-  <text x="190" y="132" text-anchor="end" fill="#14213a" font-size="12">ray</text>
+  <text x="6" y="188" fill="#14213a" font-size="12">incident ray</text>
+  <text x="214" y="188" text-anchor="end" fill="#14213a" font-size="12">reflected ray</text>
   <text x="110" y="228" text-anchor="middle" fill="#14213a" font-size="12">plane mirror</text>
   <text x="110" y="248" text-anchor="middle" fill="#14213a" font-weight="700">i = r (here 40° and 40°)</text>
 

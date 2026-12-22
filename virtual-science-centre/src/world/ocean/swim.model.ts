@@ -4,6 +4,7 @@
 // A diver cannot follow the submarine to 2000 m. The swim keeps to the sunlit reef under and beside the dock:
 // the sand lies about 6 m down under the pier and the platform and slopes to about 18 m at the foot of the reef.
 // Beyond the buoy line the sea bed falls away, and that water is for the submarine.
+import { GAUGE } from '../../stations/data/ocean/ocean-depth-gauge';
 import { depthText, kPaText, liquidKPa } from '../../stations/sims/ocean/ocean-depth-gauge.model';
 import { lightRGB } from '../../stations/sims/ocean/ocean-fading-light.model';
 import { BAY_N, BAY_S, DECK, PIER, PLATFORM, QUAY, SEA } from './layout';
@@ -157,31 +158,36 @@ export function confine(p: { x: number; y: number; z: number }, shapes: readonly
   p.x = clamp(p.x, A.minX, A.maxX);
   p.z = clamp(p.z, A.minZ, A.maxZ);
 
-  // rocks, coral heads and the dock's piles
-  for (const s of shapes) {
-    const cy = p.y + SWIM.middle;
-    if (s.kind === 'post') {
-      if (cy < s.bottom - SWIM.body || cy > s.top + SWIM.body) continue;
-      const dx = p.x - s.x;
-      const dz = p.z - s.z;
-      const d = Math.hypot(dx, dz);
+  // rocks, coral heads and the dock's piles. Two of them can stand close together, so being pushed out of one
+  // may mean being pushed out of its neighbour as well: go round until nothing moves.
+  for (let pass = 0; pass < 4; pass++) {
+    let moved = false;
+    for (const s of shapes) {
+      const cy = p.y + SWIM.middle;
       const min = s.r + SWIM.body;
-      if (d >= min) continue;
-      const k = d > 1e-6 ? min / d : 0;
-      p.x = s.x + (d > 1e-6 ? dx * k : min);
-      p.z = s.z + dz * k;
-    } else {
-      const dx = p.x - s.x;
-      const dy = cy - s.y;
-      const dz = p.z - s.z;
-      const d = Math.hypot(dx, dy, dz);
-      const min = s.r + SWIM.body;
-      if (d >= min) continue;
-      const k = d > 1e-6 ? min / d : 0;
-      p.x = s.x + dx * k;
-      p.y = s.y + (d > 1e-6 ? dy * k : min) - SWIM.middle;
-      p.z = s.z + dz * k;
+      if (s.kind === 'post') {
+        if (cy < s.bottom - SWIM.body || cy > s.top + SWIM.body) continue;
+        const dx = p.x - s.x;
+        const dz = p.z - s.z;
+        const d = Math.hypot(dx, dz);
+        if (d >= min - 1e-9) continue;
+        const k = d > 1e-6 ? min / d : 0;
+        p.x = s.x + (d > 1e-6 ? dx * k : min);
+        p.z = s.z + dz * k;
+      } else {
+        const dx = p.x - s.x;
+        const dy = cy - s.y;
+        const dz = p.z - s.z;
+        const d = Math.hypot(dx, dy, dz);
+        if (d >= min - 1e-9) continue;
+        const k = d > 1e-6 ? min / d : 0;
+        p.x = s.x + dx * k;
+        p.y = s.y + (d > 1e-6 ? dy * k : min) - SWIM.middle;
+        p.z = s.z + dz * k;
+      }
+      moved = true;
     }
+    if (!moved) break;
   }
 
   // the sand below, the surface above, and never deeper than a diver goes
@@ -193,8 +199,20 @@ export function confine(p: { x: number; y: number; z: number }, shapes: readonly
   return turned;
 }
 
-/** Keep the camera in the water: under the surface, over the sand. */
-export function confineCamera(p: { x: number; y: number; z: number }): void {
+/** Keep the camera in the water: under the surface, over the sand, and out of the rocks and coral heads. */
+export function confineCamera(p: { x: number; y: number; z: number }, shapes: readonly Solid[] = []): void {
+  for (const s of shapes) {
+    if (s.kind !== 'ball') continue;
+    const dx = p.x - s.x;
+    const dy = p.y - s.y;
+    const dz = p.z - s.z;
+    const d = Math.hypot(dx, dy, dz);
+    const min = s.r + 0.35;
+    if (d >= min || d < 1e-6) continue;
+    p.x = s.x + (dx * min) / d;
+    p.y = s.y + (dy * min) / d;
+    p.z = s.z + (dz * min) / d;
+  }
   const low = floorY(p.x, p.z) + 0.35;
   if (p.y < low) p.y = low;
   if (p.y > SEA - 0.3) p.y = SEA - 0.3;
@@ -211,8 +229,13 @@ export const diverPressure = (depth: number): number => liquidKPa(depth);
 
 /** The depth chip while swimming: the depth to 0.1 m and the liquid pressure, in the depth gauge station's words and figures. */
 export function swimGauge(feetY: number): { label: string; value: string } {
-  const d = Math.round(diverDepth(feetY) * 10) / 10;
-  return { label: 'Depth · liquid pressure', value: `${depthText(d)} · ${kPaText(diverPressure(d))}` };
+  // the pressure is worked from the depth as shown, in whole pascals (1025 Pa for each tenth of a metre), so the
+  // two figures always agree and a figure that ends in 5 is rounded up, never left to the last bit of a fraction
+  const tenths = Math.round(diverDepth(feetY) * 10);
+  const pascals = Math.round((tenths * GAUGE.density * GAUGE.g) / 10);
+  // a figure and its unit are never parted where the chip is narrow: the line breaks only at the dot
+  const whole = (text: string): string => text.replace(/ /g, '\u00a0');
+  return { label: 'Depth · liquid\u00a0pressure', value: `${whole(depthText(tenths / 10))} · ${whole(kPaText(Math.floor((pascals + 50) / 100) / 10))}` };
 }
 
 /**

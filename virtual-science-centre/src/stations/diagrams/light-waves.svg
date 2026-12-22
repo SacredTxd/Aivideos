@@ -24,14 +24,14 @@
   <text x="228" y="52" fill="#1f4fd6" font-size="11" font-weight="700">amplitude</text>
 
   <!-- longitudinal: coils drawn as upright strokes, close together in the compressions -->
-  <text x="14" y="150" fill="#14213a" font-weight="700">Longitudinal wave</text>
+  <text x="14" y="143" fill="#14213a" font-weight="700">Longitudinal wave</text>
   <path d="M14 178H34" stroke="#96690a" stroke-width="2" marker-start="url(#lw-o)" marker-end="url(#lw-o)"/>
   <text x="10" y="200" fill="#96690a" font-size="11">hand</text>
   <g stroke="#5a6572" stroke-width="2.2">
     <path d="M46 162V194M50 162V194M54 162V194M59 162V194M66 162V194M76 162V194M88 162V194M100 162V194M112 162V194M124 162V194M136 162V194M146 162V194M153 162V194M158 162V194M162 162V194M166 162V194M170 162V194M174 162V194M179 162V194M186 162V194M196 162V194M208 162V194M220 162V194M232 162V194M244 162V194M256 162V194M266 162V194M273 162V194M278 162V194M282 162V194M286 162V194M290 162V194M294 162V194M299 162V194M306 162V194M316 162V194M328 162V194M340 162V194"/>
   </g>
-  <text x="166" y="158" text-anchor="middle" fill="#14213a" font-size="11">compression</text>
-  <text x="226" y="158" text-anchor="middle" fill="#14213a" font-size="11">rarefaction</text>
+  <text x="188" y="158" text-anchor="end" fill="#14213a" font-size="11">compression</text>
+  <text x="200" y="158" fill="#14213a" font-size="11">rarefaction</text>
   <path d="M166 204H286" stroke="#1f4fd6" stroke-width="1.6" marker-start="url(#lw-b)" marker-end="url(#lw-b)"/>
   <text x="226" y="218" text-anchor="middle" fill="#1f4fd6" font-size="11" font-weight="700">wavelength</text>
 

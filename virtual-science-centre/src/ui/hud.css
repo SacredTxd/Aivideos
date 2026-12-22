@@ -132,7 +132,7 @@
 
 /* A figure a hall keeps on screen, e.g. the depth. It hangs under the level and the buttons at every size: beside
    them it would push into the tracker on anything narrower than a laptop. Toasts start below it (see hud.ts). */
-.hud-top > .hud-gauge { position: absolute; top: calc(100% + 0.5rem); right: 0; display: flex; flex-direction: column; justify-content: center; width: max-content; min-width: 5.4rem; max-width: min(11rem, 44vw); padding: 0.3rem 0.8rem 0.35rem; border-radius: 0.9rem; line-height: 1.15; pointer-events: none; }
+.hud-top > .hud-gauge { position: absolute; top: calc(100% + 0.5rem); right: 0; display: flex; flex-direction: column; justify-content: center; width: max-content; min-width: 5.4rem; max-width: min(12.8rem, 44vw); padding: 0.3rem 0.8rem 0.35rem; border-radius: 0.9rem; line-height: 1.15; pointer-events: none; }
 .hud-top > .hud-gauge[hidden] { display: none; }
 .hud-gauge-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 253, 246, 0.82); }
 .hud-gauge-value { font-family: var(--display); font-weight: 800; font-size: 1.15rem; }

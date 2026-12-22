@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="strike-t strike-d" font-family="inherit" font-size="13">
+  <title id="strike-t">Energy stores of the puck on a high striker</title>
+  <desc id="strike-d">A puck slides up a tall rail towards a bell 5.0 m above it. At the bottom, just after the hit, the energy is in the puck's kinetic store: 100 J for the 2.0 kg puck, which leaves at 10 m/s. At the top the puck is at rest for a moment and the energy is in its gravitational potential store: mgh = 2.0 times 10 times 5.0 = 100 J. On the right, the same 100 J lifts a 4.0 kg puck only 2.5 m, half as high.</desc>
+  <defs>
+    <marker id="strike-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+    <marker id="strike-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6577"/></marker>
+  </defs>
+
+  <!-- the 2.0 kg puck: 5.0 m is 190 units, from y = 232 up to y = 42 -->
+  <path d="M60 30V240" stroke="#8d9499" stroke-width="4"/>
+  <path d="M44 28a16 14 0 0 1 32 0z" fill="#e2b33a" stroke="#14213a" stroke-width="1.3"/>
+  <rect x="48" y="226" width="24" height="12" rx="3" fill="#d9412f" stroke="#14213a" stroke-width="1.3"/>
+  <rect x="48" y="36" width="24" height="12" rx="3" fill="none" stroke="#d9412f" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <path d="M84 222V190" stroke="#0b6f8c" stroke-width="2.4" marker-end="url(#strike-a)"/>
+  <path d="M26 228V46" stroke="#5b6577" stroke-width="1.3" marker-start="url(#strike-c)" marker-end="url(#strike-c)"/>
+  <text x="20" y="140" text-anchor="middle" fill="#14213a" font-size="11" transform="rotate(-90 20 140)">h = 5.0 m</text>
+  <text x="92" y="22" fill="#14213a" font-weight="700">2.0 kg puck</text>
+  <text x="92" y="42" fill="#14213a" font-size="11.5">At the top: at rest for a moment.</text>
+  <text x="92" y="57" fill="#14213a" font-size="11.5">Gravitational potential store:</text>
+  <text x="92" y="72" fill="#14213a" font-size="11.5">mgh = 2.0 × 10 × 5.0 = 100 J</text>
+  <text x="92" y="212" fill="#14213a" font-size="11.5">Just after the hit: kinetic store</text>
+  <text x="92" y="227" fill="#14213a" font-size="11.5">½mv² = ½ × 2.0 × 10² = 100 J</text>
+  <text x="92" y="242" fill="#0b6f8c" font-size="11.5">leaves at 10 m/s</text>
+  <text x="92" y="140" fill="#5b6577" font-size="11.5">on the way up, energy moves from</text>
+  <text x="92" y="155" fill="#5b6577" font-size="11.5">the kinetic store to the</text>
+  <text x="92" y="170" fill="#5b6577" font-size="11.5">gravitational potential store</text>
+
+  <!-- the 4.0 kg puck with the same 100 J: 2.5 m is 95 units -->
+  <path d="M316 30V240" stroke="#8d9499" stroke-width="4"/>
+  <path d="M300 28a16 14 0 0 1 32 0z" fill="#e2b33a" stroke="#14213a" stroke-width="1.3"/>
+  <rect x="301" y="224" width="30" height="14" rx="3" fill="#5a1c66" stroke="#14213a" stroke-width="1.3"/>
+  <rect x="301" y="129" width="30" height="14" rx="3" fill="none" stroke="#5a1c66" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <path d="M344 228V139" stroke="#5b6577" stroke-width="1.3" marker-start="url(#strike-c)" marker-end="url(#strike-c)"/>
+  <text x="292" y="92" text-anchor="end" fill="#14213a" font-weight="700">4.0 kg puck,</text>
+  <text x="292" y="107" text-anchor="end" fill="#14213a" font-weight="700">same 100 J:</text>
+  <text x="292" y="122" text-anchor="end" fill="#14213a" font-size="11.5">h = 100 ÷ (4.0 × 10)</text>
+  <text x="292" y="137" text-anchor="end" fill="#14213a" font-size="11.5">= 2.5 m</text>
+</svg>

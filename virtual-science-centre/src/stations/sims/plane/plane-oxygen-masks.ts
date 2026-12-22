@@ -237,7 +237,7 @@ export function createSim(ctx: SimContext): StationSim {
     readout() {
       return [
         { label: 'Cabin air', value: `${kPa(model.cabin)}${where()}` },
-        { label: model.maskOn ? 'One breath through the mask' : 'One breath of cabin air', value: `${model.oxygen} oxygen dots in ${model.dots} (${Math.round(model.oxygenShare * 100)}% oxygen)` },
+        { label: model.maskOn ? 'One breath through the mask' : 'One breath of cabin air', value: `${model.oxygen} oxygen dots in ${model.dots} (about ${Math.round(model.oxygenShare * 100)}% oxygen)` },
         { label: 'Blood oxygen', value: blood(), tone: model.saved && model.maskOn ? ('ok' as const) : undefined },
       ];
     },

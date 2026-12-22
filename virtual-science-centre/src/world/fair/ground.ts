@@ -211,7 +211,7 @@ export function buildGround(b: Batches, colliders: THREE.BufferGeometry[]): void
   stall(b, colliders, -14, -113.2, 1.1, FAIR.teal, FAIR.yellow, [0xff6b5a, 0xffd34d, 0x4dc3ff, 0x7be08a, 0xffffff, FAIR.purple, 0xffd34d, 0x4dc3ff, 0xff6b5a]);
   stall(b, colliders, 9.5, -110.6, Math.PI, FAIR.red, FAIR.purple, [0x7be08a, 0xffffff, 0xffd34d, 0xff6b5a, 0x4dc3ff, FAIR.yellow, 0xffffff, 0x7be08a]);
   stall(b, colliders, 39.5, -109.2, Math.PI, FAIR.purple, FAIR.teal, [0xffd34d, 0x4dc3ff, 0xff6b5a, 0xffffff, 0x7be08a, FAIR.red, 0x4dc3ff]);
-  bench(b, colliders, 20.6, -113.5, Math.PI / 2);
+  bench(b, colliders, 21.3, -112.4, Math.PI / 2);
   bench(b, colliders, 47.2, -110.2, Math.PI);
 
   /* ---- poles, strings of lamps and bunting ---- */
@@ -219,20 +219,20 @@ export function buildGround(b: Batches, colliders: THREE.BufferGeometry[]): void
   const p2 = pole(b, colliders, 29.7, -115.2);
   const p3 = pole(b, colliders, 22.3, -121.6);
   const p4 = pole(b, colliders, 29.7, -121.6);
-  const p5 = pole(b, colliders, 7.4, -121.4);
+  const p5 = pole(b, colliders, 7.6, -123.6);
   const p6 = pole(b, colliders, 6, -111.5);
-  const p7 = pole(b, colliders, 44.6, -114.8);
-  const p8 = pole(b, colliders, -11, -122.6);
+  const p7 = pole(b, colliders, 49, -110.4);
+  const p8 = pole(b, colliders, -11.5, -124.2);
   string(b, p1, p2, 'flags', 0.4);
   string(b, p3, p4, 'flags', 0.4);
   string(b, p1, p3, 'lamps');
   string(b, p2, p4, 'lamps');
   string(b, p3, p5, 'lamps', 0.9);
-  string(b, p1, p6, 'flags', 1.0);
   string(b, p5, p6, 'lamps', 0.7);
   string(b, p2, kiosk, 'flags', 0.3);
-  string(b, kiosk, p7, 'lamps', 0.6);
-  string(b, p7, [T.x - 3.6, 2.4, T.z + 3.2], 'flags', 0.8);
+  // (nothing is strung across the front of an exhibit: the stations' cameras look in from the south)
+  string(b, p7, [T.x - 2, 3.4, T.z + 4.8], 'flags', 0.6);
+  string(b, p7, [47.2, 1.0, -110.2], 'lamps', 0.2);
   string(b, p5, p8, 'flags', 1.1);
   string(b, p8, [-14, 2.6, -113.2], 'lamps', 0.7);
   // a banner over the path

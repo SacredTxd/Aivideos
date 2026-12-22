@@ -62,7 +62,8 @@ describe('jet fuel: the burner', () => {
     expect(m.seenYellow).toBe(false);
     run(m, 2);
     expect(m.soot).toBe(1);
-    expect(m.mist).toBe(0);
+    // incomplete combustion of a hydrocarbon still gives water
+    expect(m.mist).toBe(1);
     expect(m.seenYellow).toBe(true);
   });
   it('the blue flame leaves a mist of water, stops the detector and adds no soot', () => {
@@ -75,10 +76,10 @@ describe('jet fuel: the burner', () => {
     expect(m.mist).toBe(1);
     expect(m.seenBlue).toBe(true);
     expect(m.seenYellow).toBe(false);
-    // close the hole again: the mist dries off and the detector sounds
+    // close the hole again: water still forms, and the detector sounds
     m.setAir(0.1);
     run(m, 3);
-    expect(m.mist).toBe(0);
+    expect(m.mist).toBe(1);
     expect(m.alarm).toBe(true);
   });
   it('a half-open air hole counts as neither flame', () => {

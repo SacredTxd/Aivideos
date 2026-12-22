@@ -46,8 +46,8 @@ export const station: Station = {
   tryIt: 'Turn the winch handle to lower the cage of seagrass into the sea. Press the orange button to count the bubbles of oxygen in ten seconds. Count at 0 m, 10 m and 20 m, then find the depth where the seagrass makes half as many bubbles as at the surface.',
   explain: [
     'Seagrass and the tiny algae called phytoplankton are producers: they make their food by photosynthesis, and photosynthesis needs light. The bubbles are oxygen, a product of photosynthesis, so counting bubbles measures the rate of photosynthesis.',
-    'Seawater absorbs light, so light intensity falls with depth. In this model about 44% of the sunlight is left at 10 m, 29% at 20 m and 20% at 30 m.',
-    'Near the surface there is plenty of light, and another factor, such as the concentration of carbon dioxide or the temperature, limits the rate. Deeper down light becomes the limiting factor: the less light, the slower the rate of photosynthesis.',
+    'Seawater absorbs light, so light intensity falls with depth. In this model 44.3% of the sunlight is left at 10 m, 28.6% at 20 m and 19.6% at 30 m.',
+    'Near the surface there is plenty of light, and another factor, such as the concentration of carbon dioxide or the temperature, limits the rate. Deeper down light becomes the limiting factor: the less light, the slower the rate of photosynthesis. (This model leaves out the oxygen the plant itself uses in respiration.)',
     'So producers live in the sunlit top layer of the sea. Seagrass grows in clear, shallow water and the phytoplankton drift near the surface. Deeper down there is too little light for plants and algae to grow.',
   ],
   diagram: 'ocean-seagrass.svg',

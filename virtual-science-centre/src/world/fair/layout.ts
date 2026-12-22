@@ -68,7 +68,7 @@ export const ANCHORS: Record<string, Anchor> = {
   /** 1 Drop timer: a 6 m drop rig beside the drop tower, front facing south. */
   'fair-drop-timer': { x: 43.5, y: 0, z: -119.2, yaw: 0, ring: [0, 3.4] },
   /** 2 Stopping track: a ramp and a 9 m braking track by the kart stall on the west lawn, front facing south. */
-  'fair-stopping-track': { x: -3, y: 0, z: -119.4, yaw: 0, ring: [0, 3.6] },
+  'fair-stopping-track': { x: -3.2, y: 0, z: -121, yaw: 0, ring: [0, 3.6] },
   /** 3 High striker: the strength tester beside the path, front facing south. */
   'fair-high-striker': { x: 16, y: 0, z: -119.6, yaw: 0, ring: [0, 3.2] },
 };

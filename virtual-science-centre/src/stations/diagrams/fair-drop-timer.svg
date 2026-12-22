@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="drop-t drop-d" font-family="inherit" font-size="13">
+  <title id="drop-t">Two balls of different mass in free fall, and a feather and a coin with and without air</title>
+  <desc id="drop-d">On the left, a 2.0 kg steel ball and a 0.2 kg wooden ball fall side by side from 5.0 m. Both have the same acceleration, g = 10 metres per second squared, downwards, so after 1.0 s both land at 10 m/s. On the right are two tubes. In the tube with air, the coin has landed while the feather is still drifting down: air resistance acts upwards on the feather and balances its weight. In the tube with the air pumped out, the feather and the coin fall side by side.</desc>
+  <defs>
+    <marker id="drop-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+    <marker id="drop-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+    <marker id="drop-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6577"/></marker>
+  </defs>
+
+  <!-- the two balls: where they start, and part of the way down, side by side -->
+  <text x="8" y="16" fill="#14213a" font-weight="700">Free fall</text>
+  <path d="M22 30H150" stroke="#5b6577" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="62" cy="30" r="9" fill="none" stroke="#8d9499" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <circle cx="112" cy="30" r="9" fill="none" stroke="#c68f4f" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <circle cx="62" cy="120" r="9" fill="#aab3bd" stroke="#14213a" stroke-width="1.4"/>
+  <circle cx="112" cy="120" r="9" fill="#c68f4f" stroke="#14213a" stroke-width="1.4"/>
+  <text x="62" y="104" text-anchor="middle" fill="#14213a" font-size="11">2.0 kg</text>
+  <text x="112" y="104" text-anchor="middle" fill="#14213a" font-size="11">0.2 kg</text>
+  <!-- acceleration: the same for both, downwards -->
+  <path d="M62 132V168" stroke="#0b6f8c" stroke-width="2.4" marker-end="url(#drop-a)"/>
+  <path d="M112 132V168" stroke="#0b6f8c" stroke-width="2.4" marker-end="url(#drop-a)"/>
+  <text x="87" y="188" text-anchor="middle" fill="#0b6f8c" font-size="11.5" font-weight="700">a = g = 10 m/s²</text>
+  <text x="87" y="202" text-anchor="middle" fill="#0b6f8c" font-size="11">for both</text>
+  <!-- the landing plates and the height -->
+  <path d="M40 226H136" stroke="#14213a" stroke-width="3"/>
+  <path d="M30 34V222" stroke="#5b6577" stroke-width="1.3" marker-start="url(#drop-c)" marker-end="url(#drop-c)"/>
+  <text x="8" y="66" fill="#14213a" font-size="11">5.0 m</text>
+  <text x="87" y="244" text-anchor="middle" fill="#14213a" font-size="11.5">both land after 1.0 s,</text>
+  <text x="87" y="257" text-anchor="middle" fill="#14213a" font-size="11.5">at v = gt = 10 m/s</text>
+
+  <!-- the tube with air -->
+  <text x="188" y="16" fill="#14213a" font-weight="700">Air in</text>
+  <rect x="196" y="26" width="44" height="200" rx="6" fill="#eaf3f6" stroke="#5b6577" stroke-width="1.4"/>
+  <ellipse cx="208" cy="219" rx="8" ry="3" fill="#e2b33a" stroke="#14213a" stroke-width="1"/>
+  <path d="M228 84c-6 6-6 18 0 26c6-8 6-20 0-26z" fill="#ffffff" stroke="#14213a" stroke-width="1.1"/>
+  <path d="M228 84V114" stroke="#14213a" stroke-width="0.8"/>
+  <!-- forces on the feather: weight down, air resistance up, equal -->
+  <path d="M228 112V138" stroke="#0b6f8c" stroke-width="2.2" marker-end="url(#drop-a)"/>
+  <path d="M228 82V56" stroke="#c2410c" stroke-width="2.2" marker-end="url(#drop-b)"/>
+  <text x="246" y="60" fill="#c2410c" font-size="11">air resistance</text>
+  <text x="246" y="140" fill="#0b6f8c" font-size="11">weight</text>
+  <text x="246" y="98" fill="#14213a" font-size="11">steady speed:</text>
+  <text x="246" y="111" fill="#14213a" font-size="11">forces balanced</text>
+  <text x="246" y="222" fill="#14213a" font-size="11">coin has landed</text>
+
+  <!-- the tube with the air pumped out -->
+  <text x="188" y="244" fill="#14213a" font-size="11.5" font-weight="700">Air pumped out:</text>
+  <text x="188" y="257" fill="#14213a" font-size="11.5">feather and coin fall together</text>
+  <rect x="318" y="150" width="34" height="76" rx="6" fill="#ffffff" stroke="#5b6577" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <ellipse cx="327" cy="190" rx="6" ry="2.4" fill="#e2b33a" stroke="#14213a" stroke-width="1"/>
+  <path d="M342 180c-4 4-4 12 0 18c4-6 4-14 0-18z" fill="#ffffff" stroke="#14213a" stroke-width="1"/>
+  <path d="M327 196V212" stroke="#0b6f8c" stroke-width="1.8" marker-end="url(#drop-a)"/>
+  <path d="M342 200V212" stroke="#0b6f8c" stroke-width="1.8" marker-end="url(#drop-a)"/>
+</svg>

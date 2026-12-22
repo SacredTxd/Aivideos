@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { boxCollider } from '../../../core/geo';
 import type { Exhibit } from '../../../core/types';
 import { FOOD } from '../../../stations/data/ocean/ocean-food-chain';
-import { CHAINS, chainOf, pyramid, spaced, type ChainId, type Organism } from '../../../stations/sims/ocean/ocean-food-chain.model';
+import { CHAINS, NAMES, chainOf, pyramid, spaced, type ChainId, type Organism } from '../../../stations/sims/ocean/ocean-food-chain.model';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 
@@ -333,7 +333,7 @@ export function build(kit: ExhibitKit): Exhibit<FoodChainRig> {
     g.textAlign = 'left';
     g.fillStyle = '#bcd9f5';
     g.font = `800 31px ${FONT}`;
-    g.fillText('Each arrow points from the one that is eaten to the one that eats it: the way the energy goes.', 26, 34);
+    g.fillText('Each arrow shows the way the energy goes: from the one that is eaten, or its remains, to the one that feeds on it.', 26, 34, canvas.width - 52);
     // the two rows: from the sunlit surface (left) down to the dark sea floor, and the hot vent
     band(BOARD.x0 + 0.03, DEEP_X + 4 * BOARD.pitch + 0.2, '#3a9ad4', '#07111f');
     band(VENT_X - 0.2, VENT_X + 2 * BOARD.pitch + 0.2, '#07111f', '#6a2a12');
@@ -368,9 +368,12 @@ export function build(kit: ExhibitKit): Exhibit<FoodChainRig> {
       if (k < v.bars) {
         g.fillStyle = BARS[k];
         g.fillRect(mid - w / 2, top, w, 64);
+        // each bar is named: marine snow is dead material, not a level, so the four bars are not the first four tiles
         g.fillStyle = '#ffffff';
-        g.font = `800 36px ${FONT}`;
-        g.fillText(spaced(level.energy), mid, top + 34);
+        g.font = `700 21px ${BODY}`;
+        g.fillText(NAMES[level.organism], mid, top + 17);
+        g.font = `800 31px ${FONT}`;
+        g.fillText(spaced(level.energy), mid, top + 44);
       } else {
         g.setLineDash([10, 8]);
         g.strokeStyle = '#41586f';

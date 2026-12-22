@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="t d" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">
   <title id="t">Complete and incomplete combustion of jet fuel</title>
-  <desc id="d">Two burners side by side. On the left the air hole is open: with plenty of oxygen the flame is clean and blue, combustion is complete and the products are carbon dioxide and water. On the right the air hole is closed: with too little oxygen the flame is yellow and smoky, combustion is incomplete and gives carbon monoxide and soot. Below is the balanced equation 2 C12H26 + 37 O2 gives 24 CO2 + 26 H2O, with 24 carbon, 52 hydrogen and 74 oxygen atoms on each side.</desc>
+  <desc id="d">Two burners side by side. On the left the air hole is open: with plenty of oxygen the flame is clean and blue, combustion is complete and the products are carbon dioxide and water. On the right the air hole is closed: with too little oxygen the flame is yellow and smoky, combustion is incomplete and gives carbon monoxide and soot, as well as water. Below is the balanced equation 2 C12H26 + 37 O2 gives 24 CO2 + 26 H2O, with 24 carbon, 52 hydrogen and 74 oxygen atoms on each side.</desc>
   <rect x="0" y="0" width="360" height="260" fill="#ffffff"/>
   <text x="92" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14213a">Plenty of oxygen</text>
   <text x="268" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14213a">Not enough oxygen</text>
@@ -28,7 +28,7 @@
   <text x="222" y="128" text-anchor="middle" font-size="10.5" fill="#8a6410">air hole</text>
   <text x="222" y="140" text-anchor="middle" font-size="10.5" fill="#8a6410">closed</text>
   <text x="268" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#b5451b">Incomplete combustion</text>
-  <text x="268" y="190" text-anchor="middle" font-size="11" fill="#14213a">carbon monoxide + soot</text>
+  <text x="268" y="190" text-anchor="middle" font-size="11" fill="#14213a">carbon monoxide + soot + water</text>
   <line x1="180" y1="30" x2="180" y2="194" stroke="#d5dae2" stroke-width="1"/>
   <!-- the balanced equation -->
   <rect x="14" y="204" width="332" height="46" rx="6" fill="#eef4f7"/>

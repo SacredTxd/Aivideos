@@ -379,7 +379,7 @@ export function build(kit: ExhibitKit): Exhibit<DiversAirRig> {
     if (v.warning && !v.exhaling) banner('#b3261e', 'LUNGS FULL: BREATHE OUT');
     else if (v.exhaling) banner('#1f6f9c', 'Breathing out');
     else if (v.surfaced) banner('#1d8a4f', 'At the surface, safe');
-    else banner('#1b2c3f', `pressure × volume = ${Math.round(v.amount)}`);
+    else banner('#1b2c3f', `Enrichment: pressure × volume = ${Math.round(v.amount)} kPa L`);
     screenMap.needsUpdate = true;
   };
   const rest: AirView = { depth: AIR.depth, volume: AIR.breath, amount: start, warning: false, exhaling: false, surfaced: false, stops: [] };

@@ -114,7 +114,9 @@ export function buildSwim(h: HallCtx): Swim {
       const t = confine(p, shapes, tilt);
       if (t) turned = t;
     },
-    confineCamera,
+    confineCamera(p) {
+      confineCamera(p, shapes);
+    },
   };
 
   /** on dry land again, whatever happened: kit off, the student free to walk */
@@ -255,7 +257,7 @@ export function buildSwim(h: HallCtx): Swim {
             host.did(SWIM_VISIT);
             host.note('The foot of the reef', 'The sand here is about 18 m below the surface. Beyond the buoy line the sea bed falls away.');
           }
-          if (turned && t - warned > 7) {
+          if (turned && t - warned > 20) {
             warned = t;
             if (turned === 'deep') host.note('Deep water', 'The deep water is for the submarine. Turn back at the buoy line.');
             else host.note('The edge of the reef', 'Turn back towards the dock.');

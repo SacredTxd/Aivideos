@@ -44,9 +44,9 @@ export const station: Station = {
   tryIt: 'Push the handle of the pump down to bubble carbon dioxide through the seawater, and watch the pH meter. Keep pumping until the shell starts to dissolve, then watch until only 80% of it is left.',
   explain: [
     'Carbon dioxide dissolves in seawater to form a weak acid, carbonic acid. This lowers the pH of the water: every stroke of the pump made the pH meter read lower.',
-    `Acids react with carbonates: ${EQUATION.words}. With hydrochloric acid and calcium carbonate, ${EQUATION.symbols}. In the sea the acid is the weak acid, carbonic acid.`,
-    'Shells are made of calcium carbonate. As more carbon dioxide dissolves, the weak acid reacts with more of the carbonate in the water, so shells are harder to build. When the pH is low enough, a shell can dissolve, as the shell in the tank did.',
-    'The pH values in this tank are a model. The open sea has a pH of about 8.1. As it takes in more carbon dioxide its pH falls a little, but it stays alkaline, above pH 7. The tank is pushed much further than the sea.',
+    `Acids react with carbonates: ${EQUATION.words}. For example, with the strong acid hydrochloric acid and calcium carbonate: ${EQUATION.symbols}. In the sea the acid is the weak acid, carbonic acid. (Enrichment: carbonic acid reacts with carbonate too, but it forms hydrogencarbonate and no gas is given off.)`,
+    'Shells are made of calcium carbonate. As more carbon dioxide dissolves, the weak acid reacts with more of the carbonate in the water, so shells are harder to build. When the pH is low enough, a shell can dissolve, as the shell in the tank did. In the tank this starts while the water is still slightly alkaline, because by then the weak acid has reacted with most of the carbonate in the water.',
+    'The pH values in this tank are a model. The open sea has a pH of about 8.1. As it takes in more carbon dioxide its pH falls a little, but it stays alkaline, above pH 7. The tank is pushed much further than the sea, and its shell dissolves far faster than a real shell would.',
   ],
   diagram: 'ocean-shells.svg',
   checks: [
@@ -55,7 +55,7 @@ export const station: Station = {
       prompt: 'Which word equation shows what happens when an acid reacts with a carbonate?',
       options: ['acid + carbonate → salt + water + carbon dioxide', 'acid + carbonate → salt + hydrogen', 'acid + carbonate → salt + water', 'acid + carbonate → metal oxide + carbon dioxide'],
       answer: 0,
-      feedback: `An acid reacts with a carbonate to form a salt, water and carbon dioxide. For example, ${EQUATION.symbols}. A shell is made of calcium carbonate, so an acid can dissolve it.`,
+      feedback: `An acid reacts with a carbonate to form a salt, water and carbon dioxide. For example, ${EQUATION.symbols}. A shell is made of calcium carbonate, so an acid reacts with it.`,
     },
     {
       kind: 'mcq',

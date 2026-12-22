@@ -47,7 +47,7 @@ export const station: Station = {
     'A diver breathes air at the pressure of the water around them, so the air in the lungs is at the high pressure of the depth. At 30 m the total pressure is 101 kPa + 307.5 kPa = 408.5 kPa, about four times the pressure at the surface.',
     'As the diver rises, the water pressure falls and the air in the lungs expands. The particles of air are the same in number, but they spread through a bigger volume, so they hit the walls of the lungs less often and the gas pressure falls to match the water.',
     'Breathing out lets some of the air escape, so the lungs do not over-expand. A diver who holds their breath while rising can tear the tiny air sacs (alveoli) where gas exchange takes place. Divers are taught never to hold their breath.',
-    'Enrichment: for a fixed amount of gas at a steady temperature, pressure × volume stays the same. 4 litres of air at 408.5 kPa would become 4 L × 408.5 kPa ÷ 101 kPa = 16.2 litres at the surface, far more than lungs can hold.',
+    'Enrichment: for a fixed mass of gas at constant temperature, pressure × volume stays the same. 4 litres of air at 408.5 kPa would become 4 L × 408.5 kPa ÷ 101 kPa = 16.2 litres at the surface, far more than lungs can hold.',
   ],
   diagram: 'ocean-divers-air.svg',
   checks: [

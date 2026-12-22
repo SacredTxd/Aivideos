@@ -108,7 +108,7 @@ export function createSim(ctx: SimContext): StationSim {
   };
   const chainText = (chain: ChainId): string =>
     pyramid(chain)
-      .map((l) => spaced(l.energy))
+      .map((l, k) => `${k === 0 ? NAMES[l.organism] : NAMES[l.organism].toLowerCase()} ${spaced(l.energy)}`)
       .join(' → ');
 
   return {

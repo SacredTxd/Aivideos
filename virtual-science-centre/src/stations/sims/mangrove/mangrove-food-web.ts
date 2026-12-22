@@ -205,7 +205,7 @@ export function createSim(ctx: SimContext): StationSim {
 
   const tagAt = new Map<Organism, THREE.Vector3>(TAGGED.map((o) => [o, new THREE.Vector3()]));
   const seasons = (): string => `Season ${Math.floor(model.season)} of ${WEB.seasons}`;
-  const happened = (o: Organism): string => (o === 'tree' ? (model.trend('tree') === 'more' ? 'more leaves left uneaten' : 'as at the start') : TREND_WORD[model.trend(o)]);
+  const happened = (o: Organism): string => (o === 'tree' ? (model.trend('tree') === 'more' ? 'more left uneaten' : 'as at the start') : TREND_WORD[model.trend(o)]);
 
   return {
     get shot() {
@@ -235,9 +235,7 @@ export function createSim(ctx: SimContext): StationSim {
       const last = model.last;
       const web = model.complete ? `Complete: ${LINKS.length} feeding links` : last && !last.ok ? last.reason : `${last ? `${last.reason} ` : ''}${model.count} of ${LINKS.length} arrows hung`;
       const guess = model.prediction ? `Herons: ${TREND_WORD[model.prediction]}` : model.complete ? 'Turn the arrow beside the heron' : 'After the web is complete';
-      const now = !model.removed
-        ? 'As at the start'
-        : `${seasons()}: mangrove leaves ${happened('tree')}, kingfishers ${happened('kingfisher')}, herons ${happened('heron')}, small fish ${happened('fish')}`;
+      const now = !model.removed ? 'As at the start' : `Crabs removed: ${seasons().toLowerCase()}`;
       return [
         { label: 'Food web', value: web, tone: 'plain' as const },
         { label: 'Your prediction', value: guess, tone: 'plain' as const },
@@ -256,9 +254,9 @@ export function createSim(ctx: SimContext): StationSim {
       rig.root.updateWorldMatrix(true, false);
       return TAGGED.map((o) => ({
         id: `web-${o}`,
-        position: tagAt.get(o)!.set(B.at[o][0], B.at[o][1] + B.ph / 2 + 0.02, B.z).applyMatrix4(rig.root.matrixWorld),
-        text: o === 'tree' ? 'Mangrove leaves' : NAMES[o],
-        sub: happened(o),
+        position: tagAt.get(o)!.set(B.at[o][0] - 0.02, B.at[o][1] + B.ph / 2 + 0.03, B.z).applyMatrix4(rig.root.matrixWorld),
+        text: happened(o),
+        sub: o === 'tree' ? 'mangrove leaves' : '',
       }));
     },
     stop() {

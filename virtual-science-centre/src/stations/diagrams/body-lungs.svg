@@ -23,8 +23,8 @@
   <path d="M30 122L22 104" stroke="#b5382d" stroke-width="2" marker-end="url(#lungs-m)"/>
   <path d="M150 122L158 104" stroke="#b5382d" stroke-width="2" marker-end="url(#lungs-m)"/>
   <g fill="#14213a" text-anchor="middle">
-    <text x="90" y="190">diaphragm contracts and flattens</text>
-    <text x="90" y="204">ribs move upwards and outwards</text>
+    <text x="90" y="190" font-size="10">diaphragm contracts and flattens</text>
+    <text x="90" y="203" font-size="10">ribs move upwards and outwards</text>
     <text x="90" y="222" font-weight="700">volume increases</text>
     <text x="90" y="236" font-weight="700">pressure falls below</text>
     <text x="90" y="250" font-weight="700">atmospheric: air forced in</text>
@@ -46,8 +46,8 @@
   <path d="M212 104L220 122" stroke="#b5382d" stroke-width="2" marker-end="url(#lungs-m)"/>
   <path d="M328 104L320 122" stroke="#b5382d" stroke-width="2" marker-end="url(#lungs-m)"/>
   <g fill="#14213a" text-anchor="middle">
-    <text x="270" y="190">diaphragm relaxes and arches up</text>
-    <text x="270" y="204">ribs move downwards and inwards</text>
+    <text x="270" y="190" font-size="10">diaphragm relaxes and arches up</text>
+    <text x="270" y="203" font-size="10">ribs move downwards and inwards</text>
     <text x="270" y="222" font-weight="700">volume decreases</text>
     <text x="270" y="236" font-weight="700">pressure rises above</text>
     <text x="270" y="250" font-weight="700">atmospheric: air forced out</text>

@@ -15,25 +15,25 @@ import type { ExhibitKit } from '../../hall';
 export const BOARD = {
   z: -0.6,
   /** a plaque's width and height */
-  pw: 0.4,
-  ph: 0.3,
+  pw: 0.46,
+  ph: 0.34,
   /** the middle of each plaque: producers at the bottom, the two birds at the top */
   at: {
-    tree: [-1.1, 0.95],
-    algae: [0.55, 0.95],
-    crab: [-1.1, 1.35],
-    prawn: [0, 1.35],
-    mudskipper: [1.1, 1.35],
-    fish: [-0.62, 1.84],
-    kingfisher: [-1.1, 2.1],
-    heron: [0.6, 2.1],
+    tree: [-1.28, 0.98],
+    algae: [0.5, 0.98],
+    crab: [-1.28, 1.5],
+    fish: [-0.5, 1.46],
+    prawn: [0.22, 1.46],
+    mudskipper: [1.0, 1.5],
+    kingfisher: [-0.88, 2.02],
+    heron: [0.5, 2.02],
   } as Record<Organism, [number, number]>,
   /** the prediction arrow beside the heron */
-  dial: { x: 1.22, y: 2.05 },
+  dial: { x: 1.22, y: 1.98 },
   /** where the crabs' plaque hangs once it is off the board */
-  out: { x: 1.24, y: 0.93 },
+  out: { x: 1.3, y: 0.98 },
   /** a bar is this tall when its population is `full` times what it was at the start */
-  bar: { h: 0.22, full: 1.6, dx: 0.158, w: 0.04 },
+  bar: { h: 0.24, full: 1.6, dx: 0.185, w: 0.045, y0: -0.115 },
 } as const;
 
 /** the most ropes shown at once: every link, and one in the hand */
@@ -188,17 +188,17 @@ function face(o: Organism, bar: boolean) {
     c.beginPath();
     c.roundRect(w * 0.02, h * 0.03, w * 0.96, h * 0.94, h * 0.08);
     c.fill();
-    picture(c, o, w * (bar ? 0.4 : 0.5), h * 0.4, h * 0.62);
+    picture(c, o, w * (bar ? 0.4 : 0.5), h * 0.38, h * 0.58);
     c.fillStyle = '#1f2a1c';
-    c.font = `800 ${Math.round(h * 0.135)}px ${FONT}`;
+    c.font = `800 ${Math.round(h * 0.17)}px ${FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(NAMES[o], w * (bar ? 0.42 : 0.5), h * 0.86, w * (bar ? 0.78 : 0.92));
+    c.fillText(NAMES[o], w * (bar ? 0.41 : 0.5), h * 0.84, w * (bar ? 0.76 : 0.92));
     if (!bar) return;
     const B = BOARD.bar;
     const x = w * (0.5 + (B.dx - B.w / 2 - 0.006) / BOARD.pw);
     const bw = (w * (B.w + 0.012)) / BOARD.pw;
-    const bottom = h * (0.5 + 0.105 / BOARD.ph);
+    const bottom = h * (0.5 - B.y0 / BOARD.ph);
     const top = bottom - (h * B.h) / BOARD.ph;
     c.fillStyle = '#d6d0bc';
     c.fillRect(x, top - h * 0.015, bw, bottom - top + h * 0.03);
@@ -215,54 +215,54 @@ export function build(kit: ExhibitKit): Exhibit<WebRig> {
   const back = B.z - 0.05;
 
   /* ---- what never moves: the board on its posts, the plaques' backs, the hooks ---- */
-  for (const x of [-1.66, 1.66]) kit.timber.box(0.12, 2.62, 0.12, x, 1.31, back - 0.04, 0x7b674b);
-  kit.timber.box(3.44, 0.14, 0.16, 0, 2.6, back - 0.04, 0x6b583f);
-  kit.paint.box(3.2, 1.86, 0.06, 0, 1.55, back - 0.03, 0x30463a);
-  kit.timber.box(3.26, 0.06, 0.1, 0, 0.6, back - 0.02, 0x6b583f);
-  kit.colliders.push(boxCollider(0, 1.3, back - 0.04, 3.5, 2.6, 0.3));
+  for (const x of [-1.66, 1.66]) kit.timber.box(0.12, 2.46, 0.12, x, 1.23, back - 0.04, 0x7b674b);
+  kit.timber.box(3.44, 0.14, 0.16, 0, 2.42, back - 0.04, 0x6b583f);
+  kit.paint.box(3.2, 1.76, 0.06, 0, 1.47, back - 0.03, 0x30463a);
+  kit.timber.box(3.26, 0.06, 0.1, 0, 0.56, back - 0.02, 0x6b583f);
+  kit.colliders.push(boxCollider(0, 1.25, back - 0.04, 3.5, 2.5, 0.3));
   for (const o of BARRED) kit.timber.box(B.pw + 0.03, B.ph + 0.03, 0.02, B.at[o][0], B.at[o][1], back + 0.01, 0x5b4a35);
   // the peg the crabs' plaque hangs on, and the hook at the side where it goes when it is taken off
   kit.steel.cyl(0.012, 0.012, 0.05, B.at.crab[0], B.at.crab[1] + B.ph / 2 - 0.02, back + 0.02, 0xbfc5c9, 8);
   kit.steel.box(0.03, 0.03, 0.06, B.out.x, B.out.y + B.ph / 2 + 0.03, back + 0.03, 0xbfc5c9);
   // a coil of spare rope on a hook
-  kit.steel.box(0.03, 0.03, 0.07, -0.28, 0.98, back + 0.035, 0xbfc5c9);
-  kit.timber.add(place(new THREE.TorusGeometry(0.085, 0.02, 6, 16), -0.28, 0.9, back + 0.05), 0xcdb27a);
-  kit.timber.add(place(new THREE.TorusGeometry(0.07, 0.02, 6, 16), -0.27, 0.89, back + 0.075), 0xbfa46c);
+  kit.steel.box(0.03, 0.03, 0.07, -0.4, 1.06, back + 0.035, 0xbfc5c9);
+  kit.timber.add(place(new THREE.TorusGeometry(0.085, 0.02, 6, 16), -0.4, 0.98, back + 0.05), 0xcdb27a);
+  kit.timber.add(place(new THREE.TorusGeometry(0.07, 0.02, 6, 16), -0.39, 0.97, back + 0.075), 0xbfa46c);
 
   /* ---- printed plates ---- */
   const zp = back + 0.022;
   for (const o of BARRED) kit.plates.add(B.pw, B.ph, [B.at[o][0], B.at[o][1], zp], face(o, true), { px: 560 });
   kit.plates.add(
     3.1,
-    0.2,
-    [0, 2.36, back + 0.002],
+    0.15,
+    [0, 0.7, back + 0.002],
     (c, w, h) => {
       c.fillStyle = '#f4efdf';
       c.textBaseline = 'middle';
       c.textAlign = 'left';
-      c.font = `800 ${Math.round(h * 0.56)}px ${FONT}`;
-      c.fillText('A MANGROVE FOOD WEB', w * 0.012, h * 0.5);
+      c.font = `800 ${Math.round(h * 0.6)}px ${FONT}`;
+      c.fillText('A MANGROVE FOOD WEB (simplified)', w * 0.012, h * 0.5);
       c.textAlign = 'right';
-      c.font = `600 ${Math.round(h * 0.36)}px ${BODY}`;
+      c.font = `600 ${Math.round(h * 0.46)}px ${BODY}`;
       c.fillStyle = '#ffd66b';
       c.fillText('Each arrow: from the organism eaten to the organism that eats it', w * 0.99, h * 0.52);
     },
     { px: 420 },
   );
   kit.plates.add(
-    0.52,
+    0.58,
     0.62,
-    [B.dial.x, B.dial.y - 0.02, back + 0.002],
+    [B.dial.x + 0.08, B.dial.y, back + 0.002],
     (c, w, h) => {
-      const cx = w / 2;
-      const cy = h * 0.53;
-      const r = w * 0.2;
+      const cx = w * (0.5 - 0.08 / 0.58);
+      const cy = h * 0.56;
+      const r = w * 0.17;
       c.fillStyle = '#f4efdf';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.font = `800 ${Math.round(w * 0.085)}px ${FONT}`;
-      c.fillText('With no crabs, the', cx, h * 0.045);
-      c.fillText('herons will be…', cx, h * 0.125);
+      c.font = `800 ${Math.round(w * 0.092)}px ${FONT}`;
+      c.fillText('With no crabs, the', w / 2, h * 0.05);
+      c.fillText('herons will be…', w / 2, h * 0.14);
       c.beginPath();
       c.arc(cx, cy, r, 0, Math.PI * 2);
       c.fill();
@@ -271,24 +271,24 @@ export function build(kit: ExhibitKit): Exhibit<WebRig> {
       c.arc(cx, cy, r * 0.12, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = '#ffd66b';
-      c.font = `700 ${Math.round(w * 0.075)}px ${BODY}`;
-      c.fillText('more', cx, cy - r - w * 0.07);
+      c.font = `700 ${Math.round(w * 0.08)}px ${BODY}`;
+      c.fillText('more', cx, cy - r - w * 0.075);
       c.textAlign = 'left';
-      c.fillText('about', cx + r + w * 0.03, cy - w * 0.04);
-      c.fillText('the same', cx + r + w * 0.03, cy + w * 0.045);
-      c.fillText('slightly', cx + r * 0.78 + w * 0.02, cy + r * 0.78 + w * 0.06);
-      c.fillText('fewer', cx + r * 0.78 + w * 0.02, cy + r * 0.78 + w * 0.145);
+      c.fillText('about', cx + r + w * 0.025, cy - w * 0.045);
+      c.fillText('the same', cx + r + w * 0.025, cy + w * 0.05);
+      c.fillText('slightly', cx + r * 0.78 + w * 0.02, cy + r * 0.78 + w * 0.07);
+      c.fillText('fewer', cx + r * 0.78 + w * 0.02, cy + r * 0.78 + w * 0.165);
       c.textAlign = 'center';
-      c.fillText('none left', cx - w * 0.08, cy + r + w * 0.08);
+      c.fillText('none left', cx - w * 0.12, cy + r + w * 0.09);
     },
     { px: 560 },
   );
-  kit.plates.add(0.5, 0.09, [B.out.x, B.out.y + B.ph / 2 + 0.11, back + 0.002], (c, w, h) => {
+  kit.plates.add(0.56, 0.1, [B.out.x, B.out.y + B.ph / 2 + 0.12, back + 0.002], (c, w, h) => {
     c.fillStyle = '#ffd66b';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `700 ${Math.round(h * 0.6)}px ${BODY}`;
-    c.fillText('Taken out of the web', w / 2, h / 2);
+    c.fillText('Taken out of the web', w / 2, h / 2, w * 0.96);
   });
 
   /* ---- what moves ---- */
@@ -298,9 +298,9 @@ export function build(kit: ExhibitKit): Exhibit<WebRig> {
 
   // the crabs' plaque: its own board with its own picture, because it comes off
   const canvas = document.createElement('canvas');
-  canvas.width = 320;
-  canvas.height = 240;
-  face('crab', false)(canvas.getContext('2d')!, 320, 240);
+  canvas.width = 368;
+  canvas.height = 272;
+  face('crab', false)(canvas.getContext('2d')!, 368, 272);
   const crabMap = new THREE.CanvasTexture(canvas);
   crabMap.colorSpace = THREE.SRGBColorSpace;
   crabMap.anisotropy = 4;
@@ -325,7 +325,7 @@ export function build(kit: ExhibitKit): Exhibit<WebRig> {
     const i = BARRED.indexOf(o);
     if (i < 0) return;
     const hgt = Math.max(0.004, (B.bar.h * Math.min(level, B.bar.full)) / B.bar.full);
-    bars.setMatrixAt(i, m.compose(v.set(B.at[o][0] + B.bar.dx, B.at[o][1] - 0.105, zp + 0.006), q.identity(), s.set(1, hgt, 1)));
+    bars.setMatrixAt(i, m.compose(v.set(B.at[o][0] + B.bar.dx, B.at[o][1] + B.bar.y0, zp + 0.006), q.identity(), s.set(1, hgt, 1)));
     bars.instanceMatrix.needsUpdate = true;
   };
   for (const o of BARRED) setBar(o, 1);
@@ -334,14 +334,14 @@ export function build(kit: ExhibitKit): Exhibit<WebRig> {
   const partMat = partMaterial(0.5);
   const dial = partsMesh(
     [
-      [place(new THREE.BoxGeometry(0.1, 0.03, 0.012), 0.035, 0, 0), 0xd9412b],
-      [place(new THREE.ConeGeometry(0.035, 0.06, 3), 0.11, 0, 0, 0, 0, -Math.PI / 2), 0xd9412b],
+      [place(new THREE.BoxGeometry(0.085, 0.03, 0.012), 0.03, 0, 0), 0xd9412b],
+      [place(new THREE.ConeGeometry(0.035, 0.06, 3), 0.095, 0, 0, 0, 0, -Math.PI / 2), 0xd9412b],
       [place(new THREE.CylinderGeometry(0.022, 0.022, 0.02, 12), 0, 0, 0, Math.PI / 2, 0, 0), 0x30363d],
     ],
     partMat,
     false,
   );
-  dial.position.set(B.dial.x, B.dial.y - 0.02 - 0.62 * 0.03, back + 0.02);
+  dial.position.set(B.dial.x, B.dial.y - 0.62 * 0.06, back + 0.02);
   dial.rotation.z = Math.PI;
   object.add(dial);
 

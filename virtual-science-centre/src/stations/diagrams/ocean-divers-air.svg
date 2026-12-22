@@ -54,7 +54,7 @@
     <text x="170" y="169" fill="#0b6f8c">they hit the walls less often,</text>
     <text x="170" y="184" fill="#0b6f8c">so the gas pressure is lower.</text>
     <text x="170" y="208" fill="#5b6577">Enrichment: pressure × volume</text>
-    <text x="170" y="223" fill="#5b6577">stays the same: 408.5 × 4 = 1634</text>
+    <text x="170" y="223" fill="#5b6577">stays the same: 408.5 kPa × 4.0 L = 1634 kPa L</text>
     <text x="170" y="246" fill="#1d8a4f" font-weight="700">Breathe out: the extra air escapes.</text>
   </g>
 </svg>

@@ -50,7 +50,7 @@ const AXIS_Y = RAIL_TOP + 0.4;
 const S = LENS.scale;
 const STEEL = 0x8b929b;
 const OCHRE = 0x96690a;
-const ARROW = '#fff06a';
+const ARROW = '#ff9a1f';
 /** pixels of the picture for each centimetre on the screen, which is 24 cm square */
 const SIZE = 256;
 const PX = SIZE / (LENS.screenHalf * 2);
@@ -263,8 +263,8 @@ export function build(kit: ExhibitKit): Exhibit<LensRig> {
   const lit = new THREE.Mesh(
     merge(
       [
-        tint(place(new THREE.CylinderGeometry(0.011, 0.011, tall * 0.62, 10), 0, up + tall * 0.31, 0), 0xfff06a),
-        tint(place(new THREE.ConeGeometry(0.03, tall * 0.38, 14), 0, up + tall * 0.81, 0), 0xfff06a),
+        tint(place(new THREE.CylinderGeometry(0.011, 0.011, tall * 0.62, 10), 0, up + tall * 0.31, 0), 0xff8a00),
+        tint(place(new THREE.ConeGeometry(0.03, tall * 0.38, 14), 0, up + tall * 0.81, 0), 0xff8a00),
         tint(place(new THREE.BoxGeometry(0.03, up, 0.03), 0, up / 2, 0), 0x6b727c),
         tint(place(new THREE.BoxGeometry(0.1, 0.05, 0.1), 0, 0.025, 0), 0x6b727c),
         tint(place(new THREE.BoxGeometry(0.07, 0.012, 0.07), 0, up - 0.006, 0), 0x3a3f47),
