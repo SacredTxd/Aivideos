@@ -30,6 +30,12 @@ export class Player {
   grounded = true;
   /** true while a panel, dialogue or station owns the player */
   frozen = false;
+  /** true while something else carries the player (a lift, a vehicle): the controller leaves the position alone */
+  kinematic = false;
+  /** 1 on Earth. A hall may change it while the student is in a low-gravity room. */
+  gravityScale = 1;
+  /** 1 on foot. A hall may slow the student down, e.g. wading under water. */
+  speedScale = 1;
 
   camYaw = 0;
   camPitch = 0.3;
@@ -158,20 +164,29 @@ export class Player {
     }
     this.wantJump = false;
     const before = this.tmp2.copy(this.position);
+    if (this.kinematic) {
+      this.vy = 0;
+      this.speed = 0;
+      this.grounded = true;
+      this.updateCamera(dt);
+      return;
+    }
     const steps = 3;
     const h = dt / steps;
+    const g = GRAVITY * this.gravityScale;
+    const v = this.speed * this.speedScale;
     for (let i = 0; i < steps; i++) {
-      this.vy = this.grounded && this.vy <= 0 ? GRAVITY * h : this.vy + GRAVITY * h;
-      this.position.x += mx * this.speed * h;
-      this.position.z += mz * this.speed * h;
+      this.vy = this.grounded && this.vy <= 0 ? g * h : this.vy + g * h;
+      this.position.x += mx * v * h;
+      this.position.z += mz * v * h;
       this.position.y += this.vy * h;
       this.collide(h);
     }
     if (len > 1e-4 && this.goal) {
       const moved = Math.hypot(this.position.x - before.x, this.position.z - before.z);
-      this.stuck = moved < this.speed * dt * 0.3 ? this.stuck + dt : 0;
+      this.stuck = moved < v * dt * 0.3 ? this.stuck + dt : 0;
     }
-    if (this.position.y < -20) this.teleport(0, 0, this.facing, 2);
+    if (this.position.y < -60) this.teleport(0, 0, this.facing, 2);
 
     this.updateCamera(dt);
   }

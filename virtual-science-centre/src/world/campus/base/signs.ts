@@ -5,8 +5,8 @@ import { place } from '../../../core/geo';
 import { LAYOUT } from '../layout';
 import type { Batch } from './kit';
 
-const FONT = '"Bricolage Grotesque", "Arial Black", system-ui, sans-serif';
-const BODY = '"Atkinson Hyperlegible Next", system-ui, sans-serif';
+export const FONT = '"Bricolage Grotesque", "Arial Black", system-ui, sans-serif';
+export const BODY = '"Atkinson Hyperlegible Next", system-ui, sans-serif';
 const W = 2048;
 const H = 2048;
 
@@ -236,10 +236,10 @@ export function drawMap(southUp: boolean) {
     label('Herb garden', (L.garden.minX + L.garden.maxX) / 2, (L.garden.minZ + L.garden.maxZ) / 2, '#ffffff');
     label('Playground', (L.playground.minX + L.playground.maxX) / 2, (L.playground.minZ + L.playground.maxZ) / 2, '#ffffff');
     label('Entrance', 0, L.building.front + 3.2);
-    for (const g of L.gateways) {
+    for (const g of L.halls) {
       c.fillStyle = HALL_COLOURS[g.id].main;
       c.beginPath();
-      c.arc(px(g.x * 0.96), pz(g.z > 20 ? g.z - 1.5 : g.z), h * 0.018, 0, Math.PI * 2);
+      c.arc(px(g.x * 0.94), pz(g.z > 20 ? g.z - 3 : g.z), h * 0.018, 0, Math.PI * 2);
       c.fill();
     }
     // you are here
@@ -255,14 +255,14 @@ export function drawMap(southUp: boolean) {
     const keyTop = top + mh + h * 0.035;
     c.textAlign = 'left';
     c.font = `700 ${h * 0.034}px ${BODY}`;
-    L.gateways.forEach((g, i) => {
+    L.halls.forEach((g, i) => {
       const y = keyTop + i * h * 0.052;
       c.fillStyle = HALL_COLOURS[g.id].main;
       c.beginPath();
       c.arc(w * 0.1, y, h * 0.016, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = '#14213a';
-      c.fillText(`${g.name} (opening soon)`, w * 0.15, y + 1);
+      c.fillText(g.name, w * 0.15, y + 1);
     });
   };
 }

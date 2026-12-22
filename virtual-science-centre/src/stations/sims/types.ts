@@ -1,10 +1,23 @@
 import type * as THREE from 'three';
 import type { Input } from '../../core/input';
-import type { CampusHall, CameraShot } from '../../core/types';
+import type { CameraShot, World } from '../../core/types';
+import type { Station } from '../types';
 
 /** What a simulation needs from the app. */
 export interface SimContext {
-  hall: CampusHall;
+  world: World;
+  station: Station;
+  /** what this station's exhibit handed over to be driven: cast it to the exhibit's own rig type */
+  rig: unknown;
+  /** the exhibit's camera shot, in world space */
+  shot: CameraShot;
+  /** a short sound: interface sounds and the sounds of exhibits */
+  sound(name: 'click' | 'open' | 'close' | 'right' | 'wrong' | 'find' | 'pop' | 'ping' | 'bell' | 'hiss' | 'thud' | 'splash' | 'tick' | 'whoosh'): void;
+  /**
+   * A sound that goes on until stopped, e.g. a ringing bell or an engine: 'sine', 'triangle', 'square',
+   * 'sawtooth' or 'noise' (freq is then the cutoff). Set its level (0..1) as the experiment runs and stop it in stop().
+   */
+  voice(kind: 'sine' | 'triangle' | 'square' | 'sawtooth' | 'noise', freq: number): { set(level: number, freq?: number): void; stop(): void };
   camera: THREE.PerspectiveCamera;
   canvas: HTMLCanvasElement;
   input: Input;

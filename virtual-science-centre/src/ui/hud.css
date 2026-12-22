@@ -109,3 +109,9 @@
 @media (max-height: 480px) and (max-width: 660px) {
   .is-touch .hud-hint > span:nth-child(n + 3) { display: none; }
 }
+
+/* a figure a hall keeps on screen, e.g. the depth */
+.hud-gauge { display: flex; flex-direction: column; justify-content: center; min-width: 5.4rem; padding: 0.3rem 0.8rem; border-radius: 0.9rem; line-height: 1.15; pointer-events: none; }
+.hud-gauge[hidden] { display: none; }
+.hud-gauge-label { font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
+.hud-gauge-value { font-family: var(--display); font-size: 1.15rem; font-variant-numeric: tabular-nums; }

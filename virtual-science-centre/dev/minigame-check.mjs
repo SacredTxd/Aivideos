@@ -110,7 +110,7 @@ check('the beam is lifted back for another try', x.controls.includes('release'),
 r = await round();
 const rig = (side) => ev((west) => {
   const v = window.__vsc;
-  const s = v.hall.seesaw;
+  const s = v.hall.rigs['campus-seesaw'];
   const at = v.screenOf(west ? s.crates.heavy : s.crates.light);
   s.root.updateWorldMatrix(true, false);
   const e = s.root.matrixWorld.elements;
@@ -177,7 +177,7 @@ check('the result shows the score, the personal best and the medal', /40.points/
 let save = await ev(() => JSON.parse(JSON.stringify(window.__vsc.store.data)));
 check('the best score and the medal XP are saved', save.scores['balance-rush'] === 40 && save.xp === 5, `score ${save.scores['balance-rush']}, xp ${save.xp}`);
 await shot('result');
-const restored = await ev(() => { const s = window.__vsc.hall.seesaw; return { heavy: -s.crates.heavy.position.x, light: s.crates.light.position.x, tilt: -s.crates.heavy.parent.rotation.z, kids: s.root.children.length }; });
+const restored = await ev(() => { const s = window.__vsc.hall.rigs['campus-seesaw']; return { heavy: -s.crates.heavy.position.x, light: s.crates.light.position.x, tilt: -s.crates.heavy.parent.rotation.z, kids: s.root.children.length }; });
 check('the seesaw is back as the station left it', Math.abs(restored.heavy - 2) < 1e-6 && Math.abs(restored.light - 2) < 1e-6 && restored.tilt < -0.1, JSON.stringify(restored));
 
 /* ---- play again: a lower score is not a new best ---- */
@@ -197,7 +197,7 @@ await step(1.2);
 await click('mini-quit');
 await step(1);
 check('leaving mid-game goes back to exploring', (await ev(() => window.__vsc.game.mode)) === 'explore' && (await ev(() => window.__vsc.game.mini)) === null);
-const after = await ev(() => { const s = window.__vsc.hall.seesaw; return { heavy: -s.crates.heavy.position.x, light: s.crates.light.position.x, kids: s.root.children.length }; });
+const after = await ev(() => { const s = window.__vsc.hall.rigs['campus-seesaw']; return { heavy: -s.crates.heavy.position.x, light: s.crates.light.position.x, kids: s.root.children.length }; });
 check('nothing of the game is left on the seesaw', after.kids === restored.kids && Math.abs(after.heavy - 2) < 1e-6, JSON.stringify(after));
 await shot('back-on-campus');
 await ev(() => { const v = window.__vsc; v.game.player.teleport(8.6, 14.9, Math.PI / 2); });

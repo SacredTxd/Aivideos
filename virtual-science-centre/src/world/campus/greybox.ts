@@ -1,8 +1,9 @@
 // Grey-box campus: plain blocks in the right places. It is the fallback the tests run on and the reference
-// for the layout; the finished campus (scene.ts) must return the same CampusHall shape.
+// for the layout. It is the campus alone: the halls and the stations after the seesaw are only in the finished
+// museum (src/world/museum.ts), which returns the same World shape.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place } from '../../core/geo';
-import type { CampusHall, Ctx, Quality, SeesawRig } from '../../core/types';
+import type { Ctx, Quality, SeesawRig, World } from '../../core/types';
 import { buildCollision } from '../collision';
 import { LAYOUT } from './layout';
 
@@ -61,7 +62,7 @@ export function greySeesaw(): SeesawRig {
   return rig;
 }
 
-export function buildCampus(ctx: Ctx): CampusHall {
+export function buildWorld(ctx: Ctx): World {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x9cc4e8);
   scene.fog = new THREE.Fog(0xb9d3ea, 60, 220);
@@ -120,17 +121,10 @@ export function buildCampus(ctx: Ctx): CampusHall {
   add(place(new THREE.BoxGeometry(0.7, 0.7, 0.12), L.challenge.x, 1.65, L.challenge.z, 0, -1.2, 0), mat(0xe2a51f, 0.5));
   colliders.push(cylinderCollider(L.challenge.x, L.challenge.z, 0.2, 2.1));
 
-  // gateways: an arch and a closed gate for each hall
-  for (const g of L.gateways) {
-    const arch = new THREE.Group();
-    arch.position.set(g.x, 0, g.z);
-    arch.rotation.y = g.yaw;
-    for (const sx of [-2.4, 2.4]) arch.add(new THREE.Mesh(place(new THREE.BoxGeometry(0.6, 4.2, 0.6), sx, 2.1, 0), mat(0x55606e, 0.6)));
-    arch.add(new THREE.Mesh(place(new THREE.BoxGeometry(5.4, 0.8, 0.6), 0, 4.2, 0), mat(g.id === 'plane' ? 0x1f8aa8 : g.id === 'rocket' ? 0xc4553b : 0x23507a, 0.6)));
-    arch.add(new THREE.Mesh(place(new THREE.BoxGeometry(4.2, 2.6, 0.12), 0, 1.3, 0), mat(0x8c8f94, 0.7)));
-    arch.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = o.receiveShadow = true; });
-    scene.add(arch);
-    colliders.push(boxCollider(g.x, 2, g.z, Math.abs(Math.sin(g.yaw)) > 0.5 ? 0.8 : 5.6, 4, Math.abs(Math.sin(g.yaw)) > 0.5 ? 5.6 : 0.8));
+  // a coloured post where the path to each hall leaves the campus (the plain campus has no halls beyond its wall)
+  for (const g of L.halls) {
+    const side = Math.abs(Math.sin(g.yaw)) > 0.5;
+    for (const s of [-3.2, 3.2]) add(place(new THREE.BoxGeometry(0.5, 3.2, 0.5), g.x + (side ? 0 : s), 1.6, g.z + (side ? s : 0)), mat(g.id === 'plane' ? 0x1f8aa8 : g.id === 'rocket' ? 0xc4553b : 0x23507a, 0.6));
   }
 
   // herb beds
@@ -178,20 +172,25 @@ export function buildCampus(ctx: Ctx): CampusHall {
 
   const v = (x: number, z: number, y = 0) => new THREE.Vector3(x, y, z);
   return {
-    id: 'campus',
     scene,
     collision,
     spawn: { ...L.spawn },
     exposure: 1,
     bloom: { strength: 0.35, threshold: 1.15 },
-    seesaw,
-    seesawShot: { position: new THREE.Vector3(...L.seesawShot.position), target: new THREE.Vector3(...L.seesawShot.target), fov: L.seesawShot.fov },
+    zones: [],
+    current: null,
+    rigs: { 'campus-seesaw': seesaw },
+    shots: { 'campus-seesaw': { position: new THREE.Vector3(...L.seesawShot.position), target: new THREE.Vector3(...L.seesawShot.target), fov: L.seesawShot.fov } },
     npcs: L.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, position: v(n.x, n.z), yaw: n.yaw })),
-    herbs: L.herbs.map((h) => ({ id: h.id, name: h.name, position: v(h.x, h.z) })),
-    gateways: L.gateways.map((g) => ({ id: g.id, name: g.name, position: v(g.x, g.z) })),
+    finds: L.herbs.map((h) => ({ id: h.id, name: h.name, position: v(h.x, h.z) })),
+    visits: L.halls.map((g) => ({ id: g.id, name: g.name, position: v(g.x * 0.95, g.z > 20 ? g.z - 2 : g.z) })),
+    interactables: [],
     dynamic,
+    layer: () => dynamic,
     minigames: [{ id: L.challenge.id, position: v(L.challenge.x, L.challenge.z) }],
     leaderboard: v(L.leaderboard.x, L.leaderboard.z),
+    gauge: () => null,
+    attach() {},
     update() {},
     setQuality(q: Quality) {
       sun.castShadow = q.shadows;

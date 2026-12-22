@@ -3,7 +3,7 @@
 // this file only handles the pointer, the camera view and the arrows and tags that show each weight.
 import * as THREE from 'three';
 import { clamp } from '../../core/math';
-import type { CameraShot } from '../../core/types';
+import type { CameraShot, SeesawRig } from '../../core/types';
 import { SEESAW } from '../data/campus';
 import { SeesawModel } from './seesawModel';
 import type { SimContext, SimLabel, StationSim } from './types';
@@ -47,7 +47,7 @@ function makeArrow(colour: number, length: number): THREE.Group {
 }
 
 export function createSeesawSim(ctx: SimContext): StationSim {
-  const rig = ctx.hall.seesaw;
+  const rig = ctx.rig as SeesawRig;
   const model = new SeesawModel(rig.maxTilt);
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -68,7 +68,7 @@ export function createSeesawSim(ctx: SimContext): StationSim {
   let shownHeavy = model.heavyDistance;
   let running = false;
   let shotFor = 0;
-  let shot: CameraShot = ctx.hall.seesawShot;
+  let shot: CameraShot = ctx.shot;
 
   const setRay = (x: number, y: number) => {
     const r = ctx.canvas.getBoundingClientRect();
@@ -132,7 +132,7 @@ export function createSeesawSim(ctx: SimContext): StationSim {
     get shot() {
       if (shotFor !== ctx.camera.aspect) {
         shotFor = ctx.camera.aspect;
-        shot = fitShot(ctx.hall.seesawShot, shotFor);
+        shot = fitShot(ctx.shot, shotFor);
       }
       return shot;
     },
@@ -142,7 +142,7 @@ export function createSeesawSim(ctx: SimContext): StationSim {
       rig.setCrate('heavy', model.heavyDistance);
       rig.setTilt(model.tilt);
       rig.setHighlight('heavy');
-      ctx.hall.dynamic.add(arrows.heavy, arrows.light);
+      ctx.world.dynamic.add(arrows.heavy, arrows.light);
       measure();
       ctx.input.grab = (type, x, y) => {
         if (type === 'down') {

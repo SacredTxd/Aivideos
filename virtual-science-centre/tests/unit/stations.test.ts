@@ -7,20 +7,39 @@ import { LAYOUT } from '../../src/world/campus/layout';
 
 describe('station data', () => {
   it('every station file passes the schema', () => {
-    for (const s of campusStations) expect(() => StationSchema.parse(s)).not.toThrow();
-    expect(loadStations().length).toBe(campusStations.length);
+    const all = loadStations();
+    for (const s of all) expect(() => StationSchema.parse(s), s.id).not.toThrow();
+    for (const s of campusStations) expect(all.map((x) => x.id)).toContain(s.id);
+    expect(new Set(all.map((s) => s.id)).size).toBe(all.length);
   });
   it('every station names a simulation that exists', () => {
     for (const s of loadStations()) expect(SIMS[s.sim], s.id).toBeTypeOf('function');
   });
-  it('every station sits inside the campus bounds', () => {
-    const b = LAYOUT.bounds;
-    for (const s of loadStations().filter((x) => x.hall === 'campus')) {
-      expect(s.position[0]).toBeGreaterThan(b.minX);
-      expect(s.position[0]).toBeLessThan(b.maxX);
-      expect(s.position[2]).toBeGreaterThan(b.minZ);
-      expect(s.position[2]).toBeLessThan(b.maxZ);
+  it('station numbers are not repeated within a hall', () => {
+    for (const hall of ['campus', 'plane', 'rocket', 'ocean']) {
+      const numbers = loadStations().filter((s) => s.hall === hall).map((s) => s.number);
+      expect(new Set(numbers).size, hall).toBe(numbers.length);
     }
+  });
+  it('every station sits on its own hall\'s ground', () => {
+    const b = LAYOUT.bounds;
+    for (const s of loadStations()) {
+      const area = s.hall === 'campus' ? b : LAYOUT.halls.find((h) => h.id === s.hall)!.area;
+      expect(s.position[0], s.id).toBeGreaterThan(area.minX);
+      expect(s.position[0], s.id).toBeLessThan(area.maxX);
+      expect(s.position[2], s.id).toBeGreaterThan(area.minZ);
+      expect(s.position[2], s.id).toBeLessThan(area.maxZ);
+    }
+  });
+  it('every check has feedback that explains, and number checks have a unit and a tolerance', () => {
+    for (const s of loadStations())
+      for (const c of s.checks) {
+        expect(c.feedback.length, s.id).toBeGreaterThan(20);
+        if (c.kind === 'number') {
+          expect(c.unit.length, s.id).toBeGreaterThan(0);
+          expect(c.tolerance, s.id).toBeGreaterThanOrEqual(0);
+        }
+      }
   });
   it('rejects a station whose mcq answer is not one of its options', () => {
     const bad = structuredClone(campusStations[0]);

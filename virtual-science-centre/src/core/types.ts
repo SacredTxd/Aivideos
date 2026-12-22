@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import type { NpcLook } from '../player/avatarTypes';
 
 export type QualityName = 'low' | 'medium' | 'high';
 
@@ -96,43 +97,201 @@ export interface CameraShot {
   fov?: number;
 }
 
-/** A loaded hall (or the campus): everything the app needs to run it. */
-export interface Hall {
-  id: 'campus' | 'plane' | 'rocket' | 'ocean';
-  scene: THREE.Scene;
-  /** merged static collision mesh with a bounds tree, in world space */
-  collision: THREE.Mesh;
-  spawn: { x: number; z: number; yaw: number };
+export type HallId = 'campus' | 'plane' | 'rocket' | 'ocean';
+export type ZoneId = Exclude<HallId, 'campus'>;
+
+/** A box on the map, in metres. The heights are optional, for places with more than one floor. */
+export interface Area {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  minY?: number;
+  maxY?: number;
+}
+
+/**
+ * Where an exhibit stands: its origin on the floor and the way its front faces (yaw about y; 0 = the front
+ * looks towards +z, south). The station's ring lies in front of it, at `ring` (sideways, forwards) in the
+ * exhibit's own space; the default is 2.6 m in front.
+ */
+export interface Anchor {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  ring?: [number, number];
+}
+
+/** A lamp inside a hall. The world has three and lends them to the hall the student is in. */
+export interface Lamp {
+  position: [number, number, number];
+  colour: number;
+  intensity: number;
+  /** reach in metres */
+  distance: number;
+}
+
+/** Light and air in one part of the museum. The world blends from one to the next in about a second. */
+export interface Atmosphere {
+  /** haze colour and thickness (exponential fog) */
+  fog: number;
+  fogDensity: number;
   exposure: number;
-  bloom: { strength: number; threshold: number };
-  update(dt: number, t: number, view: ViewInfo): void;
-  setQuality(q: Quality): void;
-  dispose(): void;
+  /** strength of the sun and of the soft fill light */
+  sun: number;
+  fill: number;
+  fillSky: number;
+  fillGround: number;
+  /** false where no sky can be seen: indoors with no view out, or under water */
+  sky: boolean;
+  /** colour where nothing is drawn */
+  background: number;
+  /** up to three lamps */
+  lamps: Lamp[];
+}
+
+/** What the halls may ask of the game: the student, the camera and short notes. */
+export interface Host {
+  /**
+   * The student. Set `kinematic` to carry them yourself (a lift, a vehicle): the controller then leaves
+   * `position` alone and only the camera follows. `gravityScale` and `speedScale` are 1 on Earth and on foot.
+   */
+  player: {
+    readonly position: THREE.Vector3;
+    facing: number;
+    kinematic: boolean;
+    gravityScale: number;
+    speedScale: number;
+    teleport(x: number, z: number, yaw?: number, y?: number): void;
+  };
+  camera: THREE.PerspectiveCamera;
+  /** true while the student walks freely: no panel, chat, station or game is open */
+  exploring(): boolean;
+  /** keep the student from walking (a ride), or let them go again */
+  hold(on: boolean): void;
+  /** hand the camera to a fixed shot, or null to give it back to the student */
+  setShot(shot: CameraShot | null): void;
+  /** a short note at the top of the screen */
+  note(title: string, text: string): void;
+  /** true once a station has its stamp */
+  stamped(stationId: string): boolean;
+  /** a short sound: interface sounds and the sounds of exhibits */
+  sound(name: 'click' | 'open' | 'close' | 'right' | 'wrong' | 'find' | 'pop' | 'ping' | 'bell' | 'hiss' | 'thud' | 'splash' | 'tick' | 'whoosh'): void;
+  /** a sound that goes on until stopped, e.g. a lift motor or a rocket's roar: set its level (0..1) as it runs */
+  voice(kind: 'sine' | 'triangle' | 'square' | 'sawtooth' | 'noise', freq: number): { set(level: number, freq?: number): void; stop(): void };
+}
+
+/**
+ * One exhibit: the thing a station's experiment is done on. It is built around its own origin (floor at
+ * y = 0, the visitor stands on the +z side, 1 unit = 1 metre) and the hall moves it to its anchor.
+ * Parts that never move go into the kit's shared batches; `object` holds only what moves or changes.
+ */
+export interface Exhibit<R = unknown> {
+  object: THREE.Object3D;
+  /** what the station's simulation drives: handles to grab, setters, gauges */
+  rig: R;
+  /** camera for the station, in the exhibit's own space */
+  shot: { position: [number, number, number]; target: [number, number, number]; fov?: number };
+  update?(dt: number, t: number, view: ViewInfo): void;
+  setQuality?(q: Quality): void;
+  dispose?(): void;
+}
+
+export interface FindSpot {
+  id: string;
+  name: string;
+  position: THREE.Vector3;
+}
+
+/** A hall joined to the campus. The student walks in: there is no door to load behind. */
+export interface Zone {
+  id: ZoneId;
+  name: string;
+  /** everything of the hall; holds `shell` and `interior` */
+  object: THREE.Object3D;
+  /** what can be seen of the hall from the campus. Always drawn, so keep it light. */
+  shell: THREE.Object3D;
+  /** the inside and its exhibits. Drawn only while the student is inside or within `showWithin` metres. */
+  interior: THREE.Object3D;
+  /** static collision shapes in world space, floors and boundary walls included */
+  colliders: THREE.BufferGeometry[];
+  /** the student counts as inside the hall in any of these boxes */
+  inside: Area[];
+  /** how far outside those boxes the interior is still drawn; 34 m if left out */
+  showWithin?: number;
+  /**
+   * How much of the campus is drawn while the student is inside: 'far' keeps its buildings, trees and ground,
+   * 'hidden' draws none of it (only where no sight line reaches the campus).
+   */
+  campus: 'full' | 'far' | 'hidden' | ((view: ViewInfo) => 'full' | 'far' | 'hidden');
+  /** where the path from the campus arrives; the grand tour quest sends the student here */
+  entrance: { x: number; z: number };
+  /** by station id: what each station's simulation drives, and its camera shot in world space */
+  rigs: Record<string, unknown>;
+  shots: Record<string, CameraShot>;
+  npcs: NpcSpot[];
+  finds?: FindSpot[];
+  /** things to use that are not stations: a lift, a hatch, a launch lever */
+  interactables?: Interactable[];
+  /** light and air while the student is inside; anything left out stays as it is outdoors */
+  atmosphere?(view: ViewInfo): Partial<Atmosphere> | null;
+  /** a figure to keep on screen while inside, e.g. the depth */
+  gauge?(): { label: string; value: string } | null;
+  /** called once, when the game is ready */
+  attach?(host: Host): void;
+  update?(dt: number, t: number, view: ViewInfo): void;
+  setQuality?(q: Quality): void;
+  dispose?(): void;
 }
 
 export interface NpcSpot {
   id: string;
   name: string;
   role: string;
+  /** feet, in world space */
   position: THREE.Vector3;
   /** facing, radians about y (0 = towards +z, south) */
   yaw: number;
+  /** which part of the museum the character stands in; 'campus' if left out */
+  hall?: HallId;
+  /** how the character looks; one of the stock looks if left out */
+  look?: NpcLook;
 }
 
-export interface CampusHall extends Hall {
-  id: 'campus';
-  seesaw: SeesawRig;
-  /** camera shot for the seesaw station, looking north at the beam */
-  seesawShot: CameraShot;
+/** The whole museum: the campus and the halls joined to it, in one scene. */
+export interface World {
+  scene: THREE.Scene;
+  /** merged static collision mesh with a bounds tree, in world space */
+  collision: THREE.Mesh;
+  spawn: { x: number; z: number; yaw: number };
+  /** tone-mapping exposure; follows the atmosphere of where the student is */
+  exposure: number;
+  bloom: { strength: number; threshold: number };
+  zones: Zone[];
+  /** the hall the student is in, or null on the campus */
+  current: Zone | null;
+  /** by station id: what each station's simulation drives, and its camera shot */
+  rigs: Record<string, unknown>;
+  shots: Record<string, CameraShot>;
   npcs: NpcSpot[];
-  /** herb beds the herb hunt quest looks for */
-  herbs: { id: string; name: string; position: THREE.Vector3 }[];
-  /** hall gateways the tour quest visits */
-  gateways: { id: 'plane' | 'rocket' | 'ocean'; name: string; position: THREE.Vector3 }[];
-  /** where to add characters and other dynamic objects */
+  /** things to find for quests, such as the herb beds */
+  finds: FindSpot[];
+  /** places the grand tour quest visits: the way into each hall */
+  visits: { id: string; name: string; position: THREE.Vector3 }[];
+  interactables: Interactable[];
+  /** where the student's own character goes: always drawn */
   dynamic: THREE.Group;
+  /** where to put characters, rings and markers that belong to one part of the museum: hidden with that part */
+  layer(hall: HallId): THREE.Object3D;
   /** where the player stands to start each mini-game (the world draws a challenge post there); ids match MINIGAMES */
   minigames: { id: string; position: THREE.Vector3 }[];
-  /** the class leaderboard screen on the forecourt, or null if this campus has none */
+  /** the class leaderboard screen on the forecourt, or null if this world has none */
   leaderboard: THREE.Vector3 | null;
+  /** a figure the hall the student is in wants on screen, or null */
+  gauge(): { label: string; value: string } | null;
+  attach(host: Host): void;
+  update(dt: number, t: number, view: ViewInfo): void;
+  setQuality(q: Quality): void;
+  dispose(): void;
 }

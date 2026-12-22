@@ -14,7 +14,7 @@ import * as start from './panels/start';
 import * as teacher from './panels/teacher';
 import * as perf from './perf';
 import { createShell } from './shell';
-import { setVolume } from './sound';
+import { setVolume, type SoundName } from './sound';
 import * as station from './station';
 import type { UiDeps } from './types';
 
@@ -34,6 +34,9 @@ export function mountUi(deps: UiDeps): void {
 
   for (const part of [hud, dialogue, station, minigame, labels, perf]) part.mount(shell, deps);
   for (const panel of [start, menu, passport, settings, map, designer, account, boards, teacher]) panel.register(shell, deps);
+
+  // short sounds asked for by a hall or an experiment
+  game.events.on('sound', (name) => shell.sound(name as SoundName));
 
   // things in the world that open a panel, e.g. the leaderboard screen on the forecourt
   game.events.on('use', (what) => {

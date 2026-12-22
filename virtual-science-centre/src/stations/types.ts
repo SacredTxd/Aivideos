@@ -23,6 +23,8 @@ export const StationSchema = z
   .object({
     id: z.string().regex(/^[a-z]+(-[a-z0-9]+)+$/),
     hall: z.enum(['campus', 'plane', 'rocket', 'ocean']),
+    /** the station's number in its hall, as in the build brief; sets the order in the passport */
+    number: z.number().int().min(1),
     /** the why question */
     title: z.string().min(8).endsWith('?'),
     position: z.tuple([z.number(), z.number(), z.number()]),

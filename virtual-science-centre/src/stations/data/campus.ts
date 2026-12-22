@@ -21,6 +21,7 @@ export const campusStations: Station[] = [
   {
     id: 'campus-seesaw',
     hall: 'campus',
+    number: 1,
     title: 'How can a light load balance a heavy one?',
     position: [10.4, 0, 14.6],
     syllabus: [{ subject: 'Physics', code: 'K323', topic: 4, note: 'Turning effects of forces: principle of moments' }],

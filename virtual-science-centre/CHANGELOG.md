@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- One connected museum: the three gateways are gone and the campus opens straight onto the grounds of the Aviation hangar, the Launch pad and the Deep sea dock. One world (`src/world/museum.ts`), one collision mesh, no portals or scene swaps; each hall hides its inside when it is out of sight.
+- Stations register themselves by file: data in `src/stations/data/<hall>/`, simulation in `src/stations/sims/<hall>/`, exhibit in `src/world/exhibits/<hall>/`, each exhibit standing at an anchor in its hall's layout.
+- Hands-on toolkit (`src/stations/hands.ts`): grab, drag, turn a crank or wheel, tap; shared force arrows; exhibit sounds and continuous tones.
+- New station: the hand generator on the forecourt (turn the handle, light the lamp). Not in the brief: for the owner's check.
+
 ## 0.2.0: class sign-in, leaderboards and phones (22 December 2026)
 
 - Sign-in with a class code, a generated nickname and a four-digit PIN, or play as a guest. No names, email addresses or other personal data are asked for, stored or sent. PINs are kept only as salted hashes; five wrong tries bring a 60 second wait.

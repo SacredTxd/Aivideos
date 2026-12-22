@@ -98,13 +98,13 @@ export async function walkToRing(page: Page, stationId: string): Promise<void> {
 export const beamPoint = (page: Page, distance: number): Promise<{ x: number; y: number }> =>
   page.evaluate((d) => {
     const v = (window as any).__vsc;
-    const rig = v.hall.seesaw;
+    const rig = v.hall.rigs['campus-seesaw'];
     rig.root.updateWorldMatrix(true, false);
     const e = rig.root.matrixWorld.elements;
     return v.screenAt(e[12] - e[0] * d, e[13] + rig.pivotHeight + 0.35, e[14] - e[2] * d);
   }, distance);
 
-export const heavyCrate = (page: Page): Promise<{ x: number; y: number }> => page.evaluate(() => (window as any).__vsc.screenOf((window as any).__vsc.hall.seesaw.crates.heavy));
+export const heavyCrate = (page: Page): Promise<{ x: number; y: number }> => page.evaluate(() => (window as any).__vsc.screenOf((window as any).__vsc.hall.rigs['campus-seesaw'].crates.heavy));
 export const heavyDistance = (page: Page): Promise<number> =>
   page.evaluate(() => {
     const text = (window as any).__vsc.game.run.sim.readout()[0].value as string;

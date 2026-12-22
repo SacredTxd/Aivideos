@@ -1,5 +1,5 @@
 // Campus base in the stylised realism look: sky and light, the lawn and what lies beyond it, the forecourt
-// and paths, the entrance building, the three hall gateways, hedges, trees, grass, street furniture and a
+// and paths, the entrance building, hedges, trees, grass, street furniture and a
 // little wildlife. Pieces that share a material are merged, so the whole base is about twenty draw calls.
 import * as THREE from 'three';
 import { rng } from '../../core/math';
@@ -7,33 +7,30 @@ import type { Ctx, Quality, WorldPart } from '../../core/types';
 import { BOARD_PICTURE, buildBoard, drawBoard } from './base/board';
 import { buildBuilding } from './base/building';
 import { buildFurniture } from './base/furniture';
-import { buildGateways } from './base/gateways';
 import { buildGround, makeHeight } from './base/ground';
 import { Batch, instanced, makeNoise, type Kit } from './base/kit';
 import { buildLife } from './base/life';
-import { makeMaterials } from './base/materials';
+import type { Materials } from './base/materials';
 import { buildPlants, frondGeometry, tuftGeometry } from './base/plants';
-import { SignAtlas, drawBand, drawFinger, drawLettering, drawMap, drawPoster, type Patch } from './base/signs';
-import { buildSky } from './base/sky';
-import { LAYOUT } from './layout';
+import { SignAtlas, drawFinger, drawLettering, drawMap, type Patch } from './base/signs';
+import { buildSky, type Sky } from './base/sky';
+
+export interface CampusBase extends WorldPart {
+  sky: Sky;
+  /** 'far' drops the grass, flowers and butterflies: what the campus looks like from inside a hall's grounds */
+  setLod(lod: 'full' | 'far'): void;
+}
 
 /** Builds the base into its own group and sets the scene's sky, fog and lights. */
-export function buildBase(ctx: Ctx, scene: THREE.Scene): WorldPart {
+export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): CampusBase {
   const object = new THREE.Group();
   object.name = 'base';
-  const mats = makeMaterials(ctx);
   const noise = makeNoise(77);
   const rnd = rng(20261222);
 
   /* ---- signs: one texture for all of them ---- */
   const atlas = new SignAtlas();
   const lettering = atlas.patch(0, 0, 2048, 160, drawLettering);
-  const posters: Record<string, Patch> = {};
-  const bands: Record<string, Patch> = {};
-  LAYOUT.gateways.forEach((g, i) => {
-    posters[g.id] = atlas.patch(i * 682, 170, 680, 420, drawPoster(g.id, g.name));
-    bands[g.id] = atlas.patch((i % 2) * 1024, 600 + Math.floor(i / 2) * 132, 1024, 128, drawBand(g.id, g.name));
-  });
   const mapNorth = atlas.patch(0, 870, 512, 720, drawMap(false));
   const mapSouth = atlas.patch(516, 870, 512, 720, drawMap(true));
   const labels: Record<string, Patch> = {};
@@ -73,10 +70,13 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene): WorldPart {
     flowers: [],
   };
 
-  const sky = buildSky(ctx, scene, object, mats);
+  // the sky, the sun and the lamps are not part of the campus: they stay when the campus is hidden
+  const skyGroup = new THREE.Group();
+  skyGroup.name = 'sky';
+  scene.add(skyGroup);
+  const sky = buildSky(ctx, scene, skyGroup, mats);
   buildGround(k, mats, object);
   buildBuilding(k, { lettering, mapNorth, mapSouth });
-  buildGateways(k, posters, bands);
   buildPlants(k);
   buildFurniture(k, labels);
   buildBoard(k, board);
@@ -113,6 +113,11 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene): WorldPart {
   let ripple = 0;
   return {
     object,
+    sky,
+    setLod(lod) {
+      grass.visible = flowers.visible = lod === 'full';
+      life.mesh.visible = lod === 'full';
+    },
     colliders: k.colliders,
     update(dt: number) {
       life.update(dt);

@@ -184,7 +184,7 @@ test('a guest with the seesaw stamp plays Balance rush and keeps the best score'
 
   // the seesaw is left as the station leaves it: both crates 2 m out, nothing of the game on the rig
   const rig = await page.evaluate(() => {
-    const r = (window as any).__vsc.hall.seesaw;
+    const r = (window as any).__vsc.hall.rigs['campus-seesaw'];
     return { heavy: -r.crates.heavy.position.x, light: r.crates.light.position.x };
   });
   expect(rig.heavy).toBeCloseTo(2, 5);

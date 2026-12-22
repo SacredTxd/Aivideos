@@ -196,7 +196,7 @@ test('the herb hunt reports to its quest and each bed is named once found', asyn
   const errors = await open(page);
   await talkTo(page, 'gardener');
   expect((await save(page)).quests.herbs).toMatchObject({ status: 'active', step: 0 });
-  const herbs = await page.evaluate(() => (window as unknown as { __vsc: { hall: { herbs: { id: string; name: string; position: { x: number; z: number } }[] } } }).__vsc.hall.herbs.map((h) => ({ id: h.id, name: h.name, x: h.position.x, z: h.position.z })));
+  const herbs = await page.evaluate(() => (window as unknown as { __vsc: { hall: { finds: { id: string; name: string; position: { x: number; z: number } }[] } } }).__vsc.hall.finds.map((h) => ({ id: h.id, name: h.name, x: h.position.x, z: h.position.z })));
   expect(herbs).toHaveLength(5);
   for (const h of herbs) {
     await page.evaluate(([x, z]) => (window as unknown as { __vsc: { game: { player: { teleport(x: number, z: number, yaw: number): void } } } }).__vsc.game.player.teleport(x, z + 1.6, Math.PI), [h.x, h.z]);

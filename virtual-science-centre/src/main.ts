@@ -53,13 +53,13 @@ async function boot(saved: unknown): Promise<void> {
   };
 
   const [world, avatars, ui] = await Promise.all([
-    qs.get('world') === 'grey' ? import('./world/campus/greybox') : import('./world/campus/scene'),
+    qs.get('world') === 'grey' ? import('./world/campus/greybox') : import('./world/museum'),
     (qs.get('avatar') === 'stub' ? import('./player/avatarStub') : import('./player/avatar')) as Promise<AvatarModule>,
     qs.get('ui') === 'basic' ? import('./ui/basic') : import('./ui/index'),
     loadFonts(),
   ]);
 
-  const hall = world.buildCampus(ctx);
+  const hall = world.buildWorld(ctx);
   const input = new Input(canvas, document.getElementById('stick'));
   const game = new Game({ canvas, engine, input, store, hall, avatars, stations: loadStations(), ctx });
   game.setQuality(first);

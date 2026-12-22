@@ -7,33 +7,27 @@ import type { Kit } from './kit';
 import type { Materials } from './materials';
 
 const L = LAYOUT;
-/** flat land: the campus, the building's footprint and the dock apron to the west */
-const FLAT = { minX: -57, maxX: 40, minZ: -33, maxZ: 36 };
+/** flat land: the campus with the building's footprint and the dock apron to the west, then the ground of the hangar and the launch pad */
+const FLATS = [
+  { minX: -57, maxX: 40, minZ: -33, maxZ: 36 },
+  { minX: 38, maxX: 115, minZ: -33, maxZ: 35 },
+  { minX: -38, maxX: 38, minZ: 34, maxZ: 107 },
+];
 /** the quay edge; the sea lies west of it */
 export const QUAY_X = -57;
 export const SEA_Y = -0.9;
-/** The aircraft and its hangar stand at an angle beyond the east hedge: tail at the pivot, nose along the yaw. */
-export const HANGAR = { x: 48, z: 1, yaw: 0.7 };
-/** A point in the hangar's own frame: x runs from the tail towards the hangar, z across. */
-export function hangarLocal(x: number, z: number): [number, number] {
-  const c = Math.cos(HANGAR.yaw);
-  const s = Math.sin(HANGAR.yaw);
-  const dx = x - HANGAR.x;
-  const dz = z - HANGAR.z;
-  return [dx * c - dz * s, dx * s + dz * c];
+/** True on the ground of a hall (with a margin in metres): no campus grass or trees grow there. */
+export function onHallGround(x: number, z: number, margin = 0): boolean {
+  return L.halls.some((h) => x > h.area.minX - margin && x < h.area.maxX + margin && z > h.area.minZ - margin && z < h.area.maxZ + margin);
 }
 export const POOL = { minX: -11.2, maxX: -6.2, minZ: -13.2, maxZ: -7.2 };
 
 /** Ground height. Zero everywhere the player can walk. */
 export function makeHeight(noise: (x: number, z: number, oct?: number) => number): (x: number, z: number) => number {
   return (x, z) => {
-    const dx = Math.max(FLAT.minX - x, 0, x - FLAT.maxX);
-    const dz = Math.max(FLAT.minZ - z, 0, z - FLAT.maxZ);
-    const d = Math.hypot(dx, dz);
+    let d = Infinity;
+    for (const f of FLATS) d = Math.min(d, Math.hypot(Math.max(f.minX - x, 0, x - f.maxX), Math.max(f.minZ - z, 0, z - f.maxZ)));
     let h = smooth(2, 75, d) * (2.4 + 6 * noise(x * 0.016 + 40, z * 0.016 + 40));
-    // level ground for the hangar and its apron
-    const [hx, hz] = hangarLocal(x, z);
-    h *= smooth(4, 16, Math.hypot(Math.max(-8 - hx, 0, hx - 62), Math.max(0, Math.abs(hz) - 17)));
     const coast = QUAY_X - Math.max(0, Math.abs(z - 2) - 42) * 0.8;
     h = lerp(h, -3.4, smooth(coast - 0.3, coast - 2.2, x));
     return h;
@@ -73,8 +67,9 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   terrain.name = 'terrain';
   terrain.receiveShadow = true;
   parent.add(terrain);
-  // the walkable ground is one flat slab
-  k.colliders.push(boxCollider(0, -0.5, 8, 160, 1, 140));
+  // the walkable ground is one flat slab under the campus, the hangar and the launch pad. It stops at the quay:
+  // the dock builds its own floors over the water.
+  k.colliders.push(boxCollider(29.3, -0.5, 23.5, 173.4, 1, 171));
 
   /* ---- paving ---- */
   const flat = (b: Kit['slabs'], minX: number, maxX: number, minZ: number, maxZ: number, y: number, colour: number) => {
@@ -93,9 +88,9 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   ] as const)
     flat(k.slabs, a, b2, c2, d, 0.021, 0xb7b3ac);
   const pr = L.promenade;
-  flat(k.pavers, -39.6, 39.6, pr.minZ, pr.maxZ, 0.015, 0xffffff);
+  flat(k.pavers, -39.3, 39.3, pr.minZ, pr.maxZ, 0.015, 0xffffff);
   const mp = L.mainPath;
-  flat(k.pavers, mp.minX, mp.maxX, mp.minZ, 36.2, 0.015, 0xffffff);
+  flat(k.pavers, mp.minX, mp.maxX, mp.minZ, 35.3, 0.015, 0xffffff);
   flat(k.pavers, L.garden.maxX, mp.minX, L.linkZ - 1.2, L.linkZ + 1.2, 0.015, 0xf4efe6);
   flat(k.pavers, mp.maxX, L.playground.minX, L.linkZ - 1.2, L.linkZ + 1.2, 0.015, 0xf4efe6);
 
@@ -103,13 +98,13 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   const KERB = 0x8f8b85;
   const kerbX = (x0: number, x1: number, z: number) => k.stone.box(x1 - x0, 0.06, 0.14, (x0 + x1) / 2, 0.03, z, KERB);
   const kerbZ = (z0: number, z1: number, x: number) => k.stone.box(0.14, 0.06, z1 - z0, x, 0.03, (z0 + z1) / 2, KERB);
-  kerbX(-39.6, P.minX, pr.minZ);
-  kerbX(P.maxX, 39.6, pr.minZ);
-  kerbX(-39.6, mp.minX, pr.maxZ);
-  kerbX(mp.maxX, 39.6, pr.maxZ);
+  kerbX(-39.3, P.minX, pr.minZ);
+  kerbX(P.maxX, 39.3, pr.minZ);
+  kerbX(-39.3, mp.minX, pr.maxZ);
+  kerbX(mp.maxX, 39.3, pr.maxZ);
   for (const s of [-1, 1]) {
     kerbZ(pr.maxZ, L.linkZ - 1.2, s * mp.maxX);
-    kerbZ(L.linkZ + 1.2, 36.2, s * mp.maxX);
+    kerbZ(L.linkZ + 1.2, 35.3, s * mp.maxX);
     kerbZ(P.minZ, P.maxZ, s * P.maxX);
     for (const z of [L.linkZ - 1.2, L.linkZ + 1.2]) kerbX(s > 0 ? mp.maxX : L.garden.maxX, s > 0 ? L.playground.minX : mp.minX, z);
   }
@@ -137,8 +132,7 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   k.steel.beam([pcx, 0.55, pcz], [pcx, 0.72, pcz], 0.07, BRASS);
   k.steel.beam([pcx - 0.25, 0.68, pcz + 0.6], [pcx + 0.25, 1.96, pcz - 0.6], 0.025, BRASS);
 
-  /* ---- the dock to the west: apron, quay wall and the sea ---- */
-  k.stone.box(15, 0.3, 30, -49.5, -0.11, 2, 0xb6b1a6);
+  /* ---- the quay wall and the sea to the west; the dock itself belongs to the Deep sea dock hall ---- */
   k.stone.box(0.7, 3.8, 110, QUAY_X - 0.1, -1.65, 2, 0x9c978d);
   const sea = new THREE.PlaneGeometry(470, 900, 1, 1);
   sea.rotateX(-Math.PI / 2);

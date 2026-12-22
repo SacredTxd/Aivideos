@@ -6,20 +6,21 @@ import type { Input } from '../core/input';
 import { damp, lerpAngle } from '../core/math';
 import { QUALITY } from '../core/quality';
 import type { Engine, FrameInfo } from '../core/renderer';
-import type { CameraShot, CampusHall, Ctx, Interactable, NpcSpot, Quality, QualityName } from '../core/types';
+import type { CameraShot, Ctx, HallId, Host, Interactable, NpcSpot, Quality, QualityName, World } from '../core/types';
 import type { MeshBVH } from 'three-mesh-bvh';
 import { MINIGAMES, QUESTS, type MiniGame } from '../game/data';
 import { currentStep, questStatus } from '../game/quests';
 import { completeStation, recordScore, report, talk, type Reward } from '../game/rules';
 import { MINI_SIMS } from '../minigames';
 import type { MiniGameSim } from '../minigames/types';
+import { voice } from '../ui/sound';
 import type { Avatar, AvatarModule, Look, NpcLook } from '../player/avatarTypes';
 import { DEFAULT_LOOK } from '../player/avatarTypes';
 import { Player } from '../player/controller';
 import type { ProgressStore, SaveData } from '../progress/store';
 import { createRing, type StationRing } from '../stations/ring';
 import { SIMS } from '../stations/sims';
-import type { StationSim } from '../stations/sims/types';
+import type { SimContext, StationSim } from '../stations/sims/types';
 import { markCheck, type Station } from '../stations/types';
 
 export type Mode = 'explore' | 'dialogue' | 'station' | 'minigame' | 'menu';
@@ -76,7 +77,9 @@ export interface PerfInfo extends FrameInfo {
 /** A place in the world that the interface can hang a name tag on. */
 export interface LabelAnchor {
   id: string;
-  kind: 'npc' | 'herb' | 'gateway' | 'station' | 'game' | 'board';
+  kind: 'npc' | 'herb' | 'hall' | 'station' | 'game' | 'board';
+  /** the part of the museum it is in; its tag hides with that part */
+  hall?: HallId;
   title: string;
   sub?: string;
   /** world position the tag hangs from */
@@ -101,6 +104,10 @@ export interface GameEvents extends Record<string, unknown> {
   perf: PerfInfo;
   /** a short note to show, e.g. the name of a herb */
   note: { title: string; text: string };
+  /** a figure the hall wants kept on screen, e.g. the depth, or null when there is none */
+  gauge: { label: string; value: string } | null;
+  /** a short sound asked for by a hall or an experiment */
+  sound: string;
   /** after each drawn frame: the real seconds since the last one */
   frame: number;
 }
@@ -110,7 +117,8 @@ export interface GameDeps {
   engine: Engine;
   input: Input;
   store: ProgressStore;
-  hall: CampusHall;
+  /** the whole museum */
+  hall: World;
   avatars: AvatarModule;
   stations: Station[];
   ctx: Ctx;
@@ -181,6 +189,9 @@ export class Game {
   private shift = { x: 0, y: 0, tx: 0, ty: 0 };
   /** who the player is turning to face during a chat */
   private chatWith: Npc | null = null;
+  /** a hall is holding the student still for a ride */
+  private held = false;
+  private lastGauge = '';
 
   constructor(private d: GameDeps) {
     const { hall, store, avatars } = d;
@@ -193,24 +204,24 @@ export class Game {
 
     // characters, each with a marker that shows when they have a quest to give (!) or collect (?)
     hall.npcs.forEach((spot, i) => {
-      const look: NpcLook = avatars.NPC_LOOKS?.[spot.id] ?? { ...DEFAULT_LOOK, skin: (i * 2 + 1) % 5, topColour: i + 1 };
+      const look: NpcLook = spot.look ?? avatars.NPC_LOOKS?.[spot.id] ?? { ...DEFAULT_LOOK, skin: (i * 2 + 1) % 5, topColour: i + 1 };
       const avatar = avatars.createAvatar(look);
       avatar.object.position.copy(spot.position);
       avatar.object.rotation.y = spot.yaw;
       const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.markerTex.offer, depthWrite: false, transparent: true }));
       marker.scale.setScalar(0.42);
-      marker.position.copy(spot.position).setY(avatar.height + 0.45);
-      hall.dynamic.add(avatar.object, marker);
+      marker.position.copy(spot.position).setY(spot.position.y + avatar.height + 0.45);
+      hall.layer(spot.hall ?? 'campus').add(avatar.object, marker);
       this.npcs.push({ spot, avatar, yaw: spot.yaw, marker });
       this.interactables.push({ id: spot.id, kind: 'talk', position: spot.position, radius: 2.6, prompt: `Talk to ${spot.name}`, onInteract: () => this.talk(spot.id) });
-      this.anchors.push({ id: spot.id, kind: 'npc', title: spot.name, sub: spot.role, position: spot.position.clone().setY(avatar.height + 0.1), range: 9, visible: () => true });
+      this.anchors.push({ id: spot.id, kind: 'npc', hall: spot.hall ?? 'campus', title: spot.name, sub: spot.role, position: spot.position.clone().setY(spot.position.y + avatar.height + 0.1), range: 9, visible: () => this.shown(spot.hall ?? 'campus') });
     });
 
     // station rings
-    for (const s of d.stations.filter((x) => x.hall === hall.id)) {
+    for (const s of this.stations) {
       const ring = createRing(s.position);
       ring.setComplete(!!store.data.stamps[s.id]);
-      hall.scene.add(ring.object);
+      hall.layer(s.hall).add(ring.object);
       this.rings.set(s.id, ring);
       this.interactables.push({
         id: s.id,
@@ -220,12 +231,12 @@ export class Game {
         prompt: store.data.stamps[s.id] ? 'Do the station again' : 'Start the station',
         onInteract: () => this.beginStation(s.id),
       });
-      this.anchors.push({ id: s.id, kind: 'station', title: s.title, sub: store.data.stamps[s.id] ? 'Station complete' : 'Station', position: new THREE.Vector3(s.position[0], s.position[1] + 2.1, s.position[2]), range: 11, visible: () => true });
+      this.anchors.push({ id: s.id, kind: 'station', hall: s.hall, title: s.title, sub: store.data.stamps[s.id] ? 'Station complete' : 'Station', position: new THREE.Vector3(s.position[0], s.position[1] + 2.1, s.position[2]), range: 11, visible: () => this.shown(s.hall) });
     }
 
     // herbs to find and gateways to visit
     this.readFound();
-    for (const h of hall.herbs) {
+    for (const h of hall.finds) {
       this.interactables.push({
         id: h.id,
         kind: 'find',
@@ -234,12 +245,15 @@ export class Game {
         prompt: this.found.has(h.id) ? `Look at the ${h.name.toLowerCase()}` : 'Take a close look',
         onInteract: () => this.find(h.id, h.name),
       });
-      this.anchors.push({ id: h.id, kind: 'herb', title: h.name, position: h.position.clone().setY(1.35), range: 10, visible: () => this.found.has(h.id) });
+      this.anchors.push({ id: h.id, kind: 'herb', title: h.name, position: h.position.clone().setY(h.position.y + 1.35), range: 10, visible: () => this.found.has(h.id) });
     }
-    for (const g of hall.gateways) {
+    // the way into each hall: walking there counts for the grand tour
+    for (const g of hall.visits) {
       this.interactables.push({ id: g.id, kind: 'visit', position: g.position, radius: 5, prompt: g.name, auto: true, onInteract: () => this.visit(g.id, g.name) });
-      this.anchors.push({ id: g.id, kind: 'gateway', title: g.name, sub: 'Opening soon', position: g.position.clone().setY(3.1), range: 20, visible: () => true });
+      this.anchors.push({ id: g.id, kind: 'hall', title: g.name, position: g.position.clone().setY(3.4), range: 26, visible: () => true });
     }
+    // lifts, hatches and other things the halls let the student use
+    this.interactables.push(...hall.interactables);
 
     // mini-games: a challenge post beside each experiment, open once its station is stamped
     for (const m of hall.minigames) {
@@ -254,10 +268,58 @@ export class Game {
     }
     this.refreshGames();
 
+    hall.attach(this.host());
     d.input.on('interact', () => this.interact());
     d.input.on('jump', () => this.mode === 'explore' && this.player.jump());
     this.applySettings();
     this.refreshMarkers();
+  }
+
+  /** Stations that have an exhibit in this world. A station whose exhibit is not built yet is left out. */
+  get stations(): Station[] {
+    return this.d.stations.filter((s) => s.id in this.d.hall.rigs);
+  }
+
+  /** True while a part of the museum is being drawn (the inside of a hall is hidden from far away). */
+  private shown(hall: HallId): boolean {
+    const layer = this.d.hall.layer(hall);
+    return layer.visible && (layer.parent?.visible ?? true);
+  }
+
+  /** What the halls may ask of the game. */
+  private host(): Host {
+    return {
+      player: this.player,
+      camera: this.camera,
+      exploring: () => this.mode === 'explore',
+      hold: (on) => {
+        this.held = on;
+        if (this.mode === 'explore') this.player.frozen = on;
+        if (on) this.player.walkTo(null);
+      },
+      setShot: (shot) => this.player.setShot(shot),
+      note: (title, text) => this.events.emit('note', { title, text }),
+      stamped: (id) => !!this.d.store.data.stamps[id],
+      sound: (name) => this.events.emit('sound', name),
+      voice,
+    };
+  }
+
+  /** What an experiment or a mini-game needs from the app. */
+  private simContext(station: Station): SimContext {
+    const { hall } = this.d;
+    return {
+      world: hall,
+      station,
+      rig: hall.rigs[station.id],
+      shot: hall.shots[station.id],
+      camera: this.camera,
+      canvas: this.d.canvas,
+      input: this.d.input,
+      reducedMotion: this.reducedMotion,
+      sound: (name) => this.events.emit('sound', name),
+      voice,
+    };
   }
 
   /** Herbs found in an earlier visit keep their names. */
@@ -287,10 +349,10 @@ export class Game {
    * device): bring the world into line with it.
    */
   reloadProgress(): void {
-    const { store, hall, stations } = this.d;
+    const { store, hall } = this.d;
     const save = store.data;
     this.avatar.setLook(save.look ?? DEFAULT_LOOK);
-    for (const s of stations.filter((x) => x.hall === hall.id)) {
+    for (const s of this.stations) {
       const done = !!save.stamps[s.id];
       this.rings.get(s.id)?.setComplete(done);
       const it = this.interactables.find((x) => x.id === s.id);
@@ -299,7 +361,7 @@ export class Game {
       if (tag) tag.sub = done ? 'Station complete' : 'Station';
     }
     this.readFound();
-    for (const h of hall.herbs) {
+    for (const h of hall.finds) {
       const it = this.interactables.find((x) => x.id === h.id);
       if (it) it.prompt = this.found.has(h.id) ? `Look at the ${h.name.toLowerCase()}` : 'Take a close look';
     }
@@ -384,7 +446,7 @@ export class Game {
   private setMode(mode: Mode): void {
     if (this.mode === mode) return;
     this.mode = mode;
-    this.player.frozen = mode !== 'explore';
+    this.player.frozen = mode !== 'explore' || this.held;
     this.d.input.enabled = mode === 'explore';
     if (mode !== 'explore') this.player.walkTo(null);
     this.events.emit('mode', mode);
@@ -517,7 +579,7 @@ export class Game {
     const station = this.d.stations.find((s) => s.id === id);
     if (!station || this.mode !== 'explore') return;
     const make = SIMS[station.sim];
-    const sim = make ? make({ hall: this.d.hall, camera: this.camera, canvas: this.d.canvas, input: this.d.input, reducedMotion: this.reducedMotion }) : null;
+    const sim = make ? make(this.simContext(station)) : null;
     this.run = { station, phase: 'question', sim, checkIndex: 0, attempts: station.checks.map(() => 0), right: station.checks.map(() => false), rewards: [], repeat: !!this.d.store.data.stamps[id] };
     this.setMode('station');
     this.rings.get(id)?.setActive(true);
@@ -610,22 +672,18 @@ export class Game {
 
   /* ------------------------------------------------------------------ mini-games */
 
-  private simContext() {
-    return { hall: this.d.hall, camera: this.camera, canvas: this.d.canvas, input: this.d.input, reducedMotion: this.reducedMotion };
-  }
-
   /** Walk up to a challenge post and start its game. The same seed gives the same rounds (tests use that). */
   beginMini(id: string, seed = Math.floor(Math.random() * 2 ** 31)): void {
     const game = MINIGAMES.find((g) => g.id === id);
     const make = MINI_SIMS[id];
     const spot = this.d.hall.minigames.find((m) => m.id === id);
     if (!game || !make || !spot || this.mode !== 'explore') return;
-    if (!this.d.store.data.stamps[game.requires]) {
-      const station = this.d.stations.find((s) => s.id === game.requires);
+    const station = this.d.stations.find((s) => s.id === game.requires);
+    if (!station || !this.d.store.data.stamps[game.requires]) {
       this.events.emit('note', { title: game.title, text: station ? 'Get the stamp at the station beside it first.' : 'This game is not open yet.' });
       return;
     }
-    const sim = make(this.simContext(), seed);
+    const sim = make(this.simContext(station), seed);
     this.mini = { game, phase: 'intro', sim, score: 0, before: this.d.store.data.scores[id] ?? 0, rewards: [] };
     this.setMode('minigame');
     this.shotAspect = this.camera.aspect;
@@ -672,7 +730,9 @@ export class Game {
     const m = this.mini;
     const make = m && MINI_SIMS[m.game.id];
     if (!m || !make || m.phase !== 'result') return;
-    const sim = make(this.simContext(), seed);
+    const station = this.d.stations.find((s) => s.id === m.game.requires);
+    if (!station) return;
+    const sim = make(this.simContext(station), seed);
     this.player.setShot(sim.shot);
     sim.start();
     this.mini = { game: m.game, phase: 'play', sim, score: 0, before: this.d.store.data.scores[m.game.id] ?? 0, rewards: [] };
@@ -722,6 +782,8 @@ export class Game {
     this.avatar.object.position.copy(pos);
     this.avatar.object.rotation.y = this.player.facing;
     this.avatar.update(dt, { speed: this.player.speed, grounded: this.player.grounded });
+    // at an experiment the student's character steps out of sight when it would stand between the camera and the exhibit
+    this.avatar.object.visible = !(staged && Math.hypot(this.camera.position.x - pos.x, this.camera.position.z - pos.z) < 3 && this.camera.position.y - pos.y < 3.2);
 
     // characters turn to face a nearby player
     for (const n of this.npcs) {
@@ -739,7 +801,7 @@ export class Game {
         const showing = Math.min(1, Math.max(0, (9 - Math.sqrt(dx * dx + dz * dz)) / 2.25));
         up = Math.max(up, 0.1 + this.camera.position.distanceTo(n.marker.position) * perPx * this.tagClearance * showing + 0.27);
       }
-      n.marker.position.y = n.avatar.height + up + (this.reducedMotion ? 0 : Math.sin(this.time * 2.4) * 0.05);
+      n.marker.position.y = n.spot.position.y + n.avatar.height + up + (this.reducedMotion ? 0 : Math.sin(this.time * 2.4) * 0.05);
       // no marker over someone who is already talking to you
       (n.marker.material as THREE.SpriteMaterial).opacity = speaking ? 0 : 1;
     }
@@ -763,6 +825,8 @@ export class Game {
     if (this.mode === 'explore')
       for (const it of this.interactables) {
         if (it.enabled && !it.enabled()) continue;
+        // things on another floor are out of reach
+        if (Math.abs(it.position.y - pos.y) > 2.4) continue;
         const dd = this.tmp.copy(it.position).sub(pos).setY(0).length();
         if (dd > it.radius) continue;
         if (it.auto) {
@@ -782,6 +846,12 @@ export class Game {
 
     for (const ring of this.rings.values()) ring.update(this.time, this.reducedMotion);
     hall.update(dt, this.time, { camera: this.camera, player: pos });
+    const g = hall.gauge();
+    const key = g ? `${g.label}|${g.value}` : '';
+    if (key !== this.lastGauge) {
+      this.lastGauge = key;
+      this.events.emit('gauge', g);
+    }
   }
   private lastPrompt = '';
 

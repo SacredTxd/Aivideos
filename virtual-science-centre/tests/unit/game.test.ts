@@ -32,7 +32,7 @@ describe('quest data', () => {
     const stations = new Set(campusStations.map((s) => s.id));
     const people = new Set(CHARACTERS.map((c) => c.id));
     const herbs = new Set<string>(LAYOUT.herbs.map((h) => h.id));
-    const gates = new Set<string>(LAYOUT.gateways.map((g) => g.id));
+    const gates = new Set<string>(LAYOUT.halls.map((g) => g.id));
     const pool = { station: stations, talk: people, find: herbs, visit: gates };
     for (const q of QUESTS) {
       expect(people.has(q.giver), q.id).toBe(true);
@@ -134,7 +134,7 @@ describe('stamps, XP and badges', () => {
     completeStation(save, 'campus-seesaw', 2);
     talk(save, 'guide');
     talk(save, 'guide');
-    for (const g of LAYOUT.gateways) report(save, { kind: 'visit', id: g.id });
+    for (const g of LAYOUT.halls) report(save, { kind: 'visit', id: g.id });
     talk(save, 'guide');
     talk(save, 'gardener');
     for (const h of LAYOUT.herbs) report(save, { kind: 'find', id: h.id });

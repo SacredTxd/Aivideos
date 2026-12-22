@@ -84,6 +84,17 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     button('map', 'Map', 'M', ICON.map, () => shell.toggle('map')),
     button('menu', 'Menu', 'Esc', ICON.menu, () => shell.toggle('menu')),
   );
+  // a figure a hall keeps on screen while the student is inside it, e.g. the depth in the Deep sea dock
+  const gaugeLabel = h('span', { class: 'hud-gauge-label' });
+  const gaugeValue = h('strong', { class: 'hud-gauge-value' });
+  const gauge = h('div', { class: 'hud-gauge vsc-glass', attrs: { hidden: true, role: 'status', 'data-test': 'hud-gauge' } }, gaugeLabel, gaugeValue);
+  top.append(gauge);
+  game.events.on('gauge', (g) => {
+    gauge.hidden = !g;
+    if (!g) return;
+    gaugeLabel.textContent = g.label;
+    gaugeValue.textContent = g.value;
+  });
 
   function drawLevel(save: SaveData): void {
     const l = levelFor(save.xp);

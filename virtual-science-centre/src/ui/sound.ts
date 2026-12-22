@@ -1,6 +1,6 @@
 // Interface sounds, made in the browser with a few oscillators: no sample files and nothing fetched.
 // Sound stays off until the student first clicks, taps or presses a key, as browsers require.
-export type SoundName = 'click' | 'open' | 'close' | 'talk' | 'xp' | 'quest' | 'badge' | 'stamp' | 'right' | 'wrong' | 'find';
+export type SoundName = 'click' | 'open' | 'close' | 'talk' | 'xp' | 'quest' | 'badge' | 'stamp' | 'right' | 'wrong' | 'find' | 'pop' | 'ping' | 'bell' | 'hiss' | 'thud' | 'splash' | 'tick' | 'whoosh';
 
 type AudioCtor = typeof AudioContext;
 
@@ -154,7 +154,87 @@ const SOUNDS: Record<SoundName, () => void> = {
     mallet(A5, 0, 0.26);
     mallet(E6, 0.08, 0.22);
   },
+  // sounds of the exhibits
+  pop: () => {
+    tone(520, 0, 0.07, 0.34, 'sine', 170);
+    thud(0, 0.04, 0.16, 2600);
+  },
+  ping: () => tone(1480, 0, 0.5, 0.22, 'sine', 1440),
+  bell: () => bell(G5, 0, 0.26),
+  hiss: () => thud(0, 0.22, 0.12, 6500),
+  thud: () => thud(0, 0.16, 0.42, 380),
+  splash: () => {
+    thud(0, 0.2, 0.2, 1800);
+    thud(0.06, 0.24, 0.12, 4200);
+  },
+  tick: () => tone(1900, 0, 0.025, 0.14, 'square'),
+  whoosh: () => thud(0, 0.24, 0.2, 900),
 };
+
+/** A sound that goes on until it is stopped, for an exhibit that hums, rings or roars: set its loudness (0..1) and pitch as it runs. */
+export interface Voice {
+  set(level: number, freq?: number): void;
+  stop(): void;
+}
+
+/**
+ * Start a continuous tone ('sine', 'triangle', 'square', 'sawtooth') or filtered noise ('noise', where freq is
+ * the cutoff). It is silent until `set` gives it a level, follows the volume setting, and is safe to call
+ * before the student has clicked anything (it then stays silent).
+ */
+export function voice(kind: OscillatorType | 'noise', freq: number): Voice {
+  const silent: Voice = { set() {}, stop() {} };
+  if (!ctx || !master || ctx.state !== 'running') return silent;
+  try {
+    const env = ctx.createGain();
+    env.gain.value = 0;
+    env.connect(master);
+    let osc: OscillatorNode | null = null;
+    let filter: BiquadFilterNode | null = null;
+    let src: AudioScheduledSourceNode;
+    if (kind === 'noise') {
+      const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let seed = 7654321;
+      for (let i = 0; i < data.length; i++) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        data[i] = seed / 2147483648 - 1;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+      filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = freq;
+      noise.connect(filter).connect(env);
+      src = noise;
+    } else {
+      osc = ctx.createOscillator();
+      osc.type = kind;
+      osc.frequency.value = freq;
+      osc.connect(env);
+      src = osc;
+    }
+    src.start();
+    let stopped = false;
+    return {
+      set(level, f) {
+        if (stopped || !ctx) return;
+        env.gain.setTargetAtTime(Math.min(1, Math.max(0, level)) * 0.5, ctx.currentTime, 0.04);
+        if (f !== undefined) (osc ? osc.frequency : filter!.frequency).setTargetAtTime(f, ctx.currentTime, 0.04);
+      },
+      stop() {
+        if (stopped || !ctx) return;
+        stopped = true;
+        env.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+        src.stop(ctx.currentTime + 0.2);
+        setTimeout(() => env.disconnect(), 400);
+      },
+    };
+  } catch {
+    return silent;
+  }
+}
 
 /** Play a short interface sound. Safe to call before the student has clicked anything (it stays silent until then). */
 export function play(name: SoundName): void {

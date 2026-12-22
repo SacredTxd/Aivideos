@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place } from '../../../core/geo';
 import { TAU, clamp, smooth } from '../../../core/math';
 import { LAYOUT } from '../layout';
-import { QUAY_X, hangarLocal, tintAt } from './ground';
+import { QUAY_X, onHallGround, tintAt } from './ground';
 import { scaleUV, type Kit } from './kit';
 
 const L = LAYOUT;
@@ -54,7 +54,7 @@ function hedges(k: Kit): void {
   // north, either side of the building
   hedge(k, B.minX - e, B.minZ - e, bd.x - bd.width / 2 - 0.2, B.minZ - e);
   hedge(k, bd.x + bd.width / 2 + 0.2, B.minZ - e, B.maxX + e, B.minZ - e);
-  // east and west, with a gap behind each gateway and short returns to its posts
+  // east and west, with a gap where the path runs on to a hall and short returns either side of it
   for (const s of [-1, 1]) {
     const x = s * (B.maxX + e);
     hedge(k, x, B.minZ - e, x, -2.65);
@@ -68,9 +68,12 @@ function hedges(k: Kit): void {
 
   // tall unseen walls keep the player inside
   const wall = (x: number, z: number, w: number, d: number) => k.colliders.push(boxCollider(x, 2, z, w, 4, d));
-  wall(B.minX - 0.5, (B.minZ + B.maxZ) / 2, 1, B.maxZ - B.minZ + 2);
-  wall(B.maxX + 0.5, (B.minZ + B.maxZ) / 2, 1, B.maxZ - B.minZ + 2);
-  wall(0, B.maxZ + 0.5, B.maxX - B.minX + 2, 1);
+  // (open where the paths run on to the halls; each hall closes its own ground)
+  for (const x of [B.minX - 0.5, B.maxX + 0.5]) {
+    wall(x, (B.minZ - 1 - 2.65) / 2, 1, -2.65 - (B.minZ - 1));
+    wall(x, (4.65 + B.maxZ + 1) / 2, 1, B.maxZ + 1 - 4.65);
+  }
+  for (const s of [-1, 1]) wall(s * (3.65 + B.maxX + 1) / 2, B.maxZ + 0.5, B.maxX + 1 - 3.65, 1);
   wall(-26.5, B.minZ - 0.5, 23, 1);
   wall(26.5, B.minZ - 0.5, 23, 1);
 }
@@ -352,15 +355,15 @@ function beds(k: Kit): void {
 function lawn(x: number, z: number): boolean {
   if (inRect(L.plaza, x, z, 0.15) || inRect(L.promenade, x, z, 0.15) || x < -39.4 || x > 52 || z > 48) return false;
   if (Math.abs(x) < L.mainPath.maxX + 0.15 && z > 0) return false;
+  // the promenade runs on through the hedge to the hangar and the dock
+  if (z > L.promenade.minZ - 0.15 && z < L.promenade.maxZ + 0.15 && Math.abs(x) < 39.5) return false;
   if (x > L.garden.maxX - 0.2 && x < L.playground.minX + 0.2 && Math.abs(z - L.linkZ) < 1.35) return false;
   if (inRect(L.garden, x, z, 0.5) || inRect(L.playground, x, z, 0.5)) return false;
   if (Math.abs(x - L.building.x) < L.building.width / 2 + 0.6 && z < L.building.front + 0.2) return false;
   if (Math.abs(x) > 5.4 && Math.abs(x) < 27.6 && z > 3.3 && z < 5.2) return false; // flower beds
   // under the hedges and across the gateway aprons
   if ((Math.abs(x) > B.maxX + 0.1 && Math.abs(x) < B.maxX + 1.1) || (z > B.maxZ + 0.1 && z < B.maxZ + 1.1) || (z < B.minZ - 0.1 && z > B.minZ - 1.1)) return false;
-  const [hx, hz] = hangarLocal(x, z);
-  if (hx > -4 && ((hx < 21 && Math.abs(hz) < 9) || (hx > 16 && hx < 63 && Math.abs(hz) < 18))) return false; // apron and hangar
-  return true;
+  return !onHallGround(x, z, 0.3);
 }
 
 function grass(k: Kit): void {
@@ -438,8 +441,7 @@ export function buildPlants(k: Kit): void {
     const d = 54 + R() * 44;
     const x = Math.cos(a) * d * 1.08;
     const z = 7 + Math.sin(a) * d * 0.92;
-    const [hx, hz] = hangarLocal(x, z);
-    if (x < QUAY_X + 6 || (hx > -12 && hx < 72 && Math.abs(hz) < 27) || (Math.abs(x - 15) < 26 && z > 100)) continue;
+    if (x < QUAY_X + 6 || onHallGround(x, z, 5)) continue;
     if (inRect({ minX: B.minX - 9, maxX: B.maxX + 9, minZ: B.minZ - 18, maxZ: B.maxZ + 9 }, x, z)) continue;
     if (R() < 0.3) palm(k, x, z, 8 + R() * 3, false);
     else rainTree(k, x, z, 0.85 + R() * 0.5, true);

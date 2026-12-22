@@ -60,7 +60,7 @@ function buildStands(underside: number, drop: number): { fixed: THREE.Mesh; movi
 }
 
 export const createBalanceRush: MiniFactory = (ctx, seed) => {
-  const rig = ctx.hall.seesaw;
+  const rig = ctx.rig as SeesawRig;
   const game = MINIGAMES.find((g) => g.id === ID)!;
   const still = ctx.reducedMotion;
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
@@ -86,7 +86,7 @@ export const createBalanceRush: MiniFactory = (ctx, seed) => {
   /** where the player's crate is drawn while it is held: it follows the pointer and settles on a mark when let go */
   let held = 0;
   let shotFor = 0;
-  let shot: CameraShot = ctx.hall.seesawShot;
+  let shot: CameraShot = ctx.shot;
   let flashFor: Outcome | null = null;
   let flash: MiniHud['flash'] = null;
 
@@ -192,7 +192,7 @@ export const createBalanceRush: MiniFactory = (ctx, seed) => {
     get shot() {
       if (shotFor !== ctx.camera.aspect) {
         shotFor = ctx.camera.aspect;
-        shot = fitShot(ctx.hall.seesawShot, shotFor);
+        shot = fitShot(ctx.shot, shotFor);
       }
       return shot;
     },

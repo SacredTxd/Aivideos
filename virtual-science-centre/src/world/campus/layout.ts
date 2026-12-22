@@ -1,5 +1,7 @@
 // Where everything on the campus sits, in metres. +x is east, +z is south. Both the grey-box campus and the
 // finished one build from these numbers, so quests, stations and tests keep working when the art changes.
+import type { Anchor } from '../../core/types';
+
 export const LAYOUT = {
   /** walkable area; a hedge or wall closes every side */
   bounds: { minX: -38, maxX: 38, minZ: -19, maxZ: 34 },
@@ -11,9 +13,9 @@ export const LAYOUT = {
   plaza: { minX: -13, maxX: 13, minZ: -19, maxZ: -1 },
   /** centre sign with the campus map */
   totem: { x: 0, z: -7 },
-  /** east-west promenade, 4 m wide, joining the two side gateways */
+  /** east-west promenade, 4 m wide, running on to the hangar in the east and the dock in the west */
   promenade: { minX: -36, maxX: 36, minZ: -1, maxZ: 3 },
-  /** main path south to the launch pad gateway, 4 m wide */
+  /** main path south to the launch pad, 4 m wide */
   mainPath: { minX: -2, maxX: 2, minZ: 3, maxZ: 31 },
   /** herb garden and playground, either side of the main path, with a short link path each at z = 15 */
   garden: { minX: -28, maxX: -5, minZ: 6, maxZ: 24 },
@@ -31,10 +33,15 @@ export const LAYOUT = {
   leaderboard: { x: -3.6, z: -8.2, yaw: Math.PI - 0.45 },
   swing: { x: 23, z: 18 },
   hotBench: { x: 9, z: 9 },
-  gateways: [
-    { id: 'plane', name: 'Aviation hangar', x: 36.5, z: 1, yaw: -Math.PI / 2 },
-    { id: 'rocket', name: 'Launch pad', x: 0, z: 32.5, yaw: Math.PI },
-    { id: 'ocean', name: 'Deep sea dock', x: -36.5, z: 1, yaw: Math.PI / 2 },
+  /**
+   * The three halls. x and z are where each path leaves the campus through a gap in the hedge (7.3 m wide to
+   * the east and west, between z = -2.65 and 4.65; 7.3 m wide to the south, between x = -3.65 and 3.65).
+   * `area` is the level ground the hall stands on. To the west the land ends at the quay, x = -57; the sea lies beyond.
+   */
+  halls: [
+    { id: 'plane', name: 'Aviation hangar', x: 38.6, z: 1, yaw: -Math.PI / 2, area: { minX: 39.2, maxX: 113, minZ: -31, maxZ: 33 } },
+    { id: 'rocket', name: 'Launch pad', x: 0, z: 34.6, yaw: Math.PI, area: { minX: -36, maxX: 36, minZ: 35.2, maxZ: 105 } },
+    { id: 'ocean', name: 'Deep sea dock', x: -38.6, z: 1, yaw: Math.PI / 2, area: { minX: -113, maxX: -39.2, minZ: -31, maxZ: 33 } },
   ],
   npcs: [
     { id: 'guide', name: 'Kai', role: 'Centre guide', x: 2.8, z: -8.2, yaw: -0.5 },
@@ -50,4 +57,19 @@ export const LAYOUT = {
   ],
 } as const;
 
-export type GatewayId = (typeof LAYOUT.gateways)[number]['id'];
+
+/**
+ * Where each outdoor exhibit stands, by station id (the seesaw is older than this list and has its own
+ * entries above). A station's ring position is `ringOf(CAMPUS_ANCHORS[id])`.
+ */
+export const CAMPUS_ANCHORS: Record<string, Anchor> = {
+  /** the hand generator on the east side of the forecourt, its handle towards the middle (the pool is on the west side) */
+  'campus-generator': { x: 6.8, y: 0, z: -12.6, yaw: -Math.PI / 2 },
+  /** playground */
+  'campus-swing': { x: 23, y: 0, z: 18, yaw: 0 },
+  'campus-hot-bench': { x: 9, y: 0, z: 9, yaw: 0 },
+  /** herb garden and pond */
+  'campus-butterfly-pea': { x: -24, y: 0, z: 20.5, yaw: Math.PI },
+  'campus-pandan': { x: -22, y: 0, z: 8, yaw: 0 },
+  'campus-pond': { x: -9, y: 0, z: 9, yaw: 0 },
+};

@@ -1,5 +1,5 @@
 // Map (M): a plan of the campus drawn from the layout, north up, with the student, the characters,
-// the station, the herbs found so far and the hall gateways.
+// the station, the herbs found so far and the ways to the halls.
 import { QUESTS } from '../../game/data';
 import { currentStep, questStatus } from '../../game/quests';
 import type { SaveData } from '../../progress/store';
@@ -71,7 +71,7 @@ function rect(r: Rect, cls: string, rx = 0.6): SVGElement {
 function plan(): SVGElement {
   const building: Rect = { minX: B.x - B.width / 2, maxX: B.x + B.width / 2, minZ: B.front - B.depth, maxZ: B.front };
   const beds = L.herbs.map((b) => svg('rect', { x: b.x - 1.3, y: b.z - 0.7, width: 2.6, height: 1.4, rx: 0.3, class: 'vsc-map-bed' }));
-  const gates = L.gateways.map((g) => {
+  const gates = L.halls.map((g) => {
     const side = Math.abs(Math.sin(g.yaw)) > 0.5;
     return svg('rect', { x: g.x - (side ? 0.7 : 2.8), y: g.z - (side ? 2.8 : 0.7), width: side ? 1.4 : 5.6, height: side ? 5.6 : 1.4, rx: 0.5, class: 'vsc-map-gate' });
   });
@@ -123,7 +123,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         // the two area names sit on the grass strip just north of each area, clear of the markers inside
         label((L.garden.minX + L.garden.maxX) / 2, L.garden.minZ - 1.5, 'Herb garden', 'is-area'),
         label((L.playground.minX + L.playground.maxX) / 2, L.playground.minZ - 1.5, 'Playground', 'is-area'),
-        ...L.gateways.map((g) => label(g.x, g.z, g.name, `is-gate is-${g.id}`)),
+        ...L.halls.map((g) => label(g.x, g.z, g.name, `is-gate is-${g.id}`)),
         ...L.herbs.filter((b) => found.has(b.id)).map((b) => at(b.x, b.z, h('span', { class: 'vsc-map-herb', attrs: { title: b.name, role: 'img', 'aria-label': `${b.name}, found`, 'data-test': `map-herb-${b.id}` } }, icon(ICON.leaf, 14)))),
         ...stations.map((s) => {
           const done = !!save.stamps[s.id];
@@ -149,7 +149,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         legendItem(h('span', { class: 'vsc-map-station is-sample' }), 'Station'),
         legendItem(h('span', { class: 'vsc-map-station is-done is-sample' }, icon(ICON.tick, 14)), 'Station stamped'),
         legendItem(h('span', { class: 'vsc-map-herb is-sample' }, icon(ICON.leaf, 14)), 'Herb found'),
-        legendItem(h('span', { class: 'vsc-map-gate-sample' }), 'Hall gateway, opening soon'),
+        legendItem(h('span', { class: 'vsc-map-gate-sample' }), 'Way to a hall'),
       );
 
       const scale = h('span', { class: 'vsc-map-scale', text: '10 m' });

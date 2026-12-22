@@ -1,15 +1,42 @@
 // Sky, sun and haze: a shader dome with drifting clouds, one shadow-casting sun, a soft fill and distant hills.
 import * as THREE from 'three';
 import { fbm } from '../../../core/textures';
-import type { Ctx, Quality } from '../../../core/types';
+import type { Atmosphere, Ctx, Quality } from '../../../core/types';
 import type { Materials } from './materials';
 
 /** Direction towards the sun: late morning, from the south-east. */
 export const SUN_DIR = new THREE.Vector3(0.5, 0.78, 0.4).normalize();
 
-export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, mats: Materials) {
-  scene.background = new THREE.Color().setRGB(0.62, 0.74, 0.9);
-  scene.fog = new THREE.FogExp2(new THREE.Color().setRGB(0.74, 0.83, 0.93).getHex(), 0.0042);
+/** Light and air outdoors on the campus. Halls change parts of it while the student is inside. */
+export const OUTDOORS: Atmosphere = {
+  fog: new THREE.Color().setRGB(0.74, 0.83, 0.93).getHex(),
+  fogDensity: 0.0042,
+  exposure: 1,
+  sun: 3.4,
+  fill: 0.55,
+  fillSky: 0xc4dcff,
+  fillGround: 0x7a8660,
+  sky: true,
+  background: new THREE.Color().setRGB(0.62, 0.74, 0.9).getHex(),
+  lamps: [],
+};
+
+/** Half the width of the square of ground the sun's shadow map covers; it follows the student. */
+const SHADOW_HALF = 47;
+
+export interface Sky {
+  setQuality(q: Quality): void;
+  /** keep the shadow map centred on the student */
+  follow(at: THREE.Vector3): void;
+  /** set the light and air; the world calls this every frame with a blend */
+  apply(a: Atmosphere): void;
+}
+
+export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, mats: Materials): Sky {
+  const background = new THREE.Color(OUTDOORS.background);
+  scene.background = background;
+  const fog = new THREE.FogExp2(OUTDOORS.fog, OUTDOORS.fogDensity);
+  scene.fog = fog;
 
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -58,30 +85,73 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
   hills.renderOrder = -9;
   parent.add(hills);
 
-  const sun = new THREE.DirectionalLight(0xfff0d8, 3.4);
+  const sun = new THREE.DirectionalLight(0xfff0d8, OUTDOORS.sun);
   const target = new THREE.Vector3(0, 0, 6);
   sun.position.copy(target).addScaledVector(SUN_DIR, 120);
   sun.target.position.copy(target);
   sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -47, right: 47, top: 47, bottom: -47, near: 30, far: 220 });
+  Object.assign(sun.shadow.camera, { left: -SHADOW_HALF, right: SHADOW_HALF, top: SHADOW_HALF, bottom: -SHADOW_HALF, near: 30, far: 220 });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.04;
-  const fill = new THREE.HemisphereLight(0xc4dcff, 0x7a8660, 0.55);
+  const fill = new THREE.HemisphereLight(OUTDOORS.fillSky, OUTDOORS.fillGround, OUTDOORS.fill);
   parent.add(sun, sun.target, fill);
+
+  // three lamps for the halls. They stay in the scene with no strength, so shaders are built once.
+  const lamps = [0, 1, 2].map(() => {
+    const l = new THREE.PointLight(0xffffff, 0, 30, 1.6);
+    l.position.set(0, -50, 0);
+    parent.add(l);
+    return l;
+  });
+
+  // the shadow map moves with the student in whole texels, so shadow edges do not crawl
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), SUN_DIR).normalize();
+  const up = new THREE.Vector3().crossVectors(SUN_DIR, right).normalize();
+  let shadows = true;
 
   return {
     setQuality(q: Quality) {
+      shadows = q.shadows;
       sun.castShadow = q.shadows;
       if (sun.shadow.mapSize.x !== q.shadowSize) {
         sun.shadow.mapSize.set(q.shadowSize, q.shadowSize);
         sun.shadow.map?.dispose();
         sun.shadow.map = null;
       }
-      // without shadows the fill carries a little more of the light
-      fill.intensity = q.shadows ? 0.55 : 0.75;
       ctx.renderer.shadowMap.needsUpdate = true;
+    },
+    follow(at: THREE.Vector3) {
+      const texel = (SHADOW_HALF * 2) / sun.shadow.mapSize.x;
+      const x = at.dot(right);
+      const y = at.dot(up);
+      target.copy(at).addScaledVector(right, Math.round(x / texel) * texel - x).addScaledVector(up, Math.round(y / texel) * texel - y);
+      sun.target.position.copy(target);
+      sun.position.copy(target).addScaledVector(SUN_DIR, 120);
+      sun.target.updateMatrixWorld();
+    },
+    apply(a: Atmosphere) {
+      fog.color.setHex(a.fog);
+      fog.density = a.fogDensity;
+      background.setHex(a.background);
+      sun.intensity = a.sun;
+      // without shadows the fill carries a little more of the light
+      fill.intensity = a.fill * (shadows ? 1 : 1.36);
+      fill.color.setHex(a.fillSky);
+      fill.groundColor.setHex(a.fillGround);
+      sky.visible = hills.visible = a.sky;
+      lamps.forEach((l, i) => {
+        const d = a.lamps[i];
+        if (!d) {
+          l.intensity = 0;
+          return;
+        }
+        l.position.set(...d.position);
+        l.color.setHex(d.colour);
+        l.intensity = d.intensity;
+        l.distance = d.distance;
+      });
     },
   };
 }
