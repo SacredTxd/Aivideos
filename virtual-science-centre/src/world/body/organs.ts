@@ -15,10 +15,10 @@ import { face, hollow, sheet, skin, tube, type P2, type P3 } from './shapes';
 
 export const BLUE = 0x3f78d8;
 export const RED = 0xd9483b;
-const MUSCLE = 0xcf5a55;
-const CUT = 0xeea79c;
-const BLUE_ROOM = 0x9dbcf0;
-const RED_ROOM = 0xf0948a;
+const MUSCLE = 0xc24c4b;
+const CUT = 0xe38c82;
+const BLUE_ROOM = 0x86abea;
+const RED_ROOM = 0xea7d73;
 const VALVE = 0xf6ead2;
 const LUNG = 0xf3a7b4;
 const BONE = 0xf1ead9;

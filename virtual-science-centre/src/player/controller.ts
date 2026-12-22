@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import type { ExtendedTriangle, MeshBVH } from 'three-mesh-bvh';
 import type { InputFrame } from '../core/input';
 import { clamp, damp, lerpAngle, smooth } from '../core/math';
-import type { CameraShot } from '../core/types';
+import type { CameraShot, SwimWater } from '../core/types';
 
 export const PLAYER_RADIUS = 0.3;
 export const PLAYER_HEIGHT = 1.7;
@@ -36,6 +36,11 @@ export class Player {
   seat: THREE.Object3D | null = null;
   /** both arms in the air, as on a ride's drop */
   armsUp = false;
+  /** water the student is swimming in (set by a hall), or null on land */
+  swim: SwimWater | null = null;
+  /** while swimming: how far the body lies forward, in radians from upright, and how hard the legs kick, 0..1 */
+  swimTilt = 0;
+  swimKick = 0;
   /** 1 on Earth. A hall may change it while the student is in a low-gravity room. */
   gravityScale = 1;
   /** 1 on foot. A hall may slow the student down, e.g. wading under water. */
@@ -47,6 +52,10 @@ export class Player {
   look: LookSettings = { sensitivity: 1, invert: false, reducedMotion: false };
 
   private vy = 0;
+  private readonly swimV = new THREE.Vector3();
+  /** the camera eases between its land and its swimming rules: 0 on land, 1 in the water */
+  private swimCam = 0;
+  private wasWater: SwimWater | null = null;
   private air = 0;
   private wantJump = false;
   private goal: THREE.Vector3 | null = null;
@@ -86,6 +95,11 @@ export class Player {
     this.vy = 0;
     this.goal = null;
     this.speed = 0;
+    // a teleport takes the student out of the water
+    this.swim = null;
+    this.swimV.set(0, 0, 0);
+    this.swimCam = 0;
+    this.wasWater = null;
   }
 
   /** Walk in a straight line to a point on the ground (click or tap to move). */
@@ -124,8 +138,14 @@ export class Player {
     const k = 0.0045 * this.look.sensitivity;
     if (!this.inShot) {
       this.camYaw -= input.lookX * k;
-      this.camPitch = clamp(this.camPitch + input.lookY * k * (this.look.invert ? -1 : 1), -0.25, 1.25);
+      // a swimmer can also look up at the surface from below
+      this.camPitch = clamp(this.camPitch + input.lookY * k * (this.look.invert ? -1 : 1), this.swim ? -1.1 : -0.25, 1.25);
       this.camDist = clamp(this.camDist * (1 + input.zoom * 0.1), 2.2, 9);
+    }
+
+    if (this.swim && !this.kinematic) {
+      this.updateSwim(dt, input, this.swim);
+      return;
     }
 
     // --- wish direction, relative to the camera
@@ -172,6 +192,12 @@ export class Player {
       this.vy = 0;
       this.speed = 0;
       this.grounded = true;
+      // carried through the water (down a ladder, say): upright and still
+      if (this.swim) {
+        this.swimV.set(0, 0, 0);
+        this.swimTilt += (0 - this.swimTilt) * damp(4, dt);
+        this.swimKick += (0 - this.swimKick) * damp(4, dt);
+      }
       this.updateCamera(dt);
       return;
     }
@@ -192,6 +218,52 @@ export class Player {
     }
     if (this.position.y < -60) this.teleport(0, 0, this.facing, 2);
 
+    this.updateCamera(dt);
+  }
+
+  /** Swimming: movement in three dimensions with neutral buoyancy and drag, inside the water's own limits. */
+  private updateSwim(dt: number, input: InputFrame, water: SwimWater): void {
+    this.goal = null;
+    this.wantJump = false;
+    this.vy = 0;
+    this.grounded = true;
+    const v = this.swimV;
+    let wx = 0;
+    let wy = 0;
+    let wz = 0;
+    const mag = Math.min(1, Math.hypot(input.moveX, input.moveY));
+    if (!this.frozen) {
+      if (mag > 0.12) {
+        const fx = -Math.sin(this.camYaw);
+        const fz = -Math.cos(this.camYaw);
+        const mx = fx * input.moveY - fz * input.moveX;
+        const mz = fz * input.moveY + fx * input.moveX;
+        const top = ((input.run ? water.fast : water.speed) * mag) / Math.max(1e-4, Math.hypot(mx, mz));
+        wx = mx * top;
+        wz = mz * top;
+      }
+      wy = input.rise * water.rise;
+    }
+    // drag: the swimmer gathers speed gently and glides to rest
+    const ease = damp(water.drag, dt);
+    v.x += (wx - v.x) * ease;
+    v.y += (wy - v.y) * ease;
+    v.z += (wz - v.z) * ease;
+    const before = this.tmp2.copy(this.position);
+    const steps = 3;
+    for (let i = 0; i < steps; i++) {
+      this.position.addScaledVector(v, dt / steps);
+      water.confine(this.position, this.swimTilt);
+    }
+    // what the limits took away is not carried on as speed
+    if (dt > 1e-5) v.copy(this.position).sub(before).divideScalar(dt);
+    const flat = Math.hypot(v.x, v.z);
+    this.speed = flat;
+    if (flat > 0.25) this.facing = lerpAngle(this.facing, Math.atan2(v.x, v.z), damp(5, dt));
+    // lying forward when under way, upright when still; nose down to dive, more upright to rise
+    const tilt = clamp(1.35 * smooth(0.1, water.speed * 0.8, flat) - 0.9 * Math.atan2(v.y, Math.max(flat, 0.6)), -0.15, 1.9);
+    this.swimTilt += (tilt - this.swimTilt) * damp(3.5, dt);
+    this.swimKick += (clamp(v.length() / water.speed, 0, 1) - this.swimKick) * damp(4, dt);
     this.updateCamera(dt);
   }
 
@@ -239,7 +311,16 @@ export class Player {
 
   private updateCamera(dt: number): void {
     const cam = this.camera;
-    const head = this.head.set(this.position.x, this.position.y + LOOK_HEIGHT, this.position.z);
+    // in the water the camera looks at the middle of the body and keeps under the surface; it eases in and out of that
+    if (this.swim) this.wasWater = this.swim;
+    this.swimCam += ((this.swim ? 1 : 0) - this.swimCam) * damp(5, dt);
+    if (!this.swim && this.swimCam < 0.002) {
+      this.swimCam = 0;
+      this.wasWater = null;
+    }
+    const water = this.wasWater;
+    if (!this.swim && this.camPitch < -0.25) this.camPitch += (-0.25 - this.camPitch) * damp(6, dt);
+    const head = this.head.set(this.position.x, this.position.y + LOOK_HEIGHT + (water ? (water.middle - LOOK_HEIGHT) * this.swimCam : 0), this.position.z);
     const cp = Math.cos(this.camPitch);
     const dir = this.tmp.set(Math.sin(this.camYaw) * cp, Math.sin(this.camPitch), Math.cos(this.camYaw) * cp);
     // shorten the boom if the collision mesh is in the way
@@ -249,7 +330,12 @@ export class Player {
     const free = hit && hit.distance < this.camDist + 0.3 ? Math.max(0.6, hit.distance - 0.3) : this.camDist;
     this.boom = free < this.boom ? free : this.boom + (free - this.boom) * damp(4, dt);
     this.followPos.copy(head).addScaledVector(dir, this.boom);
-    if (this.followPos.y < this.position.y + 0.25) this.followPos.y = this.position.y + 0.25;
+    if (water) {
+      const y = this.followPos.y;
+      water.confineCamera(this.followPos);
+      this.followPos.y = y + (this.followPos.y - y) * this.swimCam;
+    }
+    if (!this.swim && this.followPos.y < this.position.y + 0.25) this.followPos.y = this.position.y + 0.25;
 
     const rate = this.look.reducedMotion ? 6 : 1.4;
     this.shotMix = clamp(this.shotMix + (this.shotOn ? dt : -dt) * rate, 0, 1);

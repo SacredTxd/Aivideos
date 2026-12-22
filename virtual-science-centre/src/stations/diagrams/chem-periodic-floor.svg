@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="cp-title cp-desc" font-family="inherit" font-size="13">
+  <title id="cp-title">Lithium, sodium and potassium each have one valence electron</title>
+  <desc id="cp-desc">Three shell diagrams in a row. Lithium has the electronic structure 2.1, sodium 2.8.1 and potassium 2.8.8.1. In each, the single electron in the outer shell is marked: one valence electron, so all three are in Group 1 and react in the same way with water. An arrow under them points from lithium to potassium: more reactive down the group.</desc>
+  <g fill="none" stroke="#0b6f8c" stroke-width="1.5">
+    <!-- lithium: 2.1 -->
+    <circle cx="56" cy="92" r="16"/>
+    <circle cx="56" cy="92" r="28"/>
+    <!-- sodium: 2.8.1 -->
+    <circle cx="170" cy="92" r="16"/>
+    <circle cx="170" cy="92" r="28"/>
+    <circle cx="170" cy="92" r="40"/>
+    <!-- potassium: 2.8.8.1 -->
+    <circle cx="298" cy="92" r="16"/>
+    <circle cx="298" cy="92" r="28"/>
+    <circle cx="298" cy="92" r="40"/>
+    <circle cx="298" cy="92" r="52"/>
+  </g>
+  <g fill="#c9553d">
+    <circle cx="56" cy="92" r="9"/>
+    <circle cx="170" cy="92" r="9"/>
+    <circle cx="298" cy="92" r="9"/>
+  </g>
+  <g fill="#ffffff" font-size="8" font-weight="700" text-anchor="middle">
+    <text x="56" y="95">3+</text>
+    <text x="170" y="95">11+</text>
+    <text x="298" y="95">19+</text>
+  </g>
+  <!-- inner electrons -->
+  <g fill="#14213a">
+    <circle cx="56" cy="76" r="3"/><circle cx="56" cy="108" r="3"/>
+    <circle cx="170" cy="76" r="3"/><circle cx="170" cy="108" r="3"/>
+    <circle cx="170" cy="64" r="3"/><circle cx="189.800" cy="72.200" r="3"/><circle cx="198" cy="92" r="3"/><circle cx="189.800" cy="111.800" r="3"/>
+    <circle cx="170" cy="120" r="3"/><circle cx="150.200" cy="111.800" r="3"/><circle cx="142" cy="92" r="3"/><circle cx="150.200" cy="72.200" r="3"/>
+    <circle cx="298" cy="76" r="3"/><circle cx="298" cy="108" r="3"/>
+    <circle cx="298" cy="64" r="3"/><circle cx="317.800" cy="72.200" r="3"/><circle cx="326" cy="92" r="3"/><circle cx="317.800" cy="111.800" r="3"/>
+    <circle cx="298" cy="120" r="3"/><circle cx="278.200" cy="111.800" r="3"/><circle cx="270" cy="92" r="3"/><circle cx="278.200" cy="72.200" r="3"/>
+    <circle cx="298" cy="52" r="3"/><circle cx="326.300" cy="63.700" r="3"/><circle cx="338" cy="92" r="3"/><circle cx="326.300" cy="120.300" r="3"/>
+    <circle cx="298" cy="132" r="3"/><circle cx="269.700" cy="120.300" r="3"/><circle cx="258" cy="92" r="3"/><circle cx="269.700" cy="63.700" r="3"/>
+  </g>
+  <!-- the one valence electron of each -->
+  <g fill="#b5451b" stroke="#b5451b" stroke-width="1">
+    <circle cx="56" cy="64" r="4"/>
+    <circle cx="170" cy="52" r="4"/>
+    <circle cx="298" cy="40" r="4"/>
+  </g>
+  <g fill="#14213a" text-anchor="middle">
+    <text x="56" y="164" font-weight="700">lithium</text>
+    <text x="56" y="180">2.1</text>
+    <text x="170" y="164" font-weight="700">sodium</text>
+    <text x="170" y="180">2.8.1</text>
+    <text x="298" y="164" font-weight="700">potassium</text>
+    <text x="298" y="180">2.8.8.1</text>
+  </g>
+  <text x="180" y="20" text-anchor="middle" fill="#b5451b" font-weight="700">one valence electron each: Group 1</text>
+  <line x1="40" y1="204" x2="312" y2="204" stroke="#14213a" stroke-width="2"/>
+  <path d="M312 198 L324 204 L312 210 z" fill="#14213a"/>
+  <text x="180" y="224" text-anchor="middle" fill="#14213a">more reactive down the group</text>
+  <text x="180" y="246" text-anchor="middle" fill="#14213a" font-size="11">2Na(s) + 2H₂O(l) → 2NaOH(aq) + H₂(g)</text>
+</svg>

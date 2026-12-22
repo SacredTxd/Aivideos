@@ -32,6 +32,11 @@ export interface AvatarState {
   seated?: boolean;
   /** both arms in the air, as on a ride's drop */
   armsUp?: boolean;
+  /**
+   * Swimming: leave it out on land. 0 is treading water, 1 is kicking along at full speed. The game lays the
+   * character forward itself; this only moves the limbs and lifts the head.
+   */
+  swim?: number;
 }
 
 export interface Avatar {

@@ -107,16 +107,16 @@ export function buildBodyHall(h: HallCtx): Zone {
       air.background = 0xece2e2;
       air.fogDensity = 0.0016;
       // with no shadows the sun would shine straight through the roof, so it is turned down instead
-      air.sun = shadows ? 2.2 : 0.7;
-      air.fill = shadows ? 1.25 : 1.4;
+      air.sun = shadows ? 1.7 : 0.55;
+      air.fill = shadows ? 0.82 : 0.95;
       air.fillSky = 0xfff7f3;
       air.fillGround = 0xd2c6c2;
-      air.exposure = 1.02;
+      air.exposure = 0.96;
       // one lamp stays over the student; one hangs before the heart and one over the genes gallery
       air.lamps = [
-        { position: [p.x, Math.min(H.height - 1.2, p.y + 6.5), p.z], colour: 0xfff4ea, intensity: 30, distance: 26 },
-        { position: [HEART.x, 8.8, HEART.face + 6], colour: 0xfff4ea, intensity: 70, distance: 44 },
-        { position: [HELIX.x, 9, HELIX.z + 2], colour: 0xfff4ea, intensity: 70, distance: 44 },
+        { position: [p.x, Math.min(H.height - 1.2, p.y + 6.5), p.z], colour: 0xfff4ea, intensity: 20, distance: 26 },
+        { position: [HEART.x, 8.8, HEART.face + 6], colour: 0xfff4ea, intensity: 46, distance: 44 },
+        { position: [HELIX.x, 9, HELIX.z + 2], colour: 0xfff4ea, intensity: 46, distance: 44 },
       ];
       return air;
     },

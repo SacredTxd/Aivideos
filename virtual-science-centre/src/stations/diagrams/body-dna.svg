@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="dna-t dna-d" font-family="inherit" font-size="11">
+  <title id="dna-t">DNA: a double helix of two strands of nucleotides, paired by their bases</title>
+  <desc id="dna-d">On the left, a double helix: two strands twisted round each other, joined by pairs of bases. On the right, a short stretch untwisted to show its parts. Each strand is a chain of nucleotides. One nucleotide is outlined: a phosphate group, a sugar and a base. The bases of the two strands pair up: A with T, and C with G. A gene is a sequence of nucleotides that codes for a polypeptide.</desc>
+
+  <text x="180" y="15" text-anchor="middle" fill="#14213a" font-weight="700" font-size="12.5">Two strands of nucleotides, paired by their bases</text>
+
+  <!-- the double helix -->
+  <g stroke-width="4" stroke-linecap="round">
+    <path d="M33 50H60" stroke="#2e9e5b"/><path d="M60 50H87" stroke="#d9483b"/>
+    <path d="M40 62H60" stroke="#2f7fe0"/><path d="M60 62H80" stroke="#d98f00"/>
+    <path d="M40 98H60" stroke="#d9483b"/><path d="M60 98H80" stroke="#2e9e5b"/>
+    <path d="M32 110H60" stroke="#d98f00"/><path d="M60 110H88" stroke="#2f7fe0"/>
+    <path d="M40 122H60" stroke="#2e9e5b"/><path d="M60 122H80" stroke="#d9483b"/>
+    <path d="M40 158H60" stroke="#2f7fe0"/><path d="M60 158H80" stroke="#d98f00"/>
+    <path d="M32 170H60" stroke="#d9483b"/><path d="M60 170H88" stroke="#2e9e5b"/>
+    <path d="M40 182H60" stroke="#d98f00"/><path d="M60 182H80" stroke="#2f7fe0"/>
+    <path d="M36 214H60" stroke="#2e9e5b"/><path d="M60 214H84" stroke="#d9483b"/>
+  </g>
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <path d="M30 40C30 70 90 80 90 110S30 150 30 170S90 200 90 226" stroke="#4f66a8"/>
+    <path d="M90 40C90 70 30 80 30 110S90 150 90 170S30 200 30 226" stroke="#8257a8"/>
+  </g>
+  <text x="60" y="243" text-anchor="middle" fill="#14213a" font-weight="700">double helix</text>
+
+  <!-- a stretch untwisted: four pairs -->
+  <g stroke="#4a4f5a" stroke-width="2.5" fill="none">
+    <path d="M158 51L170 72L158 93L170 114L158 135L170 156L158 177L170 198"/>
+    <path d="M310 72L322 93L310 114L322 135L310 156L322 177L310 198L322 219"/>
+  </g>
+  <g fill="#f0c84a" stroke="#8a6d10" stroke-width="1">
+    <circle cx="158" cy="51" r="7"/><circle cx="158" cy="93" r="7"/><circle cx="158" cy="135" r="7"/><circle cx="158" cy="177" r="7"/>
+    <circle cx="322" cy="93" r="7"/><circle cx="322" cy="135" r="7"/><circle cx="322" cy="177" r="7"/><circle cx="322" cy="219" r="7"/>
+  </g>
+  <g fill="#cfc7e6" stroke="#6a5f93" stroke-width="1">
+    <path d="M170 61l10.5 7.6l-4 12.3h-13l-4-12.3z"/><path d="M170 103l10.5 7.6l-4 12.3h-13l-4-12.3z"/><path d="M170 145l10.5 7.6l-4 12.3h-13l-4-12.3z"/><path d="M170 187l10.5 7.6l-4 12.3h-13l-4-12.3z"/>
+    <path d="M310 61l10.5 7.6l-4 12.3h-13l-4-12.3z"/><path d="M310 103l10.5 7.6l-4 12.3h-13l-4-12.3z"/><path d="M310 145l10.5 7.6l-4 12.3h-13l-4-12.3z"/><path d="M310 187l10.5 7.6l-4 12.3h-13l-4-12.3z"/>
+  </g>
+  <!-- the base pairs: A with T, C with G -->
+  <rect x="183" y="61" width="56" height="22" rx="3" fill="#2e9e5b"/><rect x="241" y="61" width="56" height="22" rx="3" fill="#d9483b"/>
+  <rect x="183" y="103" width="56" height="22" rx="3" fill="#d9483b"/><rect x="241" y="103" width="56" height="22" rx="3" fill="#2e9e5b"/>
+  <rect x="183" y="145" width="56" height="22" rx="3" fill="#2f7fe0"/><rect x="241" y="145" width="56" height="22" rx="3" fill="#d98f00"/>
+  <rect x="183" y="187" width="56" height="22" rx="3" fill="#d98f00"/><rect x="241" y="187" width="56" height="22" rx="3" fill="#2f7fe0"/>
+  <g fill="#ffffff" font-weight="800" font-size="14" text-anchor="middle">
+    <text x="211" y="77">A</text><text x="269" y="77">T</text>
+    <text x="211" y="119">T</text><text x="269" y="119">A</text>
+    <text x="211" y="161">C</text><text x="269" y="161">G</text>
+    <text x="211" y="203">G</text><text x="269" y="203">C</text>
+  </g>
+
+  <!-- one nucleotide, and the names of its parts -->
+  <rect x="147" y="125" width="95" height="45" rx="6" fill="none" stroke="#14213a" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <g fill="#14213a">
+    <text x="143" y="145" text-anchor="end" font-weight="700">one</text>
+    <text x="143" y="158" text-anchor="end" font-weight="700">nucleotide</text>
+    <text x="176" y="40">phosphate group</text>
+    <text x="151" y="76" text-anchor="end">sugar</text>
+    <text x="240" y="56" text-anchor="middle">bases</text>
+  </g>
+  <path d="M166 46L173 41" stroke="#14213a" stroke-width="1" fill="none"/>
+  <path d="M153 72H158" stroke="#14213a" stroke-width="1" fill="none"/>
+
+  <text x="240" y="241" text-anchor="middle" fill="#14213a" font-weight="700">A pairs with T. C pairs with G.</text>
+  <text x="180" y="255" text-anchor="middle" fill="#5b6577" font-size="10.5">A gene is a sequence of nucleotides that codes for a polypeptide.</text>
+</svg>

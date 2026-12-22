@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="lungs-t lungs-d" font-family="inherit" font-size="11">
+  <title id="lungs-t">Breathing in and breathing out</title>
+  <desc id="lungs-d">Two drawings of the chest. Breathing in: the diaphragm contracts and flattens and the ribs move upwards and outwards, so the volume of the thoracic cavity increases, the air pressure in the lungs falls below atmospheric pressure and air is forced in. Breathing out: the diaphragm relaxes and arches upwards and the ribs move downwards and inwards, so the volume decreases, the air pressure in the lungs rises above atmospheric pressure and air is forced out.</desc>
+  <defs>
+    <marker id="lungs-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f5fb5"/></marker>
+    <marker id="lungs-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5382d"/></marker>
+  </defs>
+  <line x1="180" y1="8" x2="180" y2="252" stroke="#d6d0c4" stroke-width="1"/>
+
+  <!-- breathing in: a bigger chest, a flat diaphragm -->
+  <text x="90" y="15" text-anchor="middle" fill="#14213a" font-weight="700" font-size="13">Breathing in</text>
+  <path d="M38 62Q34 150 40 168H140Q146 150 142 62Q90 30 38 62z" fill="#fbf1ea" stroke="#7a6a58" stroke-width="1.5"/>
+  <g fill="none" stroke="#b9ab97" stroke-width="3" stroke-linecap="round">
+    <path d="M39 80Q64 86 84 84M39 104Q64 110 84 108M40 128Q64 134 84 132M141 80Q116 86 96 84M141 104Q116 110 96 108M140 128Q116 134 96 132"/>
+  </g>
+  <ellipse cx="66" cy="110" rx="21" ry="45" fill="#f3a3b5" stroke="#b2506b" stroke-width="1.2"/>
+  <ellipse cx="114" cy="110" rx="21" ry="45" fill="#f3a3b5" stroke="#b2506b" stroke-width="1.2"/>
+  <path d="M90 22V62M90 62L72 76M90 62L108 76" fill="none" stroke="#c9b29c" stroke-width="6" stroke-linecap="round"/>
+  <path d="M40 168Q90 160 140 168" fill="none" stroke="#b7654f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M112 30V52" stroke="#2f5fb5" stroke-width="2" marker-end="url(#lungs-a)"/>
+  <text x="118" y="38" fill="#2f5fb5" font-weight="700">air in</text>
+  <path d="M90 150V164" stroke="#b5382d" stroke-width="2" marker-end="url(#lungs-m)"/>
+  <path d="M30 122L22 104" stroke="#b5382d" stroke-width="2" marker-end="url(#lungs-m)"/>
+  <path d="M150 122L158 104" stroke="#b5382d" stroke-width="2" marker-end="url(#lungs-m)"/>
+  <g fill="#14213a" text-anchor="middle">
+    <text x="90" y="190">diaphragm contracts and flattens</text>
+    <text x="90" y="204">ribs move upwards and outwards</text>
+    <text x="90" y="222" font-weight="700">volume increases</text>
+    <text x="90" y="236" font-weight="700">pressure falls below</text>
+    <text x="90" y="250" font-weight="700">atmospheric: air forced in</text>
+  </g>
+
+  <!-- breathing out: a smaller chest, a domed diaphragm -->
+  <text x="270" y="15" text-anchor="middle" fill="#14213a" font-weight="700" font-size="13">Breathing out</text>
+  <path d="M226 66Q222 150 226 168H314Q318 150 314 66Q270 38 226 66z" fill="#fbf1ea" stroke="#7a6a58" stroke-width="1.5"/>
+  <g fill="none" stroke="#b9ab97" stroke-width="3" stroke-linecap="round">
+    <path d="M227 82Q248 96 264 98M227 106Q248 120 264 122M227 130Q248 144 264 146M313 82Q292 96 276 98M313 106Q292 120 276 122M313 130Q292 144 276 146"/>
+  </g>
+  <ellipse cx="250" cy="104" rx="16" ry="36" fill="#f3a3b5" stroke="#b2506b" stroke-width="1.2"/>
+  <ellipse cx="290" cy="104" rx="16" ry="36" fill="#f3a3b5" stroke="#b2506b" stroke-width="1.2"/>
+  <path d="M270 22V64M270 64L254 76M270 64L286 76" fill="none" stroke="#c9b29c" stroke-width="6" stroke-linecap="round"/>
+  <path d="M226 168Q270 132 314 168" fill="none" stroke="#b7654f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M292 52V30" stroke="#2f5fb5" stroke-width="2" marker-end="url(#lungs-a)"/>
+  <text x="298" y="46" fill="#2f5fb5" font-weight="700">air out</text>
+  <path d="M270 172V156" stroke="#b5382d" stroke-width="2" marker-end="url(#lungs-m)"/>
+  <path d="M212 104L220 122" stroke="#b5382d" stroke-width="2" marker-end="url(#lungs-m)"/>
+  <path d="M328 104L320 122" stroke="#b5382d" stroke-width="2" marker-end="url(#lungs-m)"/>
+  <g fill="#14213a" text-anchor="middle">
+    <text x="270" y="190">diaphragm relaxes and arches up</text>
+    <text x="270" y="204">ribs move downwards and inwards</text>
+    <text x="270" y="222" font-weight="700">volume decreases</text>
+    <text x="270" y="236" font-weight="700">pressure rises above</text>
+    <text x="270" y="250" font-weight="700">atmospheric: air forced out</text>
+  </g>
+</svg>

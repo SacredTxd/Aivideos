@@ -1,6 +1,7 @@
 // Keyboard, mouse and touch, folded into one small state the player controller reads each frame.
 // Laptop: W A S D or arrows to move, Shift to run, Space to jump, drag to look, wheel to zoom, click the ground to walk there.
 // Touch: left thumb joystick, drag elsewhere to look, pinch to zoom, tap the ground to walk there.
+// Swimming adds Space to rise and C to sink; on touch the interface shows a button for each (see setRise).
 import { clamp } from './math';
 
 export type InputEvent = 'interact' | 'passport' | 'menu' | 'map' | 'perf' | 'jump';
@@ -18,6 +19,8 @@ export interface InputFrame {
   zoom: number;
   /** a tap or click on the scene since the last frame, in canvas client coordinates */
   tap: { x: number; y: number } | null;
+  /** while swimming: rise (1) or sink (-1). Space and C, or the two touch buttons */
+  rise: number;
 }
 
 interface Pointer {
@@ -46,6 +49,7 @@ export class Input {
   private lookY = 0;
   private zoom = 0;
   private tap: { x: number; y: number } | null = null;
+  private lift = 0;
   private grabbed = new Set<number>();
   private handlers = new Map<InputEvent, Set<() => void>>();
   private stickEl: HTMLElement | null;
@@ -74,6 +78,11 @@ export class Input {
     this.handlers.get(event)?.forEach((fn) => fn());
   }
 
+  /** A touch button held down to rise (1) or sink (-1) while swimming; 0 when it is let go. */
+  setRise(v: number): void {
+    this.lift = clamp(v, -1, 1);
+  }
+
   /** Read and clear this frame's input. */
   frame(): InputFrame {
     const k = this.keys;
@@ -86,6 +95,7 @@ export class Input {
       lookY: this.lookY,
       zoom: this.zoom,
       tap: on ? this.tap : null,
+      rise: on ? clamp((k.has('Space') ? 1 : 0) - (k.has('KeyC') ? 1 : 0) + this.lift, -1, 1) : 0,
     };
     this.lookX = this.lookY = this.zoom = 0;
     this.tap = null;

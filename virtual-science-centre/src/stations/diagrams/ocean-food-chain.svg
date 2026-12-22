@@ -56,7 +56,7 @@
     <text x="198" y="100" fill="#5b6577" font-weight="700">units of energy</text>
   </g>
   <text x="8" y="208" fill="#5b6577" font-size="10.5">Illustration: about a tenth is passed on at each step. The rest is</text>
-  <text x="8" y="221" fill="#5b6577" font-size="10.5">lost, mostly as heat from respiration.</text>
+  <text x="8" y="221" fill="#5b6577" font-size="10.5">lost as heat from respiration and in waste and uneaten parts.</text>
   <text x="8" y="240" fill="#b5451b" font-size="10.5" font-weight="700">Enrichment, at a hot vent: bacteria → snail → crab.</text>
   <text x="8" y="253" fill="#14213a" font-size="10.5">The bacteria make food using chemicals, not light.</text>
 </svg>

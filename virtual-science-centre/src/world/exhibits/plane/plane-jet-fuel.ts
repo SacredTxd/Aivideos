@@ -370,7 +370,7 @@ export function build(kit: ExhibitKit): Exhibit<JetFuelRig> {
     g.translate(BX, BARREL_TOP, BZ);
     return tint(g, 0xffffff);
   };
-  const flameMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const flameMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   const flame = new Parts({ outer: [shell(0.1)], inner: [shell(0.05)] }, flameMat);
   flame.mesh.visible = false;
   flame.mesh.renderOrder = 2;
@@ -383,7 +383,7 @@ export function build(kit: ExhibitKit): Exhibit<JetFuelRig> {
   const gc = glass.getContext('2d')!;
   const glassTex = new THREE.CanvasTexture(glass);
   glassTex.colorSpace = THREE.SRGBColorSpace;
-  const plateMat = new THREE.MeshBasicMaterial({ map: glassTex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const plateMat = new THREE.MeshBasicMaterial({ map: glassTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.4), plateMat);
   plate.position.set(BX, PLATE_Y, BZ);
   plate.rotation.x = THREE.MathUtils.degToRad(35);

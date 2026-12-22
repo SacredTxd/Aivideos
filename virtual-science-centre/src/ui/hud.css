@@ -41,6 +41,14 @@
 .hud-prompt:active { transform: translateX(-50%) translateY(0.14rem); box-shadow: 0 0.06rem 0 var(--ink), var(--shadow); }
 .is-touch .hud-prompt { min-height: 3.6rem; padding: 0.5rem 1.4rem 0.5rem 0.6rem; font-size: 1.1rem; bottom: calc(6.4rem + var(--safe-b)); }
 
+/* touch rise and sink buttons: only while swimming, where the jump button was and just above it */
+.hud-swim { display: none; position: absolute; right: calc(1.4rem + var(--safe-r)); place-items: center; width: 4rem; height: 4rem; border: 2px solid rgba(255, 253, 246, 0.55); border-radius: 50%; color: var(--on-glass); cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
+.hud-swim-down { bottom: calc(2rem + var(--safe-b)); }
+.hud-swim-up { bottom: calc(6.6rem + var(--safe-b)); }
+.vsc-hud.is-swimming[data-mode='explore'] > .hud-swim { display: grid; }
+.vsc-hud.is-swimming > .hud-jump { display: none; }
+.hud-swim:active { background: rgba(16, 26, 46, 0.8); }
+.hud-swim:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 /* touch jump button, above the right thumb */
 .hud-jump { right: calc(1.4rem + var(--safe-r)); bottom: calc(2rem + var(--safe-b)); display: grid; place-items: center; width: 4rem; height: 4rem; border: 2px solid rgba(255, 253, 246, 0.55); border-radius: 50%; color: var(--on-glass); cursor: pointer; }
 
@@ -106,6 +114,9 @@
   .vsc-hud.has-banner > .hud-quests { opacity: 0; }
   .hud-prompt, .is-touch .hud-prompt { bottom: calc(0.8rem + var(--safe-b)); min-height: 3rem; }
   .hud-jump { right: calc(1rem + var(--safe-r)); bottom: calc(1rem + var(--safe-b)); width: 3.6rem; height: 3.6rem; }
+  .hud-swim { right: calc(1rem + var(--safe-r)); width: 3.6rem; height: 3.6rem; }
+  .hud-swim-down { bottom: calc(1rem + var(--safe-b)); }
+  .hud-swim-up { bottom: calc(5.1rem + var(--safe-b)); }
   /* the first-time hint keeps to one line along the bottom, and the prompt sits above it while both show */
   .hud-hint, .is-touch .hud-hint { bottom: calc(0.5rem + var(--safe-b)); padding: 0.3rem 0.9rem; font-size: 0.82rem; flex-wrap: nowrap; max-width: calc(100% - 11rem); }
   .hud-hint:not([hidden]):not(.is-gone) ~ .hud-prompt { bottom: calc(3rem + var(--safe-b)); }

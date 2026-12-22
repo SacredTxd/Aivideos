@@ -151,6 +151,29 @@ export interface Atmosphere {
   lamps: Lamp[];
 }
 
+/**
+ * Water the student swims in. A hall sets `player.swim` to one of these: the controller then moves the student
+ * in three dimensions with neutral buoyancy (W A S D where the camera looks, Space to rise, C to sink), leaves
+ * the walking collision alone and keeps to these limits instead.
+ */
+export interface SwimWater {
+  /** speeds in m/s: steady, with Shift held, and straight up or down */
+  speed: number;
+  fast: number;
+  rise: number;
+  /** how quickly the swimmer gathers speed and glides to rest, per second */
+  drag: number;
+  /** height of the middle of the swimmer's body above `position`: the body turns about it and the camera looks at it */
+  middle: number;
+  /**
+   * Keep the swimmer in the water: move the position (the feet of the upright capsule) back inside the limits.
+   * `tilt` is how far the body lies forward, in radians from upright: a swimmer lying flat can pass closer to the bottom.
+   */
+  confine(position: THREE.Vector3, tilt: number): void;
+  /** keep the camera in the water */
+  confineCamera(position: THREE.Vector3): void;
+}
+
 /** What the halls may ask of the game: the student, the camera and short notes. */
 export interface Host {
   /**
@@ -170,6 +193,11 @@ export interface Host {
     seat: THREE.Object3D | null;
     /** both arms in the air, as on a ride's drop */
     armsUp: boolean;
+    /**
+     * Water to swim in, or null on land. Set it once the student is in the water and clear it before they
+     * climb out. A teleport clears it, so check that it is still yours.
+     */
+    swim: SwimWater | null;
     gravityScale: number;
     speedScale: number;
     teleport(x: number, z: number, yaw?: number, y?: number): void;
@@ -181,6 +209,11 @@ export interface Host {
   hold(on: boolean): void;
   /** hand the camera to a fixed shot, or null to give it back to the student */
   setShot(shot: CameraShot | null): void;
+  /**
+   * Hang something on the student's character, such as a diving mask: it follows the head or the chest until
+   * you take it off again with `object.removeFromParent()`. Place it in that bone's own space (metres, +z ahead).
+   */
+  wear(bone: 'head' | 'chest', object: THREE.Object3D): void;
   /** a short note at the top of the screen */
   note(title: string, text: string): void;
   /** true once a station has its stamp */

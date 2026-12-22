@@ -1,7 +1,20 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { Turner } from '../../../src/stations/hands';
 import { AIR, station } from '../../../src/stations/data/ocean/ocean-divers-air';
 import { DiverModel, depthWhere, liquidKPa, litres, totalKPa, volumeAt } from '../../../src/stations/sims/ocean/ocean-divers-air.model';
 import { StationSchema } from '../../../src/stations/types';
+
+/** the winch's axle on the exhibit, which points at the visitor, and the eye of the station's view */
+const WINCH = new THREE.Vector3(1.35, 1.75, 0);
+const EYE = new THREE.Vector3(-0.45, 2.3, 5.7);
+
+/** A ray from the visitor's eye, in front of the winch on +z, to the handle after it has gone round by an angle: anticlockwise as the visitor sees it. */
+const rayTo = (angle: number): THREE.Ray => {
+  // seen from +z, +x is on the visitor's right, so anticlockwise from the top goes to the left first
+  const at = new THREE.Vector3(WINCH.x - Math.sin(angle) * 0.22, WINCH.y + Math.cos(angle) * 0.22, 0);
+  return new THREE.Ray(EYE.clone(), at.sub(EYE).normalize());
+};
 
 describe("diver's air", () => {
   it('keeps to the station schema and the project constants', () => {
@@ -97,5 +110,15 @@ describe("diver's air", () => {
     // the explanation's figures
     expect(station.explain[0]).toContain('408.5 kPa');
     expect(station.explain[3]).toContain('16.2 litres');
+  });
+  it('raises the diver 5 m when the handle is dragged once round anticlockwise, and lowers it again clockwise', () => {
+    // wired as the station wires it: the axle's axis points at the visitor and the handle starts straight up
+    const turner = new Turner(WINCH.clone(), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0));
+    const model = new DiverModel();
+    turner.grab(rayTo(0));
+    for (let i = 1; i <= 12; i++) model.crank(turner.drag(rayTo((i / 12) * Math.PI * 2)) / (Math.PI * 2));
+    expect(model.depth).toBeCloseTo(AIR.depth - AIR.perTurn, 6);
+    for (let i = 11; i >= 6; i--) model.crank(turner.drag(rayTo((i / 12) * Math.PI * 2)) / (Math.PI * 2));
+    expect(model.depth).toBeCloseTo(AIR.depth - AIR.perTurn / 2, 6);
   });
 });

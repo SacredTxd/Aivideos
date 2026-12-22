@@ -89,6 +89,8 @@ export class Animator {
   private wave = 0;
   private sit = 0;
   private thrill = 0;
+  private swimMix = 0;
+  private swimPhase = 0;
   private blink = 0;
   private nextBlink = 1.5;
   private hipY = 0;
@@ -313,6 +315,39 @@ export class Animator {
         fore.rotation.z = lerp(fore.rotation.z, s * 0.2, up);
         hand.rotation.x = lerp(hand.rotation.x, 0, up);
       }
+    }
+
+    // ---- swimming: a flutter kick, arms trailing when under way and sculling when still, the head lifted to look ahead
+    this.swimMix += ((state.swim === undefined ? 0 : 1) - this.swimMix) * damp(5, dt);
+    const sw = this.swimMix;
+    if (sw > 0.001) {
+      // 0 = treading water, 1 = kicking along at full speed
+      const go = clamp(state.swim ?? 0, 0, 1);
+      this.swimPhase += dt * (2.2 + 5.2 * go);
+      const kick = Math.sin(this.swimPhase);
+      const reach = 0.16 + 0.2 * go;
+      for (const side of [0, 1] as const) {
+        const s = side === 0 ? 1 : -1;
+        const [leg, shin, foot] = side === 0 ? [bone.legL, bone.shinL, bone.footL] : [bone.legR, bone.shinR, bone.footR];
+        leg.rotation.x = lerp(leg.rotation.x, 0.06 + s * kick * reach, sw);
+        leg.rotation.z = lerp(leg.rotation.z, 0, sw);
+        // the knee gives a little on the down stroke, and the toes point back like a fin
+        shin.rotation.x = lerp(shin.rotation.x, 0.1 + Math.max(0, -s * kick) * 0.3 * (0.5 + 0.5 * go), sw);
+        foot.rotation.x = lerp(foot.rotation.x, 0.9, sw);
+        foot.rotation.z = lerp(foot.rotation.z, 0, sw);
+        const [arm, fore, hand] = side === 0 ? [bone.armL, bone.foreL, bone.handL] : [bone.armR, bone.foreR, bone.handR];
+        const scull = Math.sin(t * 2.4 + side * 0.8);
+        arm.rotation.x = lerp(arm.rotation.x, lerp(-0.25 + 0.05 * scull, 0.3, go), sw);
+        arm.rotation.y = lerp(arm.rotation.y, 0, sw);
+        // out to the sides when still (0.95 rad from hanging), close along the body when under way
+        arm.rotation.z = lerp(arm.rotation.z, s * (lerp(0.95 + 0.14 * scull, 0.12, go) - ARM_OUT), sw);
+        fore.rotation.x = lerp(fore.rotation.x, lerp(-0.55 + 0.18 * scull, -0.1, go), sw);
+        fore.rotation.y = lerp(fore.rotation.y, 0, sw);
+        hand.rotation.x = lerp(hand.rotation.x, 0, sw);
+      }
+      bone.spine.rotation.x = lerp(bone.spine.rotation.x, -0.08 * go, sw);
+      bone.neck.rotation.x = lerp(bone.neck.rotation.x, -0.35 * go, sw);
+      bone.head.rotation.x = lerp(bone.head.rotation.x, -0.55 * go, sw);
     }
 
     // ---- blink

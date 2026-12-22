@@ -387,8 +387,8 @@ export function build(kit: ExhibitKit): Exhibit<DomeRig> {
   return {
     object,
     rig,
-    // the station's panel covers the lower part of the screen, so the camera aims low and the exhibit sits in the upper part
-    shot: { position: [0.6, 1.7, 5.8], target: [-0.05, 0.68, 0], fov: 46 },
+    // the game puts the target in the middle of the screen area the station's panel leaves free
+    shot: { position: [0.6, 2.1, 6.5], target: [-0.05, 1.5, 0], fov: 46 },
     dispose() {
       crank.geometry.dispose();
       strand.dispose();

@@ -1,5 +1,5 @@
 // The hand pumps at the foot of the giant heart: a board with a working model of the double circulation and
-// two rubber bulbs on the bench in front of it. One bulb squeezes the two atria, the other the two ventricles.
+// a rubber bulb on a post at either side of it. One bulb squeezes the two atria, the other the two ventricles.
 // Beads of blood stand in the chambers, the lungs and the body, and move on when the simulation says so;
 // four valves open and shut. The heart on the board is drawn as seen from the front, like the giant heart
 // behind it: its right side is on the visitor's left.
@@ -13,38 +13,38 @@ import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 
 /** The board: its size, the height of its lower edge and where its face is. */
-export const BOARD = { w: 2.8, h: 1.9, bottom: 0.84, face: -0.62 } as const;
+export const BOARD = { w: 2.1, h: 1.57, bottom: 0.93, face: -0.6 } as const;
 const TOP = BOARD.bottom + BOARD.h;
 /** Where a lot of blood rests in each place, on the board (x across, y up). */
 export const HOME: Record<Place, [number, number]> = {
-  RA: [-0.36, 2.02],
-  RV: [-0.3, 1.55],
-  lungs: [0, 2.5],
-  LA: [0.36, 2.02],
-  LV: [0.27, 1.55],
-  body: [0, 1.08],
+  RA: [-0.34, 1.8],
+  RV: [-0.3, 1.5],
+  lungs: [0, 2.3],
+  LA: [0.34, 1.8],
+  LV: [0.26, 1.51],
+  body: [0, 1.12],
 };
 /** The way from each place to the next: points on the board, and how far the blood stands off it there (the aorta bridges the pulmonary veins). */
 export const ROUTE: Record<Place, [number, number, number][]> = {
-  RA: [[-0.36, 2.02, 0], [-0.36, 1.8, 0], [-0.3, 1.55, 0]],
-  RV: [[-0.3, 1.55, 0], [-0.075, 1.66, 0], [-0.075, 2.3, 0], [-0.4, 2.3, 0], [-0.4, 2.5, 0], [0, 2.5, 0]],
-  lungs: [[0, 2.5, 0], [0.8, 2.5, 0], [0.8, 2.02, 0], [0.36, 2.02, 0]],
-  LA: [[0.36, 2.02, 0], [0.36, 1.8, 0], [0.27, 1.55, 0]],
-  LV: [[0.27, 1.55, 0], [0.075, 1.66, 0], [0.075, 2.3, 0], [0.6, 2.3, 0], [0.8, 2.3, 0.07], [1.0, 2.3, 0], [1.08, 2.3, 0], [1.08, 1.08, 0], [0, 1.08, 0]],
-  body: [[0, 1.08, 0], [-1.08, 1.08, 0], [-1.08, 2.02, 0], [-0.36, 2.02, 0]],
+  RA: [[-0.34, 1.8, 0], [-0.34, 1.66, 0], [-0.3, 1.5, 0]],
+  RV: [[-0.3, 1.5, 0], [-0.065, 1.56, 0], [-0.065, 2.1, 0], [-0.55, 2.1, 0], [-0.55, 2.3, 0], [0, 2.3, 0]],
+  lungs: [[0, 2.3, 0], [0.72, 2.3, 0], [0.72, 1.82, 0], [0.34, 1.8, 0]],
+  LA: [[0.34, 1.8, 0], [0.34, 1.66, 0], [0.26, 1.51, 0]],
+  LV: [[0.26, 1.51, 0], [0.065, 1.56, 0], [0.065, 2.1, 0], [0.56, 2.1, 0], [0.72, 2.1, 0.07], [0.88, 2.1, 0], [0.9, 2.1, 0], [0.9, 1.12, 0], [0, 1.12, 0]],
+  body: [[0, 1.12, 0], [-0.9, 1.12, 0], [-0.9, 1.82, 0], [-0.34, 1.8, 0]],
 };
 /** where the beads of a lot sit round its resting place */
 export const NEST: [number, number][] = [[0, 0], [0.085, 0.01], [-0.08, -0.015], [0.01, -0.07], [0.04, 0.065], [-0.045, 0.06]];
 /** where the four lots of blood stand when a visitor walks up; the first holds the marked cell */
 const AT_REST: Place[] = ['RA', 'lungs', 'LA', 'body'];
 /** how much bigger the marked cell is than the other beads */
-export const MARKED = 1.75;
+export const MARKED = 1.7;
 /** how far in front of the board's face the beads run */
 const STAND_OFF = 0.05;
 const BLUE = new THREE.Color(0x3f78d8);
 const RED = new THREE.Color(0xd9483b);
-const BENCH = 0.82;
-const BULB = { atria: -0.55, ventricles: 0.55, z: 0.02, r: 0.16, travel: 0.15 } as const;
+/** the two bulbs: where each stands, the height of its post, its radius and how far it is pressed */
+const BULB = { atria: -1.3, ventricles: 1.3, z: -0.35, post: 1.55, r: 0.15, travel: 0.14 } as const;
 
 export interface HeartRig {
   root: THREE.Object3D;
@@ -74,32 +74,33 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
   const object = new THREE.Group();
   const F = BOARD.face;
 
-  /* ---- what never moves: the bench, the board and the bridge where the aorta crosses the pulmonary veins ---- */
-  kit.paint.box(3.0, BENCH, 0.95, 0, BENCH / 2, -0.2, 0x8f2747);
-  kit.steel.box(3.06, 0.04, 1.0, 0, BENCH + 0.02, -0.2, 0x2a2f38);
-  kit.paint.box(BOARD.w + 0.1, BOARD.h + 0.1, 0.08, 0, BOARD.bottom + BOARD.h / 2, F - 0.045, 0x2a2f38);
-  kit.colliders.push(boxCollider(0, 1.4, -0.2, 3.06, 2.8, 1.0));
-  kit.paint.box(0.36, 0.115, 0.03, 0.8, 2.3, F + 0.034, 0xe2867b);
+  /* ---- what never moves: the plinth, the board, the two posts and the bridge where the aorta crosses the pulmonary veins ---- */
+  kit.paint.box(2.3, BOARD.bottom - 0.04, 0.5, 0, (BOARD.bottom - 0.04) / 2, F - 0.2, 0x8f2747);
+  kit.steel.box(2.36, 0.04, 0.56, 0, BOARD.bottom - 0.02, F - 0.2, 0x2a2f38);
+  kit.paint.box(BOARD.w + 0.1, BOARD.h + 0.08, 0.08, 0, BOARD.bottom + BOARD.h / 2, F - 0.045, 0x2a2f38);
+  kit.colliders.push(boxCollider(0, 1.3, -0.5, 3.1, 2.6, 0.7));
+  kit.paint.box(0.3, 0.095, 0.03, 0.72, 2.1, F + 0.034, 0xef9c8f);
   for (const x of [BULB.atria, BULB.ventricles]) {
-    kit.steel.cyl(0.19, 0.2, 0.035, x, BENCH + 0.03, BULB.z, 0x59626e, 20);
+    kit.paint.box(0.46, BULB.post, 0.3, x, BULB.post / 2, BULB.z, 0x8f2747);
+    kit.steel.cyl(0.18, 0.19, 0.03, x, BULB.post, BULB.z, 0x59626e, 20);
     // a hose from each bulb to the board
-    kit.paint.beam([x, BENCH + 0.07, BULB.z - 0.18], [x, BENCH + 0.07, F + 0.02], 0.05, 0x3a3f48);
-    kit.paint.beam([x, BENCH + 0.07, F + 0.03], [x, BOARD.bottom + 0.2, F + 0.03], 0.05, 0x3a3f48);
+    const inner = x < 0 ? x + 0.23 : x - 0.23;
+    kit.paint.beam([inner, 1.5, BULB.z - 0.1], [Math.sign(x) * (BOARD.w / 2 + 0.03), 1.5, F - 0.03], 0.05, 0x3a3f48);
   }
 
   /* ---- the printed board ---- */
-  const px = 280;
   kit.plates.add(BOARD.w, BOARD.h, [0, BOARD.bottom + BOARD.h / 2, F + 0.002], (c, W, H) => {
     const X = (x: number) => ((x + BOARD.w / 2) / BOARD.w) * W;
     const Y = (y: number) => ((TOP - y) / BOARD.h) * H;
     const S = (m: number) => (m / BOARD.w) * W;
-    const DEOXY = '#b9cff3';
-    const OXY = '#f6c3ba';
-    c.fillStyle = '#fbf7f0';
+    const DEOXY = '#8fb2ee';
+    const OXY = '#ef9c8f';
+    const INK = '#14213a';
+    c.fillStyle = '#fffdf8';
     c.fillRect(0, 0, W, H);
     c.lineJoin = 'round';
     c.lineCap = 'round';
-    const run = (pts: [number, number, number][], colour: string | CanvasGradient, width = 0.1) => {
+    const run = (pts: number[][], colour: string | CanvasGradient, width = 0.09) => {
       c.strokeStyle = colour;
       c.lineWidth = S(width);
       c.beginPath();
@@ -112,7 +113,7 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
       c.roundRect(X(x0), Y(y1), S(x1 - x0), S(y1 - y0), S(r));
       c.fill();
     };
-    const text = (t: string, x: number, y: number, size: number, colour = '#14213a', weight = 600, align: CanvasTextAlign = 'center', font = BODY) => {
+    const text = (t: string, x: number, y: number, size: number, colour = INK, weight = 700, align: CanvasTextAlign = 'center', font = BODY) => {
       c.fillStyle = colour;
       c.textAlign = align;
       c.textBaseline = 'middle';
@@ -121,41 +122,44 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
     };
     /* the lungs and the body, behind their vessels */
     for (const side of [-1, 1]) {
-      c.fillStyle = '#fae3e6';
+      c.fillStyle = '#fae0e4';
       c.beginPath();
-      c.ellipse(X(side * 0.21), Y(2.5), S(0.2), S(0.16), 0, 0, Math.PI * 2);
+      c.ellipse(X(side * 0.2), Y(2.3), S(0.19), S(0.11), 0, 0, Math.PI * 2);
       c.fill();
     }
-    box(-0.46, 0.93, 0.46, 1.2, 0.08, '#efe5d6');
+    box(-0.42, 1.03, 0.42, 1.21, 0.07, '#efe5d6');
     /* vessels: blue for deoxygenated blood, red for oxygenated; the colour changes in the lungs and in the body */
-    const across = (x0: number, x1: number, from: string, to: string) => {
-      const g = c.createLinearGradient(X(x0), 0, X(x1), 0);
+    const across = (from: string, to: string) => {
+      const g = c.createLinearGradient(X(-0.3), 0, X(0.3), 0);
       g.addColorStop(0, from);
       g.addColorStop(1, to);
       return g;
     };
-    run([...ROUTE.body.slice(0), [-0.36, 2.02, 0]], DEOXY);
+    run([...ROUTE.body.slice(0, 3), [-0.55, 1.82]], DEOXY);
     run(ROUTE.RV.slice(1, 5), DEOXY);
-    run(ROUTE.lungs, OXY);
+    run([...ROUTE.lungs.slice(0, 3), [0.55, 1.82]], OXY);
     run(ROUTE.LV.slice(1), OXY);
-    run([[-0.4, 2.5, 0], [0.4, 2.5, 0]], across(-0.3, 0.3, DEOXY, OXY));
-    run([[-0.4, 1.08, 0], [0.4, 1.08, 0]], across(-0.3, 0.3, DEOXY, OXY));
+    run([[-0.55, 2.3], [-0.3, 2.3]], DEOXY);
+    run([[-0.3, 2.3], [0.3, 2.3]], across(DEOXY, OXY));
+    run([[-0.3, 1.12], [0.3, 1.12]], across(DEOXY, OXY));
     /* the heart: its muscle, then the four chambers and the two arteries that leave between the atria */
-    box(-0.62, 1.28, 0.66, 2.24, 0.12, '#d87a70');
-    box(-0.56, 1.86, -0.16, 2.18, 0.05, '#cfe0fa');
-    box(-0.56, 1.36, -0.03, 1.74, 0.05, '#cfe0fa');
-    box(0.16, 1.86, 0.56, 2.18, 0.05, '#fbd5cf');
-    box(0.03, 1.4, 0.5, 1.74, 0.05, '#fbd5cf');
-    box(-0.46, 1.72, -0.26, 1.88, 0.01, '#cfe0fa');
-    box(0.26, 1.72, 0.46, 1.88, 0.01, '#fbd5cf');
-    run([[-0.075, 1.7, 0], [-0.075, 2.3, 0]], '#cfe0fa');
+    box(-0.6, 1.31, 0.62, 2.04, 0.1, '#c9544c');
+    box(-0.55, 1.7, -0.13, 1.94, 0.04, '#cfe0fa');
+    box(-0.55, 1.36, -0.03, 1.6, 0.04, '#cfe0fa');
+    box(0.13, 1.7, 0.55, 1.94, 0.04, '#fbd5cf');
+    box(0.03, 1.37, 0.49, 1.6, 0.04, '#fbd5cf');
+    box(-0.44, 1.58, -0.24, 1.72, 0.005, '#cfe0fa');
+    box(0.24, 1.58, 0.44, 1.72, 0.005, '#fbd5cf');
+    c.lineCap = 'butt';
+    run([[-0.065, 1.56], [-0.065, 2.1]], '#cfe0fa');
+    run([[0.065, 1.56], [0.065, 2.1]], '#fbd5cf');
     // where the veins come in through the wall of each atrium
-    run([[-0.68, 2.02, 0], [-0.5, 2.02, 0]], '#cfe0fa');
-    run([[0.72, 2.02, 0], [0.5, 2.02, 0]], '#fbd5cf');
-    run([[0.075, 1.7, 0], [0.075, 2.3, 0]], '#fbd5cf');
+    run([[-0.64, 1.82], [-0.5, 1.82]], '#cfe0fa');
+    run([[0.66, 1.82], [0.5, 1.82]], '#fbd5cf');
+    c.lineCap = 'round';
     /* which way the blood goes */
     const head = (x: number, y: number, dx: number, dy: number, colour: string) => {
-      const s = S(0.034);
+      const s = S(0.036);
       c.fillStyle = colour;
       c.beginPath();
       c.moveTo(X(x) + dx * s, Y(y) - dy * s);
@@ -164,85 +168,80 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
       c.closePath();
       c.fill();
     };
-    const B = '#4f76c4';
-    const R = '#c4574b';
-    head(-0.075, 2.04, 0, 1, B);
-    head(-0.4, 2.39, 0, 1, B);
-    head(-0.7, 1.08, -1, 0, B);
-    head(-1.08, 1.55, 0, 1, B);
-    head(-0.75, 2.02, 1, 0, B);
-    head(0.6, 2.5, 1, 0, R);
-    head(0.8, 2.14, 0, -1, R);
-    head(0.075, 2.04, 0, 1, R);
-    head(0.36, 2.3, 1, 0, R);
-    head(1.08, 1.7, 0, -1, R);
-    head(0.7, 1.08, -1, 0, R);
+    const B = '#2450a8';
+    const R = '#a8362b';
+    head(-0.3, 2.1, -1, 0, B);
+    head(-0.55, 2.2, 0, 1, B);
+    head(-0.66, 1.12, -1, 0, B);
+    head(-0.9, 1.5, 0, 1, B);
+    head(-0.74, 1.82, 1, 0, B);
+    head(0.56, 2.3, 1, 0, R);
+    head(0.72, 2.0, 0, -1, R);
+    head(0.36, 2.1, 1, 0, R);
+    head(0.9, 1.6, 0, -1, R);
+    head(0.66, 1.12, -1, 0, R);
     /* names */
-    text('right atrium', -0.36, 2.135, 0.044);
-    text('right ventricle', -0.3, 1.415, 0.044);
-    text('left atrium', 0.36, 2.135, 0.044);
-    text('left ventricle', 0.265, 1.445, 0.044);
-    text('LUNGS', 0, 2.397, 0.046, '#8a3a4a', 800, 'center', FONT);
-    text('REST OF THE BODY', 0, 0.975, 0.046, '#6a5a3a', 800, 'center', FONT);
-    text('pulmonary artery', -0.47, 2.4, 0.044, '#2f5fb5', 700, 'right');
-    text('pulmonary veins', 0.6, 2.585, 0.044, '#b5382d', 700);
-    text('aorta', 1.24, 1.7, 0.046, '#b5382d', 700);
-    text('venae cavae', -0.74, 0.985, 0.044, '#2f5fb5', 700);
-    text('septum', 0, 1.225, 0.04, '#7a2f2a', 700);
+    text('right atrium', -0.34, 1.905, 0.05);
+    text('left atrium', 0.34, 1.905, 0.05);
+    text('right ventricle', -0.3, 1.392, 0.05);
+    text('left ventricle', 0.26, 1.4, 0.05);
+    text('RIGHT SIDE', -0.36, 1.992, 0.05, '#ffffff', 800, 'center', FONT);
+    text('LEFT SIDE', 0.38, 1.992, 0.05, '#ffffff', 800, 'center', FONT);
+    text('LUNGS', 0, 2.452, 0.056, '#8a3a4a', 800, 'center', FONT);
+    text('REST OF THE BODY', 0, 0.98, 0.052, '#6a5a3a', 800, 'center', FONT);
+    text('pulmonary artery', -0.62, 2.2, 0.047, '#2f5fb5', 700, 'right');
+    text('pulmonary veins', 0.63, 2.39, 0.047, '#b5382d', 700);
+    text('aorta', 0.66, 1.215, 0.05, '#b5382d', 700);
+    text('venae cavae', -0.66, 1.215, 0.047, '#2f5fb5', 700);
+    text('septum', 0, 1.262, 0.042, '#7a2f2a', 700);
     c.strokeStyle = '#7a2f2a';
-    c.lineWidth = S(0.006);
+    c.lineWidth = S(0.007);
     c.beginPath();
-    c.moveTo(X(0), Y(1.25));
-    c.lineTo(X(0), Y(1.36));
+    c.moveTo(X(0), Y(1.287));
+    c.lineTo(X(0), Y(1.34));
     c.stroke();
-    text('RIGHT SIDE', -0.85, 1.66, 0.052, '#2f5fb5', 800, 'center', FONT);
-    text('pumps blood', -0.85, 1.595, 0.04, '#2f5fb5');
-    text('to the lungs', -0.85, 1.545, 0.04, '#2f5fb5');
-    text('LEFT SIDE', 0.87, 1.66, 0.052, '#b5382d', 800, 'center', FONT);
-    text('pumps blood', 0.87, 1.595, 0.04, '#b5382d');
-    text('to the body', 0.87, 1.545, 0.04, '#b5382d');
-    text('The heart seen from the front: its right side is on your left.', 0, 2.695, 0.046, '#14213a', 700);
-    /* the key, and what kind of model this is */
+    text('Seen from the front:', -1.03, 2.462, 0.042, INK, 700, 'left');
+    text('the heart\u2019s right side', -1.03, 2.412, 0.042, INK, 700, 'left');
+    text('is on your left.', -1.03, 2.362, 0.042, INK, 700, 'left');
+    /* the key */
     c.fillStyle = '#3f78d8';
     c.beginPath();
-    c.arc(X(-1.33), Y(2.6), S(0.022), 0, Math.PI * 2);
+    c.arc(X(-1.0), Y(0.98), S(0.024), 0, Math.PI * 2);
     c.fill();
-    text('deoxygenated blood', -1.29, 2.6, 0.04, '#14213a', 600, 'left');
+    text('deoxygenated', -0.96, 0.98, 0.042, INK, 600, 'left');
     c.fillStyle = '#d9483b';
     c.beginPath();
-    c.arc(X(-1.33), Y(2.535), S(0.022), 0, Math.PI * 2);
+    c.arc(X(0.66), Y(0.98), S(0.024), 0, Math.PI * 2);
     c.fill();
-    text('oxygenated blood', -1.29, 2.535, 0.04, '#14213a', 600, 'left');
-    text('A model: the blood moves on', 1.36, 0.935, 0.038, '#5b6577', 600, 'right');
-    text('only when you squeeze a bulb.', 1.36, 0.888, 0.038, '#5b6577', 600, 'right');
-  }, { px });
-  /* the bench's own labels */
-  const label = (x: number, title: string) =>
-    kit.plates.add(0.86, 0.2, [x, BENCH - 0.16, 0.277], (c, w, h) => {
+    text('oxygenated', 0.7, 0.98, 0.042, INK, 600, 'left');
+  }, { px: 300 });
+  /* the name on each post */
+  const label = (x: number, title: string, sub: string) =>
+    kit.plates.add(0.44, 0.24, [x, 1.3, BULB.z + 0.152], (c, w, h) => {
       c.fillStyle = '#ffffff';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.font = `800 ${h * 0.42}px ${FONT}`;
-      c.fillText(title, w / 2, h * 0.3);
-      c.font = `600 ${h * 0.26}px ${BODY}`;
+      c.font = `800 ${h * 0.34}px ${FONT}`;
+      c.fillText(title, w / 2, h * 0.3, w * 0.94);
+      c.font = `600 ${h * 0.2}px ${BODY}`;
       c.fillStyle = '#ffd9e2';
-      c.fillText('press the bulb down to squeeze', w / 2, h * 0.76);
-    });
-  label(BULB.atria, 'THE TWO ATRIA');
-  label(BULB.ventricles, 'THE TWO VENTRICLES');
+      c.fillText(sub, w / 2, h * 0.74);
+    }, { px: 300 });
+  label(BULB.atria, 'ATRIA', 'press to squeeze');
+  label(BULB.ventricles, 'VENTRICLES', 'press to squeeze');
 
   /* ---- the beads of blood: one mesh ---- */
   const count = HEARTPUMP.beads * 4;
-  const beadGeo = new THREE.SphereGeometry(0.03, 14, 10);
+  const beadGeo = new THREE.SphereGeometry(0.027, 14, 10);
   const beadMat = new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.05 });
   const beads = new THREE.InstancedMesh(beadGeo, beadMat, count);
   beads.frustumCulled = false;
+  object.add(beads);
   const m = new THREE.Matrix4();
   const colour = new THREE.Color();
-  object.add(beads);
 
   /* ---- the valves: eight flaps in one mesh, each turning about its hinge ---- */
-  const flapGeo = new THREE.BoxGeometry(1, 0.02, 0.03).translate(0.5, 0, 0);
+  const flapGeo = new THREE.BoxGeometry(1, 0.022, 0.03).translate(0.5, 0, 0);
   const flapMat = new THREE.MeshStandardMaterial({ color: 0x6d2a2a, roughness: 0.6 });
   const flaps = new THREE.InstancedMesh(flapGeo, flapMat, 8);
   flaps.frustumCulled = false;
@@ -250,13 +249,15 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
   const OPEN = 1.22;
   /** each flap: hinge x and y, length, the angle it lies at when shut, and which way it swings open */
   const FLAPS: { x: number; y: number; len: number; shut: number; swing: number; arterial: boolean }[] = [];
-  for (const cx of [-0.36, 0.36]) {
-    FLAPS.push({ x: cx - 0.1, y: 1.8, len: 0.1, shut: 0, swing: -OPEN, arterial: false });
-    FLAPS.push({ x: cx + 0.1, y: 1.8, len: 0.1, shut: Math.PI, swing: OPEN, arterial: false });
+  for (const cx of [-0.34, 0.34]) {
+    // pushed open downwards, into the ventricle
+    FLAPS.push({ x: cx - 0.1, y: 1.66, len: 0.1, shut: 0, swing: -OPEN, arterial: false });
+    FLAPS.push({ x: cx + 0.1, y: 1.66, len: 0.1, shut: Math.PI, swing: OPEN, arterial: false });
   }
-  for (const cx of [-0.075, 0.075]) {
-    FLAPS.push({ x: cx - 0.05, y: 1.8, len: 0.05, shut: 0, swing: OPEN, arterial: true });
-    FLAPS.push({ x: cx + 0.05, y: 1.8, len: 0.05, shut: Math.PI, swing: -OPEN, arterial: true });
+  for (const cx of [-0.065, 0.065]) {
+    // pushed open upwards, into the artery
+    FLAPS.push({ x: cx - 0.045, y: 1.66, len: 0.045, shut: 0, swing: OPEN, arterial: true });
+    FLAPS.push({ x: cx + 0.045, y: 1.66, len: 0.045, shut: Math.PI, swing: -OPEN, arterial: true });
   }
   const q = new THREE.Quaternion();
   const Z = new THREE.Vector3(0, 0, 1);
@@ -277,7 +278,7 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
   const bulbMat = new THREE.MeshStandardMaterial({ color: 0xd2456e, roughness: 0.5, emissive: 0x000000 });
   const bulb = (x: number): THREE.Mesh => {
     const mesh = new THREE.Mesh(bulbGeo, bulbMat);
-    mesh.position.set(x, BENCH + 0.03 + BULB.r, BULB.z);
+    mesh.position.set(x, BULB.post + 0.03 + BULB.r, BULB.z);
     object.add(mesh);
     return mesh;
   };
@@ -290,11 +291,11 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
       const s = THREE.MathUtils.clamp(squeeze, 0, 1);
       const b = bulbs[which];
       b.scale.set(1 + 0.22 * s, 1 - 0.5 * s, 1 + 0.22 * s);
-      b.position.y = BENCH + 0.03 + BULB.r * b.scale.y;
+      b.position.y = BULB.post + 0.03 + BULB.r * b.scale.y;
     },
     bulbLine(which, origin, dir) {
       object.updateWorldMatrix(true, false);
-      origin.set(BULB[which], BENCH + 0.03 + BULB.r * 2, BULB.z).applyMatrix4(object.matrixWorld);
+      origin.set(BULB[which], BULB.post + 0.03 + BULB.r * 2, BULB.z).applyMatrix4(object.matrixWorld);
       dir.set(0, -1, 0).transformDirection(object.matrixWorld);
     },
     bulbTravel: BULB.travel,
@@ -326,13 +327,14 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
       bulbMat.emissive.setHex(on ? 0x3a0816 : 0x000000);
     },
   };
-
   rig.rest();
 
   return {
     object,
     rig,
-    shot: { position: [0, 1.95, 2.3], target: [0, 1.72, F], fov: 58 },
+    // the game slides the picture up so that the target sits in the middle of the space above the panel:
+    // aimed a little above the middle of the board, to leave room for the title over its top
+    shot: { position: [0, 1.76, 2.5], target: [0, 1.76, F], fov: 58 },
     dispose() {
       beadGeo.dispose();
       beadMat.dispose();

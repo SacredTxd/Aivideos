@@ -218,17 +218,14 @@ export function createSim(ctx: SimContext): StationSim {
       ];
     },
     controls() {
-      const crank = { id: 'crank', label: cranking ? 'Stop turning' : 'Turn the crank', disabled: !cranking && model.charge >= DOME.full, run: () => (cranking = !cranking) };
-      const earth = { id: 'earth', label: 'Bring the earthed ball in', disabled: wandTrip !== null, run: () => (wandTrip = 'in') };
-      // first the prediction, then the test: the panel shows the buttons for the step the student is on
-      if (!model.prediction)
-        return [
-          crank,
-          { id: 'predict-stays', label: 'Predict: it clings', run: () => predict('stays') },
-          { id: 'predict-away', label: 'Predict: pushed away', run: () => predict('away') },
-          earth,
-        ];
-      return [crank, { id: 'ball', label: 'Bring the foil ball in', disabled: ballTrip !== null, run: () => (ballTrip = 'in') }, earth];
+      // the panel keeps one button for each of these from start to finish, so the list never changes: only what is switched off
+      return [
+        { id: 'crank', label: cranking ? 'Stop turning' : 'Turn the crank', disabled: !cranking && model.charge >= DOME.full, run: () => (cranking = !cranking) },
+        { id: 'predict-stays', label: 'Predict: it clings', disabled: model.prediction !== null, run: () => predict('stays') },
+        { id: 'predict-away', label: 'Predict: pushed away', disabled: model.prediction !== null, run: () => predict('away') },
+        { id: 'ball', label: 'Bring the foil ball in', disabled: model.prediction === null || ballTrip !== null, run: () => (ballTrip = 'in') },
+        { id: 'earth', label: 'Bring the earthed ball in', disabled: wandTrip !== null, run: () => (wandTrip = 'in') },
+      ];
     },
     labels(): SimLabel[] {
       if (!running) return [];

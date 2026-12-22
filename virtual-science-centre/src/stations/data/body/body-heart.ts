@@ -3,16 +3,9 @@ import { ringOf } from '../../../core/anchor';
 import { ANCHORS } from '../../../world/body/layout';
 import type { Station } from '../../types';
 
-/** The figures behind the model heart. */
+/** The model heart on the board. */
 export const HEARTPUMP = {
-  /**
-   * Blood pressure in each ventricle as it contracts, in millimetres of mercury: typical values for a healthy
-   * adult at rest. The station shows them in kilopascals, rounded to a whole number: about 3 kPa and 16 kPa.
-   */
-  peakMmHg: { right: 25, left: 120 },
-  /** one millimetre of mercury, in kilopascals */
-  kPaPerMmHg: 0.1333,
-  /** beads of blood drawn in each lot */
+  /** beads of blood drawn in each of the four lots */
   beads: 4,
 } as const;
 
@@ -36,20 +29,20 @@ export const station: Station = {
     {
       kind: 'mcq',
       prompt: 'Blood is pumped out of the right ventricle. Which chamber of the heart does it enter next?',
-      options: ['The left atrium', 'The right atrium', 'The left ventricle', 'None: it goes straight to the rest of the body'],
-      answer: 0,
+      options: ['The right atrium', 'The left atrium', 'The left ventricle', 'None: it goes straight to the rest of the body'],
+      answer: 1,
       feedback: 'The right ventricle pumps deoxygenated blood through the pulmonary artery to the lungs. Oxygenated blood then returns through the pulmonary veins to the left atrium.',
     },
     {
       kind: 'mcq',
       prompt: 'Why is the muscular wall of the left ventricle thicker than the wall of the right ventricle?',
       options: [
-        'It pumps blood at a higher pressure, all round the body',
         'It holds much more blood than the right ventricle',
         'It pumps blood to the lungs, which need more blood than the body',
+        'It pumps blood at a higher pressure, all round the body',
         'Oxygenated blood is harder to pump than deoxygenated blood',
       ],
-      answer: 0,
+      answer: 2,
       feedback: 'The left ventricle pumps blood through the aorta to the whole of the body, so it must pump at a higher pressure. Its thicker wall of muscle lets it do this. The right ventricle pumps blood only to the lungs.',
     },
   ],

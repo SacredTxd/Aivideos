@@ -15,6 +15,9 @@
 - Launch pad: all seven stations (added exhaust, fuel tanks, heat shield at the top of the gantry, and solar panels with a fuel cell).
 - Deep sea dock: hull, sonar and the vent in the submarine; warming, coral and shells on the dock veranda.
 - Six more grounds north of the campus, joined by a concourse and an avenue: Power station, Body hall, Chemistry works, Light and sound hall, Fun fair and Mangrove boardwalk. Each is an open yard until its hall is built.
+- Aviation hangar: all nine stations (added wing fuel, alloy and jet fuel). Deep sea dock: all twelve (added diver's air, seagrass and the deep sea food chain). Every station of the first three halls and the campus is now built: 35 in all.
+- Quests for every station of the hangar, the launch pad and the dock, a badge for completing each of them, and a quest from Kai that leads north to the six new parts.
+- Station readings no longer force capitals, which had turned units and symbols such as kPa into KPA.
 - Power station, Body hall and Chemistry works: first versions of the halls and their first stations.
 - The student's character can sit on a ride and raise both arms (`player.seat`, `player.armsUp`), and a ride can report itself to the quests (`host.did`).
 - During a station the student's character is hidden when it stands between the camera and the exhibit, and the hint rings go out once the goal is met. The station panel's help line, readings and buttons refresh as the experiment changes.

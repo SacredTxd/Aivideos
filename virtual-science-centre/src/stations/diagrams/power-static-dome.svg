@@ -32,8 +32,8 @@
   <g stroke="#2b2118" stroke-width="2" stroke-linecap="round">
     <path d="M180 29V8"/><path d="M172 31L162 12"/><path d="M188 31L198 12"/><path d="M167 37L149 26"/><path d="M193 37L211 26"/><path d="M165 46L145 46"/><path d="M195 46L215 46"/>
   </g>
-  <text x="222" y="22" fill="#14213a" font-weight="700">every hair negative:</text>
-  <text x="222" y="36" fill="#14213a" font-weight="700">like charges repel</text>
+  <text x="138" y="14" text-anchor="end" fill="#14213a" font-weight="700">every hair negative:</text>
+  <text x="138" y="28" text-anchor="end" fill="#14213a" font-weight="700">like charges repel</text>
 
   <!-- foil ball pushed away -->
   <path d="M262 20L290 96" stroke="#5b6577" stroke-width="1.3"/>

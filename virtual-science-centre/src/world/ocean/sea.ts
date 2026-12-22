@@ -119,7 +119,7 @@ function seabed(): THREE.BufferGeometry {
 }
 
 /** strip a primitive down to what the reef material needs, and paint it */
-function part(g: THREE.BufferGeometry, colour: THREE.ColorRepresentation): THREE.BufferGeometry {
+export function part(g: THREE.BufferGeometry, colour: THREE.ColorRepresentation): THREE.BufferGeometry {
   const src = g.index ? g.toNonIndexed() : g;
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', src.attributes.position);
@@ -127,11 +127,11 @@ function part(g: THREE.BufferGeometry, colour: THREE.ColorRepresentation): THREE
   return tint(out, colour);
 }
 
-const CORAL = [0xc8372d, 0xe07b2e, 0xe86a9a, 0x8456b8, 0xe5c33a, 0x5fae6a, 0xd8e6ea, 0xb5553c];
+export const CORAL = [0xc8372d, 0xe07b2e, 0xe86a9a, 0x8456b8, 0xe5c33a, 0x5fae6a, 0xd8e6ea, 0xb5553c];
 const PALE = [0xd8e0e2, 0xc9c2b0, 0xe6d9c0, 0xb9c8d4];
 
 /** One coral or sponge, standing on the origin and growing up the y axis. */
-function coral(kind: number, size: number, colour: number, rnd: () => number): THREE.BufferGeometry[] {
+export function coral(kind: number, size: number, colour: number, rnd: () => number): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   if (kind === 0) {
     // branching coral
@@ -268,7 +268,7 @@ function plumes(): THREE.BufferGeometry {
   return merge(out);
 }
 
-function fishShape(): THREE.BufferGeometry {
+export function fishShape(): THREE.BufferGeometry {
   const body = place(new THREE.SphereGeometry(0.5, 6, 4), 0, 0, 0, 0, 0, 0, [1, 0.5, 0.26]);
   const tail = place(new THREE.ConeGeometry(0.28, 0.42, 3), -0.62, 0, 0, 0, 0, -Math.PI / 2, [1, 1, 0.12]);
   return merge([part(body, 0xffffff), part(tail, 0xd8d8d8)]);

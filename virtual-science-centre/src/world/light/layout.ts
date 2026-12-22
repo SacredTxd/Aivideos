@@ -55,7 +55,7 @@ export const ROOMS = {
 
 /** The prism in the gallery: a lamp on a plinth, the prism on another, and the spectrum it throws across the floor. */
 export const PRISM = {
-  lamp: { x: 53.4, z: -62.6 },
+  lamp: { x: 53.0, z: -61.85 },
   prism: { x: 55.2, z: -60.4 },
   /** where the middle of the band of colours meets the floor, and how long the band is */
   band: { x: 57.3, z: -54.2, length: 2.3 },

@@ -106,6 +106,8 @@ export interface GameEvents extends Record<string, unknown> {
   note: { title: string; text: string };
   /** a figure the hall wants kept on screen, e.g. the depth, or null when there is none */
   gauge: { label: string; value: string } | null;
+  /** true when the student starts to swim, false when they are back on land: the interface shows the rise and sink buttons */
+  swim: boolean;
   /** a short sound asked for by a hall or an experiment */
   sound: string;
   /** after each drawn frame: the real seconds since the last one */
@@ -159,6 +161,7 @@ export class Game {
   readonly camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 700);
   readonly player: Player;
   private readonly seatScale = new THREE.Vector3();
+  private swimming = false;
   mode: Mode = 'explore';
   dialogue: DialogueState | null = null;
   run: StationRun | null = null;
@@ -304,6 +307,15 @@ export class Game {
         if (on) this.player.walkTo(null);
       },
       setShot: (shot) => this.player.setShot(shot),
+      wear: (bone, object) => {
+        const at = this.avatar.object.getObjectByName(bone);
+        if (at) at.add(object);
+        else {
+          // a stand-in character has no bones: hang it at about the right height instead
+          object.position.y += bone === 'head' ? 1.42 : 1.16;
+          this.avatar.object.add(object);
+        }
+      },
       note: (title, text) => this.events.emit('note', { title, text }),
       stamped: (id) => !!this.d.store.data.stamps[id],
       did: (id) => this.give(report(this.d.store.data, { kind: 'visit', id })),
@@ -792,11 +804,23 @@ export class Game {
       // on a ride the character belongs to its seat: place and tilt come from it
       seat.updateWorldMatrix(true, false);
       seat.matrixWorld.decompose(this.avatar.object.position, this.avatar.object.quaternion, this.seatScale);
+    } else if (this.player.swim) {
+      // a swimmer lies forward, turning about the middle of the body
+      const tilt = this.player.swimTilt;
+      const c = this.player.swim.middle;
+      const f = this.player.facing;
+      this.avatar.object.position.set(pos.x - c * Math.sin(tilt) * Math.sin(f), pos.y + c * (1 - Math.cos(tilt)), pos.z - c * Math.sin(tilt) * Math.cos(f));
+      this.avatar.object.rotation.set(tilt, f, 0, 'YXZ');
     } else {
       this.avatar.object.position.copy(pos);
-      this.avatar.object.rotation.set(0, this.player.facing, 0);
+      this.avatar.object.rotation.set(0, this.player.facing, 0, 'XYZ');
     }
-    this.avatar.update(dt, { speed: seat ? 0 : this.player.speed, grounded: seat ? true : this.player.grounded, seated: !!seat, armsUp: this.player.armsUp });
+    const afloat = !!seat || !!this.player.swim;
+    this.avatar.update(dt, { speed: afloat ? 0 : this.player.speed, grounded: afloat ? true : this.player.grounded, seated: !!seat, armsUp: this.player.armsUp, swim: this.player.swim ? this.player.swimKick : undefined });
+    if (!!this.player.swim !== this.swimming) {
+      this.swimming = !this.swimming;
+      this.events.emit('swim', this.swimming);
+    }
     // at an experiment the student's character steps out of sight when it would stand between the camera and the exhibit
     // during an experiment the student's own character must not stand in the picture: it is left out when it
     // is close under the camera, or anywhere on the line of sight from the camera to what the shot looks at

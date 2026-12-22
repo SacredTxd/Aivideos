@@ -287,9 +287,8 @@ export function build(kit: ExhibitKit): Exhibit<MotorRig> {
   return {
     object,
     rig,
-    // from in front and well above, so the coil's two sides and the arrows along them are seen between the poles;
-    // the station's panel covers the lower part of the screen, so the camera aims low
-    shot: { position: [0.47, 3.15, 3.84], target: [0, 1.0, 0.56], fov: 46 },
+    // from in front and well above, so the coil's two sides and the arrows along them are seen between the poles
+    shot: { position: [0.56, 3.83, 4.51], target: [0, 1.4, 0.3], fov: 46 },
     dispose() {
       rotor.geometry.dispose();
       magnet.geometry.dispose();

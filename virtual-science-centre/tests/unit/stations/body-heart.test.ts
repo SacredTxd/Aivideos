@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HEARTPUMP, station } from '../../../src/stations/data/body/body-heart';
-import { CIRCUIT, HeartModel, PLACE_NAMES, VESSEL_OUT, nextPlace, oxygenatedIn, peakKPa, sideOf } from '../../../src/stations/sims/body/body-heart.model';
+import { CIRCUIT, HeartModel, PLACE_NAMES, VESSEL_OUT, nextPlace, oxygenatedIn, sideOf } from '../../../src/stations/sims/body/body-heart.model';
 import { StationSchema } from '../../../src/stations/types';
 import { ANCHORS } from '../../../src/world/body/layout';
 
@@ -119,15 +119,12 @@ describe('the heart pumps', () => {
     expect(m.passes).toBe(4);
   });
 
-  it('shows the typical pressures in kilopascals: about 3 kPa on the right and 16 kPa on the left', () => {
-    expect(HEARTPUMP.peakMmHg.right).toBe(25);
-    expect(HEARTPUMP.peakMmHg.left).toBe(120);
-    // 1 mmHg = 0.1333 kPa: 25 x 0.1333 = 3.33 and 120 x 0.1333 = 16.0
-    expect(25 * 0.1333).toBeCloseTo(3.33, 2);
-    expect(120 * 0.1333).toBeCloseTo(16.0, 1);
-    expect(peakKPa('right')).toBe(3);
-    expect(peakKPa('left')).toBe(16);
-    expect(peakKPa('left')).toBeGreaterThan(peakKPa('right'));
+  it('says what the squeeze did, for the readout', () => {
+    const m = new HeartModel();
+    expect(m.squeeze('atria')).toMatchObject({ moved: true, from: 'RA', to: 'RV' });
+    expect(m.squeeze('ventricles')).toMatchObject({ moved: true, from: 'RV', to: 'lungs' });
+    expect(m.passes).toBe(1);
+    expect(HEARTPUMP.beads).toBe(4);
   });
 
   it('asks checks that the working supports', () => {

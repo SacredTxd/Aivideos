@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="ct-title ct-desc" font-family="inherit" font-size="13">
+  <title id="ct-title">A titration of hydrochloric acid with sodium hydroxide, and the working for the concentration</title>
+  <desc id="ct-desc">On the left a burette of 0.100 mol/dm³ sodium hydroxide stands over a conical flask that holds 25.0 cm³ of hydrochloric acid with phenolphthalein. The burette is read at the bottom of the meniscus. On the right is the working: amount of sodium hydroxide equals 0.100 times 20.0 divided by 1000, which is 0.00200 mol; the acid and the alkali react one to one, so there is 0.00200 mol of hydrochloric acid; its concentration is 0.00200 divided by 0.0250, which is 0.0800 mol/dm³.</desc>
+  <!-- the burette -->
+  <rect x="50" y="12" width="14" height="128" rx="3" fill="#eef6fa" stroke="#14213a" stroke-width="1.5"/>
+  <rect x="51.5" y="40" width="11" height="99" fill="#bcd9ea"/>
+  <path d="M51.5 40 Q57 46 62.500 40" fill="none" stroke="#3c6d8c" stroke-width="1.5"/>
+  <g stroke="#14213a" stroke-width="1">
+    <line x1="50" y1="30" x2="56" y2="30"/>
+    <line x1="50" y1="50" x2="56" y2="50"/>
+    <line x1="50" y1="70" x2="56" y2="70"/>
+    <line x1="50" y1="90" x2="56" y2="90"/>
+    <line x1="50" y1="110" x2="56" y2="110"/>
+    <line x1="50" y1="130" x2="56" y2="130"/>
+  </g>
+  <path d="M54 140 L60 140 L58.500 162 L55.500 162 z" fill="#eef6fa" stroke="#14213a" stroke-width="1.5"/>
+  <rect x="44" y="146" width="26" height="6" rx="2" fill="#2e6fd0"/>
+  <circle cx="57" cy="172" r="2.500" fill="#bcd9ea" stroke="#3c6d8c" stroke-width="1"/>
+  <!-- the conical flask on a white tile -->
+  <path d="M50 180 L64 180 L64 196 L92 236 Q94 242 86 242 L28 242 Q20 242 22 236 L50 196 z" fill="#f6fbfd" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M33 224 L81 224 L90 237 Q91 240 86 240 L28 240 Q23 240 24 237 z" fill="#ffc4dd"/>
+  <rect x="10" y="243" width="94" height="6" fill="#ffffff" stroke="#14213a" stroke-width="1"/>
+  <g fill="#14213a" font-size="11">
+    <text x="74" y="24">burette: sodium hydroxide,</text>
+    <text x="74" y="38">0.100 mol/dm³</text>
+    <text x="74" y="62" fill="#b5451b" font-weight="700">read at the bottom</text>
+    <text x="74" y="75" fill="#b5451b" font-weight="700">of the meniscus</text>
+    <text x="78" y="153">tap</text>
+    <text x="100" y="206">flask: 25.0 cm³ of</text>
+    <text x="100" y="220">hydrochloric acid</text>
+    <text x="100" y="234">with phenolphthalein</text>
+  </g>
+  <line x1="72" y1="58" x2="64" y2="43" stroke="#b5451b" stroke-width="1.5"/>
+  <!-- the working -->
+  <rect x="216" y="8" width="138" height="184" rx="6" fill="#ffffff" stroke="#5b49b5" stroke-width="1.5"/>
+  <g fill="#14213a" font-size="11">
+    <text x="224" y="26" font-weight="700" fill="#5b49b5">Titre = 20.0 cm³</text>
+    <text x="224" y="46">n(NaOH) = c × V</text>
+    <text x="224" y="60">= 0.100 × 20.0 ÷ 1000</text>
+    <text x="224" y="74" font-weight="700">= 0.00200 mol</text>
+    <text x="224" y="96">HCl + NaOH → NaCl + H₂O</text>
+    <text x="224" y="110">1 mol reacts with 1 mol, so</text>
+    <text x="224" y="124" font-weight="700">n(HCl) = 0.00200 mol</text>
+    <text x="224" y="146">c(HCl) = n ÷ V</text>
+    <text x="224" y="160">= 0.00200 ÷ 0.0250</text>
+    <text x="224" y="176" font-weight="700" fill="#b5451b">= 0.0800 mol/dm³</text>
+  </g>
+  <text x="285" y="212" text-anchor="middle" font-size="11" fill="#14213a">end-point: the first pale pink</text>
+  <text x="285" y="226" text-anchor="middle" font-size="11" fill="#14213a">that stays after swirling</text>
+</svg>

@@ -113,6 +113,8 @@ export function createAvatar(look: NpcLook): Avatar {
       const up = Math.max(0, object.position.y - groundY);
       blob.position.y = 0.012 - up;
       blobMat.opacity = 0.55 / (1 + up * 1.6);
+      // a swimmer has no ground to cast it on
+      blob.visible = state.swim === undefined;
       const s = 1 + up * 0.35;
       blob.scale.set(0.82 * build.wide * s, 1, 0.74 * build.wide * s);
     },

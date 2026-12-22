@@ -6,6 +6,7 @@ import { boxCollider, cylinderCollider, place } from '../../core/geo';
 import { BODY, FONT, HALL_COLOURS } from '../campus/base/signs';
 import type { Batches } from '../hall';
 import { BAY_N, BAY_S, DECK, HATCH, PIER, PLATFORM, QUAY, RAMP, SEA, SHED_N, SHED_S, SHIP, SUB, VERANDA_X, AREA } from './layout';
+import { LADDER } from './swim.model';
 
 export interface DockSets {
   /** the sheds and the quay yard */
@@ -227,7 +228,17 @@ export function buildDock(b: DockSets, colliders: THREE.BufferGeometry[]): void 
   const P = PLATFORM;
   rail(pierDetail, colliders, P.east.maxX, P.east.minZ, P.east.maxX, PIER.minZ);
   rail(pierDetail, colliders, P.east.maxX, PIER.maxZ, P.east.maxX, P.east.maxZ);
-  rail(pierDetail, colliders, P.north.minX, P.north.minZ, P.east.maxX, P.north.minZ);
+  // the north arm's outer rail opens at the divers' ladder (the way down is the ladder's own: see swim.ts)
+  rail(pierDetail, colliders, P.north.minX, P.north.minZ, P.east.maxX, P.north.minZ, DECK, [LADDER.x - 0.55 - P.north.minX, LADDER.x + 0.55 - P.north.minX]);
+  for (const sx of [-1, 1]) {
+    const x = LADDER.x + sx * 0.26;
+    // each side rail comes up out of the water, over the edge and down to the deck as a handhold
+    sea.steel.cyl(0.028, 0.028, DECK + 1 - (SEA - 0.1), x, SEA - 0.1, LADDER.z - 0.12, C.rail, 6);
+    sea.steel.cyl(0.028, 0.028, 1, x, DECK, LADDER.z + 0.45, C.rail, 6);
+    sea.steel.box(0.056, 0.056, 0.63, x, DECK + 1, LADDER.z + 0.165, C.rail);
+  }
+  for (let y = DECK - 0.12; y > SEA; y -= 0.3) sea.steel.box(0.52, 0.035, 0.035, LADDER.x, y, LADDER.z - 0.12, C.rail);
+  sea.paint.box(1.3, 0.02, 1, LADDER.x, DECK + 0.01, LADDER.z + 0.62, C.yellow);
   rail(pierDetail, colliders, P.south.minX, P.south.maxZ, P.east.maxX, P.south.maxZ);
   rail(pierDetail, colliders, P.north.minX, P.north.minZ, P.north.minX, P.north.maxZ);
   rail(pierDetail, colliders, P.south.minX, P.south.minZ, P.south.minX, P.south.maxZ);

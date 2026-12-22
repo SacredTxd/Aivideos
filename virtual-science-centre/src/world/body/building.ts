@@ -6,11 +6,11 @@ import { FONT } from '../campus/base/signs';
 import type { Batches, Plates } from '../hall';
 import { ANCHORS, AREA, GAP, HALL, HELIX, MEZZANINE } from './layout';
 
-export const WHITE = 0xf4f0e9;
+export const WHITE = 0xece5da;
 export const ROSE = 0xb02e55;
 const ROSE_CSS = '#b02e55';
 const PLINTH = 0xb9b2a8;
-const FLOOR = 0xe6e1d8;
+const FLOOR = 0xcdc3b4;
 
 /** White words on a plate, one or two lines, on a coloured ground. */
 export const words = (title: string, sub: string | null, ground: string, colour = '#ffffff') => (c: CanvasRenderingContext2D, w: number, h: number) => {

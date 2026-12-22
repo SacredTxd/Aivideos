@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 290" role="img" aria-labelledby="mfw-t mfw-d" font-family="inherit" font-size="12">
+  <title id="mfw-t">A simplified mangrove food web, and what happens when the tree-climbing crabs are removed</title>
+  <desc id="mfw-d">A food web of eight organisms. Each arrow points from the organism that is eaten to the organism that eats it and shows the direction of energy flow. The producers are mangrove trees and algae. Tree-climbing crabs eat mangrove leaves. Prawns and mudskippers eat algae. Small fish eat prawns. Kingfishers eat crabs and small fish. Herons eat crabs, mudskippers, small fish and prawns. When the crabs are removed, more mangrove leaves are left uneaten, the kingfishers decrease, the herons decrease slightly because they have three other food sources, and the small fish decrease slightly because they are eaten more.</desc>
+  <defs>
+    <marker id="mfw-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+    <marker id="mfw-r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker>
+  </defs>
+
+  <text x="180" y="14" text-anchor="middle" fill="#14213a" font-weight="700" font-size="13">Each arrow: from the eaten to the eater (energy flow)</text>
+
+  <!-- feeding links that do not involve the crabs -->
+  <g fill="none" stroke="#14213a" stroke-width="1.6" marker-end="url(#mfw-a)">
+    <path d="M236 192L204 150"/>
+    <path d="M264 192L294 150"/>
+    <path d="M180 126L146 100"/>
+    <path d="M118 76L82 50"/>
+    <path d="M164 80L238 48"/>
+    <path d="M206 126L262 50"/>
+    <path d="M300 126L284 50"/>
+  </g>
+  <!-- the crabs' links: the ones that go when the crabs are removed -->
+  <g fill="none" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#mfw-r)">
+    <path d="M62 192L62 150"/>
+    <path d="M52 126L52 50"/>
+    <path d="M100 128L232 44"/>
+  </g>
+
+  <!-- consumers -->
+  <g fill="#fff7e6" stroke="#14213a" stroke-width="1.2">
+    <rect x="22" y="26" width="80" height="24" rx="6"/>
+    <rect x="236" y="26" width="64" height="24" rx="6"/>
+    <rect x="96" y="76" width="74" height="24" rx="6"/>
+    <rect x="160" y="126" width="56" height="24" rx="6"/>
+    <rect x="258" y="126" width="84" height="24" rx="6"/>
+  </g>
+  <rect x="8" y="126" width="112" height="24" rx="6" fill="#fde7e4" stroke="#b3261e" stroke-width="1.2"/>
+  <!-- producers -->
+  <g fill="#e2f2d5" stroke="#14213a" stroke-width="1.2">
+    <rect x="14" y="192" width="96" height="24" rx="6"/>
+    <rect x="218" y="192" width="64" height="24" rx="6"/>
+  </g>
+  <g fill="#14213a" text-anchor="middle">
+    <text x="62" y="42">Kingfisher</text>
+    <text x="268" y="42">Heron</text>
+    <text x="133" y="92">Small fish</text>
+    <text x="188" y="142">Prawn</text>
+    <text x="300" y="142">Mudskipper</text>
+    <text x="64" y="142">Tree-climbing crab</text>
+    <text x="62" y="208">Mangrove tree</text>
+    <text x="250" y="208">Algae</text>
+  </g>
+  <text x="152" y="208" text-anchor="middle" fill="#2f6b2a" font-size="11">producers</text>
+  <text x="338" y="92" text-anchor="end" fill="#5b6577" font-size="11">consumers</text>
+
+  <!-- what happens with no crabs -->
+  <line x1="10" y1="226" x2="350" y2="226" stroke="#c9ced8" stroke-width="1"/>
+  <text x="10" y="242" fill="#b3261e" font-weight="700">With the crabs removed (model):</text>
+  <g fill="#14213a" font-size="11.5">
+    <text x="10" y="257">Mangrove leaves: more are left uneaten.</text>
+    <text x="10" y="271">Kingfishers: fewer. 1 of their 2 food sources is lost.</text>
+    <text x="10" y="285">Herons: slightly fewer. Only 1 of 4 is lost. Small fish: eaten more.</text>
+  </g>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 306" role="img" aria-labelledby="tf-t tf-d" font-family="inherit" font-size="12">
+  <title id="tf-t">A transformer, and a power line at low and at high voltage</title>
+  <desc id="tf-d">Top: a soft-iron core with a primary coil of 200 turns on 12 volts a.c. and a secondary coil of 400 turns giving 24 volts. Bottom: 2000 watts sent along a line of resistance 10 ohms. At 200 volts the current is 10 amperes and 1000 watts is lost as heat. Stepped up to 2000 volts the current is 1.0 ampere and only 10 watts is lost.</desc>
+
+  <!-- transformer -->
+  <text x="180" y="13" text-anchor="middle" fill="#4a4f58" font-weight="700">soft-iron core</text>
+  <g transform="translate(0 12)">
+    <rect x="118" y="20" width="124" height="84" rx="4" fill="none" stroke="#4a4f58" stroke-width="13"/>
+    <g stroke="#c9773a" stroke-width="3" fill="none">
+      <path d="M106 38h24M106 46h24M106 54h24M106 62h24M106 70h24M106 78h24M106 86h24"/>
+      <path d="M230 30h24M230 35h24M230 40h24M230 45h24M230 50h24M230 55h24M230 60h24M230 65h24M230 70h24M230 75h24M230 80h24M230 85h24M230 90h24M230 95h24"/>
+    </g>
+    <text x="98" y="52" text-anchor="end" fill="#14213a" font-weight="700">primary</text>
+    <text x="98" y="67" text-anchor="end" fill="#14213a">200 turns</text>
+    <text x="98" y="82" text-anchor="end" fill="#14213a">12 V a.c.</text>
+    <text x="262" y="52" fill="#14213a" font-weight="700">secondary</text>
+    <text x="262" y="67" fill="#14213a">400 turns</text>
+    <text x="262" y="82" fill="#14213a">24 V a.c.</text>
+    <text x="180" y="60" text-anchor="middle" fill="#7d3fc0" font-weight="700">changing</text>
+    <text x="180" y="74" text-anchor="middle" fill="#7d3fc0" font-weight="700">magnetic field</text>
+  </g>
+  <text x="100" y="142" text-anchor="middle" fill="#14213a" font-weight="800" font-size="13">Vp ÷ Vs = Np ÷ Ns</text>
+  <text x="262" y="142" text-anchor="middle" fill="#14213a" font-weight="800" font-size="13">Vp × Ip = Vs × Is</text>
+
+  <g transform="translate(0 14)">
+  <!-- the line, straight from the generator -->
+  <text x="12" y="158" fill="#14213a" font-weight="800">2000 W sent along a 10 Ω line</text>
+  <rect x="12" y="170" width="52" height="30" rx="3" fill="#9a5a48"/>
+  <text x="38" y="189" text-anchor="middle" fill="#fff" font-weight="700" font-size="10.5">station</text>
+  <path d="M64 185H296" stroke="#e0651f" stroke-width="5"/>
+  <rect x="296" y="170" width="52" height="30" rx="3" fill="#6f9a58"/>
+  <text x="322" y="189" text-anchor="middle" fill="#fff" font-weight="700" font-size="10.5">town</text>
+  <text x="180" y="177" text-anchor="middle" fill="#14213a">200 V, 10 A</text>
+  <text x="180" y="204" text-anchor="middle" fill="#b0431a" font-weight="700">10² × 10 = 1000 W lost as heat</text>
+
+  <!-- the line with a transformer at each end -->
+  <rect x="12" y="232" width="52" height="30" rx="3" fill="#9a5a48"/>
+  <text x="38" y="251" text-anchor="middle" fill="#fff" font-weight="700" font-size="10.5">station</text>
+  <rect x="70" y="234" width="30" height="26" rx="3" fill="#2b62b8"/>
+  <text x="85" y="251" text-anchor="middle" fill="#fff" font-weight="700" font-size="9.5">1:10</text>
+  <path d="M100 247H260" stroke="#3a3a3a" stroke-width="2.5"/>
+  <rect x="260" y="234" width="30" height="26" rx="3" fill="#2b62b8"/>
+  <text x="275" y="251" text-anchor="middle" fill="#fff" font-weight="700" font-size="9.5">10:1</text>
+  <rect x="296" y="232" width="52" height="30" rx="3" fill="#6f9a58"/>
+  <text x="322" y="251" text-anchor="middle" fill="#fff" font-weight="700" font-size="10.5">town</text>
+  <text x="180" y="239" text-anchor="middle" fill="#14213a">2000 V, 1.0 A</text>
+  <text x="180" y="266" text-anchor="middle" fill="#1e8a4c" font-weight="700">1.0² × 10 = 10 W lost as heat</text>
+  <text x="180" y="284" text-anchor="middle" fill="#14213a">Power lost as heat in the cables = I²R</text>
+  </g>
+</svg>

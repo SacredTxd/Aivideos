@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="ll-t ll-d" font-family="inherit" font-size="13">
+  <title id="ll-t">Ray diagram for a thin converging lens</title>
+  <desc id="ll-d">An object stands on the principal axis beyond 2F, 30 cm from a converging lens of focal length 10 cm. Three rays leave the top of the object. The ray parallel to the principal axis is refracted through the focal point F. The ray through the optical centre is not deviated. The ray through F on the near side is refracted parallel to the principal axis. The three rays meet 15 cm beyond the lens, where the image is real, inverted and diminished. Below the diagram, a list gives the image for each position of the object.</desc>
+  <defs>
+    <marker id="ll-r" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+    <marker id="ll-b" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f5fb0"/></marker>
+    <marker id="ll-g" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1c7a3e"/></marker>
+    <marker id="ll-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+    <marker id="ll-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a6408"/></marker>
+  </defs>
+
+  <text x="180" y="15" text-anchor="middle" fill="#14213a" font-weight="700">Three rays from the top of the object</text>
+  <!-- principal axis, lens and the points F and 2F: 5 units to the centimetre, f = 10 cm -->
+  <path d="M14 110H346" stroke="#14213a" stroke-width="1.2"/>
+  <ellipse cx="200" cy="110" rx="7" ry="62" fill="#cfeeff" stroke="#14213a" stroke-width="1.4"/>
+  <path d="M200 44V176" stroke="#14213a" stroke-width="0.8" stroke-dasharray="3 3"/>
+  <g fill="#14213a">
+    <circle cx="100" cy="110" r="2.4"/><circle cx="150" cy="110" r="2.4"/><circle cx="250" cy="110" r="2.4"/><circle cx="300" cy="110" r="2.4"/>
+  </g>
+  <g fill="#14213a" font-size="11" text-anchor="middle">
+    <text x="100" y="125">2F</text><text x="150" y="125">F</text><text x="250" y="103">F</text><text x="300" y="103">2F</text>
+  </g>
+  <!-- object 30 cm from the lens, image 15 cm from it and half as tall -->
+  <path d="M50 110V81" stroke="#14213a" stroke-width="2.4" marker-end="url(#ll-o)"/>
+  <text x="50" y="73" text-anchor="middle" fill="#14213a" font-size="12">object</text>
+  <path d="M275 110V124" stroke="#8a6408" stroke-width="2.4" marker-end="url(#ll-i)"/>
+  <text x="300" y="141" fill="#8a6408" font-size="12" font-weight="700">image</text>
+  <!-- ray parallel to the axis, refracted through F -->
+  <g stroke="#c0392b" stroke-width="1.7" fill="none">
+    <path d="M50 80H200L330 158"/><path d="M50 80H125" marker-end="url(#ll-r)"/><path d="M200 80L230 98" marker-end="url(#ll-r)"/>
+  </g>
+  <!-- ray through the optical centre, not deviated -->
+  <g stroke="#1f5fb0" stroke-width="1.7" fill="none">
+    <path d="M50 80L330 136"/><path d="M50 80L125 95" marker-end="url(#ll-b)"/><path d="M200 110L240 118" marker-end="url(#ll-b)"/>
+  </g>
+  <!-- ray through F, refracted parallel to the axis -->
+  <g stroke="#1c7a3e" stroke-width="1.7" fill="none">
+    <path d="M50 80L200 125H330"/><path d="M50 80L110 98" marker-end="url(#ll-g)"/><path d="M200 125H240" marker-end="url(#ll-g)"/>
+  </g>
+  <text x="200" y="38" text-anchor="middle" fill="#14213a" font-size="11">converging lens</text>
+  <text x="206" y="189" fill="#14213a" font-size="11">optical centre: where the axis crosses the lens</text>
+  <path d="M200 176V182" stroke="#14213a" stroke-width="0.8"/>
+  <text x="20" y="104" fill="#14213a" font-size="10">principal axis</text>
+
+  <g fill="#14213a" font-size="11.5">
+    <text x="14" y="211">Object beyond 2F: real, inverted, diminished (camera)</text>
+    <text x="14" y="227">Object between F and 2F: real, inverted, magnified (projector)</text>
+    <text x="14" y="243">Object closer than F: virtual, upright, magnified (magnifying glass)</text>
+  </g>
+</svg>

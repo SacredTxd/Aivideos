@@ -136,6 +136,25 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   /* ---------------- touch-only jump button ---------------- */
   const jump = touch ? h('button', { class: 'hud-jump vsc-glass', attrs: { type: 'button', 'aria-label': 'Jump', 'data-test': 'hud-jump' }, on: { click: () => input.emit('jump') } }, icon(ICON.jump, 26)) : null;
 
+  /* ---------------- touch-only rise and sink buttons, shown in place of the jump button while swimming ---------------- */
+  const swimKey = (dir: 1 | -1, label: string, path: string) => {
+    const b = h('button', { class: `hud-swim vsc-glass ${dir > 0 ? 'hud-swim-up' : 'hud-swim-down'}`, attrs: { type: 'button', 'aria-label': label, 'data-test': dir > 0 ? 'hud-rise' : 'hud-sink' } }, icon(path, 26));
+    const set = (on: boolean) => input.setRise(on ? dir : 0);
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      try { b.setPointerCapture(e.pointerId); } catch {}
+      set(true);
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) b.addEventListener(type, () => set(false));
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    return b;
+  };
+  const swimKeys = touch ? [swimKey(1, 'Rise', ICON.jump), swimKey(-1, 'Sink', 'M12 5v13M6 13l6 6 6-6')] : [];
+  game.events.on('swim', (on) => {
+    root.classList.toggle('is-swimming', on);
+    if (!on) input.setRise(0);
+  });
+
   /* ---------------- first-time controls hint ---------------- */
   const key = (t: string) => h('span', { class: 'vsc-kbd', text: t });
   const hint = h(
@@ -224,6 +243,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   /* ---------------- wiring ---------------- */
   root.append(tracker, top, hint, banner, prompt);
   if (jump) root.append(jump);
+  root.append(...swimKeys);
 
   const setMode = (m: Mode) => {
     root.dataset.mode = m;

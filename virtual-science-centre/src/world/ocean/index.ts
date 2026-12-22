@@ -8,6 +8,9 @@
 //   interior  rails and fittings, the exhibits, the inside of the cabin, and the sea for the dive
 // While the cabin is under water only the cabin and the sea are drawn. The change is made while churned-up
 // water covers the bow window, the one opening the cabin has once its hatch is shut.
+//
+// A student can also go down the ladder on the platform's north arm and swim over the reef under the dock as a
+// diver (swim.ts). While the camera is under water only the reef is drawn: the surface hides everything above it.
 import * as THREE from 'three';
 import type { Atmosphere, CameraShot, Host, Interactable, Lamp, ViewInfo, Zone } from '../../core/types';
 import { lightRGB, sunlightLeft } from '../../stations/sims/ocean/ocean-fading-light.model';
@@ -19,6 +22,7 @@ import { ANCHORS, AREA, CABIN, CABIN_STATIONS, ENTRANCE, HATCH, PIER, QUAY, SCIE
 import { placeSome, withoutAnchor } from './place';
 import { buildSea } from './sea';
 import { buildSub } from './sub';
+import { buildSwim } from './swim';
 
 const LAND_STATIONS = ['ocean-warming', 'ocean-coral', 'ocean-shells'];
 const PIER_STATIONS = ['ocean-depth-gauge', 'ocean-divers-air', 'ocean-seagrass'];
@@ -81,6 +85,10 @@ export function buildOceanHall(h: HallCtx): Zone {
   const seaScene = buildSea();
   seaScene.object.visible = false;
   interior.add(seaScene.object);
+
+  // the diver's swim: the ladder, the reef under the dock and the rules of the water
+  const swim = buildSwim(h);
+  interior.add(swim.object);
 
   /* ---- the dive ---- */
   const dive = new DiveControl();
@@ -187,7 +195,7 @@ export function buildOceanHall(h: HallCtx): Zone {
     // the dock's small things, its people and exhibits are drawn only from 12 m outside the hall, which is the
     // promenade in front of the entrance. From the garden and the forecourt only the shell is drawn.
     showWithin: 12,
-    campus: () => (dive.submerged ? 'hidden' : far ? 'far' : 'full'),
+    campus: () => (dive.submerged || swim.under ? 'hidden' : far ? 'far' : 'full'),
     entrance: ENTRANCE,
     rigs,
     shots,
@@ -201,16 +209,18 @@ export function buildOceanHall(h: HallCtx): Zone {
         look: { skin: 3, hair: 5, hairColour: 0, headwear: 0, glasses: 1, outfit: 0, topColour: 1, bottomColour: 0, adult: true, extras: ['lanyard'] },
       },
     ],
-    interactables: [helmDown, helmUp, helmLamp],
+    interactables: [helmDown, helmUp, helmLamp, ...swim.interactables],
     atmosphere() {
       if (dive.seaAir) return seaAir();
+      if (swim.under) return swim.atmosphere();
       return nearCabin || aboard ? { lamps: CABIN_LAMPS } : null;
     },
     gauge() {
-      return aboard || dive.phase !== 'docked' ? { label: 'Depth', value: depthText(dive.depth) } : null;
+      return swim.gauge() ?? (aboard || dive.phase !== 'docked' ? { label: 'Depth', value: depthText(dive.depth) } : null);
     },
     attach(next: Host) {
       host = next;
+      swim.attach(next);
     },
     update(dt: number, t: number, view: ViewInfo) {
       const p = host ? host.player.position : view.player;
@@ -253,9 +263,13 @@ export function buildOceanHall(h: HallCtx): Zone {
       const under = dive.submerged;
       if (nearCabin ? p.x > PIER.minX + 3 : p.x < PIER.minX + 1) nearCabin = !nearCabin;
       if (far ? p.x > QUAY - 6 : p.x < QUAY - 9) far = !far;
-      shellDock.visible = !under;
-      dockDetail.visible = !under;
-      cabinGroup.visible = under || nearCabin || aboard;
+      // a diver under the surface sees only the reef: the sheet of the surface hides the dock above it
+      swim.update(dt, t, view);
+      const diving = swim.under;
+      shellDock.visible = !under && !diving;
+      shellCabin.visible = !diving;
+      dockDetail.visible = !under && !diving;
+      cabinGroup.visible = under || ((nearCabin || aboard) && !diving);
       seaScene.object.visible = under;
       if (under) seaScene.update(dive.scenery, t, dt, sunlightLeft(dive.depth), dive.lamp);
 
@@ -287,12 +301,14 @@ export function buildOceanHall(h: HallCtx): Zone {
     },
     setQuality(q) {
       for (const part of placed) part.setQuality(q);
+      swim.setQuality(q);
     },
     dispose() {
       motor?.stop();
       for (const part of placed) part.dispose();
       sub.dispose();
       seaScene.dispose();
+      swim.dispose();
     },
   };
 }

@@ -55,6 +55,80 @@ export const quests: Quest[] = [
     ],
     thanks: ['Welcome back to the surface!', 'You took her down, held her steady and brought her home, and you logged where the light runs out. I could not have done it better.'],
   },
+  {
+    id: 'ocean-survey',
+    giver: 'ocean-scientist',
+    title: 'Survey the deep',
+    summary: 'Four more exhibits in the submarine show how it survives the deep, finds the seabed and what lives down there.',
+    requires: 'ocean-dive',
+    steps: [
+      { text: 'In the submarine, try the hull press and the sonar', kind: 'station', targets: ['ocean-hull', 'ocean-sonar'] },
+      { text: 'Still in the submarine, build the deep sea food chains and dive to the vent', kind: 'station', targets: ['ocean-food-chain', 'ocean-vent'] },
+      { text: 'Surface, leave by the hatch and go back to Dr Kavitha near the start of the pier', kind: 'talk', targets: ['ocean-scientist'] },
+    ],
+    offer: [
+      'You handle the submarine well. I have a survey to finish, and the instruments are all in her cabin.',
+      'Try the hull press and the sonar first. Then build the food chains on the board by the hatch, and take her all the way down to the vent field.',
+      'Come and tell me what you find down there.',
+    ],
+    reminder: ['The hull press, the sonar and the food chain board are in the cabin of the submarine, and the vent bench is at the bow window. Step into the glowing ring at each.'],
+    thanks: [
+      'The round hull stood the pressure, and the echo gave you the depth of the seabed.',
+      'And you found what the animals of the deep live on: dead material sinking from above, and at the vent, food made by bacteria. My survey is done. Thank you!',
+    ],
+  },
+  {
+    id: 'ocean-sunlit',
+    giver: 'ocean-scientist',
+    title: 'The sunlit layer',
+    summary: 'Two winches in the bays of the pier lower a model diver and a cage of seagrass into the sunlit water.',
+    requires: 'ocean-survey',
+    steps: [
+      { text: 'In the bays of the pier, bring the model diver up safely and count the seagrass bubbles', kind: 'station', targets: ['ocean-divers-air', 'ocean-seagrass'] },
+      { text: 'Go back to Dr Kavitha near the start of the pier', kind: 'talk', targets: ['ocean-scientist'] },
+    ],
+    offer: [
+      'Not all my work is in the deep. Most of the sea’s life is in the top layer, where the sunlight reaches.',
+      'There are two winches in the bays of the pier, one on each side. One brings a model diver up from 30 m. The other lowers a cage of seagrass with a camera on it.',
+      'Work them both, then come and tell me what you find.',
+    ],
+    reminder: ['The diver’s winch and the seagrass winch are in the two bays of the pier, one on each side, about half way out. Step into the glowing ring at each and turn the yellow handle.'],
+    thanks: [
+      'The air in the lungs expanded as the diver rose, so the diver had to keep breathing out.',
+      'And the seagrass made fewer bubbles where the light was dim. That is why the sea’s plants and algae grow near the surface.',
+    ],
+  },
+  {
+    id: 'ocean-changing',
+    giver: 'ocean-scientist',
+    title: 'A changing sea',
+    summary: 'Three benches under the wet lab’s veranda show what warming and carbon dioxide do to the sea.',
+    requires: 'ocean-sunlit',
+    steps: [
+      { text: 'Under the veranda of the wet lab, try the warming, coral and shells benches', kind: 'station', targets: ['ocean-warming', 'ocean-coral', 'ocean-shells'] },
+      { text: 'Go back to Dr Kavitha near the start of the pier', kind: 'talk', targets: ['ocean-scientist'] },
+    ],
+    offer: [
+      'One last thing, and it is the part of my work that worries me most.',
+      'Under the veranda of the wet lab, the shed just north of here, there are three benches. They show what a warming sea and more carbon dioxide do to the water, the corals and the animals with shells.',
+      'Try all three, then come and tell me what you find.',
+    ],
+    reminder: ['The three benches are under the veranda of the wet lab, the shed on the north side of the path from the campus. Step into the glowing ring at each.'],
+    thanks: [
+      'So the sea takes in a great deal of heat for a small rise in temperature, and still the corals turn white when the water stays too warm.',
+      'And more carbon dioxide in the water makes shells harder to build. You have done every experiment on the dock. Thank you for all your help!',
+    ],
+  },
 ];
 
-export const badges: Badge[] = [];
+export const badges: Badge[] = [
+  {
+    id: 'deep-sea-scientist',
+    title: 'Deep sea scientist',
+    text: 'Complete all twelve experiments at the Deep sea dock.',
+    stations: [
+      'ocean-depth-gauge', 'ocean-ballast', 'ocean-fading-light', 'ocean-divers-air', 'ocean-hull', 'ocean-seagrass',
+      'ocean-food-chain', 'ocean-sonar', 'ocean-coral', 'ocean-warming', 'ocean-shells', 'ocean-vent',
+    ],
+  },
+];

@@ -5,7 +5,6 @@
 // sends the blood in them out along the arteries, and the blood that was in the lungs and in the body comes
 // on into the atria. Blood moves only on a squeeze, and never backwards: that is what the valves are for.
 // (In a real heart the blood flows all the time, and most of it enters the ventricles before the atria contract.)
-import { HEARTPUMP } from '../../data/body/body-heart';
 
 /** The six places, in the order blood passes through them. */
 export type Place = 'RA' | 'RV' | 'lungs' | 'LA' | 'LV' | 'body';
@@ -36,9 +35,6 @@ export const oxygenatedIn = (p: Place): boolean => p === 'lungs' || p === 'LA' |
 
 /** Which side of the heart a chamber is on, or null for the lungs and the body. */
 export const sideOf = (p: Place): 'right' | 'left' | null => (p === 'RA' || p === 'RV' ? 'right' : p === 'LA' || p === 'LV' ? 'left' : null);
-
-/** Pressure in a ventricle as it contracts, in kilopascals to the nearest whole number. */
-export const peakKPa = (side: 'right' | 'left'): number => Math.round(HEARTPUMP.peakMmHg[side] * HEARTPUMP.kPaPerMmHg);
 
 export interface Squeeze {
   pump: Pump;

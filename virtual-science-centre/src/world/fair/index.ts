@@ -1,9 +1,110 @@
-// The Fun fair. For now only its level ground, a lawn, and its boundary: the part itself is still to be built.
-import type { Zone } from '../../core/types';
-import type { HallCtx } from '../hall';
-import { stubZone } from '../stub';
-import { ANCHORS, AREA, ENTRANCE, GAP, NAME } from './layout';
+// The Fun fair: a lawn at the head of the avenue with a roller coaster, a drop tower and three hands-on stalls.
+//
+// The two rides are not stations. The student gets on, is carried, and watches their own character go up and
+// come down; a chip on screen shows the height and the speed, and a board beside each ride shows the figures
+// afterwards. The three stations between them are where the student handles things.
+//
+// What is drawn when:
+// - The shell is the roller coaster's track and its supports and the drop tower's mast (one mesh), and the
+//   hedge and trees round the edge (two more). It is drawn from the avenue and the concourse, so the rides
+//   stand over the hedges, and not from the campus beyond.
+// - The interior is everything on the lawn: the platform, fences, stalls, strings of lamps, the exhibits, the
+//   car and the gondola.
+import * as THREE from 'three';
+import type { Host, ViewInfo, Zone } from '../../core/types';
+import { Batch } from '../campus/base/kit';
+import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
+import { buildCoaster } from './coaster';
+import { buildEdge, buildGround, RideBoards } from './ground';
+import { ANCHORS, AREA, ENTRANCE, GAP, KEEPER, NAME } from './layout';
+import { buildTower } from './tower';
 
 export function buildFairHall(h: HallCtx): Zone {
-  return stubZone(h, { id: 'fair', name: NAME, area: AREA, gap: GAP, entrance: ENTRANCE, anchors: ANCHORS, yard: 'grass' });
+  const object = new THREE.Group();
+  object.name = 'fair';
+  const shell = new THREE.Group();
+  shell.name = 'fair-shell';
+  const interior = new THREE.Group();
+  interior.name = 'fair-interior';
+  object.add(shell, interior);
+  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [GAP])];
+
+  const out = makeBatches(h.mats, 'fair-shell');
+  const inn = makeBatches(h.mats, 'fair');
+  const coaster = buildCoaster(h, out, inn, colliders, AREA);
+  const tower = buildTower(h, out, inn, colliders);
+  buildGround(inn, colliders);
+  // the hedge and the trees round the edge: one more mesh of the shell
+  const green = new Batch('fair-green', h.mats.leafSolid, { uvScale: 1.3, cast: false });
+  buildEdge(green, out.paint);
+  const edge = green.build();
+  if (edge) shell.add(edge);
+  const boards = new RideBoards();
+  const placed = placeExhibits('fair', ANCHORS, h, inn, colliders);
+  addBatches(out, shell);
+  addBatches(inn, interior);
+  interior.add(placed.object, coaster.object, tower.object, boards.object);
+
+  let host: Host | null = null;
+
+  return {
+    id: 'fair',
+    name: NAME,
+    object,
+    shell,
+    interior,
+    colliders,
+    inside: [AREA],
+    // the rides are seen over the hedges from the avenue and the concourse; the campus is too far for them to matter
+    shellWithin: 82,
+    showWithin: 44,
+    // from the lawn the campus is 75 m and more away: its buildings and trees are drawn, its exhibits and people are not
+    campus: 'far',
+    entrance: ENTRANCE,
+    rigs: placed.rigs,
+    shots: placed.shots,
+    npcs: [
+      {
+        id: 'fair-keeper',
+        name: 'Uncle Lim',
+        role: 'Ride operator',
+        position: new THREE.Vector3(KEEPER.x, KEEPER.y, KEEPER.z),
+        yaw: KEEPER.yaw,
+        look: { skin: 1, hair: 0, hairColour: 5, headwear: 1, glasses: 0, outfit: 0, topColour: 5, bottomColour: 1, adult: true, extras: ['lanyard'] },
+      },
+    ],
+    interactables: [...coaster.interactables, ...tower.interactables],
+    gauge() {
+      return coaster.gauge() ?? tower.gauge();
+    },
+    attach(next) {
+      host = next;
+      coaster.attach(next);
+      tower.attach(next);
+    },
+    update(dt: number, t: number, view: ViewInfo) {
+      placed.update(dt, t, view);
+      coaster.update(dt, view);
+      tower.update(dt, view);
+      const rode = coaster.finished();
+      if (rode) {
+        boards.coaster(rode);
+        host?.note('Roller coaster', `Greatest height ${rode.maxHeight.toFixed(0)} m, greatest speed ${rode.maxSpeed.toFixed(1)} m/s. The board by the ramp has the figures.`);
+      }
+      const fell = tower.finished();
+      if (fell) {
+        boards.tower(fell);
+        host?.note('Drop tower', `You fell freely for 2.0 s and reached ${fell.maxSpeed.toFixed(0)} m/s. The board by the gate has the figures.`);
+      }
+    },
+    setQuality(q) {
+      placed.setQuality(q);
+    },
+    dispose() {
+      placed.dispose();
+      coaster.dispose();
+      tower.dispose();
+      boards.dispose();
+    },
+  };
 }

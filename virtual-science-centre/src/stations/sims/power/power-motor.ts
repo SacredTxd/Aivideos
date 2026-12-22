@@ -250,7 +250,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (!model.byLeads) return 'Find the second way to reverse it: swap the two clips over and let it spin.';
       if (!model.byMagnet) return 'Find the second way to reverse it: lift the magnet by its yellow knob, turn it round and let the coil spin.';
       if (!model.twoCellsRun) return model.cells === 2 ? 'Clip the leads on and let it spin with two cells in.' : 'Put the spare cell into the holder beside the first one, and watch the coil.';
-      if (!model.answerRight) return 'What does the second cell do? Choose an answer. Take the cell out and put it back to compare.';
+      if (!model.answerRight) return 'What does the second cell do? Choose one of the three answers. Take the cell out and put it back to compare.';
       return 'Turn the hand wheel slowly and watch the split ring change over as the coil passes the upright position.';
     },
     readout() {
@@ -278,15 +278,8 @@ export function createSim(ctx: SimContext): StationSim {
     },
     controls() {
       const moving = magTurn !== magSeat;
-      const cell = { id: 'cell', label: cellTo ? 'Take the cell out' : 'Add the spare cell', disabled: cellAt !== cellTo, run: () => (cellTo = cellTo ? 0 : 1) };
-      // once two cells have been tried, the panel asks what they did
-      if (model.twoCellsRun && !model.answerRight)
-        return [
-          { id: 'say-faster', label: 'It turns faster', run: () => say('faster') },
-          { id: 'say-reverse', label: 'It turns the other way', disabled: model.answer === 'reverse', run: () => say('reverse') },
-          { id: 'say-same', label: 'Nothing changes', disabled: model.answer === 'same', run: () => say('same') },
-          cell,
-        ];
+      // the panel keeps one button for each of these from start to finish, so the list never changes: only what is switched off
+      const ask = !model.twoCellsRun || model.answerRight;
       return [
         {
           id: 'leads',
@@ -302,7 +295,7 @@ export function createSim(ctx: SimContext): StationSim {
           },
         },
         { id: 'magnet', label: 'Turn the magnet', disabled: moving || magHeld, run: () => (magSeat = Math.round(magTurn / Math.PI) * Math.PI + Math.PI) },
-        cell,
+        { id: 'cell', label: cellTo ? 'Take the cell out' : 'Add the spare cell', disabled: cellAt !== cellTo, run: () => (cellTo = cellTo ? 0 : 1) },
         {
           id: 'slow',
           label: slow ? 'Let the coil go' : 'Turn coil by hand',
@@ -314,6 +307,9 @@ export function createSim(ctx: SimContext): StationSim {
             }
           },
         },
+        { id: 'say-faster', label: 'Two cells: faster', disabled: ask, run: () => say('faster') },
+        { id: 'say-reverse', label: 'Two cells: other way', disabled: ask || model.answer === 'reverse', run: () => say('reverse') },
+        { id: 'say-same', label: 'Two cells: no change', disabled: ask || model.answer === 'same', run: () => say('same') },
       ];
     },
     labels(): SimLabel[] {

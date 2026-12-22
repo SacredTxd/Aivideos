@@ -1,8 +1,21 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { Turner } from '../../../src/stations/hands';
 import { SEAGRASS, station } from '../../../src/stations/data/ocean/ocean-seagrass';
 import { sunlightLeft } from '../../../src/stations/sims/ocean/ocean-fading-light.model';
 import { HALF, SeagrassModel, bubblesAt, lightAt, lightLimits, percent, rateAt, rateFor } from '../../../src/stations/sims/ocean/ocean-seagrass.model';
 import { StationSchema } from '../../../src/stations/types';
+
+/** the winch's axle on the exhibit, which points at the visitor, and the eye of the station's view */
+const WINCH = new THREE.Vector3(1.9, 1.75, 0);
+const EYE = new THREE.Vector3(0.2, 2.3, 5.7);
+
+/** A ray from the visitor's eye, in front of the winch on +z, to the handle after it has gone round by an angle: anticlockwise as the visitor sees it. */
+const rayTo = (angle: number): THREE.Ray => {
+  // seen from +z, +x is on the visitor's right, so anticlockwise from the top goes to the left first
+  const at = new THREE.Vector3(WINCH.x - Math.sin(angle) * 0.22, WINCH.y + Math.cos(angle) * 0.22, 0);
+  return new THREE.Ray(EYE.clone(), at.sub(EYE).normalize());
+};
 
 /** the fading light station's sea, worked by hand: each colour halves over its own depth and the light left is the mean of the six */
 const HALF_DEPTHS = [1.5, 3, 8, 15, 20, 30];
@@ -135,5 +148,15 @@ describe('seagrass and plankton', () => {
     expect(first.kind === 'mcq' && first.options[first.answer]).toContain('light intensity falls with depth');
     expect(second.kind === 'number' && second.answer).toBeCloseTo(rateFor(0.08), 10);
     expect((30 * 8) / 40).toBe(6);
+  });
+  it('lowers the cage 10 m when the handle is dragged twice round clockwise, and raises it again anticlockwise', () => {
+    // wired as the station wires it: the turner counts anticlockwise as positive and clockwise lowers the cage
+    const turner = new Turner(WINCH.clone(), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0));
+    const model = new SeagrassModel();
+    turner.grab(rayTo(0));
+    for (let i = 1; i <= 24; i++) model.crank(-turner.drag(rayTo((-i / 12) * Math.PI * 2)) / (Math.PI * 2));
+    expect(model.depth).toBeCloseTo(2 * SEAGRASS.perTurn, 6);
+    for (let i = 23; i >= 12; i--) model.crank(-turner.drag(rayTo((-i / 12) * Math.PI * 2)) / (Math.PI * 2));
+    expect(model.depth).toBeCloseTo(SEAGRASS.perTurn, 6);
   });
 });
