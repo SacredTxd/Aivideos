@@ -1,6 +1,6 @@
 // The Deep sea hall: a pool open at the top with four floors around it, joined by long ramps and a lift.
 // Each floor stands for a deeper part of the sea. The water is not to scale, and the signs say so.
-import {LEVEL} from './places.js';
+import {LEVEL,LIFTS} from './places.js';
 import {archway} from './concourse.js';
 export const TANK=[-18,12,-12,9.5];
 export function buildSea(k,B){
@@ -13,7 +13,8 @@ export function buildSea(k,B){
   solid(X0-2,X0,-Z,Z,-16,ry);solid(X1,X1+2,-Z,Z,-16,-.4);solid(X1,X1+.4,-Z,17,-1,ry);solid(X0,X1,-Z-2,-Z,-16,ry);solid(X0,X1,Z,Z+.4,-16,ry);
   // floors
   const slab=(x0,x1,z0,z1,y,i)=>{B.box('matte',floorC[i],x1-x0,.3,z1-z0,(x0+x1)/2,y-.15,(z0+z1)/2);solid(x0,x1,z0,z1,y-.3,y);},IN=-23.5,OUT=23;
-  LEVEL.forEach((y,i)=>{if(i===3){slab(X0,X1,-Z,Z,y,3);return;}slab(IN,OUT,tz1,Z,y,i);slab(IN,OUT,-Z,tz0,y,i);slab(IN,tx0,tz0,tz1,y,i);slab(tx1,OUT,tz0,tz1,y,i);});
+  const HX=LIFTS[1].x,HZ=LIFTS[1].z; // the lift shaft goes through the upper floors
+  LEVEL.forEach((y,i)=>{if(i===3){slab(X0,X1,-Z,Z,y,3);return;}slab(IN,OUT,tz1,Z,y,i);slab(IN,HX-1.2,-Z,tz0,y,i);slab(HX+1.2,OUT,-Z,tz0,y,i);slab(HX-1.2,HX+1.2,-Z,HZ-1.2,y,i);slab(HX-1.2,HX+1.2,HZ+1.2,tz0,y,i);slab(IN,tx0,tz0,tz1,y,i);slab(tx1,OUT,tz0,tz1,y,i);});
   slab(OUT,X1,-Z,Z,0,0);slab(X0,IN,22,Z,0,0);slab(X0,IN,-Z,-22,-5,1);slab(OUT,X1,-Z,-22,-5,1);slab(OUT,X1,22,Z,-10,2);slab(X0,IN,22,Z,-10,2);
   // ramps: west, east, west, so the way down winds round the pool
   const slope=(x0,x1,za,zb,ya,yb,i)=>{const L=Math.hypot(zb-za,yb-ya);B.add('matte',floorC[i],prim('b'),mat4((x0+x1)/2,(ya+yb)/2-.15,(za+zb)/2,0,Math.atan2(ya-yb,zb-za),0,[x1-x0,.3,L]));ramp(x0,x1,Math.min(za,zb),Math.max(za,zb),za<zb?ya:yb,za<zb?yb:ya);

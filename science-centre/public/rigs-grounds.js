@@ -44,7 +44,7 @@ export function groundRigs(kit){
       b.box('m','#30383c',.24,.5,.1,.42,1.05,-.2);b.cyl('metal','metal',.012,.012,.42,.2,1.16,-.02,0,0,.5);b.box('m','wood',.78,.05,.24,-.85,.83,.15);b.box('m','wood',.78,.05,.24,.95,.83,.15);
       b.cyl('m','#d9c9a6',.17,.12,.09,-.45,.86,-.25);for(let i=0;i<9;i++)b.sph('m',i%3?'#3a5be0':'#5f7cf0',.045,-.45+Math.sin(i*2.4)*.1,.92+(i%2)*.02,-.25+Math.cos(i*2.4)*.1,[1.2,.5,1]);for(const [x,z] of [[-1.05,-.3],[-.82,-.32]]){b.sph('m','#7fb23a',.075,x,.875,z);b.sph('m','#cfe08a',.066,x,.88,z+.02);}});
     const sc=screen(g,.42,.24,.42,1.42,-.2),bottle=(c,t)=>{const b=new T.Group();fixed(b,q=>{q.cyl('m',c,.075,.08,.2,0,0,0);q.cyl('m','#f2efe6',.03,.05,.05,0,.12,0);q.sph('m',HAND,.045,0,.19,0,[1,1.35,1]);q.cyl('m','#f2efe6',.012,.02,.09,0,-.14,0);});label(b,t,.17,.1,0,0,.083);return b;};
-    const drop=me(g,new T.SphereGeometry(.022,10,8),'#cfe08a',{},0,-9,.05),add=(d)=>id=>{if(id==='cup'){st.kind=d;st.drip=1;}},fresh=button(g,1.05,.8,-.25,.8,'#ffffff');
+    const drop=me(g,new T.SphereGeometry(.022,10,8),'#cfe08a',{},0,-9,.05),add=(d)=>id=>{if(id==='cup'){st.kind=d;st.drip=1;}},fresh=button(g,.47,.8,.36,.7,'#ffffff');
     out.indicator={g,cam:()=>[V(0,1.75,2.55),V(0,1.12,0)],hands:[carry(g,'lime','Lime juice',bottle('#a9cf52','Lime juice'),[['rack',V(-.85,1.0,.15)],['cup',V(-.02,1.5,.05)]],add(-1),{back:1,lock:()=>st.drip>0}),carry(g,'soda','Sodium carbonate solution',bottle('#c9d6dc','Alkali'),[['rack',V(.95,1.0,.15)],['cup',V(.02,1.5,.05)]],add(1),{back:1,lock:()=>st.drip>0}),fresh.hand('fresh','Fresh cup of tea',()=>{st.n=0;st.was=0;st.wash=1;},{quiet:1})],
       reset(){Object.assign(st,{n:0,drip:0,wash:0,was:0,ph:7});},
       step(dt){if(st.drip>0){st.drip-=dt*2.2;drop.position.y=lerp(1.09,1.36,Math.max(0,st.drip));drop.material.color.set(st.kind<0?'#cfe08a':'#e6eef2');if(st.drip<=0){st.n=clamp(st.n+st.kind,-6,6);drop.position.y=-9;}}
@@ -52,7 +52,7 @@ export function groundRigs(kit){
         sc.draw((c,W,h)=>{sc.text('pH',10,h/2,20,'#ffe3a1');sc.text(f1(st.ph),W-8,h/2,32,'#fff','right');},dt);},
       read:()=>[['pH',f1(st.ph)],['The tea is',st.ph<6.5?'Acidic':st.ph>7.6?'Alkaline':'Neutral'],['Colour',st.ph<3.7?'Pink':st.ph<5.7?'Purple':st.ph<8?'Blue':st.ph<9?'Blue-green':'Green']],
       done:[()=>st.ph<4&&st.was,()=>st.was&&st.ph>6.6&&st.ph<7.6,()=>st.was&&st.ph>9],
-      tags:[[V(-.85,.74,.42),()=>'Lime juice'],[V(.9,.74,.42),()=>'Sodium carbonate solution'],[V(1.05,1.04,-.25),()=>'Fresh cup']]};
+      tags:[[V(-.85,.74,.42),()=>'Lime juice'],[V(.9,.74,.42),()=>'Sodium carbonate solution'],[V(.47,.66,.5),()=>'Fresh cup']]};
   }
 
   { /* seesaw */

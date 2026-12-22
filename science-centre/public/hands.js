@@ -6,7 +6,7 @@
 //   tap    something to press: go()
 export const VERB={turn:'Turn',pull:'Slide',pump:'Pump',carry:'Drag',tap:'Press'};
 export function makeHands({T,cam,click}){
-  const rc=new T.Raycaster(),m=new T.Vector2(),v=new T.Vector3(),w=new T.Vector3(),pl=new T.Plane(),n=new T.Vector3();
+  const rc=new T.Raycaster();rc.params.Points.threshold=0;const m=new T.Vector2(),v=new T.Vector3(),w=new T.Vector3(),pl=new T.Plane(),n=new T.Vector3();
   let rig=null,held=null,used=new Set(),auto=[];
   const px=q=>{const p=q.project(cam);return {x:(p.x*.5+.5)*innerWidth,y:(.5-p.y*.5)*innerHeight,z:p.z};};
   const at=(h,out=v)=>{const o=h.at||h.item||h.o;return h.spot?rig.g.localToWorld(out.copy(h.spot())):o.getWorldPosition(out);};
