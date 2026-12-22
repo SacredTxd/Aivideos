@@ -2,7 +2,8 @@
 // returning a list of rewards for the interface to show.
 import type { SaveData } from '../progress/store';
 import { awardBadges } from './badges';
-import { CHARACTERS, QUESTS, XP, type Badge, type Quest } from './data';
+import { medalsFor } from '../../shared/progress';
+import { CHARACTERS, MEDAL_XP, MINIGAMES, QUESTS, XP, type Badge, type Medal, type MiniGame, type Quest } from './data';
 import { applyEvent, talkTo, type GameEvent, type QuestUpdate } from './quests';
 import { levelFor } from './xp';
 
@@ -11,6 +12,8 @@ export type Reward =
   | { kind: 'xp'; amount: number; reason: string }
   | { kind: 'level'; title: string }
   | { kind: 'badge'; badge: Badge }
+  | { kind: 'best'; game: MiniGame; score: number }
+  | { kind: 'medal'; game: MiniGame; medal: Medal }
   | { kind: 'quest-started'; quest: Quest }
   | { kind: 'quest-progress'; quest: Quest; got: number; need: number }
   | { kind: 'quest-step'; quest: Quest; text: string }
@@ -73,3 +76,26 @@ export function talk(save: SaveData, characterId: string): { name: string; role:
   fromQuests(save, updates, out);
   return { name: who?.name ?? '', role: who?.role ?? '', lines, rewards: finish(save, out) };
 }
+
+/**
+ * A mini-game has ended with this score. A new personal best is kept, and each medal reached for the first
+ * time gives XP. Playing again without beating the best gives nothing more.
+ */
+export function recordScore(save: SaveData, gameId: string, score: number, games = MINIGAMES): Reward[] {
+  const out: Reward[] = [];
+  const game = games.find((g) => g.id === gameId);
+  if (!game) return out;
+  const points = Math.max(0, Math.min(game.maxScore, Math.floor(score)));
+  const before = save.scores[gameId] ?? 0;
+  if (points <= before) return out;
+  save.scores[gameId] = points;
+  out.push({ kind: 'best', game, score: points });
+  const had = medalsFor(game, before);
+  for (const medal of medalsFor(game, points)) {
+    if (had.includes(medal)) continue;
+    out.push({ kind: 'medal', game, medal });
+    addXp(save, MEDAL_XP[medal], `${game.title}: ${medal} medal`, out);
+  }
+  return finish(save, out);
+}
+

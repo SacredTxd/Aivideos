@@ -1,0 +1,21 @@
+# The sign-in service on Cloudflare Workers. Run wrangler from this folder (see README.md here).
+# Nothing secret belongs in this file.
+
+name = "virtual-science-centre-api"
+main = "src/worker.ts"
+compatibility_date = "2025-06-01"
+
+# The database. Create it with `npx wrangler d1 create vsc-classes`, then paste the id it prints below.
+[[d1_databases]]
+binding = "DB"
+database_name = "vsc-classes"
+database_id = "PASTE-THE-DATABASE-ID-HERE"
+
+[vars]
+# The address of the site the game is served from, with no slash at the end. Pages from any other site are
+# refused. Separate more than one with commas.
+ALLOWED_ORIGIN = "https://your-site.example"
+
+# Secrets are typed into Cloudflare and never written here:
+#   npx wrangler secret put TOKEN_SECRET         a long random text; it signs sign-in tokens
+#   npx wrangler secret put TEACHER_PASSPHRASE   what a teacher types to open the teacher page

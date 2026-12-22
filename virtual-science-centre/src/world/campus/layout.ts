@@ -25,6 +25,10 @@ export const LAYOUT = {
   seesawShot: { position: [15, 2.1, 19.8], target: [15, 0.95, 13], fov: 42 },
   /** the seesaw station's ring, south-west of the beam so the player stands clear of the camera's view */
   seesawRing: { x: 10.4, z: 14.6 },
+  /** the challenge post for the Balance rush mini-game, east of the beam and clear of the station camera's view */
+  challenge: { id: 'balance-rush', x: 19.8, z: 15.2 },
+  /** the class leaderboard screen on the forecourt, west of the totem, facing the entrance */
+  leaderboard: { x: -3.6, z: -8.2, yaw: Math.PI - 0.45 },
   swing: { x: 23, z: 18 },
   hotBench: { x: 9, z: 9 },
   gateways: [

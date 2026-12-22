@@ -123,3 +123,44 @@ export const BADGES: Badge[] = [
   { id: 'pathfinder', title: 'Pathfinder', text: 'Find the gateway to every hall.' },
   { id: 'green-fingers', title: 'Green fingers', text: 'Find every herb in the garden.' },
 ];
+
+export type Medal = 'bronze' | 'silver' | 'gold';
+
+/** XP for each medal, earned once per game. Reaching gold in one go gives all three. */
+export const MEDAL_XP: Record<Medal, number> = { bronze: 5, silver: 10, gold: 15 };
+
+/** A short scored game built from a station's experiment. Each keeps a personal best and has a class leaderboard. */
+export interface MiniGame {
+  id: string;
+  title: string;
+  /** one line for the leaderboard and the start card */
+  blurb: string;
+  /** how to play, shown before the clock starts */
+  rules: string[];
+  /** station that must be stamped first, so the science comes before the game */
+  requires: string;
+  /** length of a game in seconds */
+  seconds: number;
+  /** scores needed for each medal */
+  medals: Record<Medal, number>;
+  /** no honest game can score more; the sign-in service rejects anything above it */
+  maxScore: number;
+}
+
+export const MINIGAMES: MiniGame[] = [
+  {
+    id: 'balance-rush',
+    title: 'Balance rush',
+    blurb: 'Balance as many beams as you can in 90 seconds.',
+    rules: [
+      'The beam is held level while you place your crate.',
+      'Work out where it must go so the moments are equal, then let the beam go.',
+      '10 points for each beam that balances, and 5 more if it balances the first time you let go.',
+    ],
+    requires: 'campus-seesaw',
+    seconds: 90,
+    medals: { bronze: 30, silver: 75, gold: 120 },
+    maxScore: 900,
+  },
+];
+

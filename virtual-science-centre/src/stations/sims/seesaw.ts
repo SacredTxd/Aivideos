@@ -18,7 +18,7 @@ const VIEW_HALF_WIDTH = 2.95;
 const ARROW_SCALE = 0.38 / 300;
 
 /** The hall's shot as it is on a wide screen; on a narrow one a wider lens from further back and a little higher. */
-function fitShot(base: CameraShot, aspect: number): CameraShot {
+export function fitShot(base: CameraShot, aspect: number): CameraShot {
   const fov = base.fov ?? 60;
   const toCam = base.position.clone().sub(base.target);
   const dist = toCam.length();

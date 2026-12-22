@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ProgressStore, SAVE_KEY, emptySave, sanitise, type StorageLike } from '../../src/progress/store';
+import { ProgressStore, SAVE_KEY, SETTINGS_KEY, accountSlot, emptySave, sanitise, type StorageLike } from '../../src/progress/store';
 
 function memoryStorage(seed: Record<string, string> = {}): StorageLike & { map: Map<string, string> } {
   const map = new Map(Object.entries(seed));
@@ -74,5 +74,55 @@ describe('persistence flag', () => {
   it('says whether progress outlives the page', () => {
     expect(new ProgressStore(null).persistent).toBe(false);
     expect(new ProgressStore(memoryStorage()).persistent).toBe(true);
+  });
+
+  it('keeps each signed-in player in a slot of their own, and the settings with the device', () => {
+    const storage = memoryStorage();
+    const s = new ProgressStore(storage);
+    s.data.stamps['campus-seesaw'] = { firstTry: 1 };
+    s.data.settings.largeText = true;
+    s.save();
+    const slot = accountSlot('ABCD23', 'Curious Otter 42');
+    expect(slot).toBe('vsc.save.ABCD23.Curious-Otter-42');
+    let told = 0;
+    s.subscribe(() => told++);
+    s.switchTo(slot);
+    expect(told).toBe(1);
+    expect(s.slot).toBe(slot);
+    expect(s.data.stamps).toEqual({});
+    expect(s.data.settings.largeText).toBe(true); // the settings stayed
+    s.data.scores['balance-rush'] = 45;
+    s.save();
+    expect(s.peek(SAVE_KEY).stamps['campus-seesaw']).toEqual({ firstTry: 1 }); // the guest's progress is untouched
+    s.switchTo(SAVE_KEY);
+    expect(s.data.stamps['campus-seesaw']).toEqual({ firstTry: 1 });
+    expect(s.data.scores).toEqual({});
+    expect(s.peek(slot).scores).toEqual({ 'balance-rush': 45 });
+    s.wipe(slot);
+    expect(storage.map.has(slot)).toBe(false);
+    s.wipe(SAVE_KEY); // the slot in use is never wiped
+    expect(storage.map.has(SAVE_KEY)).toBe(true);
+    // a new visit reads the device's settings whoever played last
+    s.data.settings.volume = 0.25;
+    s.save();
+    expect(JSON.parse(storage.map.get(SETTINGS_KEY)!).volume).toBe(0.25);
+    expect(new ProgressStore(storage).data.settings).toEqual(s.data.settings);
+  });
+  it('hands out and takes in progress without the settings', () => {
+    const s = new ProgressStore(memoryStorage());
+    s.data.settings.muted = true;
+    s.data.xp = 15;
+    const cloud = s.cloud();
+    expect('settings' in cloud).toBe(false);
+    cloud.stamps.x = { firstTry: 2 };
+    expect(s.data.stamps).toEqual({}); // a copy, not the live data
+    s.adopt({ ...cloud, xp: 25 });
+    expect(s.data.stamps.x).toEqual({ firstTry: 2 });
+    expect(s.data.xp).toBe(25);
+    expect(s.data.settings.muted).toBe(true);
+  });
+  it('keeps mini-game bests and drops scores that are not numbers', () => {
+    const d = sanitise({ v: 1, scores: { 'balance-rush': 45.7, bad: 'x', zero: 0, neg: -4 } });
+    expect(d.scores).toEqual({ 'balance-rush': 45 });
   });
 });

@@ -22,6 +22,8 @@
   },
   "include": [
     "src",
+    "shared",
+    "api",
     "tests",
     "tools",
     "dev",

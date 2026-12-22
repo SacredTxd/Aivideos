@@ -51,9 +51,12 @@ export function helpPanel(): Panel {
         heading('How a station works'),
         h('ol', { class: 'vsc-help-steps' }, ...STATION.map(([title, text], i) => h('li', {}, h('span', { class: 'vsc-help-n vsc-num', text: String(i + 1) }), h('div', {}, h('strong', { text: title }), h('p', { text }))))),
       );
-      // the controls for the device in hand come first
+      // the controls for the device in hand come first; with only fingers to hand, the keyboard list folds away
+      const fingers = isTouch();
+      const fingersOnly = fingers && !matchMedia('(any-pointer: fine)').matches;
+      const folded = fingersOnly ? h('details', { class: 'vsc-help-fold', attrs: { 'data-test': 'help-keys' } }, h('summary', { text: 'Using a keyboard and mouse?' }), keys) : keys;
       body.append(
-        h('div', { class: 'vsc-help' }, h('div', { class: 'vsc-help-controls' }, ...(isTouch() ? [touch, keys] : [keys, touch])), station),
+        h('div', { class: 'vsc-help' }, h('div', { class: `vsc-help-controls${fingersOnly ? ' is-single' : ''}` }, ...(fingers ? [touch, folded] : [keys, touch])), station),
         h('div', { class: 'vsc-panel-foot' }, button('Back to exploring', { kind: 'primary', icon: ICON.play, test: 'help-done', on: () => shell.close() })),
       );
     },

@@ -66,12 +66,17 @@ export interface SeesawRig {
   crates: { heavy: THREE.Object3D; light: THREE.Object3D };
   /** glow on a crate while it can be pushed or is being held */
   setHighlight(which: 'heavy' | 'light' | null): void;
+  /**
+   * Repaint the weight on a crate, e.g. "250 N", for games that change the loads. Passing null puts the
+   * station's own label back. The plain-blocks campus has no labels and leaves this out.
+   */
+  setLabel?(which: 'heavy' | 'light', text: string | null): void;
 }
 
 /** Something the player can walk up to and use with E or the Interact button. */
 export interface Interactable {
   id: string;
-  kind: 'talk' | 'station' | 'find' | 'visit' | 'use';
+  kind: 'talk' | 'station' | 'find' | 'visit' | 'use' | 'game';
   /** world position of the thing itself */
   position: THREE.Vector3;
   /** how close the player must be, in metres */
@@ -126,4 +131,8 @@ export interface CampusHall extends Hall {
   gateways: { id: 'plane' | 'rocket' | 'ocean'; name: string; position: THREE.Vector3 }[];
   /** where to add characters and other dynamic objects */
   dynamic: THREE.Group;
+  /** where the player stands to start each mini-game (the world draws a challenge post there); ids match MINIGAMES */
+  minigames: { id: string; position: THREE.Vector3 }[];
+  /** the class leaderboard screen on the forecourt, or null if this campus has none */
+  leaderboard: THREE.Vector3 | null;
 }

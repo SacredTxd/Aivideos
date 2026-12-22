@@ -1,11 +1,14 @@
-// Plays the slice once and saves a screenshot at each stage: node dev/flow-shots.mjs [baseUrl] [outDir] [width] [height] [quality]
+// Plays the slice once and saves a screenshot at each stage:
+//   node dev/flow-shots.mjs [baseUrl] [outDir] [width] [height] [quality] [touch]
+// Widths under 700, or a last argument of "touch", run as a phone with a touch screen.
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
-const [base = 'http://127.0.0.1:5173/', out = 'shots/flow', w = '1280', h = '720', q = 'high'] = process.argv.slice(2);
+const [base = 'http://127.0.0.1:5173/', out = 'shots/flow', w = '1280', h = '720', q = 'high', touch = ''] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1, hasTouch: +w < 700 });
+const phone = touch === 'touch' || +w < 700;
+const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone });
 const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(String(e)));

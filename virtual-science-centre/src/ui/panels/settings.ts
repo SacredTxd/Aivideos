@@ -11,7 +11,7 @@ import { button, heading, segmented, toggle } from './parts';
 
 const QUALITY_LABEL: Record<QualityName, string> = { low: 'Low', medium: 'Medium', high: 'High' };
 
-export function register(shell: UiShell, { game, store }: UiDeps): void {
+export function register(shell: UiShell, { game, store, account }: UiDeps): void {
   shell.register('settings', {
     title: 'Settings',
     render(body) {
@@ -145,7 +145,14 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
           row('Volume', null, volume, volumeId),
           row('Mute sound', null, toggle(s.muted, 'Mute sound', (v) => set('muted', v), 'set-mute')),
           heading('Progress'),
-          h('div', { class: 'vsc-row is-stacked' }, h('div', { class: 'vsc-row-label' }, 'Start again', h('small', { text: 'Progress is kept on this device only.' })), reset),
+          // a signed-in player's progress belongs to the class: the service puts back anything cleared here
+          account.state.player
+            ? h(
+                'div',
+                { class: 'vsc-row is-stacked', attrs: { 'data-test': 'set-class-progress' } },
+                h('div', { class: 'vsc-row-label' }, `Signed in as ${account.state.player.nickname}`, h('small', { text: 'Your progress is kept with your class, so it cannot be cleared here. To start again, ask your teacher to remove your player, then join the class as a new one.' })),
+              )
+            : h('div', { class: 'vsc-row is-stacked' }, h('div', { class: 'vsc-row-label' }, 'Start again', h('small', { text: 'A guest’s progress is kept on this device only.' })), reset),
         ),
       );
       return stopQuality;

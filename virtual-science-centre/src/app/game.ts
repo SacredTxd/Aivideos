@@ -8,9 +8,11 @@ import { QUALITY } from '../core/quality';
 import type { Engine, FrameInfo } from '../core/renderer';
 import type { CameraShot, CampusHall, Ctx, Interactable, NpcSpot, Quality, QualityName } from '../core/types';
 import type { MeshBVH } from 'three-mesh-bvh';
-import { QUESTS } from '../game/data';
+import { MINIGAMES, QUESTS, type MiniGame } from '../game/data';
 import { currentStep, questStatus } from '../game/quests';
-import { completeStation, report, talk, type Reward } from '../game/rules';
+import { completeStation, recordScore, report, talk, type Reward } from '../game/rules';
+import { MINI_SIMS } from '../minigames';
+import type { MiniGameSim } from '../minigames/types';
 import type { Avatar, AvatarModule, Look, NpcLook } from '../player/avatarTypes';
 import { DEFAULT_LOOK } from '../player/avatarTypes';
 import { Player } from '../player/controller';
@@ -20,7 +22,7 @@ import { SIMS } from '../stations/sims';
 import type { StationSim } from '../stations/sims/types';
 import { markCheck, type Station } from '../stations/types';
 
-export type Mode = 'explore' | 'dialogue' | 'station' | 'menu';
+export type Mode = 'explore' | 'dialogue' | 'station' | 'minigame' | 'menu';
 export type StationPhase = 'question' | 'try' | 'explain' | 'check' | 'stamp';
 
 export interface DialogueState {
@@ -47,6 +49,19 @@ export interface StationRun {
   repeat: boolean;
 }
 
+/** A mini-game in progress: the start card, the game against the clock, then the result. */
+export interface MiniRun {
+  game: MiniGame;
+  phase: 'intro' | 'play' | 'result';
+  sim: MiniGameSim;
+  /** the final score; 0 until the game ends */
+  score: number;
+  /** the personal best before this game */
+  before: number;
+  /** what the score earned; filled in at the result */
+  rewards: Reward[];
+}
+
 export interface Prompt {
   id: string;
   kind: Interactable['kind'];
@@ -61,7 +76,7 @@ export interface PerfInfo extends FrameInfo {
 /** A place in the world that the interface can hang a name tag on. */
 export interface LabelAnchor {
   id: string;
-  kind: 'npc' | 'herb' | 'gateway' | 'station';
+  kind: 'npc' | 'herb' | 'gateway' | 'station' | 'game' | 'board';
   title: string;
   sub?: string;
   /** world position the tag hangs from */
@@ -77,6 +92,10 @@ export interface GameEvents extends Record<string, unknown> {
   rewards: Reward[];
   dialogue: DialogueState | null;
   station: StationRun | null;
+  /** sent every frame while a mini-game is being played, and at each change of phase */
+  minigame: MiniRun | null;
+  /** the player used something in the world that opens part of the interface: 'boards' = the leaderboard screen */
+  use: string;
   save: SaveData;
   quality: Quality;
   perf: PerfInfo;
@@ -132,6 +151,7 @@ export class Game {
   mode: Mode = 'explore';
   dialogue: DialogueState | null = null;
   run: StationRun | null = null;
+  mini: MiniRun | null = null;
   quality: Quality;
   /** seconds of game time since the start */
   time = 0;
@@ -204,16 +224,7 @@ export class Game {
     }
 
     // herbs to find and gateways to visit
-    // herbs found in an earlier visit keep their names
-    for (const q of QUESTS) {
-      const sv = store.data.quests[q.id];
-      if (!sv) continue;
-      q.steps.forEach((step, i) => {
-        if (step.kind !== 'find') return;
-        const past = sv.status === 'done' || sv.step > i;
-        for (const t of past ? step.targets : sv.step === i ? sv.got : []) this.found.add(t);
-      });
-    }
+    this.readFound();
     for (const h of hall.herbs) {
       this.interactables.push({
         id: h.id,
@@ -230,10 +241,72 @@ export class Game {
       this.anchors.push({ id: g.id, kind: 'gateway', title: g.name, sub: 'Opening soon', position: g.position.clone().setY(3.1), range: 20, visible: () => true });
     }
 
+    // mini-games: a challenge post beside each experiment, open once its station is stamped
+    for (const m of hall.minigames) {
+      const def = MINIGAMES.find((g) => g.id === m.id);
+      if (!def || !MINI_SIMS[m.id]) continue;
+      this.interactables.push({ id: `game:${m.id}`, kind: 'game', position: m.position, radius: 2, prompt: `Play ${def.title}`, onInteract: () => this.beginMini(m.id) });
+      this.anchors.push({ id: `game:${m.id}`, kind: 'game', title: def.title, sub: '', position: m.position.clone().setY(2.3), range: 11, visible: () => true });
+    }
+    if (hall.leaderboard) {
+      this.interactables.push({ id: 'leaderboard', kind: 'use', position: hall.leaderboard, radius: 2.4, prompt: 'Look at the leaderboard', onInteract: () => this.events.emit('use', 'boards') });
+      this.anchors.push({ id: 'leaderboard', kind: 'board', title: 'Leaderboard', position: hall.leaderboard.clone().setY(2.7), range: 12, visible: () => true });
+    }
+    this.refreshGames();
+
     d.input.on('interact', () => this.interact());
     d.input.on('jump', () => this.mode === 'explore' && this.player.jump());
     this.applySettings();
     this.refreshMarkers();
+  }
+
+  /** Herbs found in an earlier visit keep their names. */
+  private readFound(): void {
+    this.found.clear();
+    for (const q of QUESTS) {
+      const sv = this.d.store.data.quests[q.id];
+      if (!sv) continue;
+      q.steps.forEach((step, i) => {
+        if (step.kind !== 'find') return;
+        const past = sv.status === 'done' || sv.step > i;
+        for (const t of past ? step.targets : sv.step === i ? sv.got : []) this.found.add(t);
+      });
+    }
+  }
+
+  /** Each challenge post says whether its game is open yet. */
+  private refreshGames(): void {
+    for (const def of MINIGAMES) {
+      const tag = this.anchors.find((a) => a.id === `game:${def.id}`);
+      if (tag) tag.sub = this.d.store.data.stamps[def.requires] ? 'Mini-game' : 'Stamp the station to play';
+    }
+  }
+
+  /**
+   * The progress in the store has been replaced (a sign-in, a sign-out, or progress arriving from another
+   * device): bring the world into line with it.
+   */
+  reloadProgress(): void {
+    const { store, hall, stations } = this.d;
+    const save = store.data;
+    this.avatar.setLook(save.look ?? DEFAULT_LOOK);
+    for (const s of stations.filter((x) => x.hall === hall.id)) {
+      const done = !!save.stamps[s.id];
+      this.rings.get(s.id)?.setComplete(done);
+      const it = this.interactables.find((x) => x.id === s.id);
+      if (it) it.prompt = done ? 'Do the station again' : 'Start the station';
+      const tag = this.anchors.find((a) => a.id === s.id);
+      if (tag) tag.sub = done ? 'Station complete' : 'Station';
+    }
+    this.readFound();
+    for (const h of hall.herbs) {
+      const it = this.interactables.find((x) => x.id === h.id);
+      if (it) it.prompt = this.found.has(h.id) ? `Look at the ${h.name.toLowerCase()}` : 'Take a close look';
+    }
+    this.visited.clear();
+    this.refreshMarkers();
+    this.refreshGames();
+    this.events.emit('save', save);
   }
 
   /* ------------------------------------------------------------------ settings and quality */
@@ -320,6 +393,7 @@ export class Game {
   /** Open or close the menu (Esc). While a station or a chat is open, Esc leaves that instead. */
   toggleMenu(): void {
     if (this.mode === 'station') this.leaveStation();
+    else if (this.mode === 'minigame') this.leaveMini();
     else if (this.mode === 'dialogue') this.endDialogue();
     else this.setMode(this.mode === 'menu' ? 'explore' : 'menu');
   }
@@ -516,6 +590,7 @@ export class Game {
     const tag = this.anchors.find((a) => a.id === r.station.id);
     if (tag) tag.sub = 'Station complete';
     this.refreshMarkers();
+    this.refreshGames();
     this.run = { ...r, phase: 'stamp', rewards };
     this.events.emit('save', this.d.store.data);
     this.events.emit('station', this.run);
@@ -530,6 +605,88 @@ export class Game {
     this.settle = null;
     this.run = null;
     this.events.emit('station', null);
+    this.setMode('explore');
+  }
+
+  /* ------------------------------------------------------------------ mini-games */
+
+  private simContext() {
+    return { hall: this.d.hall, camera: this.camera, canvas: this.d.canvas, input: this.d.input, reducedMotion: this.reducedMotion };
+  }
+
+  /** Walk up to a challenge post and start its game. The same seed gives the same rounds (tests use that). */
+  beginMini(id: string, seed = Math.floor(Math.random() * 2 ** 31)): void {
+    const game = MINIGAMES.find((g) => g.id === id);
+    const make = MINI_SIMS[id];
+    const spot = this.d.hall.minigames.find((m) => m.id === id);
+    if (!game || !make || !spot || this.mode !== 'explore') return;
+    if (!this.d.store.data.stamps[game.requires]) {
+      const station = this.d.stations.find((s) => s.id === game.requires);
+      this.events.emit('note', { title: game.title, text: station ? 'Get the stamp at the station beside it first.' : 'This game is not open yet.' });
+      return;
+    }
+    const sim = make(this.simContext(), seed);
+    this.mini = { game, phase: 'intro', sim, score: 0, before: this.d.store.data.scores[id] ?? 0, rewards: [] };
+    this.setMode('minigame');
+    this.shotAspect = this.camera.aspect;
+    this.player.setShot(sim.shot);
+    // the challenge post stands on the spot itself: stop a step short of it, on the side the player came from,
+    // but never on the side nearest what the game looks at, so a wide screen does not show the player at its edge
+    const out = spot.position.clone().sub(sim.shot.target).setY(0).normalize();
+    const away = this.tmp.copy(this.player.position).sub(spot.position).setY(0);
+    if (away.lengthSq() < 1e-4) away.copy(out);
+    away.normalize();
+    const lean = away.dot(out);
+    if (lean < 0.2) away.addScaledVector(out, 0.2 - lean);
+    if (away.lengthSq() < 1e-4) away.set(-out.z, 0, out.x);
+    const at = spot.position.clone().addScaledVector(away.normalize(), 0.95);
+    this.settle = { t: 0, at, face: sim.shot.target.clone(), done: false };
+    this.player.frozen = false;
+    this.player.walkTo(this.settle.at);
+    this.events.emit('minigame', this.mini);
+  }
+
+  /** From the start card: the clock starts. */
+  miniStart(): void {
+    const m = this.mini;
+    if (!m || m.phase !== 'intro') return;
+    m.sim.start();
+    this.mini = { ...m, phase: 'play' };
+    this.events.emit('minigame', this.mini);
+  }
+
+  private finishMini(): void {
+    const m = this.mini;
+    if (!m) return;
+    const score = m.sim.score;
+    m.sim.stop();
+    const rewards = recordScore(this.d.store.data, m.game.id, score);
+    this.d.store.save();
+    this.mini = { ...m, phase: 'result', score, rewards };
+    this.events.emit('save', this.d.store.data);
+    this.events.emit('minigame', this.mini);
+  }
+
+  /** From the result: play again straight away, with new rounds. */
+  miniAgain(seed = Math.floor(Math.random() * 2 ** 31)): void {
+    const m = this.mini;
+    const make = m && MINI_SIMS[m.game.id];
+    if (!m || !make || m.phase !== 'result') return;
+    const sim = make(this.simContext(), seed);
+    this.player.setShot(sim.shot);
+    sim.start();
+    this.mini = { game: m.game, phase: 'play', sim, score: 0, before: this.d.store.data.scores[m.game.id] ?? 0, rewards: [] };
+    this.events.emit('minigame', this.mini);
+  }
+
+  leaveMini(): void {
+    const m = this.mini;
+    if (!m) return;
+    if (m.phase !== 'result') m.sim.stop();
+    this.player.setShot(null);
+    this.settle = null;
+    this.mini = null;
+    this.events.emit('minigame', null);
     this.setMode('explore');
   }
 
@@ -552,10 +709,11 @@ export class Game {
       const c = this.chatWith.spot.position;
       this.player.facing = lerpAngle(this.player.facing, Math.atan2(c.x - this.player.position.x, c.z - this.player.position.z), damp(8, dt));
     }
-    if (this.run?.sim && this.camera.aspect !== this.shotAspect) {
-      // the window changed shape: ask the station for a view that still fits
+    const staged = this.run?.sim ?? (this.mini && this.mini.phase !== 'result' ? this.mini.sim : null);
+    if (staged && this.camera.aspect !== this.shotAspect) {
+      // the window changed shape: ask the station or the game for a view that still fits
       this.shotAspect = this.camera.aspect;
-      this.player.setShot(this.run.sim.shot);
+      this.player.setShot(staged.shot);
     }
     this.player.update(dt, frame);
     // keep the camera's matrices fresh for anything that casts rays before the next drawn frame
@@ -590,6 +748,13 @@ export class Game {
       this.run.sim?.update(dt);
       // the readout changes as the student works, so tell the interface every frame while the experiment runs
       this.events.emit('station', this.run);
+    }
+
+    if (this.mini?.phase === 'play') {
+      this.mini.sim.update(dt);
+      if (this.mini.sim.over) this.finishMini();
+      // the clock and the score change all the time, so tell the interface every frame while the game runs
+      else this.events.emit('minigame', this.mini);
     }
 
     // nearest thing to interact with

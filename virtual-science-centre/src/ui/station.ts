@@ -66,7 +66,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   /** wrong options already tried, for each check */
   let tried: Set<number>[] = [];
   let lastNote: { index: number; text: string } | null = null;
-  let tagEls = new Map<string, { el: HTMLElement; text: HTMLElement; sub: HTMLElement }>();
+  let tagEls = new Map<string, { el: HTMLElement; text: HTMLElement; sub: HTMLElement; w: number; h: number }>();
   // pieces of the try view that change while the student works
   let tiles: { value: HTMLElement; box: HTMLElement; text: string; tone: string }[] = [];
   let controls: { button: HTMLButtonElement; id: string }[] = [];
@@ -179,6 +179,9 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
 
   function placeTags(list: SimLabel[]): void {
     const seen = new Set<string>();
+    // where the question sits, so a tag that would slide under it stops just below it instead
+    const frame = list.length ? root.getBoundingClientRect() : null;
+    const cap = frame ? caption.getBoundingClientRect() : null;
     for (const l of list) {
       seen.add(l.id);
       let t = tagEls.get(l.id);
@@ -187,13 +190,27 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
         const sub = h('span');
         const el = h('div', { class: `st-tag is-${l.id}` }, text, sub);
         tags.append(el);
-        tagEls.set(l.id, (t = { el, text, sub }));
+        tagEls.set(l.id, (t = { el, text, sub, w: 0, h: 0 }));
       }
-      if (t.text.textContent !== l.text) t.text.textContent = l.text;
-      if (t.sub.textContent !== (l.sub ?? '')) t.sub.textContent = l.sub ?? '';
+      if (t.text.textContent !== l.text || t.sub.textContent !== (l.sub ?? '')) {
+        t.text.textContent = l.text;
+        t.sub.textContent = l.sub ?? '';
+        t.w = 0;
+      }
       const ok = game.toScreen(l.position, at);
       t.el.hidden = !ok;
-      if (ok) t.el.style.transform = `translate(${at.x.toFixed(1)}px, ${(at.y - 10).toFixed(1)}px) translate(-50%, -100%)`;
+      if (!ok) continue;
+      if (!t.w) {
+        t.w = t.el.offsetWidth;
+        t.h = t.el.offsetHeight;
+      }
+      let y = at.y - 10;
+      if (frame && cap && cap.width) {
+        const floor = cap.bottom - frame.top + 4;
+        const under = at.x + t.w / 2 > cap.left - frame.left && at.x - t.w / 2 < cap.right - frame.left;
+        if (under && y - t.h < floor) y = floor + t.h;
+      }
+      t.el.style.transform = `translate(${at.x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
     }
     for (const [id, t] of tagEls)
       if (!seen.has(id)) {
@@ -455,7 +472,10 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     const run = game.run;
     if (!root.hidden && run?.phase === 'try' && run.sim) placeTags(run.sim.labels?.() ?? []);
   });
-  addEventListener('resize', () => {
+  // turning the device or opening a keyboard changes the room the panels leave: frame the experiment again
+  const reframe = (): void => {
     if (!root.hidden) frameScene();
-  });
+  };
+  addEventListener('resize', reframe);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(reframe).observe(root);
 }

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0: class sign-in, leaderboards and phones (22 December 2026)
+
+- Sign-in with a class code, a generated nickname and a four-digit PIN, or play as a guest. No names, email addresses or other personal data are asked for, stored or sent. PINs are kept only as salted hashes; five wrong tries bring a 60 second wait.
+- Saves follow the player: stamps, quests, XP, badges, mini-game bests and the character's look merge across devices, so nothing earned anywhere is lost. XP and badges are worked out again by the service, and impossible scores are dropped.
+- A small sign-in service in `api/` (Cloudflare Workers with D1, or `npm run api` on one computer). Where no service is set up, as in the offline file, classes live on that one device. If the service cannot be reached, guests can still play.
+- Teacher page behind one passphrase: make a class, see its players, reset a PIN, remove a player, delete a class.
+- First mini-game, Balance rush: balance as many beams as you can in 90 seconds at the playground seesaw, with bronze, silver and gold medals and a personal best.
+- Leaderboards for each mini-game and for total XP, limited to the player's own class and showing nicknames only. A leaderboard screen stands on the forecourt. Guests see their personal bests.
+- Phones and tablets: layouts for upright and sideways phones, safe areas, 44 px touch targets, no page bounce or zoom, a reload card if the 3D picture is lost. The gateway arches no longer hide the player.
+- Tests: 107 unit tests and 13 end-to-end tests (26 runs across desktop and touch-tablet Chromium), including sign-in from a fresh browser, the fields each request carries, and guest mode with the service blocked.
+
+Performance, worst case over eight viewpoints at 1280 x 720: high 81 draw calls and 421 000 triangles, low 48 and 167 000.
+
+Not tested: a real phone, tablet or school laptop, Safari, and a real Cloudflare deployment.
+
 ## 0.1.0: first playable slice (22 December 2026)
 
 One corner of the campus, playable end to end.

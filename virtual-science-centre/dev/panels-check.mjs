@@ -25,8 +25,8 @@ ok('main button has the focus', (await focusName()) === 'start-go', await focusN
 await page.keyboard.press('Escape');
 ok('Esc does not dismiss the start screen', (await panel()) === 'start');
 const order = [];
-for (let i = 0; i < 4; i++) { order.push(await focusName()); await page.keyboard.press('Tab'); }
-ok('Tab cycles the three start buttons and stays inside', order.join(',') === 'start-go,start-designer,start-settings,start-go' && (await focusInside()), order.join(','));
+for (let i = 0; i < 6; i++) { order.push(await focusName()); await page.keyboard.press('Tab'); }
+ok('Tab cycles the five start buttons and stays inside', order.join(',') === 'start-go,start-signin,start-designer,start-settings,start-teacher,start-go' && (await focusInside()), order.join(','));
 
 // --- settings from the start screen come back to it
 await page.locator('[data-test=start-settings]').click();

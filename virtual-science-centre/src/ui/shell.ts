@@ -5,7 +5,7 @@ import type { Input } from '../core/input';
 import { fill, h, icon } from './dom';
 import { play, type SoundName } from './sound';
 
-export type PanelId = 'start' | 'menu' | 'passport' | 'settings' | 'map' | 'designer' | 'help';
+export type PanelId = 'start' | 'menu' | 'passport' | 'settings' | 'map' | 'designer' | 'help' | 'account' | 'boards' | 'teacher';
 
 export interface Panel {
   title: string;

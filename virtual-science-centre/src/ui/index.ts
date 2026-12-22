@@ -2,12 +2,16 @@
 import * as dialogue from './dialogue';
 import * as hud from './hud';
 import * as labels from './labels';
+import * as minigame from './minigame';
+import * as account from './panels/account';
+import * as boards from './panels/boards';
 import * as designer from './panels/designer';
 import * as map from './panels/map';
 import * as menu from './panels/menu';
 import * as passport from './panels/passport';
 import * as settings from './panels/settings';
 import * as start from './panels/start';
+import * as teacher from './panels/teacher';
 import * as perf from './perf';
 import { createShell } from './shell';
 import { setVolume } from './sound';
@@ -28,8 +32,29 @@ export function mountUi(deps: UiDeps): void {
   store.subscribe(apply);
   apply();
 
-  for (const part of [hud, dialogue, station, labels, perf]) part.mount(shell, deps);
-  for (const panel of [start, menu, passport, settings, map, designer]) panel.register(shell, deps);
+  for (const part of [hud, dialogue, station, minigame, labels, perf]) part.mount(shell, deps);
+  for (const panel of [start, menu, passport, settings, map, designer, account, boards, teacher]) panel.register(shell, deps);
 
-  if (!deps.skipIntro) shell.open('start');
+  // things in the world that open a panel, e.g. the leaderboard screen on the forecourt
+  game.events.on('use', (what) => {
+    if (what === 'boards') shell.open('boards');
+  });
+
+  // the service can end a sign-in (the teacher reset the PIN or removed the player, or it ran out): say so
+  let signedIn = !!deps.account.state.player;
+  deps.account.subscribe((s) => {
+    if (signedIn && !s.player && s.ended) shell.toast({ title: 'Signed out of your class', text: 'Sign in again to keep saving to your class. Nothing you did here is lost.', tone: 'note', seconds: 9 });
+    signedIn = !!s.player;
+  });
+
+  if (deps.teacherFirst) {
+    shell.open('teacher');
+    // closing the teacher page leads to the start screen, as for anyone else
+    let led = false;
+    shell.onChange((current) => {
+      if (current !== null || led) return;
+      led = true;
+      if (!deps.skipIntro) queueMicrotask(() => shell.open('start'));
+    });
+  } else if (!deps.skipIntro) shell.open('start');
 }

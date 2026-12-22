@@ -49,6 +49,8 @@ export function buildCampus(ctx: Ctx): CampusHall {
     herbs: L.herbs.map((h) => ({ id: h.id, name: h.name, position: v(h.x, h.z) })),
     gateways: L.gateways.map((g) => ({ id: g.id, name: g.name, position: v(g.x, g.z) })),
     dynamic,
+    minigames: [{ id: L.challenge.id, position: v(L.challenge.x, L.challenge.z) }],
+    leaderboard: v(L.leaderboard.x, L.leaderboard.z),
     update(dt: number, t: number, view: ViewInfo) {
       for (const p of parts) p.update?.(dt, t, view);
     },

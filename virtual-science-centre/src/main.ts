@@ -1,5 +1,7 @@
 // Start-up: renderer, saved progress, the campus, the player and the interface.
 import * as THREE from 'three';
+import { createAccount } from './account';
+import type { AccountDeps } from './account/types';
 import { Game } from './app/game';
 import { Input } from './core/input';
 import { AutoQuality, QUALITY, guessQuality, isQualityName } from './core/quality';
@@ -20,6 +22,9 @@ interface Hot {
 async function boot(saved: unknown): Promise<void> {
   // for testing only: ?q=low|medium|high  ?world=grey  ?avatar=stub  ?ui=basic  ?pose=x,z,yaw,camYaw,camPitch,camDist
   // ?manual=1 (the test steps the game itself)  ?fresh=1 (ignore saved progress)  ?skip=1 (no start screen)
+  // ?account=fake (sign-in that lives in memory, with a made-up class TEST42)  ?intro=1 (show the start screen even with ?manual)
+  // ?teacher=1 (open the teacher page first)
+  // ?api=http://127.0.0.1:8787 (a sign-in service on this computer; ignored unless the page itself is served from this computer)
   const qs = new URLSearchParams(location.search);
   const canvas = document.getElementById('view') as HTMLCanvasElement;
   const uiRoot = document.getElementById('ui') as HTMLElement;
@@ -58,7 +63,25 @@ async function boot(saved: unknown): Promise<void> {
   const input = new Input(canvas, document.getElementById('stick'));
   const game = new Game({ canvas, engine, input, store, hall, avatars, stations: loadStations(), ctx });
   game.setQuality(first);
-  ui.mountUi({ game, store, input, root: uiRoot, avatars, skipIntro: qs.has('skip') || qs.has('manual') || qs.has('pose') });
+
+  // sign-in: the service's address is fixed when the site is built (VITE_API_URL). A page served from this
+  // computer may also name one in its address, for development and tests; a hosted page never takes it from there.
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const apiUrl = (local && qs.get('api')) || (import.meta.env.VITE_API_URL as string | undefined) || null;
+  const accountDeps: AccountDeps = { store, storage, onReplaced: () => game.reloadProgress(), apiUrl };
+  const account = qs.get('account') === 'fake' ? (await import('./account/fake')).createFakeAccount(accountDeps) : createAccount(accountDeps);
+
+  // a stamp or a mini-game result is worth saving to the class at once, not after the usual short wait
+  game.events.on('station', (run) => {
+    if (run?.phase === 'stamp') void account.flush();
+  });
+  game.events.on('minigame', (run) => {
+    if (run?.phase === 'result') void account.flush();
+  });
+
+  // ?intro=1 keeps the start screen even where a test would skip it; ?teacher=1 opens the teacher page first
+  const skipIntro = (qs.has('skip') || qs.has('manual') || qs.has('pose')) && !qs.has('intro');
+  ui.mountUi({ game, store, account, input, root: uiRoot, avatars, skipIntro, teacherFirst: qs.has('teacher') });
 
   const pose = qs.get('pose')?.split(',').map(Number);
   if (pose && pose.length >= 2) {
@@ -100,6 +123,7 @@ async function boot(saved: unknown): Promise<void> {
   (window as unknown as { __vsc: unknown }).__vsc = {
     game,
     store,
+    account,
     hall,
     stations,
     step(seconds: number, dt = 1 / 30) {

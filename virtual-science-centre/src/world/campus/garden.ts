@@ -7,7 +7,7 @@ import { rng } from '../../core/math';
 import { fbm, fieldTex, normalTex } from '../../core/textures';
 import type { Ctx, Quality, WorldPart } from '../../core/types';
 import { swayMaterial } from '../wind';
-import { compostBin, fenceRun, gateArch, gateLeaf, newParts, pergola, pot, pottingBench, raisedBed, signFaces, steppingStone, trellis, waterButt, wateringCan, wheelbarrow, workbench } from './garden/furniture';
+import { compostBin, fenceRun, gateLeaf, gateway, newParts, pergola, pot, pottingBench, raisedBed, signFaces, steppingStone, trellis, waterButt, wateringCan, wheelbarrow, workbench } from './garden/furniture';
 import { bar, groundDisc, groundRect, kitFor, moved, solid, weather } from './garden/kit';
 import { LeafBatch, bananaLeaves, butterflyPea, flowerBorder, ginger, laksa, leafMaterial, lemongrass, mint, pandan, potHerb, roofClimber, type BedArea } from './garden/plants';
 import { LAYOUT } from './layout';
@@ -116,7 +116,7 @@ export function buildGarden(ctx: Ctx): WorldPart {
   fenceRun(parts, fx0, fz0, fx0, fz1, 'picket', -1, r);
   fenceRun(parts, fx1, fz0, fx1, gateA - 0.12, 'picket', 1, r);
   fenceRun(parts, fx1, gateB + 0.12, fx1, fz1, 'picket', 1, r);
-  const board = gateArch(parts, fx1, gateA, gateB, r);
+  const board = gateway(parts, fx1, gateA, gateB, 1, -1, r);
   gateLeaf(parts, fx1 - 0.02, gateA + 0.08, 1.62, Math.PI - 0.22, r);
   gateLeaf(parts, fx1 - 0.02, gateB - 0.08, 1.62, Math.PI + 0.22, r);
   object.add(signFaces('Herb garden', board, '#2f4a3a', '#f2ead2'));

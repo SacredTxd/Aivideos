@@ -115,6 +115,8 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
       const you = at(0, 0, h('span', { class: 'vsc-map-you', attrs: { 'data-test': 'map-you', role: 'img', 'aria-label': 'You are here' } }, svg('svg', { viewBox: '-12 -12 24 24', width: 30, height: 30, 'aria-hidden': 'true' }, svg('path', { d: 'M0 -10L7.5 8L0 4L-7.5 8Z' }))));
       const where = h('p', { class: 'vsc-map-where', attrs: { 'data-test': 'map-where', 'aria-live': 'polite' } });
 
+      /** the people on the map, kept so their markers can step out from under the arrow (see follow) */
+      const people: { el: HTMLElement; x: number; z: number }[] = [];
       const markers: HTMLElement[] = [
         label(B.x, B.front - B.depth / 2, 'Entrance building', 'is-area'),
         label(L.plaza.minX + 6, L.plaza.minZ + 3, 'Forecourt', 'is-area'),
@@ -130,7 +132,9 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         ...L.npcs.map((n) => {
           const mark = marks[n.id];
           const say = mark === '!' ? ', has a job for you' : mark === '?' ? ', waiting to hear from you' : '';
-          return at(n.x, n.z, h('span', { class: 'vsc-map-npc', attrs: { title: `${n.name}, ${n.role.toLowerCase()}`, role: 'img', 'aria-label': `${n.name}, ${n.role.toLowerCase()}${say}`, 'data-test': `map-npc-${n.id}` } }, n.name.replace(/^Mr |^Ms |^Mrs |^Dr /, '').charAt(0), mark ? h('b', { class: mark === '?' ? 'is-collect' : '', text: mark }) : null));
+          const el = at(n.x, n.z, h('span', { class: 'vsc-map-npc', attrs: { title: `${n.name}, ${n.role.toLowerCase()}`, role: 'img', 'aria-label': `${n.name}, ${n.role.toLowerCase()}${say}`, 'data-test': `map-npc-${n.id}` } }, n.name.replace(/^Mr |^Ms |^Mrs |^Dr /, '').charAt(0), mark ? h('b', { class: mark === '?' ? 'is-collect' : '', text: mark }) : null));
+          people.push({ el, x: n.x, z: n.z });
+          return el;
         }),
         you,
       ];
@@ -159,9 +163,37 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
       // keep the arrow on the student (they stand still while the map is open, but the facing may still settle)
       let frame = 0;
       let said = '';
+      let placed = '';
+      /**
+       * On a phone the map is a few pixels to the metre, so someone standing next to the student would sit
+       * under the arrow. Their marker steps out along the line from the student, just far enough to clear it.
+       */
+      const spread = (px: number, pz: number): void => {
+        const wide = sheet.clientWidth;
+        const key = `${px.toFixed(1)},${pz.toFixed(1)},${wide}`;
+        if (!wide || key === placed) return;
+        placed = key;
+        const scale = wide / W;
+        const mine = you.offsetWidth / 2;
+        for (const n of people) {
+          let dx = (n.x - px) * scale;
+          let dz = (n.z - pz) * scale;
+          const d = Math.hypot(dx, dz);
+          const clear = mine + n.el.offsetWidth / 2 + 4;
+          let shift = 0;
+          if (d < clear) {
+            // on the very same spot there is no line to follow: step east
+            if (d < 0.5) [dx, dz] = [1, 0];
+            shift = (clear - d) / Math.hypot(dx, dz);
+          }
+          n.el.style.marginLeft = `${(dx * shift).toFixed(1)}px`;
+          n.el.style.marginTop = `${(dz * shift).toFixed(1)}px`;
+        }
+      };
       const follow = (): void => {
         const p = game.player.position;
         at(p.x, p.z, you);
+        spread(p.x, p.z);
         you.style.setProperty('--turn', `${180 - (game.player.facing * 180) / Math.PI}deg`);
         const text = `You are ${placeName(p.x, p.z)}.`;
         if (text !== said) where.textContent = said = text;

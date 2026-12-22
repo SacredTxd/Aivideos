@@ -96,27 +96,36 @@ export function fenceRun(parts: Parts, x0: number, z0: number, x1: number, z1: n
 }
 
 /**
- * A gateway in a fence that runs along z at x: two tall posts either side of the gap, a beam across and a
- * name board hanging from it. Returns where the two faces of the board go, for the painted sign.
+ * A gateway in a fence that runs along z at x: a capped post either side of the gap, and the place's name on a
+ * board that stands on two posts beside the gateway, just outside the fence. Nothing crosses overhead, so the
+ * camera that follows a visitor through never has a beam or a board between it and them.
+ * `out` (+1 or -1) is the side of the fence visitors arrive from; `side` (+1 or -1) puts the sign south or
+ * north of the gap. Returns where the two faces of the board go, for the painted sign.
  */
-export function gateArch(parts: Parts, x: number, zA: number, zB: number, r: () => number): { x: number; y: number; z: number; w: number; h: number } {
+export function gateway(parts: Parts, x: number, zA: number, zB: number, out: number, side: number, r: () => number): { x: number; y: number; z: number; w: number; h: number } {
   const t = parts.timber;
-  const mid = (zA + zB) / 2;
-  const gap = zB - zA;
+  const tall = 1.62;
   for (const z of [zA, zB]) {
-    t.push(at(post(2.5, 0.13, 0.13, WOOD.dark, r), x, 0, z));
-    t.push(at(board(0.17, 0.035, 0.17, WOOD.rail, r), x, 2.5175, z));
-    parts.colliders.push(cylinderCollider(x, z, 0.1, 2.5));
+    t.push(at(post(tall, 0.14, 0.14, WOOD.dark, r), x, 0, z));
+    t.push(at(board(0.2, 0.04, 0.2, WOOD.rail, r), x, tall + 0.02, z));
+    t.push(at(board(0.11, 0.05, 0.11, WOOD.dark, r), x, tall + 0.065, z));
+    parts.colliders.push(cylinderCollider(x, z, 0.1, tall));
   }
-  t.push(at(board(gap + 0.5, 0.13, 0.09, WOOD.dark, r), x, 2.36, mid, Math.PI / 2));
-  const w = 2.0;
-  const h = 0.38;
-  t.push(at(board(w, h, 0.04, WOOD.dark, r), x, 2.04, mid, Math.PI / 2));
-  for (const s of [-1, 1]) parts.solid.push(solid(bar(new THREE.Vector3(x, 2.3, mid + s * 0.8), new THREE.Vector3(x, 2.22, mid + s * 0.8), 0.008, 5), 0x3a3d42, 0.5, true));
-  // the beam and the hanging board are overhead, clear of a walking visitor; the collider is there so the follow
-  // camera comes in front of the board instead of looking at the back of it
-  parts.colliders.push(boxCollider(x, 2.14, mid, 0.12, 0.58, gap));
-  return { x, y: 2.04, z: mid, w: w - 0.06, h: h - 0.06 };
+  // the name board: clear of the gap by more than a stride, and a hand's width out from the fence
+  const w = 1.8;
+  const h = 0.44;
+  const sx = x + out * 0.34;
+  const sz = (side > 0 ? zB : zA) + side * (w / 2 + 0.62);
+  const y = 1.52;
+  const top = y + h / 2 + 0.16;
+  for (const e of [-1, 1]) {
+    t.push(at(post(top, 0.085, 0.085, WOOD.dark, r), sx, 0, sz + e * (w / 2 + 0.0425)));
+    t.push(at(board(0.12, 0.03, 0.12, WOOD.rail, r), sx, top + 0.015, sz + e * (w / 2 + 0.0425)));
+  }
+  t.push(at(board(w, h, 0.04, WOOD.dark, r), sx, y, sz, Math.PI / 2));
+  t.push(at(board(w, 0.06, 0.07, WOOD.rail, r), sx, y + h / 2 + 0.03, sz, Math.PI / 2));
+  parts.colliders.push(boxCollider(sx, top / 2, sz, 0.14, top, w + 0.2));
+  return { x: sx, y, z: sz, w: w - 0.06, h: h - 0.06 };
 }
 
 /** Two painted faces for a name board that stands in a plane of constant x. One mesh, no shadow. */

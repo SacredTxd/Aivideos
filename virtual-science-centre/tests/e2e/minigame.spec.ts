@@ -1,0 +1,283 @@
+// Balance rush, the first mini-game. A guest who has the seesaw station's stamp plays a seeded game at the
+// challenge post: a wrong let-go, three beams balanced, the clock run out, a score and a medal, and a personal
+// best that is still there after the page is loaded again. Then the same game by touch on a phone, both ways up.
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { mode, place, save, step, type Save } from './helpers';
+
+const EXTRA = process.env.E2E_QUERY ?? '';
+/** the game stepped by the test, with storage on (no ?fresh) so the best score can be read back after a reload */
+const STORED = `/?manual=1&q=low${EXTRA}`;
+type Saved = Save & { scores: Record<string, number> };
+
+async function openStored(page: Page): Promise<string[]> {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  await page.goto(STORED);
+  await ready(page);
+  return errors;
+}
+
+async function ready(page: Page): Promise<void> {
+  await page.waitForFunction(() => document.documentElement.dataset.ready === '1', null, { timeout: 120_000 });
+  await step(page, 0.3);
+}
+
+/** Give the save the seesaw station's stamp, as if the station had been finished. */
+const stampSeesaw = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    const v = (window as any).__vsc;
+    v.store.data.stamps['campus-seesaw'] = { firstTry: 2 };
+    v.store.save();
+    v.game.reloadProgress();
+  });
+
+/** Stand beside the challenge post, facing it. */
+async function toPost(page: Page): Promise<void> {
+  const at = await page.evaluate(() => {
+    const p = (window as any).__vsc.hall.minigames[0].position;
+    return { x: p.x, z: p.z };
+  });
+  await place(page, at.x - 1.6, at.z + 0.4, Math.PI / 2);
+}
+
+/** Start the game with a seed, so the rounds are the same every time, and wait on the start card. */
+async function begin(page: Page, seed: number): Promise<void> {
+  await page.evaluate((s) => (window as any).__vsc.game.beginMini('balance-rush', s), seed);
+  await step(page, 2.2);
+  expect(await mode(page)).toBe('minigame');
+  await expect(page.locator('[data-test=mini-intro]')).toBeVisible();
+}
+
+interface Crate {
+  mine: boolean;
+  newtons: number;
+  metres: number;
+}
+interface Round {
+  /** the side of the screen the player's crate is on */
+  side: 'left' | 'right';
+  mine: Crate;
+  fixed: Crate;
+  /** where the player's crate balances the beam, worked out as a student would: equal moments */
+  answer: number;
+}
+
+/** The round as the two tiles show it. */
+async function round(page: Page): Promise<Round> {
+  const lines: string[] = await page.evaluate(() => (window as any).__vsc.game.mini.sim.hud().readout.map((r: any) => `${r.label}: ${r.value}`));
+  const crates = lines.map((line): Crate => {
+    const m = /^(Your|Fixed) crate: (\d+) N, ([\d.]+) m from the pivot$/.exec(line);
+    expect(m, line).not.toBeNull();
+    return { mine: m![1] === 'Your', newtons: Number(m![2]), metres: Number(m![3]) };
+  });
+  expect(crates.filter((c) => c.mine)).toHaveLength(1);
+  const mine = crates.find((c) => c.mine)!;
+  const fixed = crates.find((c) => !c.mine)!;
+  return { side: crates[0].mine ? 'left' : 'right', mine, fixed, answer: Math.round(((fixed.newtons * fixed.metres) / mine.newtons) * 10) / 10 };
+}
+
+const hud = (page: Page): Promise<{ time: number; score: number; round: number; flash: { tone: string; text: string } | null; open: string[] }> =>
+  page.evaluate(() => {
+    const x = (window as any).__vsc.game.mini.sim.hud();
+    return { time: x.timeLeft, score: x.score, round: x.round, flash: x.flash, open: x.controls.filter((c: any) => !c.disabled).map((c: any) => c.id) };
+  });
+
+/** Step the player's crate to a distance from the pivot, one mark at a time. `press` works a control by its test id. */
+async function moveTo(page: Page, metres: number, press: (id: 'mini-left' | 'mini-right') => Promise<void>): Promise<void> {
+  for (let i = 0; i < 40; i++) {
+    const r = await round(page);
+    const marks = Math.round((metres - r.mine.metres) * 10);
+    if (!marks) return;
+    // a crate on the left moves away from the pivot when it goes left, one on the right when it goes right
+    const outward = r.side === 'left' ? 'mini-left' : 'mini-right';
+    const inward = r.side === 'left' ? 'mini-right' : 'mini-left';
+    await press(marks > 0 ? outward : inward);
+    await step(page, 0.02);
+  }
+  throw new Error(`the crate did not reach ${metres} m`);
+}
+
+test('a guest with the seesaw stamp plays Balance rush and keeps the best score', async ({ page }) => {
+  const errors = await openStored(page);
+  const click = (id: string) => page.locator(`[data-test=${id}]`).click();
+  const key = (id: 'mini-left' | 'mini-right') => page.keyboard.press(id === 'mini-left' ? 'ArrowLeft' : 'ArrowRight');
+
+  // without the stamp the post does not start the game
+  await toPost(page);
+  await page.evaluate(() => (window as any).__vsc.game.beginMini('balance-rush', 7));
+  await step(page, 0.3);
+  expect(await mode(page)).toBe('explore');
+
+  await stampSeesaw(page);
+  await step(page, 0.3);
+  await expect(page.locator('[data-test=prompt]')).toContainText('Balance rush');
+  await begin(page, 7);
+  const intro = page.locator('[data-test=mini-intro]');
+  await expect(intro).toContainText('Balance as many beams as you can in 90 seconds.');
+  await expect(intro).toContainText('Bronze');
+  await expect(page.locator('[data-test=mini-best]')).toContainText('No score yet');
+  await click('mini-start');
+  await step(page, 0.7);
+  await expect(page.locator('[data-test=mini-time]')).toHaveText('1:30');
+  await expect(page.locator('[data-test=mini-score]')).toHaveText('0');
+  await expect(page.locator('[data-test=mini-task]')).toContainText('so that the beam will balance, then let go');
+  // the tiles give the two weights and distances, never the answer
+  const first = await round(page);
+  expect(first.mine.metres).not.toBe(first.answer);
+
+  // a wrong let-go, two marks out: the beam tips, nothing is scored and the clock keeps running
+  await moveTo(page, first.answer + (first.answer + 0.2 <= 2.2 ? 0.2 : -0.2), click);
+  await step(page, 0.3);
+  await click('mini-release');
+  await step(page, 0.9);
+  let x = await hud(page);
+  expect(x.score).toBe(0);
+  expect(x.flash?.tone).toBe('wrong');
+  await expect(page.locator('[data-test=mini-flash]')).toContainText(/The (anticlockwise|clockwise) moment is larger, so the beam turns (anticlockwise|clockwise)\./);
+  expect(x.open).toEqual([]);
+  await step(page, 1.3);
+  x = await hud(page);
+  expect(x.open).toContain('release');
+  expect(x.time).toBeLessThan(88);
+
+  // the right place: balanced after one wrong try is worth 10
+  await moveTo(page, first.answer, click);
+  await step(page, 0.3);
+  await click('mini-release');
+  await step(page, 0.5);
+  x = await hud(page);
+  expect(x.score).toBe(10);
+  await expect(page.locator('[data-test=mini-flash]')).toContainText('Balanced: the moments are equal.');
+  await step(page, 1.4);
+
+  // two more beams with the keys, each at the first let-go: 15 points each
+  for (let i = 0; i < 2; i++) {
+    const r = await round(page);
+    expect((await hud(page)).round).toBe(i + 2);
+    await moveTo(page, r.answer, key);
+    await step(page, 0.7);
+    await page.keyboard.press(i ? 'Enter' : 'Space');
+    await step(page, 1.9);
+  }
+  x = await hud(page);
+  expect(x.score).toBe(40);
+  expect(x.round).toBe(4);
+  await expect(page.locator('[data-test=mini-score]')).toHaveText('40');
+
+  // the last ten seconds are marked in words, then the clock runs out
+  await step(page, x.time - 8);
+  await expect(page.locator('.mg-clock')).toHaveClass(/is-last/);
+  await expect(page.locator('.mg-last')).toBeVisible();
+  await step(page, 9);
+  const result = page.locator('[data-test=mini-result]');
+  await expect(result).toBeVisible();
+  await expect(page.locator('[data-test=mini-result-score]')).toHaveText(/^40\spoints$/);
+  await expect(page.locator('[data-test=mini-newbest]')).toBeVisible();
+  await expect(page.locator('[data-test=mini-gains]')).toContainText('Bronze medal');
+  await expect(result).toContainText(/Silver medal at 75\spoints/);
+  let s = (await save(page)) as Saved;
+  expect(s.scores['balance-rush']).toBe(40);
+  expect(s.xp).toBe(5);
+
+  // the seesaw is left as the station leaves it: both crates 2 m out, nothing of the game on the rig
+  const rig = await page.evaluate(() => {
+    const r = (window as any).__vsc.hall.seesaw;
+    return { heavy: -r.crates.heavy.position.x, light: r.crates.light.position.x };
+  });
+  expect(rig.heavy).toBeCloseTo(2, 5);
+  expect(rig.light).toBeCloseTo(2, 5);
+
+  // a second game with no beams balanced is not a new best
+  await click('mini-again');
+  await step(page, 1);
+  expect((await hud(page)).score).toBe(0);
+  await step(page, 91);
+  await expect(page.locator('[data-test=mini-result-score]')).toHaveText(/^0\spoints$/);
+  await expect(page.locator('[data-test=mini-newbest]')).toHaveCount(0);
+  await expect(page.locator('[data-test=mini-best]')).toContainText(/Your best: 40\spoints/);
+  await click('mini-leave');
+  await step(page, 1);
+  expect(await mode(page)).toBe('explore');
+  expect(((await save(page)) as Saved).scores['balance-rush']).toBe(40);
+
+  // the best score is on this device: it is there after a reload, and the start card shows it
+  await page.reload();
+  await ready(page);
+  s = (await save(page)) as Saved;
+  expect(s.scores['balance-rush']).toBe(40);
+  expect(s.xp).toBe(5);
+  await toPost(page);
+  await begin(page, 11);
+  await expect(page.locator('[data-test=mini-best]')).toContainText(/Your best: 40\spoints/);
+  // Escape leaves the game from any card
+  await page.keyboard.press('Escape');
+  await step(page, 1);
+  expect(await mode(page)).toBe('explore');
+  expect(errors).toEqual([]);
+});
+
+for (const size of [
+  { name: 'upright', width: 390, height: 844 },
+  { name: 'on its side', width: 844, height: 390 },
+]) {
+  test.describe(`on a phone held ${size.name}`, () => {
+    test.use({ hasTouch: true, viewport: { width: size.width, height: size.height } });
+
+    /** the whole of a button is on the screen and big enough for a finger */
+    async function reachable(el: Locator): Promise<void> {
+      await expect(el).toBeVisible();
+      const b = (await el.boundingBox())!;
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.y).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width).toBeLessThanOrEqual(size.width + 0.5);
+      expect(b.y + b.height).toBeLessThanOrEqual(size.height + 0.5);
+      expect(b.height).toBeGreaterThanOrEqual(40);
+    }
+    const fits = (page: Page): Promise<boolean> =>
+      page.evaluate(() => {
+        const d = document.documentElement;
+        return d.scrollWidth <= innerWidth && d.scrollHeight <= innerHeight && scrollX === 0 && scrollY === 0;
+      });
+
+    test('Balance rush fits the screen and plays by touch', async ({ page }) => {
+      const errors = await openStored(page);
+      const tap = (id: string) => page.locator(`[data-test=${id}]`).tap();
+      await stampSeesaw(page);
+      await toPost(page);
+      await begin(page, 7);
+      await reachable(page.locator('[data-test=mini-start]'));
+      await reachable(page.locator('[data-test=mini-leave]'));
+      expect(await fits(page)).toBe(true);
+      await tap('mini-start');
+      await step(page, 0.7);
+      for (const id of ['mini-left', 'mini-right', 'mini-release', 'mini-quit']) await reachable(page.locator(`[data-test=${id}]`));
+      await expect(page.locator('[data-test=mini-time]')).toBeVisible();
+      await expect(page.locator('[data-test=mini-score]')).toBeVisible();
+      expect(await fits(page)).toBe(true);
+      // the exploring controls are out of the way while the game runs
+      await expect(page.locator('[data-test=hud-jump]')).toBeHidden();
+
+      const r = await round(page);
+      await moveTo(page, r.answer, tap);
+      await step(page, 0.7);
+      await tap('mini-release');
+      await step(page, 0.5);
+      expect((await hud(page)).score).toBe(15);
+      await step(page, 95);
+      await expect(page.locator('[data-test=mini-result]')).toBeVisible();
+      for (const id of ['mini-again', 'mini-boards', 'mini-leave']) await reachable(page.locator(`[data-test=${id}]`));
+      expect(await fits(page)).toBe(true);
+      expect(((await save(page)) as Saved).scores['balance-rush']).toBe(15);
+
+      // the result card leads to the leaderboards
+      await tap('mini-boards');
+      await step(page, 0.5);
+      expect(await mode(page)).not.toBe('minigame');
+      await expect(page.locator('[data-panel=boards]')).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  });
+}

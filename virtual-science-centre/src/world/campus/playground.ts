@@ -7,10 +7,11 @@ import { rng } from '../../core/math';
 import { fbm, fieldTex, normalTex } from '../../core/textures';
 import type { Ctx, Quality, SeesawRig, WorldPart } from '../../core/types';
 import { swayMaterial } from '../wind';
-import { fenceRun, gateArch, newParts, signFaces } from './garden/furniture';
+import { fenceRun, gateway, newParts, signFaces } from './garden/furniture';
 import { groundDisc, groundRect, kitFor, moved, solid, weather } from './garden/kit';
 import { LeafBatch, hedgeLeaves, leafMaterial } from './garden/plants';
 import { LAYOUT } from './layout';
+import { challengePost } from './playground/challenge';
 import { metalBench, sandpit, slideTower, springRider, steppingLogs, swingFrame, swingSeat } from './playground/equipment';
 import { buildSeesaw } from './playground/seesaw';
 
@@ -68,6 +69,9 @@ export function buildPlayground(ctx: Ctx): WorldPart & { seesaw: SeesawRig } {
   const pit = { x: 18.9, z: 21.55, r: 1.8 };
   sandpit(parts, pit.x, pit.z, pit.r, r);
   steppingLogs(parts, 6.5, 12.4, 22.75, 8, r);
+  // the stopwatch post for the timed game: its dial looks towards the seesaw and the gate
+  const C = LAYOUT.challenge;
+  challengePost(parts, C.x, C.z, -1.2);
 
   /* ---------- fence, open to the link path on the west side ---------- */
   const fx0 = P.minX + 0.25;
@@ -81,7 +85,7 @@ export function buildPlayground(ctx: Ctx): WorldPart & { seesaw: SeesawRig } {
   fenceRun(parts, fx1, fz0, fx1, fz1, 'rail', 1, r);
   fenceRun(parts, fx0, fz0, fx0, gateA - 0.12, 'rail', -1, r);
   fenceRun(parts, fx0, gateB + 0.12, fx0, fz1, 'rail', -1, r);
-  object.add(signFaces('Playground', gateArch(parts, fx0, gateA, gateB, r), '#31495c', '#f2ead2'));
+  object.add(signFaces('Playground', gateway(parts, fx0, gateA, gateB, -1, -1, r), '#31495c', '#f2ead2'));
 
   /* ---------- a clipped hedge inside the north fence: a calm backdrop for the seesaw station ---------- */
   const hedge = { minX: 6.0, maxX: 23.4, minZ: fz0 + 0.22, maxZ: fz0 + 0.92, h: 1.55 };
@@ -108,6 +112,8 @@ export function buildPlayground(ctx: Ctx): WorldPart & { seesaw: SeesawRig } {
   zone(groundDisc(rider.x, rider.z, 1.25, y1, TILE, 0, 36), SAGE);
   zone(groundDisc(pit.x, pit.z, pit.r + 0.75, y1, TILE, pit.r + 0.1, 48), SAGE);
   zone(groundDisc(pit.x, pit.z, pit.r + 0.02, 0.085, TILE * 0.6, 0, 40), SAND);
+  // a ring round the challenge post
+  zone(groundDisc(C.x, C.z, 1.1, y1, TILE, 0.82, 44), MUSTARD);
   // hop circles from the gate towards the logs
   for (let i = 0; i < 6; i++) zone(groundDisc(7.0 + i * 1.02, 18.0 + i * 0.27 + Math.sin(i * 1.3) * 0.32, 0.31, y1, TILE, 0, 22), i % 2 ? SAGE : MUSTARD);
   const rubber = new THREE.Mesh(merge(ground), rubberMaterial());

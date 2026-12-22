@@ -111,6 +111,15 @@ export function buildCampus(ctx: Ctx): CampusHall {
   add(place(new THREE.BoxGeometry(1.4, 2.4, 0.3), L.totem.x, 1.2, L.totem.z), mat(0x2b3a55, 0.5));
   colliders.push(boxCollider(L.totem.x, 1.2, L.totem.z, 1.4, 2.4, 0.3));
 
+  // leaderboard screen and the mini-game's challenge post, as plain boxes
+  const lb = L.leaderboard;
+  add(place(new THREE.BoxGeometry(1.8, 1.14, 0.13), lb.x, 1.52, lb.z, 0, lb.yaw, 0), mat(0x23303c, 0.5));
+  add(place(new THREE.BoxGeometry(2.0, 0.95, 0.4), lb.x, 0.475, lb.z, 0, lb.yaw, 0), mat(0x8f8b85));
+  colliders.push(boxCollider(lb.x, 1.1, lb.z, 2.0, 2.2, 0.52, lb.yaw));
+  add(place(new THREE.BoxGeometry(0.12, 1.3, 0.12), L.challenge.x, 0.65, L.challenge.z), mat(0x3c6770, 0.5));
+  add(place(new THREE.BoxGeometry(0.7, 0.7, 0.12), L.challenge.x, 1.65, L.challenge.z, 0, -1.2, 0), mat(0xe2a51f, 0.5));
+  colliders.push(cylinderCollider(L.challenge.x, L.challenge.z, 0.2, 2.1));
+
   // gateways: an arch and a closed gate for each hall
   for (const g of L.gateways) {
     const arch = new THREE.Group();
@@ -181,6 +190,8 @@ export function buildCampus(ctx: Ctx): CampusHall {
     herbs: L.herbs.map((h) => ({ id: h.id, name: h.name, position: v(h.x, h.z) })),
     gateways: L.gateways.map((g) => ({ id: g.id, name: g.name, position: v(g.x, g.z) })),
     dynamic,
+    minigames: [{ id: L.challenge.id, position: v(L.challenge.x, L.challenge.z) }],
+    leaderboard: v(L.leaderboard.x, L.leaderboard.z),
     update() {},
     setQuality(q: Quality) {
       sun.castShadow = q.shadows;

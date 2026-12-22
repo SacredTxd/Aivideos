@@ -8,17 +8,22 @@ import { levelFor } from '../game/xp';
 import type { SaveData } from '../progress/store';
 import { fill, h, icon, isTouch } from './dom';
 import './hud.css';
+import './panels/account.css';
 import { ICON } from './icons';
+import { fitToScreen, watchPicture } from './screen';
 import type { UiShell } from './shell';
 import type { SoundName } from './sound';
 import type { UiDeps } from './types';
 
-const PROMPT_ICON: Record<Prompt['kind'], string> = { talk: ICON.talk, station: ICON.station, find: ICON.find, visit: ICON.map, use: ICON.station };
+const PROMPT_ICON: Record<Prompt['kind'], string> = { talk: ICON.talk, station: ICON.station, find: ICON.find, visit: ICON.map, use: ICON.find, game: ICON.station };
 
-export function mount(shell: UiShell, { game, store, input }: UiDeps): void {
+export function mount(shell: UiShell, { game, store, input, account }: UiDeps): void {
   const root = shell.hud;
   const touch = isTouch();
   root.classList.toggle('is-touch', touch);
+  // phones and tablets: stay on the visible part of the screen, and say so if the 3D picture is lost
+  fitToScreen();
+  watchPicture(root.parentElement ?? document.body, game, store);
 
   /* ---------------- quest tracker (top-left) ---------------- */
   const tracker = h('section', { class: 'hud-quests vsc-glass', attrs: { 'aria-label': 'Quests', 'data-test': 'hud-quests' } });
@@ -46,11 +51,29 @@ export function mount(shell: UiShell, { game, store, input }: UiDeps): void {
     }
   }
 
+  /**
+   * Toasts hang from the top-right corner. Where the tracker reaches under that corner (a phone held upright),
+   * they start below it instead of on top of it.
+   */
+  function placeToasts(): void {
+    const frame = root.getBoundingClientRect();
+    const r = tracker.getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const toastLeft = frame.right - Math.min(20 * rem, frame.width * 0.8) - 0.9 * rem;
+    const shown = (root.dataset.mode === 'explore' || root.dataset.mode === 'menu') && r.width > 0;
+    const top = shown && r.right > toastLeft ? r.bottom - frame.top + 0.5 * rem : 0;
+    document.documentElement.style.setProperty('--toast-top', `${Math.round(top)}px`);
+  }
+
   /* ---------------- level, XP and buttons (top-right) ---------------- */
   const levelTitle = h('strong');
   const xpText = h('span', { class: 'vsc-num' });
   const bar = h('div', { class: 'vsc-bar' });
-  const level = h('button', { class: 'hud-level vsc-glass', attrs: { type: 'button', title: 'Passport (Tab)', 'data-test': 'hud-level' }, on: { click: () => shell.toggle('passport') } }, h('span', { class: 'hud-level-row' }, levelTitle, xpText), bar);
+  // who is signed in (nothing is shown for a guest), with a quiet mark while a save has not reached the class
+  const playerName = h('span', { class: 'hud-player-name' });
+  const syncMark = h('span', { class: 'hud-sync', attrs: { hidden: true, title: 'Not saved to your class yet', 'data-test': 'hud-sync' } }, h('span', { class: 'hud-sync-text', text: 'Not saved to your class yet' }));
+  const playerLine = h('span', { class: 'hud-player', attrs: { hidden: true, 'data-test': 'hud-player' } }, playerName, syncMark);
+  const level = h('button', { class: 'hud-level vsc-glass', attrs: { type: 'button', title: 'Passport (Tab)', 'data-test': 'hud-level' }, on: { click: () => shell.toggle('passport') } }, playerLine, h('span', { class: 'hud-level-row' }, levelTitle, xpText), bar);
   const button = (id: string, label: string, key: string, path: string, fn: () => void) =>
     h('button', { class: 'hud-btn vsc-glass', attrs: { type: 'button', 'aria-label': label, title: `${label} (${key})`, 'data-test': `hud-${id}` }, on: { click: fn } }, icon(path, 22), h('span', { text: label }));
   const top = h(
@@ -67,7 +90,13 @@ export function mount(shell: UiShell, { game, store, input }: UiDeps): void {
     levelTitle.textContent = l.title;
     xpText.textContent = `${save.xp} XP`;
     bar.style.setProperty('--value', String(l.progress));
-    level.setAttribute('aria-label', `Level ${l.level}, ${l.title}. ${save.xp} XP${l.next === null ? '' : `, ${l.next - save.xp} to the next level`}. Open your passport.`);
+    const who = account.state.player;
+    const unsaved = !!who && account.state.sync === 'waiting';
+    playerLine.hidden = !who;
+    playerName.textContent = who?.nickname ?? '';
+    syncMark.hidden = !unsaved;
+    level.classList.toggle('is-signed', !!who);
+    level.setAttribute('aria-label', `${who ? `Signed in as ${who.nickname}${unsaved ? ', not saved to your class yet' : ''}. ` : ''}Level ${l.level}, ${l.title}. ${save.xp} XP${l.next === null ? '' : `, ${l.next - save.xp} to the next level`}. Open your passport.`);
   }
 
   /* ---------------- interact prompt (bottom-centre) ---------------- */
@@ -175,14 +204,24 @@ export function mount(shell: UiShell, { game, store, input }: UiDeps): void {
   root.append(tracker, top, hint, banner, prompt);
   if (jump) root.append(jump);
 
-  const setMode = (m: Mode) => (root.dataset.mode = m);
+  const setMode = (m: Mode) => {
+    root.dataset.mode = m;
+    placeToasts();
+  };
   setMode(game.mode);
   drawTracker(store.data);
   drawLevel(store.data);
+  // the tracker changes size with its quests and with the screen
+  if (typeof ResizeObserver === 'function') {
+    const watch = new ResizeObserver(placeToasts);
+    watch.observe(tracker);
+    watch.observe(root);
+  } else addEventListener('resize', placeToasts);
 
   game.events.on('mode', setMode);
   game.events.on('prompt', drawPrompt);
   // the store tells us after every save: stamps, quests, XP and resets
+  account.subscribe(() => drawLevel(store.data));
   store.subscribe((s) => {
     drawTracker(s);
     drawLevel(s);

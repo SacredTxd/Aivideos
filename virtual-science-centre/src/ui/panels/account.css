@@ -1,0 +1,159 @@
+/* Styles for sign-in, the leaderboards, the teacher page, medals, and the signed-in player's mark on the HUD.
+   Built from the tokens and blocks in ../styles.css. */
+
+/* ---------- start screen: two ways in, and who is playing ---------- */
+.vsc-start-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; width: 100%; }
+.vsc-start-ways .vsc-btn { flex: 0 1 auto; min-width: min(19rem, 100%); max-width: 100%; min-height: 3.6rem; font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
+.vsc-start-ways .vsc-start-go { width: auto; font-size: 1.3rem; }
+.vsc-start-chips { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 0.6rem; margin-top: 0.3rem; }
+.vsc-start-chips .vsc-start-progress { margin-top: 0; }
+.vsc-start-player { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.25rem 0.9rem; border-radius: 999px; background: var(--gold); color: var(--ink); font-weight: 700; }
+.vsc-start-teacher { margin-top: 0.5rem; padding: 0.5rem 0.9rem; min-height: 2.75rem; border: 0; border-radius: 999px; background: none; color: var(--on-glass); font-size: 0.85rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; opacity: 0.9; }
+.vsc-start-teacher:hover { opacity: 1; background: rgba(255, 253, 246, 0.14); }
+.vsc-start-teacher:focus-visible, .vsc-start-retry:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.vsc-start-note.is-off { padding: 0.5rem 0.9rem; border-radius: var(--radius-s); background: rgba(16, 26, 46, 0.6); opacity: 1; }
+.vsc-start-retry { margin-left: 0.4rem; padding: 0.2rem 0.7rem; min-height: 2.2rem; border: 1.5px solid currentColor; border-radius: 999px; background: none; color: inherit; font-weight: 700; cursor: pointer; }
+/* short landscape phones: the title goes on one line so every way in fits without scrolling */
+@media (max-height: 520px) {
+  .vsc-start .vsc-start-title { font-size: clamp(1.9rem, 10vh, 3rem); }
+  .vsc-start .vsc-start-line { max-width: none; margin-top: 0.1rem; font-size: 1rem; }
+  .vsc-start:has(.vsc-start-chips) .vsc-start-line { display: none; }
+  .vsc-start .vsc-start-actions { gap: 0.55rem; margin-top: 0.5rem; }
+  .vsc-start-ways .vsc-btn { min-height: 3rem; font-size: 1.05rem; }
+  .vsc-start-ways .vsc-start-go { font-size: 1.1rem; }
+  .vsc-start .vsc-start-note { max-width: 44rem; margin-top: 0.4rem; }
+  .vsc-start-teacher { margin-top: 0; min-height: 2.4rem; padding-block: 0.2rem; }
+}
+
+/* ---------- menu: more entries, so two columns when the screen is short ---------- */
+@media (max-height: 560px) and (min-width: 560px) {
+  .vsc-panel[data-panel='menu'] { width: min(42rem, 100%); }
+  .vsc-panel[data-panel='menu'] .vsc-menu { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- sign-in wizard ---------- */
+.vsc-acct { display: flex; flex-direction: column; gap: 0.75rem; }
+.vsc-acct.is-busy, .vsc-teach.is-busy { cursor: progress; }
+.vsc-acct.is-busy :is(button, input), .vsc-teach.is-busy :is(button, input) { pointer-events: none; opacity: 0.6; }
+.vsc-acct-q { font-size: 1.55rem; text-wrap: balance; }
+.vsc-acct-lead { color: var(--ink-2); font-size: 1.05rem; }
+.vsc-acct-note { font-size: 0.88rem; color: var(--ink-2); }
+.vsc-acct-error { padding: 0.55rem 0.8rem; border-radius: var(--radius-s); background: var(--warn-soft); color: #6e2711; font-weight: 700; }
+.vsc-acct-field { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+.vsc-acct-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.vsc-acct-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; margin-top: 0.3rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.vsc-acct-code { width: 13.5rem; max-width: 100%; min-height: 3.4rem; font-family: var(--display); font-weight: 800; font-size: 1.9rem; letter-spacing: 0.22em; text-align: center; text-transform: uppercase; }
+.vsc-acct-pin { width: 8.5rem; min-height: 3.4rem; padding-left: 1.1rem; font-family: var(--display); font-weight: 800; font-size: 1.9rem; letter-spacing: 0.45em; text-align: center; -webkit-text-security: disc; }
+.vsc-acct-pins { display: flex; flex-wrap: wrap; gap: 0.7rem 1.4rem; }
+.vsc-acct-pinrow { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 700; }
+.vsc-acct-pins > .vsc-btn { align-self: flex-end; min-height: 3.1rem; }
+/* short landscape phones: a little tighter, so the main button stays in view */
+@media (max-height: 520px) {
+  .vsc-acct, .vsc-teach { gap: 0.5rem; }
+  .vsc-acct-q { font-size: 1.3rem; }
+  .vsc-acct-lead { font-size: 0.95rem; }
+  .vsc-acct-foot { margin-top: 0; padding-top: 0.4rem; }
+}
+.vsc-acct :is(.vsc-acct-field, .vsc-acct-actions) .vsc-btn { min-height: 3.1rem; }
+
+.vsc-acct-nicks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
+.vsc-acct-nicks.is-new { grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 3.4rem; }
+@media (max-width: 560px) { .vsc-acct-nicks.is-new { grid-template-columns: minmax(0, 1fr); } }
+.vsc-acct-nick { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; width: 100%; min-height: 3.4rem; padding: 0.45rem 0.9rem; border: 2px solid var(--ink); border-radius: var(--radius); background: #fff; font-family: var(--display); font-weight: 800; font-size: 1.1rem; line-height: 1.15; text-align: left; cursor: pointer; box-shadow: 0 0.18rem 0 var(--ink); transition: transform 0.08s, box-shadow 0.08s, background 0.15s; }
+.vsc-acct-nick:hover { background: #fff6d6; }
+.vsc-acct-nick:active { transform: translateY(0.14rem); box-shadow: 0 0.04rem 0 var(--ink); }
+.vsc-acct-nick:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.vsc-acct-nick.is-last { background: var(--gold); }
+.vsc-acct-nick small { font-family: var(--body); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold-ink); }
+
+.vsc-acct-you { display: flex; align-items: center; gap: 0.9rem; padding: 0.8rem 1rem; border-radius: var(--radius); background: var(--ink); color: var(--paper); }
+.vsc-acct-you > div { display: flex; flex-direction: column; min-width: 0; }
+.vsc-acct-you strong { font-size: 1.5rem; overflow-wrap: anywhere; }
+.vsc-acct-you .vsc-muted { color: rgba(255, 253, 246, 0.78); }
+.vsc-acct-you-token { flex: none; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: var(--gold); color: var(--ink); }
+
+/* ---------- medals ---------- */
+.vsc-medals { display: inline-flex; gap: 0.25rem; flex: none; }
+.vsc-medal { width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px dashed rgba(20, 33, 58, 0.3); }
+.vsc-medal.is-got { border: 2px solid rgba(20, 33, 58, 0.55); box-shadow: inset 0 0 0 0.14rem rgba(255, 255, 255, 0.55); }
+.vsc-medal.is-got.is-bronze { background: #c9783a; }
+.vsc-medal.is-got.is-silver { background: #b8c2cf; }
+.vsc-medal.is-got.is-gold { background: var(--gold); }
+
+/* ---------- leaderboards ---------- */
+.vsc-boards { display: flex; flex-direction: column; gap: 0.7rem; }
+.vsc-board-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.vsc-boards-tabs { flex-wrap: wrap; align-self: flex-start; border-radius: 1.3rem; }
+.vsc-boards-tabs > button { min-height: 2.75rem; }
+.vsc-boards-tabs > button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.vsc-board-about { font-size: 0.95rem; }
+.vsc-board-body { min-height: 6rem; }
+.vsc-board-list { display: flex; flex-direction: column; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.vsc-board-row { display: flex; align-items: center; gap: 0.7rem; min-height: 2.9rem; padding: 0.35rem 0.8rem 0.35rem 0.45rem; border-radius: var(--radius-s); background: var(--paper-2); }
+.vsc-board-row > b { flex: none; text-align: right; white-space: nowrap; }
+.vsc-board-rank { flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: rgba(20, 33, 58, 0.1); font-family: var(--display); font-weight: 800; }
+.vsc-board-row.is-top1 .vsc-board-rank { background: var(--gold); box-shadow: 0 0.12rem 0 var(--gold-ink); }
+.vsc-board-row.is-top2 .vsc-board-rank { background: #cdd5df; }
+.vsc-board-row.is-top3 .vsc-board-rank { background: #e0a878; }
+.vsc-board-name { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.5rem; }
+.vsc-board-name strong { overflow-wrap: anywhere; line-height: 1.2; }
+.vsc-board-name small { flex-basis: 100%; color: var(--ink-2); font-size: 0.82rem; line-height: 1.25; }
+.vsc-board-name .vsc-chip { min-height: 1.4rem; padding: 0 0.5rem; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.vsc-board-row.is-me { background: #fff; outline: 2px solid var(--ink); box-shadow: 0 0.18rem 0 var(--ink); }
+.vsc-board-gap { text-align: center; color: var(--ink-2); font-weight: 700; line-height: 1; }
+.vsc-board-empty { padding: 1.4rem 1rem; border-radius: var(--radius); border: 1.5px dashed var(--line); text-align: center; color: var(--ink-2); font-weight: 700; }
+@media (max-width: 420px) { .vsc-board-row .vsc-medals { display: none; } .vsc-board-list.is-bests .vsc-medals { display: inline-flex; } }
+
+/* ---------- passport: mini-games ---------- */
+.vsc-pass.has-games { grid-template-areas: 'level level' 'stamps quests' 'badges quests' 'games quests'; }
+.vsc-pass-games { grid-area: games; margin-top: 0.9rem; }
+@media (max-width: 760px) { .vsc-pass.has-games { grid-template-areas: 'level' 'quests' 'stamps' 'badges' 'games'; } }
+
+/* ---------- teacher page ---------- */
+.vsc-teach { display: flex; flex-direction: column; gap: 0.75rem; }
+.vsc-teach .vsc-sec-head { margin: 0.4rem 0 0; }
+.vsc-teach-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.vsc-teach-head .vsc-sec-head { flex: 1; margin: 0; justify-content: flex-start; }
+.vsc-teach-pass { width: 16rem; max-width: 100%; min-height: 3.1rem; }
+.vsc-teach-done { padding: 0.55rem 0.8rem; border-radius: var(--radius-s); background: var(--ok-soft); color: #0d5a3f; font-weight: 700; }
+.vsc-teach-classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.vsc-teach-class { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; width: 100%; padding: 0.7rem 1rem 0.8rem; border: 2px solid var(--ink); border-radius: var(--radius); background: #fff; text-align: left; cursor: pointer; box-shadow: 0 0.18rem 0 var(--ink); transition: transform 0.08s, box-shadow 0.08s, background 0.15s; }
+.vsc-teach-class:hover { background: #fff6d6; }
+.vsc-teach-class:active { transform: translateY(0.14rem); box-shadow: 0 0.04rem 0 var(--ink); }
+.vsc-teach-class:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.vsc-teach-class > span { font-size: 0.9rem; }
+.vsc-teach-code { font-size: 1.8rem; letter-spacing: 0.14em; user-select: text; -webkit-user-select: text; }
+.vsc-teach-code.is-big { font-size: clamp(2.4rem, 9vw, 3.6rem); letter-spacing: 0.18em; color: var(--paper); }
+.vsc-teach-banner { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.9rem 1.2rem 1rem; border-radius: var(--radius); background: var(--ink); color: var(--paper); }
+.vsc-teach-banner :is(.vsc-eyebrow, .vsc-muted) { color: rgba(255, 253, 246, 0.8); }
+.vsc-teach-players { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.vsc-teach-player { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 1.5fr) auto; align-items: center; gap: 0.5rem 1rem; padding: 0.6rem 0.85rem; border-radius: var(--radius); background: var(--paper-2); }
+.vsc-teach-who { display: flex; flex-direction: column; min-width: 0; }
+.vsc-teach-who strong { font-family: var(--display); font-weight: 800; font-size: 1.08rem; line-height: 1.2; }
+.vsc-teach-who span { font-size: 0.82rem; }
+.vsc-teach-facts { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.vsc-teach-facts .vsc-chip { min-height: 1.7rem; font-size: 0.8rem; background: #fff; }
+.vsc-teach-facts .vsc-chip.is-ok { background: var(--ok-soft); }
+.vsc-teach-facts .vsc-chip.is-gold { background: #ffefb8; }
+.vsc-teach-facts .vsc-chip.is-cyan { background: var(--cyan-soft); }
+.vsc-teach-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.45rem; max-width: 22rem; }
+.vsc-teach-act .vsc-reset-warn { flex-basis: 100%; font-size: 0.9rem; }
+.vsc-teach-newpin { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; padding: 0.4rem 0.8rem; border-radius: var(--radius-s); background: var(--ok-soft); color: #0d5a3f; font-weight: 700; }
+.vsc-teach-newpin strong { font-family: var(--display); font-weight: 800; font-size: 1.6rem; letter-spacing: 0.16em; user-select: text; -webkit-user-select: text; }
+.vsc-teach-newpin small { flex-basis: 100%; font-weight: 400; }
+@media (max-width: 760px) {
+  .vsc-teach-player { grid-template-columns: minmax(0, 1fr); }
+  .vsc-teach-act { justify-content: flex-start; max-width: none; }
+}
+
+/* ---------- HUD: who is signed in, inside the level chip ---------- */
+.hud-player { display: flex; align-items: center; gap: 0.3rem; width: 0; min-width: 100%; margin-bottom: -0.12rem; font-size: 0.72rem; font-weight: 700; line-height: 1.1; color: rgba(255, 253, 246, 0.86); }
+.hud-player-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hud-sync { flex: none; display: inline-flex; align-items: center; gap: 0.25rem; color: #ffcf8a; white-space: nowrap; }
+.hud-sync::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #ffb347; }
+.hud-level.is-signed { min-width: 10.5rem; }
+/* phones: the chip keeps its height, so the quest tracker below it does not move */
+@media (max-width: 720px) {
+  .hud-level.is-signed { min-width: 6.6rem; padding-block: 0.2rem 0.3rem; gap: 0.16rem; }
+  .hud-sync-text { display: none; }
+}

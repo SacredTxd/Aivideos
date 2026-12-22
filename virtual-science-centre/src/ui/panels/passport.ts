@@ -1,5 +1,5 @@
 // Passport (Tab): level and XP, one stamp for every station, the quest log and the badges.
-import { BADGES, CHARACTERS, LEVELS, QUESTS, XP, type Quest } from '../../game/data';
+import { BADGES, CHARACTERS, LEVELS, MINIGAMES, QUESTS, XP, type MiniGame, type Quest } from '../../game/data';
 import { currentStep, questStatus } from '../../game/quests';
 import { levelFor } from '../../game/xp';
 import type { SaveData } from '../../progress/store';
@@ -8,6 +8,8 @@ import type { Station } from '../../stations/types';
 import { fill, h, icon } from '../dom';
 import type { UiShell } from '../shell';
 import type { UiDeps } from '../types';
+import './account.css';
+import { medalLine, medalTokens } from './boards';
 import './panels.css';
 import { ICON, heading, svg } from './parts';
 
@@ -113,6 +115,26 @@ function badgeCard(id: string, title: string, text: string, earned: boolean): HT
   );
 }
 
+/** A mini-game with the personal best and the medals it has earned. */
+function gameCard(game: MiniGame, save: SaveData, stations: Station[]): HTMLElement {
+  const best = save.scores[game.id] ?? 0;
+  const open = !!save.stamps[game.requires];
+  const station = stations.find((s) => s.id === game.requires);
+  return h(
+    'li',
+    { class: `vsc-badge${best ? ' is-earned' : ''}`, attrs: { 'data-test': `game-${game.id}`, 'data-best': best } },
+    h('span', { class: 'vsc-badge-token' }, icon(best || open ? ICON.star : ICON.lock, 22)),
+    h(
+      'div',
+      {},
+      h('strong', { text: game.title }),
+      h('span', { class: 'vsc-muted vsc-num', text: best ? `Best: ${best} ${best === 1 ? 'point' : 'points'}` : open ? 'Not played yet. Find its challenge post.' : `Stamp “${station?.title ?? 'its station'}” to open this game.` }),
+      h('span', { class: 'vsc-muted vsc-num', text: medalLine(game) }),
+      medalTokens(game, best),
+    ),
+  );
+}
+
 export function register(shell: UiShell, { store }: UiDeps): void {
   const stations = loadStations();
   const order = { active: 0, available: 1, locked: 2, done: 3 } as const;
@@ -133,7 +155,7 @@ export function register(shell: UiShell, { store }: UiDeps): void {
           body,
           h(
             'div',
-            { class: 'vsc-pass' },
+            { class: `vsc-pass${MINIGAMES.length ? ' has-games' : ''}` },
             h(
               'header',
               { class: 'vsc-pass-level' },
@@ -155,6 +177,14 @@ export function register(shell: UiShell, { store }: UiDeps): void {
               heading('Badges', `${BADGES.filter((b) => save.badges.includes(b.id)).length} of ${BADGES.length}`),
               h('ul', { class: 'vsc-badge-list' }, ...BADGES.map((b) => badgeCard(b.id, b.title, b.text, save.badges.includes(b.id)))),
             ),
+            MINIGAMES.length
+              ? h(
+                  'section',
+                  { class: 'vsc-pass-games', attrs: { 'aria-label': 'Mini-games' } },
+                  heading('Mini-games', `${MINIGAMES.filter((g) => save.scores[g.id]).length} of ${MINIGAMES.length} played`),
+                  h('ul', { class: 'vsc-badge-list' }, ...MINIGAMES.map((g) => gameCard(g, save, stations))),
+                )
+              : null,
           ),
         );
       };

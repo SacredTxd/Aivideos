@@ -17,5 +17,16 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: 'http://127.0.0.1:4173', trace: 'off', launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } },
   projects: all.filter((p) => want.includes(p.name)),
-  webServer: { command: 'npm run preview -- --port 4173 --strictPort', url: 'http://127.0.0.1:4173', reuseExistingServer: true, timeout: 60_000 },
+  webServer: [
+    { command: 'npm run preview -- --port 4173 --strictPort', url: 'http://127.0.0.1:4173', reuseExistingServer: true, timeout: 60_000 },
+    // the sign-in service for tests/e2e/account.spec.ts: an empty database in memory and a passphrase the tests know
+    {
+      command: 'npm run api',
+      // ready when the port answers: the service refuses a plain GET, so there is no page to ask for
+      port: 8787,
+      env: { PORT: '8787', TEACHER_PASSPHRASE: process.env.E2E_PASSPHRASE ?? 'e2e test passphrase', TOKEN_SECRET: 'e2e' },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+  ],
 });

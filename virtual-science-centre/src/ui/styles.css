@@ -29,21 +29,32 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
+  /* the smallest thing a finger should have to hit: 44 px, however small the type gets */
+  --tap: max(2.75rem, 44px);
   font-size: 16px;
 }
 :root.vsc-large { font-size: 19px; }
 @media (max-width: 560px) { :root { font-size: 15px; } :root.vsc-large { font-size: 17.5px; } }
+/* a phone on its side has little height to give: large text grows less there, so every panel still fits */
+@media (max-height: 480px) { :root.vsc-large { font-size: 17px; } }
 
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; overflow: hidden; background: #0f1a2e; }
-body { font-family: var(--body); font-size: 1rem; line-height: 1.45; color: var(--ink); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+/* the page itself never scrolls, bounces or zooms: only the boxes inside it that say so */
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: #0f1a2e; }
+body { position: fixed; inset: 0; font-family: var(--body); font-size: 1rem; line-height: 1.45; color: var(--ink); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: none; }
 button, input, select { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
 [hidden] { display: none !important; }
 
 #app { position: fixed; inset: 0; }
-#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
-#ui { position: absolute; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+/* the height that can be seen now, with the browser's bars as they are */
+@supports (height: 100dvh) { #app { bottom: auto; height: 100dvh; } }
+/* screen.ts keeps the app on the part of the screen that can be seen, e.g. above an on-screen keyboard */
+.vsc-fit #app { inset: auto; left: 0; top: var(--app-top, 0px); width: 100%; height: var(--app-h, 100%); }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* fingers can scroll a panel but never zoom or drag the page; text is selectable only where a rule says so */
+#ui { position: absolute; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; touch-action: pan-x pan-y; }
+#ui input { user-select: text; -webkit-user-select: text; touch-action: manipulation; }
 
 /* touch joystick (drawn by the input handler) */
 #stick { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 2; }
@@ -70,7 +81,7 @@ h1, h2, h3, p { margin: 0; }
 .vsc-num { font-variant-numeric: tabular-nums; }
 
 /* ---------- buttons ---------- */
-.vsc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.55rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; cursor: pointer; box-shadow: 0 0.18rem 0 var(--ink); transition: transform 0.08s, box-shadow 0.08s, background 0.15s; }
+.vsc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: var(--tap); padding: 0.55rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; cursor: pointer; box-shadow: 0 0.18rem 0 var(--ink); transition: transform 0.08s, box-shadow 0.08s, background 0.15s; }
 .vsc-btn:hover { background: #fff; }
 .vsc-btn:active { transform: translateY(0.14rem); box-shadow: 0 0.04rem 0 var(--ink); }
 .vsc-btn.is-primary { background: var(--gold); }
@@ -78,8 +89,10 @@ h1, h2, h3, p { margin: 0; }
 .vsc-btn.is-quiet { border-color: transparent; background: transparent; box-shadow: none; }
 .vsc-btn.is-quiet:hover { background: rgba(20, 33, 58, 0.08); }
 .vsc-btn.is-small { min-height: 2.25rem; padding: 0.3rem 0.8rem; font-size: 0.9rem; }
+/* under a finger even the small buttons are full height */
+@media (pointer: coarse) { .vsc-btn.is-small { min-height: var(--tap); } }
 .vsc-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: 0 0.18rem 0 var(--ink); transform: none; }
-.vsc-icon-btn { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.vsc-icon-btn { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .vsc-icon-btn:hover { background: rgba(20, 33, 58, 0.1); }
 :where(.vsc-btn, .vsc-icon-btn, .vsc-chip, input, select, [tabindex]):focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 
@@ -110,19 +123,21 @@ h1, h2, h3, p { margin: 0; }
 .vsc-row > label, .vsc-row > .vsc-row-label { font-weight: 700; }
 .vsc-row small { display: block; font-weight: 400; color: var(--ink-2); }
 input[type='range'] { accent-color: var(--ink); width: 11rem; max-width: 45vw; height: 2rem; }
-.vsc-input { min-height: 2.75rem; padding: 0.4rem 0.8rem; border: 2px solid var(--ink); border-radius: var(--radius-s); background: #fff; font-size: 1.1rem; width: 8rem; user-select: text; -webkit-user-select: text; }
+/* text in a field is never under 16 px, or phones zoom the page in when it takes the focus */
+.vsc-input { min-height: var(--tap); padding: 0.4rem 0.8rem; border: 2px solid var(--ink); border-radius: var(--radius-s); background: #fff; font-size: max(1.1rem, 16px); width: 8rem; user-select: text; -webkit-user-select: text; }
 
 /* ---------- modal panel ---------- */
-.vsc-panel { display: flex; flex-direction: column; width: min(34rem, 100%); max-height: 100%; background: var(--paper); border-radius: 1.2rem; box-shadow: var(--shadow); outline: none; overflow: hidden; pointer-events: auto; animation: vsc-pop 0.22s ease-out; }
+.vsc-panel { display: flex; flex-direction: column; width: min(34rem, 100%); max-height: 100%; min-height: 0; background: var(--paper); border-radius: 1.2rem; box-shadow: var(--shadow); outline: none; overflow: hidden; pointer-events: auto; animation: vsc-pop 0.22s ease-out; }
 .vsc-panel.is-wide { width: min(56rem, 100%); }
 .vsc-panel.is-bare { background: none; box-shadow: none; overflow: visible; }
 .vsc-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.7rem 0.6rem 1.3rem; border-bottom: 1px solid var(--line); }
 .vsc-panel-head h2 { font-family: var(--display); font-weight: 800; font-size: 1.35rem; }
-.vsc-panel-body { padding: 1.1rem 1.3rem 1.3rem; overflow-y: auto; overscroll-behavior: contain; }
+.vsc-panel-body { padding: 1.1rem 1.3rem 1.3rem; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .vsc-panel.is-bare .vsc-panel-body { padding: 0; overflow: visible; }
 
 /* ---------- toasts ---------- */
-.vsc-toasts { position: absolute; z-index: 7; top: calc(4.6rem + var(--safe-t)); right: calc(0.9rem + var(--safe-r)); display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; pointer-events: none; }
+/* --toast-top is set by the HUD where the quest tracker takes the width under the top row (phones held upright) */
+.vsc-toasts { position: absolute; z-index: 7; top: max(calc(4.6rem + var(--safe-t)), var(--toast-top, 0px)); right: calc(0.9rem + var(--safe-r)); transition: top 0.2s; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; pointer-events: none; }
 .vsc-toast { display: flex; flex-direction: column; max-width: min(20rem, 80vw); padding: 0.55rem 0.95rem; border-radius: var(--radius-s); border-left: 0.35rem solid var(--ink-2); background: var(--paper); box-shadow: var(--shadow); animation: vsc-slide 0.3s ease-out; transition: opacity 0.4s, transform 0.4s; }
 .vsc-toast strong { font-weight: 700; }
 .vsc-toast span { font-size: 0.9rem; color: var(--ink-2); }
@@ -138,3 +153,19 @@ input[type='range'] { accent-color: var(--ink); width: 11rem; max-width: 45vw; h
 /* reduced motion: the setting adds .vsc-calm; the device setting is honoured too */
 .vsc-calm *, .vsc-calm *::before, .vsc-calm *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; } }
+
+/* ---------- short screens (a phone on its side): panels use the whole height ---------- */
+@media (max-height: 480px) {
+  .vsc-modal { padding: calc(0.5rem + var(--safe-t)) calc(0.75rem + var(--safe-r)) calc(0.5rem + var(--safe-b)) calc(0.75rem + var(--safe-l)); }
+  .vsc-panel-head { padding-block: 0.2rem; }
+  .vsc-panel-head h2 { font-size: 1.2rem; }
+  .vsc-panel-body { padding: 0.8rem 1.1rem 1rem; }
+  .vsc-toasts { top: max(calc(4.2rem + var(--safe-t)), var(--toast-top, 0px)); }
+}
+
+/* ---------- the card shown if the 3D picture is lost (see screen.ts) ---------- */
+.vsc-lost { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: calc(1rem + var(--safe-t)) calc(1rem + var(--safe-r)) calc(1rem + var(--safe-b)) calc(1rem + var(--safe-l)); background: rgba(12, 20, 38, 0.82); pointer-events: auto; }
+.vsc-lost-card { display: flex; flex-direction: column; gap: 0.6rem; width: min(26rem, 100%); max-height: 100%; overflow-y: auto; border: 2px solid var(--ink); text-align: center; }
+.vsc-lost-card h2 { font-family: var(--display); font-weight: 800; font-size: 1.4rem; }
+.vsc-lost-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.4rem; }
+

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { rng } from '../../core/math';
 import type { Ctx, Quality, WorldPart } from '../../core/types';
+import { BOARD_PICTURE, buildBoard, drawBoard } from './base/board';
 import { buildBuilding } from './base/building';
 import { buildFurniture } from './base/furniture';
 import { buildGateways } from './base/gateways';
@@ -45,6 +46,8 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene): WorldPart {
     ['entrance', 'Entrance'],
   ];
   names.forEach(([key, text], i) => (labels[key] = atlas.patch(1040 + (i % 2) * 500, 870 + Math.floor(i / 2) * 100, 496, 93, drawFinger(text))));
+  // the leaderboard screen's picture, in the free space under the finger labels
+  const board = atlas.patch(1040, 1180, Math.round((400 * BOARD_PICTURE.w) / BOARD_PICTURE.h), 400, drawBoard);
   const signMat = new THREE.MeshStandardMaterial({ map: atlas.texture(), alphaTest: 0.5, roughness: 0.55, metalness: 0, vertexColors: true });
 
   const k: Kit = {
@@ -76,6 +79,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene): WorldPart {
   buildGateways(k, posters, bands);
   buildPlants(k);
   buildFurniture(k, labels);
+  buildBoard(k, board);
 
   for (const b of [k.slabs, k.pavers, k.stone, k.timber, k.steel, k.paint, k.glass, k.signs, k.leaf, k.bark, k.water]) {
     const mesh = b.build();

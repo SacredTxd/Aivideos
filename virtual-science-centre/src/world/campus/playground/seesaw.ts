@@ -169,55 +169,63 @@ function mergeIndexed(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
 
 type CrateSpec = (typeof CRATES)[keyof typeof CRATES];
 
-/** Left half: the face with the weight printed on it. Right half: a plain face, then two small swatches. */
-function crateTexture(s: CrateSpec): THREE.CanvasTexture {
-  const S = 512;
+/** side of the crate texture's square faces, in pixels */
+const CRATE_PX = 512;
+
+/**
+ * Left half: the face with the weight printed on it. Right half: a plain face, then two small swatches.
+ * Painting it again with another text changes only the stencilled weight: the boards come from the crate's own seed.
+ */
+function paintCrate(c: CanvasRenderingContext2D, s: CrateSpec, text: string): void {
+  const S = CRATE_PX;
   const r = rng(s.seed);
-  return canvasTex(S * 2, S, (c) => {
-    const face = (x0: number, wPx: number, wM: number, label: boolean) => {
-      c.fillStyle = s.paint;
-      c.fillRect(x0, 0, wPx, S);
-      const boards = 5;
-      for (let i = 0; i < boards; i++) {
-        const y = (i * S) / boards;
-        c.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,255,255'},${0.03 + r() * 0.07})`;
-        c.fillRect(x0, y, wPx, S / boards);
-        c.fillStyle = 'rgba(0,0,0,0.42)';
-        c.fillRect(x0, y - 1, wPx, 3);
-      }
-      for (let i = 0; i < 240; i++) {
-        c.fillStyle = `rgba(${r() < 0.6 ? '30,20,10' : '255,240,220'},${0.04 + r() * 0.07})`;
-        c.fillRect(x0 + r() * wPx * 0.85, r() * S, 16 + r() * wPx * 0.15, 1 + r() * 2);
-      }
-      // battens round the edge
-      const fx = (0.065 / wM) * wPx;
-      const fy = (0.065 / s.h) * S;
-      c.fillStyle = s.frame;
-      c.fillRect(x0, 0, wPx, fy);
-      c.fillRect(x0, S - fy, wPx, fy);
-      c.fillRect(x0, 0, fx, S);
-      c.fillRect(x0 + wPx - fx, 0, fx, S);
-      c.fillStyle = 'rgba(0,0,0,0.35)';
-      c.fillRect(x0 + fx, fy, wPx - fx * 2, 4);
-      c.fillRect(x0 + fx, fy, 4, S - fy * 2);
-      c.fillStyle = 'rgba(255,255,255,0.14)';
-      c.fillRect(x0 + fx, S - fy - 3, wPx - fx * 2, 3);
-      if (!label) return;
-      // the weight, stencilled in the upper half so the station's arrow does not cover it
-      const cap = (s.cap / s.h) * S;
-      c.fillStyle = s.ink;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.font = `800 ${Math.round(cap / 0.72)}px ${FONT}`;
-      c.fillText(s.text, x0 + wPx / 2, fy + (S / 2 - fy) * 0.56, wPx - fx * 2 - 22);
-    };
-    face(0, S, s.w, true);
-    face(S, S * 2 * PLAIN, s.d, false);
-    c.fillStyle = '#f4f1e6';
-    c.fillRect(S * 2 - 32, 0, 32, S / 2);
-    c.fillStyle = '#2f353c';
-    c.fillRect(S * 2 - 32, S / 2, 32, S / 2);
-  });
+  const face = (x0: number, wPx: number, wM: number, label: boolean) => {
+    c.fillStyle = s.paint;
+    c.fillRect(x0, 0, wPx, S);
+    const boards = 5;
+    for (let i = 0; i < boards; i++) {
+      const y = (i * S) / boards;
+      c.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,255,255'},${0.03 + r() * 0.07})`;
+      c.fillRect(x0, y, wPx, S / boards);
+      c.fillStyle = 'rgba(0,0,0,0.42)';
+      c.fillRect(x0, y - 1, wPx, 3);
+    }
+    for (let i = 0; i < 240; i++) {
+      c.fillStyle = `rgba(${r() < 0.6 ? '30,20,10' : '255,240,220'},${0.04 + r() * 0.07})`;
+      c.fillRect(x0 + r() * wPx * 0.85, r() * S, 16 + r() * wPx * 0.15, 1 + r() * 2);
+    }
+    // battens round the edge
+    const fx = (0.065 / wM) * wPx;
+    const fy = (0.065 / s.h) * S;
+    c.fillStyle = s.frame;
+    c.fillRect(x0, 0, wPx, fy);
+    c.fillRect(x0, S - fy, wPx, fy);
+    c.fillRect(x0, 0, fx, S);
+    c.fillRect(x0 + wPx - fx, 0, fx, S);
+    c.fillStyle = 'rgba(0,0,0,0.35)';
+    c.fillRect(x0 + fx, fy, wPx - fx * 2, 4);
+    c.fillRect(x0 + fx, fy, 4, S - fy * 2);
+    c.fillStyle = 'rgba(255,255,255,0.14)';
+    c.fillRect(x0 + fx, S - fy - 3, wPx - fx * 2, 3);
+    if (!label) return;
+    // the weight, stencilled in the upper half so the station's arrow does not cover it
+    const cap = (s.cap / s.h) * S;
+    c.fillStyle = s.ink;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = `800 ${Math.round(cap / 0.72)}px ${FONT}`;
+    c.fillText(text, x0 + wPx / 2, fy + (S / 2 - fy) * 0.56, wPx - fx * 2 - 22);
+  };
+  face(0, S, s.w, true);
+  face(S, S * 2 * PLAIN, s.d, false);
+  c.fillStyle = '#f4f1e6';
+  c.fillRect(S * 2 - 32, 0, 32, S / 2);
+  c.fillStyle = '#2f353c';
+  c.fillRect(S * 2 - 32, S / 2, 32, S / 2);
+}
+
+function crateTexture(s: CrateSpec): THREE.CanvasTexture {
+  return canvasTex(CRATE_PX * 2, CRATE_PX, (c) => paintCrate(c, s, s.text));
 }
 
 function crateGeometry(s: CrateSpec): THREE.BufferGeometry {
@@ -327,13 +335,14 @@ export function buildSeesaw(): SeesawBuild {
 
   const makeCrate = (key: 'heavy' | 'light') => {
     const s = CRATES[key];
-    const material = new THREE.MeshStandardMaterial({ map: crateTexture(s), roughness: 0.74, emissive: 0xffa42a, emissiveIntensity: 0 });
+    // the glow of a crate that can be pushed keeps the crate's own hue: amber on the red crate, blue on the blue one
+    const material = new THREE.MeshStandardMaterial({ map: crateTexture(s), roughness: 0.74, emissive: key === 'heavy' ? 0xffa42a : 0x3f9fe0, emissiveIntensity: 0 });
     const mesh = new THREE.Mesh(crateGeometry(s), material);
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.name = `crate-${key}`;
     mesh.position.y = BEAM.h / 2;
     beam.add(mesh);
-    return { mesh, material };
+    return { mesh, material, label: s.text as string };
   };
   const heavy = makeCrate('heavy');
   const light = makeCrate('light');
@@ -374,6 +383,18 @@ export function buildSeesaw(): SeesawBuild {
       shell.scale.set(s.w + 0.085, s.h + 0.07, s.d + 0.085);
       shell.position.set(0, PLATE + s.h / 2, 0);
       (which === 'heavy' ? heavy : light).material.emissiveIntensity = 0.2;
+    },
+    setLabel(which, text) {
+      const crate = which === 'heavy' ? heavy : light;
+      const want = text ?? CRATES[which].text;
+      if (crate.label === want) return;
+      crate.label = want;
+      // the same canvas and texture are painted again, so there is nothing new to dispose
+      const map = crate.material.map as THREE.CanvasTexture;
+      const c = (map.image as HTMLCanvasElement).getContext('2d');
+      if (!c) return;
+      paintCrate(c, CRATES[which], want);
+      map.needsUpdate = true;
     },
   };
 

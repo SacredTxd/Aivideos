@@ -1,6 +1,6 @@
 /* The dialogue box. Built from the tokens in styles.css. */
 
-.dlg { position: absolute; left: 50%; bottom: calc(1.2rem + var(--safe-b)); transform: translateX(-50%); width: min(44rem, calc(100vw - 1.6rem)); background: var(--paper); border: 2px solid var(--ink); border-radius: 1.1rem; box-shadow: 0 0.3rem 0 var(--ink), var(--shadow); outline: none; cursor: pointer; animation: dlg-in 0.25s ease-out; }
+.dlg { position: absolute; left: 50%; bottom: calc(1.2rem + var(--safe-b)); transform: translateX(-50%); width: min(44rem, calc(100% - 1.6rem - var(--safe-l) - var(--safe-r))); background: var(--paper); border: 2px solid var(--ink); border-radius: 1.1rem; box-shadow: 0 0.3rem 0 var(--ink), var(--shadow); outline: none; cursor: pointer; animation: dlg-in 0.25s ease-out; }
 .dlg-plate { position: absolute; left: 1.1rem; top: 0; transform: translateY(-62%); display: flex; align-items: baseline; gap: 0.6rem; padding: 0.3rem 0.95rem 0.35rem; background: var(--ink); color: var(--paper); border-radius: 0.7rem; box-shadow: var(--shadow-s); }
 .dlg-name { font-size: 1.25rem; }
 .dlg-role { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); }

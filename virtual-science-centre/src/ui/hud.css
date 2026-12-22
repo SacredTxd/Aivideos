@@ -10,6 +10,8 @@
 .hud-eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
 
 /* quest tracker */
+/* nothing in the tracker is pressed, so a finger dragging to look around goes straight through it */
+.vsc-hud > .hud-quests { pointer-events: none; transition: opacity 0.2s ease; }
 .hud-quests { top: calc(var(--edge) + var(--safe-t)); left: calc(var(--edge) + var(--safe-l)); width: min(19rem, 46vw); padding: 0.65rem 0.9rem 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .hud-quest { display: flex; flex-direction: column; gap: 0.1rem; }
 .hud-quest + .hud-quest { padding-top: 0.55rem; border-top: 1px solid rgba(255, 253, 246, 0.2); }
@@ -31,7 +33,7 @@
 :where(.hud-btn, .hud-level, .hud-prompt, .hud-jump):focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* interact prompt */
-.hud-prompt { left: 50%; bottom: calc(5.2rem + var(--safe-b)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; max-width: calc(100vw - 2rem); padding: 0.45rem 1.15rem 0.45rem 0.7rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: 1.05rem; cursor: pointer; box-shadow: 0 0.2rem 0 var(--ink), var(--shadow); animation: hud-rise 0.2s ease-out; }
+.hud-prompt { left: 50%; bottom: calc(5.2rem + var(--safe-b)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; width: max-content; max-width: calc(100% - 2rem - var(--safe-l) - var(--safe-r)); text-align: left; padding: 0.45rem 1.15rem 0.45rem 0.7rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: 1.05rem; cursor: pointer; box-shadow: 0 0.2rem 0 var(--ink), var(--shadow); animation: hud-rise 0.2s ease-out; }
 .hud-prompt .vsc-kbd { min-width: 1.9rem; height: 1.9rem; border-width: 2px; border-radius: 0.45rem; font-size: 0.95rem; background: var(--gold); border-color: var(--ink); }
 .hud-prompt[data-kind='station'] .vsc-kbd { background: var(--cyan-soft); }
 .hud-prompt-icon { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--gold); }
@@ -43,14 +45,14 @@
 .hud-jump { right: calc(1.4rem + var(--safe-r)); bottom: calc(2rem + var(--safe-b)); display: grid; place-items: center; width: 4rem; height: 4rem; border: 2px solid rgba(255, 253, 246, 0.55); border-radius: 50%; color: var(--on-glass); cursor: pointer; }
 
 /* first-time controls hint */
-.hud-hint { left: 50%; bottom: calc(1.1rem + var(--safe-b)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.1rem; max-width: calc(100vw - 1.6rem); padding: 0.55rem 1.1rem; font-size: 0.92rem; transition: opacity 0.6s; pointer-events: none; }
+.hud-hint { left: 50%; bottom: calc(1.1rem + var(--safe-b)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.1rem; width: max-content; max-width: calc(100% - 1.6rem - var(--safe-l) - var(--safe-r)); padding: 0.55rem 1.1rem; font-size: 0.92rem; transition: opacity 0.6s; pointer-events: none; }
 .hud-hint > span { display: inline-flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
 .hud-hint .vsc-kbd { min-width: 1.45rem; height: 1.45rem; font-size: 0.72rem; }
 .hud-hint.is-gone { opacity: 0; }
 .is-touch .hud-hint { bottom: calc(1.1rem + var(--safe-b)); }
 
 /* banner for a new quest, a finished quest or a new level */
-.hud-banner { top: calc(18% + var(--safe-t)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.15rem; width: max-content; max-width: calc(100vw - 2rem); padding: 0.8rem 2.2rem 0.95rem; text-align: center; color: var(--on-glass); background: linear-gradient(90deg, transparent, rgba(16, 26, 46, 0.78) 18%, rgba(16, 26, 46, 0.78) 82%, transparent); border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); pointer-events: none; animation: hud-banner 3.2s ease both; }
+.hud-banner { top: calc(18% + var(--safe-t)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.15rem; width: max-content; max-width: calc(100% - 2rem); padding: 0.8rem 2.2rem 0.95rem; text-align: center; color: var(--on-glass); background: linear-gradient(90deg, transparent, rgba(16, 26, 46, 0.78) 18%, rgba(16, 26, 46, 0.78) 82%, transparent); border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); pointer-events: none; animation: hud-banner 3.2s ease both; }
 .hud-banner-eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
 .hud-banner strong { font-size: clamp(1.5rem, 4.5vw, 2.3rem); }
 .hud-banner-text { font-size: 1rem; }
@@ -60,21 +62,50 @@
 @keyframes hud-rise { from { opacity: 0; transform: translateX(-50%) translateY(0.5rem); } }
 @keyframes hud-banner { 0% { opacity: 0; transform: translateX(-50%) scale(0.94); } 9% { opacity: 1; transform: translateX(-50%) scale(1); } 86% { opacity: 1; } 100% { opacity: 0; } }
 
-/* phones: labels drop off the buttons and the tracker sits under the top row */
-@media (max-width: 720px) {
+/* tablets and phones: labels drop off the buttons */
+@media (max-width: 900px) {
   .hud-btn span { display: none; }
   .hud-btn { padding: 0; justify-content: center; }
   .hud-level { min-width: 6.6rem; }
 }
+/* phones held upright: the tracker sits under the top row, and steps back while a banner has the middle */
 @media (max-width: 560px) {
   .hud-quests { top: calc(4.3rem + var(--safe-t)); width: min(15.5rem, 62vw); padding: 0.5rem 0.7rem 0.55rem; }
   .hud-quest-title { font-size: 0.98rem; }
   .hud-quests .hud-eyebrow { display: none; }
   .hud-hint { font-size: 0.85rem; }
+  .is-touch .hud-hint { flex-direction: column; align-items: center; max-width: calc(100% - 11rem); left: calc(50% - 1.2rem); }
+  .is-touch .hud-hint > span { white-space: normal; text-align: center; }
+  .vsc-hud.has-banner > .hud-quests { opacity: 0; }
+  .hud-banner { max-width: 100%; padding-inline: 1.2rem; }
 }
-/* short landscape phones */
-@media (max-height: 440px) {
-  .hud-prompt, .is-touch .hud-prompt { bottom: calc(1rem + var(--safe-b)); }
-  .hud-hint { display: none; }
-  .hud-banner { top: calc(4.2rem + var(--safe-t)); padding-block: 0.4rem; }
+/* very narrow phones: the level chip gives up its width before the buttons do */
+@media (max-width: 380px) {
+  .hud-top { gap: 0.35rem; }
+  .hud-level, .hud-level.is-signed { min-width: 0; padding-inline: 0.6rem; }
+  .hud-level-row { gap: 0.45rem; }
+}
+/* short screens (a phone on its side): one line per quest after the first, everything hugs the edges */
+@media (max-height: 480px) {
+  .vsc-hud { --edge: 0.5rem; }
+  .hud-quests { width: min(17rem, 38vw); padding: 0.4rem 0.7rem 0.5rem; gap: 0.35rem; }
+  .hud-quests .hud-eyebrow { display: none; }
+  .hud-quest-title { font-size: 0.98rem; }
+  .hud-quest-step { font-size: 0.85rem; }
+  .hud-quest + .hud-quest { padding-top: 0.3rem; }
+  .hud-quest + .hud-quest .hud-quest-step { display: none; }
+  .vsc-hud.has-banner > .hud-quests { opacity: 0; }
+  .hud-prompt, .is-touch .hud-prompt { bottom: calc(0.8rem + var(--safe-b)); min-height: 3rem; }
+  .hud-jump { right: calc(1rem + var(--safe-r)); bottom: calc(1rem + var(--safe-b)); width: 3.6rem; height: 3.6rem; }
+  /* the first-time hint keeps to one line along the bottom, and the prompt sits above it while both show */
+  .hud-hint, .is-touch .hud-hint { bottom: calc(0.5rem + var(--safe-b)); padding: 0.3rem 0.9rem; font-size: 0.82rem; flex-wrap: nowrap; max-width: calc(100% - 11rem); }
+  .hud-hint:not([hidden]):not(.is-gone) ~ .hud-prompt { bottom: calc(3rem + var(--safe-b)); }
+  .is-touch .hud-hint { flex-direction: row; left: 50%; }
+  .is-touch .hud-hint > span { white-space: nowrap; }
+  .hud-banner { top: calc(3.6rem + var(--safe-t)); padding-block: 0.35rem 0.45rem; }
+  .hud-banner strong { font-size: clamp(1.3rem, 7vh, 1.8rem); }
+}
+/* the smallest phones on their side: the hint keeps to the two gestures that matter most, so it stays on one line */
+@media (max-height: 480px) and (max-width: 660px) {
+  .is-touch .hud-hint > span:nth-child(n + 3) { display: none; }
 }

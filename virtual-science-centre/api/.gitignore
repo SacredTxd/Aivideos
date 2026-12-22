@@ -1,0 +1,3 @@
+# made by wrangler on your computer; never commit these
+.wrangler/
+.dev.vars
