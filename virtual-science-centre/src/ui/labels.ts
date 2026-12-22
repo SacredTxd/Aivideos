@@ -1,7 +1,8 @@
-// Name tags pinned to places in the world: the two characters, herbs once found, hall gateways and stations.
-// Each tag is HTML, moved every frame to where its place falls on screen.
+// Name tags pinned to places in the world: the characters, things once found, the ways into the halls, the
+// stations and the mini-game posts. Each tag is HTML, moved every frame to where its place falls on screen.
 import { h } from './dom';
 import './labels.css';
+import { PARTS, partAt, partOf, tintOf } from './places';
 import type { UiShell } from './shell';
 import type { UiDeps } from './types';
 
@@ -10,12 +11,15 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   shell.hud.prepend(layer);
 
   const tags = game.anchors.map((anchor) => {
+    const name = h('strong', { text: anchor.title });
     const sub = h('span', { text: anchor.sub ?? '' });
-    const el = h('div', { class: `vsc-tag is-${anchor.kind}`, attrs: { 'data-tag': anchor.id } }, h('strong', { text: anchor.title }), sub);
+    const el = h('div', { class: `vsc-tag is-${anchor.kind}`, attrs: { 'data-tag': anchor.id } }, name, sub);
     sub.hidden = !anchor.sub;
     el.hidden = true;
+    // a hall's tag is in the hall's colour, as on its signs and in the passport
+    if (anchor.kind === 'hall') tintOf(el, partOf(anchor.id));
     layer.append(el);
-    return { anchor, el, sub, text: anchor.sub ?? '' };
+    return { anchor, el, name, sub, text: anchor.sub ?? '', through: anchor.id };
   });
 
   const at = { x: 0, y: 0 };
@@ -34,6 +38,15 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
         if (show && a.kind === 'npc') game.tagClearance = t.el.offsetHeight + 4;
       }
       if (!show) continue;
+      if (a.kind === 'hall') {
+        // the tag over an opening names what lies through it: the hall from the campus, the campus from inside the hall
+        const through = partAt(p.x, p.z).id === a.id ? PARTS[0].id : a.id;
+        if (through !== t.through) {
+          t.through = through;
+          t.name.textContent = through === a.id ? a.title : partOf(through).name;
+          tintOf(t.el, partOf(through));
+        }
+      }
       if ((a.sub ?? '') !== t.text) {
         t.text = a.sub ?? '';
         t.sub.textContent = t.text;

@@ -64,7 +64,7 @@ export function mountUi({ game, input, root }: UiDeps): void {
       else { const inp = document.createElement('input'); inp.dataset.test = 'answer'; box.append(inp, ` ${check.unit} `); btn('Check', () => { const res = game.answerCheck(inp.value); if (res) line((res.correct ? 'Correct. ' : 'Not quite. ') + res.feedback); }, 'mark'); }
       btn('Next', () => game.checkNext(), 'next', !r.right[r.checkIndex]);
     }
-    if (r.phase === 'stamp') { line(r.repeat ? 'Station done again.' : 'Stamp added to your passport!'); btn('Back to the campus', () => game.stationNext(), 'next'); }
+    if (r.phase === 'stamp') { line(r.repeat ? 'Station done again.' : 'Stamp added to your passport!'); btn('Keep exploring', () => game.stationNext(), 'next'); }
     btn('Leave', () => game.leaveStation(), 'leave');
   });
 }

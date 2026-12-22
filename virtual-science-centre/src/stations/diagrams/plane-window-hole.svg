@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="t d" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">
+  <title id="t">A cabin window in section: three panes and the bleed hole</title>
+  <desc id="d">Outside air at 23 kPa is on the left and the cabin at 75 kPa is on the right. The bleed hole in the middle pane keeps the air gap at 75 kPa, so the pressure difference of 52 kPa acts on the outer pane only.</desc>
+  <rect x="0" y="0" width="360" height="260" fill="#ffffff"/>
+  <rect x="14" y="40" width="106" height="170" fill="#dcebf7"/>
+  <rect x="134" y="40" width="72" height="170" fill="#eef2f6"/>
+  <rect x="218" y="40" width="128" height="170" fill="#f6eedc"/>
+  <!-- outer pane -->
+  <rect x="120" y="40" width="14" height="170" fill="#9fd3e0" stroke="#14213a" stroke-width="1.5"/>
+  <!-- middle pane with the bleed hole -->
+  <rect x="206" y="40" width="12" height="140" fill="#9fd3e0" stroke="#14213a" stroke-width="1.5"/>
+  <rect x="206" y="192" width="12" height="18" fill="#9fd3e0" stroke="#14213a" stroke-width="1.5"/>
+  <!-- inner pane -->
+  <rect x="252" y="58" width="5" height="134" fill="#c5e4ec" stroke="#14213a" stroke-width="1"/>
+  <text x="67" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#14213a">Outside air</text>
+  <text x="67" y="76" text-anchor="middle" font-size="13" fill="#0b6f8c">23 kPa</text>
+  <text x="170" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#14213a">Air gap</text>
+  <text x="170" y="76" text-anchor="middle" font-size="13" fill="#0b6f8c">75 kPa</text>
+  <text x="304" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#14213a">Cabin</text>
+  <text x="304" y="76" text-anchor="middle" font-size="13" fill="#0b6f8c">75 kPa</text>
+  <!-- resultant force on the outer pane -->
+  <line x1="120" y1="125" x2="52" y2="125" stroke="#b5451b" stroke-width="5"/>
+  <polygon points="40,125 56,116 56,134" fill="#b5451b"/>
+  <text x="67" y="148" text-anchor="middle" font-size="11" fill="#b5451b">resultant force</text>
+  <text x="67" y="162" text-anchor="middle" font-size="11" fill="#b5451b">52 kPa × area</text>
+  <!-- air through the hole -->
+  <path d="M236 186 L190 186" stroke="#0b6f8c" stroke-width="2" fill="none"/>
+  <polygon points="184,186 194,181 194,191" fill="#0b6f8c"/>
+  <text x="262" y="204" font-size="11" fill="#0b6f8c">bleed hole</text>
+  <text x="170" y="128" text-anchor="middle" font-size="10.5" fill="#5b6577">same pressure</text>
+  <text x="170" y="141" text-anchor="middle" font-size="10.5" fill="#5b6577">both sides of the</text>
+  <text x="170" y="154" text-anchor="middle" font-size="10.5" fill="#5b6577">middle pane</text>
+  <text x="127" y="228" text-anchor="middle" font-size="10.5" fill="#14213a">outer</text>
+  <text x="212" y="228" text-anchor="middle" font-size="10.5" fill="#14213a">middle</text>
+  <text x="256" y="228" text-anchor="middle" font-size="10.5" fill="#14213a">inner</text>
+  <text x="180" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#14213a">At 11 000 m, with the hole open</text>
+  <text x="180" y="250" text-anchor="middle" font-size="10.5" fill="#5b6577">F = pressure difference × area</text>
+</svg>

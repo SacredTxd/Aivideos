@@ -12,6 +12,8 @@
 .st[data-phase='question'] .st-cap { top: calc(11% + var(--safe-t)); max-width: min(46rem, calc(100% - 2rem)); padding: 0.9rem 1.8rem 1.2rem; background: linear-gradient(90deg, transparent, rgba(16, 26, 46, 0.72) 14%, rgba(16, 26, 46, 0.72) 86%, transparent); backdrop-filter: none; border-radius: 0; border-top: 2px solid #5fd3ee; border-bottom: 2px solid #5fd3ee; animation: st-cap 0.5s ease-out; }
 .st[data-phase='question'] .st-question { font-size: clamp(1.7rem, 5.2vw, 3rem); }
 .st[data-phase='question'] .st-eyebrow { font-size: 0.85rem; }
+/* a narrow phone: the part of the museum and the station's number fill the line, so the subject is left to the stamp and the explanation */
+@media (max-width: 560px) { .st-eyebrow-extra { display: none; } }
 .st[data-phase='stamp'] .st-cap, .st[data-phase='stamp'] .st-leave { display: none; }
 
 .st-leave { top: calc(0.8rem + var(--safe-t)); right: calc(0.8rem + var(--safe-r)); display: inline-flex; align-items: center; gap: 0.4rem; min-height: max(2.9rem, 44px); padding: 0 0.95rem; border: 0; color: var(--on-glass); font-weight: 700; font-size: 0.9rem; cursor: pointer; }
@@ -99,7 +101,7 @@
 .st-stamp-card { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; width: min(27rem, 100%); max-height: 100%; min-height: 0; overflow: hidden; padding: 1.4rem 1.5rem 1.5rem; text-align: center; border: 2px solid var(--ink); box-shadow: 0 0.35rem 0 var(--ink), var(--shadow); animation: vsc-pop 0.25s ease-out; }
 .st-stamp-card > * { flex: none; }
 .st-stamp-card h3 { font-size: 1.55rem; }
-.st-ink { width: 9.5rem; height: 9.5rem; color: var(--cyan); transform: rotate(-9deg); animation: st-thud 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.15s both; }
+.st-ink { width: 9.5rem; height: 9.5rem; color: var(--part-dark, var(--cyan)); transform: rotate(-9deg); animation: st-thud 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.15s both; }
 .st-ink.is-repeat { color: var(--ink-2); opacity: 0.7; }
 .st-ink-art { display: block; width: 100%; height: 100%; font-family: var(--display); }
 .st-stamp-card > .st-gains { flex: 0 1 auto; min-height: 2.6rem; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }

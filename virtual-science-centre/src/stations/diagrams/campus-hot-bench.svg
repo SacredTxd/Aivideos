@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="bench-t bench-d" font-family="inherit" font-size="13">
+  <title id="bench-t">Radiation from the Sun reaching a dull black bench and a shiny white bench</title>
+  <desc id="bench-d">The same radiation from the Sun reaches two benches. The dull black bench absorbs most of it and reflects little, so it takes in energy at a greater rate and levels off at a higher temperature: 67 degrees Celsius in the model at noon. The shiny white bench reflects most of the radiation and absorbs little, so it levels off at a lower temperature: 41 degrees Celsius in the model.</desc>
+  <defs>
+    <marker id="bench-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d8342b"/></marker>
+  </defs>
+
+  <!-- the Sun -->
+  <circle cx="180" cy="34" r="18" fill="#ffd23a" stroke="#e2a51f" stroke-width="2"/>
+  <text x="180" y="72" text-anchor="middle" fill="#14213a" font-size="12">the same radiation reaches both benches</text>
+
+  <!-- radiation reaching each bench -->
+  <g stroke="#d8342b" stroke-width="5" marker-end="url(#bench-a)">
+    <path d="M78 84V140"/>
+    <path d="M262 84V140"/>
+  </g>
+  <!-- radiation reflected: little by the black, most by the white -->
+  <g stroke="#d8342b" marker-end="url(#bench-a)">
+    <path d="M112 148L128 110" stroke-width="1.6"/>
+    <path d="M296 148L314 106" stroke-width="4"/>
+  </g>
+  <text x="134" y="106" fill="#5b6577" font-size="12">little reflected</text>
+  <text x="352" y="94" text-anchor="end" fill="#5b6577" font-size="12">most reflected</text>
+
+  <!-- the benches -->
+  <rect x="30" y="152" width="130" height="12" rx="3" fill="#15161a"/>
+  <path d="M44 164V192M146 164V192" stroke="#7f878c" stroke-width="5"/>
+  <rect x="200" y="152" width="130" height="12" rx="3" fill="#ffffff" stroke="#14213a" stroke-width="1.4"/>
+  <path d="M214 165V192M316 165V192" stroke="#7f878c" stroke-width="5"/>
+  <path d="M16 193H344" stroke="#c9c3b4" stroke-width="1.5"/>
+
+  <text x="95" y="212" text-anchor="middle" fill="#14213a" font-weight="700">Dull black</text>
+  <text x="95" y="228" text-anchor="middle" fill="#14213a" font-size="12">better absorber</text>
+  <text x="95" y="250" text-anchor="middle" fill="#b3261e" font-weight="800" font-size="15">67 °C</text>
+  <text x="265" y="212" text-anchor="middle" fill="#14213a" font-weight="700">Shiny white</text>
+  <text x="265" y="228" text-anchor="middle" fill="#14213a" font-size="12">poorer absorber</text>
+  <text x="265" y="250" text-anchor="middle" fill="#0b6f8c" font-weight="800" font-size="15">41 °C</text>
+  <text x="180" y="250" text-anchor="middle" fill="#5b6577" font-size="11">model, at noon</text>
+</svg>

@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { awardBadges } from '../../src/game/badges';
 import { BADGES, CHARACTERS, LEVELS, QUESTS, XP } from '../../src/game/data';
+import * as ocean from '../../src/game/halls/ocean';
+import * as plane from '../../src/game/halls/plane';
+import * as rocket from '../../src/game/halls/rocket';
 import { applyEvent, currentStep, questStatus, startQuest } from '../../src/game/quests';
 import { completeStation, report, talk } from '../../src/game/rules';
 import { levelFor } from '../../src/game/xp';
 import { emptySave } from '../../src/progress/store';
-import { campusStations } from '../../src/stations/data/campus';
+import { loadStations } from '../../src/stations/registry';
 import { LAYOUT } from '../../src/world/campus/layout';
 
 const quest = (id: string) => QUESTS.find((q) => q.id === id)!;
@@ -29,7 +32,7 @@ describe('levels', () => {
 
 describe('quest data', () => {
   it('points only at things that exist', () => {
-    const stations = new Set(campusStations.map((s) => s.id));
+    const stations = new Set(loadStations().map((s) => s.id));
     const people = new Set(CHARACTERS.map((c) => c.id));
     const herbs = new Set<string>(LAYOUT.herbs.map((h) => h.id));
     const gates = new Set<string>(LAYOUT.halls.map((g) => g.id));
@@ -40,7 +43,13 @@ describe('quest data', () => {
       if (q.badge) expect(BADGES.some((b) => b.id === q.badge), q.id).toBe(true);
       for (const step of q.steps) for (const t of step.targets) expect(pool[step.kind].has(t), `${q.id}: ${t}`).toBe(true);
     }
-    for (const c of CHARACTERS) expect(LAYOUT.npcs.some((n) => n.id === c.id), c.id).toBe(true);
+    // the campus characters stand at spots in the campus layout; each hall places its own
+    const inHalls = new Set([plane, rocket, ocean].flatMap((h) => h.characters.map((c) => c.id)));
+    for (const c of CHARACTERS) if (!inHalls.has(c.id)) expect(LAYOUT.npcs.some((n) => n.id === c.id), c.id).toBe(true);
+    expect(new Set(CHARACTERS.map((c) => c.id)).size).toBe(CHARACTERS.length);
+    expect(new Set(QUESTS.map((q) => q.id)).size).toBe(QUESTS.length);
+    expect(new Set(BADGES.map((b) => b.id)).size).toBe(BADGES.length);
+    for (const b of BADGES) for (const id of b.stations ?? []) expect(stations.has(id), `${b.id}: ${id}`).toBe(true);
   });
 });
 
@@ -91,7 +100,8 @@ describe('quests', () => {
     expect(end.lines).toEqual(quest('herbs').thanks);
     expect(end.rewards.map((r) => r.kind)).toEqual(['quest-done', 'xp', 'badge']);
     expect(save.badges).toContain('green-fingers');
-    expect(talk(save, 'gardener').lines).toEqual(CHARACTERS.find((c) => c.id === 'gardener')!.idle);
+    // with the herbs found, Mr Rahim offers the next job at his benches
+    expect(talk(save, 'gardener').lines).toEqual(quest('garden-benches').offer);
   });
   it('does not count things found before the quest starts', () => {
     const save = emptySave();
@@ -139,7 +149,7 @@ describe('stamps, XP and badges', () => {
     talk(save, 'gardener');
     for (const h of LAYOUT.herbs) report(save, { kind: 'find', id: h.id });
     talk(save, 'gardener');
-    expect(QUESTS.every((q) => questStatus(save, q) === 'done')).toBe(true);
+    expect(['balance', 'tour', 'herbs'].every((id) => questStatus(save, quest(id)) === 'done')).toBe(true);
     expect(save.xp).toBe(XP.stamp + 2 * XP.firstTryCheck + 3 * XP.quest);
     expect(save.badges.sort()).toEqual(['first-stamp', 'green-fingers', 'pathfinder']);
   });

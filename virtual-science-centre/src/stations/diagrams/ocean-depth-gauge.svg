@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="dg-t dg-d" font-family="inherit" font-size="12">
+  <title id="dg-t">Liquid pressure and total pressure at depth in the sea</title>
+  <desc id="dg-d">A pressure probe hangs 10 m below the surface of the sea, with a column of seawater of height h above it. Liquid pressure equals h times the density of the liquid times g: 10 m times 1025 kilograms per cubic metre times 10 newtons per kilogram is 102 500 pascals, which is 102.5 kilopascals. The air presses down on the surface with atmospheric pressure, 101 kilopascals. Total pressure is atmospheric pressure plus liquid pressure: 203.5 kilopascals at 10 m, 306.0 kilopascals at 20 m and 408.5 kilopascals at 30 m.</desc>
+  <defs>
+    <linearGradient id="dg-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe6f3"/>
+      <stop offset="1" stop-color="#3f8fc4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- the air pressing on the surface -->
+  <text x="62" y="14" text-anchor="middle" fill="#14213a" font-weight="700">Air: 101 kPa</text>
+  <g stroke="#b5451b" stroke-width="3">
+    <path d="M22 22V44"/>
+    <path d="M42 22V44"/>
+    <path d="M84 22V44"/>
+    <path d="M104 22V44"/>
+  </g>
+  <g fill="#b5451b">
+    <path d="M15 42H29L22 54z"/>
+    <path d="M35 42H49L42 54z"/>
+    <path d="M77 42H91L84 54z"/>
+    <path d="M97 42H111L104 54z"/>
+  </g>
+
+  <!-- the sea, with a depth scale: 56 units for every 10 m -->
+  <rect x="10" y="58" width="104" height="194" rx="4" fill="url(#dg-sea)"/>
+  <path d="M10 60C20 54 30 54 40 58S60 62 70 58S90 54 100 58S110 61 114 58" fill="none" stroke="#14213a" stroke-width="1.6"/>
+  <g stroke="#14213a" stroke-width="1.4">
+    <path d="M114 58H122"/>
+    <path d="M114 114H122"/>
+    <path d="M114 170H122"/>
+    <path d="M114 226H122"/>
+  </g>
+  <g fill="#14213a" font-size="11">
+    <text x="125" y="62">0 m</text>
+    <text x="125" y="118">10 m</text>
+    <text x="125" y="174">20 m</text>
+    <text x="125" y="230">30 m</text>
+  </g>
+
+  <!-- the probe on its cable at 10 m, and the column of water above it -->
+  <rect x="44" y="58" width="36" height="50" fill="#0b6f8c" opacity="0.28"/>
+  <path d="M62 20V104" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="52" y="104" width="20" height="20" rx="3" fill="#f2c21c" stroke="#14213a" stroke-width="1.4"/>
+  <path d="M30 60V112" stroke="#14213a" stroke-width="1.4"/>
+  <path d="M25 60H35M25 112H35" stroke="#14213a" stroke-width="1.4"/>
+  <text x="20" y="90" text-anchor="middle" fill="#14213a" font-weight="700" font-style="italic" font-size="14">h</text>
+  <text x="62" y="142" text-anchor="middle" fill="#14213a" font-size="11">probe</text>
+  <text x="62" y="84" text-anchor="middle" fill="#14213a" font-size="10.5">water</text>
+  <text x="62" y="96" text-anchor="middle" fill="#14213a" font-size="10.5">column</text>
+
+  <!-- the working -->
+  <text x="160" y="16" fill="#14213a" font-weight="700" font-size="14">Liquid pressure = hρg</text>
+  <g fill="#14213a" font-size="11.5">
+    <text x="160" y="34">h: height of the liquid column</text>
+    <text x="160" y="48">ρ: density of the liquid</text>
+    <text x="160" y="62">g: gravitational field strength</text>
+  </g>
+  <text x="160" y="86" fill="#14213a" font-weight="700">At 10 m in seawater:</text>
+  <text x="160" y="102" fill="#14213a">10 m × 1025 kg/m³ × 10 N/kg</text>
+  <text x="160" y="118" fill="#0b6f8c" font-weight="700">= 102 500 Pa = 102.5 kPa</text>
+
+  <!-- liquid pressure and total pressure, depth by depth -->
+  <rect x="158" y="130" width="196" height="84" rx="5" fill="#eef4f7" stroke="#14213a" stroke-width="1"/>
+  <g fill="#14213a" font-size="11" font-weight="700">
+    <text x="166" y="145">Depth</text>
+    <text x="268" y="145" text-anchor="end">Liquid</text>
+    <text x="346" y="145" text-anchor="end">Total</text>
+  </g>
+  <path d="M158 151H354" stroke="#14213a" stroke-width="1"/>
+  <g fill="#14213a" font-size="11.5">
+    <text x="166" y="165">0 m</text>
+    <text x="166" y="180">10 m</text>
+    <text x="166" y="195">20 m</text>
+    <text x="166" y="210">30 m</text>
+  </g>
+  <g fill="#0b6f8c" font-size="11.5" text-anchor="end">
+    <text x="268" y="165">0 kPa</text>
+    <text x="268" y="180">102.5 kPa</text>
+    <text x="268" y="195">205.0 kPa</text>
+    <text x="268" y="210">307.5 kPa</text>
+  </g>
+  <g fill="#14213a" font-size="11.5" font-weight="700" text-anchor="end">
+    <text x="346" y="165">101.0 kPa</text>
+    <text x="346" y="180">203.5 kPa</text>
+    <text x="346" y="195">306.0 kPa</text>
+    <text x="346" y="210">408.5 kPa</text>
+  </g>
+  <text x="160" y="230" fill="#14213a" font-weight="700">Total pressure</text>
+  <text x="160" y="243" fill="#14213a" font-size="11.5">= atmospheric pressure</text>
+  <text x="160" y="256" fill="#14213a" font-size="11.5">+ liquid pressure</text>
+</svg>

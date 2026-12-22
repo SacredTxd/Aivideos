@@ -171,6 +171,9 @@ export interface ExhibitKit extends Batches {
  */
 export type ExhibitBuilder<R = unknown> = (kit: ExhibitKit) => Exhibit<R>;
 
+/** beyond this many metres from the student an exhibit's moving parts are not drawn */
+const FAR = 60;
+
 const MODULES = import.meta.glob('./exhibits/*/*.ts', { eager: true }) as Record<string, { build?: ExhibitBuilder }>;
 
 export interface PlacedExhibits {
@@ -219,7 +222,13 @@ export function placeExhibits(hall: HallId, anchors: Record<string, Anchor>, h: 
     rigs,
     shots,
     update(dt, t, view) {
-      for (const e of built) e.update?.(dt, t, view);
+      for (const e of built) {
+        // an exhibit's moving parts are small: from far away they are not worth their draw calls
+        const dx = e.object.position.x - view.player.x;
+        const dz = e.object.position.z - view.player.z;
+        e.object.visible = dx * dx + dz * dz < FAR * FAR;
+        if (e.object.visible) e.update?.(dt, t, view);
+      }
     },
     setQuality(q) {
       for (const e of built) e.setQuality?.(q);

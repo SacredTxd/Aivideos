@@ -1,55 +1,80 @@
-// Map (M): a plan of the campus drawn from the layout, north up, with the student, the characters,
-// the station, the herbs found so far and the ways to the halls.
+// Map (M): a plan of the whole museum drawn from the layout, north up: the campus, the ground each hall stands
+// on and the sea beyond the quay, with the student, the characters, every station, the things found for quests
+// and the mini-game posts. It has two levels: the whole museum, and a closer look at one part of it. What stands
+// where comes from the game (its stations and the places it can label), so nothing here names a station or a person.
 import { QUESTS } from '../../game/data';
 import { currentStep, questStatus } from '../../game/quests';
 import type { SaveData } from '../../progress/store';
-import { loadStations } from '../../stations/registry';
 import { LAYOUT } from '../../world/campus/layout';
-import { h, icon } from '../dom';
+import { fill, h, icon } from '../dom';
+import { ICON as HUD_ICON } from '../icons';
+import { PARTS, inside, partAt, tintOf, type Part, type Rect } from '../places';
 import type { UiShell } from '../shell';
 import type { UiDeps } from '../types';
 import './panels.css';
-import { ICON, svg } from './parts';
-
-type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
+import { ICON, initialOf, svg } from './parts';
 
 const L = LAYOUT;
 const B = L.building;
-/** the piece of the world the map shows, in metres: a margin around the grounds and the entrance building */
-const VIEW = { minX: L.bounds.minX - 2, maxX: L.bounds.maxX + 2, minZ: B.front - B.depth - 2, maxZ: L.bounds.maxZ + 2 };
-const W = VIEW.maxX - VIEW.minX;
-const H = VIEW.maxZ - VIEW.minZ;
+/** the land ends at the quay and the sea lies west of it (see the halls in the layout) */
+const QUAY_X = -57;
+const BUILDING: Rect = { minX: B.x - B.width / 2, maxX: B.x + B.width / 2, minZ: B.front - B.depth, maxZ: B.front };
 const LINK: Rect = { minX: L.garden.maxX, maxX: L.playground.minX, minZ: L.linkZ - 1.2, maxZ: L.linkZ + 1.2 };
 
-const inside = (r: Rect, x: number, z: number): boolean => x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ;
+const pad = (r: Rect, m: number): Rect => ({ minX: r.minX - m, maxX: r.maxX + m, minZ: r.minZ - m, maxZ: r.maxZ + m });
+const union = (rs: Rect[]): Rect => ({ minX: Math.min(...rs.map((r) => r.minX)), maxX: Math.max(...rs.map((r) => r.maxX)), minZ: Math.min(...rs.map((r) => r.minZ)), maxZ: Math.max(...rs.map((r) => r.maxZ)) });
+
+/** What a closer look at one part shows: its ground with a margin, and for the campus the entrance building too. */
+const viewOf = (part: Part): Rect => (part.id === 'campus' ? pad(union([part.area, BUILDING]), 2) : pad(part.area, 3));
+
+type Side = 'n' | 'e' | 's' | 'w';
+
+/** The opening in the hedge that leads to each hall, and the paving that runs through it a few metres into the hall. */
+const WAYS = L.halls.map((g) => {
+  const side: Side = g.x > L.bounds.maxX ? 'e' : g.x < L.bounds.minX ? 'w' : g.z > L.bounds.maxZ ? 's' : 'n';
+  const P = L.promenade;
+  const M = L.mainPath;
+  const paving: Rect =
+    side === 'e'
+      ? { minX: P.maxX, maxX: g.area.minX + 6, minZ: P.minZ, maxZ: P.maxZ }
+      : side === 'w'
+        ? { minX: g.area.maxX - 6, maxX: P.minX, minZ: P.minZ, maxZ: P.maxZ }
+        : side === 's'
+          ? { minX: M.minX, maxX: M.maxX, minZ: M.maxZ, maxZ: g.area.minZ + 6 }
+          : { minX: M.minX, maxX: M.maxX, minZ: g.area.maxZ - 6, maxZ: L.bounds.minZ };
+  return { id: g.id as string, x: g.x as number, z: g.z as number, side, paving };
+});
+const PATHS: Rect[] = [L.promenade, L.mainPath, LINK, ...WAYS.map((w) => w.paving)];
 
 /** Where the student is, in words. */
 export function placeName(x: number, z: number): string {
+  const part = partAt(x, z);
+  if (part.id !== 'campus') return `at the ${part.name}`;
   if (inside(L.garden, x, z)) return 'in the herb garden';
   if (inside(L.playground, x, z)) return 'in the playground';
   if (inside(L.plaza, x, z)) return 'on the forecourt';
-  if (inside(L.promenade, x, z) || inside(L.mainPath, x, z) || inside(LINK, x, z)) return 'on the paths';
+  if (PATHS.some((r) => inside(r, x, z))) return 'on the paths';
   return 'on the grass';
 }
 
 /** Which characters have a quest to give ('!') or are waiting to hear back ('?'), as the markers above their heads show. */
-function questMarks(save: SaveData): Record<string, '!' | '?' | ''> {
+function questMarks(save: SaveData, ids: string[]): Record<string, '!' | '?' | ''> {
   const out: Record<string, '!' | '?' | ''> = {};
-  for (const n of L.npcs) {
-    const mine = QUESTS.filter((q) => q.giver === n.id);
+  for (const id of ids) {
+    const mine = QUESTS.filter((q) => q.giver === id);
     const collect = mine.some((q) => {
       const step = currentStep(save, q);
-      return !!step && q.steps[step.index].kind === 'talk' && q.steps[step.index].targets.includes(n.id);
+      return !!step && q.steps[step.index].kind === 'talk' && q.steps[step.index].targets.includes(id);
     });
     const active = mine.some((q) => questStatus(save, q) === 'active');
     const offer = !active && mine.some((q) => questStatus(save, q) === 'available');
-    out[n.id] = collect ? '?' : offer ? '!' : '';
+    out[id] = collect ? '?' : offer ? '!' : '';
   }
   return out;
 }
 
-/** Herbs the student has found: every target reached in a 'find' step, during the quest or after it. */
-function herbsFound(save: SaveData): Set<string> {
+/** What the student has found: every target reached in a 'find' step, during the quest or after it. */
+function thingsFound(save: SaveData): Set<string> {
   const found = new Set<string>();
   for (const q of QUESTS) {
     const s = save.quests[q.id];
@@ -67,121 +92,267 @@ function rect(r: Rect, cls: string, rx = 0.6): SVGElement {
   return svg('rect', { x: r.minX, y: r.minZ, width: r.maxX - r.minX, height: r.maxZ - r.minZ, rx, class: cls });
 }
 
-/** The ground plan, in world metres (x east, z south, so north is up). */
-function plan(): SVGElement {
-  const building: Rect = { minX: B.x - B.width / 2, maxX: B.x + B.width / 2, minZ: B.front - B.depth, maxZ: B.front };
-  const beds = L.herbs.map((b) => svg('rect', { x: b.x - 1.3, y: b.z - 0.7, width: 2.6, height: 1.4, rx: 0.3, class: 'vsc-map-bed' }));
-  const gates = L.halls.map((g) => {
-    const side = Math.abs(Math.sin(g.yaw)) > 0.5;
-    return svg('rect', { x: g.x - (side ? 0.7 : 2.8), y: g.z - (side ? 2.8 : 0.7), width: side ? 1.4 : 5.6, height: side ? 5.6 : 1.4, rx: 0.5, class: 'vsc-map-gate' });
+/** The ground plan, in world metres (x east, z south, so north is up). `view` is the piece of it on show. */
+function plan(view: Rect, whole: Rect, parts: Part[]): SVGElement {
+  const halls = parts.filter((p) => p.id !== 'campus');
+  const sea: Rect = { minX: whole.minX - 20, maxX: QUAY_X, minZ: whole.minZ - 20, maxZ: whole.maxZ + 20 };
+  const grounds = halls.flatMap((p) => {
+    const a = p.area;
+    const out: SVGElement[] = [];
+    // a hall that reaches past the quay stands partly on the water: that piece keeps the sea's colour, with the hall's edge around it
+    if (a.minX < QUAY_X) out.push(tintOf(rect({ ...a, maxX: Math.min(a.maxX, QUAY_X) }, 'vsc-map-water', 1.2), p));
+    if (a.maxX > QUAY_X) out.push(tintOf(rect({ ...a, minX: Math.max(a.minX, QUAY_X) }, 'vsc-map-ground', 1.2), p));
+    if (a.minX < QUAY_X && a.maxX > QUAY_X) out.push(svg('line', { x1: QUAY_X, y1: a.minZ, x2: QUAY_X, y2: a.maxZ, class: 'vsc-map-quay' }));
+    return out;
   });
+  const beds = L.herbs.map((b) => svg('rect', { x: b.x - 1.3, y: b.z - 0.7, width: 2.6, height: 1.4, rx: 0.3, class: 'vsc-map-bed' }));
   return svg(
     'svg',
-    { viewBox: `${VIEW.minX} ${VIEW.minZ} ${W} ${H}`, class: 'vsc-map-plan', 'aria-hidden': 'true', preserveAspectRatio: 'none' },
+    { viewBox: `${view.minX} ${view.minZ} ${view.maxX - view.minX} ${view.maxZ - view.minZ}`, class: 'vsc-map-plan', 'aria-hidden': 'true', preserveAspectRatio: 'none' },
+    svg('defs', {}, svg('pattern', { id: 'vsc-map-waves', width: 7, height: 4.5, patternUnits: 'userSpaceOnUse' }, svg('path', { d: 'M0 2.4q1.75 -1.7 3.5 0t3.5 0', class: 'vsc-map-wave' }))),
+    whole.minX < QUAY_X ? rect(sea, 'vsc-map-sea', 0) : null,
+    whole.minX < QUAY_X ? svg('rect', { x: sea.minX, y: sea.minZ, width: sea.maxX - sea.minX, height: sea.maxZ - sea.minZ, fill: 'url(#vsc-map-waves)' }) : null,
+    ...grounds,
     rect(L.bounds, 'vsc-map-grass', 2),
-    rect(building, 'vsc-map-building', 0.8),
+    rect(BUILDING, 'vsc-map-building', 0.8),
     rect(L.plaza, 'vsc-map-paving'),
-    rect(L.promenade, 'vsc-map-path'),
-    rect(L.mainPath, 'vsc-map-path'),
-    rect(LINK, 'vsc-map-path'),
+    ...PATHS.map((r) => rect(r, 'vsc-map-path', 0)),
     rect(L.garden, 'vsc-map-garden', 1.2),
     rect(L.playground, 'vsc-map-play', 1.2),
     ...beds,
     svg('line', { x1: L.seesaw.x - 2.5, y1: L.seesaw.z, x2: L.seesaw.x + 2.5, y2: L.seesaw.z, class: 'vsc-map-seesaw' }),
     svg('circle', { cx: L.seesaw.x, cy: L.seesaw.z, r: 0.5, class: 'vsc-map-pivot' }),
     svg('rect', { x: L.totem.x - 0.7, y: L.totem.z - 0.4, width: 1.4, height: 0.8, class: 'vsc-map-totem' }),
-    ...gates,
   );
 }
 
-export function register(shell: UiShell, { game, store }: UiDeps): void {
-  const stations = loadStations().filter((s) => s.hall === 'campus');
+const arrow = (size: number): SVGElement => svg('svg', { viewBox: '-12 -12 24 24', width: size, height: size, 'aria-hidden': 'true' }, svg('path', { d: 'M0 -10L7.5 8L0 4L-7.5 8Z' }));
 
+/** the level the student last chose, kept while the page is open; until then it follows the size of the screen */
+let wanted: 'all' | 'part' | null = null;
+
+export function register(shell: UiShell, { game, store }: UiDeps): void {
   shell.register('map', {
     title: 'Map',
     wide: true,
     render(body) {
       const save = store.data;
-      const marks = questMarks(save);
-      const found = herbsFound(save);
+      const stations = game.stations;
+      const spots = (kind: string) => game.anchors.filter((a) => a.kind === kind);
+      // the campus and every hall this world has a way into
+      const parts = PARTS.filter((p) => p.id === 'campus' || spots('hall').some((a) => a.id === p.id));
+      const whole = pad(union(parts.map(viewOf)), 1);
+      const people = spots('npc');
+      const marks = questMarks(save, people.map((n) => n.id));
+      const found = thingsFound(save);
+      const finds = spots('herb').filter((a) => found.has(a.id) || a.visible());
+      const isHerb = (id: string): boolean => L.herbs.some((b) => b.id === id);
+      const here = (): Part => {
+        const p = partAt(game.player.position.x, game.player.position.z);
+        return parts.includes(p) ? p : parts[0];
+      };
+
+      let level: 'all' | 'part' = parts.length < 2 ? 'all' : (wanted ?? (matchMedia('(max-width: 760px), (max-height: 480px)').matches ? 'part' : 'all'));
+      let chosen = here();
+      let view = whole;
+      /** the people on show, kept so their markers can step out from under the arrow (see spread) */
+      let shown: { el: HTMLElement; x: number; z: number }[] = [];
+      let frame = 0;
+      let said = '';
+      /** what the markers were last spread for; cleared when the map is drawn again */
+      let placed = '';
+
+      const you = h('span', { class: 'vsc-map-you', attrs: { 'data-test': 'map-you', role: 'img', 'aria-label': 'You are here' } }, arrow(30));
+      const where = h('p', { class: 'vsc-map-where', attrs: { 'data-test': 'map-where', 'aria-live': 'polite' } });
+      const allBtn = h('button', { text: 'Whole museum', attrs: { type: 'button', 'data-test': 'map-view-all' }, on: { click: () => show('all') } });
+      const partBtn = h('button', { attrs: { type: 'button', 'data-test': 'map-view-part' }, on: { click: () => show('part') } });
+      const views = h('div', { class: 'vsc-seg vsc-map-views', attrs: { role: 'group', 'aria-label': 'How much of the museum the map shows', hidden: parts.length < 2 } }, allBtn, partBtn);
+      const hint = h('p', { class: 'vsc-map-hint vsc-muted' });
+      const sheet = h('div', { class: 'vsc-map-sheet', attrs: { role: 'group', 'data-test': 'map-sheet' } });
+
       /** an HTML marker placed by world position, so it keeps its size whatever the map's size */
-      const at = (x: number, z: number, el: HTMLElement): HTMLElement => {
-        el.style.left = `${((x - VIEW.minX) / W) * 100}%`;
-        el.style.top = `${((z - VIEW.minZ) / H) * 100}%`;
+      const at = <T extends HTMLElement>(x: number, z: number, el: T): T => {
+        el.style.left = `${((x - view.minX) / (view.maxX - view.minX)) * 100}%`;
+        el.style.top = `${((z - view.minZ) / (view.maxZ - view.minZ)) * 100}%`;
         return el;
       };
-      const label = (x: number, z: number, text: string, cls = '') => at(x, z, h('span', { class: `vsc-map-label ${cls}`, text }));
+      const label = (x: number, z: number, text: string) => at(x, z, h('span', { class: 'vsc-map-label is-area', text }));
 
-      const you = at(0, 0, h('span', { class: 'vsc-map-you', attrs: { 'data-test': 'map-you', role: 'img', 'aria-label': 'You are here' } }, svg('svg', { viewBox: '-12 -12 24 24', width: 30, height: 30, 'aria-hidden': 'true' }, svg('path', { d: 'M0 -10L7.5 8L0 4L-7.5 8Z' }))));
-      const where = h('p', { class: 'vsc-map-where', attrs: { 'data-test': 'map-where', 'aria-live': 'polite' } });
+      /** A whole part of the museum as a button on the overview: its name in its colour, its stamps, and a closer look when pressed. */
+      const partButton = (part: Part): HTMLElement => {
+        const mine = stations.filter((s) => s.hall === part.id);
+        const got = mine.filter((s) => save.stamps[s.id]).length;
+        const r = part.id === 'campus' ? union([part.area, BUILDING]) : part.area;
+        const b = h(
+          'button',
+          {
+            class: 'vsc-map-part',
+            attrs: { type: 'button', 'data-test': `map-part-${part.id}`, 'aria-label': `${part.name}: ${mine.length ? `${got} of ${mine.length} ${mine.length === 1 ? 'station' : 'stations'} stamped` : 'no stations yet'}. Look closer.` },
+            on: { click: () => show('part', part) },
+          },
+          h('span', { class: 'vsc-map-part-name' }, h('b', { text: part.name }), mine.length ? h('i', { class: 'vsc-num', text: `${got} of ${mine.length}` }) : null),
+        );
+        b.style.left = `${((r.minX - view.minX) / (view.maxX - view.minX)) * 100}%`;
+        b.style.top = `${((r.minZ - view.minZ) / (view.maxZ - view.minZ)) * 100}%`;
+        b.style.width = `${((r.maxX - r.minX) / (view.maxX - view.minX)) * 100}%`;
+        b.style.height = `${((r.maxZ - r.minZ) / (view.maxZ - view.minZ)) * 100}%`;
+        return tintOf(b, part);
+      };
 
-      /** the people on the map, kept so their markers can step out from under the arrow (see follow) */
-      const people: { el: HTMLElement; x: number; z: number }[] = [];
-      const markers: HTMLElement[] = [
-        label(B.x, B.front - B.depth / 2, 'Entrance building', 'is-area'),
-        label(L.plaza.minX + 6, L.plaza.minZ + 3, 'Forecourt', 'is-area'),
-        // the two area names sit on the grass strip just north of each area, clear of the markers inside
-        label((L.garden.minX + L.garden.maxX) / 2, L.garden.minZ - 1.5, 'Herb garden', 'is-area'),
-        label((L.playground.minX + L.playground.maxX) / 2, L.playground.minZ - 1.5, 'Playground', 'is-area'),
-        ...L.halls.map((g) => label(g.x, g.z, g.name, `is-gate is-${g.id}`)),
-        ...L.herbs.filter((b) => found.has(b.id)).map((b) => at(b.x, b.z, h('span', { class: 'vsc-map-herb', attrs: { title: b.name, role: 'img', 'aria-label': `${b.name}, found`, 'data-test': `map-herb-${b.id}` } }, icon(ICON.leaf, 14)))),
-        ...stations.map((s) => {
+      /** In a closer look: the name of the part that lies through an opening, as a button that turns the map to it. */
+      const wayButton = (to: Part, x: number, z: number): HTMLElement => {
+        const edges: [Side, number][] = [
+          ['n', z - view.minZ],
+          ['e', view.maxX - x],
+          ['s', view.maxZ - z],
+          ['w', x - view.minX],
+        ];
+        const side = edges.sort((a, b) => a[1] - b[1])[0][0];
+        // the button is at least a fingertip wide; what shows is the pill inside it, which drops the name on a small map
+        const b = h(
+          'button',
+          { class: `vsc-map-way is-${side}`, attrs: { type: 'button', title: to.name, 'data-test': `map-way-${to.id}`, 'aria-label': `This way to the ${to.name}. Show it on the map.` }, on: { click: () => show('part', to) } },
+          h('span', { class: 'vsc-map-way-pill' }, h('span', { class: 'vsc-map-way-name', text: to.name })),
+        );
+        return tintOf(at(x, z, b), to);
+      };
+
+      const draw = (): void => {
+        const close = level === 'part' && parts.length > 1;
+        view = close ? viewOf(chosen) : whole;
+        const W = view.maxX - view.minX;
+        const H = view.maxZ - view.minZ;
+        const on = (x: number, z: number): boolean => inside(view, x, z);
+        shown = [];
+
+        const markers: HTMLElement[] = [];
+        if (close && chosen.id === 'campus') {
+          markers.push(
+            label(B.x, B.front - B.depth / 2, 'Entrance building'),
+            label(L.plaza.minX + 6, L.plaza.minZ + 3, 'Forecourt'),
+            // the two area names sit on the grass strip just north of each area, clear of the markers inside
+            label((L.garden.minX + L.garden.maxX) / 2, L.garden.minZ - 1.5, 'Herb garden'),
+            label((L.playground.minX + L.playground.maxX) / 2, L.playground.minZ - 1.5, 'Playground'),
+          );
+        }
+        if (close && chosen.area.minX < QUAY_X) markers.push(label((Math.max(view.minX, chosen.area.minX) + QUAY_X) / 2, chosen.area.minZ + (chosen.area.maxZ - chosen.area.minZ) * 0.86, 'Sea'));
+        if (!close) markers.push(...parts.map(partButton));
+        else
+          for (const w of WAYS) {
+            const hall = parts.find((p) => p.id === w.id);
+            if (!hall || !on(w.x, w.z)) continue;
+            if (chosen.id === 'campus') markers.push(wayButton(hall, w.x, w.z));
+            else if (chosen.id === hall.id) markers.push(wayButton(parts[0], w.x, w.z));
+          }
+        for (const a of finds) {
+          if (!on(a.position.x, a.position.z)) continue;
+          const herb = isHerb(a.id);
+          markers.push(at(a.position.x, a.position.z, h('span', { class: 'vsc-map-herb', attrs: { title: a.title, role: 'img', 'aria-label': `${a.title}, found`, 'data-test': `map-${herb ? 'herb' : 'find'}-${a.id}` } }, icon(herb ? ICON.leaf : HUD_ICON.find, 14))));
+        }
+        for (const a of spots('game')) {
+          if (!on(a.position.x, a.position.z)) continue;
+          markers.push(at(a.position.x, a.position.z, h('span', { class: 'vsc-map-game', attrs: { title: `Mini-game: ${a.title}`, role: 'img', 'aria-label': `Mini-game: ${a.title}`, 'data-test': `map-game-${a.id.replace(/^game:/, '')}` } }, icon(ICON.star, 13))));
+        }
+        for (const s of stations) {
+          if (!on(s.position[0], s.position[2])) continue;
           const done = !!save.stamps[s.id];
-          return at(s.position[0], s.position[2], h('span', { class: `vsc-map-station${done ? ' is-done' : ''}`, attrs: { title: s.title, role: 'img', 'aria-label': `Station: ${s.title}${done ? ' (stamped)' : ''}`, 'data-test': `map-station-${s.id}` } }, done ? icon(ICON.tick, 14) : null));
-        }),
-        ...L.npcs.map((n) => {
+          markers.push(
+            at(
+              s.position[0],
+              s.position[2],
+              h(
+                'span',
+                { class: `vsc-map-station${done ? ' is-done' : ''}`, attrs: { title: `Station ${s.number}: ${s.title}`, role: 'img', 'aria-label': `Station ${s.number}: ${s.title}${done ? ' (stamped)' : ''}`, 'data-test': `map-station-${s.id}`, 'data-part': s.hall } },
+                done ? icon(ICON.tick, 14) : h('i', { class: 'vsc-num', text: String(s.number) }),
+              ),
+            ),
+          );
+        }
+        for (const n of people) {
+          const { x, z } = n.position;
+          if (!on(x, z)) continue;
           const mark = marks[n.id];
+          const role = (n.sub ?? '').toLowerCase();
           const say = mark === '!' ? ', has a job for you' : mark === '?' ? ', waiting to hear from you' : '';
-          const el = at(n.x, n.z, h('span', { class: 'vsc-map-npc', attrs: { title: `${n.name}, ${n.role.toLowerCase()}`, role: 'img', 'aria-label': `${n.name}, ${n.role.toLowerCase()}${say}`, 'data-test': `map-npc-${n.id}` } }, n.name.replace(/^Mr |^Ms |^Mrs |^Dr /, '').charAt(0), mark ? h('b', { class: mark === '?' ? 'is-collect' : '', text: mark }) : null));
-          people.push({ el, x: n.x, z: n.z });
-          return el;
-        }),
-        you,
-      ];
+          const el = at(
+            x,
+            z,
+            h(
+              'span',
+              { class: 'vsc-map-npc', attrs: { title: role ? `${n.title}, ${role}` : n.title, role: 'img', 'aria-label': `${n.title}${role ? `, ${role}` : ''}${say}`, 'data-test': `map-npc-${n.id}` } },
+              h('i', { text: initialOf(n.title) }),
+              mark ? h('b', { class: mark === '?' ? 'is-collect' : '', text: mark }) : null,
+            ),
+          );
+          shown.push({ el, x, z });
+          markers.push(el);
+        }
 
-      const legendItem = (sample: HTMLElement, text: string) => h('li', {}, sample, h('span', { text }));
+        // a length for the scale bar that stays readable at this level
+        const metres = [100, 50, 20, 10].find((m) => m <= W / 4.5) ?? 10;
+        const scale = h('span', { class: 'vsc-map-scale vsc-num', text: `${metres} m` });
+        scale.style.width = `${(metres / W) * 100}%`;
+        fill(sheet, plan(view, whole, parts), ...markers, you, h('span', { class: 'vsc-map-north', attrs: { 'aria-hidden': 'true' } }, 'N'), scale);
+        sheet.setAttribute('aria-label', `Map of ${close ? `the ${chosen.name}` : parts.length > 1 ? 'the whole museum' : 'the campus'}, north at the top`);
+        sheet.dataset.view = close ? chosen.id : 'all';
+        sheet.classList.toggle('is-all', !close);
+        // as wide as fits, without growing taller than the panel can show
+        sheet.style.aspectRatio = `${W} / ${H}`;
+        sheet.style.setProperty('--shape', (W / H).toFixed(4));
+
+        partBtn.textContent = chosen.name;
+        allBtn.setAttribute('aria-pressed', String(!close));
+        partBtn.setAttribute('aria-pressed', String(close));
+        hint.textContent = parts.length < 2 ? '' : close ? (chosen === here() ? '' : `This is the ${chosen.name}.`) : 'Choose a part of the museum for a closer look.';
+        hint.hidden = !hint.textContent;
+        placed = '';
+      };
+
+      /** Turn the map to the whole museum or to one part of it. */
+      function show(to: 'all' | 'part', part?: Part): void {
+        const moved = sheet.contains(document.activeElement);
+        level = wanted = to;
+        if (part) chosen = part;
+        shell.sound('click');
+        draw();
+        // the button that was pressed may have gone with the old drawing: keep the keyboard's place
+        if (moved) (to === 'all' ? allBtn : partBtn).focus();
+      }
+
+      const sample = (el: HTMLElement, text: string) => h('li', {}, el, h('span', { text }));
+      const face = people.length ? initialOf(people[0].title) : '';
       const legend = h(
         'ul',
         { class: 'vsc-map-legend', attrs: { 'aria-label': 'Key' } },
-        legendItem(h('span', { class: 'vsc-map-you is-sample' }, svg('svg', { viewBox: '-12 -12 24 24', width: 22, height: 22, 'aria-hidden': 'true' }, svg('path', { d: 'M0 -10L7.5 8L0 4L-7.5 8Z' }))), 'You'),
-        legendItem(h('span', { class: 'vsc-map-npc is-sample' }, 'K', h('b', { text: '!' })), 'Has a job for you'),
-        legendItem(h('span', { class: 'vsc-map-npc is-sample' }, 'K', h('b', { class: 'is-collect', text: '?' })), 'Waiting to hear back'),
-        legendItem(h('span', { class: 'vsc-map-station is-sample' }), 'Station'),
-        legendItem(h('span', { class: 'vsc-map-station is-done is-sample' }, icon(ICON.tick, 14)), 'Station stamped'),
-        legendItem(h('span', { class: 'vsc-map-herb is-sample' }, icon(ICON.leaf, 14)), 'Herb found'),
-        legendItem(h('span', { class: 'vsc-map-gate-sample' }), 'Way to a hall'),
+        sample(h('span', { class: 'vsc-map-you is-sample' }, arrow(22)), 'You'),
+        people.length ? sample(h('span', { class: 'vsc-map-npc is-sample' }, h('i', { text: face }), h('b', { text: '!' })), 'Has a job for you') : null,
+        people.length ? sample(h('span', { class: 'vsc-map-npc is-sample' }, h('i', { text: face }), h('b', { class: 'is-collect', text: '?' })), 'Waiting to hear back') : null,
+        sample(h('span', { class: 'vsc-map-station is-sample' }, h('i', { class: 'vsc-num', text: '1' })), 'Station, with its number'),
+        sample(h('span', { class: 'vsc-map-station is-done is-sample' }, icon(ICON.tick, 14)), 'Station stamped'),
+        spots('game').length ? sample(h('span', { class: 'vsc-map-game is-sample' }, icon(ICON.star, 13)), 'Mini-game') : null,
+        spots('herb').some((a) => isHerb(a.id)) ? sample(h('span', { class: 'vsc-map-herb is-sample' }, icon(ICON.leaf, 14)), 'Herb found') : null,
+        spots('herb').some((a) => !isHerb(a.id)) ? sample(h('span', { class: 'vsc-map-herb is-sample' }, icon(HUD_ICON.find, 14)), 'Found for a quest') : null,
+        whole.minX < QUAY_X ? sample(h('span', { class: 'vsc-map-sea-sample' }), 'Sea') : null,
       );
 
-      const scale = h('span', { class: 'vsc-map-scale', text: '10 m' });
-      scale.style.width = `${(10 / W) * 100}%`;
-      const sheet = h('div', { class: 'vsc-map-sheet', attrs: { role: 'group', 'aria-label': 'Map of the campus, north at the top' } }, plan(), ...markers, h('span', { class: 'vsc-map-north', attrs: { 'aria-hidden': 'true' } }, 'N'), scale);
-      // as wide as fits, without growing taller than the panel can show
-      sheet.style.aspectRatio = `${W} / ${H}`;
-      sheet.style.width = `min(100%, calc(64vh * ${(W / H).toFixed(4)}))`;
-      body.append(h('div', { class: 'vsc-map' }, where, sheet, legend));
+      body.append(h('div', { class: 'vsc-map' }, h('div', { class: 'vsc-map-bar' }, h('div', { class: 'vsc-map-says' }, where, hint), views), sheet, legend));
 
-      // keep the arrow on the student (they stand still while the map is open, but the facing may still settle)
-      let frame = 0;
-      let said = '';
-      let placed = '';
       /**
        * On a phone the map is a few pixels to the metre, so someone standing next to the student would sit
        * under the arrow. Their marker steps out along the line from the student, just far enough to clear it.
        */
-      const spread = (px: number, pz: number): void => {
-        const wide = sheet.clientWidth;
-        const key = `${px.toFixed(1)},${pz.toFixed(1)},${wide}`;
-        if (!wide || key === placed) return;
+      const spread = (px: number, pz: number, perMetre: number): void => {
+        const key = `${px.toFixed(1)},${pz.toFixed(1)},${perMetre.toFixed(3)},${you.hidden}`;
+        if (key === placed) return;
         placed = key;
-        const scale = wide / W;
         const mine = you.offsetWidth / 2;
-        for (const n of people) {
-          let dx = (n.x - px) * scale;
-          let dz = (n.z - pz) * scale;
+        for (const n of shown) {
+          let dx = (n.x - px) * perMetre;
+          let dz = (n.z - pz) * perMetre;
           const d = Math.hypot(dx, dz);
           const clear = mine + n.el.offsetWidth / 2 + 4;
           let shift = 0;
-          if (d < clear) {
+          if (!you.hidden && d < clear) {
             // on the very same spot there is no line to follow: step east
             if (d < 0.5) [dx, dz] = [1, 0];
             shift = (clear - d) / Math.hypot(dx, dz);
@@ -190,15 +361,25 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
           n.el.style.marginTop = `${(dz * shift).toFixed(1)}px`;
         }
       };
+      // keep the arrow on the student (they stand still while the map is open, but the facing may still settle)
       const follow = (): void => {
         const p = game.player.position;
         at(p.x, p.z, you);
-        spread(p.x, p.z);
+        you.hidden = !inside(view, p.x, p.z);
         you.style.setProperty('--turn', `${180 - (game.player.facing * 180) / Math.PI}deg`);
+        const wide = sheet.clientWidth;
+        if (wide) {
+          // markers shrink with the map: full size from about 5 pixels to the metre, dots below about 2.6
+          const perMetre = wide / (view.maxX - view.minX);
+          sheet.classList.toggle('is-tiny', perMetre < 2.6);
+          sheet.classList.toggle('is-small', perMetre >= 2.6 && perMetre < 5);
+          spread(p.x, p.z, perMetre);
+        }
         const text = `You are ${placeName(p.x, p.z)}.`;
         if (text !== said) where.textContent = said = text;
         frame = requestAnimationFrame(follow);
       };
+      draw();
       follow();
       return () => cancelAnimationFrame(frame);
     },

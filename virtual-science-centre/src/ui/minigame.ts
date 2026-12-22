@@ -356,7 +356,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
             h('p', { class: 'mg-next vsc-num', text: next ? `${NAME[next]} medal at ${points(g.medals[next])}.` : 'You have all three medals.' }),
           ),
         ),
-        h('footer', { class: 'mg-card-foot' }, button('Back to the campus', 'mini-leave', () => game.leaveMini(), 'vsc-btn is-quiet'), boards, again),
+        h('footer', { class: 'mg-card-foot' }, button('Keep exploring', 'mini-leave', () => game.leaveMini(), 'vsc-btn is-quiet'), boards, again),
       ),
     );
     shell.sound(r.rewards.some((x) => x.kind === 'medal') ? 'badge' : isBest ? 'xp' : 'close');

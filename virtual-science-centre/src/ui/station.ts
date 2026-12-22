@@ -7,6 +7,7 @@ import type { SimLabel } from '../stations/sims/types';
 import type { Check, Station } from '../stations/types';
 import { fill, h, icon } from './dom';
 import { ICON } from './icons';
+import { partOf, tintOf } from './places';
 import type { UiShell } from './shell';
 import './station.css';
 import type { UiDeps } from './types';
@@ -394,13 +395,14 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
 
   function drawStamp(run: StationRun): void {
     const list = gains(run.rewards);
-    const done = button('Back to the campus', 'station-next', () => game.stationNext(), 'vsc-btn is-primary st-go', ICON.next);
+    const done = button('Keep exploring', 'station-next', () => game.stationNext(), 'vsc-btn is-primary st-go', ICON.next);
     fill(
       stamp,
       h(
         'div',
         { class: 'st-stamp-card vsc-card', attrs: { role: 'group', 'aria-label': 'Station complete', 'data-test': 'station-stamp' } },
-        h('div', { class: `st-ink${run.repeat ? ' is-repeat' : ''}` }, stampArt(run.station)),
+        // the ink is the colour of the part of the museum, as the stamp is in the passport
+        tintOf(h('div', { class: `st-ink${run.repeat ? ' is-repeat' : ''}` }, stampArt(run.station)), partOf(run.station.hall)),
         h('h3', { class: 'vsc-display', text: run.repeat ? 'Station done again' : 'Stamp added to your passport' }),
         h('p', { class: 'vsc-muted', text: run.repeat ? 'Your stamp for this station is already in your passport.' : run.station.title }),
         list.length ? h('ul', { class: 'st-gains', attrs: { 'data-test': 'station-gains' } }, ...list) : null,
@@ -439,7 +441,8 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       tried = run.station.checks.map(() => new Set<number>());
       lastNote = null;
       const s = run.station;
-      eyebrow.textContent = `Station · ${s.syllabus[0]?.subject ?? 'Science'}`;
+      // which part of the museum, the station's number there (as in the passport and on the map) and its subject
+      fill(eyebrow, `${partOf(s.hall).name} · Station ${s.number}`, h('span', { class: 'st-eyebrow-extra', text: ` · ${s.syllabus[0]?.subject ?? 'Science'}` }));
       question.textContent = s.title;
       root.hidden = false;
     }

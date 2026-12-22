@@ -1,5 +1,8 @@
 // Quest, XP and badge values. The owner can tune every number and line here without touching the code.
 // Characters' lines carry no science beyond what the stations say (section 18 of the brief).
+import * as ocean from './halls/ocean';
+import * as plane from './halls/plane';
+import * as rocket from './halls/rocket';
 
 export const XP = {
   /** for a station's first stamp */
@@ -28,22 +31,15 @@ export interface Character {
 }
 
 /**
- * Each hall adds its own character, quests and badges in `src/game/halls/<hall>.ts`, which may export
- * `characters`, `quests` and `badges`. They are joined to the campus lists below, in the order of the halls.
+ * Each hall adds its own character, quests and badges in `src/game/halls/<hall>.ts`. Those files, like this
+ * one, are also loaded by the sign-in service, so they import nothing but types.
  */
-interface HallData {
-  characters?: Character[];
-  quests?: Quest[];
-  badges?: Badge[];
-}
-const HALL_FILES = import.meta.glob('./halls/*.ts', { eager: true }) as Record<string, HallData>;
-const hallData = <K extends keyof HallData>(key: K): NonNullable<HallData[K]>[number][] =>
-  ['plane', 'rocket', 'ocean'].flatMap((hall) => (HALL_FILES[`./halls/${hall}.ts`]?.[key] ?? []) as NonNullable<HallData[K]>[number][]);
+const HALLS = [plane, rocket, ocean];
 
 export const CHARACTERS: Character[] = [
   { id: 'guide', name: 'Kai', role: 'Centre guide', idle: ['Every hall has experiments to try. Step into a glowing ring to start one.', 'Your passport shows what you have found.'] },
-  { id: 'gardener', name: 'Mr Rahim', role: 'Gardener', idle: ['The herb garden is at its best after the morning rain.', 'Come back soon. I am setting up an experiment bench here.'] },
-  ...(hallData('characters') as Character[]),
+  { id: 'gardener', name: 'Mr Rahim', role: 'Gardener', idle: ['The herb garden is at its best after the morning rain.', 'The garden has three experiments now: the indicator bench, the scent tubes and the food chain board at the pond.'] },
+  ...HALLS.flatMap((h) => h.characters),
 ];
 
 export type StepKind = 'talk' | 'station' | 'find' | 'visit';
@@ -118,9 +114,45 @@ export const QUESTS: Quest[] = [
     ],
     offer: ['Hello there! I am Mr Rahim. I look after this garden.', 'I have five herbs growing here, and the labels have gone walkabout. Could you find each one for me?', 'Walk up to a bed and have a close look.'],
     reminder: ['Pandan, butterfly pea, lemongrass, mint and laksa leaf. Have a close look at each bed.'],
-    thanks: ['All five! You have sharp eyes.', 'Some of these plants will be part of an experiment here soon. Come back and try it.'],
+    thanks: ['All five! You have sharp eyes.', 'Two of these plants have an experiment bench of their own. Talk to me again when you would like to try them.'],
   },
-  ...(hallData('quests') as Quest[]),
+  {
+    id: 'garden-benches',
+    giver: 'gardener',
+    title: 'Colour and scent',
+    summary: 'The butterfly pea and the pandan each have an experiment bench in the herb garden.',
+    requires: 'herbs',
+    steps: [
+      { text: 'Try the indicator bench and the scent tubes in the herb garden', kind: 'station', targets: ['campus-butterfly-pea', 'campus-pandan'] },
+      { text: 'Go back to Mr Rahim', kind: 'talk', targets: ['gardener'] },
+    ],
+    offer: [
+      'You found the butterfly pea and the pandan. Each has an experiment bench of its own now.',
+      'The indicator bench is just east of me. Brew some butterfly pea tea there and see how many colours you can make.',
+      'The scent tubes are by the north fence, near the pandan bed. Crush a leaf there and watch how its scent spreads.',
+    ],
+    reminder: ['The indicator bench is just east of me, and the scent tubes are by the north fence near the pandan bed. Step into the glowing ring in front of each.'],
+    thanks: ['Four colours from one flower, and a scent that spread along a tube of still air. Well done!', 'There is one more thing I would like you to see: the pond.'],
+  },
+  {
+    id: 'garden-pond',
+    giver: 'gardener',
+    title: 'Pond watch',
+    summary: 'Mr Rahim wonders what would happen to his pond if the tadpoles disappeared.',
+    requires: 'garden-benches',
+    steps: [
+      { text: 'Try the food chain board at the pond', kind: 'station', targets: ['campus-pond'] },
+      { text: 'Go back to Mr Rahim', kind: 'talk', targets: ['gardener'] },
+    ],
+    offer: [
+      'My pond is at the west end of the garden. Algae, tadpoles and small fish live in it, and two kingfishers watch it from the branch.',
+      'I have often wondered what would happen to the others if the tadpoles disappeared.',
+      'Set out the food chain on the board beside the pond, then take the net and find out.',
+    ],
+    reminder: ['The pond is at the west end of the garden. Step into the glowing ring in front of the food chain board.'],
+    thanks: ['So taking one organism out changes the numbers of the others. I shall leave my tadpoles where they are.', 'Thank you for all your help in the garden!'],
+  },
+  ...HALLS.flatMap((h) => h.quests),
 ];
 
 export interface Badge {
@@ -137,7 +169,8 @@ export const BADGES: Badge[] = [
   { id: 'first-stamp', title: 'First stamp', text: 'Complete your first station.', minStamps: 1 },
   { id: 'pathfinder', title: 'Pathfinder', text: 'Walk to every hall.' },
   { id: 'green-fingers', title: 'Green fingers', text: 'Find every herb in the garden.' },
-  ...(hallData('badges') as Badge[]),
+  { id: 'garden-laboratory', title: 'Garden laboratory', text: 'Complete the three experiments in the herb garden.', stations: ['campus-butterfly-pea', 'campus-pandan', 'campus-pond'] },
+  ...HALLS.flatMap((h) => h.badges),
 ];
 
 export type Medal = 'bronze' | 'silver' | 'gold';

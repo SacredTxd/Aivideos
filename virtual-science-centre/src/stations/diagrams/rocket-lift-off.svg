@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="lo-t lo-d" font-family="inherit" font-size="13">
+  <title id="lo-t">Forces on a rocket at lift-off, and its acceleration against time</title>
+  <desc id="lo-d">A rocket of mass 500 000 kg. Its thrust of 7 500 000 N acts upwards and its weight of 5 000 000 N acts downwards, so the resultant force is 2 500 000 N upwards and the acceleration is 5 metres per second squared. A graph of acceleration against time starts at 5 metres per second squared and curves upwards as the fuel burns and the mass falls.</desc>
+  <defs>
+    <marker id="lo-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+    <marker id="lo-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5451b"/></marker>
+    <marker id="lo-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+    <marker id="lo-ax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6577"/></marker>
+  </defs>
+
+  <!-- the rocket -->
+  <path d="M70 44Q78 22 86 44V150H70z" fill="#f1f0ea" stroke="#14213a" stroke-width="1.6"/>
+  <path d="M70 128L60 152H70zM86 128L96 152H86z" fill="#2c3038"/>
+  <path d="M72 150H84L88 162H68z" fill="#5b6577"/>
+  <path d="M70 112H86" stroke="#c2512f" stroke-width="4"/>
+  <text x="78" y="16" text-anchor="middle" fill="#14213a" font-weight="700">mass 500 000 kg</text>
+  <path d="M40 176H116" stroke="#5b6577" stroke-width="3"/>
+
+  <!-- thrust: 90 units for 7 500 000 N -->
+  <path d="M44 162V76" stroke="#0b6f8c" stroke-width="4" marker-end="url(#lo-up)"/>
+  <text x="40" y="196" text-anchor="middle" fill="#0b6f8c" font-weight="700">thrust</text>
+  <text x="40" y="211" text-anchor="middle" fill="#0b6f8c" font-size="12">7 500 000 N</text>
+  <!-- weight: 60 units for 5 000 000 N -->
+  <path d="M112 92V148" stroke="#b5451b" stroke-width="4" marker-end="url(#lo-w)"/>
+  <text x="122" y="196" text-anchor="middle" fill="#b5451b" font-weight="700">weight</text>
+  <text x="122" y="211" text-anchor="middle" fill="#b5451b" font-size="12">5 000 000 N</text>
+  <!-- resultant: 30 units for 2 500 000 N -->
+  <path d="M146 150V124" stroke="#14213a" stroke-width="4" marker-end="url(#lo-r)"/>
+  <text x="150" y="108" text-anchor="middle" fill="#14213a" font-weight="700" font-size="12">resultant</text>
+  <text x="150" y="92" text-anchor="middle" fill="#14213a" font-size="12">2 500 000 N</text>
+
+  <text x="8" y="236" fill="#14213a" font-size="12">resultant force = thrust − weight</text>
+  <text x="8" y="253" fill="#14213a" font-size="12" font-weight="700">a = F ÷ m = 5 m/s² at lift-off</text>
+
+  <!-- graph of acceleration against time -->
+  <path d="M214 196V40" stroke="#14213a" stroke-width="1.6" marker-end="url(#lo-ax)"/>
+  <path d="M214 196H346" stroke="#14213a" stroke-width="1.6" marker-end="url(#lo-ax)"/>
+  <text x="210" y="30" fill="#14213a" font-size="12">acceleration / m/s²</text>
+  <text x="346" y="214" text-anchor="end" fill="#14213a" font-size="12">time / s</text>
+  <text x="208" y="200" text-anchor="end" fill="#14213a" font-size="12">0</text>
+  <path d="M210 156H214" stroke="#14213a" stroke-width="1.6"/>
+  <text x="208" y="160" text-anchor="end" fill="#14213a" font-size="12">5</text>
+  <path d="M214 156C262 146 304 118 336 60" fill="none" stroke="#1d8a4f" stroke-width="2.6"/>
+  <text x="280" y="236" text-anchor="middle" fill="#14213a" font-size="12">Fuel burns, mass falls:</text>
+  <text x="280" y="253" text-anchor="middle" fill="#1d8a4f" font-size="12" font-weight="700">the acceleration increases</text>
+</svg>

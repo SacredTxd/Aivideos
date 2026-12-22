@@ -1,5 +1,6 @@
 // Herb garden, west of the main path: five raised beds with the herbs of the herb hunt, a brick path and court,
-// stepping stones, a pergola, a potting corner and a workbench for a later station. Everything stays inside
+// stepping stones, a pergola, a potting corner and a raised pond. The three garden stations (the indicator
+// bench, the scent tubes and the food chain board by the pond) stand on its gravel. Everything stays inside
 // LAYOUT.garden. The sun, the sky and the grass outside belong to the base part.
 import * as THREE from 'three';
 import { cylinderCollider, merge } from '../../core/geo';
@@ -7,8 +8,9 @@ import { rng } from '../../core/math';
 import { fbm, fieldTex, normalTex } from '../../core/textures';
 import type { Ctx, Quality, WorldPart } from '../../core/types';
 import { swayMaterial } from '../wind';
-import { compostBin, fenceRun, gateLeaf, gateway, newParts, pergola, pot, pottingBench, raisedBed, signFaces, steppingStone, trellis, waterButt, wateringCan, wheelbarrow, workbench } from './garden/furniture';
+import { compostBin, fenceRun, gateLeaf, gateway, newParts, pergola, pot, pottingBench, raisedBed, signFaces, steppingStone, trellis, waterButt, wateringCan, wheelbarrow } from './garden/furniture';
 import { bar, groundDisc, groundRect, kitFor, moved, solid, weather } from './garden/kit';
+import { buildPond } from './garden/pond';
 import { LeafBatch, bananaLeaves, butterflyPea, flowerBorder, ginger, laksa, leafMaterial, lemongrass, mint, pandan, potHerb, roofClimber, type BedArea } from './garden/plants';
 import { LAYOUT } from './layout';
 
@@ -165,7 +167,7 @@ export function buildGarden(ctx: Ctx): WorldPart {
   trail([[-18.3, 17.1], [-17.3, 19.75]]);
   trail([[-9.2, 16.4], [-9.7, 17.75]]);
 
-  /* ---------- pergola with a bench, potting corner, workbench, tools ---------- */
+  /* ---------- pergola with a bench, potting corner, tools ---------- */
   const px0 = -9.6;
   const px1 = -6.4;
   const pz0 = 6.65;
@@ -181,7 +183,6 @@ export function buildGarden(ctx: Ctx): WorldPart {
     prev = next;
   }
 
-  workbench(parts, -9.3, 10.95, 0, r);
   const seedlings = pottingBench(parts, -17.0, 6.86, r);
   for (const s of seedlings) potHerb(plants, s, r, 0.32);
   waterButt(parts, -14.4, 6.95, r);
@@ -241,6 +242,9 @@ export function buildGarden(ctx: Ctx): WorldPart {
   flowerBorder(plants, -5.85, gateB + 0.6, -5.85, 20.7, 0.5, cosmos, r);
   mulch(-15.4, 23.22, -8.9, 23.22, 0.62);
   flowerBorder(plants, -15.3, 23.22, -9.0, 23.22, 0.5, marigold, r);
+
+  /* ---------- the raised pond, west of the laksa bed (its own random numbers, so nothing else shifts) ---------- */
+  object.add(buildPond(parts, plants));
 
   /* ---------- static meshes ---------- */
   const timber = new THREE.Mesh(weather(merge(parts.timber)), kit.timber);

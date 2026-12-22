@@ -1,7 +1,8 @@
-// Playground equipment other than the seesaw: the plain metal bench, swing set, slide tower, spring rider,
-// sandpit and stepping logs. Each function adds to the timber and solid lists and its collision shapes.
+// Playground equipment other than the seesaw: the slide tower, spring rider, sandpit and stepping logs.
+// Each function adds to the timber and solid lists and its collision shapes. The swing and the two benches
+// in the sun are exhibits, built in src/world/exhibits/campus.
 import * as THREE from 'three';
-import { boxCollider, cylinderCollider, merge, roundedBox } from '../../../core/geo';
+import { boxCollider, cylinderCollider, roundedBox } from '../../../core/geo';
 import { TAU } from '../../../core/math';
 import { WOOD, type Parts } from '../garden/furniture';
 import { bar, board, log, moved, post, solid } from '../garden/kit';
@@ -12,66 +13,6 @@ const at = (g: THREE.BufferGeometry, x: number, y: number, z: number, ry = 0): T
   g.translate(x, y, z);
   return g;
 };
-
-/** A plain bench of dark steel slats, facing south. A later station measures how hot it gets in the sun. */
-export function metalBench(parts: Parts, cx: number, cz: number): void {
-  const s: THREE.BufferGeometry[] = [];
-  const put = (g: THREE.BufferGeometry, x: number, y: number, z: number) => s.push(solid(at(g, x, y, z), 0x3b3e43, 0.5, true));
-  const len = 1.8;
-  for (let i = 0; i < 6; i++) put(new THREE.BoxGeometry(len, 0.02, 0.058), 0, 0.45, -0.19 + i * 0.076);
-  for (let i = 0; i < 4; i++) {
-    const y = 0.57 + i * 0.088;
-    const slat = new THREE.BoxGeometry(len, 0.064, 0.018);
-    slat.rotateX(-0.2);
-    put(slat, 0, y, -0.235 - (y - 0.45) * 0.2);
-  }
-  for (const sx of [-1, 1]) {
-    const x = sx * (len / 2 - 0.12);
-    put(new THREE.BoxGeometry(0.014, 0.44, 0.05), x, 0.22, 0.19);
-    put(new THREE.BoxGeometry(0.014, 0.44, 0.05), x, 0.22, -0.2);
-    put(new THREE.BoxGeometry(0.014, 0.05, 0.46), x, 0.415, -0.005);
-    const back = new THREE.BoxGeometry(0.014, 0.5, 0.05);
-    back.rotateX(-0.2);
-    put(back, x, 0.68, -0.275);
-    put(new THREE.BoxGeometry(0.09, 0.008, 0.5), x, 0.004, 0);
-  }
-  put(new THREE.BoxGeometry(len - 0.24, 0.03, 0.03), 0, 0.2, -0.2);
-  parts.solid.push(...moved(s, cx, cz, 0));
-  parts.colliders.push(boxCollider(cx, 0.45, cz - 0.04, len, 0.9, 0.62));
-}
-
-/** Steel swing frame with its top bar along x. Returns where the seats hang from. */
-export function swingFrame(parts: Parts, cx: number, cz: number): { y: number; xs: number[] } {
-  const s: THREE.BufferGeometry[] = [];
-  const paint = 0x3c6770;
-  const H = 2.3;
-  const half = 1.75;
-  s.push(solid(bar(v(-half - 0.14, H, 0), v(half + 0.14, H, 0), 0.05, 12), paint, 0.42));
-  for (const sx of [-1, 1]) {
-    const foot = sx * (half + 0.14);
-    for (const sz of [-1, 1]) {
-      s.push(solid(bar(v(sx * half, H + 0.02, 0), v(foot, 0, sz * 1.05), 0.042, 10), paint, 0.42));
-      s.push(solid(at(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 10), foot, 0.01, sz * 1.05), 0x2c3035, 0.6));
-    }
-    s.push(solid(bar(v(sx * (half + 0.075), 1.06, -0.565), v(sx * (half + 0.075), 1.06, 0.565), 0.03, 8), paint, 0.42));
-    parts.colliders.push(boxCollider(cx + sx * (half + 0.07), 1.15, cz, 0.16, 2.3, 2.15));
-  }
-  const xs = [-0.78, 0.78];
-  for (const x of xs) for (const d of [-0.21, 0.21]) s.push(solid(at(new THREE.BoxGeometry(0.035, 0.07, 0.07), x + d, H - 0.065, 0), 0x8d9499, 0.4, true));
-  parts.solid.push(...moved(s, cx, cz, 0));
-  return { y: H - 0.09, xs: xs.map((x) => cx + x) };
-}
-
-/** One swing seat with its two chains, hanging from the origin. */
-export function swingSeat(): THREE.BufferGeometry {
-  const drop = 1.72;
-  const list: THREE.BufferGeometry[] = [];
-  for (const sx of [-1, 1]) list.push(solid(bar(v(sx * 0.21, 0, 0), v(sx * 0.2, -drop, 0), 0.009, 5), 0x9aa0a4, 0.4, true));
-  list.push(solid(at(roundedBox(0.46, 0.036, 0.17, 0.014, 2), 0, -drop - 0.012, 0), 0x1e2022, 0.85));
-  const g = merge(list);
-  list.forEach((x) => x.dispose());
-  return g;
-}
 
 /** Timber slide tower with a ladder on its west side and a steel chute running south. */
 export function slideTower(parts: Parts, cx: number, cz: number, r: () => number): { end: number } {

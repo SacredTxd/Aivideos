@@ -5,9 +5,8 @@ import type { TeacherPlayer } from '../../../shared/protocol';
 import { CLASS_CODE_LENGTH } from '../../../shared/rules';
 import type { ClassSummary, Fail } from '../../account/types';
 import { MINIGAMES } from '../../game/data';
-import { loadStations } from '../../stations/registry';
-import type { Station } from '../../stations/types';
 import { fill, h } from '../dom';
+import { PARTS } from '../places';
 import type { UiShell } from '../shell';
 import type { UiDeps } from '../types';
 import { ACCT_ICON, countdown, errorLine, say } from './account';
@@ -15,7 +14,6 @@ import './account.css';
 import './panels.css';
 import { ICON, button, heading } from './parts';
 
-const HALL_NAME: Record<Station['hall'], string> = { campus: 'Campus', plane: 'Aviation hangar', rocket: 'Launch pad', ocean: 'Deep sea dock' };
 const MIN_PASSPHRASE = 6;
 
 const day = (ms: number): string => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -34,9 +32,9 @@ function passField(test: string, label: string, onEnter: () => void, autofocus =
   });
 }
 
-export function register(shell: UiShell, { account }: UiDeps): void {
-  const stations = loadStations();
-  const halls = (Object.keys(HALL_NAME) as Station['hall'][]).map((hall) => ({ hall, ids: stations.filter((s) => s.hall === hall).map((s) => s.id) })).filter((x) => x.ids.length);
+export function register(shell: UiShell, { game, account }: UiDeps): void {
+  // the parts of the museum that have stations to stamp, as the passport groups them
+  const halls = PARTS.map((part) => ({ hall: part.id, name: part.name, ids: game.stations.filter((s) => s.hall === part.id).map((s) => s.id) })).filter((x) => x.ids.length);
 
   shell.register('teacher', {
     title: 'Teacher page',
@@ -321,9 +319,9 @@ export function register(shell: UiShell, { account }: UiDeps): void {
             'div',
             { class: 'vsc-teach-facts' },
             h('span', { class: 'vsc-chip is-gold vsc-num', attrs: { 'data-test': 'teach-xp' }, text: `${p.xp} XP` }),
-            ...halls.map(({ hall, ids }) => {
+            ...halls.map(({ hall, name, ids }) => {
               const got = ids.filter((id) => p.stamps.includes(id)).length;
-              return h('span', { class: `vsc-chip vsc-num${got ? ' is-ok' : ''}`, attrs: { 'data-test': 'teach-stamps', 'data-hall': hall }, text: `${HALL_NAME[hall]}: ${got} of ${count(ids.length, 'stamp', 'stamps')}` });
+              return h('span', { class: `vsc-chip vsc-num${got ? ' is-ok' : ''}`, attrs: { 'data-test': 'teach-stamps', 'data-hall': hall }, text: `${name}: ${got} of ${count(ids.length, 'stamp', 'stamps')}` });
             }),
             ...games.map((g) => h('span', { class: 'vsc-chip is-cyan vsc-num', attrs: { 'data-test': 'teach-score', 'data-board': g.id }, text: `${g.title}: ${p.scores[g.id]}` })),
           ),

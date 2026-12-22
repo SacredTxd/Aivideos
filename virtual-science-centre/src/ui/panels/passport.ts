@@ -1,19 +1,22 @@
-// Passport (Tab): level and XP, one stamp for every station, the quest log and the badges.
+// Passport (Tab): level and XP, the stamps by part of the museum, the quest log by character, the badges and
+// the mini-games. Everything is read from the data, so a station, character, quest or badge added there shows
+// up here: nothing in this file names one.
 import { BADGES, CHARACTERS, LEVELS, MINIGAMES, QUESTS, XP, type MiniGame, type Quest } from '../../game/data';
 import { currentStep, questStatus } from '../../game/quests';
 import { levelFor } from '../../game/xp';
 import type { SaveData } from '../../progress/store';
-import { loadStations } from '../../stations/registry';
 import type { Station } from '../../stations/types';
 import { fill, h, icon } from '../dom';
+import { PARTS, partAt, partOf, tintOf, type Part } from '../places';
 import type { UiShell } from '../shell';
 import type { UiDeps } from '../types';
 import './account.css';
 import { medalLine, medalTokens } from './boards';
 import './panels.css';
-import { ICON, heading, svg } from './parts';
+import { ICON, heading, initialOf, svg } from './parts';
 
-const HALL_NAME: Record<Station['hall'], string> = { campus: 'Campus', plane: 'Aviation hangar', rocket: 'Launch pad', ocean: 'Deep sea dock' };
+/** the groups of stamps the student has unfolded; the part they stand in is added each time the passport opens */
+const unfolded = new Set<string>();
 
 /** "Physics · Turning effects of forces" from the station's first syllabus entry. */
 export function syllabusTag(station: Station): string {
@@ -27,7 +30,7 @@ let stampCount = 0;
 /** A round ink stamp, a little uneven as if pressed by hand. */
 function inkStamp(station: Station): SVGElement {
   const id = `vsc-stamp-${++stampCount}`;
-  const words = `SCIENCE CENTRE • ${HALL_NAME[station.hall].toUpperCase()} • `;
+  const words = `SCIENCE CENTRE • ${partOf(station.hall).name.toUpperCase()} • `;
   // the same station always gets the same slight turn
   const turn = ((station.id.length * 7) % 17) - 8;
   return svg(
@@ -56,9 +59,18 @@ function inkStamp(station: Station): SVGElement {
   );
 }
 
-function emptyStamp(): SVGElement {
-  return svg('svg', { viewBox: '0 0 120 120', class: 'vsc-stamp is-empty', role: 'img', 'aria-label': 'Not stamped yet' }, svg('circle', { cx: 60, cy: 60, r: 54, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5, 'stroke-dasharray': '7 7' }));
+/** The place a stamp will go, with the station's number in it. */
+function emptyStamp(station: Station): SVGElement {
+  return svg(
+    'svg',
+    { viewBox: '0 0 120 120', class: 'vsc-stamp is-empty', role: 'img', 'aria-label': 'Not stamped yet' },
+    svg('circle', { cx: 60, cy: 60, r: 54, fill: 'none', stroke: 'currentColor', 'stroke-width': 3, 'stroke-dasharray': '8 8' }),
+    svg('text', { x: 60, y: 62, class: 'vsc-stamp-number', 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: 'currentColor' }, String(station.number)),
+  );
 }
+
+/** "Physics" or "Physics, Chemistry": every subject the station's syllabus entries name, once each. */
+export const subjectsOf = (station: Station): string[] => [...new Set(station.syllabus.map((s) => s.subject))];
 
 function stampCard(station: Station, save: SaveData): HTMLElement {
   const got = save.stamps[station.id];
@@ -66,32 +78,53 @@ function stampCard(station: Station, save: SaveData): HTMLElement {
   return h(
     'li',
     { class: `vsc-stamp-card${got ? ' is-got' : ''}`, attrs: { 'data-test': `stamp-${station.id}`, 'data-stamped': got ? 'yes' : 'no' } },
-    got ? inkStamp(station) : emptyStamp(),
+    got ? inkStamp(station) : emptyStamp(station),
     h(
       'div',
       { class: 'vsc-stamp-text' },
-      h('span', { class: 'vsc-eyebrow', text: HALL_NAME[station.hall] }),
+      h('span', { class: 'vsc-eyebrow vsc-num', text: `Station ${station.number}` }),
       h('strong', { text: station.title }),
-      h('span', { class: 'vsc-chip is-cyan', text: syllabusTag(station) }),
-      got ? h('span', { class: 'vsc-muted vsc-num', text: `${got.firstTry} of ${checks} ${checks === 1 ? 'check' : 'checks'} right first time` }) : h('span', { class: 'vsc-muted', text: 'Find its glowing ring to earn this stamp.' }),
+      h('span', { class: 'vsc-stamp-tags' }, ...subjectsOf(station).map((subject) => h('span', { class: 'vsc-chip is-cyan', text: subject }))),
+      got
+        ? h('span', { class: 'vsc-stamp-state is-got vsc-num' }, icon(ICON.tick, 14), h('span', { text: `Stamped · ${got.firstTry} of ${checks} ${checks === 1 ? 'check' : 'checks'} right first time` }))
+        : h('span', { class: 'vsc-stamp-state', text: 'Not stamped yet. Find its glowing ring.' }),
     ),
   );
 }
 
-const giverName = (q: Quest): string => CHARACTERS.find((c) => c.id === q.giver)?.name ?? 'someone';
-const giverRole = (q: Quest): string => CHARACTERS.find((c) => c.id === q.giver)?.role.toLowerCase() ?? '';
+/** One part of the museum: its name in its colour, how many of its stations are stamped, and the stations when unfolded. */
+function stampGroup(part: Part, stations: Station[], save: SaveData): HTMLElement {
+  const got = stations.filter((s) => save.stamps[s.id]).length;
+  const bar = h('span', { class: 'vsc-bar', attrs: { 'aria-hidden': 'true' } });
+  bar.style.setProperty('--value', String(got / stations.length));
+  const group = h(
+    'details',
+    { class: `vsc-stamp-group${got === stations.length ? ' is-full' : ''}`, attrs: { open: unfolded.has(part.id), 'data-test': `stamps-${part.id}`, 'data-got': got, 'data-of': stations.length } },
+    h('summary', {}, h('span', { class: 'vsc-group-name vsc-display', text: part.name }), bar, h('span', { class: 'vsc-chip vsc-num', attrs: { 'data-test': `stamps-count-${part.id}` }, text: `${got} of ${stations.length}` })),
+    h('ul', { class: 'vsc-stamp-list' }, ...stations.map((s) => stampCard(s, save))),
+  );
+  group.addEventListener('toggle', () => {
+    if (group.open) unfolded.add(part.id);
+    else unfolded.delete(part.id);
+  });
+  return tintOf(group, part);
+}
 
-function questCard(q: Quest, save: SaveData): HTMLElement {
+/** A character who gives quests, with the part of the museum they stand in. */
+interface Giver {
+  id: string;
+  name: string;
+  role: string;
+  where: string;
+}
+
+function questCard(q: Quest, save: SaveData, giver: Giver): HTMLElement {
   const status = questStatus(save, q);
   const attrs = { 'data-test': `quest-${q.id}`, 'data-status': status };
   if (status === 'done')
-    return h('li', { class: 'vsc-quest is-done', attrs }, h('span', { class: 'vsc-quest-mark' }, icon(ICON.tick, 18)), h('div', {}, h('strong', { text: q.title }), h('span', { class: 'vsc-muted', text: `Finished for ${giverName(q)}` })), h('span', { class: 'vsc-chip is-gold vsc-num', text: `+${q.xp ?? XP.quest} XP` }));
-  if (status === 'locked') {
-    const first = QUESTS.find((x) => x.id === q.requires);
-    return h('li', { class: 'vsc-quest is-locked', attrs }, h('span', { class: 'vsc-quest-mark' }, icon(ICON.lock, 18)), h('div', {}, h('strong', { text: 'More to come' }), h('span', { class: 'vsc-muted', text: first ? `Finish “${first.title}” and ${giverName(q)} will have another job for you.` : 'Another quest opens later.' })));
-  }
+    return h('li', { class: 'vsc-quest is-done', attrs }, h('span', { class: 'vsc-quest-mark' }, icon(ICON.tick, 18)), h('div', {}, h('strong', { text: q.title }), h('span', { class: 'vsc-muted', text: 'Finished' })), h('span', { class: 'vsc-chip is-gold vsc-num', text: `+${q.xp ?? XP.quest} XP` }));
   if (status === 'available')
-    return h('li', { class: 'vsc-quest is-new', attrs }, h('span', { class: 'vsc-quest-mark' }, icon(ICON.speech, 18)), h('div', {}, h('strong', { text: `${giverName(q)} has a job for you` }), h('span', { class: 'vsc-muted', text: `Talk to ${giverName(q)}, the ${giverRole(q)}, to start it.` })));
+    return h('li', { class: 'vsc-quest is-new', attrs }, h('span', { class: 'vsc-quest-mark' }, icon(ICON.speech, 18)), h('div', {}, h('strong', { text: `${giver.name} has a job for you` }), h('span', { class: 'vsc-muted', text: `Talk to ${giver.name} at the ${giver.where} to start it.` })));
 
   const now = currentStep(save, q);
   const steps = q.steps.map((step, i) => {
@@ -102,7 +135,38 @@ function questCard(q: Quest, save: SaveData): HTMLElement {
   return h(
     'li',
     { class: 'vsc-quest is-active', attrs },
-    h('div', { class: 'vsc-quest-main' }, h('span', { class: 'vsc-eyebrow', text: `From ${giverName(q)}` }), h('strong', { class: 'vsc-quest-title', text: q.title }), h('p', { class: 'vsc-muted', text: q.summary }), h('ol', { class: 'vsc-steps' }, ...steps)),
+    h('div', { class: 'vsc-quest-main' }, h('span', { class: 'vsc-eyebrow', text: 'In progress' }), h('strong', { class: 'vsc-quest-title', text: q.title }), h('p', { class: 'vsc-muted', text: q.summary }), h('ol', { class: 'vsc-steps' }, ...steps)),
+  );
+}
+
+const QUEST_ORDER = { active: 0, available: 1, done: 2, locked: 3 } as const;
+
+/** One character's quests: those in progress in full, finished ones as a line each, and those still to open as one line. */
+function giverGroup(giver: Giver, quests: Quest[], save: SaveData): HTMLElement {
+  const sorted = [...quests].sort((a, b) => QUEST_ORDER[questStatus(save, a)] - QUEST_ORDER[questStatus(save, b)]);
+  const open = sorted.filter((q) => questStatus(save, q) !== 'locked');
+  const locked = sorted.filter((q) => questStatus(save, q) === 'locked');
+  const done = quests.filter((q) => questStatus(save, q) === 'done').length;
+  const first = locked.length ? QUESTS.find((x) => x.id === locked[0].requires) : undefined;
+  const more = locked.length
+    ? h(
+        'li',
+        { class: 'vsc-quest is-locked', attrs: { 'data-test': `quest-locked-${giver.id}`, 'data-status': 'locked', 'data-quests': locked.map((q) => q.id).join(' ') } },
+        h('span', { class: 'vsc-quest-mark' }, icon(ICON.lock, 18)),
+        h('div', {}, h('strong', { class: 'vsc-num', text: locked.length === 1 ? 'One more job to come' : `${locked.length} more jobs to come` }), h('span', { class: 'vsc-muted', text: first ? `Finish “${first.title}” first.` : 'It opens later.' })),
+      )
+    : null;
+  return h(
+    'li',
+    { class: 'vsc-giver', attrs: { 'data-test': `giver-${giver.id}` } },
+    h(
+      'div',
+      { class: 'vsc-giver-head' },
+      h('span', { class: 'vsc-giver-token', attrs: { 'aria-hidden': 'true' }, text: initialOf(giver.name) }),
+      h('div', { class: 'vsc-giver-text' }, h('strong', { text: giver.name }), h('span', { class: 'vsc-muted', text: `${giver.role} · ${giver.where}` })),
+      h('span', { class: 'vsc-chip vsc-num', text: `${done} of ${quests.length}` }),
+    ),
+    h('ul', { class: 'vsc-quest-list' }, ...open.map((q) => questCard(q, save, giver)), more),
   );
 }
 
@@ -135,27 +199,56 @@ function gameCard(game: MiniGame, save: SaveData, stations: Station[]): HTMLElem
   );
 }
 
-export function register(shell: UiShell, { store }: UiDeps): void {
-  const stations = loadStations();
-  const order = { active: 0, available: 1, locked: 2, done: 3 } as const;
-
+export function register(shell: UiShell, { game, store }: UiDeps): void {
   shell.register('passport', {
     title: 'Passport',
     wide: true,
     render(body) {
+      // only stations whose exhibit stands in this world, in the order of their numbers
+      const stations = game.stations;
+      const groups = PARTS.map((part) => ({ part, stations: stations.filter((s) => s.hall === part.id).sort((a, b) => a.number - b.number) })).filter((g) => g.stations.length);
+      // characters this world has built, with where they stand; a character nobody can walk up to is left out
+      const givers: Giver[] = CHARACTERS.flatMap((c) => {
+        const spot = game.anchors.find((a) => a.kind === 'npc' && a.id === c.id);
+        return spot ? [{ id: c.id, name: c.name, role: c.role, where: partOf(spot.hall).name }] : [];
+      });
+      const quests = QUESTS.filter((q) => givers.some((g) => g.id === q.giver));
+      const here = partAt(game.player.position.x, game.player.position.z);
+      unfolded.add(groups.some((g) => g.part.id === here.id) ? here.id : (groups[0]?.part.id ?? here.id));
+
+      /** A row of buttons under the level that jump to each section: the passport is long once the halls fill up. */
+      const jump = (label: string, count: string, section: string, test: string) =>
+        h(
+          'button',
+          {
+            class: 'vsc-pass-jump',
+            attrs: { type: 'button', 'data-test': test },
+            on: {
+              click: () => body.querySelector(`.${section}`)?.scrollIntoView({ block: 'start', behavior: game.reducedMotion ? 'auto' : 'smooth' }),
+            },
+          },
+          h('span', { text: label }),
+          h('b', { class: 'vsc-num', text: count }),
+        );
+
       const draw = (save: SaveData): void => {
         const level = levelFor(save.xp);
         const nextTitle = level.next === null ? null : LEVELS[level.level]?.title;
         const stamped = stations.filter((s) => save.stamps[s.id]).length;
-        const quests = [...QUESTS].sort((a, b) => order[questStatus(save, a)] - order[questStatus(save, b)]);
-        const questsDone = QUESTS.filter((q) => questStatus(save, q) === 'done').length;
+        const questsDone = quests.filter((q) => questStatus(save, q) === 'done').length;
+        const badgesGot = BADGES.filter((b) => save.badges.includes(b.id)).length;
+        const gamesPlayed = MINIGAMES.filter((g) => save.scores[g.id]).length;
+        // characters with something in progress first, then those with a job to give, then the rest, as the data lists them
+        const rank = (g: Giver): number => Math.min(3, ...quests.filter((q) => q.giver === g.id).map((q) => QUEST_ORDER[questStatus(save, q)]));
+        const order = [...givers].filter((g) => quests.some((q) => q.giver === g.id)).sort((a, b) => rank(a) - rank(b));
         const bar = h('div', { class: 'vsc-bar', attrs: { role: 'progressbar', 'aria-label': 'XP towards the next level', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(level.progress * 100) } });
         bar.style.setProperty('--value', String(level.progress));
+        const top = body.scrollTop;
         fill(
           body,
           h(
             'div',
-            { class: `vsc-pass${MINIGAMES.length ? ' has-games' : ''}` },
+            { class: 'vsc-pass' },
             h(
               'header',
               { class: 'vsc-pass-level' },
@@ -169,24 +262,43 @@ export function register(shell: UiShell, { store }: UiDeps): void {
                 h('span', { class: 'vsc-muted vsc-num', attrs: { 'data-test': 'passport-xp' }, text: level.next === null ? `${save.xp} XP · top level reached` : `${save.xp} XP · ${level.next - save.xp} XP to ${nextTitle}` }),
               ),
             ),
-            h('section', { class: 'vsc-pass-stamps', attrs: { 'aria-label': 'Stamps' } }, heading('Stamps', `${stamped} of ${stations.length}`), h('ul', { class: 'vsc-stamp-list' }, ...stations.map((s) => stampCard(s, save)))),
-            h('section', { class: 'vsc-pass-quests', attrs: { 'aria-label': 'Quests' } }, heading('Quests', `${questsDone} of ${QUESTS.length}`), h('ul', { class: 'vsc-quest-list' }, ...quests.map((q) => questCard(q, save)))),
+            h(
+              'nav',
+              { class: 'vsc-pass-jumps', attrs: { 'aria-label': 'Sections of the passport' } },
+              jump('Stamps', `${stamped} of ${stations.length}`, 'vsc-pass-stamps', 'pass-jump-stamps'),
+              jump('Quests', `${questsDone} of ${quests.length}`, 'vsc-pass-quests', 'pass-jump-quests'),
+              jump('Badges', `${badgesGot} of ${BADGES.length}`, 'vsc-pass-badges', 'pass-jump-badges'),
+              MINIGAMES.length ? jump('Mini-games', `${gamesPlayed} of ${MINIGAMES.length}`, 'vsc-pass-games', 'pass-jump-games') : null,
+            ),
             h(
               'section',
-              { class: 'vsc-pass-badges', attrs: { 'aria-label': 'Badges' } },
-              heading('Badges', `${BADGES.filter((b) => save.badges.includes(b.id)).length} of ${BADGES.length}`),
-              h('ul', { class: 'vsc-badge-list' }, ...BADGES.map((b) => badgeCard(b.id, b.title, b.text, save.badges.includes(b.id)))),
+              { class: 'vsc-pass-stamps', attrs: { 'aria-label': 'Stamps' } },
+              heading('Stamps', `${stamped} of ${stations.length}`),
+              h('div', { class: 'vsc-stamp-groups' }, ...groups.map((g) => stampGroup(g.part, g.stations, save))),
             ),
-            MINIGAMES.length
-              ? h(
-                  'section',
-                  { class: 'vsc-pass-games', attrs: { 'aria-label': 'Mini-games' } },
-                  heading('Mini-games', `${MINIGAMES.filter((g) => save.scores[g.id]).length} of ${MINIGAMES.length} played`),
-                  h('ul', { class: 'vsc-badge-list' }, ...MINIGAMES.map((g) => gameCard(g, save, stations))),
-                )
-              : null,
+            h('section', { class: 'vsc-pass-quests', attrs: { 'aria-label': 'Quests' } }, heading('Quests', `${questsDone} of ${quests.length}`), h('ul', { class: 'vsc-giver-list' }, ...order.map((g) => giverGroup(g, quests.filter((q) => q.giver === g.id), save)))),
+            h(
+              'div',
+              { class: 'vsc-pass-side' },
+              h(
+                'section',
+                { class: 'vsc-pass-badges', attrs: { 'aria-label': 'Badges' } },
+                heading('Badges', `${badgesGot} of ${BADGES.length}`),
+                h('ul', { class: 'vsc-badge-list' }, ...BADGES.map((b) => badgeCard(b.id, b.title, b.text, save.badges.includes(b.id)))),
+              ),
+              MINIGAMES.length
+                ? h(
+                    'section',
+                    { class: 'vsc-pass-games', attrs: { 'aria-label': 'Mini-games' } },
+                    heading('Mini-games', `${gamesPlayed} of ${MINIGAMES.length} played`),
+                    h('ul', { class: 'vsc-badge-list' }, ...MINIGAMES.map((g) => gameCard(g, save, stations))),
+                  )
+                : null,
+            ),
           ),
         );
+        // a redraw after a save keeps the place the student had scrolled to
+        body.scrollTop = top;
       };
       draw(store.data);
       return store.subscribe(draw);

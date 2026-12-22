@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="wy-t wy-d" font-family="inherit" font-size="13">
+  <title id="wy-t">The same 5 kg mass on Earth, the Moon and Mars</title>
+  <desc id="wy-d">Three panels show the same mass of 5 kilograms. On Earth, where g is 10 newtons per kilogram, its weight is 50 newtons. On the Moon, where g is 1.6 newtons per kilogram, its weight is 8 newtons. On Mars, where g is 3.7 newtons per kilogram, its weight is 18.5 newtons. The weight arrows point downwards and their lengths are in proportion. The mass stays 5 kilograms in all three.</desc>
+  <defs>
+    <marker id="wy-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5451b"/></marker>
+  </defs>
+
+  <text x="180" y="18" text-anchor="middle" fill="#14213a" font-weight="700">W = mg: the same mass, a different weight</text>
+
+  <!-- Earth -->
+  <rect x="10" y="30" width="108" height="182" rx="8" fill="#e6eef6" stroke="#2e6da4" stroke-width="1.6"/>
+  <text x="64" y="50" text-anchor="middle" fill="#2e6da4" font-weight="800">Earth</text>
+  <text x="64" y="66" text-anchor="middle" fill="#14213a" font-size="12">g = 10 N/kg</text>
+  <rect x="44" y="78" width="40" height="30" rx="4" fill="#c9a24a" stroke="#14213a" stroke-width="1.4"/>
+  <text x="64" y="98" text-anchor="middle" fill="#14213a" font-weight="700" font-size="12">5 kg</text>
+  <!-- 1.5 units for each newton, to the tip of the arrowhead: 50 N is 75 units -->
+  <path d="M64 110V182.6" stroke="#b5451b" stroke-width="4" marker-end="url(#wy-w)"/>
+  <text x="64" y="206" text-anchor="middle" fill="#b5451b" font-weight="700">50 N</text>
+
+  <!-- Moon -->
+  <rect x="126" y="30" width="108" height="182" rx="8" fill="#eceef1" stroke="#6b727d" stroke-width="1.6"/>
+  <text x="180" y="50" text-anchor="middle" fill="#5b6577" font-weight="800">Moon</text>
+  <text x="180" y="66" text-anchor="middle" fill="#14213a" font-size="12">g = 1.6 N/kg</text>
+  <rect x="160" y="78" width="40" height="30" rx="4" fill="#c9a24a" stroke="#14213a" stroke-width="1.4"/>
+  <text x="180" y="98" text-anchor="middle" fill="#14213a" font-weight="700" font-size="12">5 kg</text>
+  <!-- 8 N: 12 units -->
+  <path d="M180 110V119.6" stroke="#b5451b" stroke-width="4" marker-end="url(#wy-w)"/>
+  <text x="180" y="206" text-anchor="middle" fill="#b5451b" font-weight="700">8.0 N</text>
+
+  <!-- Mars -->
+  <rect x="242" y="30" width="108" height="182" rx="8" fill="#f6e9e3" stroke="#b4532e" stroke-width="1.6"/>
+  <text x="296" y="50" text-anchor="middle" fill="#b4532e" font-weight="800">Mars</text>
+  <text x="296" y="66" text-anchor="middle" fill="#14213a" font-size="12">g = 3.7 N/kg</text>
+  <rect x="276" y="78" width="40" height="30" rx="4" fill="#c9a24a" stroke="#14213a" stroke-width="1.4"/>
+  <text x="296" y="98" text-anchor="middle" fill="#14213a" font-weight="700" font-size="12">5 kg</text>
+  <!-- 18.5 N: 27.75 units -->
+  <path d="M296 110V135.35" stroke="#b5451b" stroke-width="4" marker-end="url(#wy-w)"/>
+  <text x="296" y="206" text-anchor="middle" fill="#b5451b" font-weight="700">18.5 N</text>
+
+  <text x="180" y="234" text-anchor="middle" fill="#0b6f8c" font-weight="700">Mass: 5 kg in every bay (beam balance)</text>
+  <text x="180" y="252" text-anchor="middle" fill="#b5451b" font-weight="700">Weight: changes with g (newton meter)</text>
+</svg>

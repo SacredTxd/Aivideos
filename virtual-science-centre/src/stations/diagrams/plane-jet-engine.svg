@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="t d" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">
+  <title id="t">The forces on a jet at cruise</title>
+  <desc id="d">The engine pushes air backwards and the air pushes the engine forwards with an equal force: this forward force is the thrust. At cruise the thrust of 40 kN balances the drag of 40 kN, so the resultant force is zero and the velocity is constant.</desc>
+  <rect x="0" y="0" width="360" height="260" fill="#ffffff"/>
+  <text x="180" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#14213a">At cruise: constant velocity</text>
+  <!-- the jet, nose to the right -->
+  <path d="M70 100 Q60 88 84 86 L250 84 Q286 88 296 100 Q286 110 250 112 L92 112 Q76 110 70 100 Z" fill="#eef2f6" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M92 86 L74 52 L96 52 L124 86 Z" fill="#1c7f9c" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M206 108 L150 146 L176 146 L236 108 Z" fill="#dfe4ea" stroke="#14213a" stroke-width="1.5"/>
+  <rect x="176" y="126" width="46" height="18" rx="8" fill="#cfd6de" stroke="#14213a" stroke-width="1.5"/>
+  <!-- thrust and drag on the plane -->
+  <line x1="222" y1="135" x2="302" y2="135" stroke="#0b6f8c" stroke-width="5"/>
+  <polygon points="314,135 298,126 298,144" fill="#0b6f8c"/>
+  <text x="276" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b6f8c">thrust 40 kN</text>
+  <text x="276" y="174" text-anchor="middle" font-size="10" fill="#0b6f8c">air pushes engine</text>
+  <line x1="150" y1="70" x2="70" y2="70" stroke="#b5451b" stroke-width="5"/>
+  <polygon points="58,70 74,61 74,79" fill="#b5451b"/>
+  <text x="150" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b5451b">drag 40 kN</text>
+  <!-- the third-law partner, on the air -->
+  <line x1="176" y1="135" x2="96" y2="135" stroke="#5b6577" stroke-width="5" stroke-dasharray="7 4"/>
+  <polygon points="84,135 100,126 100,144" fill="#5b6577"/>
+  <text x="92" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b6577">40 kN on the air</text>
+  <text x="92" y="174" text-anchor="middle" font-size="10" fill="#5b6577">engine pushes air</text>
+  <text x="180" y="204" text-anchor="middle" font-size="11" fill="#14213a">Newton’s third law: the two forces at the engine are equal and opposite,</text>
+  <text x="180" y="218" text-anchor="middle" font-size="11" fill="#14213a">one on the air and one on the engine.</text>
+  <text x="180" y="240" text-anchor="middle" font-size="11" fill="#14213a">On the plane: thrust − drag = 40 kN − 40 kN = 0, so the speed is steady.</text>
+</svg>

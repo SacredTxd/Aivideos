@@ -104,11 +104,6 @@
 .vsc-board-empty { padding: 1.4rem 1rem; border-radius: var(--radius); border: 1.5px dashed var(--line); text-align: center; color: var(--ink-2); font-weight: 700; }
 @media (max-width: 420px) { .vsc-board-row .vsc-medals { display: none; } .vsc-board-list.is-bests .vsc-medals { display: inline-flex; } }
 
-/* ---------- passport: mini-games ---------- */
-.vsc-pass.has-games { grid-template-areas: 'level level' 'stamps quests' 'badges quests' 'games quests'; }
-.vsc-pass-games { grid-area: games; margin-top: 0.9rem; }
-@media (max-width: 760px) { .vsc-pass.has-games { grid-template-areas: 'level' 'quests' 'stamps' 'badges' 'games'; } }
-
 /* ---------- teacher page ---------- */
 .vsc-teach { display: flex; flex-direction: column; gap: 0.75rem; }
 .vsc-teach .vsc-sec-head { margin: 0.4rem 0 0; }

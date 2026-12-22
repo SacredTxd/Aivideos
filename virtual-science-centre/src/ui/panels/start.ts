@@ -98,7 +98,7 @@ export function register(shell: UiShell, { store, account }: UiDeps): void {
             ringMark(),
             h('p', { class: 'vsc-start-eyebrow', text: returning ? 'Welcome back to the' : 'Welcome to the' }),
             h('h1', { class: 'vsc-display vsc-start-title' }, 'Virtual ', h('em', { text: 'science' }), ' centre'),
-            h('p', { class: 'vsc-start-line', text: 'Explore the campus, try the experiments for yourself and fill your passport with stamps.' }),
+            h('p', { class: 'vsc-start-line', text: 'Explore the museum, try the experiments for yourself and fill your passport with stamps.' }),
             player || returning
               ? h(
                   'div',

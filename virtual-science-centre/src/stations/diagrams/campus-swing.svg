@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="swing-t swing-d" font-family="inherit" font-size="13">
+  <title id="swing-t">Energy stores of a swing at its highest and lowest points</title>
+  <desc id="swing-d">A swing hangs from a pivot. At the highest point, 0.80 m above the lowest point, the rider is at rest for a moment: the gravitational potential store holds 320 J and the kinetic store is empty. At the lowest point the gravitational potential store is at its least and the kinetic store is greatest, so the speed is greatest there. A little energy is transferred to the surroundings by friction and air resistance, so the kinetic store never quite reaches 320 J.</desc>
+  <defs>
+    <marker id="swing-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6577"/></marker>
+    <marker id="swing-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+  </defs>
+
+  <!-- frame and pivot -->
+  <path d="M110 14H250" stroke="#3c6770" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="180" cy="14" r="5" fill="#14213a"/>
+  <!-- the path of the rider: 53 degrees either side of the vertical, radius 130 for the 2.0 m swing -->
+  <path d="M76 92A130 130 0 0 0 284 92" fill="none" stroke="#5b6577" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <!-- the swing at the highest point (left) and at the lowest point -->
+  <path d="M180 14L76 92" stroke="#8d9499" stroke-width="2"/>
+  <path d="M180 14V144" stroke="#8d9499" stroke-width="2"/>
+  <circle cx="76" cy="92" r="10" fill="#e8b33a" stroke="#14213a" stroke-width="1.4"/>
+  <circle cx="180" cy="144" r="10" fill="#e8b33a" stroke="#14213a" stroke-width="1.4"/>
+  <!-- direction of travel, drawn inside the path -->
+  <path d="M100 96A114 114 0 0 0 151 124" fill="none" stroke="#0b6f8c" stroke-width="2.2" marker-end="url(#swing-b)"/>
+
+  <!-- height raised: 0.80 m is 52 units at this scale -->
+  <path d="M30 144H166" stroke="#5b6577" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M30 92H62" stroke="#5b6577" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M38 96V140" stroke="#5b6577" stroke-width="1.4" marker-start="url(#swing-a)" marker-end="url(#swing-a)"/>
+  <text x="45" y="130" fill="#14213a" font-size="11.5">h = 0.80 m</text>
+
+  <!-- labels -->
+  <text x="8" y="44" fill="#14213a" font-weight="700">Highest point</text>
+  <text x="8" y="59" fill="#5b6577" font-size="11.5">at rest for a moment</text>
+  <text x="180" y="172" text-anchor="middle" fill="#14213a" font-weight="700">Lowest point</text>
+  <text x="180" y="186" text-anchor="middle" fill="#5b6577" font-size="11.5">greatest speed</text>
+
+  <!-- the stores at each point -->
+  <g font-size="11">
+    <text x="12" y="209" fill="#14213a">gravitational potential store</text>
+    <rect x="12" y="213" width="104" height="8" rx="2" fill="#f0a500"/>
+    <text x="121" y="220.5" fill="#14213a">320 J</text>
+    <text x="12" y="238" fill="#14213a">kinetic store</text>
+    <rect x="12" y="242" width="2" height="8" rx="1" fill="#1798bd"/>
+    <text x="19" y="249.5" fill="#14213a">0 J</text>
+
+    <text x="196" y="209" fill="#14213a">gravitational potential store</text>
+    <rect x="196" y="213" width="2" height="8" rx="1" fill="#f0a500"/>
+    <text x="203" y="220.5" fill="#14213a">0 J</text>
+    <text x="196" y="238" fill="#14213a">kinetic store</text>
+    <rect x="196" y="242" width="101" height="8" rx="2" fill="#1798bd"/>
+    <text x="302" y="249.5" fill="#14213a">greatest</text>
+  </g>
+  <path d="M178 198V254" stroke="#c9c3b4" stroke-width="1"/>
+</svg>

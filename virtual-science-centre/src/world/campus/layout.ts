@@ -66,10 +66,10 @@ export const CAMPUS_ANCHORS: Record<string, Anchor> = {
   /** the hand generator on the east side of the forecourt, its handle towards the middle (the pool is on the west side) */
   'campus-generator': { x: 6.8, y: 0, z: -12.6, yaw: -Math.PI / 2 },
   /** playground */
-  'campus-swing': { x: 23, y: 0, z: 18, yaw: 0 },
-  'campus-hot-bench': { x: 9, y: 0, z: 9, yaw: 0 },
+  'campus-swing': { x: 23.4, y: 0, z: 18.6, yaw: -Math.PI / 2, ring: [-3.5, 0.3] },
+  'campus-hot-bench': { x: 8.1, y: 0, z: 8.6, yaw: 0, ring: [2.9, 1.3] },
   /** herb garden and pond */
-  'campus-butterfly-pea': { x: -24, y: 0, z: 20.5, yaw: Math.PI },
-  'campus-pandan': { x: -22, y: 0, z: 8, yaw: 0 },
-  'campus-pond': { x: -9, y: 0, z: 9, yaw: 0 },
+  'campus-butterfly-pea': { x: -9.6, y: 0, z: 10.6, yaw: 0 },
+  'campus-pandan': { x: -19.9, y: 0, z: 7.4, yaw: 0, ring: [0.9, 2.3] },
+  'campus-pond': { x: -22.9, y: 0, z: 15.2, yaw: 0 },
 };

@@ -1,5 +1,6 @@
 // Playground, east of the main path: rubber safety surfacing, a low fence, the seesaw the moments station
-// uses, a swing set, a slide, a spring rider, a sandpit and a plain metal bench in the sun.
+// uses, a slide, a spring rider and a sandpit. The swing and the two benches in the sun are exhibits: they are
+// built by src/world/exhibits/campus, and this part only lays the surfacing under them.
 // Everything stays inside LAYOUT.playground. The sun, the sky and the grass outside belong to the base part.
 import * as THREE from 'three';
 import { boxCollider, merge, place, tint } from '../../core/geo';
@@ -10,9 +11,9 @@ import { swayMaterial } from '../wind';
 import { fenceRun, gateway, newParts, signFaces } from './garden/furniture';
 import { groundDisc, groundRect, kitFor, moved, solid, weather } from './garden/kit';
 import { LeafBatch, hedgeLeaves, leafMaterial } from './garden/plants';
-import { LAYOUT } from './layout';
+import { CAMPUS_ANCHORS, LAYOUT } from './layout';
 import { challengePost } from './playground/challenge';
-import { metalBench, sandpit, slideTower, springRider, steppingLogs, swingFrame, swingSeat } from './playground/equipment';
+import { sandpit, slideTower, springRider, steppingLogs } from './playground/equipment';
 import { buildSeesaw } from './playground/seesaw';
 
 const TILE = 1.4;
@@ -60,8 +61,6 @@ export function buildPlayground(ctx: Ctx): WorldPart & { seesaw: SeesawRig } {
   seesaw.setTilt(-seesaw.maxTilt);
 
   /* ---------- other equipment ---------- */
-  metalBench(parts, LAYOUT.hotBench.x, LAYOUT.hotBench.z);
-  const swing = swingFrame(parts, LAYOUT.swing.x, LAYOUT.swing.z);
   const slide = { x: 24.9, z: 8.5 };
   const chute = slideTower(parts, slide.x, slide.z, r);
   const rider = { x: 9.0, z: 20.4 };
@@ -104,10 +103,10 @@ export function buildPlayground(ctx: Ctx): WorldPart & { seesaw: SeesawRig } {
   const y1 = 0.024;
   const ground: THREE.BufferGeometry[] = [tint(groundRect(P.minX, P.maxX, P.minZ, P.maxZ, y0, TILE), BUFF)];
   const zone = (g: THREE.BufferGeometry, colour: number) => ground.push(tint(g, colour));
-  // swing bay: a rounded patch as long as the swings travel
-  const sw = LAYOUT.swing;
-  zone(groundRect(sw.x - 1.5, sw.x + 1.5, sw.z - 1.9, sw.z + 1.9, y1, TILE), SAGE);
-  for (const sx of [-1, 1]) zone(groundDisc(sw.x + sx * 1.5, sw.z, 1.9, y1, TILE, 0, 40), SAGE);
+  // swing bay: a rounded patch as long as the swing travels (it swings north and south)
+  const sw = CAMPUS_ANCHORS['campus-swing'];
+  zone(groundRect(sw.x - 1.6, sw.x + 1.6, sw.z - 1.9, sw.z + 1.9, y1, TILE), SAGE);
+  for (const sz of [-1, 1]) zone(groundDisc(sw.x, sw.z + sz * 1.9, 1.6, y1, TILE, 0, 40), SAGE);
   zone(groundDisc(slide.x, chute.end + 0.35, 1.55, y1, TILE, 0, 40), SAGE);
   zone(groundDisc(rider.x, rider.z, 1.25, y1, TILE, 0, 36), SAGE);
   zone(groundDisc(pit.x, pit.z, pit.r + 0.75, y1, TILE, pit.r + 0.1, 48), SAGE);
@@ -128,30 +127,12 @@ export function buildPlayground(ctx: Ctx): WorldPart & { seesaw: SeesawRig } {
     object.add(m);
   }
 
-  /* ---------- swing seats ---------- */
-  const seats = new THREE.InstancedMesh(swingSeat(), kit.solid, swing.xs.length);
-  seats.castShadow = true;
-  seats.frustumCulled = false;
-  seats.name = 'swing-seats';
-  object.add(seats);
-  const M = new THREE.Matrix4();
-  const sway = (t: number, amount: number) => {
-    swing.xs.forEach((x, i) => {
-      const a = amount * (i ? 0.1 : 0.17) * Math.sin(t * (i ? 2.15 : 2.3) + i * 1.9);
-      seats.setMatrixAt(i, M.makeRotationX(a).setPosition(x, swing.y, sw.z));
-    });
-    seats.instanceMatrix.needsUpdate = true;
-  };
-  sway(0, 0);
-
   return {
     object,
     colliders: parts.colliders,
     seesaw,
     update(_dt, t) {
       built.animate(t, ctx.reducedMotion);
-      // with reduced motion the seats hang still
-      if (!ctx.reducedMotion) sway(t, 1);
     },
     setQuality(q: Quality) {
       leaves.setDensity(q.density);

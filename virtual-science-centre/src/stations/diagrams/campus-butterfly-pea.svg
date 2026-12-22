@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="bpea-t bpea-d" font-family="inherit" font-size="13">
+  <title id="bpea-t">The colour of butterfly pea tea at different pH values</title>
+  <desc id="bpea-d">A pH scale from 2 to 11. Butterfly pea tea is pink at pH 3 and below, purple at pH 4 and 5, blue from pH 6 to 8, which includes neutral pH 7, and green from pH 9 to 11. Adding lime juice, an acid, lowers the pH. Adding sodium carbonate solution, an alkali, raises the pH.</desc>
+  <defs>
+    <marker id="bpea-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5451b"/></marker>
+    <marker id="bpea-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+  </defs>
+
+  <text x="180" y="18" text-anchor="middle" fill="#14213a" font-weight="700">Butterfly pea tea is a natural indicator</text>
+
+  <!-- what is added -->
+  <path d="M168 44H44" stroke="#b5451b" stroke-width="2.4" marker-end="url(#bpea-a)"/>
+  <text x="106" y="38" text-anchor="middle" fill="#b5451b" font-weight="700" font-size="12">add lime juice (acid)</text>
+  <path d="M192 44H316" stroke="#0b6f8c" stroke-width="2.4" marker-end="url(#bpea-b)"/>
+  <text x="254" y="38" text-anchor="middle" fill="#0b6f8c" font-weight="700" font-size="12">add an alkali</text>
+
+  <!-- the pH scale: one cell for each whole number from 2 to 11 -->
+  <g stroke="#ffffff" stroke-width="1.5">
+    <rect x="30" y="58" width="30" height="40" fill="#e8428a"/><rect x="60" y="58" width="30" height="40" fill="#e8428a"/>
+    <rect x="90" y="58" width="30" height="40" fill="#803bbd"/><rect x="120" y="58" width="30" height="40" fill="#803bbd"/>
+    <rect x="150" y="58" width="30" height="40" fill="#264fcc"/><rect x="180" y="58" width="30" height="40" fill="#264fcc"/><rect x="210" y="58" width="30" height="40" fill="#264fcc"/>
+    <rect x="240" y="58" width="30" height="40" fill="#299961"/><rect x="270" y="58" width="30" height="40" fill="#299961"/><rect x="300" y="58" width="30" height="40" fill="#299961"/>
+  </g>
+  <g fill="#ffffff" font-weight="800" text-anchor="middle" font-size="14">
+    <text x="45" y="83">2</text><text x="75" y="83">3</text><text x="105" y="83">4</text><text x="135" y="83">5</text><text x="165" y="83">6</text>
+    <text x="195" y="83">7</text><text x="225" y="83">8</text><text x="255" y="83">9</text><text x="285" y="83">10</text><text x="315" y="83">11</text>
+  </g>
+  <text x="18" y="83" text-anchor="middle" fill="#14213a" font-weight="700">pH</text>
+
+  <!-- the names of the colours -->
+  <g text-anchor="middle" font-weight="700">
+    <text x="60" y="116" fill="#b02465">pink</text>
+    <text x="120" y="116" fill="#6a2ba3">purple</text>
+    <text x="195" y="116" fill="#1f41ad">blue</text>
+    <text x="285" y="116" fill="#1d7a4b">green</text>
+  </g>
+
+  <!-- acidic, neutral, alkaline -->
+  <path d="M30 132H178" stroke="#5b6577" stroke-width="1.4"/><path d="M30 127V137M178 127V137" stroke="#5b6577" stroke-width="1.4"/>
+  <text x="104" y="150" text-anchor="middle" fill="#14213a">acidic: pH below 7</text>
+  <path d="M212 132H330" stroke="#5b6577" stroke-width="1.4"/><path d="M212 127V137M330 127V137" stroke="#5b6577" stroke-width="1.4"/>
+  <text x="271" y="150" text-anchor="middle" fill="#14213a">alkaline: pH above 7</text>
+  <path d="M195 100V160" stroke="#14213a" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <text x="195" y="174" text-anchor="middle" fill="#14213a" font-weight="700">neutral: pH 7</text>
+
+  <!-- what happens on the bench -->
+  <rect x="24" y="188" width="312" height="62" rx="8" fill="#f1ecdf"/>
+  <text x="36" y="207" fill="#14213a"><tspan font-weight="700" fill="#b5451b">More acid</tspan>, lower pH: blue → purple → pink</text>
+  <text x="36" y="225" fill="#14213a"><tspan font-weight="700" fill="#0b6f8c">Alkali</tspan>, pH above 7: blue → green</text>
+  <text x="36" y="242" fill="#5b6577" font-size="12">The exact pH of each change depends on the tea.</text>
+</svg>

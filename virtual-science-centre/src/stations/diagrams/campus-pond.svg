@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="pond-t pond-d" font-family="inherit" font-size="13">
+  <title id="pond-t">The pond food chain, and what happens when the tadpoles are removed</title>
+  <desc id="pond-d">A food chain: algae, the producer, then tadpoles, then small fish, then a kingfisher. Each arrow points from the organism that is eaten to the organism that eats it and shows the direction of energy flow. Some energy is lost at each step, so the arrows get thinner. When the tadpoles are removed, the algae increase because fewer are eaten, the small fish decrease because they have less food, and later the kingfishers decrease because there are fewer fish.</desc>
+  <defs>
+    <marker id="pond-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6577"/></marker>
+  </defs>
+
+  <text x="180" y="16" text-anchor="middle" fill="#14213a" font-weight="700">Energy passes along the food chain</text>
+
+  <!-- energy lost at each step -->
+  <g fill="none" stroke="#5b6577" stroke-width="1.3" marker-end="url(#pond-g)">
+    <path d="M45 60q-6 -6 0 -11q6 -5 0 -11"/><path d="M135 60q-6 -6 0 -11q6 -5 0 -11"/><path d="M225 60q-6 -6 0 -11q6 -5 0 -11"/><path d="M315 60q-6 -6 0 -11q6 -5 0 -11"/>
+  </g>
+  <text x="180" y="32" text-anchor="middle" fill="#5b6577" font-size="12">some energy is lost at each step</text>
+
+  <!-- the chain -->
+  <g stroke="#14213a" stroke-width="1.5">
+    <rect x="10" y="64" width="70" height="40" rx="8" fill="#dff0e0"/>
+    <rect x="100" y="64" width="70" height="40" rx="8" fill="#e4edf2"/>
+    <rect x="190" y="64" width="70" height="40" rx="8" fill="#e0edf6"/>
+    <rect x="280" y="64" width="70" height="40" rx="8" fill="#f4ecd8"/>
+  </g>
+  <g text-anchor="middle" fill="#14213a" font-weight="700" font-size="12.5">
+    <text x="45" y="88">Algae</text><text x="135" y="88">Tadpoles</text><text x="225" y="88">Small fish</text><text x="315" y="88">Kingfisher</text>
+  </g>
+  <!-- arrows of energy flow: thinner at each step -->
+  <g fill="#b5451b">
+    <path d="M82 80.5h8v-4.5l8 8l-8 8v-4.5h-8z"/>
+    <path d="M172 81.5h8.5v-4l7.5 6.500l-7.5 6.500v-4h-8.5z"/>
+    <path d="M262 82.500h9v-3.500l7 5l-7 5v-3.500h-9z"/>
+  </g>
+  <g text-anchor="middle" fill="#5b6577" font-size="12">
+    <text x="45" y="120">producer</text><text x="135" y="120">eats algae</text><text x="225" y="120">eats tadpoles</text><text x="315" y="120">eats fish</text>
+  </g>
+  <text x="180" y="140" text-anchor="middle" fill="#b5451b" font-weight="700" font-size="12">Arrow: from the one eaten to the one that eats it</text>
+
+  <!-- the tadpoles are removed -->
+  <rect x="8" y="150" width="344" height="104" rx="8" fill="#f1ecdf"/>
+  <text x="180" y="168" text-anchor="middle" fill="#14213a" font-weight="700">If the tadpoles are removed</text>
+  <g text-anchor="middle" font-weight="800" font-size="17">
+    <text x="45" y="188" fill="#1d8a4f">▲</text><text x="135" y="188" fill="#5b6577">✕</text><text x="225" y="188" fill="#b5451b">▼</text><text x="315" y="188" fill="#b5451b">▼</text>
+  </g>
+  <g text-anchor="middle" fill="#14213a" font-weight="700" font-size="12">
+    <text x="45" y="204">Algae</text><text x="135" y="204">Tadpoles</text><text x="225" y="204">Small fish</text><text x="315" y="204">Kingfishers</text>
+  </g>
+  <g text-anchor="middle" fill="#14213a" font-size="12">
+    <text x="45" y="219">increase</text><text x="135" y="219">removed</text><text x="225" y="219">decrease</text><text x="315" y="219">decrease later</text>
+  </g>
+  <g text-anchor="middle" fill="#5b6577" font-size="11">
+    <text x="45" y="233">fewer are eaten</text><text x="225" y="233">less food</text><text x="315" y="233">fewer fish</text>
+  </g>
+  <text x="180" y="248" text-anchor="middle" fill="#5b6577" font-size="11">A real pond is a food web, so the changes are less simple.</text>
+</svg>

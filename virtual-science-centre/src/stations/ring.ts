@@ -7,7 +7,8 @@ export interface StationRing {
   setComplete(done: boolean): void;
   /** hide the ring and beam while its own station is running */
   setActive(active: boolean): void;
-  update(t: number, reducedMotion: boolean): void;
+  /** distance: metres from the student. Far rings show only their beam; very far ones are not drawn at all. */
+  update(t: number, reducedMotion: boolean, distance?: number): void;
   dispose(): void;
 }
 
@@ -73,6 +74,7 @@ export function createRing(position: readonly [number, number, number]): Station
 
   object.add(glow, ring, tick, beam);
   let complete = false;
+  let active = false;
 
   return {
     object,
@@ -84,10 +86,17 @@ export function createRing(position: readonly [number, number, number]): Station
       beamMat.uniforms.col.value.copy(c);
       tick.visible = done;
     },
-    setActive(active) {
-      object.visible = !active;
+    setActive(on) {
+      active = on;
+      object.visible = !on;
     },
-    update(t, reducedMotion) {
+    update(t, reducedMotion, distance = 0) {
+      // 35 rings would be 140 draw calls: from afar only the beam is worth drawing, and from very far nothing
+      object.visible = !active && distance < 75;
+      if (!object.visible) return;
+      const near = distance < 32;
+      glow.visible = ring.visible = near;
+      tick.visible = near && complete;
       // about one cycle every 1.2 s; half that speed with reduced motion
       const w = Math.sin((t * Math.PI * 2) / (reducedMotion ? 2.4 : 1.2)) * 0.5 + 0.5;
       const k = complete ? 0.7 + w * 0.15 : 0.75 + w * 0.5;

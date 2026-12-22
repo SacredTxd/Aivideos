@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="fl-t fl-d" font-family="inherit" font-size="13">
+  <title id="fl-t">How deep each colour of sunlight reaches in the sea</title>
+  <desc id="fl-d">Six arrows, one for each colour of sunlight, point down from the surface of the sea. The red arrow is the shortest: water absorbs red light within about 10 m. Orange, yellow, green and violet light reach deeper in turn. The blue arrow is the longest: blue light reaches about 200 m. Below about 200 m little sunlight is left, and by 1000 m almost none. A red object below 10 m looks grey because no red light reaches it. The depths are not drawn to scale.</desc>
+  <defs>
+    <linearGradient id="fl-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe6f3"/>
+      <stop offset="0.35" stop-color="#4f9fd0"/>
+      <stop offset="0.72" stop-color="#15487e"/>
+      <stop offset="1" stop-color="#0a1c36"/>
+    </linearGradient>
+  </defs>
+
+  <text x="124" y="16" text-anchor="middle" fill="#14213a" font-weight="700">Sunlight: all the colours together</text>
+  <rect x="8" y="32" width="344" height="222" rx="6" fill="url(#fl-sea)"/>
+  <path d="M8 38C22 28 36 28 50 34S78 40 92 34S120 28 134 34S162 40 176 34S204 28 218 34S246 40 260 34S288 28 302 34S330 40 352 32" fill="none" stroke="#14213a" stroke-width="1.6"/>
+  <text x="346" y="50" text-anchor="end" fill="#14213a" font-size="12">surface</text>
+
+  <!-- one arrow for each colour: the further down it goes, the deeper that colour reaches -->
+  <g stroke-width="7" stroke-linecap="butt">
+    <path d="M34 22V62" stroke="#e03a2c"/>
+    <path d="M66 22V78" stroke="#f08a24"/>
+    <path d="M98 22V108" stroke="#f2d43a"/>
+    <path d="M130 22V140" stroke="#3fb65a"/>
+    <path d="M162 22V158" stroke="#8a5bd0"/>
+    <path d="M194 22V190" stroke="#2f7fe0"/>
+  </g>
+  <path d="M24 60H44L34 74z" fill="#e03a2c"/>
+  <path d="M56 76H76L66 90z" fill="#f08a24"/>
+  <path d="M88 106H108L98 120z" fill="#f2d43a"/>
+  <path d="M120 138H140L130 152z" fill="#3fb65a"/>
+  <path d="M152 156H172L162 170z" fill="#8a5bd0"/>
+  <path d="M184 188H204L194 202z" fill="#2f7fe0"/>
+
+  <text x="34" y="88" text-anchor="middle" fill="#14213a" font-weight="700" font-size="12">Red</text>
+  <text x="34" y="102" text-anchor="middle" fill="#14213a" font-size="11.5">gone by</text>
+  <text x="34" y="115" text-anchor="middle" fill="#14213a" font-size="11.5">about 10 m</text>
+  <text x="178" y="186" text-anchor="end" fill="#ffffff" font-weight="700" font-size="12">Blue reaches deepest:</text>
+  <text x="178" y="200" text-anchor="end" fill="#ffffff" font-size="11.5">about 200 m</text>
+
+  <!-- a red object below 10 m -->
+  <path d="M262 96C276 84 300 84 314 96C300 108 276 108 262 96zM314 96L328 86V106z" fill="#7c8088" stroke="#14213a" stroke-width="1.2"/>
+  <text x="346" y="124" text-anchor="end" fill="#ffffff" font-weight="700" font-size="12">A red fish at 30 m</text>
+  <text x="346" y="138" text-anchor="end" fill="#ffffff" font-size="11">looks grey: no red</text>
+  <text x="346" y="151" text-anchor="end" fill="#ffffff" font-size="11">light reaches it</text>
+  <text x="346" y="164" text-anchor="end" fill="#ffffff" font-size="11">to be reflected</text>
+
+  <text x="346" y="212" text-anchor="end" fill="#ffffff" font-size="11.5">Below about 200 m:</text>
+  <text x="346" y="225" text-anchor="end" fill="#ffffff" font-size="11.5">little sunlight left.</text>
+  <text x="346" y="242" text-anchor="end" fill="#ffffff" font-size="11.5">By 1000 m: almost none.</text>
+  <text x="14" y="246" fill="#bcd9f5" font-size="11">Depths not to scale</text>
+</svg>

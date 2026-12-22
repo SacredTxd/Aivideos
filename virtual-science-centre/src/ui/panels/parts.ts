@@ -99,6 +99,9 @@ export function svg(tag: string, attrs: SvgAttrs = {}, ...children: (Node | stri
   return el;
 }
 
+/** The letter a character is shown by on the map and in the quest log: the first of the name, past any title. */
+export const initialOf = (name: string): string => name.replace(/^(Mr|Ms|Mrs|Mdm|Dr|Captain|Capt|Prof)\.? /, '').charAt(0);
+
 /** A heading with an optional count on the right, for sections inside a panel. */
 export function heading(text: string, count?: string): HTMLElement {
   return h('div', { class: 'vsc-sec-head' }, h('h3', { class: 'vsc-display', text }), count ? h('span', { class: 'vsc-chip vsc-num', text: count }) : null);

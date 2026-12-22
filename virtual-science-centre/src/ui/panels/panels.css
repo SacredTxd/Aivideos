@@ -62,11 +62,15 @@
 .vsc-help-n { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; border: 0.22rem solid var(--cyan); font-weight: 700; color: #075a72; }
 
 /* ---------- passport ---------- */
-.vsc-pass { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-areas: 'level level' 'stamps quests' 'badges quests'; gap: 0.4rem 2rem; align-items: start; }
-.vsc-pass-level { grid-area: level; display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.1rem; border-radius: var(--radius); background: var(--ink); color: var(--paper); margin-bottom: 0.9rem; }
+/* --part, --part-dark and --part-light are set on anything drawn in the colour of a part of the museum (see ../places.ts) */
+.vsc-pass { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-areas: 'level level' 'jumps jumps' 'stamps stamps' 'quests side'; gap: 0.4rem 2rem; align-items: start; }
+.vsc-pass-level { grid-area: level; display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.1rem; border-radius: var(--radius); background: var(--ink); color: var(--paper); }
 .vsc-pass-stamps { grid-area: stamps; }
 .vsc-pass-quests { grid-area: quests; }
-.vsc-pass-badges { grid-area: badges; margin-top: 0.9rem; }
+/* the badges, with the mini-games under them */
+.vsc-pass-side { grid-area: side; min-width: 0; }
+.vsc-pass :is(.vsc-pass-stamps, .vsc-pass-quests, .vsc-pass-badges, .vsc-pass-games) { scroll-margin-top: 0.4rem; }
+.vsc-pass :is(.vsc-pass-quests, .vsc-pass-badges, .vsc-pass-games) { margin-top: 0.9rem; }
 .vsc-pass-rank { flex: none; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--gold); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 1.9rem; box-shadow: inset 0 0 0 0.22rem rgba(20, 33, 58, 0.2); }
 .vsc-pass-level-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
 .vsc-pass-level .vsc-eyebrow, .vsc-pass-level .vsc-muted { color: rgba(255, 253, 246, 0.78); }
@@ -74,28 +78,66 @@
 .vsc-pass-level .vsc-bar { margin: 0.25rem 0 0.1rem; background: rgba(255, 253, 246, 0.22); }
 .vsc-pass ul, .vsc-pass ol { margin: 0; padding: 0; list-style: none; }
 
-.vsc-stamp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.7rem; }
-.vsc-stamp-card { display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem 0.9rem; border-radius: var(--radius); border: 1.5px dashed var(--line); }
-.vsc-stamp-card.is-got { border-style: solid; background: #fff; }
-.vsc-stamp { flex: none; width: 6rem; height: 6rem; }
-.vsc-stamp.is-inked { color: #0a6884; animation: vsc-press 0.45s ease-out; }
-.vsc-stamp.is-empty { color: rgba(20, 33, 58, 0.3); }
+/* jump buttons: one row where there is room, two by two on a phone */
+.vsc-pass-jumps { grid-area: jumps; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.4rem), 1fr)); gap: 0.45rem; margin: 0 -0.3rem; padding: 0.55rem 0.3rem; background: var(--paper); }
+.vsc-pass-jump { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.45rem; min-width: 0; min-height: var(--tap); padding: 0.2rem 0.6rem; border: 2px solid var(--ink); border-radius: 1.4rem; background: var(--paper); font-weight: 700; line-height: 1.15; cursor: pointer; white-space: nowrap; }
+.vsc-pass-jump:hover { background: #fff; }
+.vsc-pass-jump b { font-size: 0.85rem; color: var(--ink-2); }
+.vsc-pass-jump:focus-visible, .vsc-stamp-group > summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+/* on a screen with the height for it they stay at the top of the panel while it scrolls */
+@media (min-width: 761px) and (min-height: 600px) {
+  .vsc-pass-jumps { position: sticky; top: -1.1rem; z-index: 2; }
+  .vsc-pass :is(.vsc-pass-stamps, .vsc-pass-quests, .vsc-pass-badges, .vsc-pass-games) { scroll-margin-top: 3.9rem; }
+}
+
+/* stamps, one group for each part of the museum */
+.vsc-stamp-groups { display: flex; flex-direction: column; gap: 0.55rem; }
+.vsc-stamp-group { border-radius: var(--radius); border: 1.5px solid var(--line); border-left: 0.45rem solid var(--part, var(--ink)); background: #fff; }
+.vsc-stamp-group > summary { display: flex; align-items: center; gap: 0.75rem; min-height: 3.1rem; padding: 0.35rem 0.8rem 0.35rem 0.75rem; border-radius: calc(var(--radius) - 0.3rem); cursor: pointer; list-style: none; }
+.vsc-stamp-group > summary::-webkit-details-marker { display: none; }
+.vsc-stamp-group > summary::before { content: ''; flex: none; width: 0.55rem; height: 0.55rem; margin-inline: 0.15rem 0.1rem; border-right: 2.5px solid var(--part-dark, var(--ink)); border-bottom: 2.5px solid var(--part-dark, var(--ink)); transform: rotate(-45deg); transition: transform 0.15s; }
+.vsc-stamp-group[open] > summary::before { transform: rotate(45deg); }
+.vsc-group-name { flex: 0 1 auto; min-width: 0; font-size: 1.12rem; color: var(--part-dark, var(--ink)); }
+.vsc-stamp-group > summary .vsc-bar { flex: 1 1 3rem; min-width: 2rem; max-width: 14rem; margin-left: auto; height: 0.5rem; }
+.vsc-stamp-group > summary .vsc-bar::before { background: var(--part, var(--gold)); }
+.vsc-stamp-group > summary .vsc-chip { flex: none; background: var(--part-light, var(--paper-2)); color: var(--part-dark, var(--ink)); }
+.vsc-stamp-group.is-full > summary .vsc-chip { background: var(--part, var(--ok)); color: #fff; }
+.vsc-pass .vsc-stamp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); gap: 0.55rem; padding: 0.2rem 0.7rem 0.75rem; }
+.vsc-stamp-card { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.6rem 0.7rem; border-radius: var(--radius-s); border: 1.5px dashed var(--line); background: var(--paper); }
+.vsc-stamp-card.is-got { border-style: solid; border-color: var(--part, var(--line)); background: color-mix(in srgb, var(--part-light, #fff) 38%, #fff); }
+.vsc-stamp { flex: none; width: 3.9rem; height: 3.9rem; }
+.vsc-stamp.is-inked { color: var(--part-dark, #0a6884); animation: vsc-press 0.45s ease-out; }
+.vsc-stamp.is-empty { color: rgba(20, 33, 58, 0.34); }
 .vsc-stamp-words { font-family: var(--body); font-weight: 700; font-size: 11px; }
-.vsc-stamp-text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; min-width: 0; }
-.vsc-stamp-text strong { font-family: var(--display); font-weight: 800; font-size: 1.05rem; line-height: 1.2; }
-.vsc-stamp-text .vsc-muted { font-size: 0.85rem; }
+.vsc-stamp-number { font-family: var(--display); font-weight: 800; font-size: 46px; }
+.vsc-stamp-text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.22rem; min-width: 0; }
+.vsc-stamp-text strong { font-family: var(--display); font-weight: 800; font-size: 1rem; line-height: 1.2; text-wrap: pretty; }
+.vsc-stamp-text .vsc-eyebrow { font-size: 0.7rem; color: var(--part-dark, var(--ink-2)); }
+.vsc-stamp-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.vsc-stamp-tags .vsc-chip { min-height: 1.5rem; padding: 0.05rem 0.55rem; font-size: 0.76rem; }
+.vsc-stamp-state { display: inline-flex; align-items: flex-start; gap: 0.25rem; font-size: 0.82rem; line-height: 1.3; color: var(--ink-2); }
+.vsc-stamp-state.is-got { color: var(--ok); font-weight: 700; }
+.vsc-stamp-state svg { flex: none; margin-top: 0.12rem; }
 .vsc-stamp-card:not(.is-got) strong { color: var(--ink-2); }
 @keyframes vsc-press { from { opacity: 0; transform: scale(1.35) rotate(-6deg); } }
 
-.vsc-quest-list { display: flex; flex-direction: column; gap: 0.55rem; }
-.vsc-quest { display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.85rem; border-radius: var(--radius); background: var(--paper-2); }
+/* quests, one group for each character */
+.vsc-giver-list { display: flex; flex-direction: column; gap: 0.9rem; }
+.vsc-giver-head { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.4rem; }
+.vsc-giver-token { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); font-weight: 700; line-height: 1; }
+.vsc-giver-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.vsc-giver-text .vsc-muted { font-size: 0.85rem; }
+.vsc-giver-head .vsc-chip { flex: none; }
+.vsc-quest-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.vsc-quest { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.8rem; border-radius: var(--radius); background: var(--paper-2); }
 .vsc-quest > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .vsc-quest .vsc-muted { font-size: 0.88rem; }
-.vsc-quest.is-active { align-items: stretch; background: #fff; border: 2px solid var(--ink); box-shadow: 0 0.18rem 0 var(--ink); padding: 0.85rem 1rem; }
+.vsc-quest.is-active { align-items: stretch; background: #fff; border: 2px solid var(--ink); box-shadow: 0 0.18rem 0 var(--ink); padding: 0.8rem 1rem; margin-bottom: 0.2rem; }
 .vsc-quest-title { font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
 .vsc-quest-main { gap: 0.15rem; }
 .vsc-quest-mark { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: rgba(20, 33, 58, 0.1); color: var(--ink-2); }
 .vsc-quest.is-done .vsc-quest-mark { background: var(--ok-soft); color: var(--ok); }
+.vsc-quest.is-new { background: #fff5cf; }
 .vsc-quest.is-new .vsc-quest-mark { background: var(--gold); color: var(--ink); }
 .vsc-quest.is-locked { background: none; border: 1.5px dashed var(--line); }
 .vsc-steps { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.6rem !important; }
@@ -107,16 +149,34 @@
 .vsc-steps .is-now .vsc-step-dot { border-color: var(--cyan); box-shadow: 0 0 0 0.2rem var(--cyan-soft); }
 .vsc-steps .is-later { color: var(--ink-2); }
 
-.vsc-badge-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); gap: 0.6rem; }
-.vsc-badge { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.75rem; border-radius: var(--radius); border: 1.5px dashed var(--line); }
+.vsc-badge-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: 0.5rem; }
+.vsc-badge { display: flex; align-items: center; gap: 0.65rem; padding: 0.5rem 0.7rem; border-radius: var(--radius); border: 1.5px dashed var(--line); }
 .vsc-badge > div { display: flex; flex-direction: column; min-width: 0; }
 .vsc-badge .vsc-muted { font-size: 0.85rem; line-height: 1.3; }
-.vsc-badge-token { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: rgba(20, 33, 58, 0.08); color: rgba(20, 33, 58, 0.45); }
+.vsc-badge-token { flex: none; display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%; background: rgba(20, 33, 58, 0.08); color: rgba(20, 33, 58, 0.45); }
 .vsc-badge-state { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-2); margin-top: 0.15rem; }
 .vsc-badge.is-earned { border-style: solid; background: #fff; }
 .vsc-badge.is-earned .vsc-badge-token { background: var(--gold); color: var(--ink); box-shadow: inset 0 0 0 0.2rem rgba(255, 255, 255, 0.5), 0 0.15rem 0 var(--gold-ink); }
 .vsc-badge.is-earned .vsc-badge-state { color: var(--ok); }
-@media (max-width: 760px) { .vsc-pass { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'level' 'quests' 'stamps' 'badges'; } .vsc-pass-stamps { margin-top: 0.9rem; } }
+/* one column: phones, and anything narrower than two comfortable columns */
+@media (max-width: 760px) {
+  .vsc-pass { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'level' 'jumps' 'stamps' 'quests' 'side'; }
+  .vsc-pass-level { padding: 0.7rem 0.9rem; }
+  .vsc-pass .vsc-stamp-list { padding-inline: 0.5rem; }
+}
+/* phones: the count says it, so the little bar gives its room to the name */
+@media (max-width: 560px) {
+  .vsc-stamp-group > summary { gap: 0.55rem; padding-right: 0.6rem; }
+  .vsc-stamp-group > summary .vsc-bar { display: none; }
+  .vsc-stamp-group > summary .vsc-chip { margin-left: auto; }
+  .vsc-group-name { font-size: 1.05rem; }
+}
+/* a phone on its side: the level and the jump buttons take less height */
+@media (max-height: 480px) {
+  .vsc-pass-jumps { padding-block: 0.4rem; }
+  .vsc-pass-level { padding-block: 0.5rem; }
+  .vsc-pass-rank { width: 3rem; height: 3rem; font-size: 1.6rem; }
+}
 
 /* ---------- settings ---------- */
 .vsc-set .vsc-sec-head { margin-top: 1.4rem; padding-bottom: 0.2rem; border-bottom: 2px solid var(--ink); }
@@ -137,49 +197,124 @@
 
 /* ---------- map ---------- */
 .vsc-map { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.7rem 1.5rem; }
-.vsc-map-where { flex: 1 0 100%; font-weight: 700; }
-.vsc-map-sheet { position: relative; flex: none; border-radius: var(--radius); background: #e9efe0; border: 2px solid var(--ink); overflow: hidden; }
+.vsc-map-bar { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; }
+.vsc-map-says { flex: 1 1 11rem; min-width: 0; }
+.vsc-map-where { font-weight: 700; }
+.vsc-map-hint { font-size: 0.88rem; }
+.vsc-map-views { flex: none; max-width: 100%; }
+.vsc-map-views > button { min-height: var(--tap); }
+.vsc-map-views > button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+/* as wide as fits, without growing taller than the panel can show; --shape is the width of the view over its height */
+.vsc-map-sheet { --tall: min(56vh, 100vh - 19rem); position: relative; flex: none; width: min(100%, calc(var(--tall) * var(--shape, 1.4))); border-radius: var(--radius); background: #dde5d2; border: 2px solid var(--ink); overflow: hidden; }
 .vsc-map-plan { position: absolute; inset: 0; width: 100%; height: 100%; }
-.vsc-map-grass { fill: #cfe2b6; stroke: #3f7a3c; stroke-width: 0.9; }
-.vsc-map-building { fill: #c5ccd8; stroke: var(--ink); stroke-width: 0.5; }
-.vsc-map-paving { fill: #efe7d6; stroke: rgba(20, 33, 58, 0.25); stroke-width: 0.25; }
+/* outlines keep their thickness on screen whatever the scale of the plan */
+.vsc-map-plan * { vector-effect: non-scaling-stroke; }
+.vsc-map-sea { fill: #a8cfe6; }
+.vsc-map-wave { vector-effect: none; fill: none; stroke: rgba(255, 255, 255, 0.62); stroke-width: 0.38; stroke-linecap: round; }
+.vsc-map-water { fill: rgba(255, 255, 255, 0.2); stroke: var(--part); stroke-width: 2px; stroke-dasharray: 7 5; }
+.vsc-map-ground { fill: color-mix(in srgb, var(--part-light) 62%, #fff); stroke: var(--part); stroke-width: 2.5px; }
+.vsc-map-quay { stroke: var(--ink); stroke-width: 3px; stroke-linecap: round; }
+.vsc-map-grass { fill: #cfe2b6; stroke: #3f7a3c; stroke-width: 3px; }
+.vsc-map-building { fill: #c5ccd8; stroke: var(--ink); stroke-width: 2px; }
+.vsc-map-paving { fill: #efe7d6; stroke: rgba(20, 33, 58, 0.25); stroke-width: 1px; }
 .vsc-map-path { fill: #efe7d6; }
-.vsc-map-garden { fill: #dccb9f; stroke: #8a7446; stroke-width: 0.35; }
-.vsc-map-play { fill: #f1bfa6; stroke: #a8543a; stroke-width: 0.35; }
-.vsc-map-bed { fill: #6f9f55; stroke: #4c7038; stroke-width: 0.25; }
-.vsc-map-seesaw { stroke: var(--ink); stroke-width: 0.6; stroke-linecap: round; }
+.vsc-map-garden { fill: #dccb9f; stroke: #8a7446; stroke-width: 1.5px; }
+.vsc-map-play { fill: #f1bfa6; stroke: #a8543a; stroke-width: 1.5px; }
+.vsc-map-bed { fill: #6f9f55; stroke: #4c7038; stroke-width: 1px; }
+.vsc-map-seesaw { stroke: var(--ink); stroke-width: 3px; stroke-linecap: round; }
 .vsc-map-pivot { fill: var(--ink); }
 .vsc-map-totem { fill: var(--ink); }
-.vsc-map-gate { fill: var(--ink); }
 .vsc-map-sheet > span { position: absolute; transform: translate(-50%, -50%); }
+.vsc-map-sheet i { font-style: normal; }
 .vsc-map-label { font-size: 0.72rem; font-weight: 700; line-height: 1.1; white-space: nowrap; pointer-events: none; }
 .vsc-map-label.is-area { font-size: 0.66rem; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(20, 33, 58, 0.72); }
-.vsc-map-label.is-gate { padding: 0.15rem 0.5rem; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--paper); }
-/* the side gateways' names sit just above the path, clear of the area names below it */
-.vsc-map-sheet > .vsc-map-label.is-plane { transform: translate(calc(-100% - 0.5rem), calc(-100% - 0.2rem)); }
-.vsc-map-sheet > .vsc-map-label.is-ocean { transform: translate(0.5rem, calc(-100% - 0.2rem)); }
-.vsc-map-sheet > .vsc-map-label.is-rocket { transform: translate(-50%, calc(-100% - 0.5rem)); }
-.vsc-map-station { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 0.26rem solid var(--cyan); background: rgba(255, 253, 246, 0.85); box-shadow: 0 0 0 0.22rem rgba(11, 143, 179, 0.25); }
-.vsc-map-station.is-done { border-color: var(--ok); background: var(--ok); color: #fff; box-shadow: 0 0 0 0.22rem rgba(21, 128, 90, 0.22); }
+
+/* the whole museum: each part is a button that turns the map to a closer look at it */
+.vsc-map-sheet.is-all > span { pointer-events: none; }
+.vsc-map-part { position: absolute; padding: 0; border: 0; border-radius: 0.5rem; background: none; cursor: pointer; }
+.vsc-map-part:hover { background: color-mix(in srgb, var(--part) 14%, transparent); }
+.vsc-map-part:focus-visible { outline: 3px solid var(--part-dark); outline-offset: -4px; background: color-mix(in srgb, var(--part) 18%, transparent); }
+.vsc-map-part-name { position: absolute; z-index: 3; left: 50%; top: 0.3rem; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; width: max-content; max-width: calc(100% - 0.3rem); padding: 0.2rem 0.6rem 0.25rem; border-radius: 0.7rem; background: var(--part); color: #fff; line-height: 1.15; text-align: center; text-wrap: balance; box-shadow: 0 0.14rem 0 var(--part-dark); }
+.vsc-map-part-name b { font-family: var(--display); font-weight: 800; font-size: 0.86rem; }
+.vsc-map-part-name i { font-weight: 700; font-size: 0.72rem; }
+/* on a phone the whole museum is a few centimetres wide: the names alone, small, and the stamps are counted in the passport */
+.vsc-map-sheet.is-tiny .vsc-map-part-name { top: 0.2rem; max-width: 100%; padding: 0.14rem 0.32rem 0.18rem; border-radius: 0.45rem; box-shadow: none; }
+.vsc-map-sheet.is-tiny .vsc-map-part-name b { font-size: 0.66rem; letter-spacing: -0.01em; }
+.vsc-map-sheet.is-tiny .vsc-map-part-name i { display: none; }
+
+/* a closer look: at each opening, the part that lies through it, as a button that turns the map to it */
+.vsc-map-way { position: absolute; z-index: 3; display: grid; padding: 0; border: 0; background: none; cursor: pointer; }
+.vsc-map-way-pill { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 1.75rem; padding: 0.1rem 0.65rem; border: 2px solid var(--part-dark); border-radius: 999px; background: var(--part); color: #fff; font-weight: 700; font-size: 0.8rem; line-height: 1.1; white-space: nowrap; }
+.vsc-map-way-pill::after { content: ''; flex: none; width: 0.42rem; height: 0.42rem; border-top: 2.5px solid currentColor; border-right: 2.5px solid currentColor; }
+.vsc-map-way:focus-visible { outline: none; }
+.vsc-map-way:focus-visible .vsc-map-way-pill { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.vsc-map-way.is-e { transform: translate(calc(-100% + 0.2rem), -50%); place-items: center end; }
+.vsc-map-way.is-e .vsc-map-way-pill::after { transform: rotate(45deg); margin-right: 0.1rem; }
+.vsc-map-way.is-w { transform: translate(-0.2rem, -50%); place-items: center start; }
+.vsc-map-way.is-w .vsc-map-way-pill { flex-direction: row-reverse; }
+.vsc-map-way.is-w .vsc-map-way-pill::after { transform: rotate(-135deg); margin-left: 0.1rem; }
+.vsc-map-way.is-s { transform: translate(-50%, calc(-100% + 0.2rem)); place-items: end center; }
+.vsc-map-way.is-s .vsc-map-way-pill::after { transform: rotate(135deg); margin-top: -0.2rem; }
+.vsc-map-way.is-n { transform: translate(-50%, -0.2rem); place-items: start center; }
+.vsc-map-way.is-n .vsc-map-way-pill::after { transform: rotate(-45deg); margin-top: 0.2rem; }
+@media (pointer: coarse) { .vsc-map-way { min-width: var(--tap); min-height: var(--tap); } }
+/* on a small map the name would cover what stands by the path: the arrow alone, in the part's colour */
+.vsc-map-sheet:is(.is-small, .is-tiny) .vsc-map-way-name { display: none; }
+.vsc-map-sheet:is(.is-small, .is-tiny) .vsc-map-way-pill { justify-content: center; width: 1.75rem; padding: 0; }
+.vsc-map-sheet:is(.is-small, .is-tiny) .vsc-map-way-pill::after { margin: 0; }
+.vsc-map-sheet:is(.is-small, .is-tiny) .vsc-map-way.is-e .vsc-map-way-pill::after { margin-right: 0.15rem; }
+.vsc-map-sheet:is(.is-small, .is-tiny) .vsc-map-way.is-w .vsc-map-way-pill::after { margin-left: 0.15rem; }
+.vsc-map-sheet:is(.is-small, .is-tiny) .vsc-map-way.is-s .vsc-map-way-pill::after { margin-top: -0.15rem; }
+.vsc-map-sheet:is(.is-small, .is-tiny) .vsc-map-way.is-n .vsc-map-way-pill::after { margin-top: 0.15rem; }
+
+.vsc-map-station { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 0.2rem solid var(--cyan); background: rgba(255, 253, 246, 0.94); box-shadow: 0 0 0 0.2rem rgba(11, 143, 179, 0.25); font-size: 0.7rem; font-weight: 700; line-height: 1; }
+.vsc-map-station.is-done { border-color: var(--ok); background: var(--ok); color: #fff; box-shadow: 0 0 0 0.2rem rgba(21, 128, 90, 0.22); }
 .vsc-map-npc { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); font-weight: 700; font-size: 0.85rem; line-height: 1; }
 .vsc-map-npc b { position: absolute; right: -0.55rem; top: -0.6rem; display: grid; place-items: center; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--gold); font-size: 0.75rem; }
 .vsc-map-npc b.is-collect { background: #3ddc84; }
 .vsc-map-herb { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 1.5px solid #fff; background: #2f7d3b; color: #fff; }
-.vsc-map-sheet > .vsc-map-you { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; z-index: 2; }
+.vsc-map-game { display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 0.35rem; border: 1.5px solid var(--ink); background: var(--gold); color: var(--ink); }
+/* a smaller map has smaller markers: no numbers below about 5 pixels to the metre, plain dots below about 2.6 */
+.vsc-map-sheet.is-small .vsc-map-station { width: 1.02rem; height: 1.02rem; border-width: 0.17rem; box-shadow: none; }
+.vsc-map-sheet.is-small .vsc-map-station i { display: none; }
+.vsc-map-sheet.is-small .vsc-map-station svg { width: 0.62rem; height: 0.62rem; stroke-width: 3.4; }
+.vsc-map-sheet.is-small .vsc-map-npc { width: 1.25rem; height: 1.25rem; font-size: 0.68rem; }
+.vsc-map-sheet.is-small .vsc-map-npc b { right: -0.5rem; top: -0.5rem; width: 0.92rem; height: 0.92rem; font-size: 0.64rem; }
+.vsc-map-sheet.is-small :is(.vsc-map-herb, .vsc-map-game) { width: 0.95rem; height: 0.95rem; }
+.vsc-map-sheet.is-small :is(.vsc-map-herb, .vsc-map-game) svg { width: 0.6rem; height: 0.6rem; }
+.vsc-map-sheet.is-tiny .vsc-map-station { width: 0.64rem; height: 0.64rem; border-width: 0.15rem; box-shadow: none; }
+.vsc-map-sheet.is-tiny .vsc-map-station > * { display: none; }
+.vsc-map-sheet.is-tiny .vsc-map-npc { width: 0.74rem; height: 0.74rem; border-width: 1.5px; }
+.vsc-map-sheet.is-tiny .vsc-map-npc i { display: none; }
+.vsc-map-sheet.is-tiny .vsc-map-npc b { right: -0.46rem; top: -0.5rem; width: 0.78rem; height: 0.78rem; border-width: 1px; font-size: 0.56rem; }
+.vsc-map-sheet.is-tiny :is(.vsc-map-herb, .vsc-map-game) { display: none; }
+.vsc-map-sheet > .vsc-map-you { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; z-index: 4; pointer-events: none; }
+.vsc-map-sheet.is-tiny > .vsc-map-you { width: 1.5rem; height: 1.5rem; }
+.vsc-map-sheet.is-tiny > .vsc-map-you svg { width: 1.5rem; height: 1.5rem; }
 .vsc-map-you::before { content: ''; position: absolute; inset: -0.35rem; border-radius: 50%; background: rgba(245, 184, 0, 0.35); animation: vsc-here 1.8s ease-out infinite; }
 .vsc-map-you svg { position: relative; transform: rotate(var(--turn, 0deg)); overflow: visible; }
 .vsc-map-you path { fill: var(--gold); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
 @keyframes vsc-here { from { transform: scale(0.5); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
-.vsc-map-sheet > .vsc-map-north { left: auto; right: 0.6rem; top: 0.6rem; transform: none; display: grid; place-items: end center; width: 1.9rem; height: 2.4rem; padding-bottom: 0.1rem; font-weight: 700; font-size: 0.85rem; color: var(--ink); background: linear-gradient(var(--ink), var(--ink)) 50% 0.15rem / 0.14rem 0.9rem no-repeat; }
-.vsc-map-north::before { content: ''; position: absolute; top: 0; left: 50%; width: 0.55rem; height: 0.55rem; border-left: 0.14rem solid var(--ink); border-top: 0.14rem solid var(--ink); transform: translateX(-50%) rotate(45deg); transform-origin: center; margin-top: 0.15rem; }
-.vsc-map-sheet > .vsc-map-scale { left: 4.5%; bottom: 6%; top: auto; transform: none; padding-bottom: 0.15rem; border-bottom: 0.2rem solid var(--ink); border-inline: 0.12rem solid var(--ink); font-size: 0.7rem; font-weight: 700; text-align: center; line-height: 1; }
-.vsc-map-legend { flex: 1 1 11rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.45rem 1.2rem; margin: 0; padding: 0; list-style: none; font-size: 0.88rem; }
+.vsc-map-sheet > .vsc-map-north { left: auto; right: 0.5rem; top: auto; bottom: 0.45rem; transform: none; display: grid; place-items: end center; width: 1.9rem; height: 2.5rem; padding-bottom: 0.12rem; border-radius: 0.5rem; font-weight: 700; font-size: 0.8rem; line-height: 1; color: var(--ink); background: linear-gradient(var(--ink), var(--ink)) 50% 0.35rem / 0.14rem 0.85rem no-repeat, rgba(255, 253, 246, 0.86); pointer-events: none; }
+.vsc-map-north::before { content: ''; position: absolute; top: 0.2rem; left: 50%; width: 0.5rem; height: 0.5rem; border-left: 0.14rem solid var(--ink); border-top: 0.14rem solid var(--ink); transform: translateX(-50%) rotate(45deg); transform-origin: center; margin-top: 0.15rem; }
+.vsc-map-sheet > .vsc-map-scale { left: 0.6rem; bottom: 0.5rem; top: auto; transform: none; box-sizing: content-box; min-width: max-content; padding: 0.2rem 0.15rem 0.15rem; border-bottom: 0.2rem solid var(--ink); border-inline: 0.12rem solid var(--ink); border-radius: 0.2rem 0.2rem 0 0; background: rgba(255, 253, 246, 0.86); font-size: 0.7rem; font-weight: 700; text-align: center; line-height: 1; pointer-events: none; }
+.vsc-map-legend { flex: 1 1 11rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 0.35rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.88rem; }
 .vsc-map-legend li { display: flex; align-items: center; gap: 0.5rem; min-height: 1.9rem; }
+.vsc-map-legend i { font-style: normal; }
 .vsc-map-legend .is-sample { position: relative; flex: none; }
 .vsc-map-legend .vsc-map-you::before { display: none; }
 .vsc-map-legend .vsc-map-you { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; }
 .vsc-map-legend .vsc-map-npc { margin-right: 0.45rem; }
-.vsc-map-gate-sample { flex: none; width: 1.5rem; height: 0.5rem; border-radius: 0.2rem; background: var(--ink); }
+.vsc-map-sea-sample { flex: none; width: 1.5rem; height: 1rem; border-radius: 0.25rem; border: 1.5px solid rgba(20, 33, 58, 0.45); background: #a8cfe6; }
+/* a phone on its side: the map takes the height there is, and what was above and below it sits beside it */
+@media (max-height: 480px) and (min-width: 640px) {
+  .vsc-map { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'sheet bar' 'sheet key'; grid-template-rows: auto 1fr; gap: 0.5rem 1.1rem; align-items: start; }
+  .vsc-map-bar { grid-area: bar; }
+  .vsc-map-views > button { padding-inline: 0.6rem; }
+  .vsc-map-sheet { grid-area: sheet; --tall: calc(100vh - 6.4rem); width: min(60vw, calc(var(--tall) * var(--shape, 1.4))); }
+  .vsc-map-legend { grid-area: key; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.1rem 0.8rem; font-size: 0.84rem; }
+  .vsc-map-legend li { min-height: 1.75rem; }
+}
 
 /* ---------- character designer ---------- */
 .vsc-panel[data-panel='designer'] { width: min(23rem, 100%); max-height: 100%; }

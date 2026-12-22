@@ -47,13 +47,19 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     } else if (QUESTS.some((q) => questStatus(save, q) === 'available')) {
       fill(tracker, h('div', { class: 'hud-quest' }, h('span', { class: 'hud-eyebrow', text: 'Explore' }), h('span', { class: 'hud-quest-step' }, h('i', { class: 'hud-bang', text: '!' }), h('span', { text: 'Find someone with a ! above their head.' }))));
     } else {
-      fill(tracker, h('div', { class: 'hud-quest' }, h('span', { class: 'hud-eyebrow', text: 'Quests' }), h('span', { class: 'hud-quest-step' }, h('span', { text: 'All quests done. More halls open soon.' }))));
+      fill(tracker, h('div', { class: 'hud-quest' }, h('span', { class: 'hud-eyebrow', text: 'Quests' }), h('span', { class: 'hud-quest-step' }, h('span', { text: 'All quests done. Every station is still open to try again.' }))));
     }
   }
 
+  // a figure a hall keeps on screen while the student is inside it, e.g. the depth in the Deep sea dock.
+  // It hangs under the level and the buttons at every size, so it never takes room from them or from the tracker.
+  const gaugeLabel = h('span', { class: 'hud-gauge-label' });
+  const gaugeValue = h('strong', { class: 'hud-gauge-value vsc-num' });
+  const gauge = h('div', { class: 'hud-gauge vsc-glass', attrs: { hidden: true, role: 'status', 'data-test': 'hud-gauge' } }, gaugeLabel, gaugeValue);
+
   /**
    * Toasts hang from the top-right corner. Where the tracker reaches under that corner (a phone held upright),
-   * they start below it instead of on top of it.
+   * they start below it instead of on top of it, and below the hall's gauge whenever that is showing.
    */
   function placeToasts(): void {
     const frame = root.getBoundingClientRect();
@@ -61,7 +67,8 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const toastLeft = frame.right - Math.min(20 * rem, frame.width * 0.8) - 0.9 * rem;
     const shown = (root.dataset.mode === 'explore' || root.dataset.mode === 'menu') && r.width > 0;
-    const top = shown && r.right > toastLeft ? r.bottom - frame.top + 0.5 * rem : 0;
+    let top = shown && r.right > toastLeft ? r.bottom - frame.top + 0.5 * rem : 0;
+    if (shown && !gauge.hidden) top = Math.max(top, gauge.getBoundingClientRect().bottom - frame.top + 0.5 * rem);
     document.documentElement.style.setProperty('--toast-top', `${Math.round(top)}px`);
   }
 
@@ -84,16 +91,19 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     button('map', 'Map', 'M', ICON.map, () => shell.toggle('map')),
     button('menu', 'Menu', 'Esc', ICON.menu, () => shell.toggle('menu')),
   );
-  // a figure a hall keeps on screen while the student is inside it, e.g. the depth in the Deep sea dock
-  const gaugeLabel = h('span', { class: 'hud-gauge-label' });
-  const gaugeValue = h('strong', { class: 'hud-gauge-value' });
-  const gauge = h('div', { class: 'hud-gauge vsc-glass', attrs: { hidden: true, role: 'status', 'data-test': 'hud-gauge' } }, gaugeLabel, gaugeValue);
   top.append(gauge);
   game.events.on('gauge', (g) => {
+    const was = gauge.hidden;
     gauge.hidden = !g;
-    if (!g) return;
-    gaugeLabel.textContent = g.label;
-    gaugeValue.textContent = g.value;
+    if (g) {
+      gaugeLabel.textContent = g.label;
+      gaugeValue.textContent = g.value;
+    }
+    // the tracker gives the gauge room beside it on a narrow screen, and the toasts move clear of it
+    if (was !== gauge.hidden) {
+      root.classList.toggle('has-gauge', !!g);
+      placeToasts();
+    }
   });
 
   function drawLevel(save: SaveData): void {

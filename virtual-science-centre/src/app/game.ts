@@ -129,6 +129,8 @@ interface Npc {
   avatar: Avatar;
   yaw: number;
   marker: THREE.Sprite;
+  /** holds the character and the marker */
+  group: THREE.Group;
 }
 
 function markerTexture(glyph: string, colour: string): THREE.CanvasTexture {
@@ -211,8 +213,11 @@ export class Game {
       const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.markerTex.offer, depthWrite: false, transparent: true }));
       marker.scale.setScalar(0.42);
       marker.position.copy(spot.position).setY(spot.position.y + avatar.height + 0.45);
-      hall.layer(spot.hall ?? 'campus').add(avatar.object, marker);
-      this.npcs.push({ spot, avatar, yaw: spot.yaw, marker });
+      // the character and the marker share a group, so both can be left out of the picture from far away
+      const group = new THREE.Group();
+      group.add(avatar.object, marker);
+      hall.layer(spot.hall ?? 'campus').add(group);
+      this.npcs.push({ spot, avatar, yaw: spot.yaw, marker, group });
       this.interactables.push({ id: spot.id, kind: 'talk', position: spot.position, radius: 2.6, prompt: `Talk to ${spot.name}`, onInteract: () => this.talk(spot.id) });
       this.anchors.push({ id: spot.id, kind: 'npc', hall: spot.hall ?? 'campus', title: spot.name, sub: spot.role, position: spot.position.clone().setY(spot.position.y + avatar.height + 0.1), range: 9, visible: () => this.shown(spot.hall ?? 'campus') });
     });
@@ -491,7 +496,7 @@ export class Game {
   private visit(id: string, name: string): void {
     if (this.visited.has(id)) return;
     this.visited.add(id);
-    this.events.emit('note', { title: name, text: 'This hall opens soon.' });
+    this.events.emit('note', { title: name, text: 'Step into a glowing ring to try an experiment.' });
     this.give(report(this.d.store.data, { kind: 'visit', id }));
   }
 
@@ -789,6 +794,8 @@ export class Game {
     for (const n of this.npcs) {
       const dx = pos.x - n.spot.position.x;
       const dz = pos.z - n.spot.position.z;
+      n.group.visible = dx * dx + dz * dz < 70 * 70;
+      if (!n.group.visible) continue;
       const near = dx * dx + dz * dz < 25;
       n.yaw = lerpAngle(n.yaw, near ? Math.atan2(dx, dz) : n.spot.yaw, damp(4, dt));
       n.avatar.object.rotation.y = n.yaw;
@@ -844,7 +851,7 @@ export class Game {
       this.events.emit('prompt', best ? { id: best.id, kind: best.kind, text: best.prompt } : null);
     }
 
-    for (const ring of this.rings.values()) ring.update(this.time, this.reducedMotion);
+    for (const s of this.stations) this.rings.get(s.id)?.update(this.time, this.reducedMotion, Math.hypot(s.position[0] - pos.x, s.position[2] - pos.z));
     hall.update(dt, this.time, { camera: this.camera, player: pos });
     const g = hall.gauge();
     const key = g ? `${g.label}|${g.value}` : '';

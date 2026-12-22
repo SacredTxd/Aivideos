@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="sr-t sr-d" font-family="inherit" font-size="13">
+  <title id="sr-t">Sound needs a medium; radio waves do not</title>
+  <desc id="sr-d">Two bell jars. In the first the jar is full of air: particles pass on the vibrations of the bell and the sound gets out. In the second the air has been pumped out: there are almost no particles, so the sound does not get out, but a radio wave from a transmitter crosses the vacuum and lights a lamp inside. Radio waves travel through a vacuum at 3 times 10 to the power 8 metres per second.</desc>
+  <defs>
+    <marker id="sr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+  </defs>
+
+  <!-- jar with air -->
+  <text x="90" y="18" text-anchor="middle" fill="#14213a" font-weight="700">Air in the jar</text>
+  <path d="M40 170V80A50 50 0 0 1 140 80V170z" fill="#eef5f8" stroke="#14213a" stroke-width="1.6"/>
+  <rect x="30" y="170" width="120" height="10" rx="3" fill="#5b6577"/>
+  <g fill="#5b6577">
+    <circle cx="56" cy="70" r="2.4"/><circle cx="78" cy="56" r="2.4"/><circle cx="104" cy="60" r="2.4"/><circle cx="124" cy="76" r="2.4"/>
+    <circle cx="52" cy="104" r="2.4"/><circle cx="128" cy="108" r="2.4"/><circle cx="60" cy="140" r="2.4"/><circle cx="82" cy="154" r="2.4"/>
+    <circle cx="106" cy="150" r="2.4"/><circle cx="126" cy="140" r="2.4"/><circle cx="68" cy="88" r="2.4"/><circle cx="114" cy="92" r="2.4"/>
+    <circle cx="50" cy="158" r="2.4"/><circle cx="130" cy="160" r="2.4"/><circle cx="92" cy="42" r="2.4"/>
+  </g>
+  <circle cx="90" cy="112" r="14" fill="#c9a24a" stroke="#14213a" stroke-width="1.4"/>
+  <text x="90" y="116" text-anchor="middle" fill="#14213a" font-size="11" font-weight="700">bell</text>
+  <g fill="none" stroke="#b5451b" stroke-width="1.8">
+    <path d="M110 96A26 26 0 0 1 110 128"/><path d="M122 86A42 42 0 0 1 122 138"/><path d="M158 78A62 62 0 0 1 158 146"/>
+  </g>
+  <text x="90" y="198" text-anchor="middle" fill="#b5451b" font-weight="700">Sound gets out</text>
+  <text x="90" y="214" text-anchor="middle" fill="#14213a" font-size="12">particles pass on</text>
+  <text x="90" y="229" text-anchor="middle" fill="#14213a" font-size="12">the vibrations</text>
+
+  <!-- jar pumped out -->
+  <text x="262" y="18" text-anchor="middle" fill="#14213a" font-weight="700">Air pumped out</text>
+  <path d="M212 170V80A50 50 0 0 1 312 80V170z" fill="#f7f9fa" stroke="#14213a" stroke-width="1.6"/>
+  <rect x="202" y="170" width="120" height="10" rx="3" fill="#5b6577"/>
+  <circle cx="232" cy="64" r="2.4" fill="#5b6577"/>
+  <circle cx="262" cy="100" r="14" fill="#c9a24a" stroke="#14213a" stroke-width="1.4"/>
+  <text x="262" y="104" text-anchor="middle" fill="#14213a" font-size="11" font-weight="700">bell</text>
+  <!-- lamp inside, lit -->
+  <circle cx="262" cy="150" r="8" fill="#ffd24a" stroke="#14213a" stroke-width="1.4"/>
+  <path d="M262 136V130M249 142L244 138M275 142L280 138" stroke="#b5451b" stroke-width="1.6"/>
+  <!-- radio wave from the right -->
+  <path d="M352 150C346 140 340 160 334 150S322 140 316 150S304 160 298 150S286 140 278 150" fill="none" stroke="#0b6f8c" stroke-width="2" marker-end="url(#sr-a)"/>
+  <text x="338" y="134" text-anchor="middle" fill="#0b6f8c" font-size="12" font-weight="700">radio</text>
+  <text x="262" y="198" text-anchor="middle" fill="#b5451b" font-weight="700">No sound: a vacuum</text>
+  <text x="262" y="214" text-anchor="middle" fill="#0b6f8c" font-size="12" font-weight="700">Radio waves cross it</text>
+  <text x="262" y="229" text-anchor="middle" fill="#0b6f8c" font-size="12">at 3 × 10⁸ m/s</text>
+
+  <text x="180" y="252" text-anchor="middle" fill="#14213a" font-size="12">Sound is a longitudinal wave. Radio waves are electromagnetic.</text>
+</svg>
