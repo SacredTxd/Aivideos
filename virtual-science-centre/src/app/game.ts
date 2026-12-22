@@ -10,7 +10,7 @@ import type { CampusHall, Ctx, Interactable, NpcSpot, Quality, QualityName } fro
 import { QUESTS } from '../game/data';
 import { currentStep, questStatus } from '../game/quests';
 import { completeStation, report, talk, type Reward } from '../game/rules';
-import type { Avatar, AvatarModule, Look } from '../player/avatarTypes';
+import type { Avatar, AvatarModule, Look, NpcLook } from '../player/avatarTypes';
 import { DEFAULT_LOOK } from '../player/avatarTypes';
 import { Player } from '../player/controller';
 import type { ProgressStore, SaveData } from '../progress/store';
@@ -143,7 +143,7 @@ export class Game {
 
     // characters, each with a marker that shows when they have a quest to give (!) or collect (?)
     hall.npcs.forEach((spot, i) => {
-      const look: Look = avatars.NPC_LOOKS?.[spot.id] ?? { ...DEFAULT_LOOK, skin: (i * 2 + 1) % 5, topColour: i + 1 };
+      const look: NpcLook = avatars.NPC_LOOKS?.[spot.id] ?? { ...DEFAULT_LOOK, skin: (i * 2 + 1) % 5, topColour: i + 1 };
       const avatar = avatars.createAvatar(look);
       avatar.object.position.copy(spot.position);
       avatar.object.rotation.y = spot.yaw;

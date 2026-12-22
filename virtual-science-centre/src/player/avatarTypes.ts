@@ -44,9 +44,16 @@ export interface LookOption {
 
 export type LookOptions = Record<keyof Look, LookOption[]>;
 
+/** A look for one of the centre's own characters, who can be adults and carry things students cannot choose. */
+export interface NpcLook extends Look {
+  adult?: boolean;
+  /** extra pieces the avatar module knows by name, e.g. 'lanyard', 'apron', 'sunhat' */
+  extras?: string[];
+}
+
 export interface AvatarModule {
-  createAvatar(look: Look): Avatar;
+  createAvatar(look: NpcLook): Avatar;
   LOOK_OPTIONS: LookOptions;
   /** looks for the centre's characters, by character id */
-  NPC_LOOKS?: Record<string, Look>;
+  NPC_LOOKS?: Record<string, NpcLook>;
 }

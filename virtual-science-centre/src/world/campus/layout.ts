@@ -3,8 +3,8 @@
 export const LAYOUT = {
   /** walkable area; a hedge or wall closes every side */
   bounds: { minX: -38, maxX: 38, minZ: -19, maxZ: 34 },
-  /** the player starts just outside the entrance doors, facing south across the forecourt */
-  spawn: { x: 0, z: -14, yaw: 0 },
+  /** the player starts on the forecourt a few steps out of the entrance, facing south */
+  spawn: { x: 0, z: -11.5, yaw: 0 },
   /** entrance building: the front wall is at z = front, with the doors in the middle */
   building: { x: 0, front: -19, width: 30, depth: 12, height: 9 },
   /** paved forecourt */
