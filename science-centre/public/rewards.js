@@ -1,0 +1,97 @@
+// XP, levels, quests, badges and mini-games. Change the numbers and wording here; nothing else needs editing.
+// The page and the server both use this file, so the class board and the student always agree.
+// XP is always worked out from what the student has passed, found and won. It never comes from time spent,
+// and playing again never adds the same XP twice.
+import {HALLS,STATIONS,LABS} from './stations.js';
+import {FINDS} from './places.js';
+
+export const XP={stamp:10,firstTry:5,quest:30,medal:[0,10,20,30]}; // medal: none, bronze, silver, gold
+
+// Levels are titles only. They never lock anything.
+export const LEVELS=[[0,'Visitor'],[60,'Explorer'],[180,'Investigator'],[360,'Junior scientist'],[600,'Scientist'],[850,'Senior scientist'],[1100,'Chief scientist']];
+
+// Main subject of each station, from the first syllabus topic in the brief.
+export const SUBJECT={
+  Physics:['hole','fog','ears','engine','belt','wing','liftoff','exhaust','weigh','shield','radio','solar','gauge','hull','ballast','diver','light','warm','sonar','vent','seesaw','swing','hotbench','motor'],
+  Chemistry:['alloy','burn','fuel','shells','indicator','pandan'],
+  Biology:['mask','coral','seagrass','chain','pond']};
+
+// Mini-games. low: true means a lower score is better (a time in milliseconds). Otherwise it is points out of 1000.
+// medals: scores for bronze, silver and gold. secs: the shortest time a real game can take, so the server can refuse made-up scores.
+export const GAMES={
+  seesaw:{name:'Balance it',where:'At the seesaw in the playground',low:true,medals:[150000,80000,50000],secs:14,max:1200000,
+    rules:['Each load shows its weight and its distance from the pivot. Work out where the 300 N crate must go.','Drag the crate there, then press Let go.','Five loads against the clock. A wrong balance adds 5 seconds.']},
+  sonar:{name:'Find the seabed',where:'At the sonar on the dock',medals:[400,700,900],secs:14,max:1000,
+    rules:['Press Ping and read the echo time. Sound travels at 1500 m/s.','Turn the wheel to set the depth you worked out, then press Drop.','Five soundings, up to 200 points each. Being close matters most, then being quick.']},
+  ballast:{name:'Hold the depth',where:'At the ballast tanks on the sunlit reef floor',medals:[300,450,600],secs:55,max:1000,
+    rules:['Keep the submarine between the green lines for 60 seconds.','Turn the valve to let water in. Work the pump to blow it out.','The lines move every 12 seconds. The longer you stay between them, the more points you get.']},
+  lander:{name:'Moon landing',where:'Next to the viewing rail at the launch pad',medals:[400,700,880],secs:20,max:1000,
+    rules:['Push the lever to change the thrust. The lander weighs 3200 N on the Moon.','Touch down at 2 m/s or slower.','Three landings. Softer landings and more fuel left score more. A crash scores nothing.']},
+  dash:{name:'Island dash',where:'From the board by the fountain',low:true,medals:[120000,80000,60000],secs:20,max:3600000}
+};
+export const GAME_IDS=Object.keys(GAMES);
+export const MEDALS=['No medal','Bronze medal','Silver medal','Gold medal'];
+export const medal=(id,v)=>{const g=GAMES[id];return v==null||!g?0:g.medals.filter(m=>g.low?v<=m:v>=m).length;};
+export const better=(id,a,b)=>b==null||(GAMES[id].low?a<b:a>b);
+export const showScore=(id,v)=>v==null?'None yet':GAMES[id].low?`${Math.floor(v/60000)}:${(v%60000/1000).toFixed(1).padStart(4,'0')}`:`${v} points`;
+
+// Quests. Each person gives out their list in order, but every station is always open, so quests can be finished in any order.
+// need: c:station passed, s:stamp earned, f:hall (every lost item there found), m:game (any medal).
+// say: what the person tells the student. No science here beyond what the stations explain.
+export const QUESTS={
+  isle:[
+    {id:'nature',name:'Nature’s indicator',goal:'Find five butterfly pea flowers and test them at the indicator bench.',need:['s:bota','c:indicator'],say:['Five butterfly pea flowers are waiting for you. Test them at the bench by the herb garden.']},
+    {id:'play',name:'Playground physics',goal:'Work the seesaw and the swing, and explain them.',need:['c:seesaw','c:swing'],say:['The playground is not only for playing. Work the seesaw and the swing, then tell me what is going on.']},
+    {id:'green',name:'Garden and pond',goal:'Visit the pandan bed and the pond.',need:['c:pandan','c:pond'],say:['Now for the living things. Crush a pandan leaf in the herb garden, then see who eats whom at the pond.']},
+    {id:'spark',name:'Sun and spark',goal:'Compare the two benches on the plaza, then crank the generator in the museum hall.',need:['c:hotbench','c:motor'],say:['One of our benches gets far too hot in the sun. Find out why, then make some electricity by hand in the museum hall.']},
+    {id:'field',name:'Field day',goal:'Finish the island dash and win a medal at Balance it.',need:['s:dash','m:seesaw'],say:['You have earned some fun. Finish the island dash, then win any medal at Balance it by the seesaw.']}],
+  hangar:[
+    {id:'window',name:'Window seat',goal:'Solve the two window puzzles in the cabin.',need:['c:hole','c:fog'],say:['Passengers keep asking about the tiny hole in the window. Go up the stairs into the cabin and find out what it does.']},
+    {id:'care',name:'Passenger care',goal:'Look after the passengers: masks, ears and seatbelts.',need:['c:mask','c:ears','c:belt'],say:['Next, look after the passengers. Check the masks and the ear model in the cabin, then the seatbelt sled on the hangar floor.']},
+    {id:'fly',name:'Keep it flying',goal:'Check the engine, the wing, the alloy and the fuel.',need:['c:engine','c:wing','c:alloy','c:burn'],say:['Now the aircraft itself. Engine, wing, metal and fuel, all on the hangar floor.']},
+    {id:'tags',name:'Lost luggage',goal:'Find the three lost luggage tags in and around the aircraft.',need:['f:hangar'],say:['Three luggage tags have gone missing. They are orange, and at least one is on board. Could you find them?']}],
+  launch:[
+    {id:'go',name:'Ready for launch',goal:'Test the fuel, then launch the rocket.',need:['c:fuel','c:liftoff'],say:['We have a launch today. See what goes into the tanks, then take the console by the viewing rail.']},
+    {id:'crew',name:'Crew briefing',goal:'Weigh yourself for the Moon, then test the radio in the capsule.',need:['c:weigh','c:radio'],say:['The crew needs a briefing. Step on the scales, then ride the lift to the capsule and test the radio.']},
+    {id:'back',name:'Out and back',goal:'Check the exhaust, the power supply and the heat shield.',need:['c:exhaust','c:solar','c:shield'],say:['A flight is no good unless it comes home. Check the exhaust, the power supply and the heat shield.']},
+    {id:'patch',name:'Mission patches',goal:'Find the three mission patches around the launch pad.',need:['f:launch'],say:['The wind took three mission patches off my desk. They are somewhere around the pad.']},
+    {id:'moon',name:'The Moon landing',goal:'Win a medal at Moon landing.',need:['m:lander'],say:['Think you can land one? Try Moon landing beside the viewing rail and win any medal.']}],
+  sea:[
+    {id:'dock',name:'On the dock',goal:'Pass the depth gauge, the submarine hull and the sonar.',need:['c:gauge','c:hull','c:sonar'],say:['Before anyone dives, learn the dock. The depth gauge, the hull and the sonar are all on this floor.']},
+    {id:'reef',name:'The sunlit reef',goal:'Go down one floor and pass the four stations there.',need:['c:ballast','c:coral','c:seagrass','c:shells'],say:['One floor down is the sunlit reef. Dive with the ballast tanks, then look after the coral, the seagrass and the shells.']},
+    {id:'dark',name:'The twilight zone',goal:'Pass the three stations on the third floor.',need:['c:light','c:diver','c:warm'],say:['Below the reef the light fades. There are three stations down there.']},
+    {id:'deep',name:'All the way down',goal:'Pass the food chain and the vent on the lowest floor.',need:['c:chain','c:vent'],say:['Two stations are left, right at the bottom. Mind the dark.']},
+    {id:'bottle',name:'Messages in bottles',goal:'Find a bottle on each of the four floors.',need:['f:sea'],say:['Someone has left a message in a bottle on every floor. Bring me all four.']}]
+};
+export const QUEST_IDS=Object.values(QUESTS).flat().map(q=>q.id);
+export const LOST={hangar:'Luggage tag',launch:'Mission patch',sea:'Message in a bottle'};
+export const FIND_IDS=FINDS.map(f=>f[0]);
+
+const okAll=(p,ids)=>ids.every(i=>p.checks?.[i]?.ok);
+export const met=(p,n)=>{const [k,v]=n.split(':');return k==='c'?!!p.checks?.[v]?.ok:k==='s'?!!p.stamps?.includes(v):k==='f'?FINDS.every(f=>f[1]!==v||p.finds?.includes(f[0])):medal(v,p.games?.[v])>0;};
+
+// Badges are for sets of things. They are shown in the passport and do not add XP.
+export const BADGES=[
+  {id:'round',name:'All-rounder',how:'Pass one station each from Physics, Chemistry and Biology',got:p=>Object.values(SUBJECT).every(l=>l.some(i=>p.checks?.[i]?.ok))},
+  {id:'phys',name:'Physicist',how:'Pass every Physics station',got:p=>okAll(p,SUBJECT.Physics)},
+  {id:'chem',name:'Chemist',how:'Pass every Chemistry station',got:p=>okAll(p,SUBJECT.Chemistry)},
+  {id:'bio',name:'Biologist',how:'Pass every Biology station',got:p=>okAll(p,SUBJECT.Biology)},
+  {id:'out',name:'Out and about',how:'Pass every station in the grounds and museum hall',got:p=>okAll(p,HALLS.isle.ids)},
+  {id:'halls',name:'Grand tour',how:'Pass every station in all four areas',got:p=>okAll(p,STATIONS)},
+  {id:'sharp',name:'Sharp mind',how:'Answer every check right first time at 10 stations',got:p=>firsts(p)>=10},
+  {id:'finder',name:'Lost and found',how:'Find every tag, patch and bottle',got:p=>FIND_IDS.every(i=>p.finds?.includes(i))},
+  {id:'player',name:'Good sport',how:'Win a medal in every mini-game',got:p=>GAME_IDS.every(i=>medal(i,p.games?.[i]))},
+  {id:'gold',name:'Golden touch',how:'Win a gold medal in any mini-game',got:p=>GAME_IDS.some(i=>medal(i,p.games?.[i])===3)},
+  {id:'quests',name:'Quest master',how:'Finish every quest',got:p=>Object.values(QUESTS).flat().every(q=>q.need.every(n=>met(p,n)))}
+];
+const firsts=p=>STATIONS.filter(i=>p.checks?.[i]?.ok&&p.checks[i].tries<=1).length;
+
+// everything a player has earned, from their saved progress: {stage, got, stamps, checks, finds, games}
+export function tally(p){
+  const quests=Object.values(QUESTS).flat().filter(q=>q.need.every(n=>met(p,n))).map(q=>q.id);
+  const xp=(p.stamps?.length||0)*XP.stamp+firsts(p)*XP.firstTry+quests.length*XP.quest+GAME_IDS.reduce((n,i)=>n+XP.medal[medal(i,p.games?.[i])],0);
+  const level=LEVELS.filter(l=>xp>=l[0]).length-1;
+  return {xp,level,title:LEVELS[level][1],from:LEVELS[level][0],next:LEVELS[level+1]?.[0]??null,quests,badges:BADGES.filter(b=>b.got(p)).map(b=>b.id)};
+}
+// what is still to do for a quest, in words
+export const left=(p,q)=>q.need.filter(n=>!met(p,n)).map(n=>{const [k,v]=n.split(':');return k==='c'?LABS[v].name:k==='m'?`${GAMES[v].name} medal`:k==='f'?`find ${FINDS.filter(f=>f[1]===v&&!p.finds?.includes(f[0])).length} more`:v==='dash'?'Island dash':'Butterfly pea flowers';});

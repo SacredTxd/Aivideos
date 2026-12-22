@@ -61,10 +61,24 @@ export function groundRigs(kit){
     const beam=new T.Group();beam.position.y=P0;g.add(beam);fixed(beam,b=>{b.box('m','wood',4.9,.09,.42,0,.06,0);for(let i=-11;i<=11;i++)if(i)b.box('m',i%5?'#d9c9a6':'white',.015,.012,i%5?.12:.26,i*.2,.108,.12);});for(const m of [.5,1,1.5,2])for(const s of [-1,1])label(beam,`${f1(m)} m`,.26,.1,s*m,-.05,.225,'#fff8e6');
     const crate=(s,c,t)=>{const b=new T.Group();fixed(b,q=>{q.box('m',c,s,s,s,0,s/2,0);for(const u of [-1,1]){q.box('m','#fff8e6',s+.02,.05,s+.02,0,s/2+u*(s/2-.025),0);q.box('m','#fff8e6',.05,s,s+.02,u*(s/2-.02),s/2,0);}});label(b,t,s*.8,s*.36,0,s/2,s/2+.02);return b;};
     const big=crate(.56,HAND,'300 N');beam.add(big);const small=crate(.4,'#58979d','150 N');small.position.set(2,.11,0);beam.add(small);const ex=crate(.4,HAND,'150 N');fixed(big,b=>b.tor('m','#b97a00',.09,.02,0,.62,0));hit(big,.36,0,.3,0);
-    const bp=(x,y)=>V(x*Math.cos(st.a)-y*Math.sin(st.a),P0+x*Math.sin(st.a)+y*Math.cos(st.a),0),aL=arrow(g,RD,.035),aR=arrow(g,RD,.035),ML=()=>300*st.d,MR=()=>150*2*(1+st.extra);
-    out.seesaw={g,cam:()=>[V(0,1.95,5.1),V(0,.95,0)],hands:[{id:'crate',label:'300 N crate',kind:'pull',o:big,a:()=>bp(-.3,.4),b:()=>bp(-2.2,.4),get:()=>(st.d-.3)/1.9,set:t=>{st.d=Math.round((.3+t*1.9)*20)/20;},nudge:.0264},carry(g,'extra','Extra 150 N crate',ex,[['ground',V(1.25,.0,.85)],['end',()=>bp(2,.51)]],id=>{st.extra=id==='end'?1:0;},{hy:.2,r:.3,lock:()=>!st.first})],
+    const bp=(x,y)=>V(x*Math.cos(st.a)-y*Math.sin(st.a),P0+x*Math.sin(st.a)+y*Math.cos(st.a),0),aL=arrow(g,RD,.035),aR=arrow(g,RD,.035),ML=()=>300*st.d,MR=()=>gm?gm.w*gm.d:150*2*(1+st.extra);
+    // Balance it: the beam is held level until the student presses Let go
+    let gm=null;const LOADS=[[[150,1],[100,1.5],[200,1.5],[150,1.6]],[[200,1.8],[250,1.2],[100,2.1],[300,1.4]],[[400,.9],[250,1.8],[600,.7],[450,1]],[[450,1.2],[600,.9],[250,.6],[400,1.2]],[[400,1.5],[450,1.4],[350,1.8],[600,1]]];
+    const load=crate(.4,'#58979d',' '),rel=new T.Group();load.visible=rel.visible=false;beam.add(load);g.add(rel);fixed(rel,b=>{b.box('m','#30383c',.22,.62,.22,.95,.31,1.15);});const rb=button(rel,.95,.62,1.15,1.1,RD);
+    const deal=()=>{const l=LOADS[gm.n],[w,d]=l[Math.floor(Math.random()*l.length)];Object.assign(gm,{w,d,free:0,ok:0});Object.assign(st,{a:0,v:0});load.position.set(d,.11,0);load.scale.setScalar(.75+w/900);};
+    const play={cam:()=>[V(0,1.95,5.4),V(0,.8,0)],
+      hands:[{id:'crate',label:'300 N crate',kind:'pull',o:big,a:()=>bp(-.3,.4),b:()=>bp(-2.2,.4),get:()=>(st.d-.3)/1.9,set:t=>{st.d=Math.round((.3+t*1.9)*10)/10;},nudge:.1/1.9,lock:()=>!gm||gm.free>0},rb.hand('go','Let go',()=>{gm.free=.001;gm.ok=Math.abs(ML()-MR())<1;},{lock:()=>!gm||gm.free>0})],
+      start(){gm={n:0,t:0,miss:0,said:'',end:0};st.d=1.2;small.visible=ex.visible=false;load.visible=rel.visible=true;deal();},
+      step(dt){if(!gm)return;if(!gm.end)gm.t+=dt;rb.in(gm.free>0);if(!gm.free||gm.end)return;gm.free+=dt;
+        if(gm.ok&&gm.free>1){gm.n++;gm.said='';if(gm.n>=5){gm.end=1;gm.n=4;gm.free=9;}else deal();}
+        else if(!gm.ok&&gm.free>1.4){gm.miss++;gm.free=0;Object.assign(st,{a:0,v:0});}},
+      result:()=>gm?.end?Math.round((gm.t+gm.miss*5)*1000):null,
+      stop(){gm=null;small.visible=ex.visible=true;load.visible=rel.visible=false;},
+      read:()=>gm?[['Load',`${gm.n+1} of 5`],['Time',`${f1(gm.t+gm.miss*5)} s`],['Wrong balances',num(gm.miss)],['300 N crate',`${f1(st.d)} m from pivot`]]:[],
+      tags:[[V(0,0,0),()=>gm?`${gm.w} N, ${f1(gm.d)} m from the pivot`:'',()=>bp(gm?.d||2,.95)],[V(0,0,0),()=>gm?`300 N, ${f1(st.d)} m`:'',()=>bp(-st.d,.95)],[V(0,1.75,0),()=>gm?.free?gm.ok?'Balanced':gm.free>.5?'Not balanced: 5 s added':'':'']]};
+    out.seesaw={g,play,cam:()=>[V(0,1.95,5.1),V(0,.95,0)],hands:[{id:'crate',label:'300 N crate',kind:'pull',o:big,a:()=>bp(-.3,.4),b:()=>bp(-2.2,.4),get:()=>(st.d-.3)/1.9,set:t=>{st.d=Math.round((.3+t*1.9)*20)/20;},nudge:.0264},carry(g,'extra','Extra 150 N crate',ex,[['ground',V(1.25,.0,.85)],['end',()=>bp(2,.51)]],id=>{st.extra=id==='end'?1:0;},{hy:.2,r:.3,lock:()=>!st.first})],
       reset(){Object.assign(st,{d:1.6,a:0,v:0,extra:0,hold:0,first:0});},
-      step(dt){const m=ML()-MR(),lim=.17;st.v+=(m/300*3.2-(m?0:st.a*9)-st.v*(m?1.4:3.2))*dt;st.a+=st.v*dt;if(Math.abs(st.a)>lim){st.a=Math.sign(st.a)*lim;st.v*=-.15;}beam.rotation.z=st.a;big.position.set(-st.d,.11,0);ex.rotation.z=st.extra?st.a:0;
+      step(dt){const held=gm&&!(gm.free>0),m=held?0:ML()-MR(),lim=.17;st.v+=(m/300*3.2-(m?0:st.a*9)-st.v*(m?1.4:3.2))*dt;st.a+=st.v*dt;if(Math.abs(st.a)>lim){st.a=Math.sign(st.a)*lim;st.v*=-.15;}beam.rotation.z=st.a;big.position.set(-st.d,.11,0);ex.rotation.z=st.extra?st.a:0;
         st.hold=m===0&&Math.abs(st.a)<.03?st.hold+dt:0;if(st.hold>.8&&!st.extra)st.first=1;let p=bp(-st.d,0);aL.up(p.x,p.y-.08,.3,-.3*1.5);p=bp(2,0);aR.up(p.x,p.y-.08,.3,-.15*1.5*(1+st.extra));},
       read:()=>[['300 N crate',`${st.d.toFixed(2)} m from pivot`],['Anticlockwise moment',`${num(ML())} N m`],['Clockwise moment',`${num(MR())} N m`],['Beam',ML()===MR()?'Balanced':ML()>MR()?'Tips left':'Tips right']],
       done:[()=>st.first,()=>st.extra&&st.hold>.8],

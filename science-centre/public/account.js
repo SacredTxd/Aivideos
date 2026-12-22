@@ -2,6 +2,7 @@
 // If there is no server (the private preview page), demo.js stands in and the page says so.
 import {nickname} from './names.js';
 import {CHECK_NAMES,CHECK_IDS} from './stations.js';
+import {GAMES,GAME_IDS,showScore} from './rewards.js';
 const $=s=>document.querySelector(s);
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(k=>k!=null));return e;};
 const real=async(method,path,body)=>{
@@ -15,9 +16,9 @@ export async function startAccount(game){
   if(!me||!('user' in me)){demo=true;call=(await import('./demo.js')).demo;}
   const acct={user:null,demo,
     save(p){queued=p;clearTimeout(timer);timer=setTimeout(flush,900);},
-    async startRun(){return acct.user?.kind==='student'?(await call('POST','run',{})).run??null:null;},
-    async score(id,ms){const run=await id;return run?call('POST','score',{run,ms}):null;},
-    async scores(){if(acct.user?.kind!=='student')return null;const r=await call('GET','scores');return r.scores||null;}};
+    async startRun(game){return acct.user?.kind==='student'?(await call('POST','run',{game})).run??null:null;},
+    async score(id,score){const run=await id;return run?call('POST','score',{run,score}):null;},
+    async scores(){if(acct.user?.kind!=='student')return null;const r=await call('GET','scores');return r.boards||null;}};
   async function flush(){if(!queued||acct.user?.kind!=='student')return;const p=queued;queued=null;const r=await call('PUT','save',p);if(r.offline){queued??=p;timer=setTimeout(flush,8000);}else if(r.signedOut){setUser(null);game.home();}}
   addEventListener('pagehide',flush);addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
 
@@ -59,7 +60,7 @@ export async function startAccount(game){
     classes
   };
   const teach=path=>async v=>{const r=await call('POST',path,v);if(r.user){setUser(r.user);view('classes');}return r;};
-  const clock=ms=>ms==null?'None yet':`${Math.floor(ms/60000)}:${(ms%60000/1000).toFixed(1).padStart(4,'0')}`;
+  const bests=g=>{const l=GAME_IDS.filter(i=>g[i]!=null);return l.length?h('details',{},h('summary',{},`${l.length} of ${GAME_IDS.length}`),h('ul',{},...l.map(i=>h('li',{},`${GAMES[i].name}: ${showScore(i,g[i])}`)))):`0 of ${GAME_IDS.length}`;};
   const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<=0?'Today':d===1?'Yesterday':`${d} days ago`;};
   // how many stations are passed, opening to show each one and the number of tries it took
   const results=ch=>{const n=CHECK_IDS.filter(i=>ch[i]?.ok).length,tried=CHECK_IDS.filter(i=>ch[i]);if(!tried.length)return `0 of ${CHECK_IDS.length}`;
@@ -73,7 +74,7 @@ export async function startAccount(game){
     box.replaceChildren(h('h2',{},'Your classes'),h('p',{className:'notice',role:'status',hidden:!msg},msg||''),add,...r.classes.map(c=>h('section',{className:'class'},
       h('div',{className:'classhead'},h('h3',{},c.name),h('span',{className:'code'},c.code),h('span',{className:'note'},c.open?'Students can join with this code.':'Joining is closed. Students who joined can still sign in.')),
       h('div',{className:'row'},h('button',{className:'opt',onclick:()=>act('class/open',{id:c.id,open:!c.open})},c.open?'Close joining':'Open joining'),danger('Delete class','Press again to delete all its data',()=>act('class/delete',{id:c.id},`${c.name} and its student data were deleted.`))),
-      c.students.length?h('div',{className:'scroll'},h('table',{},h('thead',{},h('tr',{},...['Nickname','Stamps','Stations passed','Island dash','Last seen',''].map(t=>h('th',{},t)))),h('tbody',{},...c.students.map(s=>h('tr',{},h('td',{},s.nick),h('td',{},String(s.stamps)),h('td',{},results(s.checks)),h('td',{},clock(s.best)),h('td',{},ago(s.seen)),h('td',{className:'acts'},danger('New PIN','Press again',()=>act('student/pin',{id:s.id})),danger('Remove','Press again',()=>act('student/delete',{id:s.id},`${s.nick} was removed.`)))))))):h('p',{},'No students have joined yet.'))),
+      c.students.length?h('div',{className:'scroll'},h('table',{},h('thead',{},h('tr',{},...['Nickname','XP','Level','Stations passed','Mini-games','Last seen',''].map(t=>h('th',{},t)))),h('tbody',{},...c.students.map(s=>h('tr',{},h('td',{},s.nick),h('td',{},String(s.xp)),h('td',{},s.title),h('td',{},results(s.checks)),h('td',{},bests(s.games)),h('td',{},ago(s.seen)),h('td',{className:'acts'},danger('New PIN','Press again',()=>act('student/pin',{id:s.id})),danger('Remove','Press again',()=>act('student/delete',{id:s.id},`${s.nick} was removed.`)))))))):h('p',{},'No students have joined yet.'))),
       r.classes.length?h('p',{className:'note'},'Only nicknames are stored. Keep your own list of who is who, away from this site.'):h('p',{},'Add a class to get a code your students can join with.'));
   }
   function view(v){game.open('acct');$('#acct').classList.toggle('wide',v==='classes');box.replaceChildren();views[v]();}

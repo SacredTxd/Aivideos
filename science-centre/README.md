@@ -29,6 +29,15 @@ TEACHER_INVITE="a long private phrase" npm start
 
 The site must be served over https, because sign-in cookies are only sent over a secure connection. Run one copy of the server, since the database is a single file.
 
+
+## XP, quests and mini-games
+
+- XP comes from stamps (10), quests (30), checks answered right the first time (5 per station) and mini-game medals (10, 20 or 30). It never comes from time spent, and playing again never adds the same XP twice. Levels are titles only.
+- Curator Lin, Engineer Devi, Flight Director Farid and Diver Mei each give a list of quests. No station is ever locked, so quests can be finished in any order.
+- Mini-games start from the gold rings: Balance it, Find the seabed, Hold the depth and Moon landing. The island dash starts from its board.
+- Each class has one board for XP and one for each mini-game. The server works out XP itself and times every game, so a made-up score is refused. Guests see their own bests only.
+- Databases from before the mini-games are updated the first time the server starts, and island dash times are kept.
+
 ## Phones, tablets and laptops
 
 The same site runs in the browser on all of them, with nothing to install. Phones and tablets get an on-screen stick, a jump button and larger panels, upright or sideways. Phones start in light graphics. On a phone, "Add to Home Screen" opens the site without the browser bars, but only the hosted site, not a preview link. It needs a browser with WebGL 2: Chrome, Edge or Firefox from the last few years, or Safari 15.4 or later.
@@ -47,7 +56,8 @@ Teachers keep their own list of which student has which nickname, away from the 
 - `public/stations.js`: the plane exhibits' wording, diagrams and questions, and the list of all exhibits. `stations-launch.js`, `stations-sea.js` and `stations-grounds.js` hold the other halls. Edit these files to change the text or the answers.
 - `public/rigs-plane.js`, `rigs-launch.js`, `rigs-sea.js`, `rigs-grounds.js`: the working exhibits
 - `public/hands.js`: turning, pulling, pumping, carrying and tapping by mouse, finger or key
-- `public/places.js`: where each hall, exhibit, guide and lift stands
+- `public/places.js`: where each hall, exhibit, guide, lift, mini-game ring and lost item stands
+- `public/rewards.js`: XP values, levels, quests, badges, mini-game rules and medal scores. Change them here; the page and the server both read this file
 - `public/concourse.js`, `hangar.js`, `launch.js`, `sea.js`: the halls
 - `public/kit.js`, `diagram.js`: shared shapes and diagram pieces
 - `public/avatar.js`, `public/names.js`: character choices and nicknames, shared by the page and the server

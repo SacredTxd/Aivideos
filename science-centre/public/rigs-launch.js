@@ -132,5 +132,28 @@ export function launchRigs(kit){
       done:[()=>loud()<.05,()=>st.sent],
       tags:[[V(0,y+.66,0),()=>loud()<.05?'The bell is still ringing':'Bell'],[V(-.55,y-.09,.2),()=>'Radio'],[V(.62,y+.62,-.1),()=>'Receiver'],[V(.46,y-.09,.24),()=>'Pumps the air out']]};
   }
+  { /* Moon landing: a mini-game, not a station. A model lander on a mast, 120 m of height to 1.7 m of mast */
+    const g=place('lander'),MW=3200,MM=2000,FM=8000,BURN=20,B=.86,U=1.7/120,yOf=h=>B+.3+h*U;solidAt('lander',2.5,.8,1.6);table(g,2.5,.8,B,0,0,'#25444c');k.plaque(g,'Moon landing',1.5,.3,[0,.45,.412],0,0,'#12444d','#ffffff');
+    fixed(g,b=>{b.cyl('m','#a9adb0',.52,.56,.1,.25,B+.03,-.02);for(const [x,z,r] of [[.02,.1,.09],[.5,.14,.07],[.42,-.24,.11],[.08,-.2,.06]])b.tor('m','#8d9195',r,.018,x,B+.085,z,Math.PI/2);b.cyl('metal','metal',.02,.02,2.15,.25,B+1.1,-.34);for(let i=0;i<=6;i++)b.box('m','white',i%3?.07:.13,.014,.02,.25,yOf(i*20)-.13,-.31);});
+    for(const h of [60,120])label(g,`${h} m`,.24,.09,.46,yOf(h)-.13,-.31);
+    const ship=new T.Group();g.add(ship);fixed(ship,b=>{b.cyl('m','#d9a520',.15,.17,.11,0,.02,0,0,0,0,8);b.cyl('m','white',.09,.13,.12,0,.13,0,0,0,0,8);b.sph('m','#1d3a46',.045,0,.14,.1);b.cyl('metal','metal',.035,.055,.05,0,-.06,0);for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;b.cyl('metal','metal',.012,.012,.2,Math.cos(a)*.17,-.05,Math.sin(a)*.17,0,Math.sin(a)*.45,-Math.cos(a)*-.45);b.cyl('metal','metal',.035,.035,.014,Math.cos(a)*.21,-.135,Math.sin(a)*.21);}});
+    const fl=flat(ship,new T.ConeGeometry(.05,.3,12).rotateX(Math.PI).translate(0,-.15,0),'#ffb52e',{transparent:true,opacity:.85},0,-.08,0),aT=arrow(g,GR,.026),aW=arrow(g,RD,.026),lv=lever(g,-.8,B+.06,.1,1.25),sc=screen(g,.62,.78,.92,B+.62,-.12,-.2,-.06,430);label(g,'Thrust',.4,.1,-.8,B+.015,.34,'#fff8e6','#12303a',-Math.PI/2);
+    // each landing starts from a different height and speed
+    const RUNS=[[80,4],[100,8],[120,3]],idle={h:60,v:0,f:.4,fuel:1,n:0,sum:0,say:'',wait:0,crash:0};let gm=null,q={...idle},t0=0;
+    const begin=()=>{const [h,v]=RUNS[gm.n];Object.assign(gm,{h,v,f:0,fuel:1,wait:0,say:'',crash:0});};
+    const play={hands:[lv.hand('thrust','Thrust lever',()=>gm?.f||0,t=>{if(gm)gm.f=Math.round(t*40)/40;},{lock:()=>!gm||!!gm.wait,nudge:.1})],
+      start(){gm={...idle};q=gm;begin();},
+      step(dt){if(!gm||gm.end)return;if(gm.wait){gm.wait+=dt;if(gm.wait>2.4){if(gm.n>=2)gm.end=1;else{gm.n++;begin();}}return;}
+        if(gm.fuel<=0)gm.f=0;gm.fuel=Math.max(0,gm.fuel-gm.f*dt/BURN);const a=(MW-gm.f*FM)/MM;gm.v+=a*dt;gm.h=Math.min(125,gm.h-gm.v*dt);if(gm.h>=125)gm.v=Math.max(0,gm.v);
+        if(gm.h<=0){gm.h=0;const safe=gm.v<=2.05,p=safe?Math.round(200+83*Math.min(1,gm.fuel/.6)+50*clamp(1-gm.v/2,0,1)):0;gm.sum+=p;gm.crash=safe?0:1;gm.f=0;gm.wait=.001;gm.say=safe?`Landed at ${f1(Math.max(0,gm.v))} m/s, +${p}`:`Too fast: ${f1(gm.v)} m/s`;k.tone?.(safe?880:180,.2,.35);}},
+      result:()=>gm?.end?Math.min(1000,gm.sum):null,stop(){gm=null;q={...idle};},
+      read:()=>gm?[['Landing',`${gm.n+1} of 3`],['Height',`${num(gm.h)} m`],['Speed',gm.v>=-.05?`${f1(Math.max(0,gm.v))} m/s down`:`${f1(-gm.v)} m/s up`],['Thrust',`${num(gm.f*FM)} N`],['Fuel',`${num(gm.fuel*100)}%`],['Points',num(gm.sum)]]:[],
+      tags:[[V(0,0,0),()=>gm?gm.say||(gm.fuel<=0?'No fuel left':''):'',()=>V(-.3,yOf(q.h)+.34,0)],[V(0,0,0),()=>gm&&!gm.wait&&gm.f*FM>0?'Thrust':'',()=>V(-.24,yOf(q.h)+.1+q.f*.3,.1)],[V(0,0,0),()=>gm&&!gm.wait?'Weight 3200 N':'',()=>V(-.42,yOf(q.h)-.2,.1)]]};
+    out.lander={g,play,cam:()=>[V(0,2.0,4.0),V(.08,1.72,0)],hands:[],reset(){},
+      step(dt){t0+=dt;const y=yOf(q.h)+(gm?0:Math.sin(t0*.8)*.12);ship.position.set(.25,y-.16,0);ship.rotation.z=lerp(ship.rotation.z,q.crash?.5:0,ease(dt,7));fl.visible=q.f>.01;fl.scale.set(1,.3+q.f*(.95+.1*Math.sin(t0*50)),1);lv.to(q.f);
+        aT.up(.0,y-.02,.1,gm&&!q.wait?q.f*.75:0);aW.up(.0,y-.02,.1,gm&&!q.wait?-.3:0);
+        sc.draw((c,w,h)=>{const v=q.v,ok=v<=2;sc.text('Speed, m/s',w*.08,h*.09,27,'#ffe3a1');sc.text(f1(Math.max(0,v)),w*.08,h*.24,66,ok?'#7dffb0':'#ff9b8a');sc.text('Height, m',w*.08,h*.42,27,'#ffe3a1');sc.text(num(q.h),w*.08,h*.56,58,'#fff');sc.text('Fuel',w*.08,h*.73,27,'#ffe3a1');c.fillStyle='rgba(255,255,255,.2)';c.fillRect(w*.08,h*.81,w*.84,h*.1);c.fillStyle=q.fuel>.2?'#ffbe3d':'#ff7a66';c.fillRect(w*.08,h*.81,w*.84*q.fuel,h*.1);},dt);},
+      read:()=>[],done:[],tags:[]};
+  }
   return out;
 }

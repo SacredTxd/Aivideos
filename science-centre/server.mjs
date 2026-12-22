@@ -12,6 +12,7 @@ import {dirname,join,extname,normalize} from 'node:path';
 import {cleanAvatar} from './public/avatar.js';
 import {validNick} from './public/names.js';
 import {STAMP_IDS as STAMPS,CHECK_IDS as CHECKS} from './public/stations.js';
+import {FIND_IDS,GAMES,GAME_IDS,better,tally} from './public/rewards.js';
 
 const PUBLIC=join(dirname(fileURLToPath(import.meta.url)),'public');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary'};
@@ -32,24 +33,30 @@ const no=(status,msg,extra)=>{throw new Refuse(status,msg,extra);};
 export function merge(old={},p={}){
   p=p&&typeof p==='object'?p:{};const list=(a,ok)=>Array.isArray(a)?a.filter(ok):[],checks={...(old.checks||{})};
   for(const id of CHECKS){const n=p.checks?.[id],o=checks[id]||{tries:0,ok:0};if(n)checks[id]={tries:Math.max(o.tries,int(n.tries,0,999)??0),ok:o.ok||n.ok?1:0};}
-  return {stage:Math.max(old.stage||0,int(p.stage,0,4)??0),got:[...new Set([...(old.got||[]),...list(p.got,v=>int(v,0,4)!==null)])],stamps:[...new Set([...(old.stamps||[]),...list(p.stamps,v=>STAMPS.includes(v))])],checks,avatar:cleanAvatar(p.avatar)||old.avatar||null};
+  return {stage:Math.max(old.stage||0,int(p.stage,0,4)??0),got:[...new Set([...(old.got||[]),...list(p.got,v=>int(v,0,4)!==null)])],stamps:[...new Set([...(old.stamps||[]),...list(p.stamps,v=>STAMPS.includes(v))])],checks,finds:[...new Set([...(old.finds||[]),...list(p.finds,v=>FIND_IDS.includes(v))])],avatar:cleanAvatar(p.avatar)||old.avatar||null};
 }
 
-export function createApp({dbPath=':memory:',invite='',secure=true,trustProxy=false,minRun=20000,now=Date.now}={}){
+export function createApp({dbPath=':memory:',invite='',secure=true,trustProxy=false,now=Date.now}={}){
   const db=new DatabaseSync(dbPath);
   db.exec(`PRAGMA journal_mode=WAL;PRAGMA foreign_keys=ON;PRAGMA busy_timeout=3000;
    CREATE TABLE IF NOT EXISTS teachers(id INTEGER PRIMARY KEY,username TEXT UNIQUE COLLATE NOCASE NOT NULL,pass TEXT NOT NULL,fails INT DEFAULT 0,locked INT DEFAULT 0,created INT);
    CREATE TABLE IF NOT EXISTS classes(id INTEGER PRIMARY KEY,teacher INT NOT NULL REFERENCES teachers ON DELETE CASCADE,name TEXT NOT NULL,code TEXT UNIQUE NOT NULL,open INT DEFAULT 1,created INT);
-   CREATE TABLE IF NOT EXISTS students(id INTEGER PRIMARY KEY,class INT NOT NULL REFERENCES classes ON DELETE CASCADE,nick TEXT NOT NULL COLLATE NOCASE,pin TEXT NOT NULL,progress TEXT DEFAULT '{}',best INT,fails INT DEFAULT 0,locked INT DEFAULT 0,created INT,seen INT,UNIQUE(class,nick));
+   CREATE TABLE IF NOT EXISTS students(id INTEGER PRIMARY KEY,class INT NOT NULL REFERENCES classes ON DELETE CASCADE,nick TEXT NOT NULL COLLATE NOCASE,pin TEXT NOT NULL,progress TEXT DEFAULT '{}',fails INT DEFAULT 0,locked INT DEFAULT 0,created INT,seen INT,UNIQUE(class,nick));
    CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,kind TEXT NOT NULL,uid INT NOT NULL,expires INT NOT NULL);
-   CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY,student INT NOT NULL REFERENCES students ON DELETE CASCADE,started INT NOT NULL);`);
+   CREATE TABLE IF NOT EXISTS plays(id TEXT PRIMARY KEY,student INT NOT NULL REFERENCES students ON DELETE CASCADE,game TEXT NOT NULL,started INT NOT NULL);
+   CREATE TABLE IF NOT EXISTS scores(student INT NOT NULL REFERENCES students ON DELETE CASCADE,game TEXT NOT NULL,score INT NOT NULL,PRIMARY KEY(student,game));
+   DROP TABLE IF EXISTS runs;`);
   const get=(q,...a)=>db.prepare(q).get(...a),all=(q,...a)=>db.prepare(q).all(...a),run=(q,...a)=>db.prepare(q).run(...a);
+  // databases made before the mini-games kept the island dash time with the student
+  if(all('PRAGMA table_info(students)').some(c=>c.name==='best')){db.exec("INSERT OR IGNORE INTO scores SELECT id,'dash',best FROM students WHERE best IS NOT NULL;ALTER TABLE students DROP COLUMN best;");}
+  const gamesOf=id=>Object.fromEntries(all('SELECT game,score FROM scores WHERE student=?',id).filter(r=>GAMES[r.game]).map(r=>[r.game,r.score]));
+  const full=s=>({...JSON.parse(s.progress),games:gamesOf(s.id)}); // saved progress with the scores the server timed itself
   const HOUR=36e5,DAY=864e5,hits=new Map();
-  const sweep=setInterval(()=>{run('DELETE FROM sessions WHERE expires<?',now());run('DELETE FROM runs WHERE started<?',now()-DAY);hits.clear();},HOUR);sweep.unref();
+  const sweep=setInterval(()=>{run('DELETE FROM sessions WHERE expires<?',now());run('DELETE FROM plays WHERE started<?',now()-DAY);hits.clear();},HOUR);sweep.unref();
   // A whole class can share one school address, so this limit is wide. The lock on each account is the strict one.
   const limit=(ip,what,max)=>{const k=ip+what+Math.floor(now()/60000),n=(hits.get(k)||0)+1;hits.set(k,n);if(n>max)no(429,'Too many tries from this network. Wait a minute, then try again.');};
 
-  const studentUser=s=>({kind:'student',nick:s.nick,className:get('SELECT name FROM classes WHERE id=?',s.class).name,progress:{...JSON.parse(s.progress),best:s.best}});
+  const studentUser=s=>({kind:'student',nick:s.nick,className:get('SELECT name FROM classes WHERE id=?',s.class).name,progress:full(s)});
   const userOf=se=>{if(!se)return null;if(se.kind==='teacher'){const t=get('SELECT username FROM teachers WHERE id=?',se.uid);return t?{kind:'teacher',username:t.username}:null;}const s=get('SELECT * FROM students WHERE id=?',se.uid);return s?studentUser(s):null;};
   const session=(c,kind,uid,keep)=>{if(c.token)run('DELETE FROM sessions WHERE token=?',sha(c.token));const t=randomBytes(32).toString('base64url'),life=keep?30*DAY:10*HOUR;run('INSERT INTO sessions VALUES(?,?,?,?)',sha(t),kind,uid,now()+life);c.cookie=`sc=${t}; Path=/; HttpOnly; SameSite=Strict${secure?'; Secure':''}${keep?`; Max-Age=${30*DAY/1000}`:''}`;};
   async function check(table,row,secret,wrong){ // five misses lock the account, and each further five double the wait
@@ -84,14 +91,19 @@ export function createApp({dbPath=':memory:',invite='',secure=true,trustProxy=fa
     },
     'POST logout'(c){if(c.token)run('DELETE FROM sessions WHERE token=?',sha(c.token));c.cookie='sc=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0';return {ok:true};},
     'PUT save'(c,b){const s=pupil(c);run('UPDATE students SET progress=?,seen=? WHERE id=?',JSON.stringify(merge(JSON.parse(s.progress),b)),now(),s.id);return {ok:true};},
-    'POST run'(c){const s=pupil(c),id=randomBytes(12).toString('hex');run('DELETE FROM runs WHERE student=?',s.id);run('INSERT INTO runs VALUES(?,?,?)',id,s.id,now());return {run:id};},
-    'POST score'(c,b){ // the server timed the run too, so a made-up time is refused
-      const s=pupil(c),r=get('SELECT * FROM runs WHERE id=? AND student=?',text(b.run,40),s.id)||no(400,'That run was not recorded, so it is not on the class board.');
-      run('DELETE FROM runs WHERE id=?',r.id);const ms=int(b.ms,1,HOUR),took=now()-r.started;
-      if(ms===null||ms<minRun||Math.abs(took-ms)>4000)no(400,'That time could not be confirmed, so it is not on the class board.');
-      run('UPDATE students SET best=? WHERE id=? AND (best IS NULL OR best>?)',ms,s.id,ms);return {ok:true};
+    'POST run'(c,b){const s=pupil(c),g=text(b.game,20);if(!GAME_IDS.includes(g))no(400,'That mini-game was not found.');const id=randomBytes(12).toString('hex');run('DELETE FROM plays WHERE student=?',s.id);run('INSERT INTO plays VALUES(?,?,?,?)',id,s.id,g,now());return {run:id};},
+    'POST score'(c,b){ // the server timed the game too, so a made-up score is refused
+      const s=pupil(c),r=get('SELECT * FROM plays WHERE id=? AND student=?',text(b.run,40),s.id)||no(400,'That game was not recorded, so it was not saved.');
+      run('DELETE FROM plays WHERE id=?',r.id);const g=GAMES[r.game],v=int(b.score,g.low?1:0,g.max),took=now()-r.started;
+      // a time may be longer than the clock because of penalties, but never shorter
+      if(v===null||took<g.secs*1000-1500||g.low&&(v<g.secs*1000||v<took-4000||v>took+(r.game==='dash'?4000:g.max)))no(400,'That score could not be confirmed, so it was not saved.');
+      const old=get('SELECT score FROM scores WHERE student=? AND game=?',s.id,r.game)?.score;if(better(r.game,v,old))run('INSERT OR REPLACE INTO scores VALUES(?,?,?)',s.id,r.game,v);return {ok:true};
     },
-    'GET scores'(c){const s=pupil(c);return {scores:all('SELECT id,nick,best FROM students WHERE class=? AND best IS NOT NULL ORDER BY best LIMIT 10',s.class).map(r=>({nick:r.nick,ms:r.best,you:r.id===s.id}))};},
+    'GET scores'(c){ // one board for XP and one for each mini-game: the top ten, and your own place if you are lower
+      const s=pupil(c),all_=all('SELECT id,nick,progress FROM students WHERE class=?',s.class).map(q=>({id:q.id,nick:q.nick,p:full(q)}));
+      const board=(f,low)=>{const l=all_.map(q=>({nick:q.nick,score:f(q),you:q.id===s.id})).filter(q=>q.score!=null).sort((a,b)=>low?a.score-b.score:b.score-a.score).map((q,i,a)=>({rank:a.findIndex(z=>z.score===q.score)+1,...q}));return l.filter((q,i)=>i<10||q.you);};
+      return {boards:{xp:board(q=>tally(q.p).xp||null),...Object.fromEntries(GAME_IDS.map(g=>[g,board(q=>q.p.games[g],GAMES[g].low)]))}};
+    },
     async 'POST teacher/signup'(c,b){
       limit(c.ip,'invite',10);const a=Buffer.from(sha(text(b.invite))),z=Buffer.from(sha(invite));
       if(!invite||!timingSafeEqual(a,z))no(403,invite?'That invitation code is not right.':'Teacher accounts are switched off on this site.');
@@ -101,7 +113,7 @@ export function createApp({dbPath=':memory:',invite='',secure=true,trustProxy=fa
       session(c,'teacher',id,false);return {user:{kind:'teacher',username:u}};
     },
     async 'POST teacher/login'(c,b){limit(c.ip,'login',120);const t=get('SELECT * FROM teachers WHERE username=?',text(b.username,40));await check('teachers',t,typeof b.password==='string'?b.password.slice(0,200):'','That username and password do not match.');session(c,'teacher',t.id,false);return {user:{kind:'teacher',username:t.username}};},
-    'GET classes'(c){const t=teacher(c);return {classes:all('SELECT id,name,code,open FROM classes WHERE teacher=? ORDER BY name',t.id).map(k=>({...k,open:!!k.open,students:all('SELECT id,nick,progress,best,seen FROM students WHERE class=? ORDER BY nick',k.id).map(s=>{const p=JSON.parse(s.progress);return {id:s.id,nick:s.nick,stamps:p.stamps?.length||0,checks:p.checks||{},best:s.best,seen:s.seen};})}))};},
+    'GET classes'(c){const t=teacher(c);return {classes:all('SELECT id,name,code,open FROM classes WHERE teacher=? ORDER BY name',t.id).map(k=>({...k,open:!!k.open,students:all('SELECT id,nick,progress,seen FROM students WHERE class=? ORDER BY nick',k.id).map(s=>{const p=full(s),t=tally(p);return {id:s.id,nick:s.nick,stamps:p.stamps?.length||0,checks:p.checks||{},xp:t.xp,title:t.title,games:p.games,seen:s.seen};})}))};},
     'POST class'(c,b){const t=teacher(c),n=text(b.name,40)||no(400,'Give the class a name.');if(get('SELECT COUNT(*) n FROM classes WHERE teacher=?',t.id).n>=40)no(403,'You already have 40 classes. Delete one first.');for(let i=0;;i++)try{run('INSERT INTO classes(teacher,name,code,created) VALUES(?,?,?,?)',t.id,n,newCode(),now());return {ok:true};}catch(e){if(i>5)throw e;}},
     'POST class/open'(c,b){run('UPDATE classes SET open=? WHERE id=?',b.open?1:0,ownClass(c,b.id).id);return {ok:true};},
     'POST class/delete'(c,b){const k=ownClass(c,b.id);run("DELETE FROM sessions WHERE kind='student' AND uid IN (SELECT id FROM students WHERE class=?)",k.id);run('DELETE FROM classes WHERE id=?',k.id);return {ok:true};},

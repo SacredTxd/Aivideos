@@ -35,6 +35,7 @@ export const SPOTS={ // at: [x, floor height, z, turn], ring: [x, z], all in the
   shield:S('launch',[-20,0,13,0],[-20,15.9]),
   solar:S('launch',[20,0,12,0],[20,15]),
   radio:S('launch',[-1.3,26,0,P/2],[.35,0],{r:.45,cabin:1}),
+  lander:S('launch',[19,0,43.6,0],[19,46.5]), // a mini-game, not a station
   // the deep sea hall, floor by floor
   gauge:S('sea',[7,0,10.9,0],[7,13.8]),
   hull:S('sea',[7,0,23.4,P],[7,20.4]),
@@ -57,6 +58,12 @@ export const SPOTS={ // at: [x, floor height, z, turn], ring: [x, z], all in the
   pandan:S('isle',[-19.4,G0,25.3,P],[-19.4,22.6]),
   pond:S('isle',[24.5,G0,31.9,0],[24.5,34.6])
 };
+// gold rings: where each mini-game is played. The exhibit it uses is the one with the same name
+export const PLAY={seesaw:['isle',[-4.4,G0,32]],sonar:['sea',[-10.7,0,20.2]],ballast:['sea',[2.8,-5,14.2]],lander:['launch',[19,0,46.5]]};
+// lost things to find: id, hall, [x, height of the floor, z]
+export const FINDS=[['tag1','hangar',[0,FY,rowZ(15)]],['tag2','hangar',[-20,0,22]],['tag3','hangar',[20,0,-24]],
+  ['patch1','launch',[-28,0,-16]],['patch2','launch',[15,0,-26.5]],['patch3','launch',[27,0,41]],
+  ['bottle1','sea',[-20.5,0,-18]],['bottle2','sea',[20.5,-5,18.5]],['bottle3','sea',[-20,-10,-15]],['bottle4','sea',[19.5,-15,19]]];
 // people who give out the quests
 export const GUIDES={isle:[3.6,16.6],hangar:[21.8,-13.5],launch:[4.2,47],sea:[22.5,17]};
 // lifts: x and z of the shaft, and the floors they stop at

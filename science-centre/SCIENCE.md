@@ -85,6 +85,13 @@ Every explanation, number, question and answer in the 35 exhibits was checked ag
 - In the pandan station the air is still, time is speeded up, and the effect of temperature is made larger so that it can be seen. The station says this.
 - The pond has one food chain. Real ponds have many links, and the station says so.
 
+**Mini-games**
+
+- Balance it uses moment = force × perpendicular distance from the pivot, with the beam balanced on its own. Every load balances with the 300 N crate at a whole number of 0.1 m marks. Worked example: 450 N at 1.2 m gives 540 N m, so the crate goes at 540 ÷ 300 = 1.8 m.
+- Find the seabed uses depth = 1500 × echo time ÷ 2, the same as the sonar station. Every depth is a multiple of 75 m, so the echo time shown to 0.1 s gives the exact answer. Worked example: 2.6 s gives 1500 × 2.6 ÷ 2 = 1950 m.
+- Hold the depth uses the same model submarine as the ballast station.
+- Moon landing uses a 2000 kg lander where g = 1.6 N/kg, so its weight is 3200 N. Resultant force = weight − thrust, and acceleration = resultant force ÷ mass. The mass stays the same as fuel burns, which is not true of a real lander. The thrust goes up to 8000 N. Fuel use is a model value, proportional to thrust. There is no air on the Moon, so there is no air resistance.
+
 ## Marked as beyond the syllabus
 
 Upthrust, the way gas volume depends on pressure, absorption of light by colour, shields that burn away, food made from chemicals at vents, and the a.c. motor.
