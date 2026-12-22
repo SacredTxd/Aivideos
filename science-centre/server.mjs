@@ -10,11 +10,11 @@ import {fileURLToPath} from 'node:url';
 import {dirname,join,extname,normalize} from 'node:path';
 import {cleanAvatar} from './public/avatar.js';
 import {validNick} from './public/names.js';
+import {STAMP_IDS as STAMPS,CHECK_IDS as CHECKS} from './public/stations.js';
 
 const PUBLIC=join(dirname(fileURLToPath(import.meta.url)),'public');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary'};
 const CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
-const STAMPS=['hall','meet','bota','chem','glide','dash','roof'],CHECKS=['indicator'];
 const kdf=promisify(scrypt),sha=t=>createHash('sha256').update(t).digest('hex');
 const hash=async s=>{const salt=randomBytes(16);return salt.toString('hex')+':'+(await kdf(s,salt,32)).toString('hex');};
 const DUMMY=await hash('nobody');
@@ -100,7 +100,7 @@ export function createApp({dbPath=':memory:',invite='',secure=true,trustProxy=fa
       session(c,'teacher',id,false);return {user:{kind:'teacher',username:u}};
     },
     async 'POST teacher/login'(c,b){limit(c.ip,'login',120);const t=get('SELECT * FROM teachers WHERE username=?',text(b.username,40));await check('teachers',t,typeof b.password==='string'?b.password.slice(0,200):'','That username and password do not match.');session(c,'teacher',t.id,false);return {user:{kind:'teacher',username:t.username}};},
-    'GET classes'(c){const t=teacher(c);return {classes:all('SELECT id,name,code,open FROM classes WHERE teacher=? ORDER BY name',t.id).map(k=>({...k,open:!!k.open,students:all('SELECT id,nick,progress,best,seen FROM students WHERE class=? ORDER BY nick',k.id).map(s=>{const p=JSON.parse(s.progress);return {id:s.id,nick:s.nick,stamps:p.stamps?.length||0,check:p.checks?.indicator||null,best:s.best,seen:s.seen};})}))};},
+    'GET classes'(c){const t=teacher(c);return {classes:all('SELECT id,name,code,open FROM classes WHERE teacher=? ORDER BY name',t.id).map(k=>({...k,open:!!k.open,students:all('SELECT id,nick,progress,best,seen FROM students WHERE class=? ORDER BY nick',k.id).map(s=>{const p=JSON.parse(s.progress);return {id:s.id,nick:s.nick,stamps:p.stamps?.length||0,checks:p.checks||{},best:s.best,seen:s.seen};})}))};},
     'POST class'(c,b){const t=teacher(c),n=text(b.name,40)||no(400,'Give the class a name.');if(get('SELECT COUNT(*) n FROM classes WHERE teacher=?',t.id).n>=40)no(403,'You already have 40 classes. Delete one first.');for(let i=0;;i++)try{run('INSERT INTO classes(teacher,name,code,created) VALUES(?,?,?,?)',t.id,n,newCode(),now());return {ok:true};}catch(e){if(i>5)throw e;}},
     'POST class/open'(c,b){run('UPDATE classes SET open=? WHERE id=?',b.open?1:0,ownClass(c,b.id).id);return {ok:true};},
     'POST class/delete'(c,b){const k=ownClass(c,b.id);run("DELETE FROM sessions WHERE kind='student' AND uid IN (SELECT id FROM students WHERE class=?)",k.id);run('DELETE FROM classes WHERE id=?',k.id);return {ok:true};},

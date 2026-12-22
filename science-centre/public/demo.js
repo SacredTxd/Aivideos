@@ -3,7 +3,7 @@
 import {validNick} from './names.js';
 const K='sc-demo',now=Date.now();
 let d;try{d=JSON.parse(localStorage.getItem(K));}catch(e){}
-d??={who:null,n:10,classes:[{id:1,name:'Sample class',code:'DEMO24',open:true}],students:[['Cosmic Hornbill 41',5,{tries:1,ok:1},71400,0],['Quiet Pangolin 18',4,{tries:2,ok:1},83900,1],['Brave Otter 63',2,{tries:3,ok:0},null,1],['Lunar Gecko 77',3,{tries:0,ok:0},96200,4]].map(([nick,st,check,best,ago],i)=>({id:i+1,cls:1,nick,seen:now-ago*864e5,progress:{stage:0,got:[],stamps:Array(st).fill('x'),checks:{indicator:check},best}}))};
+d??={who:null,n:10,classes:[{id:1,name:'Sample class',code:'DEMO24',open:true}],students:[['Cosmic Hornbill 41',5,{tries:1,ok:1},71400,0],['Quiet Pangolin 18',4,{tries:2,ok:1},83900,1],['Brave Otter 63',2,{tries:3,ok:0},null,1],['Lunar Gecko 77',3,{tries:0,ok:0},96200,4]].map(([nick,st,check,best,ago],i)=>({id:i+1,cls:1,nick,seen:now-ago*864e5,progress:{stage:0,got:[],stamps:Array(st).fill('x'),checks:{indicator:check,...(st>3?{hole:{tries:1,ok:1},belt:{tries:3,ok:1},alloy:{tries:2,ok:0}}:{})},best}}))};
 const keep=()=>{try{localStorage.setItem(K,JSON.stringify(d));}catch(e){}},code=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const user=()=>{if(d.who==='teacher')return {kind:'teacher',username:'Preview teacher'};const s=d.students.find(s=>s.id===d.who);return s?{kind:'student',nick:s.nick,className:d.classes.find(c=>c.id===s.cls)?.name,progress:s.progress}:null;};
 export async function demo(method,path,b={}){
@@ -18,7 +18,7 @@ export async function demo(method,path,b={}){
     case 'run':r={run:1};break;
     case 'score':if(s)s.progress.best=Math.min(s.progress.best??1e9,b.ms);break;
     case 'scores':r={scores:d.students.filter(q=>q.cls===s?.cls&&q.progress.best!=null).sort((a,b)=>a.progress.best-b.progress.best).slice(0,10).map(q=>({nick:q.nick,ms:q.progress.best,you:q===s}))};break;
-    case 'classes':r={classes:d.classes.map(c=>({...c,students:d.students.filter(q=>q.cls===c.id).map(q=>({id:q.id,nick:q.nick,stamps:q.progress.stamps?.length||0,check:q.progress.checks?.indicator,best:q.progress.best,seen:q.seen}))}))};break;
+    case 'classes':r={classes:d.classes.map(c=>({...c,students:d.students.filter(q=>q.cls===c.id).map(q=>({id:q.id,nick:q.nick,stamps:q.progress.stamps?.length||0,checks:q.progress.checks||{},best:q.progress.best,seen:q.seen}))}))};break;
     case 'class':d.classes.push({id:++d.n,name:b.name,code:Math.random().toString(36).slice(2,8).toUpperCase(),open:true});break;
     case 'class/open':d.classes.find(c=>c.id===b.id).open=b.open;break;
     case 'class/delete':d.classes=d.classes.filter(c=>c.id!==b.id);d.students=d.students.filter(q=>q.cls!==b.id);break;

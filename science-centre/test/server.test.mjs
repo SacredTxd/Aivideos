@@ -49,3 +49,7 @@ test('requests from other sites and odd paths are refused',async()=>{
   for(const p of ['/..%2fserver.mjs','/%2e%2e/server.mjs','/../data/centre.db','/nope.js'])assert.equal((await fetch(base+p)).status,404);
   assert.equal((await fetch(base+'/%')).status,400);assert.match((await fetch(base+'/')).headers.get('content-security-policy'),/script-src 'self';/);});
 test('merging never loses progress',()=>{const m=merge({stage:4,got:[1],stamps:['chem'],checks:{indicator:{tries:2,ok:1}}},{stage:1,got:[2,9],stamps:'x',checks:{indicator:{tries:1,ok:0}},avatar:{skin:99}});assert.deepEqual(m,{stage:4,got:[1,2],stamps:['chem'],checks:{indicator:{tries:2,ok:1}},avatar:null});});
+test('hangar results are saved and the teacher sees them, and made-up stations are dropped',async()=>{
+  const {c,k}=await teacher('una'),j=await join(k,'Calm Heron 44');
+  await api(j.c,'PUT','save',{stage:0,got:[],stamps:['hole','crew','nope'],checks:{hole:{tries:3,ok:1},belt:{tries:2,ok:0},nope:{tries:1,ok:1}}});
+  const s=(await api(c,'GET','classes')).classes[0].students[0];assert.equal(s.stamps,2);assert.deepEqual(Object.keys(s.checks).sort(),['belt','hole']);assert.equal(s.checks.hole.ok,1);assert.equal(s.checks.belt.tries,2);});

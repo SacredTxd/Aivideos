@@ -1,6 +1,7 @@
 // Sign-in, class joining, the teacher's class page, and saving. Talks to server.mjs.
 // If there is no server (the private preview page), demo.js stands in and the page says so.
 import {nickname} from './names.js';
+import {CHECK_NAMES,CHECK_IDS} from './stations.js';
 const $=s=>document.querySelector(s);
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids.filter(k=>k!=null));return e;};
 const real=async(method,path,body)=>{
@@ -60,6 +61,9 @@ export async function startAccount(game){
   const teach=path=>async v=>{const r=await call('POST',path,v);if(r.user){setUser(r.user);view('classes');}return r;};
   const clock=ms=>ms==null?'None yet':`${Math.floor(ms/60000)}:${(ms%60000/1000).toFixed(1).padStart(4,'0')}`;
   const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<=0?'Today':d===1?'Yesterday':`${d} days ago`;};
+  // how many stations are passed, opening to show each one and the number of tries it took
+  const results=ch=>{const n=CHECK_IDS.filter(i=>ch[i]?.ok).length,tried=CHECK_IDS.filter(i=>ch[i]);if(!tried.length)return `0 of ${CHECK_IDS.length}`;
+    return h('details',{},h('summary',{},`${n} of ${CHECK_IDS.length}`),h('ul',{},...tried.map(i=>h('li',{},`${CHECK_NAMES[i]}: ${ch[i].ok?'passed':'not passed yet'}, ${ch[i].tries} ${ch[i].tries===1?'try':'tries'}`))));};
   async function classes(msg){
     const r=await call('GET','classes');if(r.error){box.replaceChildren(h('h2',{},'Your classes'),h('p',{className:'err'},r.error));return;}
     const act=async(path,body,m)=>{const q=await call('POST',path,body);classes(q.error||m||(q.pin?`New PIN for ${q.nick}: ${q.pin}. Write it down now, it is not shown again.`:''));};
@@ -69,7 +73,7 @@ export async function startAccount(game){
     box.replaceChildren(h('h2',{},'Your classes'),h('p',{className:'notice',role:'status',hidden:!msg},msg||''),add,...r.classes.map(c=>h('section',{className:'class'},
       h('div',{className:'classhead'},h('h3',{},c.name),h('span',{className:'code'},c.code),h('span',{className:'note'},c.open?'Students can join with this code.':'Joining is closed. Students who joined can still sign in.')),
       h('div',{className:'row'},h('button',{className:'opt',onclick:()=>act('class/open',{id:c.id,open:!c.open})},c.open?'Close joining':'Open joining'),danger('Delete class','Press again to delete all its data',()=>act('class/delete',{id:c.id},`${c.name} and its student data were deleted.`))),
-      c.students.length?h('div',{className:'scroll'},h('table',{},h('thead',{},h('tr',{},...['Nickname','Stamps','Indicator station','Island dash','Last seen',''].map(t=>h('th',{},t)))),h('tbody',{},...c.students.map(s=>h('tr',{},h('td',{},s.nick),h('td',{},String(s.stamps)),h('td',{},s.check?.ok?`Passed, ${s.check.tries} ${s.check.tries===1?'try':'tries'}`:s.check?.tries?`${s.check.tries} tries, not passed`:'Not started'),h('td',{},clock(s.best)),h('td',{},ago(s.seen)),h('td',{className:'acts'},danger('New PIN','Press again',()=>act('student/pin',{id:s.id})),danger('Remove','Press again',()=>act('student/delete',{id:s.id},`${s.nick} was removed.`)))))))):h('p',{},'No students have joined yet.'))),
+      c.students.length?h('div',{className:'scroll'},h('table',{},h('thead',{},h('tr',{},...['Nickname','Stamps','Stations passed','Island dash','Last seen',''].map(t=>h('th',{},t)))),h('tbody',{},...c.students.map(s=>h('tr',{},h('td',{},s.nick),h('td',{},String(s.stamps)),h('td',{},results(s.checks)),h('td',{},clock(s.best)),h('td',{},ago(s.seen)),h('td',{className:'acts'},danger('New PIN','Press again',()=>act('student/pin',{id:s.id})),danger('Remove','Press again',()=>act('student/delete',{id:s.id},`${s.nick} was removed.`)))))))):h('p',{},'No students have joined yet.'))),
       r.classes.length?h('p',{className:'note'},'Only nicknames are stored. Keep your own list of who is who, away from this site.'):h('p',{},'Add a class to get a code your students can join with.'));
   }
   function view(v){game.open('acct');$('#acct').classList.toggle('wide',v==='classes');box.replaceChildren();views[v]();}

@@ -1,6 +1,6 @@
 # Virtual science centre
 
-A 3D science museum on an island. Students join a class with a code and a nickname, design a character, explore, finish quests and stations, and race classmates in the island dash.
+A 3D science museum on an island. Students join a class with a code and a nickname, design a character, explore, finish quests and stations, and race classmates in the island dash. The yellow door at the back of the museum opens the Aviation hangar, where six hands-on stations sit in and around an airliner.
 
 ## Run it
 
@@ -38,6 +38,9 @@ Teachers keep their own list of which student has which nickname, away from the 
 ## Files
 
 - `public/game.js`: world, movement, quests, stations, character creator, island dash
+- `public/stations.js`: all hangar station wording, diagrams and questions. Edit this file to change the text or the answers.
+- `public/hangar.js`: the hangar, airliner and cabin
+- `public/rigs.js`: the six working exhibits
 - `public/avatar.js`, `public/names.js`: character choices and nicknames, shared by the page and the server
 - `public/account.js`: sign-in screens, teacher page, saving
 - `public/demo.js`: pretend server, used only when the page runs without the real one
@@ -45,3 +48,13 @@ Teachers keep their own list of which student has which nickname, away from the 
 - `public/three.module.min.js`: three.js r170, MIT licence
 
 Graphics start at full and switch to light (low-poly) on a computer without a graphics chip or when the frame rate stays low. Settings can force either.
+
+## Science in the hangar
+
+The stations follow the owner's brief. Some values in the models are simplified for teaching, and these need the owner's sign-off:
+
+- Outside pressure uses the standard atmosphere. Cabin pressure follows it down to 75 kPa, then holds.
+- Drag is proportional to speed squared, and time runs ten times faster at the engine station so that it settles in seconds.
+- The pushes that make the pure metal (24%) and the alloy (82%) slide are for comparison only.
+- The blood oxygen gauge shows the direction of the change, not a medical value.
+- The oxygen counts (21 molecules in a breath at sea level) stand for the 21% share.
