@@ -12,7 +12,7 @@ export function archway(k,B,cls,col,x,z,len,h,dir='x',hw=1.8,spring=3.7,d=.5){
 }
 // paving under the halls, and the runway out at sea. It is seen from everywhere outside.
 export function buildCampus(k,B){
-  const c='#aba89d';CAMPUS.forEach(([x0,x1,z0,z1],i)=>{if(i<3)B.box('matte',c,x1-x0,6,z1-z0,(x0+x1)/2,FL-3.004-i*.003,(z0+z1)/2);});
+  const c='#aba89d';CAMPUS.forEach(([x0,x1,z0,z1],i)=>{if(i!==3)B.box('matte',c,x1-x0,6,z1-z0,(x0+x1)/2,FL-3.004-i*.003,(z0+z1)/2);});
   const [x0,x1,z0,z1]=CAMPUS[3],[a,b,p,q]=PIT;for(const [u,v,w,e] of [[x0,a,z0,z1],[b,x1,z0,z1],[a,b,z0,p],[a,b,q,z1]])if(v-u>.01)B.box('matte',c,v-u,6,e-w,(u+v)/2,FL-3.013,(w+e)/2);
   // outsides of the halls: the deep sea hall is a low building with a curved roof
   const mx=(a+b)/2,mz=(p+q)/2,w=b-a,d=q-p;B.box('matte','roof',w+1,.5,d+1,mx,FL+8.7,mz);for(let i=0;i<9;i++)B.add('gloss',i%2?'#3f7f88':'#58979d',new k.T.CylinderGeometry(3,3,d+1.2,k.S.look?18:8,1,false,-Math.PI/2,Math.PI),k.mat4(a+w*(i+.5)/9,FL+8.8,mz,0,Math.PI/2,0,[1.06,1,1]));

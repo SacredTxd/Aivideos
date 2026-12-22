@@ -13,8 +13,8 @@ export const LEVELS=[[0,'Visitor'],[60,'Explorer'],[180,'Investigator'],[360,'Ju
 // Main subject of each station, from the first syllabus topic in the brief.
 export const SUBJECT={
   Physics:['hole','fog','ears','engine','belt','wing','liftoff','exhaust','weigh','shield','radio','solar','gauge','hull','ballast','diver','light','warm','sonar','vent','seesaw','swing','hotbench','motor'],
-  Chemistry:['alloy','burn','fuel','shells','indicator','pandan'],
-  Biology:['mask','coral','seagrass','chain','pond']};
+  Chemistry:['alloy','burn','fuel','shells','indicator','pandan','titrate','flame','metals','electro','tower','rates','chroma'],
+  Biology:['mask','coral','seagrass','chain','pond','enzyme','villi','breathe','sacs','heart','eye','reflex']};
 
 // Mini-games. low: true means a lower score is better (a time in milliseconds). Otherwise it is points out of 1000.
 // medals: scores for bronze, silver and gold. secs: the shortest time a real game can take, so the server can refuse made-up scores.
@@ -27,6 +27,10 @@ export const GAMES={
     rules:['Keep the submarine between the green lines for 60 seconds.','Turn the valve to let water in. Work the pump to blow it out.','The lines move every 12 seconds. The longer you stay between them, the more points you get.']},
   lander:{name:'Moon landing',where:'Next to the viewing rail at the launch pad',medals:[400,700,880],secs:20,max:1000,
     rules:['Push the lever to change the thrust. The lander weighs 3200 N on the Moon.','Touch down at 2 m/s or slower.','Three landings. Softer landings and more fuel left score more. A crash scores nothing.']},
+  heart:{name:'Keep the beat',where:'At the beating heart in the chest of the human body hall',medals:[500,750,900],secs:40,max:1000,
+    rules:['Press Squeeze each time a mark reaches the gold line.','The heart starts at rest, speeds up for a sprint, then slows down again.','The closer you are to each beat, the more points you get. Extra squeezes lose points.']},
+  titrate:{name:'End point',where:'At the titration bench in the chemistry lab',medals:[400,650,850],secs:15,max:1000,
+    rules:['Each flask needs a different volume of acid. Open the tap and keep swirling.','Close the tap at the first orange that lasts, then press End point.','Three titrations. Being close matters most, then being quick.']},
   dash:{name:'Island dash',where:'From the board by the fountain',low:true,medals:[120000,80000,60000],secs:20,max:3600000}
 };
 export const GAME_IDS=Object.keys(GAMES);
@@ -61,10 +65,23 @@ export const QUESTS={
     {id:'reef',name:'The sunlit reef',goal:'Go down one floor and pass the four stations there.',need:['c:ballast','c:coral','c:seagrass','c:shells'],say:['One floor down is the sunlit reef. Dive with the ballast tanks, then look after the coral, the seagrass and the shells.']},
     {id:'dark',name:'The twilight zone',goal:'Pass the three stations on the third floor.',need:['c:light','c:diver','c:warm'],say:['Below the reef the light fades. There are three stations down there.']},
     {id:'deep',name:'All the way down',goal:'Pass the food chain and the vent on the lowest floor.',need:['c:chain','c:vent'],say:['Two stations are left, right at the bottom. Mind the dark.']},
-    {id:'bottle',name:'Messages in bottles',goal:'Find a bottle on each of the four floors.',need:['f:sea'],say:['Someone has left a message in a bottle on every floor. Bring me all four.']}]
+    {id:'bottle',name:'Messages in bottles',goal:'Find a bottle on each of the four floors.',need:['f:sea'],say:['Someone has left a message in a bottle on every floor. Bring me all four.']}],
+  body:[
+    {id:'meal',name:'Follow that meal',goal:'Digest a meal in the stomach, then absorb it in the small intestine.',need:['c:enzyme','c:villi'],say:['Follow a meal for me. Digest it in the stomach, then see it absorbed in the small intestine.']},
+    {id:'breath',name:'Take a breath',goal:'Work the lungs, then swap gases at the air sac.',need:['c:breathe','c:sacs'],say:['Now to the chest. Take a breath with the big lungs, then find out where the oxygen goes.']},
+    {id:'quick',name:'Quick thinking',goal:'Focus the eye and complete the reflex arc.',need:['c:eye','c:reflex'],say:['Up in the head there are two more. Focus the eye, then find out how your hand moves before you think.']},
+    {id:'beat',name:'In good heart',goal:'Pass the beating heart, then win a medal at Keep the beat.',need:['c:heart','m:heart'],say:['My favourite part. Work the heart by hand, then see if you can keep it in time through a sprint.']},
+    {id:'film',name:'Missing X-rays',goal:'Find the three X-ray films in the body.',need:['f:body'],say:['Three X-ray films have gone missing somewhere between the mouth and the brain. Could you look?']}],
+  chem:[
+    {id:'who',name:'Name that ink',goal:'Separate the green ink and name the two mystery salts.',need:['c:chroma','c:flame'],say:['Two mysteries for you. Find out what is in the green ink, then name my two unlabelled salts.']},
+    {id:'react',name:'Fast and slow',goal:'Rank the metals and win the reaction race.',need:['c:metals','c:rates'],say:['Now make something happen. Rank the metals in acid, then find out how to speed up a reaction.']},
+    {id:'split',name:'Take it apart',goal:'Split water with electricity and separate crude oil.',need:['c:electro','c:tower'],say:['Next, take things apart. Split water with electricity, then separate crude oil at the tower.']},
+    {id:'exact',name:'To the last drop',goal:'Pass the titration bench, then win a medal at End point.',need:['c:titrate','m:titrate'],say:['A steady hand now. Find the strength of my acid, then try for a medal at End point.']},
+    {id:'tiles',name:'Missing elements',goal:'Find the three missing element tiles.',need:['f:chem'],say:['Three tiles have come off the periodic table. One of them is high up. Can you bring them back?']}],
+ optic:[],power:[]
 };
 export const QUEST_IDS=Object.values(QUESTS).flat().map(q=>q.id);
-export const LOST={hangar:'Luggage tag',launch:'Mission patch',sea:'Message in a bottle'};
+export const LOST={hangar:'Luggage tag',launch:'Mission patch',sea:'Message in a bottle',body:'X-ray film',chem:'Element tile',optic:'Coloured filter',power:'Spare fuse'};
 export const FIND_IDS=FINDS.map(f=>f[0]);
 
 const okAll=(p,ids)=>ids.every(i=>p.checks?.[i]?.ok);
