@@ -57,6 +57,8 @@ h1, h2, h3, p { margin: 0; }
 .vsc-stage { z-index: 4; }
 .vsc-modal { z-index: 6; display: grid; place-items: center; padding: calc(1rem + var(--safe-t)) calc(1rem + var(--safe-r)) calc(1rem + var(--safe-b)) calc(1rem + var(--safe-l)); background: rgba(12, 20, 38, 0.5); backdrop-filter: blur(6px); pointer-events: auto; }
 .vsc-modal.is-clear { background: none; backdrop-filter: none; pointer-events: none; place-items: center end; }
+/* the title screen lets more of the world show through */
+.vsc-modal.is-title { background: radial-gradient(ellipse at 50% 46%, rgba(12, 20, 38, 0.66) 0%, rgba(12, 20, 38, 0.4) 46%, rgba(12, 20, 38, 0.16) 100%); backdrop-filter: blur(2px); }
 /* the HUD steps back while a panel is open */
 .vsc-paused .vsc-hud { opacity: 0; pointer-events: none; }
 .vsc-paused .vsc-hud > * { pointer-events: none; }

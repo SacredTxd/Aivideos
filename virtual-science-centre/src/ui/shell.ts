@@ -91,7 +91,7 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
       !panel.bare && h('header', { class: 'vsc-panel-head' }, h('h2', { text: panel.title }), h('button', { class: 'vsc-icon-btn', attrs: { 'aria-label': 'Close', 'data-test': 'panel-close' }, on: { click: close } }, icon(CLOSE))),
       body,
     );
-    modal.className = `vsc-layer vsc-modal${panel.seeThrough ? ' is-clear' : ''}`;
+    modal.className = `vsc-layer vsc-modal${panel.seeThrough ? ' is-clear' : ''}${panel.bare ? ' is-title' : ''}`;
     fill(modal, frame);
     modal.hidden = false;
     root.classList.add('vsc-paused');
@@ -122,6 +122,9 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
       e.stopPropagation();
       close();
     }
+    // M closes the map it opened (Tab is left alone inside a panel: it moves the focus there)
+    const typing = /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName);
+    if (e.code === 'KeyM' && current === 'map' && !typing && !e.repeat) close();
   });
 
   function toast(t: Toast): void {

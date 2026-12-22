@@ -12,5 +12,6 @@ export default tseslint.config(
       'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
-  { files: ['tools/**', '*.config.*'], languageOptions: { globals: { process: 'readonly', console: 'readonly' } } },
+  // helper scripts run in Node and pass functions to the browser, so undefined-name checks only add noise there
+  { files: ['tools/**', 'dev/**', '*.config.*'], rules: { 'no-undef': 'off' } },
 );

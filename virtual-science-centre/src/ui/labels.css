@@ -1,0 +1,12 @@
+/* Name tags pinned to places in the world. */
+
+.vsc-hud > .vsc-tags { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.vsc-hud > .vsc-tags { transition: opacity 0.2s ease; }
+.vsc-hud.has-banner > .vsc-tags { opacity: 0; }
+.vsc-tag { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; max-width: 15rem; padding: 0.2rem 0.7rem 0.28rem; border-radius: 0.6rem; background: var(--glass); color: var(--on-glass); text-align: center; line-height: 1.2; white-space: nowrap; will-change: transform; pointer-events: none; }
+.vsc-tag strong { font-weight: 700; font-size: 0.95rem; }
+.vsc-tag span { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); }
+.vsc-tag.is-herb { background: rgba(21, 96, 62, 0.82); }
+.vsc-tag.is-gateway strong { font-family: var(--display); font-weight: 800; font-size: 1.05rem; }
+.vsc-tag.is-station { background: rgba(7, 78, 100, 0.85); white-space: normal; text-wrap: balance; flex-direction: column-reverse; }
+.vsc-tag.is-station span { color: #9fe6f7; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.68rem; }

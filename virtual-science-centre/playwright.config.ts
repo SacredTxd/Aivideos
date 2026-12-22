@@ -10,7 +10,8 @@ const all = [
 ];
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 180_000,
+  // generous: the tests draw the whole campus with a software renderer
+  timeout: 300_000,
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],

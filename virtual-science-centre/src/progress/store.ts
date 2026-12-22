@@ -92,6 +92,11 @@ export class ProgressStore {
     this.data = this.read();
   }
 
+  /** false when the browser gives no storage, so progress lasts only while the page stays open */
+  get persistent(): boolean {
+    return this.storage !== null;
+  }
+
   private read(): SaveData {
     try {
       const text = this.storage?.getItem(this.key);

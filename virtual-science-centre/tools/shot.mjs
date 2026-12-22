@@ -1,5 +1,4 @@
 // Takes screenshots of the running game with the pre-installed Chromium (software rendering, so slow).
-/* global document, window */
 // usage: node tools/shot.mjs <url> <out.png> [--w 1280] [--h 720] [--step 2] [--wait 1500] [--eval "js"] [--touch]
 // --step advances the game by that many seconds through the test hook, so shots do not depend on the frame rate.
 import { chromium } from 'playwright';

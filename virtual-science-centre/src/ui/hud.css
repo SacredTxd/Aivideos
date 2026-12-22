@@ -1,0 +1,80 @@
+/* The always-on layer while exploring. Built from the tokens in styles.css. */
+
+.vsc-hud { --edge: 0.8rem; }
+.vsc-hud > * { position: absolute; }
+/* a chat or a station has its own interface: the exploring pieces step back */
+.vsc-hud[data-mode='dialogue'] > :is(.hud-quests, .hud-prompt, .hud-hint, .hud-jump, .hud-top),
+.vsc-hud[data-mode='station'] > :is(.hud-quests, .hud-prompt, .hud-hint, .hud-jump, .hud-top, .hud-banner) { opacity: 0; visibility: hidden; pointer-events: none; }
+.vsc-hud > :is(.hud-quests, .hud-top, .hud-prompt, .hud-jump) { transition: opacity 0.25s, visibility 0.25s; }
+
+.hud-eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+
+/* quest tracker */
+.hud-quests { top: calc(var(--edge) + var(--safe-t)); left: calc(var(--edge) + var(--safe-l)); width: min(19rem, 46vw); padding: 0.65rem 0.9rem 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.hud-quest { display: flex; flex-direction: column; gap: 0.1rem; }
+.hud-quest + .hud-quest { padding-top: 0.55rem; border-top: 1px solid rgba(255, 253, 246, 0.2); }
+.hud-quest-title { font-family: var(--display); font-weight: 800; font-size: 1.1rem; line-height: 1.15; }
+.hud-quest-step { display: flex; align-items: flex-start; gap: 0.45rem; font-size: 0.92rem; line-height: 1.3; margin-top: 0.15rem; }
+.hud-quest-step b { margin-left: auto; padding-left: 0.4rem; white-space: nowrap; color: var(--gold); }
+.hud-box { flex: none; width: 0.85rem; height: 0.85rem; margin-top: 0.18rem; border: 2px solid rgba(255, 253, 246, 0.85); border-radius: 0.2rem; }
+.hud-bang { flex: none; display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--gold); color: var(--ink); font-style: normal; font-weight: 800; font-size: 0.85rem; }
+
+/* level chip and buttons */
+.hud-top { top: calc(var(--edge) + var(--safe-t)); right: calc(var(--edge) + var(--safe-r)); display: flex; align-items: stretch; gap: 0.45rem; }
+.hud-level { display: flex; flex-direction: column; justify-content: center; gap: 0.3rem; min-width: 8.5rem; min-height: 2.9rem; padding: 0.35rem 0.85rem 0.45rem; border: 0; text-align: left; cursor: pointer; color: var(--on-glass); }
+.hud-level-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; }
+.hud-level-row strong { font-family: var(--display); font-weight: 800; font-size: 1rem; white-space: nowrap; }
+.hud-level-row span { font-size: 0.85rem; white-space: nowrap; color: var(--gold); font-weight: 700; }
+.hud-level .vsc-bar { height: 0.35rem; background: rgba(255, 253, 246, 0.25); }
+.hud-btn { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 2.9rem; min-height: 2.9rem; padding: 0 0.8rem; border: 0; cursor: pointer; color: var(--on-glass); font-weight: 700; font-size: 0.9rem; }
+.hud-btn:hover, .hud-level:hover, .hud-jump:hover { background: rgba(16, 26, 46, 0.8); }
+:where(.hud-btn, .hud-level, .hud-prompt, .hud-jump):focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* interact prompt */
+.hud-prompt { left: 50%; bottom: calc(5.2rem + var(--safe-b)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; max-width: calc(100vw - 2rem); padding: 0.45rem 1.15rem 0.45rem 0.7rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: 1.05rem; cursor: pointer; box-shadow: 0 0.2rem 0 var(--ink), var(--shadow); animation: hud-rise 0.2s ease-out; }
+.hud-prompt .vsc-kbd { min-width: 1.9rem; height: 1.9rem; border-width: 2px; border-radius: 0.45rem; font-size: 0.95rem; background: var(--gold); border-color: var(--ink); }
+.hud-prompt[data-kind='station'] .vsc-kbd { background: var(--cyan-soft); }
+.hud-prompt-icon { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--gold); }
+.hud-prompt[data-kind='station'] .hud-prompt-icon { background: var(--cyan-soft); }
+.hud-prompt:active { transform: translateX(-50%) translateY(0.14rem); box-shadow: 0 0.06rem 0 var(--ink), var(--shadow); }
+.is-touch .hud-prompt { min-height: 3.6rem; padding: 0.5rem 1.4rem 0.5rem 0.6rem; font-size: 1.1rem; bottom: calc(6.4rem + var(--safe-b)); }
+
+/* touch jump button, above the right thumb */
+.hud-jump { right: calc(1.4rem + var(--safe-r)); bottom: calc(2rem + var(--safe-b)); display: grid; place-items: center; width: 4rem; height: 4rem; border: 2px solid rgba(255, 253, 246, 0.55); border-radius: 50%; color: var(--on-glass); cursor: pointer; }
+
+/* first-time controls hint */
+.hud-hint { left: 50%; bottom: calc(1.1rem + var(--safe-b)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.1rem; max-width: calc(100vw - 1.6rem); padding: 0.55rem 1.1rem; font-size: 0.92rem; transition: opacity 0.6s; pointer-events: none; }
+.hud-hint > span { display: inline-flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+.hud-hint .vsc-kbd { min-width: 1.45rem; height: 1.45rem; font-size: 0.72rem; }
+.hud-hint.is-gone { opacity: 0; }
+.is-touch .hud-hint { bottom: calc(1.1rem + var(--safe-b)); }
+
+/* banner for a new quest, a finished quest or a new level */
+.hud-banner { top: calc(18% + var(--safe-t)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.15rem; width: max-content; max-width: calc(100vw - 2rem); padding: 0.8rem 2.2rem 0.95rem; text-align: center; color: var(--on-glass); background: linear-gradient(90deg, transparent, rgba(16, 26, 46, 0.78) 18%, rgba(16, 26, 46, 0.78) 82%, transparent); border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); pointer-events: none; animation: hud-banner 3.2s ease both; }
+.hud-banner-eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+.hud-banner strong { font-size: clamp(1.5rem, 4.5vw, 2.3rem); }
+.hud-banner-text { font-size: 1rem; }
+.hud-banner.is-done, .hud-banner.is-level { border-color: #6fe0a8; }
+.hud-banner.is-done .hud-banner-eyebrow, .hud-banner.is-level .hud-banner-eyebrow { color: #8ff0c0; }
+
+@keyframes hud-rise { from { opacity: 0; transform: translateX(-50%) translateY(0.5rem); } }
+@keyframes hud-banner { 0% { opacity: 0; transform: translateX(-50%) scale(0.94); } 9% { opacity: 1; transform: translateX(-50%) scale(1); } 86% { opacity: 1; } 100% { opacity: 0; } }
+
+/* phones: labels drop off the buttons and the tracker sits under the top row */
+@media (max-width: 720px) {
+  .hud-btn span { display: none; }
+  .hud-btn { padding: 0; justify-content: center; }
+  .hud-level { min-width: 6.6rem; }
+}
+@media (max-width: 560px) {
+  .hud-quests { top: calc(4.3rem + var(--safe-t)); width: min(15.5rem, 62vw); padding: 0.5rem 0.7rem 0.55rem; }
+  .hud-quest-title { font-size: 0.98rem; }
+  .hud-quests .hud-eyebrow { display: none; }
+  .hud-hint { font-size: 0.85rem; }
+}
+/* short landscape phones */
+@media (max-height: 440px) {
+  .hud-prompt, .is-touch .hud-prompt { bottom: calc(1rem + var(--safe-b)); }
+  .hud-hint { display: none; }
+  .hud-banner { top: calc(4.2rem + var(--safe-t)); padding-block: 0.4rem; }
+}

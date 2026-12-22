@@ -1,0 +1,35 @@
+/* The dialogue box. Built from the tokens in styles.css. */
+
+.dlg { position: absolute; left: 50%; bottom: calc(1.2rem + var(--safe-b)); transform: translateX(-50%); width: min(44rem, calc(100vw - 1.6rem)); background: var(--paper); border: 2px solid var(--ink); border-radius: 1.1rem; box-shadow: 0 0.3rem 0 var(--ink), var(--shadow); outline: none; cursor: pointer; animation: dlg-in 0.25s ease-out; }
+.dlg-plate { position: absolute; left: 1.1rem; top: 0; transform: translateY(-62%); display: flex; align-items: baseline; gap: 0.6rem; padding: 0.3rem 0.95rem 0.35rem; background: var(--ink); color: var(--paper); border-radius: 0.7rem; box-shadow: var(--shadow-s); }
+.dlg-name { font-size: 1.25rem; }
+.dlg-role { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); }
+.dlg-body { padding: 1.55rem 1.4rem 0.3rem; min-height: 5.4rem; }
+.dlg-text { font-size: 1.2rem; line-height: 1.45; text-wrap: pretty; }
+.dlg.is-typing .dlg-text::after { content: ''; display: inline-block; width: 0.5rem; height: 1.05rem; margin-left: 0.15rem; vertical-align: -0.12rem; background: var(--ink); opacity: 0.55; }
+/* the full line for screen readers, kept out of sight */
+.dlg-spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dlg-foot { display: flex; align-items: center; gap: 0.8rem; padding: 0.35rem 0.9rem 0.85rem 1.4rem; }
+.dlg-dots { display: inline-flex; gap: 0.35rem; margin-right: auto; }
+.dlg-dots i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--line); }
+.dlg-dots i.is-done { background: var(--ink-2); }
+.dlg-dots i.is-on { background: var(--gold); box-shadow: 0 0 0 2px var(--ink); }
+.dlg-keys { margin-left: auto; color: var(--ink-2); }
+.dlg-keys .vsc-kbd { padding: 0 0.5rem; }
+.dlg-next { min-width: 7rem; }
+
+@keyframes dlg-in { from { opacity: 0; transform: translateX(-50%) translateY(0.8rem); } }
+
+@media (pointer: coarse) { .dlg-keys { display: none; } }
+@media (max-width: 560px) {
+  .dlg-body { padding: 1.35rem 1rem 0.2rem; min-height: 5.6rem; }
+  .dlg-text { font-size: 1.08rem; }
+  .dlg-foot { padding: 0.3rem 0.7rem 0.7rem 1rem; }
+  .dlg-keys { display: none; }
+}
+@media (max-height: 440px) {
+  .dlg { bottom: calc(0.6rem + var(--safe-b)); }
+  .dlg-body { min-height: 3.4rem; padding-top: 1.1rem; }
+  .dlg-text { font-size: 1rem; }
+  .dlg-foot { padding-bottom: 0.5rem; }
+}

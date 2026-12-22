@@ -18,6 +18,16 @@ export interface SimReadout {
   tone?: 'ok' | 'plain';
 }
 
+/** A short tag the interface pins to a point in the scene while the experiment runs, e.g. a crate's weight. */
+export interface SimLabel {
+  id: string;
+  /** world position the tag hangs above */
+  position: THREE.Vector3;
+  text: string;
+  /** smaller second line */
+  sub?: string;
+}
+
 export interface SimControl {
   id: string;
   label: string;
@@ -27,8 +37,8 @@ export interface SimControl {
 
 /** The "Try it" part of a station: the student handles the real object in the world. */
 export interface StationSim {
-  /** where the camera sits while the station runs */
-  shot: CameraShot;
+  /** where the camera sits while the station runs; read again when the window changes shape */
+  readonly shot: CameraShot;
   start(): void;
   update(dt: number): void;
   /** true once the student has done what the station asks */
@@ -39,6 +49,8 @@ export interface StationSim {
   readout(): SimReadout[];
   /** buttons that do the same as dragging, for keyboard and touch */
   controls(): SimControl[];
+  /** tags to pin to the scene; the positions may change every frame */
+  labels?(): SimLabel[];
   stop(): void;
 }
 

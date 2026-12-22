@@ -1,25 +1,329 @@
-// Herb garden, west of the main path. Placeholder version in plain blocks; the finished one keeps the same signature.
+// Herb garden, west of the main path: five raised beds with the herbs of the herb hunt, a brick path and court,
+// stepping stones, a pergola, a potting corner and a workbench for a later station. Everything stays inside
+// LAYOUT.garden. The sun, the sky and the grass outside belong to the base part.
 import * as THREE from 'three';
-import { boxCollider, place } from '../../core/geo';
-import type { Ctx, WorldPart } from '../../core/types';
+import { cylinderCollider, merge } from '../../core/geo';
+import { rng } from '../../core/math';
+import { fbm, fieldTex, normalTex } from '../../core/textures';
+import type { Ctx, Quality, WorldPart } from '../../core/types';
+import { swayMaterial } from '../wind';
+import { compostBin, fenceRun, gateArch, gateLeaf, newParts, pergola, pot, pottingBench, raisedBed, signFaces, steppingStone, trellis, waterButt, wateringCan, wheelbarrow, workbench } from './garden/furniture';
+import { bar, groundDisc, groundRect, kitFor, moved, solid, weather } from './garden/kit';
+import { LeafBatch, bananaLeaves, butterflyPea, flowerBorder, ginger, laksa, leafMaterial, lemongrass, mint, pandan, potHerb, roofClimber, type BedArea } from './garden/plants';
 import { LAYOUT } from './layout';
 
-const mat = (colour: number, roughness = 0.9) => new THREE.MeshStandardMaterial({ color: colour, roughness });
+const GROUND_Y = 0.015;
+const GRAVEL_TILE = 1.6;
+const BRICK_TILE = 0.8;
 
-export function buildGarden(_ctx: Ctx): WorldPart {
+function gravelMaterial(): THREE.MeshStandardMaterial {
+  const N = 512;
+  const fine = fbm(N, 31, { oct: 3, fx: 64, fy: 64, gain: 0.75 });
+  const blot = fbm(N, 47, { oct: 4, fx: 3, fy: 3 });
+  const map = fieldTex(
+    fine,
+    N,
+    (v, x, y) => {
+      const s = 0.6 + v * 0.58 + (blot[y * N + x] - 0.5) * 0.3;
+      return [Math.min(255, s * 168), Math.min(255, s * 154), Math.min(255, s * 131)];
+    },
+    { repeat: [1, 1] },
+  );
+  return new THREE.MeshStandardMaterial({ map, normalMap: normalTex(fine, N, 7, [1, 1]), roughness: 0.96 });
+}
+
+function brickMaterial(): THREE.MeshStandardMaterial {
+  const N = 512;
+  const ROW = 64; // one brick is 128 x 64 texels: 200 x 100 mm
+  const r = rng(77);
+  const tones = Array.from({ length: 32 }, () => {
+    const k = 0.84 + r() * 0.3;
+    const warm = r();
+    return [(150 + warm * 22) * k, (92 + warm * 12) * k, (72 - warm * 6) * k];
+  });
+  const noise = fbm(N, 91, { oct: 4, fx: 24, fy: 24, gain: 0.6 });
+  const h = new Float32Array(N * N);
+  const map = fieldTex(
+    noise,
+    N,
+    (v, x, y) => {
+      const row = Math.floor(y / ROW);
+      const sx = (x + (row % 2 ? ROW : 0)) % N;
+      const bx = Math.floor(sx / (ROW * 2));
+      const ex = Math.min(sx % (ROW * 2), ROW * 2 - 1 - (sx % (ROW * 2)));
+      const ey = Math.min(y % ROW, ROW - 1 - (y % ROW));
+      const e = Math.min(ex, ey);
+      const joint = e < 2.5;
+      h[y * N + x] = joint ? 0.15 + v * 0.1 : Math.min(1, 0.55 + (e - 2.5) * 0.09) + v * 0.22;
+      if (joint) return [118 + v * 30, 108 + v * 28, 92 + v * 24];
+      const t = tones[(row * 4 + bx) % tones.length];
+      const k = 0.82 + v * 0.36;
+      return [t[0] * k, t[1] * k, t[2] * k];
+    },
+    { repeat: [1, 1] },
+  );
+  return new THREE.MeshStandardMaterial({ map, normalMap: normalTex(h, N, 3.2, [1, 1]), roughness: 0.9 });
+}
+
+interface Flyer {
+  cx: number;
+  cz: number;
+  h: number;
+  rx: number;
+  rz: number;
+  speed: number;
+  phase: number;
+}
+
+export function buildGarden(ctx: Ctx): WorldPart {
   const object = new THREE.Group();
   object.name = 'garden';
-  const colliders: THREE.BufferGeometry[] = [];
-  const g = LAYOUT.garden;
-  const ground = new THREE.Mesh(place(new THREE.BoxGeometry(g.maxX - g.minX, 0.02, g.maxZ - g.minZ), (g.minX + g.maxX) / 2, 0.008, (g.minZ + g.maxZ) / 2), mat(0x8f7d5c));
-  ground.receiveShadow = true;
-  object.add(ground);
-  for (const h of LAYOUT.herbs) {
-    const bed = new THREE.Mesh(place(new THREE.BoxGeometry(2.6, 0.45, 1.4), h.x, 0.225, h.z), mat(0x7a5a3a));
-    const plants = new THREE.Mesh(place(new THREE.BoxGeometry(2.3, 0.5, 1.1), h.x, 0.6, h.z), mat(0x4f8f45));
-    bed.castShadow = bed.receiveShadow = plants.castShadow = plants.receiveShadow = true;
-    object.add(bed, plants);
-    colliders.push(boxCollider(h.x, 0.4, h.z, 2.6, 0.8, 1.4));
+  const kit = kitFor(ctx);
+  const G = LAYOUT.garden;
+  const r = rng(2026);
+  const parts = newParts();
+  const plants = new LeafBatch();
+  const climbers = new LeafBatch();
+  const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+  /* ---------- ground: gravel, with a brick path from the gate to a round court and a branch north ---------- */
+  const gravel = new THREE.Mesh(groundRect(G.minX, G.maxX, G.minZ, G.maxZ, GROUND_Y, GRAVEL_TILE), gravelMaterial());
+  gravel.receiveShadow = true;
+  object.add(gravel);
+
+  const court = { x: -13.6, z: LAYOUT.linkZ, r: 2.4 };
+  const by = GROUND_Y + 0.009;
+  const brick = new THREE.Mesh(
+    merge([
+      groundRect(court.x + 1.9, G.maxX, LAYOUT.linkZ - 0.9, LAYOUT.linkZ + 0.9, by, BRICK_TILE),
+      groundDisc(court.x, court.z, court.r, by + 0.001, BRICK_TILE),
+      groundRect(-15.1, -13.7, 7.7, court.z - 1.9, by + 0.002, BRICK_TILE),
+    ]),
+    brickMaterial(),
+  );
+  brick.receiveShadow = true;
+  object.add(brick);
+
+  /* ---------- fence and gate ---------- */
+  const fx0 = G.minX + 0.25;
+  const fx1 = G.maxX - 0.25;
+  const fz0 = G.minZ + 0.25;
+  const fz1 = G.maxZ - 0.25;
+  const gateA = LAYOUT.linkZ - 1.8;
+  const gateB = LAYOUT.linkZ + 1.8;
+  fenceRun(parts, fx0, fz0, fx1, fz0, 'picket', -1, r);
+  fenceRun(parts, fx0, fz1, fx1, fz1, 'picket', 1, r);
+  fenceRun(parts, fx0, fz0, fx0, fz1, 'picket', -1, r);
+  fenceRun(parts, fx1, fz0, fx1, gateA - 0.12, 'picket', 1, r);
+  fenceRun(parts, fx1, gateB + 0.12, fx1, fz1, 'picket', 1, r);
+  const board = gateArch(parts, fx1, gateA, gateB, r);
+  gateLeaf(parts, fx1 - 0.02, gateA + 0.08, 1.62, Math.PI - 0.22, r);
+  gateLeaf(parts, fx1 - 0.02, gateB - 0.08, 1.62, Math.PI + 0.22, r);
+  object.add(signFaces('Herb garden', board, '#2f4a3a', '#f2ead2'));
+
+  /* ---------- the five herb beds ---------- */
+  const bedAt = (id: string) => LAYOUT.herbs.find((h) => h.id === id)!;
+  const LEN = 2.6;
+  const WID = 1.4;
+  const inner = (x: number, z: number, turned = false): BedArea => ({ x, z, hx: (turned ? WID : LEN) / 2 - 0.07, hz: (turned ? LEN : WID) / 2 - 0.07, y: 0.405 });
+
+  const pd = bedAt('pandan');
+  raisedBed(parts, pd.x, pd.z, LEN, WID, 0, r);
+  [-0.92, -0.3, 0.32, 0.94].forEach((dx, i) => pandan(plants, v3(pd.x + dx, 0.4, pd.z + (i % 2 ? 0.2 : -0.18)), r, 0.95 + r() * 0.25));
+  pandan(plants, v3(pd.x - 0.6, 0.4, pd.z + 0.4), r, 0.6);
+  pandan(plants, v3(pd.x + 0.62, 0.4, pd.z - 0.42), r, 0.55);
+
+  const lg = bedAt('lemongrass');
+  raisedBed(parts, lg.x, lg.z, LEN, WID, 0, r);
+  [-0.95, -0.47, 0.02, 0.5, 0.96].forEach((dx, i) => lemongrass(plants, v3(lg.x + dx, 0.4, lg.z + (i % 2 ? 0.22 : -0.2)), r, 0.9 + r() * 0.2));
+
+  const mt = bedAt('mint');
+  raisedBed(parts, mt.x, mt.z, LEN, WID, 0, r);
+  mint(plants, inner(mt.x, mt.z), r);
+
+  const lk = bedAt('laksa-leaf');
+  raisedBed(parts, lk.x, lk.z, LEN, WID, 0, r);
+  laksa(plants, inner(lk.x, lk.z), r);
+
+  // the butterfly pea bed is turned to run along the west fence, with its trellis down the middle
+  const bp = bedAt('butterfly-pea');
+  raisedBed(parts, bp.x, bp.z, LEN, WID, Math.PI / 2, r);
+  trellis(parts, bp.x, bp.z - 1.08, bp.z + 1.08, 0.4, 2.2, r);
+  butterflyPea(climbers, bp.x, bp.z - 1.15, bp.z + 1.15, 0.45, 2.25, r);
+
+  /* ---------- stepping stones from the paths to the beds ---------- */
+  const trail = (pts: [number, number][]) => {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, az] = pts[i];
+      const [bx, bz] = pts[i + 1];
+      const n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 0.78));
+      for (let k = i === 0 ? 0 : 1; k <= n; k++) steppingStone(parts, ax + ((bx - ax) * k) / n + (r() - 0.5) * 0.12, az + ((bz - az) * k) / n + (r() - 0.5) * 0.12, r);
+    }
+  };
+  trail([[-15.7, 11.0], [-18.4, 11.75], [-22.6, 11.65]]);
+  trail([[-16.6, 16.4], [-20.2, 16.5], [-23.5, 17.7]]);
+  trail([[-18.3, 17.1], [-17.3, 19.75]]);
+  trail([[-9.2, 16.4], [-9.7, 17.75]]);
+
+  /* ---------- pergola with a bench, potting corner, workbench, tools ---------- */
+  const px0 = -9.6;
+  const px1 = -6.4;
+  const pz0 = 6.65;
+  const pz1 = 8.05;
+  const roof = pergola(parts, px0, px1, pz0, pz1, r);
+  roofClimber(climbers, px0 - 0.3, px1 + 0.3, pz0 - 0.25, pz1 + 0.25, roof, [v3(px0, roof, pz1), v3(px1, roof, pz1)], [0xc8468c, 0xd65c9c, 0xb83a7c], r);
+  // the climber's stem winds up the south-west post
+  let prev = v3(px0 - 0.1, 0, pz1 + 0.1);
+  for (let k = 1; k <= 14; k++) {
+    const a = k * 1.1;
+    const next = v3(px0 + Math.cos(a) * 0.1, (roof * k) / 14, pz1 + Math.sin(a) * 0.1);
+    parts.solid.push(solid(bar(prev, next, 0.016, 5), 0x6a5a3c, 0.85));
+    prev = next;
   }
-  return { object, colliders };
+
+  workbench(parts, -9.3, 10.95, 0, r);
+  const seedlings = pottingBench(parts, -17.0, 6.86, r);
+  for (const s of seedlings) potHerb(plants, s, r, 0.32);
+  waterButt(parts, -14.4, 6.95, r);
+  wateringCan(parts, -15.55, 7.35, 0.5);
+  compostBin(parts, -26.55, 22.55, r);
+  wheelbarrow(parts, -24.3, 22.35, 2.6);
+
+  // two big pots of herbs just inside the gate
+  for (const z of [gateA - 0.25, gateB + 0.25]) {
+    parts.solid.push(...moved(pot(0.3, 0.46, 0xae6240), -7.55, z, 0));
+    parts.colliders.push(cylinderCollider(-7.55, z, 0.31, 0.5));
+    potHerb(plants, v3(-7.55, 0.41, z), r, 1.25);
+  }
+
+  /* ---------- other plantings ---------- */
+  // banana clump in the north-west corner
+  const bn = { x: -25.7, z: 8.3 };
+  [[0, 0, 2.0], [0.42, 0.3, 1.55], [-0.3, 0.42, 1.2]].forEach(([dx, dz, h]) => {
+    const stem = new THREE.CylinderGeometry(0.07, 0.115, h, 9);
+    stem.translate(0, h / 2, 0);
+    stem.rotateZ((r() - 0.5) * 0.14);
+    parts.solid.push(...moved([solid(stem, 0x8c9858, 0.8)], bn.x + dx, bn.z + dz, r() * 6));
+    bananaLeaves(plants, v3(bn.x + dx, h - 0.05, bn.z + dz), r, 0.75 + h * 0.14);
+  });
+  parts.colliders.push(cylinderCollider(bn.x + 0.05, bn.z + 0.2, 0.55, 2));
+  // ginger in the south-east corner
+  ginger(plants, v3(-6.9, GROUND_Y, 22.35), r);
+  ginger(plants, v3(-8.0, GROUND_Y, 22.9), r);
+  parts.colliders.push(cylinderCollider(-7.3, 22.6, 0.6, 1.2));
+  // flower borders on mulch, either side of the gate and along the south fence
+  const mulch = (x0: number, z0: number, x1: number, z1: number, w: number) => {
+    // a lumpy strip of bark mulch, mottled so it does not read as a flat colour
+    const lx = Math.abs(x1 - x0) + (x0 === x1 ? w : 0);
+    const lz = Math.abs(z1 - z0) + (z0 === z1 ? w : 0);
+    const g = new THREE.PlaneGeometry(lx, lz, Math.max(2, Math.round(lx / 0.16)), Math.max(2, Math.round(lz / 0.16)));
+    g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const edge = Math.min(lx / 2 - Math.abs(p.getX(i)), lz / 2 - Math.abs(p.getZ(i)));
+      p.setY(i, edge < 0.01 ? 0 : 0.03 + r() * 0.035);
+    }
+    g.computeVertexNormals();
+    g.translate((x0 + x1) / 2, GROUND_Y, (z0 + z1) / 2);
+    solid(g, 0x5c4634, 1);
+    const c = g.attributes.color as THREE.BufferAttribute;
+    for (let i = 0; i < c.count; i++) {
+      const k = 0.7 + r() * 0.6;
+      c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * (0.95 + r() * 0.1), c.getZ(i) * k);
+    }
+    parts.solid.push(g);
+  };
+  const marigold = [0xe8922e, 0xf0b23a, 0xd9661f, 0xf2c24a];
+  const cosmos = [0xf2ece2, 0xd98aa8, 0xc85a86, 0xe9b8cc];
+  mulch(-5.85, 9.3, -5.85, gateA - 0.5, 0.62);
+  flowerBorder(plants, -5.85, 9.4, -5.85, gateA - 0.6, 0.5, cosmos, r);
+  mulch(-5.85, gateB + 0.5, -5.85, 20.8, 0.62);
+  flowerBorder(plants, -5.85, gateB + 0.6, -5.85, 20.7, 0.5, cosmos, r);
+  mulch(-15.4, 23.22, -8.9, 23.22, 0.62);
+  flowerBorder(plants, -15.3, 23.22, -9.0, 23.22, 0.5, marigold, r);
+
+  /* ---------- static meshes ---------- */
+  const timber = new THREE.Mesh(weather(merge(parts.timber)), kit.timber);
+  const solids = new THREE.Mesh(weather(merge(parts.solid), 0.2, 0.8), kit.solid);
+  for (const m of [timber, solids]) {
+    m.castShadow = m.receiveShadow = true;
+    object.add(m);
+  }
+
+  /* ---------- leaves ---------- */
+  const plantLeaves = plants.build();
+  const climberLeaves = climbers.build();
+  const plantMesh = new THREE.Mesh(plantLeaves.geometry, swayMaterial(leafMaterial(ctx), ctx, { amount: 0.2, from: 0.45, to: 2.3, flutter: 0.006 }));
+  const climberMesh = new THREE.Mesh(climberLeaves.geometry, swayMaterial(leafMaterial(ctx), ctx, { amount: 0, from: 0.3, to: 1.2, flutter: 0.012 }));
+  for (const m of [plantMesh, climberMesh]) {
+    m.castShadow = m.receiveShadow = true;
+    object.add(m);
+  }
+
+  /* ---------- butterflies ---------- */
+  const flyers: Flyer[] = [
+    [bp.x + 0.5, bp.z, 1.5],
+    [mt.x, mt.z, 0.95],
+    [-12, 23.0, 0.75],
+    [-5.95, 11, 0.7],
+    [-5.95, 19, 0.75],
+    [lk.x, lk.z, 1.0],
+    [-8, 7.6, 2.95],
+  ].map(([cx, cz, h], i) => ({ cx, cz, h, rx: 0.5 + r() * 0.8, rz: 0.5 + r() * 0.7, speed: 0.35 + r() * 0.3, phase: i * 2.1 + r() * 3 }));
+  const wing = new THREE.BufferGeometry();
+  wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.04, 0.075, 0, 0.07, 0.092, 0, 0.005, 0.055, 0, -0.058, 0, 0, -0.04], 3));
+  wing.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  wing.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4]);
+  const wings = new THREE.InstancedMesh(wing, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 }), flyers.length * 2);
+  wings.frustumCulled = false;
+  wings.name = 'butterflies';
+  const tones = [0xf4e9a8, 0xffffff, 0xf0a64a, 0xa8c8ee, 0xf4e9a8, 0xe98a5a, 0xffffff];
+  flyers.forEach((_, i) => {
+    wings.setColorAt(i * 2, new THREE.Color(tones[i % tones.length]));
+    wings.setColorAt(i * 2 + 1, new THREE.Color(tones[i % tones.length]));
+  });
+  object.add(wings);
+  const M = new THREE.Matrix4();
+  const R = new THREE.Matrix4();
+  const W = new THREE.Matrix4();
+  const mirror = new THREE.Matrix4().makeScale(-1, 1, 1);
+  const where = (f: Flyer, a: number, out: THREE.Vector3) => out.set(f.cx + Math.cos(a) * f.rx + Math.sin(a * 2.3 + 1) * 0.25, f.h + Math.sin(a * 3.1) * 0.16, f.cz + Math.sin(a * 1.3) * f.rz);
+  const pos = new THREE.Vector3();
+  const ahead = new THREE.Vector3();
+  let still = false;
+  const fly = (t: number, flapping: boolean) => {
+    flyers.forEach((f, i) => {
+      const a = t * f.speed + f.phase;
+      where(f, a, pos);
+      where(f, a + 0.05, ahead);
+      if (flapping) pos.y += Math.sin(t * 7 + f.phase) * 0.03;
+      const flap = flapping ? 0.15 + 1.0 * Math.abs(Math.sin(t * 16 + f.phase)) : 0.55;
+      R.makeRotationY(Math.atan2(ahead.x - pos.x, ahead.z - pos.z)).setPosition(pos);
+      M.multiplyMatrices(R, W.makeRotationZ(flap));
+      wings.setMatrixAt(i * 2, M);
+      M.multiplyMatrices(R, W.makeRotationZ(-flap)).multiply(mirror);
+      wings.setMatrixAt(i * 2 + 1, M);
+    });
+    wings.instanceMatrix.needsUpdate = true;
+  };
+  fly(0, false);
+
+  return {
+    object,
+    colliders: parts.colliders,
+    update(_dt, t) {
+      // with reduced motion the butterflies settle and stay put
+      if (ctx.reducedMotion) {
+        if (!still) fly(3, false);
+        still = true;
+        return;
+      }
+      still = false;
+      fly(t, true);
+    },
+    setQuality(q: Quality) {
+      plantLeaves.setDensity(q.density);
+      climberLeaves.setDensity(q.density);
+    },
+  };
 }

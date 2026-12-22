@@ -6,7 +6,8 @@ import type { Input } from '../core/input';
 import { damp, lerpAngle } from '../core/math';
 import { QUALITY } from '../core/quality';
 import type { Engine, FrameInfo } from '../core/renderer';
-import type { CampusHall, Ctx, Interactable, NpcSpot, Quality, QualityName } from '../core/types';
+import type { CameraShot, CampusHall, Ctx, Interactable, NpcSpot, Quality, QualityName } from '../core/types';
+import type { MeshBVH } from 'three-mesh-bvh';
 import { QUESTS } from '../game/data';
 import { currentStep, questStatus } from '../game/quests';
 import { completeStation, report, talk, type Reward } from '../game/rules';
@@ -57,6 +58,19 @@ export interface PerfInfo extends FrameInfo {
   quality: QualityName;
 }
 
+/** A place in the world that the interface can hang a name tag on. */
+export interface LabelAnchor {
+  id: string;
+  kind: 'npc' | 'herb' | 'gateway' | 'station';
+  title: string;
+  sub?: string;
+  /** world position the tag hangs from */
+  position: THREE.Vector3;
+  /** how close the player must be to see it, in metres */
+  range: number;
+  visible(): boolean;
+}
+
 export interface GameEvents extends Record<string, unknown> {
   mode: Mode;
   prompt: Prompt | null;
@@ -68,6 +82,8 @@ export interface GameEvents extends Record<string, unknown> {
   perf: PerfInfo;
   /** a short note to show, e.g. the name of a herb */
   note: { title: string; text: string };
+  /** after each drawn frame: the real seconds since the last one */
+  frame: number;
 }
 
 export interface GameDeps {
@@ -119,6 +135,10 @@ export class Game {
   quality: Quality;
   /** seconds of game time since the start */
   time = 0;
+  /** places the interface can label: characters, found herbs, gateways and stations */
+  readonly anchors: LabelAnchor[] = [];
+  /** height in CSS pixels of the name tags the interface draws over characters; quest markers float clear of them */
+  tagClearance = 0;
 
   private avatar: Avatar;
   private npcs: Npc[] = [];
@@ -131,6 +151,16 @@ export class Game {
   private fpsAcc = 0;
   private fpsN = 0;
   private readonly tmp = new THREE.Vector3();
+  private readonly ray = new THREE.Ray();
+  /** herbs whose names the player has uncovered */
+  private found = new Set<string>();
+  /** while a station starts: the player steps into the ring and turns to the experiment */
+  private settle: { t: number; at: THREE.Vector3; face: THREE.Vector3; done: boolean } | null = null;
+  private shotAspect = 0;
+  /** sideways and upward slide of the picture, in CSS pixels: where it is and where it is heading */
+  private shift = { x: 0, y: 0, tx: 0, ty: 0 };
+  /** who the player is turning to face during a chat */
+  private chatWith: Npc | null = null;
 
   constructor(private d: GameDeps) {
     const { hall, store, avatars } = d;
@@ -153,6 +183,7 @@ export class Game {
       hall.dynamic.add(avatar.object, marker);
       this.npcs.push({ spot, avatar, yaw: spot.yaw, marker });
       this.interactables.push({ id: spot.id, kind: 'talk', position: spot.position, radius: 2.6, prompt: `Talk to ${spot.name}`, onInteract: () => this.talk(spot.id) });
+      this.anchors.push({ id: spot.id, kind: 'npc', title: spot.name, sub: spot.role, position: spot.position.clone().setY(avatar.height + 0.1), range: 9, visible: () => true });
     });
 
     // station rings
@@ -169,13 +200,35 @@ export class Game {
         prompt: store.data.stamps[s.id] ? 'Do the station again' : 'Start the station',
         onInteract: () => this.beginStation(s.id),
       });
+      this.anchors.push({ id: s.id, kind: 'station', title: s.title, sub: store.data.stamps[s.id] ? 'Station complete' : 'Station', position: new THREE.Vector3(s.position[0], s.position[1] + 2.1, s.position[2]), range: 11, visible: () => true });
     }
 
     // herbs to find and gateways to visit
-    for (const h of hall.herbs)
-      this.interactables.push({ id: h.id, kind: 'find', position: h.position, radius: 2.3, prompt: `Look at the ${h.name.toLowerCase()}`, onInteract: () => this.find(h.id, h.name) });
-    for (const g of hall.gateways)
+    // herbs found in an earlier visit keep their names
+    for (const q of QUESTS) {
+      const sv = store.data.quests[q.id];
+      if (!sv) continue;
+      q.steps.forEach((step, i) => {
+        if (step.kind !== 'find') return;
+        const past = sv.status === 'done' || sv.step > i;
+        for (const t of past ? step.targets : sv.step === i ? sv.got : []) this.found.add(t);
+      });
+    }
+    for (const h of hall.herbs) {
+      this.interactables.push({
+        id: h.id,
+        kind: 'find',
+        position: h.position,
+        radius: 2.3,
+        prompt: this.found.has(h.id) ? `Look at the ${h.name.toLowerCase()}` : 'Take a close look',
+        onInteract: () => this.find(h.id, h.name),
+      });
+      this.anchors.push({ id: h.id, kind: 'herb', title: h.name, position: h.position.clone().setY(1.35), range: 10, visible: () => this.found.has(h.id) });
+    }
+    for (const g of hall.gateways) {
       this.interactables.push({ id: g.id, kind: 'visit', position: g.position, radius: 5, prompt: g.name, auto: true, onInteract: () => this.visit(g.id, g.name) });
+      this.anchors.push({ id: g.id, kind: 'gateway', title: g.name, sub: 'Opening soon', position: g.position.clone().setY(3.1), range: 20, visible: () => true });
+    }
 
     d.input.on('interact', () => this.interact());
     d.input.on('jump', () => this.mode === 'explore' && this.player.jump());
@@ -202,6 +255,49 @@ export class Game {
     this.d.ctx.quality = this.quality;
     this.d.hall.setQuality(this.quality);
     this.events.emit('quality', this.quality);
+  }
+
+  get canvas(): HTMLCanvasElement {
+    return this.d.canvas;
+  }
+
+  /**
+   * Where a world position falls on the canvas, in CSS pixels from its top-left corner.
+   * Returns false when the point is behind the camera.
+   */
+  toScreen(world: THREE.Vector3, out: { x: number; y: number }): boolean {
+    const v = this.tmp.copy(world).project(this.camera);
+    out.x = (v.x * 0.5 + 0.5) * this.d.canvas.clientWidth;
+    out.y = (-v.y * 0.5 + 0.5) * this.d.canvas.clientHeight;
+    return v.z < 1 && v.z > -1;
+  }
+
+  /**
+   * Slide the whole picture left by x and up by y CSS pixels, so the thing the camera looks at sits in the
+   * middle of the screen area that panels leave free. (0, 0) puts it back.
+   */
+  setViewShift(x: number, y: number): void {
+    this.shift.tx = Math.round(x);
+    this.shift.ty = Math.round(y);
+  }
+
+  /** true once the picture has finished sliding */
+  get viewSettled(): boolean {
+    return this.shift.x === this.shift.tx && this.shift.y === this.shift.ty;
+  }
+
+  private slideView(frameSeconds: number): void {
+    const sh = this.shift;
+    if (sh.x === sh.tx && sh.y === sh.ty && !sh.x && !sh.y) return;
+    const k = this.reducedMotion ? 1 : 1 - Math.exp(-frameSeconds * 8);
+    sh.x += (sh.tx - sh.x) * k;
+    sh.y += (sh.ty - sh.y) * k;
+    if (Math.abs(sh.tx - sh.x) < 0.5) sh.x = sh.tx;
+    if (Math.abs(sh.ty - sh.y) < 0.5) sh.y = sh.ty;
+    const w = this.d.canvas.clientWidth;
+    const h = this.d.canvas.clientHeight;
+    if (!sh.x && !sh.y) this.camera.clearViewOffset();
+    else this.camera.setViewOffset(w, h, sh.x, sh.y, w, h);
   }
 
   setLook(look: Look): void {
@@ -249,6 +345,9 @@ export class Game {
 
   private find(id: string, name: string): void {
     const rewards = report(this.d.store.data, { kind: 'find', id });
+    this.found.add(id);
+    const it = this.interactables.find((x) => x.id === id);
+    if (it) it.prompt = `Look at the ${name.toLowerCase()}`;
     this.events.emit('note', { title: name, text: rewards.length ? 'Found for the herb hunt.' : 'Growing in the herb garden.' });
     this.give(rewards);
   }
@@ -269,7 +368,36 @@ export class Game {
     this.dialogue = { characterId, name: r.name, role: r.role, lines: r.lines, index: 0 };
     this.d.store.save();
     this.setMode('dialogue');
+    this.chatWith = this.npcs.find((n) => n.spot.id === characterId) ?? null;
+    const shot = this.chatWith && this.chatShot(this.chatWith);
+    if (shot) this.player.setShot(shot);
     this.events.emit('dialogue', this.dialogue);
+  }
+
+  /** A view over the player's shoulder at the character, from whichever side is clear. */
+  private chatShot(npc: Npc): CameraShot | null {
+    const p = this.player.position;
+    const n = npc.spot.position;
+    let ux = n.x - p.x;
+    let uz = n.z - p.z;
+    const d = Math.hypot(ux, uz);
+    if (d < 0.4) return null;
+    ux /= d;
+    uz /= d;
+    const face = new THREE.Vector3(n.x, n.y + npc.avatar.height * 0.88, n.z);
+    const bvh = (this.d.hall.collision.geometry as THREE.BufferGeometry & { boundsTree?: MeshBVH }).boundsTree;
+    for (const side of [1, -1]) {
+      const pos = new THREE.Vector3(p.x - ux * 1.7 - uz * 0.95 * side, p.y + 1.72, p.z - uz * 1.7 + ux * 0.95 * side);
+      this.ray.origin.copy(face);
+      this.ray.direction.copy(pos).sub(face);
+      const len = this.ray.direction.length();
+      this.ray.direction.normalize();
+      const hit = bvh?.raycastFirst(this.ray, THREE.DoubleSide);
+      if (hit && hit.distance < len + 0.3) continue;
+      // aim a little below the face, so the head sits above the dialogue box
+      return { position: pos, target: new THREE.Vector3(n.x, n.y + npc.avatar.height * 0.7, n.z), fov: 46 };
+    }
+    return null;
   }
 
   /** Show the next line, or end the chat after the last one. */
@@ -284,6 +412,8 @@ export class Game {
   endDialogue(): void {
     if (!this.dialogue) return;
     this.dialogue = null;
+    this.chatWith = null;
+    this.player.setShot(null);
     this.events.emit('dialogue', null);
     this.setMode('explore');
     const r = this.pendingRewards;
@@ -317,7 +447,15 @@ export class Game {
     this.run = { station, phase: 'question', sim, checkIndex: 0, attempts: station.checks.map(() => 0), right: station.checks.map(() => false), rewards: [], repeat: !!this.d.store.data.stamps[id] };
     this.setMode('station');
     this.rings.get(id)?.setActive(true);
-    if (sim) this.player.setShot(sim.shot);
+    if (sim) {
+      const shot = sim.shot;
+      this.shotAspect = this.camera.aspect;
+      this.player.setShot(shot);
+      // the player steps into the ring and turns to watch, so the character is clear of the view
+      this.settle = { t: 0, at: new THREE.Vector3(...station.position), face: shot.target.clone(), done: false };
+      this.player.frozen = false;
+      this.player.walkTo(this.settle.at);
+    }
     this.events.emit('station', this.run);
   }
 
@@ -339,6 +477,11 @@ export class Game {
       this.setPhase('explain');
     } else if (r.phase === 'explain') this.setPhase('check');
     else if (r.phase === 'stamp') this.leaveStation();
+  }
+
+  /** From a check back to the explanation, to read it again. Answers already given are kept. */
+  stationBack(): void {
+    if (this.run?.phase === 'check') this.setPhase('explain');
   }
 
   /** Mark an answer to the check on screen. Wrong answers can be tried again. */
@@ -370,6 +513,8 @@ export class Game {
     this.rings.get(r.station.id)?.setComplete(true);
     const it = this.interactables.find((x) => x.id === r.station.id);
     if (it) it.prompt = 'Do the station again';
+    const tag = this.anchors.find((a) => a.id === r.station.id);
+    if (tag) tag.sub = 'Station complete';
     this.refreshMarkers();
     this.run = { ...r, phase: 'stamp', rewards };
     this.events.emit('save', this.d.store.data);
@@ -382,6 +527,7 @@ export class Game {
     r.sim?.stop();
     this.rings.get(r.station.id)?.setActive(false);
     this.player.setShot(null);
+    this.settle = null;
     this.run = null;
     this.events.emit('station', null);
     this.setMode('explore');
@@ -401,7 +547,19 @@ export class Game {
       const p = this.player.groundAt(((frame.tap.x - r.left) / r.width) * 2 - 1, -((frame.tap.y - r.top) / r.height) * 2 + 1);
       if (p) this.player.walkTo(p);
     }
+    if (this.settle) this.settleIn(dt);
+    if (this.chatWith) {
+      const c = this.chatWith.spot.position;
+      this.player.facing = lerpAngle(this.player.facing, Math.atan2(c.x - this.player.position.x, c.z - this.player.position.z), damp(8, dt));
+    }
+    if (this.run?.sim && this.camera.aspect !== this.shotAspect) {
+      // the window changed shape: ask the station for a view that still fits
+      this.shotAspect = this.camera.aspect;
+      this.player.setShot(this.run.sim.shot);
+    }
     this.player.update(dt, frame);
+    // keep the camera's matrices fresh for anything that casts rays before the next drawn frame
+    this.camera.updateMatrixWorld();
     const pos = this.player.position;
     this.avatar.object.position.copy(pos);
     this.avatar.object.rotation.y = this.player.facing;
@@ -416,7 +574,16 @@ export class Game {
       n.avatar.object.rotation.y = n.yaw;
       const speaking = this.dialogue?.characterId === n.spot.id;
       n.avatar.update(dt, { speed: 0, grounded: true, talking: speaking, waving: near && !speaking && n.marker.visible && this.mode === 'explore' });
-      n.marker.position.y = n.avatar.height + 0.45 + (this.reducedMotion ? 0 : Math.sin(this.time * 2.4) * 0.05);
+      // the marker sits above the head, or above the name tag when one is showing
+      let up = 0.45;
+      if (this.tagClearance && this.mode === 'explore') {
+        const perPx = (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / Math.max(1, this.d.canvas.clientHeight);
+        const showing = Math.min(1, Math.max(0, (9 - Math.sqrt(dx * dx + dz * dz)) / 2.25));
+        up = Math.max(up, 0.1 + this.camera.position.distanceTo(n.marker.position) * perPx * this.tagClearance * showing + 0.27);
+      }
+      n.marker.position.y = n.avatar.height + up + (this.reducedMotion ? 0 : Math.sin(this.time * 2.4) * 0.05);
+      // no marker over someone who is already talking to you
+      (n.marker.material as THREE.SpriteMaterial).opacity = speaking ? 0 : 1;
     }
 
     if (this.run?.phase === 'try') {
@@ -453,10 +620,28 @@ export class Game {
   }
   private lastPrompt = '';
 
+  /** While a station starts: walk into the ring, stop, and turn to face the experiment. */
+  private settleIn(dt: number): void {
+    const s = this.settle!;
+    const p = this.player;
+    s.t += dt;
+    if (!s.done) {
+      const d = Math.hypot(s.at.x - p.position.x, s.at.z - p.position.z);
+      if (d < 0.22 || s.t > 1.8) {
+        s.done = true;
+        p.frozen = true;
+        p.walkTo(null);
+      }
+      return;
+    }
+    p.facing = lerpAngle(p.facing, Math.atan2(s.face.x - p.position.x, s.face.z - p.position.z), damp(9, dt));
+  }
+
   /** Draw the current state. frameSeconds is the real time since the last draw, for the fps readout. */
   render(frameSeconds: number): void {
     const { engine, hall } = this.d;
     engine.resize(this.quality, this.camera);
+    this.slideView(frameSeconds);
     engine.renderer.toneMappingExposure = hall.exposure;
     engine.render(hall.scene, this.camera, this.quality.bloom ? hall.bloom : null);
     this.fpsAcc += frameSeconds;
@@ -466,5 +651,6 @@ export class Game {
       this.fpsAcc = 0;
       this.fpsN = 0;
     }
+    this.events.emit('frame', frameSeconds);
   }
 }

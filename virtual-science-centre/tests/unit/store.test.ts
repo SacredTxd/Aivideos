@@ -69,3 +69,10 @@ describe('progress store', () => {
     expect(s.data.look?.topColour).toBe(3);
   });
 });
+
+describe('persistence flag', () => {
+  it('says whether progress outlives the page', () => {
+    expect(new ProgressStore(null).persistent).toBe(false);
+    expect(new ProgressStore(memoryStorage()).persistent).toBe(true);
+  });
+});

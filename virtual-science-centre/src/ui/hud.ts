@@ -1,5 +1,209 @@
+// The always-on layer while exploring: quest tracker, level and XP, the passport, map and menu buttons,
+// the interact prompt, a first-time controls hint, and the banners and toasts that announce rewards.
+import type { Mode, Prompt } from '../app/game';
+import { QUESTS } from '../game/data';
+import { activeQuests, currentStep, questStatus } from '../game/quests';
+import type { Reward } from '../game/rules';
+import { levelFor } from '../game/xp';
+import type { SaveData } from '../progress/store';
+import { fill, h, icon, isTouch } from './dom';
+import './hud.css';
+import { ICON } from './icons';
 import type { UiShell } from './shell';
+import type { SoundName } from './sound';
 import type { UiDeps } from './types';
 
-/** Placeholder: this part of the interface is not built yet. */
-export function mount(_shell: UiShell, _deps: UiDeps): void {}
+const PROMPT_ICON: Record<Prompt['kind'], string> = { talk: ICON.talk, station: ICON.station, find: ICON.find, visit: ICON.map, use: ICON.station };
+
+export function mount(shell: UiShell, { game, store, input }: UiDeps): void {
+  const root = shell.hud;
+  const touch = isTouch();
+  root.classList.toggle('is-touch', touch);
+
+  /* ---------------- quest tracker (top-left) ---------------- */
+  const tracker = h('section', { class: 'hud-quests vsc-glass', attrs: { 'aria-label': 'Quests', 'data-test': 'hud-quests' } });
+
+  function drawTracker(save: SaveData): void {
+    const active = activeQuests(save);
+    if (active.length) {
+      fill(
+        tracker,
+        ...active.slice(0, 3).map((q) => {
+          const step = currentStep(save, q)!;
+          return h(
+            'div',
+            { class: 'hud-quest', attrs: { 'data-quest': q.id } },
+            h('span', { class: 'hud-eyebrow', text: 'Quest' }),
+            h('strong', { class: 'hud-quest-title', text: q.title }),
+            h('span', { class: 'hud-quest-step' }, h('i', { class: 'hud-box' }), h('span', { text: step.text }), step.need > 1 ? h('b', { class: 'vsc-num', text: `${step.got} of ${step.need}` }) : null),
+          );
+        }),
+      );
+    } else if (QUESTS.some((q) => questStatus(save, q) === 'available')) {
+      fill(tracker, h('div', { class: 'hud-quest' }, h('span', { class: 'hud-eyebrow', text: 'Explore' }), h('span', { class: 'hud-quest-step' }, h('i', { class: 'hud-bang', text: '!' }), h('span', { text: 'Find someone with a ! above their head.' }))));
+    } else {
+      fill(tracker, h('div', { class: 'hud-quest' }, h('span', { class: 'hud-eyebrow', text: 'Quests' }), h('span', { class: 'hud-quest-step' }, h('span', { text: 'All quests done. More halls open soon.' }))));
+    }
+  }
+
+  /* ---------------- level, XP and buttons (top-right) ---------------- */
+  const levelTitle = h('strong');
+  const xpText = h('span', { class: 'vsc-num' });
+  const bar = h('div', { class: 'vsc-bar' });
+  const level = h('button', { class: 'hud-level vsc-glass', attrs: { type: 'button', title: 'Passport (Tab)', 'data-test': 'hud-level' }, on: { click: () => shell.toggle('passport') } }, h('span', { class: 'hud-level-row' }, levelTitle, xpText), bar);
+  const button = (id: string, label: string, key: string, path: string, fn: () => void) =>
+    h('button', { class: 'hud-btn vsc-glass', attrs: { type: 'button', 'aria-label': label, title: `${label} (${key})`, 'data-test': `hud-${id}` }, on: { click: fn } }, icon(path, 22), h('span', { text: label }));
+  const top = h(
+    'div',
+    { class: 'hud-top' },
+    level,
+    button('passport', 'Passport', 'Tab', ICON.passport, () => shell.toggle('passport')),
+    button('map', 'Map', 'M', ICON.map, () => shell.toggle('map')),
+    button('menu', 'Menu', 'Esc', ICON.menu, () => shell.toggle('menu')),
+  );
+
+  function drawLevel(save: SaveData): void {
+    const l = levelFor(save.xp);
+    levelTitle.textContent = l.title;
+    xpText.textContent = `${save.xp} XP`;
+    bar.style.setProperty('--value', String(l.progress));
+    level.setAttribute('aria-label', `Level ${l.level}, ${l.title}. ${save.xp} XP${l.next === null ? '' : `, ${l.next - save.xp} to the next level`}. Open your passport.`);
+  }
+
+  /* ---------------- interact prompt (bottom-centre) ---------------- */
+  const promptIcon = h('span', { class: 'hud-prompt-icon' });
+  const promptText = h('span', { class: 'hud-prompt-text' });
+  const prompt = h('button', { class: 'hud-prompt', attrs: { type: 'button', hidden: true, 'data-test': 'prompt' }, on: { click: () => game.interact() } }, touch ? promptIcon : h('span', { class: 'vsc-kbd', text: 'E' }), promptText);
+
+  function drawPrompt(p: Prompt | null): void {
+    prompt.hidden = !p;
+    if (!p) return;
+    promptText.textContent = p.text;
+    prompt.dataset.kind = p.kind;
+    if (touch) fill(promptIcon, icon(PROMPT_ICON[p.kind], 24));
+  }
+
+  /* ---------------- touch-only jump button ---------------- */
+  const jump = touch ? h('button', { class: 'hud-jump vsc-glass', attrs: { type: 'button', 'aria-label': 'Jump', 'data-test': 'hud-jump' }, on: { click: () => input.emit('jump') } }, icon(ICON.jump, 26)) : null;
+
+  /* ---------------- first-time controls hint ---------------- */
+  const key = (t: string) => h('span', { class: 'vsc-kbd', text: t });
+  const hint = h(
+    'div',
+    { class: 'hud-hint vsc-glass', attrs: { 'data-test': 'hud-hint' } },
+    ...(touch
+      ? [h('span', { text: 'Left thumb to walk' }), h('span', { text: 'Drag to look around' }), h('span', { text: 'Tap the ground to walk there' })]
+      : [h('span', {}, key('W'), key('A'), key('S'), key('D'), ' walk'), h('span', {}, key('Shift'), ' run'), h('span', { text: 'Drag to look around' }), h('span', {}, key('E'), ' interact')]),
+  );
+  const fresh = store.data.xp === 0 && !Object.keys(store.data.quests).length;
+  hint.hidden = !fresh;
+  const startAt = game.player.position.clone();
+  let hintGone = !fresh;
+  let hintArmed = false;
+
+  /* ---------------- banner for the big moments ---------------- */
+  const banner = h('div', { class: 'hud-banner', attrs: { hidden: true, role: 'status', 'data-test': 'hud-banner' } });
+  let bannerTimer = 0;
+  const queue: { eyebrow: string; title: string; text?: string; tone: string }[] = [];
+  function nextBanner(): void {
+    const b = queue.shift();
+    if (!b) {
+      banner.hidden = true;
+      bannerTimer = 0;
+      shell.hud.classList.remove('has-banner');
+      return;
+    }
+    banner.className = `hud-banner is-${b.tone}`;
+    fill(banner, h('span', { class: 'hud-banner-eyebrow', text: b.eyebrow }), h('strong', { class: 'vsc-display', text: b.title }), b.text ? h('span', { class: 'hud-banner-text', text: b.text }) : null);
+    banner.hidden = false;
+    // name tags step back while a banner has the middle of the screen
+    shell.hud.classList.add('has-banner');
+    // restart the entrance animation
+    banner.style.animation = 'none';
+    void banner.offsetWidth;
+    banner.style.animation = '';
+    bannerTimer = window.setTimeout(nextBanner, 3200);
+  }
+  function showBanner(eyebrow: string, title: string, tone: string, text?: string): void {
+    queue.push({ eyebrow, title, text, tone });
+    if (!bannerTimer) nextBanner();
+  }
+
+  /* ---------------- rewards ---------------- */
+  const LOUDNESS: SoundName[] = ['find', 'xp', 'quest', 'badge'];
+  function announce(rewards: Reward[]): void {
+    let sound: SoundName | null = null;
+    const louder = (s: SoundName) => {
+      if (!sound || LOUDNESS.indexOf(s) > LOUDNESS.indexOf(sound)) sound = s;
+    };
+    for (let i = 0; i < rewards.length; i++) {
+      const r = rewards[i];
+      if (r.kind === 'quest-started') {
+        showBanner('New quest', r.quest.title, 'quest', r.quest.steps[0].text);
+        louder('quest');
+      } else if (r.kind === 'quest-done') {
+        // fold the quest's own XP into its banner
+        const next = rewards[i + 1];
+        const xp = next?.kind === 'xp' && next.reason === r.quest.title ? next.amount : 0;
+        if (xp) i++;
+        showBanner('Quest complete', r.quest.title, 'done', xp ? `+${xp} XP` : undefined);
+        louder('quest');
+      } else if (r.kind === 'quest-step') {
+        shell.toast({ tone: 'quest', title: r.quest.title, text: r.text });
+        louder('quest');
+      } else if (r.kind === 'quest-progress') {
+        shell.toast({ tone: 'quest', title: r.quest.title, text: `${r.got} of ${r.need} found`, seconds: 2.5 });
+        louder('find');
+      } else if (r.kind === 'xp') {
+        shell.toast({ tone: 'xp', title: `+${r.amount} XP`, text: r.reason, seconds: 3 });
+        louder('xp');
+      } else if (r.kind === 'level') {
+        showBanner('New level', r.title, 'level');
+        louder('badge');
+      } else if (r.kind === 'badge') {
+        shell.toast({ tone: 'badge', title: `Badge: ${r.badge.title}`, text: r.badge.text, seconds: 5 });
+        louder('badge');
+      } else if (r.kind === 'stamp') {
+        shell.toast({ tone: 'stamp', title: 'Passport stamp added' });
+        louder('xp');
+      }
+    }
+    if (sound) shell.sound(sound);
+  }
+
+  /* ---------------- wiring ---------------- */
+  root.append(tracker, top, hint, banner, prompt);
+  if (jump) root.append(jump);
+
+  const setMode = (m: Mode) => (root.dataset.mode = m);
+  setMode(game.mode);
+  drawTracker(store.data);
+  drawLevel(store.data);
+
+  game.events.on('mode', setMode);
+  game.events.on('prompt', drawPrompt);
+  // the store tells us after every save: stamps, quests, XP and resets
+  store.subscribe((s) => {
+    drawTracker(s);
+    drawLevel(s);
+  });
+  game.events.on('rewards', announce);
+  game.events.on('note', (n) => {
+    shell.toast({ tone: 'note', title: n.title, text: n.text, seconds: 3 });
+    shell.sound('find');
+  });
+  game.events.on('frame', () => {
+    if (hintGone) return;
+    const moved = game.player.position.distanceTo(startAt);
+    // wait for the start screen to close and the player to settle before watching for movement
+    if (!hintArmed) {
+      if (game.mode === 'explore' && moved < 0.05) hintArmed = true;
+      return;
+    }
+    if (moved > 2.5) {
+      hintGone = true;
+      hint.classList.add('is-gone');
+      window.setTimeout(() => (hint.hidden = true), 700);
+    }
+  });
+}

@@ -71,11 +71,22 @@ async function boot(saved: unknown): Promise<void> {
   const manual = qs.has('manual');
   const autoQ = new AutoQuality();
   let last = performance.now();
+  // In manual mode (tests) the picture is drawn only when something has moved: after a step, while the view slides,
+  // when the window changes shape, and once a second as a safety net. A software renderer draws slowly, and every
+  // drawn frame holds the test up.
+  let stale = true;
+  let drawn = 0;
+  window.addEventListener('resize', () => (stale = true));
+  game.events.on('mode', () => (stale = true));
+  game.events.on('quality', () => (stale = true));
   function frame(now: number): void {
     requestAnimationFrame(frame);
-    const real = Math.min((now - last) / 1000, 1);
+    const real = Math.min(Math.max((now - last) / 1000, 0), 1); // the first frame's time stamp can be earlier than the start time
     last = now;
     if (!manual) game.tick(Math.min(real, 0.05));
+    if (manual && !stale && game.viewSettled && now - drawn < 1000) return;
+    stale = false;
+    drawn = now;
     game.render(real);
     if (auto && !manual) {
       const next = autoQ.sample(game.quality.name, real);
@@ -85,12 +96,31 @@ async function boot(saved: unknown): Promise<void> {
   requestAnimationFrame(frame);
 
   // test hooks: step the game by hand so end-to-end tests do not depend on the frame rate
+  const stations = loadStations();
   (window as unknown as { __vsc: unknown }).__vsc = {
     game,
     store,
     hall,
+    stations,
     step(seconds: number, dt = 1 / 30) {
       for (let t = 0; t < seconds - 1e-9; t += dt) game.tick(dt);
+      stale = true;
+    },
+    /** where a world position falls on the page, in client pixels (for pointer tests) */
+    screenAt(x: number, y: number, z: number) {
+      const at = { x: 0, y: 0 };
+      game.toScreen(new THREE.Vector3(x, y, z), at);
+      const r = canvas.getBoundingClientRect();
+      return { x: r.left + at.x, y: r.top + at.y };
+    },
+    /** where the middle of an object falls on the page, in client pixels (for pointer tests) */
+    screenOf(object: THREE.Object3D) {
+      object.updateWorldMatrix(true, true);
+      const centre = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3());
+      const at = { x: 0, y: 0 };
+      game.toScreen(centre, at);
+      const r = canvas.getBoundingClientRect();
+      return { x: r.left + at.x, y: r.top + at.y };
     },
   };
   document.documentElement.dataset.ready = '1';

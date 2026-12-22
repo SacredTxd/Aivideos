@@ -1,96 +1,134 @@
-// Campus base: sky, light, ground, forecourt, paths, entrance building, hall gateways, boundary and trees.
-// Placeholder version in plain blocks; the finished one keeps the same signature.
+// Campus base in the stylised realism look: sky and light, the lawn and what lies beyond it, the forecourt
+// and paths, the entrance building, the three hall gateways, hedges, trees, grass, street furniture and a
+// little wildlife. Pieces that share a material are merged, so the whole base is about twenty draw calls.
 import * as THREE from 'three';
-import { boxCollider, cylinderCollider, place } from '../../core/geo';
+import { rng } from '../../core/math';
 import type { Ctx, Quality, WorldPart } from '../../core/types';
+import { buildBuilding } from './base/building';
+import { buildFurniture } from './base/furniture';
+import { buildGateways } from './base/gateways';
+import { buildGround, makeHeight } from './base/ground';
+import { Batch, instanced, makeNoise, type Kit } from './base/kit';
+import { buildLife } from './base/life';
+import { makeMaterials } from './base/materials';
+import { buildPlants, frondGeometry, tuftGeometry } from './base/plants';
+import { SignAtlas, drawBand, drawFinger, drawLettering, drawMap, drawPoster, type Patch } from './base/signs';
+import { buildSky } from './base/sky';
 import { LAYOUT } from './layout';
-
-const mat = (colour: number, roughness = 0.9) => new THREE.MeshStandardMaterial({ color: colour, roughness });
 
 /** Builds the base into its own group and sets the scene's sky, fog and lights. */
 export function buildBase(ctx: Ctx, scene: THREE.Scene): WorldPart {
   const object = new THREE.Group();
   object.name = 'base';
-  const colliders: THREE.BufferGeometry[] = [];
-  const L = LAYOUT;
-  const B = L.bounds;
-  scene.background = new THREE.Color(0x9cc4e8);
-  scene.fog = new THREE.Fog(0xb9d3ea, 60, 220);
+  const mats = makeMaterials(ctx);
+  const noise = makeNoise(77);
+  const rnd = rng(20261222);
 
-  const add = (geo: THREE.BufferGeometry, m: THREE.Material, shadow = true) => {
-    const mesh = new THREE.Mesh(geo, m);
-    mesh.castShadow = shadow;
-    mesh.receiveShadow = true;
-    object.add(mesh);
-    return mesh;
+  /* ---- signs: one texture for all of them ---- */
+  const atlas = new SignAtlas();
+  const lettering = atlas.patch(0, 0, 2048, 160, drawLettering);
+  const posters: Record<string, Patch> = {};
+  const bands: Record<string, Patch> = {};
+  LAYOUT.gateways.forEach((g, i) => {
+    posters[g.id] = atlas.patch(i * 682, 170, 680, 420, drawPoster(g.id, g.name));
+    bands[g.id] = atlas.patch((i % 2) * 1024, 600 + Math.floor(i / 2) * 132, 1024, 128, drawBand(g.id, g.name));
+  });
+  const mapNorth = atlas.patch(0, 870, 512, 720, drawMap(false));
+  const mapSouth = atlas.patch(516, 870, 512, 720, drawMap(true));
+  const labels: Record<string, Patch> = {};
+  const names: [string, string][] = [
+    ['plane', 'Aviation hangar'],
+    ['ocean', 'Deep sea dock'],
+    ['rocket', 'Launch pad'],
+    ['garden', 'Herb garden'],
+    ['playground', 'Playground'],
+    ['entrance', 'Entrance'],
+  ];
+  names.forEach(([key, text], i) => (labels[key] = atlas.patch(1040 + (i % 2) * 500, 870 + Math.floor(i / 2) * 100, 496, 93, drawFinger(text))));
+  const signMat = new THREE.MeshStandardMaterial({ map: atlas.texture(), alphaTest: 0.5, roughness: 0.55, metalness: 0, vertexColors: true });
+
+  const k: Kit = {
+    ctx,
+    rnd,
+    noise,
+    heightAt: makeHeight(noise),
+    colliders: [],
+    stone: new Batch('stone', mats.stone, { uvScale: 2 }),
+    timber: new Batch('timber', mats.timber, { uvScale: 1.2 }),
+    steel: new Batch('steel', mats.steel, { uvScale: 2 }),
+    paint: new Batch('paint', mats.paint, { uvScale: 2.6 }),
+    glass: new Batch('glass', mats.glass, { cast: false }),
+    signs: new Batch('signs', signMat, { cast: false }),
+    leaf: new Batch('leaves', mats.leafSolid, { uvScale: 1.3 }),
+    bark: new Batch('bark', mats.bark),
+    slabs: new Batch('slabs', mats.slabs, { cast: false, uvScale: 2.4 }),
+    pavers: new Batch('pavers', mats.pavers, { cast: false, uvScale: 1.92 }),
+    water: new Batch('water', mats.water, { cast: false, receive: false, uvScale: 3 }),
+    cards: [],
+    fronds: [],
+    grass: [],
+    flowers: [],
   };
-  const slab = (r: { minX: number; maxX: number; minZ: number; maxZ: number }, colour: number, y = 0.01) =>
-    add(place(new THREE.BoxGeometry(r.maxX - r.minX, 0.02, r.maxZ - r.minZ), (r.minX + r.maxX) / 2, y, (r.minZ + r.maxZ) / 2), mat(colour), false);
 
-  add(place(new THREE.BoxGeometry(140, 1, 120), 0, -0.5, 8), mat(0x6f9a55), false);
-  colliders.push(boxCollider(0, -0.5, 8, 140, 1, 120));
-  slab(L.plaza, 0xcfc8ba);
-  slab(L.promenade, 0xc2b9a8, 0.012);
-  slab(L.mainPath, 0xc2b9a8, 0.012);
-  slab({ minX: L.garden.maxX, maxX: L.playground.minX, minZ: L.linkZ - 1.2, maxZ: L.linkZ + 1.2 }, 0xc2b9a8, 0.013);
+  const sky = buildSky(ctx, scene, object, mats);
+  buildGround(k, mats, object);
+  buildBuilding(k, { lettering, mapNorth, mapSouth });
+  buildGateways(k, posters, bands);
+  buildPlants(k);
+  buildFurniture(k, labels);
 
-  const bd = L.building;
-  add(place(new THREE.BoxGeometry(bd.width, bd.height, bd.depth), bd.x, bd.height / 2, bd.front - bd.depth / 2), mat(0xdedad2));
-  colliders.push(boxCollider(bd.x, bd.height / 2, bd.front - bd.depth / 2, bd.width, bd.height, bd.depth));
-  add(place(new THREE.BoxGeometry(8, 0.3, 4), bd.x, 3.6, bd.front + 2), mat(0x8a6a44));
-  add(place(new THREE.BoxGeometry(4, 3, 0.1), bd.x, 1.5, bd.front + 0.06), mat(0x2f4f6a, 0.3));
-
-  const wall = (x: number, z: number, w: number, d: number) => {
-    add(place(new THREE.BoxGeometry(w, 1.3, d), x, 0.65, z), mat(0x3f6b3a));
-    colliders.push(boxCollider(x, 2, z, w, 4, d));
-  };
-  wall(B.minX - 0.5, (B.minZ + B.maxZ) / 2, 1, B.maxZ - B.minZ + 2);
-  wall(B.maxX + 0.5, (B.minZ + B.maxZ) / 2, 1, B.maxZ - B.minZ + 2);
-  wall(0, B.maxZ + 0.5, B.maxX - B.minX + 2, 1);
-  wall(-26.5, B.minZ - 0.5, 23, 1);
-  wall(26.5, B.minZ - 0.5, 23, 1);
-
-  add(place(new THREE.BoxGeometry(1.4, 2.4, 0.3), L.totem.x, 1.2, L.totem.z), mat(0x2b3a55, 0.5));
-  colliders.push(boxCollider(L.totem.x, 1.2, L.totem.z, 1.4, 2.4, 0.3));
-
-  for (const g of L.gateways) {
-    const arch = new THREE.Group();
-    arch.position.set(g.x, 0, g.z);
-    arch.rotation.y = g.yaw;
-    for (const sx of [-2.4, 2.4]) arch.add(new THREE.Mesh(place(new THREE.BoxGeometry(0.6, 4.2, 0.6), sx, 2.1, 0), mat(0x55606e, 0.6)));
-    arch.add(new THREE.Mesh(place(new THREE.BoxGeometry(5.4, 0.8, 0.6), 0, 4.2, 0), mat(g.id === 'plane' ? 0x1f8aa8 : g.id === 'rocket' ? 0xc4553b : 0x23507a, 0.6)));
-    arch.add(new THREE.Mesh(place(new THREE.BoxGeometry(4.2, 2.6, 0.12), 0, 1.3, 0), mat(0x8c8f94, 0.7)));
-    arch.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) o.castShadow = o.receiveShadow = true;
-    });
-    object.add(arch);
-    const side = Math.abs(Math.sin(g.yaw)) > 0.5;
-    colliders.push(boxCollider(g.x, 2, g.z, side ? 0.8 : 5.6, 4, side ? 5.6 : 0.8));
+  for (const b of [k.slabs, k.pavers, k.stone, k.timber, k.steel, k.paint, k.glass, k.signs, k.leaf, k.bark, k.water]) {
+    const mesh = b.build();
+    if (mesh) object.add(mesh);
   }
 
-  for (const [x, z] of [[-9, 4.5], [9, 4.5], [-31, 12], [31, 12], [-6, 28], [6, 28], [-20, -8], [20, -8], [-31, 28], [31, 28]] as const) {
-    add(place(new THREE.CylinderGeometry(0.18, 0.26, 2.6, 8), x, 1.3, z), mat(0x6b4f3a));
-    add(place(new THREE.IcosahedronGeometry(1.9, 1), x, 3.9, z), mat(0x3f7a3c));
-    colliders.push(cylinderCollider(x, z, 0.3, 3));
-  }
+  /* ---- instanced plants ---- */
+  const card = new THREE.PlaneGeometry(1, 1);
+  const cards = instanced('leaf-cards', card, mats.cards, k.cards, rnd, { normals: true });
+  const fronds = instanced('fronds', frondGeometry(), mats.fronds, k.fronds, rnd, { cast: true });
+  fronds.customDepthMaterial = mats.frondDepth;
+  const grass = instanced('grass', tuftGeometry(), mats.grass, k.grass, rnd);
+  const flowers = instanced('flowers', new THREE.PlaneGeometry(1, 1), mats.flowers, k.flowers, rnd);
+  object.add(cards, fronds, grass, flowers);
 
-  const sun = new THREE.DirectionalLight(0xfff1dc, 3.2);
-  sun.position.set(30, 44, 22);
-  sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 140 });
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.03;
-  object.add(sun, sun.target, new THREE.HemisphereLight(0xcfe3ff, 0x6f7f5a, 1.4));
+  /* ---- wildlife: butterflies hover where the flowers are ---- */
+  const spots: [number, number, number][] = [
+    [10.4, 0.9, -9.6],
+    [-10.4, 0.9, -3.9],
+    [10.4, 0.9, -3.9],
+    [-16, 0.5, 4.2],
+    [16.5, 0.5, 4.2],
+    [-7.5, 0.5, 4.2],
+    [8, 0.5, 4.3],
+    [-10.4, 1.0, -16.4],
+    [-26, 0.5, 4.2],
+    [26, 0.5, 4.2],
+  ];
+  const life = buildLife(ctx, rnd, object, spots);
 
+  let ripple = 0;
   return {
     object,
-    colliders,
+    colliders: k.colliders,
+    update(dt: number) {
+      life.update(dt);
+      if (!ctx.reducedMotion) {
+        ripple += dt;
+        mats.waterNormal.offset.set(ripple * 0.012, ripple * 0.02);
+      }
+    },
     setQuality(q: Quality) {
-      sun.castShadow = q.shadows;
-      sun.shadow.mapSize.set(q.shadowSize, q.shadowSize);
-      sun.shadow.map?.dispose();
-      sun.shadow.map = null;
-      ctx.renderer.shadowMap.needsUpdate = true;
+      sky.setQuality(q);
+      grass.count = Math.floor(grass.userData.full * q.density);
+      flowers.count = Math.floor(flowers.userData.full * (0.4 + 0.6 * q.density));
+      cards.count = Math.floor(cards.userData.full * (0.55 + 0.45 * q.density));
+      fronds.count = Math.floor(fronds.userData.full * (0.7 + 0.3 * q.density));
+      life.setDensity(q.density);
+    },
+    dispose() {
+      // the scene's own dispose pass frees geometry, materials and their maps; these are the leftovers
+      mats.frondDepth.dispose();
+      mats.cloudNoise.dispose();
     },
   };
 }
