@@ -17,7 +17,7 @@ import {planeRigs} from './rigs-plane.js';
 import {groundRigs} from './rigs-grounds.js';
 import {launchRigs} from './rigs-launch.js';
 import {seaRigs} from './rigs-sea.js';
-import {newRigs,RIGGED} from './rigs-new.js';
+import {newRigs} from './rigs-new.js';
 import {GAMES,GAME_IDS,MEDALS,XP,QUESTS,BADGES,LEVELS,LOST,tally,medal,better,showScore,left,met as isMet} from './rewards.js';
 const SRC=new URL('three.module.min.js',document.baseURI).href; // three.js r170, MIT licence
 // Fetching first gives a real progress reading; the import below then comes from cache.
@@ -598,7 +598,7 @@ function kitFor(id){
     round:(x,z,r,y1,y0=-9)=>{const a=W(x,y1,z);round(a[0],a[2],r,a[1],W(x,y0,z)[1]);},ramp:(x0,x1,z0,z1,a,b)=>{const p=W(x0,a,z0),q=W(x1,b,z1);ramps.push([Math.min(p[0],q[0]),Math.max(p[0],q[0]),Math.min(p[2],q[2]),Math.max(p[2],q[2]),...(p[2]<q[2]?[p[1],q[1]]:[q[1],p[1]])]);},
     live:g=>{for(;g;g=g.parent)if(lab?.rig.g===g)return true;return false;}};
 }
-const EXHIBITS=[...STATIONS,'lander','grid'].filter(i=>RIGGED.has(i)); // everything with working parts
+const EXHIBITS=[...STATIONS,'lander','grid']; // everything with working parts
 const CREW={isle:['Curator Lin',{skin:3,hair:1,hairCol:6,outfit:2,topCol:4,glasses:1,botCol:9}],hangar:['Engineer Devi',{skin:4,hair:5,hairCol:0,outfit:1,topCol:9,botCol:6,pack:2,headCol:1}],launch:['Flight Director Farid',{skin:4,hair:0,hairCol:0,outfit:3,topCol:1,botCol:9,pack:2}],sea:['Diver Mei',{skin:1,hair:4,hairCol:0,outfit:1,topCol:6,botCol:4,headCol:3}],
   body:['Dr Aisha',{skin:4,head:3,headCol:6,outfit:2,topCol:4,botCol:9,glasses:1}],chem:['Chemist Ravi',{skin:5,hair:1,hairCol:0,outfit:2,topCol:8,botCol:9}],optic:['Technician Grace',{skin:2,hair:4,hairCol:1,outfit:1,topCol:9,botCol:9,headCol:0}],power:['Engineer Hana',{skin:1,hair:2,hairCol:0,head:2,headCol:11,outfit:3,topCol:1,botCol:6}]};
 const BUILD={body:buildBody,chem:buildChem,optic:buildOptic,power:buildPower};
@@ -692,7 +692,7 @@ function setMood(dt){
   mood.hor.set(sea?['#a9ccd0','#2f7f95','#123a60','#070f20'][i]:base.hor);if(sea)mood.hor.lerp(_c.set(['#a9ccd0','#2f7f95','#123a60','#070f20'][i+1]),t);
   scene.fog.color.lerp(mood.hor,k);scene.fog.far=lerp(scene.fog.far,sea?mix([150,90,72,64]):base.far,k);scene.fog.near=lerp(scene.fog.near,sea?mix([40,16,10,6]):base.far*.18,k);
   const rm=ROOMMOOD[zone];if(rm){const f=ss(2,9,doors.find(d=>d.z===zone).d),L=S.look;mood.hor.set(base.hor).lerp(_c.set(rm[0]),f);scene.fog.color.lerp(mood.hor,k);scene.fog.near=lerp(scene.fog.near,lerp(base.far*.18,rm[4],f),k);scene.fog.far=lerp(scene.fog.far,lerp(base.far,rm[5],f),k);
-    const lit=lab&&zone==='optic'?1.5:1;hemi.intensity=lerp(hemi.intensity,lerp(base.hi,rm[1+L]*lit*(L?2.2:1),f),k);sun.intensity=lerp(sun.intensity,base.si*(1-f),k);scene.environmentIntensity=lerp(scene.environmentIntensity,lerp(base.env,rm[3],f),k);hemi.color.lerp(_c.set(f>.5?'#ffffff':base.hs),k);hemi.groundColor.lerp(_c.set(f>.5?'#9a9088':base.hg),k);sun.shadow.autoUpdate=f<1;return;}
+    const lit=lab&&zone==='optic'?1.8:1;hemi.intensity=lerp(hemi.intensity,lerp(base.hi,rm[1+L]*lit*(L?2.2:1),f),k);sun.intensity=lerp(sun.intensity,base.si*(1-f),k);scene.environmentIntensity=lerp(scene.environmentIntensity,lerp(base.env,rm[3],f),k);hemi.color.lerp(_c.set(f>.5?'#ffffff':base.hs),k);hemi.groundColor.lerp(_c.set(f>.5?'#9a9088':base.hg),k);sun.shadow.autoUpdate=f<1;return;}
   hemi.color.lerp(_c.set(base.hs),k);hemi.groundColor.lerp(_c.set(base.hg),k);
   const inn=zone==='hangar'&&p.z>-82;hemi.intensity=lerp(hemi.intensity,base.hi*(sea?Math.max(lab?1.15:0,mix([1.3,1.0,.75,.55])):inn?(S.look?1.5:.95):1),k);sun.intensity=lerp(sun.intensity,sea?0:base.si,k);scene.environmentIntensity=lerp(scene.environmentIntensity,base.env*(sea?Math.max(lab?.55:0,mix([.8,.5,.34,.24])):inn?.75:1),k);sun.shadow.autoUpdate=!sea;
 }

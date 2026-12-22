@@ -8,12 +8,12 @@ import {FINDS} from './places.js';
 export const XP={stamp:10,firstTry:5,quest:30,medal:[0,10,20,30]}; // medal: none, bronze, silver, gold
 
 // Levels are titles only. They never lock anything.
-export const LEVELS=[[0,'Visitor'],[60,'Explorer'],[180,'Investigator'],[360,'Junior scientist'],[600,'Scientist'],[850,'Senior scientist'],[1100,'Chief scientist']];
+export const LEVELS=[[0,'Visitor'],[60,'Explorer'],[200,'Investigator'],[450,'Junior scientist'],[850,'Scientist'],[1350,'Senior scientist'],[2000,'Chief scientist']];
 
 // Main subject of each station, from the first syllabus topic in the brief.
 export const SUBJECT={
-  Physics:['hole','fog','ears','engine','belt','wing','liftoff','exhaust','weigh','shield','radio','solar','gauge','hull','ballast','diver','light','warm','sonar','vent','seesaw','swing','hotbench','motor'],
-  Chemistry:['alloy','burn','fuel','shells','indicator','pandan','titrate','flame','metals','electro','tower','rates','chroma'],
+  Physics:['hole','fog','ears','engine','belt','wing','liftoff','exhaust','weigh','shield','radio','solar','gauge','hull','ballast','diver','light','warm','sonar','vent','seesaw','swing','hotbench','motor','mirror','fibre','lens','prism','spectrum','string','ripple','house','fault','windmill','coils','rays','halflife'],
+  Chemistry:['alloy','burn','fuel','shells','indicator','pandan','titrate','flame','metals','electro','tower','rates','chroma','warming'],
   Biology:['mask','coral','seagrass','chain','pond','enzyme','villi','breathe','sacs','heart','eye','reflex']};
 
 // Mini-games. low: true means a lower score is better (a time in milliseconds). Otherwise it is points out of 1000.
@@ -31,6 +31,10 @@ export const GAMES={
     rules:['Press Squeeze each time a mark reaches the gold line.','The heart starts at rest, speeds up for a sprint, then slows down again.','The closer you are to each beat, the more points you get. Extra squeezes lose points.']},
   titrate:{name:'End point',where:'At the titration bench in the chemistry lab',medals:[400,650,850],secs:15,max:1000,
     rules:['Each flask needs a different volume of acid. Open the tap and keep swirling.','Close the tap at the first orange that lasts, then press End point.','Three titrations. Being close matters most, then being quick.']},
+  mirror:{name:'Beam maze',where:'At the mirror and beam station, upstairs in light, sound and waves',low:true,medals:[150000,80000,45000],secs:6,max:1200000,
+    rules:['Press a mirror to turn it a little further round.','Guide the beam past the walls to the green ring.','Five rooms against the clock. Every room needs all its mirrors.']},
+  grid:{name:'Keep the lights on',where:'In the control room, on the left wall of the power station',medals:[450,650,800],secs:60,max:1000,
+    rules:['Move the three levers so that the gold line stays on the white line for one day, about 66 seconds.','The wind changes by itself, the reservoir holds only so much water, and the gas plant is slow to respond.','You score for staying balanced and for burning less gas.']},
   dash:{name:'Island dash',where:'From the board by the fountain',low:true,medals:[120000,80000,60000],secs:20,max:3600000}
 };
 export const GAME_IDS=Object.keys(GAMES);
@@ -78,7 +82,18 @@ export const QUESTS={
     {id:'split',name:'Take it apart',goal:'Split water with electricity and separate crude oil.',need:['c:electro','c:tower'],say:['Next, take things apart. Split water with electricity, then separate crude oil at the tower.']},
     {id:'exact',name:'To the last drop',goal:'Pass the titration bench, then win a medal at End point.',need:['c:titrate','m:titrate'],say:['A steady hand now. Find the strength of my acid, then try for a medal at End point.']},
     {id:'tiles',name:'Missing elements',goal:'Find the three missing element tiles.',need:['f:chem'],say:['Three tiles have come off the periodic table. One of them is high up. Can you bring them back?']}],
- optic:[],power:[]
+  optic:[
+    {id:'bounce',name:'Bouncing light',goal:'Steer the beam with a mirror, then trap light in glass.',need:['c:mirror','c:fibre'],say:['Start with light that bounces. Steer a beam with a mirror, then trap one inside a piece of glass.']},
+    {id:'bends',name:'Bending light',goal:'Focus the lens and split white light.',need:['c:lens','c:prism'],say:['Now make light bend. Focus an image on the lens bench, then find the colours hiding in white light.']},
+    {id:'waves',name:'Making waves',goal:'Pass the string, the ripple tank and the invisible light station.',need:['c:string','c:ripple','c:spectrum'],say:['Sound, water and light are all waves. Pluck the string, crank the ripple tank, then tune in to the light you cannot see.']},
+    {id:'maze',name:'Into the maze',goal:'Win a medal at Beam maze.',need:['m:mirror'],say:['Ready for a puzzle? Guide the beam through all five rooms of the Beam maze.']},
+    {id:'filters',name:'Lost colours',goal:'Find the three coloured filters.',need:['f:optic'],say:['I have dropped three coloured filters in the dark. Not my best day. Could you find them?']}],
+  power:[
+    {id:'wires',name:'Wired up',goal:'Wire two houses, then make a faulty toaster safe.',need:['c:house','c:fault'],say:['Start at home. See why your lights are wired the way they are, then make my faulty toaster safe.']},
+    {id:'send',name:'From wind to wire',goal:'Catch the wind outdoors, then change its voltage.',need:['c:windmill','c:coils'],say:['Next, make some power. Turn the wind turbine outdoors, then find out how we change the voltage before sending it out.']},
+    {id:'atom',name:'Inside the atom',goal:'Stop three kinds of radiation, then throw two hundred coins.',need:['c:rays','c:halflife'],say:['Now for something smaller. Find out what stops radiation, then what two hundred coins can tell you about it.']},
+    {id:'keep',name:'Keep the lights on',goal:'Pass the greenhouse station, then win a medal in the control room.',need:['c:warming','m:grid'],say:['Every fuel has a cost. See what carbon dioxide does, then run the island for a day from the control room. Use as little gas as you can.']},
+    {id:'fuses',name:'Spare fuses',goal:'Find the three spare fuses in and around the power station.',need:['f:power'],say:['I always carry three spare fuses. Today I carry none. Could you find them for me?']}]
 };
 export const QUEST_IDS=Object.values(QUESTS).flat().map(q=>q.id);
 export const LOST={hangar:'Luggage tag',launch:'Mission patch',sea:'Message in a bottle',body:'X-ray film',chem:'Element tile',optic:'Coloured filter',power:'Spare fuse'};
@@ -94,9 +109,9 @@ export const BADGES=[
   {id:'chem',name:'Chemist',how:'Pass every Chemistry station',got:p=>okAll(p,SUBJECT.Chemistry)},
   {id:'bio',name:'Biologist',how:'Pass every Biology station',got:p=>okAll(p,SUBJECT.Biology)},
   {id:'out',name:'Out and about',how:'Pass every station in the grounds and museum hall',got:p=>okAll(p,HALLS.isle.ids)},
-  {id:'halls',name:'Grand tour',how:'Pass every station in all four areas',got:p=>okAll(p,STATIONS)},
+  {id:'halls',name:'Grand tour',how:'Pass every station on the island',got:p=>okAll(p,STATIONS)},
   {id:'sharp',name:'Sharp mind',how:'Answer every check right first time at 10 stations',got:p=>firsts(p)>=10},
-  {id:'finder',name:'Lost and found',how:'Find every tag, patch and bottle',got:p=>FIND_IDS.every(i=>p.finds?.includes(i))},
+  {id:'finder',name:'Lost and found',how:'Find every lost item on the island',got:p=>FIND_IDS.every(i=>p.finds?.includes(i))},
   {id:'player',name:'Good sport',how:'Win a medal in every mini-game',got:p=>GAME_IDS.every(i=>medal(i,p.games?.[i]))},
   {id:'gold',name:'Golden touch',how:'Win a gold medal in any mini-game',got:p=>GAME_IDS.some(i=>medal(i,p.games?.[i])===3)},
   {id:'quests',name:'Quest master',how:'Finish every quest',got:p=>Object.values(QUESTS).flat().every(q=>q.need.every(n=>met(p,n)))}

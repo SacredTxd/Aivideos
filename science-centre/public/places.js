@@ -104,7 +104,7 @@ export const SPOTS={ // at: [x, floor height, z, turn], ring: [x, z], all in the
   rays:S('power',[17.6,0,7,-P/2],[14.6,7]),
   halflife:S('power',[7.6,0,15.7,P],[7.6,12.7]),
   warming:S('power',[-4,0,15.7,P],[-4,12.7]),
-  windmill:S('isle',[-50,FL,53.2,0],[-50,56.2]),
+  windmill:S('isle',[-50,FL,52.3,0],[-50,55.3]),
   grid:S('power',[-17.6,0,1.5,P/2],[-14.6,1.5]) // a mini-game, not a station
 };
 // gold rings: where each mini-game is played. The exhibit it uses is the one with the same name

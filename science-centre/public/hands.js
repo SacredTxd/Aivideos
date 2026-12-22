@@ -1,5 +1,5 @@
 // Lets a student work an exhibit with a mouse, a finger or the keyboard. A rig lists its hands, each one of:
-//   turn   a crank or wheel: on(d) gets the turn in radians, clockwise positive
+//   turn   a crank or wheel: on(d) gets the turn in radians, clockwise positive. step: a finer turn for each key press
 //   pull   something that slides between two points a and b: get() and set(t) with t from 0 to 1, end() on release
 //   pump   a handle pushed down again and again: on(d) gets the share of a stroke pushed
 //   carry  a part that is dragged to one of its spots: drop(spot id) when it lands, return false to refuse
@@ -45,7 +45,7 @@ export function makeHands({T,cam,click}){
     },
     hover(e){return rig&&find(e)?'grab':'';},
     // one small action from the keyboard. dir is 1 or -1
-    key(h,dir){if(!open(h))return;mark(h);if(h.kind==='turn')h.on(dir*.4);else if(h.kind==='pull'){h.grab?.();h.set(Math.min(1,Math.max(0,h.get()+dir*(h.nudge||.05))));if(!h.spring)h.end?.();}else if(h.kind==='pump')auto.push({h,t:0});else if(h.kind==='tap'){h.go();click('tap');}else{const i=h.spots.findIndex(s=>s.id===h.now);h.lift?.();for(let k=1;k<=h.spots.length;k++)if(put(h,h.spots[(i+dir*k+h.spots.length*2)%h.spots.length].id))break;}},
+    key(h,dir){if(!open(h))return;mark(h);if(h.kind==='turn')h.on(dir*(h.step||.4));else if(h.kind==='pull'){h.grab?.();h.set(Math.min(1,Math.max(0,h.get()+dir*(h.nudge||.05))));if(!h.spring)h.end?.();}else if(h.kind==='pump')auto.push({h,t:0});else if(h.kind==='tap'){h.go();click('tap');}else{const i=h.spots.findIndex(s=>s.id===h.now);h.lift?.();for(let k=1;k<=h.spots.length;k++)if(put(h,h.spots[(i+dir*k+h.spots.length*2)%h.spots.length].id))break;}},
     letGo(h){if(h.kind==='pull'&&h.spring)h.end?.();},
     tick(dt){if(!rig)return;
       auto=auto.filter(a=>{const was=a.h.t;a.t+=dt/.34;const t=a.t<1?a.t:Math.max(0,2-a.t);if(t>was&&a.t<1.0001)a.h.on(t-was);else if(a.t>=1&&a.t-dt/.34<1&&was<1)a.h.on(1-was);a.h.t=t;a.h.show(t);return a.t<2;});
