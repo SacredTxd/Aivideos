@@ -1,0 +1,12 @@
+{
+  "name": "virtual-science-centre",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "INSECURE_COOKIES=1 TEACHER_INVITE=dev-invite node server.mjs",
+    "test": "node --test"
+  }
+}

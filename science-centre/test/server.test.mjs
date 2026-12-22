@@ -1,0 +1,51 @@
+import {test,before,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {createApp,merge} from '../server.mjs';
+import {DEFAULT} from '../public/avatar.js';
+let server,base,t=1.8e12;
+const client=()=>{let jar='';return async(method,path,body,headers={})=>{const r=await fetch(base+path,{method,headers:{cookie:jar,...(body?{'content-type':'application/json'}:{}),...headers},body:body&&JSON.stringify(body)});const c=r.headers.get('set-cookie');if(c)jar=c.split(';')[0];return {status:r.status,cookie:c,...await r.json()};};};
+const api=(c,m,p,b,h)=>c(m,'/api/'+p,b,h);
+before(async()=>{server=createApp({invite:'let-me-in',now:()=>t,minRun:30000});await new Promise(r=>server.listen(0,r));base='http://localhost:'+server.address().port;});
+after(()=>server.close());
+const teacher=async name=>{const c=client();const r=await api(c,'POST','teacher/signup',{invite:'let-me-in',username:name,password:'correct horse'});assert.equal(r.user.kind,'teacher');await api(c,'POST','class',{name:'3A '+name});const k=(await api(c,'GET','classes')).classes[0];return {c,k};};
+const join=async(k,nick,extra={})=>{const c=client();return {c,r:await api(c,'POST','join',{code:k.code,nick,pin:'4827',...extra})};};
+
+test('teacher sign-up needs the invitation code and a long password',async()=>{
+  const c=client();assert.equal((await api(c,'POST','teacher/signup',{invite:'no',username:'abc',password:'correct horse'})).status,403);
+  assert.equal((await api(c,'POST','teacher/signup',{invite:'let-me-in',username:'abc',password:'short'})).status,400);});
+test('a student can join, save, sign out and come back to the same progress',async()=>{
+  const {k}=await teacher('ann'),{c,r}=await join({code:k.code.toLowerCase()},'Curious Otter 27');
+  assert.equal(r.user.nick,'Curious Otter 27');assert.match(r.cookie,/HttpOnly; SameSite=Strict; Secure/);
+  await api(c,'PUT','save',{stage:2,got:[0,1],stamps:['meet','made-up'],avatar:{...DEFAULT,hair:3},checks:{indicator:{tries:2,ok:1}}});
+  await api(c,'POST','logout',{});assert.equal((await api(c,'GET','me')).user,null);
+  const back=await api(client(),'POST','login',{code:k.code,nick:'curious otter 27',pin:'4827'});
+  assert.equal(back.user.progress.stage,2);assert.deepEqual(back.user.progress.stamps,['meet']);assert.equal(back.user.progress.avatar.hair,3);});
+test('joining refuses bad codes, free-text names, weak PINs, duplicates and closed classes',async()=>{
+  const {c,k}=await teacher('ben');
+  assert.equal((await join({code:'ZZZZZZ'},'Wise Owl 11')).r.status,404);assert.equal((await join(k,'John Tan')).r.status,400);
+  for(const pin of ['1234','7777','12','abcd'])assert.equal((await join(k,'Wise Owl 11',{pin})).r.status,400);
+  assert.equal((await join(k,'Wise Owl 11')).r.status,200);assert.equal((await join(k,'Wise Owl 11')).r.status,409);
+  await api(c,'POST','class/open',{id:k.id,open:false});assert.equal((await join(k,'Wise Owl 12')).r.status,403);});
+test('five wrong PINs lock the account, and a new PIN from the teacher unlocks it',async()=>{
+  const {c,k}=await teacher('cat');await join(k,'Swift Heron 30');const l=pin=>api(client(),'POST','login',{code:k.code,nick:'Swift Heron 30',pin});
+  for(let i=0;i<5;i++)assert.equal((await l('0001')).status,401);assert.equal((await l('4827')).status,429);
+  const s=(await api(c,'GET','classes')).classes[0].students[0],n=await api(c,'POST','student/pin',{id:s.id});assert.match(n.pin,/^\d{4}$/);
+  assert.equal((await l(n.pin)).status,200);assert.equal((await l('4827')).status,401);});
+test('a teacher cannot see or change another teacher\'s class',async()=>{
+  const a=await teacher('dan'),b=await teacher('eve');await join(a.k,'Calm Crab 21');const id=(await api(a.c,'GET','classes')).classes[0].students[0].id;
+  assert.equal((await api(b.c,'GET','classes')).classes.length,1);for(const [p,x] of [['class/delete',{id:a.k.id}],['class/open',{id:a.k.id,open:false}],['student/pin',{id}],['student/delete',{id}]])assert.equal((await api(b.c,'POST',p,x)).status,404);
+  const pupil=(await join(a.k,'Calm Crab 22')).c;assert.equal((await api(pupil,'GET','classes')).status,401);assert.equal((await api(pupil,'POST','class',{name:'x'})).status,401);});
+test('the board shows only the class, keeps the best time and refuses made-up times',async()=>{
+  const a=await teacher('fay'),b=await teacher('gus'),p=(await join(a.k,'Lucky Gecko 40')).c,q=(await join(b.k,'Lucky Gecko 40')).c;
+  const go=async(took,ms)=>{const {run}=await api(p,'POST','run',{});t+=took;return (await api(p,'POST','score',{run,ms})).status;};
+  assert.equal(await go(70000,69000),200);assert.equal(await go(90000,89500),200);assert.equal(await go(70000,31000),400);assert.equal(await go(5000,5000),400);
+  assert.deepEqual((await api(p,'GET','scores')).scores,[{nick:'Lucky Gecko 40',ms:69000,you:true}]);assert.deepEqual((await api(q,'GET','scores')).scores,[]);
+  const {run}=await api(p,'POST','run',{});t+=60000;assert.equal((await api(q,'POST','score',{run,ms:60000})).status,400);});
+test('deleting a class removes its students and signs them out',async()=>{
+  const {c,k}=await teacher('hal'),p=(await join(k,'Solar Crab 15')).c;await api(c,'POST','class/delete',{id:k.id});assert.equal((await api(p,'GET','me')).user,null);});
+test('sessions run out',async()=>{const {k}=await teacher('ivy'),p=(await join(k,'Keen Owl 90')).c;t+=11*36e5;assert.equal((await api(p,'GET','me')).user,null);assert.equal((await api(p,'PUT','save',{})).signedOut,true);});
+test('requests from other sites and odd paths are refused',async()=>{
+  const {c}=await teacher('jon');assert.equal((await api(c,'POST','class',{name:'x'},{origin:'https://evil.example'})).status,403);
+  for(const p of ['/..%2fserver.mjs','/%2e%2e/server.mjs','/../data/centre.db','/nope.js'])assert.equal((await fetch(base+p)).status,404);
+  assert.equal((await fetch(base+'/%')).status,400);assert.match((await fetch(base+'/')).headers.get('content-security-policy'),/script-src 'self';/);});
+test('merging never loses progress',()=>{const m=merge({stage:4,got:[1],stamps:['chem'],checks:{indicator:{tries:2,ok:1}}},{stage:1,got:[2,9],stamps:'x',checks:{indicator:{tries:1,ok:0}},avatar:{skin:99}});assert.deepEqual(m,{stage:4,got:[1,2],stamps:['chem'],checks:{indicator:{tries:2,ok:1}},avatar:null});});

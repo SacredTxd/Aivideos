@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Virtual science centre</title>
+<meta name="claude:search" content="A 3D science museum on an island, explored in third person like an adventure game. Join a class with a code and nickname, design your own character, then walk the domed museum, herb garden, pond and lookout hill, finish quests and science stations, collect passport stamps and race classmates in a timed run. Realistic graphics, with a low-poly version for weaker laptops.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0f2f35;--paper:#fffdf6;--gold:#ffbe3d;--sea:#0c4a55;--soft:#dcebe6;--good:#17794f;--bad:#b3342b;
+  --l:max(14px,env(safe-area-inset-left,0px));--r:max(14px,env(safe-area-inset-right,0px));--t:max(12px,env(safe-area-inset-top,0px));--b:max(12px,env(safe-area-inset-bottom,0px));
+  --disp:"Marcellus","Trajan Pro",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#8fd0ea;color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.08;margin:0}
+.solid{background:var(--gold);color:#2b1c00;font-weight:800;border-radius:12px;padding:10px 22px;box-shadow:0 4px 0 #b97a00}
+.solid:active{transform:translateY(3px);box-shadow:0 1px 0 #b97a00}
+
+/* title poster */
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:20px;overflow:auto;padding:calc(var(--t) + 20px) max(5vw,var(--r)) calc(var(--b) + 16px) max(5vw,var(--l));background:linear-gradient(180deg,rgba(9,59,80,.42),rgba(9,49,60,0) 30%,rgba(9,49,60,0) 70%,rgba(9,49,60,.4))}
+#title h1{color:#fff;font-size:clamp(34px,6.4vw,64px);max-width:11em;text-shadow:0 2px 18px rgba(5,40,50,.55)}
+#title p{color:#fff;font-size:17px;max-width:40em;margin:10px 0 0;text-shadow:0 1px 10px rgba(5,40,50,.8)}
+#who{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#who .solid{font-size:18px;min-height:52px}#who .pill{min-height:52px;padding:8px 18px}#who .pill:hover{background:#0c2f36}
+.startrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:16px;color:#fff;font-size:15px;text-shadow:0 1px 8px rgba(5,40,50,.9)}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--sea);color:#fff;padding:24px;z-index:9}
+#load h2{font-size:34px}#load progress{width:min(280px,70vw);height:10px;margin:18px auto 0;accent-color:var(--gold)}
+
+/* in-world interface */
+.hud{position:fixed;pointer-events:none}.hud>*{pointer-events:auto}
+#quest{left:var(--l);top:var(--t);max-width:min(300px,56vw);background:rgba(12,47,54,.86);color:#fff;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.4;pointer-events:none}
+#quest b{font:400 18px/1.2 var(--disp);display:block;margin-bottom:2px;color:var(--gold)}
+#tools{right:var(--r);top:var(--t);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{background:rgba(12,47,54,.86);color:#fff;border-radius:12px;padding:8px 14px;font-weight:600;font-size:15px}
+#run{left:50%;transform:translateX(-50%);top:calc(var(--t) + 76px);background:rgba(12,47,54,.86);color:#fff;border-radius:12px;padding:8px 18px;font:400 22px/1.2 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+#prompt{left:50%;bottom:calc(var(--b) + 40px);transform:translateX(-50%)}
+#prompt button{background:var(--paper);border-radius:999px;padding:8px 20px 8px 10px;font-weight:800;box-shadow:0 4px 18px rgba(0,30,40,.35);display:flex;gap:10px;align-items:center;white-space:nowrap}
+kbd{font:800 14px/1 "Nunito Sans",sans-serif;background:var(--ink);color:#fff;border-radius:7px;padding:7px 9px;display:inline-block}
+#toast{left:50%;top:calc(var(--t) + 8px);transform:translateX(-50%);background:var(--gold);color:#2b1c00;border-radius:14px;padding:10px 20px;text-align:center;font-size:15px;box-shadow:0 6px 24px rgba(0,30,40,.35);width:max-content;max-width:calc(100vw - 28px);z-index:4;animation:drop .35s ease-out}
+#toast b{font:400 20px/1.2 var(--disp);display:block}
+@keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}
+#forces{right:var(--r);bottom:calc(var(--b) + 20px);background:rgba(12,47,54,.86);color:#fff;border-radius:14px;padding:10px 14px;font-size:14px;width:210px;pointer-events:none}
+#forces b{color:var(--gold)}#forces p{margin:0}
+#perf{left:var(--l);bottom:var(--b);background:rgba(12,47,54,.86);color:#fff;border-radius:10px;padding:6px 12px;font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none}
+.sheet{position:fixed;background:var(--paper);border-radius:18px;padding:20px 22px;box-shadow:0 12px 50px rgba(0,30,40,.45);z-index:5;overflow:auto}
+#talk{left:50%;bottom:calc(var(--b) + 6px);transform:translateX(-50%);width:min(640px,calc(100vw - 24px))}
+#talk h3{font-size:22px}#talk p{margin:6px 0 14px;font-size:17px}
+#station,#pass,#scores,#settings,#dress{right:var(--r);top:50%;transform:translateY(-50%);width:min(440px,calc(100vw - 28px));max-height:calc(100% - 28px)}
+.sheet h2{font-size:27px;padding-right:46px}.sheet p{margin:10px 0}
+.x{position:absolute;right:10px;top:10px;width:44px;border-radius:12px;font-size:22px;background:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.opt{background:var(--soft);border-radius:12px;padding:8px 16px;font-weight:600;flex:1 1 auto}
+.opt[aria-pressed=true]{background:var(--ink);color:#fff}
+.opt.ok{background:var(--good);color:#fff}.opt.no{background:var(--bad);color:#fff}
+#swatch{height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:400 22px var(--disp);transition:background .2s}
+input[type=range]{width:100%;height:44px;accent-color:var(--sea);margin:4px 0 0}
+.ends{display:flex;justify-content:space-between;font-size:14px;margin-top:-6px}
+.note{font-size:14px;color:#4a6468}
+#stamps{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+#stamps li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:8px;border-radius:12px;background:var(--soft);line-height:1.3;font-size:15px}
+#stamps li b{display:block}#stamps svg{width:44px;height:44px}
+#stamps li:not(.got){background:#f1f1ea;color:#5d6c6e}
+.sheet h3{font-size:20px;margin:18px 0 8px}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{padding:0;font-weight:800;font-size:15px;margin-bottom:6px}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 1.5px #b9c4bf}.sw[aria-pressed=true]{box-shadow:0 0 0 3.5px var(--ink)}
+#dress{height:min(720px,calc(100% - 28px));max-height:none;display:flex;flex-direction:column;padding-bottom:14px}#parts{overflow:auto;flex:1;margin:12px -22px 0;padding:2px 22px}#dress .opt{flex:0 0 auto}
+.foot{display:flex;gap:10px;padding-top:12px;border-top:1px solid #d9e2dc}.foot .solid{flex:1}.foot .opt{flex:0 0 auto}
+#board{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}#board li{display:flex;justify-content:space-between;gap:12px;background:var(--soft);border-radius:10px;padding:9px 14px;font-variant-numeric:tabular-nums}#board li.me{background:var(--ink);color:#fff}
+#acct{left:50%;top:50%;transform:translate(-50%,-50%);width:min(470px,calc(100vw - 28px));max-height:calc(100% - 28px)}#acct.wide{width:min(980px,calc(100vw - 28px))}
+#acct label{display:block;margin:0 0 14px;font-weight:600}#acct label small{display:block;font-weight:400;font-size:14px;color:#4a6468;margin-top:4px}
+#acct input:not([type=checkbox]){display:block;width:100%;height:46px;font:400 17px "Nunito Sans",sans-serif;border:1.5px solid #8ba19d;border-radius:10px;padding:0 12px;margin-top:4px;background:#fff;color:var(--ink)}
+#f-code{text-transform:uppercase;letter-spacing:.12em}#f-code::placeholder{letter-spacing:0}
+#acct label.tick{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}.tick input{width:20px;height:20px;flex:none;accent-color:var(--sea)}
+.nickrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px}.nickrow span{grid-column:1/-1;font-weight:600}.nick{font:400 23px/1.2 var(--disp)}.nickrow .opt{background:var(--paper)}
+.err{color:var(--bad);font-weight:600;min-height:1.5em}.link{color:#0b5f70;text-decoration:underline;font-weight:600;padding:0 2px}
+.notice{background:#fff0cc;border-radius:12px;padding:12px 16px;font-weight:600}
+.addclass{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}#acct .addclass label{flex:1 1 200px;margin:0}
+.class{border-top:1px solid #d9e2dc;margin-top:20px;padding-top:4px}.classhead{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap;margin:14px 0 10px}.classhead h3{margin:0;font-size:24px}.code{font:800 24px "Nunito Sans",sans-serif;letter-spacing:.1em;background:var(--gold);border-radius:8px;padding:2px 12px}.class .row .opt{flex:0 0 auto}
+.scroll{overflow-x:auto;margin-top:10px}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid #e3e9e4;white-space:nowrap}.acts{display:flex;gap:6px}.acts .opt{padding:4px 12px;font-size:14px;flex:0 0 auto}
+#joy,#jump{position:fixed;display:none;z-index:2;touch-action:none}
+#joy{left:calc(var(--l) + 6px);bottom:calc(var(--b) + 24px);width:116px;height:116px;border-radius:50%;background:rgba(12,47,54,.32);border:2px solid rgba(255,255,255,.7)}
+#joy i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:var(--paper)}
+#jump{right:calc(var(--r) + 6px);bottom:calc(var(--b) + 36px);width:84px;height:84px;border-radius:50%;background:rgba(12,47,54,.7);color:#fff;font-weight:800;border:2px solid rgba(255,255,255,.7);line-height:1.15;font-size:15px}
+body.play.touch #joy,body.play.touch #jump{display:block}
+body.touch #prompt{bottom:calc(var(--b) + 156px)}body.touch #prompt kbd{display:none}body.touch #forces{bottom:calc(var(--b) + 140px)}
+body.busy #joy,body.busy #jump,body.busy #prompt{display:none!important}
+@media(max-width:640px){
+  #tools{gap:6px;left:var(--l)}#tools .pill{flex:1 1 auto;padding:8px 6px;font-size:14px}#quest{font-size:14px;padding:8px 12px;top:calc(var(--t) + 52px);max-width:calc(100vw - 28px)}#run{top:calc(var(--t) + 136px)}
+  #dress{top:auto;bottom:var(--b);transform:none;left:14px;right:14px;width:auto;height:52%}
+  #station{top:auto;bottom:var(--b);transform:none;left:14px;right:14px;width:auto;max-height:62%}
+}
+@media(prefers-reduced-motion:reduce){#toast{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D view of the science centre island"></canvas>
+<div id="load"><h2>Virtual science centre</h2><div>Loading the 3D engine</div><progress id="bar0"></progress></div>
+
+<section id="title" hidden>
+  <div><h1>Virtual science centre</h1>
+  <p>Explore the island, solve quests and find out why things work the way they do.</p></div>
+  <div><div id="who"></div><p id="whonote"></p>
+  <div class="startrow"><span id="keys">W A S D to move, drag to look, Shift to run, Space to jump, hold Space in the air to glide, E to use things</span></div></div>
+</section>
+
+<div id="ui" hidden>
+  <div class="hud" id="quest"><b id="qt"></b><span id="qd"></span></div>
+  <div class="hud" id="tools"><button class="pill" id="bPass">Passport</button><button class="pill" id="bTop">Scores</button><button class="pill" id="bMe">Character</button><button class="pill" id="bSet">Settings</button></div>
+  <div class="hud" id="run" hidden></div>
+  <div class="hud" id="perf" hidden></div>
+  <div class="hud" id="forces" hidden><b>Gliding at a steady speed</b><p>Weight 600 N down</p><p>Air pushes 600 N up</p><p>Resultant force 0 N</p></div>
+  <div class="hud" id="prompt" hidden><button id="act"><kbd>E</kbd><span id="pt"></span></button></div>
+</div>
+<div id="joy"><i></i></div><button id="jump">Jump<br>Glide</button>
+<div class="hud" id="toast" role="status" hidden></div>
+
+<section class="sheet" id="talk" hidden><h3 id="tn"></h3><p id="tx"></p><button class="solid" id="tb">Continue</button></section>
+
+<section class="sheet" id="station" hidden>
+  <button class="x" data-close aria-label="Close">×</button>
+  <h2>Why does this blue tea change colour?</h2>
+  <p>Butterfly pea petals make a blue tea. Change what you add and watch the flask on the bench.</p>
+  <div id="swatch"></div>
+  <input type="range" id="ph" min="2" max="12" step="0.1" value="7" aria-label="pH of the mixture">
+  <div class="ends"><span>Add lemon juice</span><span>Add limewater</span></div>
+  <p>The dye in the petals is a natural <b>indicator</b>: it shows different colours at different pH values. Lemon juice is acidic, with a pH below 7, and turns the tea pink. Limewater is alkaline, with a pH above 7, and turns it green, then yellow.</p>
+  <p><b>Check:</b> a drop of soap solution turns the blue tea green. What does this show about the soap solution?</p>
+  <div class="row" id="opts"></div>
+  <p id="fb" role="status"></p>
+  <p class="note">Draft science wording, awaiting your sign-off.</p>
+</section>
+
+<section class="sheet" id="pass" hidden>
+  <button class="x" data-close aria-label="Close">×</button>
+  <h2>Explorer’s passport</h2><p id="pc"></p><ul id="stamps"></ul>
+  <button class="opt" id="reset">Start again from zero</button>
+</section>
+
+<section class="sheet" id="dress" hidden>
+  <button class="x" data-close aria-label="Close">×</button>
+  <h2>Your character</h2><div id="parts"></div>
+  <div class="foot"><button class="opt" id="lucky">Surprise me</button><button class="solid" id="dressed">Done</button></div>
+</section>
+
+<section class="sheet" id="scores" hidden>
+  <button class="x" data-close aria-label="Close">×</button>
+  <h2>Island dash</h2><p>Run through nine gates as fast as you can. Gliding off the lookout hill saves time.</p>
+  <p id="mybest"></p><ol id="board"></ol><p class="note" id="scnote"></p>
+</section>
+
+<section class="sheet" id="settings" hidden>
+  <button class="x" data-close aria-label="Close">×</button>
+  <h2>Settings</h2><div id="setbody"></div>
+</section>
+
+<section class="sheet" id="acct" hidden>
+  <button class="x" data-close aria-label="Close">×</button><div id="acctbody"></div>
+</section>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
