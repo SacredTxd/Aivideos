@@ -1,24 +1,14 @@
 // The Aviation hangar: building, airliner, cabin and airfield. The working exhibits are in rigs.js.
 // The plane's nose points along +z. The cabin floor is at height FY and the fuselage centre at height CY.
-export const FY=3.45,CY=4.3,RO=2.2,RI=2.07,ROW=.92,Z0=-8.6,Z1=12.7,DOOR=[10.3,11.5];
-export const HOME=[24,14],GUIDE=[15.5,14.5],START=[21.5,14];
+import {FY} from './places.js';
+import {archway} from './concourse.js';
+export const CY=4.3,RO=2.2,RI=2.07,ROW=.92,Z0=-8.6,Z1=12.7,DOOR=[10.3,11.5];
 export const inCabin=p=>p.y>FY-.3&&p.y<FY+1&&Math.abs(p.x)<2.05&&p.z>Z0&&p.z<Z1;
 const rowZ=i=>-6.9+i*ROW,ROWS=17;
 // rows left out to make room for the exhibits, as [side, first row, last row]
 const GAPS=[[-1,10,12],[1,6,7],[-1,3,5],[1,12,14]];
-export const SPOTS={ // [x, floor height, z, turn] for each exhibit, and where its ring sits
-  hole:{at:[-1.12,FY,rowZ(12)-.05,Math.PI],ring:[-1.1,rowZ(10)+.1],r:.5},
-  fog:{at:[1.42,FY,rowZ(6)+.46,-Math.PI/2],ring:[.95,rowZ(6)+.46],r:.5},
-  mask:{at:[-1.3,FY,rowZ(4),Math.PI/2],ring:[-.42,rowZ(4)],r:.45},
-  ears:{at:[1.4,FY,rowZ(13),-Math.PI/2],ring:[.6,rowZ(13)],r:.45},
-  wing:{at:[13.6,0,1.4,0],ring:[13.6,4.4]},
-  burn:{at:[-9,0,-13.4,0],ring:[-9,-10.4]},
-  engine:{at:[-10,0,3.6,-Math.PI/2],ring:[-13.2,3.6]},
-  belt:{at:[-19.4,0,-1,-Math.PI/2],ring:[-22,-12]},
-  alloy:{at:[15,0,-14,0],ring:[15,-10.6]}};
-
 export function buildHangar(k,B){
-  const {T,S,kc,mk,mat4,prim,rng,solid,round,world,ups,Batch,noise}=k,L=S.look,lo=L===0,rnd=rng(21),V2=T.Vector2;
+  const {T,S,kc,mk,mat4,prim,rng,solid,round,group:world,shell:SH,ups,Batch,noise}=k,L=S.look,lo=L===0,rnd=rng(21),V2=T.Vector2;
   const geo=(pos,nor,idx,uv)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));if(uv)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);return g;};
   // a tube along z through rings [z, radius, centre height, flatten]; angs limits it to a patch
   const loft=(rings,angs,inward,skip)=>{
@@ -97,21 +87,19 @@ export function buildHangar(k,B){
   const ang=Math.atan2(FY,5.6),len=Math.hypot(FY,5.6);for(const z of [10.22,11.58]){B.box('gloss','white',len,.5,.06,5.5,FY/2-.12,z,0,0,-ang);B.cyl('metal','metal',.03,.03,len,5.5,FY/2+.95,z,0,0,Math.PI/2-ang);for(let i=0;i<=5;i++)B.cyl('metal','metal',.022,.022,.95,2.72+i*1.1,FY-i*1.1*FY/5.6+.47,z);for(let i=0;i<7;i++){const x=2.7+i*.8;solid(x,x+.8,z-.03,z+.03,0,FY-i*2*rise+.95);}}
   B.box('gloss','roof',4.6,.7,1.1,5.2,.55,10.9);for(const x of [3.4,7])for(const z of [10.3,11.5])B.cyl('matte','#1d1e20',.28,.28,.2,x,.28,z,0,Math.PI/2);
 
-  /* the building */
-  const W=26,D=26,HT=14,cl='#cfc9ba';
-  B.box('matte',cl,.4,HT,D*2,-W-.2,HT/2,0);B.box('matte',cl,.4,HT,D*2,W+.2,HT/2,0);B.box('matte',cl,W*2+.8,HT,.4,0,HT/2,-D-.2);
-  for(const s of [-1,1]){B.box('matte','roof',.1,3,D*2,s*(W-.06),1.5,0);B.box('matte','trim',.12,.12,D*2,s*(W-.07),3.05,0);for(let z=-D+1;z<D;z+=2)B.box('matte','#bdb7a7',.1,HT-3.2,.24,s*(W-.05),3.1+(HT-3.2)/2,z);}
+  /* the building. SH is the outside shell, which is seen from the island too */
+  const W=26,D=26,HT=14,cl='#cfc9ba',DZ=-20;k.y0=0;
+  SH.box('matte',cl,.4,HT,D*2,-W-.2,HT/2,0);SH.box('matte',cl,.4,HT,40,W+.2,HT/2,6);archway(k,SH,'matte',cl,W+.2,DZ,12,HT,'z',1.8,3.7,.4);SH.box('matte',cl,W*2+.8,HT,.4,0,HT/2,-D-.2);
+  for(const s of [-1,1]){const seg=s<0?[[-D,D]]:[[-D,DZ-2.1],[DZ+2.1,D]];for(const [a,b] of seg){B.box('matte','roof',.1,3,b-a,s*(W-.06),1.5,(a+b)/2);B.box('matte','trim',.12,.12,b-a,s*(W-.07),3.05,(a+b)/2);}for(let z=-D+1;z<D;z+=2)if(s<0||Math.abs(z-DZ)>2.4)B.box('matte','#bdb7a7',.1,HT-3.2,.24,s*(W-.05),3.1+(HT-3.2)/2,z);}
   B.box('matte','roof',W*2,3,.1,0,1.5,-D+.06);B.box('matte','trim',W*2,.12,.12,0,3.05,-D+.07);for(let x=-W+1;x<W;x+=2)B.box('matte','#bdb7a7',.24,HT-3.2,.1,x,3.1+(HT-3.2)/2,-D+.05);
-  solid(-W-2,-W,-D-1,D,-1,HT);solid(W,W+2,-D-1,D,-1,HT);solid(-W,W,-D-2,-D,-1,HT);
+  solid(-W-2,-W,-D-1,D,-1,HT);solid(W,W+.4,-14,D,-1,HT);solid(-W,W,-D-2,-D,-1,HT);solid(-W,W,-D,D,HT,HT+.3);
   // roof with long skylights, so sunlight falls in bars across the plane
-  for(let i=0;i<5;i++)B.box('matte','#8b9092',7.2,.25,D*2+1,-22.4+i*11.2,HT+.1,0);for(let i=0;i<4;i++){B.box('glass','white',4.1,.05,D*2+1,-16.8+i*11.2,HT+.1,0);for(let z=-D;z<=D;z+=4)B.box('metal','#6b7174',4.1,.12,.12,-16.8+i*11.2,HT+.1,z);}
+  for(let i=0;i<5;i++)SH.box('matte','#8b9092',7.2,.25,D*2+1,-22.4+i*11.2,HT+.1,0);for(let i=0;i<4;i++){SH.box('glass','white',4.1,.05,D*2+1,-16.8+i*11.2,HT+.1,0);for(let z=-D;z<=D;z+=4)B.box('metal','#6b7174',4.1,.12,.12,-16.8+i*11.2,HT+.1,z);}
   for(let j=0;j<7;j++){const z=-D+.6+j*8.5;for(const y of [HT-.25,HT-1.75])B.box('metal','#5d6568',W*2,.16,.16,0,y,z);for(let i=0;i<26;i++){const x=-W+i*2+1;B.box('metal','#5d6568',2.5,.09,.09,x,HT-1,z,0,0,i%2?.64:-.64);}
     for(const s of [-1,1]){B.box('metal','#5d6568',.5,HT,.42,s*(W-.3),HT/2,z);solid(s>0?W-.6:-W,s>0?W:-W+.6,z-.25,z+.25,0,HT);}for(const x of [-17,-6,6,17]){B.cyl('metal','dark',.5,.18,.35,x,HT-2.15,z+.3);B.cyl('glow','#fff6df',.42,.42,.04,x,HT-2.34,z+.3);}}
-  for(const s of [-1,1])for(let i=0;i<3;i++){B.box('metal','#9aa3a5',3.6,HT-1.2,.16,s*(W-1.9-i*.5),(HT-1.2)/2,D+.3+i*.3);B.box('metal','roof',3.6,1.4,.17,s*(W-1.9-i*.5),2.6,D+.3+i*.3);}
-  B.box('matte','roof',W*2+.8,1.6,.5,0,HT-.5,D+.1);k.plaque(world,'Aviation hangar',13,1.25,[0,HT-3.6,-D+.32],0,0,'#12444d','#ffe3a1');
+  for(const s of [-1,1])for(let i=0;i<3;i++){SH.box('metal','#9aa3a5',3.6,HT-1.2,.16,s*(W-1.9-i*.5),(HT-1.2)/2,D+.3+i*.3);SH.box('metal','roof',3.6,1.4,.17,s*(W-1.9-i*.5),2.6,D+.3+i*.3);}
+  SH.box('matte','roof',W*2+.8,1.6,.5,0,HT-.5,D+.1);k.plaque(world,'Aviation hangar',13,1.25,[0,HT-3.6,-D+.32],0,0,'#12444d','#ffe3a1');
   solid(-W,-W+4.6,D,D+1.2,0,HT);solid(W-4.6,W,D,D+1.2,0,HT);
-  // way back to the museum
-  const [hx,hz]=HOME,ar=new T.Shape();ar.moveTo(-1.6,0);ar.lineTo(-1.6,2.9);ar.absarc(0,2.9,1.6,Math.PI,0,true);ar.lineTo(1.6,0);B.add('portal','yellow',new T.ShapeGeometry(ar,lo?6:24),mat4(W-.12,0,hz,-Math.PI/2));for(const s of [-1,1])B.box('matte','trim',.4,3,.36,W-.2,1.5,hz+s*1.8);B.add('matte','trim',new T.TorusGeometry(1.8,.19,6,22,Math.PI),mat4(W-.2,2.95,hz,Math.PI/2));k.plaque(world,'Back to the museum',3.4,.5,[W-.2,5.3,hz],-Math.PI/2,0,'#12444d','#fff');
 
   /* floor, apron and airfield */
   const N=lo?1024:2048,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d'),q=N/80,X=v=>(v+40)*q,css=h=>'#'+new T.Color(h).getHexString();
@@ -120,25 +108,19 @@ export function buildHangar(k,B){
   c.globalAlpha=.5;c.strokeStyle='#5c5a55';c.lineWidth=N/900;for(let v=-40;v<=40;v+=5){c.beginPath();c.moveTo(X(v),0);c.lineTo(X(v),N);c.moveTo(0,X(v));c.lineTo(N,X(v));c.stroke();}
   c.globalAlpha=1;c.strokeStyle='#e0ae2b';c.lineWidth=.22*q;c.beginPath();c.moveTo(X(0),X(-20));c.lineTo(X(0),N);c.stroke();c.strokeStyle='#e9e6dc';c.lineWidth=.14*q;c.setLineDash([.9*q,.6*q]);c.strokeRect(X(-18),X(-20.5),36*q,42*q);c.setLineDash([]);
   c.fillStyle='#2c6e78';c.globalAlpha=.85;for(const [a,b,w,h] of [[-24.4,-17,4.4,33],[9.6,-19.5,10.8,10],[10.6,-.6,6,6.4],[-12,-15.4,6,6.4]]){c.fillRect(X(a),X(b),w*q,h*q);}c.globalAlpha=1;
-  const ft=new T.CanvasTexture(cv);ft.colorSpace=T.SRGBColorSpace;ft.anisotropy=8;const fl=new T.Mesh(new T.PlaneGeometry(80,80).rotateX(-Math.PI/2),mk({map:ft,rough:.42}));fl.receiveShadow=true;world.add(fl);
-  const gr=new T.Mesh(new T.PlaneGeometry(900,900,1,1).rotateX(-Math.PI/2),mk({color:kc('g2'),rough:1}));gr.position.y=-.06;world.add(gr);
-  B.box('matte','#6d6c68',400,.04,34,0,-.02,92);for(let i=-9;i<10;i++)B.box('matte','#e9e6dc',11,.02,.7,i*20,.01,92);for(const s of [-1,1])B.box('matte','#e9e6dc',400,.02,.4,0,.01,92+s*15);
-  for(let i=0;i<9;i++){const a=.2+i*.34,r=210+i%3*30;B.sph('leaf','leaf',34+i%4*9,Math.cos(a)*r,-6,Math.sin(a)*r,[1.7,.55,1]);}
-  B.cyl('matte','#d7d1c2',2,2.6,17,-46,8.5,64);B.cyl('gloss','#24414a',4.2,3.1,3,-46,18.4,64,0,0,0,lo?8:12);B.cyl('matte','roof',2.6,4.6,1,-46,20.4,64);B.cyl('metal','red',.06,.1,5,-46,23.4,64);
-  for(let x=-39;x<=39;x+=3){B.cyl('metal','metal',.05,.05,2.3,x,1.15,39.4,0,0,0,6);}for(const y of [.5,1.3,2.25])B.box('metal','metal',78,.05,.05,0,y,39.4);for(const s of [-1,1]){for(let z=27;z<=39;z+=3)B.cyl('metal','metal',.05,.05,2.3,s*39,1.15,z,0,0,0,6);for(const y of [.5,1.3,2.25])B.box('metal','metal',.05,.05,13,s*39,y,33);solid(s>0?39:-41,s>0?41:-39,20,42,-1,20);}
-  solid(-41,41,39.3,42,-1,20);solid(-41,-W-.4,18,26,-1,20);solid(W+.4,41,18,26,-1,20);
+  const ft=new T.CanvasTexture(cv);ft.colorSpace=T.SRGBColorSpace;ft.anisotropy=8;const ag=new T.PlaneGeometry(66.2,66).rotateX(-Math.PI/2).translate(-6.9,.008,7),fu=ag.attributes.uv,fp=ag.attributes.position;for(let i=0;i<4;i++)fu.setXY(i,(fp.getX(i)+40)/80,1-(fp.getZ(i)+40)/80);const fl=new T.Mesh(ag,mk({map:ft,rough:.42}));fl.receiveShadow=true;world.add(fl);
+  // fence round the apron. The side towards the launch pad stays open
+  for(let x=-39;x<=26;x+=3)B.cyl('metal','metal',.05,.05,1.3,x,.65,39.4,0,0,0,6);for(const y of [.6,1.25]){B.box('metal','metal',65,.05,.05,-6.5,y,39.4);B.box('metal','metal',.05,.05,13,-39,y,33);}solid(-41,26,39.3,42,-1,2);solid(-42,-39,20,42,-1,2);solid(-41,-W-.4,18,26,-1,20);
   const sock=new T.Mesh(new T.ConeGeometry(.42,2.6,lo?7:16,4,true).rotateZ(Math.PI/2).translate(1.3,0,0),mk({color:'#d9672a',side:T.DoubleSide}));sock.position.set(22,5.2,37);B.cyl('metal','metal',.06,.09,5.4,22,2.7,37);round(22,37,.2,6);world.add(sock);ups.push(t=>{sock.rotation.y=Math.sin(t*.4)*.3;sock.rotation.z=-.2+Math.sin(t*1.7)*.07;});
 
   /* things that make it a working hangar */
   const chest=(x,z,r,c)=>{B.box('gloss',c,1.1,.95,.6,x,.6,z,r);for(let i=0;i<4;i++)B.box('metal','metal',.9,.03,.03,x+Math.sin(r)*.31,.32+i*.22,z+Math.cos(r)*.31,r);round(x,z,.65,1.1);};chest(23.6,-3,-1.57,'red');chest(23.6,-5,-1.57,'red');chest(-9,-22.8,0,'blue');
   for(const [x,z] of [[7.6,6.2],[-7.4,6.6],[4,16],[-4,16.4],[17.6,-3.6],[-17.4,-4.4]]){B.cyl('gloss','#e0662a',.03,.17,.6,x,.32,z);B.cyl('gloss','white',.09,.115,.13,x,.36,z);B.box('gloss','#e0662a',.42,.05,.42,x,.025,z);}
-  for(const [x,z,s] of [[21,-23,1.5],[22.8,-22.6,1.2],[21.6,-21.4,1],[-23.4,-22.6,1.4]]){B.box('matte','wood2',s,s*.8,s,x,s*.4,z,x);for(const y of [.08,.72])B.box('matte','wood',s*1.03,s*.09,s*1.03,x,s*y,z,x);round(x,z,s*.7,s*.8);}
+  for(const [x,z,s] of [[-20.6,-23.8,1.5],[-22,-21.4,1.2],[-18.6,-24,1],[-23.8,-23.6,1.4]]){B.box('matte','wood2',s,s*.8,s,x,s*.4,z,x);for(const y of [.08,.72])B.box('matte','wood',s*1.03,s*.09,s*1.03,x,s*y,z,x);round(x,z,s*.7,s*.8);}
   // baggage tug with two carts
   B.base=mat4(15.5,0,23.2,-1.3);B.box('gloss','yellow',1.2,.6,2.2,0,.6,0);B.box('gloss','yellow',1.1,.9,.1,0,1.1,-1);B.box('matte','dark',.9,.12,.5,0,.95,-.4);for(const z of [-2.8,-5.2]){B.box('metal','dark',1.3,.12,1.9,0,.45,z);for(let i=0;i<5;i++)B.box('gloss',['red','blue','roof','wood2','lav'][i],.5,.36,.62,(i%2-.5)*.56,.7+(i>3?.36:0),z+(i%4>1?.34:-.34),0);}for(const z of [.7,-.7,-2.2,-3.4,-4.6,-5.8])for(const s of [-1,1])B.cyl('matte','#1d1e20',.24,.24,.16,s*.6,.24,z,0,0,Math.PI/2);B.base=null;round(15.5,23.2,1.2,1.6);round(17.8,22.4,1.2,1.2);round(20.2,21.8,1.2,1.2);
   // training plane hung from the roof
   B.base=mat4(15,9.2,-3,2.5,0,.16);B.add('gloss','yellow',loft([[-2.9,.12,.12],[-1.6,.3,.08],[0,.52],[1.4,.5],[1.9,.42],[2,.05]],span(0,Math.PI*2,lo?.8:.3)),mat4());B.add('glass','white',prim('s'),mat4(0,.45,.1,0,0,0,[.38,.36,.8]));
   B.box('gloss','white',8,.09,1.15,0,.62,.55);B.box('gloss','red',1.5,.1,1.17,3.3,.62,.55);B.box('gloss','red',1.5,.1,1.17,-3.3,.62,.55);B.box('gloss','white',2.5,.06,.6,0,.2,-2.6);B.box('gloss','red',.06,.95,.7,0,.6,-2.65);for(const s of [-1,1]){B.cyl('metal','metal',.025,.025,.9,s*.5,-.6,.8,0,0,s*.4);B.cyl('matte','#1d1e20',.19,.19,.1,s*.68,-1,.8,0,0,Math.PI/2);}B.cyl('gloss','red',.02,.16,.3,0,0,2.1,0,Math.PI/2);
   const pp=new T.Group();pp.matrixAutoUpdate=false;pp.matrix.copy(B.base).multiply(mat4(0,0,2.16));B.base=null;const pr=new T.Mesh(new T.BoxGeometry(.13,1.9,.03),mk({color:kc('dark')}));pp.add(pr);world.add(pp);ups.push((t,dt)=>pr.rotation.z+=dt*1.2);for(const x of [13.4,16.6])B.cyl('metal','dark',.015,.015,4.2,x,11.9,-3,0,0,0,5);
-  // interior light: warm in the cabin, cool on the floor
-  const lamp=(c,i,d,x,y,z)=>{const p=new T.PointLight(c,i,d,1.5);p.position.set(x,y,z);world.add(p);};lamp('#ffe9c4',lo?2.6:4.4,11,0,FY+1.55,6);lamp('#ffe9c4',lo?2.6:4.4,11,0,FY+1.55,-3);lamp('#e8f0ff',lo?90:150,46,-14,10.5,-8);lamp('#e8f0ff',lo?90:150,46,14,10.5,4);
 }

@@ -1,17 +1,17 @@
-// All station wording in one place, so it can be edited without touching the 3D code.
-// The science follows sections 5 and 6 of the build brief. Do not change it without the owner's sign-off.
-// check types: opts = multiple choice (ans is the position of the right answer, counting from 0),
-// num = a number to type (tol is how far off is still accepted),
-// bal = an equation to balance by placing number tiles. Any set of numbers that balances every atom is accepted.
-const ar=(x1,y1,x2,y2,c)=>{const a=Math.atan2(y2-y1,x2-x1),p=(r,d)=>`${(x2+Math.cos(a+d)*r).toFixed(1)},${(y2+Math.sin(a+d)*r).toFixed(1)}`;return `<path d="M${x1} ${y1}L${(x2-Math.cos(a)*7).toFixed(1)} ${(y2-Math.sin(a)*7).toFixed(1)}" stroke="${c}" stroke-width="5"/><path d="M${x2} ${y2}L${p(14,2.7)}L${p(14,-2.7)}Z" fill="${c}"/>`;};
-const tx=(x,y,t,a='middle',w=600)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-weight="${w}">${t}</text>`;
-const svg=(label,h,s)=>`<svg class="diagram" viewBox="0 0 400 ${h}" role="img" aria-label="${label}">${s}</svg>`;
-const G='#0a7f52',R='#b3392b',B='#1f6fb2',I='#12303a';
-export const LABS={
+// All station wording. Plane stations are in this file, the others in stations-launch.js, stations-sea.js and stations-grounds.js.
+// It can be edited without touching the 3D code. SCIENCE.md lists where each fact was checked.
+// tasks   what to do at the exhibit. The rig decides when each one is met, in the same order.
+// checks  opts = multiple choice (ans is the position of the right answer, counting from 0),
+//         num = a number to type (tol is how far off is still accepted),
+//         bal = an equation to balance by placing number tiles. Any set of numbers that balances every atom is accepted.
+import {ar,tx,svg,G,R,B,I} from './diagram.js';
+import {LAUNCH} from './stations-launch.js';
+import {SEA} from './stations-sea.js';
+import {GROUNDS} from './stations-grounds.js';
+const PLANE={
 hole:{
   name:'Window hole',where:'In the cabin',q:'Why is there a tiny hole in the plane window?',
-  controls:{alt:'Altitude',hole:['Hole open','Hole blocked']},
-  tasks:['Climb to 11\u00a0000\u00a0m. Which pane carries the load?','Block the hole, change altitude and watch the middle pane'],
+  tasks:['Pump down the outside air to match 11\u00a0000\u00a0m. Which pane carries the load?','Push the plug into the hole, change the altitude and watch the middle pane'],
   explain:['At 11 000 m the air outside is at about 23 kPa, while the cabin is kept at about 75 kPa. The cabin air pushes outwards harder than the outside air pushes inwards.',
     'The small hole in the middle pane lets air through, so the gap between the panes stays at cabin pressure. The pressure difference then acts on the outer pane.',
     'With the hole blocked, the trapped air keeps its old pressure while the cabin changes, so a pressure difference acts on the middle pane too.',
@@ -22,8 +22,7 @@ hole:{
     {q:'The cabin is at 75 kPa and the air outside is at 23 kPa. What is the pressure difference across the outer pane, in kPa?',num:52,tol:.5,unit:'kPa',right:'Correct. 75 kPa − 23 kPa = 52 kPa.',wrong:'Not quite. Subtract the outside pressure from the pressure in the gap.'}]},
 fog:{
   name:'Foggy windows',where:'In the cabin',q:'Why does the hole stop the window fogging up?',
-  controls:{temp:'Outer pane temperature',hole:['Hole blocked','Hole open']},
-  tasks:['Chill the outer pane until the window fogs up','Open the hole and wait for the window to clear'],
+  tasks:['Clamp the dry ice onto the outer pane until the window fogs up','Pull out the plug and wait for the window to clear'],
   explain:['At cruising height the air outside is at about −50 °C, so the outer pane is very cold.',
     'When moist air trapped between the panes touches the cold pane, water vapour loses energy and condenses into tiny droplets of liquid water. That is the fog.',
     'The hole lets the air in the gap exchange with the cabin air, so the gap stays dry and clear.'],
@@ -33,8 +32,7 @@ fog:{
     {q:'Why does the window clear when the hole is open?',opts:['The hole warms the outer pane','The moist air in the gap is exchanged with cabin air','The hole lets outside air in'],ans:1,right:'Correct. The moist air is no longer trapped in the gap.',wrong:'Not quite. Think about what was trapped between the panes.'}]},
 mask:{
   name:'Oxygen masks',where:'In the cabin',q:'Why do masks drop if the cabin loses pressure?',
-  controls:{alt:'Altitude the cabin air matches',mask:['Mask off','Mask on']},
-  tasks:['Raise the altitude and watch the blood oxygen fall','Put on the mask and bring the blood oxygen back above 90%'],
+  tasks:['Turn the valve to let cabin air out and watch the blood oxygen fall','Pull the mask to your face and bring the blood oxygen back above 90%'],
   explain:['Air is still about 21% oxygen at high altitude. But at low pressure the particles are further apart, so each breath holds far fewer oxygen molecules.',
     'Less oxygen then diffuses from the alveoli into the blood for haemoglobin to carry, and passengers would lose consciousness within a minute or so.',
     'The mask supplies extra oxygen, so enough reaches the blood again.'],
@@ -44,7 +42,6 @@ mask:{
     {q:'How does oxygen move from the alveoli into the blood?',opts:['By diffusion','By osmosis','By combustion'],ans:0,right:'Correct. With fewer oxygen molecules in the alveoli, less oxygen diffuses into the blood.',wrong:'Not quite. Oxygen moves from where it is more concentrated to where it is less concentrated.'}]},
 engine:{
   name:'Jet engine',where:'By the right-hand engine',q:'How does pushing air backwards move the plane forwards?',
-  controls:{thr:'Throttle'},
   tasks:['Push the throttle up. Hold it until the speed stops rising','Pull the throttle back until the forces balance again'],
   explain:['The engine pushes air backwards, and the air pushes the engine forwards with an equal and opposite force. This forward push is the thrust.',
     'When thrust is greater than drag there is a resultant force forwards, so the plane speeds up. Drag grows as the plane goes faster.',
@@ -55,8 +52,7 @@ engine:{
     {q:'A plane cruises at constant velocity. What is the resultant force on it?',opts:['Zero','Equal to the thrust','Greater than the drag'],ans:0,right:'Correct. Balanced forces mean no change in velocity.',wrong:'Not quite. A resultant force would change the velocity.'}]},
 belt:{
   name:'Seatbelt sled',where:'On the hangar floor',q:'Why do you lurch forward when the plane brakes?',
-  controls:{dec:'Braking',mass:'Passenger mass',go:'Run the sled'},
-  tasks:['Run the sled and watch yourself when it brakes','Run it again with a belt force of exactly 400\u00a0N'],
+  tasks:['Press the launch button and watch yourself when the sled brakes','Set the brake and load sandbags to get a belt force of exactly 400\u00a0N'],
   explain:['Your body has inertia, so it keeps moving at the same velocity while the plane slows down around you. That is why you lurch forward.',
     'The seatbelt gives the resultant force that slows you down with the plane. Its size is F = ma, so a larger mass or harder braking needs a larger force.'],
   svg:svg('A seated passenger. The belt pulls backwards while the seat slows down.',160,
@@ -65,8 +61,7 @@ belt:{
     {q:'Why does your body move forward compared with the seat?',opts:['A forward force pushes you','Your body has inertia and keeps its velocity','The seat pushes you forward'],ans:1,right:'Correct. Nothing pushes you forward. The plane slows down and your body has not yet.',wrong:'Not quite. Look for a forward force on your body. There is none.'}]},
 alloy:{
   name:'Alloy press',where:'On the hangar floor',q:'Why is a plane made of aluminium alloy, not pure aluminium?',
-  controls:{push:'Push',mix:['Pure aluminium','Aluminium alloy']},
-  tasks:['Push until the layers of pure aluminium slide','Switch to the alloy and find the push that makes it slide'],
+  tasks:['Turn the press wheel until the layers of pure aluminium slide','Put the alloy block in the press and find the push that makes it slide'],
   explain:['In pure aluminium the atoms are all the same size and sit in neat layers. The layers slide over each other easily, so the metal is soft.',
     'An alloy has atoms of different sizes mixed in. They disrupt the neat layers, so the layers cannot slide as easily.',
     'The alloy is harder and stronger, and its density is still low, so the plane stays light.'],
@@ -76,8 +71,7 @@ alloy:{
     {q:'What do the other atoms do in the alloy?',opts:['They disrupt the layers, so sliding is harder','They make every atom the same size','They melt the aluminium'],ans:0,right:'Correct. Atoms of different sizes break up the neat layers.',wrong:'Not quite. Compare the sizes of the atoms in the two samples.'}]},
 ears:{
   name:'Popping ears',where:'In the cabin',q:'Why do your ears pop when the plane climbs or lands?',
-  controls:{des:'Descent, from cruise to landed',swallow:'Swallow'},
-  tasks:['Start the descent and watch the eardrum bulge','Swallow to make the eardrum flat again'],
+  tasks:['Turn the crank to descend and watch the eardrum bulge','Press the throat to swallow and make the eardrum flat again'],
   explain:['Air is trapped in the middle ear, behind the eardrum. It stays at the old pressure while the cabin pressure changes.',
     'When the plane descends, the cabin pressure rises. It is now greater than the pressure in the middle ear, so the pressure difference pushes the eardrum inwards. When the plane climbs, the eardrum is pushed outwards.',
     'Swallowing opens a tube between the middle ear and the throat. Air moves through until the pressures are equal, and your ears pop.'],
@@ -87,8 +81,7 @@ ears:{
     {q:'How does swallowing help?',opts:['It lets air through a tube, so the pressures become equal','It pushes water out of the ear','It raises the cabin pressure'],ans:0,right:'Correct. Once both sides are at the same pressure, the eardrum is flat again.',wrong:'Not quite. Watch the tube below the middle ear when you swallow.'}]},
 wing:{
   name:'Wing fuel',where:'On the hangar floor',q:'Why is the fuel stored inside the long wings?',
-  controls:{fuel:'Fuel in the wings'},
-  tasks:['Move all the fuel into the body and watch the wings bend','Move fuel back until the moment at the wing root is 2100\u00a0kN\u00a0m'],
+  tasks:['Crank the pump to move all the fuel into the body and watch the wings bend','Pump fuel back until the moment at the wing root is 2100\u00a0kN\u00a0m'],
   explain:['Lift acts along the wings and pushes them up. This has a turning effect, or moment, that bends each wing upwards at its root, where it joins the body.',
     'The weight of fuel in the wings acts downwards near where the lift acts. Its moment is in the opposite direction, so the wing root has less bending to resist.',
     'Fuel in the wings also helps to keep the plane’s weight balanced, with its centre of gravity in a safe place.'],
@@ -98,8 +91,7 @@ wing:{
     {q:'Why does fuel in the wings make them bend less?',opts:['Its moment is opposite to the moment of the lift','It makes the lift smaller','It makes the wings shorter'],ans:0,right:'Correct. The two moments act in opposite directions, so the resultant moment at the root is smaller.',wrong:'Not quite. The lift stayed the same. Compare the directions of the two forces.'}]},
 burn:{
   name:'Jet fuel burner',where:'On the hangar floor',q:'What happens when jet fuel burns?',
-  controls:{oxy:'Oxygen supply'},
-  tasks:['Cut the oxygen supply until soot covers the white tile','Give the flame enough oxygen for complete combustion'],
+  tasks:['Close the oxygen valve until soot covers the white tile','Open the valve until the flame has enough oxygen for complete combustion'],
   explain:['Jet fuel is mainly alkanes. With enough oxygen, combustion is complete. It makes carbon dioxide and water and releases energy, so it is exothermic.',
     'With too little oxygen, combustion is incomplete. It also makes carbon monoxide, which is toxic, and soot, which is carbon. Less energy is released.',
     'Carbon dioxide is a greenhouse gas, so burning jet fuel adds to climate change even when combustion is complete.'],
@@ -108,7 +100,28 @@ burn:{
   checks:[{q:'Jet fuel burns without enough oxygen. Which products show that combustion is incomplete?',opts:['Carbon monoxide and soot','Carbon dioxide and water','Hydrogen and oxygen'],ans:0,right:'Correct. With enough oxygen, all the carbon would become carbon dioxide.',wrong:'Not quite. Think about what appeared when you cut the oxygen supply.'},
     {q:'Balance the equation for the complete combustion of dodecane, an alkane in jet fuel. Drag the numbers into the boxes, or tap them.',bal:{left:[['C₁₂H₂₆',{C:12,H:26}],['O₂',{O:2}]],right:[['CO₂',{C:1,O:2}],['H₂O',{H:2,O:1}]],tiles:[24,13,37,2,12,26]},right:'Correct. There are 24 carbon, 52 hydrogen and 74 oxygen atoms on each side.',wrong:'Not balanced yet. Use the atom count to see which element differs.'}]}
 };
-export const HANGAR=Object.keys(LABS);
-export const CHECK_NAMES={indicator:'Indicator tea',...Object.fromEntries(HANGAR.map(k=>[k,LABS[k].name]))};
-export const CHECK_IDS=Object.keys(CHECK_NAMES);
-export const STAMP_IDS=['hall','meet','bota','chem','glide','dash','roof',...HANGAR,'crew'];
+export const LABS={...PLANE,...LAUNCH,...SEA,...GROUNDS};
+// one entry for each part of the museum. stamps: [id, name, how to earn it, icon path in a 48 × 48 box]
+export const HALLS={
+isle:{ids:Object.keys(GROUNDS),badge:'grounds',quest:'Around the grounds',hint:'One exhibit is in the museum hall, one is on the plaza, two are in the playground, two are by the herb garden and one is by the pond.',
+  finished:'The museum hall and grounds',after:'All done. Follow the open doorways at the back of the museum hall to the other three halls.',
+  hello:['Have a look round. The exhibits in the grounds are marked with blue rings, and you work every one of them with your hands.'],win:['Every exhibit in the grounds, done and explained. That is worth a badge.'],back:['Good to see you. The other halls are through the doorways at the back of the museum.'],
+  stamps:[['motor','Spark maker','Pass the hand-cranked generator','M14 14v14a10 10 0 0 0 20 0V14h-6v14a4 4 0 0 1-8 0V14z'],['seesaw','Balancer','Pass the seesaw','M9 26h30M24 26l-5 10h10zM12 18h9v8h-9zM33 20h6v6h-6z'],['swing','Swinger','Pass the swing','M12 36L18 10h12l6 26M22 10l-3 18h10L26 10'],['hotbench','Sun watcher','Pass the hot bench','M24 14a4 4 0 1 0 .1 0M10 30h28v5H10zM24 8v2M16 11l2 2M32 11l-2 2'],['pandan','Scent finder','Pass the pandan leaf','M24 38C10 28 14 14 24 9c10 5 14 19 0 29zM24 38V16'],['pond','Pond keeper','Pass the pond life station','M12 26c8-9 16-9 22 0c-6 9-14 9-22 0zM34 26l6-6v12zM18 25v.1'],['grounds','Groundskeeper','Pass every exhibit in the grounds','M24 9l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z']]},
+hangar:{ids:Object.keys(PLANE),badge:'crew',quest:'Aviation hangar',hint:'Four stations are up the stairs in the cabin and five are on the hangar floor.',
+  finished:'Aviation hangar complete',after:'Every station passed. The doorway back to the concourse is on the west side.',
+  hello:['Welcome to the hangar. This airliner is open for inspection, and there are nine stations that show how it works.','Turn the cranks, work the pumps and drag the parts, then explain what you saw. Come back when all nine rings are green.'],win:['All nine checks passed. You can explain this aircraft better than most passengers ever will. Welcome to the crew.'],back:['Good to see you back, crew. The stations are all still running if you want another go.'],
+  stamps:[['hole','Pane inspector','Pass the window hole station','M16 12h16v24H16zM24 30v.1M24 27a3 3 0 1 0 .1 0'],['fog','Fog clearer','Pass the foggy windows station','M24 11c-14 18-8 25 0 25s14-7 0-25'],['mask','Cabin safety','Pass the oxygen masks station','M15 20h18l-3 12H18zM24 20V10M18 20l-6-6M30 20l6-6'],['engine','Engine tuner','Pass the jet engine station','M24 12a12 12 0 1 0 .1 0M24 24V13M24 24l10 5M24 24l-10 5'],['belt','Crash tester','Pass the seatbelt sled station','M11 24h26M20 19h8v10h-8zM24 23v2'],['alloy','Metal worker','Pass the alloy press station','M16 18a4 4 0 1 0 .1 0M27 18a4 4 0 1 0 .1 0M21 28a4 4 0 1 0 .1 0M33 29a3 3 0 1 0 .1 0'],['ears','Ear popper','Pass the popping ears station','M20 34c0-6-5-8-5-14a9 9 0 0 1 18 0c0 6-6 7-6 12a4 4 0 0 1-7 2M20 20a4 4 0 0 1 8 0'],['wing','Wing loader','Pass the wing fuel station','M8 20l12 6h8l12-6M24 26v-3M14 14v-4M34 14v-4M24 30v6'],['burn','Flame tester','Pass the jet fuel burner station','M24 10c8 8 9 14 9 18a9 9 0 0 1-18 0c0-5 4-7 5-11c2 2 3 3 4 5c2-4 1-8 0-12'],['crew','Flight crew','Pass all nine hangar stations and report back','M8 25l12-2l4-9l4 9l12 2l-12 3l-4 7l-4-7z']]},
+launch:{ids:Object.keys(LAUNCH),badge:'flight',quest:'Launch pad',hint:'Six stations are around the pad. The seventh is in the crew capsule: ride the lift up the tower.',
+  finished:'Launch pad complete',after:'Every station passed. You can launch the rocket again from the console.',
+  hello:['This is the pad. The rocket is fuelled, and it will not leave without you.','There are seven stations to work through. Take the lift up the tower for the one inside the capsule.'],win:['Seven out of seven. You are cleared for flight. Here is your badge.'],back:['The pad is yours. Launch it again if you like, the rocket always comes back.'],
+  stamps:[['liftoff','Launch controller','Pass the lift-off console','M24 8c6 5 6 14 4 20h-8c-2-6-2-15 4-20zM20 32l-3 6M28 32l3 6M24 32v7'],['exhaust','Vacuum tester','Pass the exhaust test','M20 18h12l7 6-7 6H20zM16 20l-6-3M16 24H8M16 28l-6 3'],['fuel','Fuel chemist','Pass the fuel tanks station','M24 14a6 6 0 1 0 .1 0M14 30a4 4 0 1 0 .1 0M34 30a4 4 0 1 0 .1 0M20 25l-3 5M28 25l3 5'],['weigh','Moon walker','Pass the weigh yourself station','M12 36h24M16 36a8 8 0 0 1 16 0M24 28v-8M18 12h12'],['shield','Heat blocker','Pass the heat shield station','M24 9l13 5v9c0 8-6 13-13 16-7-3-13-8-13-16v-9z'],['solar','Power manager','Pass the power in space station','M8 18h12v12H8zM28 18h12v12H28zM20 24h8M14 18v12M34 18v12'],['radio','Radio operator','Pass the space radio station','M24 24v14M24 22a2 2 0 1 0 .1 0M17 31a10 10 0 0 1 0-14M31 31a10 10 0 0 0 0-14M12 35a16 16 0 0 1 0-22M36 35a16 16 0 0 0 0-22'],['flight','Flight crew','Pass every station at the launch pad','M9 28l15-14 15 14M9 36l15-14 15 14']]},
+sea:{ids:Object.keys(SEA),badge:'deep',quest:'Deep sea hall',hint:'Three stations are on the dock, four at the sunlit reef, three in the twilight zone and two in the deep sea. Walk down the ramps or take the lift.',
+  finished:'Deep sea hall complete',after:'Every station passed, from the surface to the vents.',
+  hello:['Welcome to the dock. The water in the middle goes down four floors, from the surface to the deep sea.','Each floor has its own stations, twelve in all. Walk down the ramps round the pool, or take the lift.'],win:['Twelve stations, all the way to the vents and back. You have earned your diver’s badge.'],back:['Welcome back up. The fish have missed you.'],
+  stamps:[['gauge','Depth reader','Pass the depth gauge','M24 10a14 14 0 1 0 .1 0M24 24l7-6M24 14v2M34 24h-2M14 24h2'],['hull','Hull designer','Pass the submarine hull station','M24 11a13 13 0 1 0 .1 0M24 18a6 6 0 1 0 .1 0'],['sonar','Echo ranger','Pass the sonar station','M14 14h20l-4 6H18zM18 26a8 8 0 0 0 12 0M14 30a14 14 0 0 0 20 0M10 38h28'],['ballast','Submariner','Pass the ballast tanks station','M10 25a7 7 0 0 1 7-7h14a7 7 0 0 1 0 14H17a7 7 0 0 1-7-7zM22 18v-5h6v5'],['coral','Reef keeper','Pass the coral reef station','M24 38V14M24 28c-8 0-9-6-9-12M24 24c8 0 9-5 9-10M24 34c6 0 11-3 12-9'],['seagrass','Seagrass grower','Pass the seagrass station','M16 38c4-10-4-16 0-28M24 38c4-12-4-18 0-28M32 38c4-10-4-16 0-28'],['shells','Shell saver','Pass the shells station','M12 32c0-24 24-24 24 0zM24 32V14M18 32l-2-12M30 32l2-12'],['light','Light catcher','Pass the fading light station','M10 12h28M14 18v4M20 18v9M26 18v14M32 18v20'],['diver','Safe diver','Pass the diver’s air station','M12 16h24v12c-6 0-8 0-12-4-4 4-6 4-12 4zM38 14v-6M24 32v.1M28 37v.1'],['warm','Heat measurer','Pass the ocean warming station','M22 10a3 3 0 0 1 6 0v16a7 7 0 1 1-6 0zM25 18v12'],['chain','Food chain builder','Pass the deep sea food chain station','M10 24a5 5 0 1 0 .1 0M24 19a5 5 0 1 0 .1 0M38 24a5 5 0 1 0 .1 0M15 28l4-2M29 26l4 2'],['vent','Vent explorer','Pass the hydrothermal vent station','M16 38l4-14h8l4 14zM24 20c-4-4 4-6 0-10M31 18c-3-3 3-5 0-8M17 18c-3-3 3-5 0-8'],['deep','Deep sea diver','Pass every station in the deep sea hall','M24 9v20M24 29l-9-9M24 29l9-9M11 38h26']]}
+};
+export const STATIONS=Object.values(HALLS).flatMap(h=>h.ids);
+export const CHECK_NAMES=Object.fromEntries(STATIONS.map(k=>[k,LABS[k].name]));
+export const CHECK_IDS=STATIONS;
+// 'chem' is the stamp for the indicator station. Older saves use that name.
+export const STAMP_IDS=['hall','meet','bota','chem','glide','dash','roof',...Object.values(HALLS).flatMap(h=>h.stamps.map(s=>s[0]))];

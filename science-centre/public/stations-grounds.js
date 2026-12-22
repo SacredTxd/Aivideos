@@ -1,0 +1,68 @@
+// Wording for the stations in the grounds and the museum hall. See stations.js for how a station is written.
+import {ar,tx,svg,dots,G,R,B,I} from './diagram.js';
+export const GROUNDS={
+motor:{
+  name:'Hand-cranked generator',where:'In the museum hall',q:'How does turning a handle make electricity?',
+  tasks:['Plug in the motor, then crank until the motor turns too','Crank fast enough to push the voltage past 6\u00a0V','Crank the other way and watch the motor'],
+  explain:['Your handle turns a magnet between coils of wire. The magnetic field through each coil keeps changing, and this induces an e.m.f. in the coil. It is called electromagnetic induction.',
+    'The magnet’s poles swap over every half turn, so the e.m.f. keeps changing direction. The current is an alternating current, a.c.',
+    'Turn faster and the magnetic field changes faster. The largest e.m.f. is greater, and it changes direction more often, so its frequency is higher too.',
+    'The other machine is the same thing used backwards. The alternating currents in its three coils make a magnetic field that turns, and the magnet inside follows it round. That is an a.c. motor, and it is extra, beyond the syllabus.'],
+  svg:svg('A graph of e.m.f. against time. Turning faster gives taller waves that are closer together.',180,`<path d="M40 90H390M40 14V166" stroke="${I}" stroke-width="2.5"/><path d="M40 90${Array.from({length:4},(_,i)=>`q20 ${i%2?-0+44:-44} 40 0`).join('')}" fill="none" stroke="${B}" stroke-width="4.5"/><path d="M220 90${Array.from({length:8},(_,i)=>`q10 ${i%2?124:-124} 20 0`).join('')}" fill="none" stroke="${R}" stroke-width="4.5"/>${tx(120,140,'Slow')}${tx(300,176,'Fast')}<text transform="translate(24 90) rotate(-90)" text-anchor="middle" font-weight="600">e.m.f.</text>${tx(392,110,'Time','end')}`),
+  checks:[{q:'What happens to the e.m.f. when you turn the handle faster?',opts:['Its largest value and its frequency both increase','Only its frequency increases','It becomes a steady direct current'],ans:0,right:'Correct. The magnetic field through the coils changes at a greater rate, and more often.',wrong:'Not quite. Look at both the height and the spacing of the waves on the screen.'},
+    {q:'Why does the coil have an induced e.m.f.?',opts:['The magnetic field through it is changing','The coil is charged up like a battery','The magnet touches the wire'],ans:0,right:'Correct. Hold the magnet still and the e.m.f. falls to zero.',wrong:'Not quite. What happened to the voltage when you stopped turning?'}]},
+indicator:{
+  name:'Indicator tea',where:'By the herb garden',q:'Why does blue pea tea turn purple when lime juice is added?',
+  tasks:['Drip in lime juice until the pH is below 4','Drip in sodium carbonate solution until the tea is blue again','Keep going until the tea turns green'],
+  explain:['The blue pigment in butterfly pea petals is a natural indicator. An indicator is a substance that shows different colours at different pH values.',
+    'The tea is blue when it is close to neutral. Lime juice is acidic. As the pH falls, the tea turns purple, then pink.',
+    'Sodium carbonate solution is alkaline. First it neutralises the acid and the tea turns back to blue. Add more, the pH rises above 7, and the tea turns green.'],
+  svg:svg('The colour of butterfly pea tea from pink in acid, through purple and blue, to green in alkali.',140,`<defs><linearGradient id="pea"><stop offset="0" stop-color="#e0498f"/><stop offset=".22" stop-color="#8a3fb8"/><stop offset=".5" stop-color="#2e54e8"/><stop offset=".66" stop-color="#1f86a8"/><stop offset="1" stop-color="#3f9a4a"/></linearGradient></defs><rect x="30" y="44" width="340" height="46" rx="8" fill="url(#pea)"/>${tx(60,32,'Acidic')}${tx(200,32,'Neutral')}${tx(338,32,'Alkaline')}${tx(56,114,'pH 3','middle',400)}${tx(200,114,'pH 7','middle',400)}${tx(342,114,'pH 10','middle',400)}`),
+  checks:[{q:'A drop of soap solution turns the blue tea green. What does this show about the soap solution?',opts:['It is acidic','It is neutral','It is alkaline'],ans:2,right:'Correct. Green means the pH is above 7.',wrong:'Not quite. Which liquid turned the tea green on the bench?'},
+    {q:'The pink tea turns back to blue when you add sodium carbonate solution. What has happened to the acid?',opts:['It has been neutralised','It has evaporated','It has become more concentrated'],ans:0,right:'Correct. The alkali reacted with the acid and the pH rose back to about 7.',wrong:'Not quite. Think about what an alkali does to an acid.'}]},
+seesaw:{
+  name:'Seesaw',where:'In the playground',q:'How can a light load balance a heavy one?',
+  tasks:['Slide the 300\u00a0N crate until the beam balances','Lift the extra 150\u00a0N crate onto the far end and balance the beam again'],
+  explain:['A force can have a turning effect about a pivot, called a moment. Moment = force × perpendicular distance from the pivot.',
+    'The beam balances when the total clockwise moment equals the total anticlockwise moment about the pivot. This is the principle of moments.',
+    'The light crate balances the heavy one because it is further from the pivot: 300 N × 1.0 m = 150 N × 2.0 m = 300 N m.'],
+  svg:svg('A balanced beam. 300 newtons at 1.0 metre balances 150 newtons at 2.0 metres.',180,`<path d="M36 92H372" stroke="#8a6a3f" stroke-width="10"/><path d="M200 98l-22 48h44z" fill="#5d6568"/><rect x="106" y="44" width="44" height="43" fill="#d8452f"/><rect x="330" y="56" width="31" height="31" fill="${B}"/>${ar(128,96,128,152,R)}${ar(345,96,345,128,R)}<path d="M128 26H200M200 26H345M128 20v12M200 20v12M345 20v12" stroke="${I}" stroke-width="2"/>${tx(164,16,'1.0 m')}${tx(272,16,'2.0 m')}${tx(116,144,'300 N','end')}${tx(345,146,'150 N')}`),
+  checks:[{q:'A 300 N crate sits 1.0 m from the pivot. How far from the pivot must a 150 N crate be to balance it, in metres?',num:2,tol:.02,unit:'m',right:'Correct. 300 × 1.0 = 150 × 2.0 = 300 N m.',wrong:'Not quite. The two moments must be equal, and moment = force × distance.'},
+    {q:'What must be equal for the beam to balance?',opts:['The two forces','The two distances','The clockwise and anticlockwise moments'],ans:2,right:'Correct. The forces and the distances can differ, as long as their products are equal.',wrong:'Not quite. The beam balanced with different forces and different distances.'}]},
+swing:{
+  name:'Swing',where:'In the playground',q:'Where is a swing moving fastest?',
+  tasks:['Pull the swing back to a height of 0.80\u00a0m and let go','Press the button to freeze the swing where it is moving fastest'],
+  explain:['Pulling the swing back lifts the child, so the gravitational potential energy store increases: Ep = mgh.',
+    'On the way down, energy is transferred to the kinetic store. At the lowest point the gravitational potential store is at its smallest and the kinetic store is at its largest, so the swing is fastest there: Ek = ½mv².',
+    'Friction and air resistance transfer some energy to the surroundings, so each swing is a little lower than the last. The total energy stays the same.'],
+  svg:svg('A swing. The gravitational potential store is greatest at the top and the kinetic store is greatest at the lowest point.',190,`<path d="M200 12L76 104M200 12V162M200 12L324 104" stroke="#8a6a3f" stroke-width="3"/><path d="M76 104Q200 226 324 104" fill="none" stroke="${I}" stroke-dasharray="6 5" stroke-width="2"/>${[[76,104],[200,162],[324,104]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#d8452f"/>`).join('')}${ar(214,162,284,162,G)}${tx(70,142,'Largest Ep')}${tx(330,142,'Largest Ep')}${tx(200,188,'Largest Ek, fastest')}`),
+  checks:[{q:'A 40 kg child is raised by 0.80 m. How much energy does the gravitational potential store gain, in joules? Use g = 10 N/kg.',num:320,tol:1,unit:'J',right:'Correct. Ep = mgh = 40 × 10 × 0.80 = 320 J.',wrong:'Not quite. Use Ep = mgh.'},
+    {q:'Why does each swing reach a slightly lower height than the last?',opts:['Energy is destroyed','Some energy is transferred to the surroundings','Gravity gets weaker'],ans:1,right:'Correct. Friction and air resistance transfer energy to the surroundings.',wrong:'Not quite. Energy cannot be destroyed. Where could it have gone?'}]},
+hotbench:{
+  name:'Hot bench',where:'On the plaza',q:'Why is the dark bench hotter than the white one in the sun?',
+  tasks:['Put a thermometer on each bench and bring the lamp to noon','Swap the bench seats round and see which side heats up now'],
+  explain:['The Sun sends energy to the benches as infrared radiation and light. No particles are needed, so it can travel through space.',
+    'Dull, black surfaces are better absorbers of infrared radiation than shiny, white surfaces. The dark bench takes in energy from the Sun at a greater rate, so it gets hotter.',
+    'When you swapped the seats, the hot side changed too. That shows the surface makes the difference, not the place.'],
+  svg:svg('The Sun shines on a dull black bench and a shiny white bench. The white one reflects more.',180,`<circle cx="200" cy="26" r="20" fill="#ffbe3d"/><rect x="50" y="120" width="120" height="18" fill="#22292c"/><rect x="230" y="120" width="120" height="18" fill="#fff" stroke="${I}" stroke-width="2"/>${ar(180,46,122,114,R)}${ar(220,46,278,114,R)}${ar(296,112,340,60,'#e2851e')}${tx(110,162,'Dull black')}${tx(290,162,'Shiny white')}${tx(90,84,'Absorbs most','middle',400)}${tx(346,48,'Reflects most','middle',400)}`),
+  checks:[{q:'Which surface is the best absorber of infrared radiation?',opts:['Shiny white','Dull black','Shiny silver'],ans:1,right:'Correct. Dull, black surfaces are the best absorbers.',wrong:'Not quite. Compare the two thermometers.'},
+    {q:'How does energy from the Sun reach the Earth?',opts:['By conduction','By convection','By radiation'],ans:2,right:'Correct. Conduction and convection need matter, and space is almost empty.',wrong:'Not quite. Between the Sun and the Earth there is almost nothing but empty space.'}]},
+pandan:{
+  name:'Pandan leaf',where:'In the herb garden',q:'Why can you smell a crushed pandan leaf from a few steps away?',
+  tasks:['Crush the leaf and wait until the scent reaches your nose','Take a fresh leaf, warm the air to 40\u00a0°C and try again'],
+  explain:['Crushing the leaf lets scent particles escape into the air. They move randomly and keep hitting air particles.',
+    'Over time they spread from where they are more concentrated, by the leaf, to where they are less concentrated. This is called diffusion.',
+    'At a higher temperature the particles move faster, so diffusion is faster. In a real garden, moving air carries the scent much faster than diffusion does. Our air is still, and time is speeded up.'],
+  svg:svg('Scent particles are crowded near the leaf at first, then spread through the air.',170,[[20,'At first'],[214,'Later']].map(([x,t],k)=>`<rect x="${x}" y="16" width="166" height="118" fill="#fff" stroke="${I}" stroke-width="2"/>${dots(30,x+8,24,150,102,3.4,'#a9c6d2')}${dots(16,x+8,k?26:54,k?150:36,k?98:44,5,G)}${tx(x+83,156,t)}`).join('')),
+  checks:[{q:'What is diffusion?',opts:['Particles spreading from where they are more concentrated to where they are less concentrated','Particles growing larger as they get warm','Particles all moving in the same direction'],ans:0,right:'Correct. Each particle moves randomly, but overall they spread out.',wrong:'Not quite. Watch where the green particles are crowded, and where they end up.'},
+    {q:'Why did the scent arrive sooner in warmer air?',opts:['The leaf was larger','The particles move faster at a higher temperature','There was no air in the way'],ans:1,right:'Correct. Faster particles spread out sooner.',wrong:'Not quite. Think about how temperature changes the way particles move.'}]},
+pond:{
+  name:'Pond life',where:'By the pond',q:'What happens to a pond if the tadpoles disappear?',
+  tasks:['Build the food chain by dragging each living thing to its place','Scoop the tadpoles out with the net and watch the others'],
+  explain:['Algae are producers: they make their own food by photosynthesis. Tadpoles eat algae, small fish eat tadpoles, and the kingfisher eats the fish.',
+    'With no tadpoles, less algae is eaten, so the algae increase. The small fish have lost their food, so their numbers fall. The kingfisher then has fewer fish to eat, so its numbers fall too.',
+    'Energy passes along the food chain, and some is lost at each step. Real ponds have many more links, so animals can sometimes switch to other food.'],
+  svg:svg('A food chain from algae to tadpoles to small fish to kingfisher.',120,[['Algae','#6aa84f'],['Tadpoles','#6b5a48'],['Small fish','#e29a3f'],['Kingfisher','#2f8fe0']].map(([t,c],i)=>`<circle cx="${48+i*101}" cy="46" r="24" fill="${c}"/>${tx(48+i*101,96,t)}${i<3?ar(76+i*101,46,122+i*101,46,I):''}`).join('')),
+  checks:[{q:'The tadpoles disappear. What happens to the algae at first?',opts:['They increase, because less is eaten','They decrease, because they have no food','They stay exactly the same'],ans:0,right:'Correct. Tadpoles were eating the algae.',wrong:'Not quite. What eats the algae in this food chain?'},
+    {q:'Which living thing in this food chain is the producer?',opts:['The kingfisher','The algae','The tadpoles'],ans:1,right:'Correct. Algae make their own food by photosynthesis.',wrong:'Not quite. A producer makes its own food.'}]}
+};
