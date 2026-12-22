@@ -61,7 +61,7 @@ test('XP comes from stamps, first-time answers, quests and medals, and replaying
   const p={stamps:['hole','fog'],checks:{hole:{tries:1,ok:1},fog:{tries:3,ok:1}}},r=tally(p);assert.deepEqual(r.quests,['window']);assert.equal(r.xp,2*10+5+30);
   assert.equal(tally({...p,games:{sonar:400}}).xp,r.xp+10);assert.equal(tally({...p,games:{sonar:950}}).xp,r.xp+30);assert.equal(tally({...p,games:{sonar:10}}).xp,r.xp);
   assert.equal(medal('seesaw',50000),3);assert.equal(medal('seesaw',50001),2);assert.equal(medal('seesaw',null),0);
-  const all=tally({stamps:STAMP_IDS,checks:Object.fromEntries(STATIONS.map(i=>[i,{tries:1,ok:1}])),finds:FIND_IDS,games:{seesaw:4e4,sonar:999,ballast:999,lander:999,dash:3e4}});assert.equal(all.quests.length,QUEST_IDS.length);assert.equal(all.badges.length,BADGES.length);assert.equal(all.next,null);});
+  const all=tally({stamps:STAMP_IDS,checks:Object.fromEntries(STATIONS.map(i=>[i,{tries:1,ok:1}])),finds:FIND_IDS,games:{seesaw:4e4,sonar:999,ballast:999,lander:999,dash:3e4,heart:999,titrate:999,mirror:3e4,grid:999}});assert.equal(all.quests.length,QUEST_IDS.length);assert.equal(all.badges.length,BADGES.length);assert.equal(all.next,null);});
 test('every quest and subject list uses real stations, stamps, halls and games',()=>{
   assert.deepEqual(Object.values(SUBJECT).flat().sort(),[...STATIONS].sort());assert.equal(new Set(QUEST_IDS).size,QUEST_IDS.length);
   for(const n of Object.values(QUESTS).flat().flatMap(q=>q.need)){const [k,v]=n.split(':');assert.ok({c:STATIONS,s:STAMP_IDS,f:FINDS.map(f=>f[1]),m:GAME_IDS}[k].includes(v),n);}});

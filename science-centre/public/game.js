@@ -92,13 +92,15 @@ function land(x,z){ // the island itself, without the paving the halls stand on
   h-=1.9*ss(POND[2]+1.4,POND[2]-2.5,Math.hypot(x-POND[0],z-POND[1]));
   h=lerp(h,G0,1-ss(0,2,boxD(x,z,NOOK)));
   const s=shore(Math.atan2(z,x)),e=ss(s-11,s+4,r);
-  h=lerp(h,-2.4,e);return cd<5?lerp(h,FL-.12,(1-ss(0,5,cd))*(1-ss(52,60,r))):h;
+  h=lerp(h,-2.4,e);if(cd<5)h=lerp(h,FL-.12,(1-ss(0,5,cd))*(1-ss(52,60,r)));
+  const bank=lineD(x,z,PATHS[7]);return bank<8?Math.max(h,lerp(h,lerp(G0,FL-.1,ss(38,49,z)),1-ss(2.6,8,bank))):h; // a bank under the path to the power station
 }
 const H=(x,z)=>!inBox(x,z,PIT)&&campusD(x,z)<=0?FL:land(x,z);
 const WING=[-45.2,-17,-27.6,-2.4]; // the wing west of the museum hall
 const taken=(x,z,m=0)=>campusD(x,z)<m+.4||boxD(x,z,WING)<=m||boxD(x,z,YARD)<=m||boxD(x,z,NOOK)<=m; // no plants here
 const PATHS=[[[0,17],[1.5,28],[0,46]],[[-11,11],[-19,16]],[[11,10],[22,9],[32,7],[41,11],[51,2],[50,-10],[43,-14],[41,-9]],[[9,15],[16,31],[27,36],[37,29],[38,17],[33,8]],[[-27,26],[-20,36],[0,40]],[[51,2],[56,5.5]],[[-18,16],[-28.2,18.7],[-39,18.7]],[[-20,36],[-29,43],[-34,52]]];
-function pathD(x,z){let d=1e9;for(const p of PATHS)for(let i=1;i<p.length;i++){const [ax,az]=p[i-1],[bx,bz]=p[i],dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);d=Math.min(d,Math.hypot(x-ax-dx*t,z-az-dz*t));}return d;}
+const pathD=(x,z)=>Math.min(...PATHS.map(p=>lineD(x,z,p)));
+function lineD(x,z,p){let d=1e9;for(let i=1;i<p.length;i++){const [ax,az]=p[i-1],[bx,bz]=p[i],dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);d=Math.min(d,Math.hypot(x-ax-dx*t,z-az-dz*t));}return d;}
 const inPlaza=(x,z,m=0)=>Math.hypot(x,z-6)<13+m||(Math.abs(x)<20+m&&z>-29-m&&z<0+m);
 const inGarden=(x,z,m=0)=>x>-37-m&&x<-17+m&&z>5-m&&z<27+m;
 const pondD=(x,z)=>Math.hypot(x-POND[0],z-POND[1]);
@@ -362,7 +364,7 @@ function groundTex(){
   const t=new T.CanvasTexture(b);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;
 }
 function terrain(){
-  const n=S.look===0?62:170,g0=new T.PlaneGeometry(MW,MW,n,n).rotateX(-Math.PI/2),p=g0.attributes.position;
+  const n=S.look===0?62:156,g0=new T.PlaneGeometry(MW,MW,n,n).rotateX(-Math.PI/2),p=g0.attributes.position;
   for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);if(S.look===0&&Math.abs(x)<74&&Math.abs(z)<74&&!inPlaza(x,z,2)&&!inGarden(x,z,1)&&campusD(x,z)>4){x+=(h2(i,1)-.5)*1.1;z+=(h2(i,2)-.5)*1.1;p.setX(i,x);p.setZ(i,z);}p.setY(i,land(x,z));}
   if(S.look===0){const g=g0.toNonIndexed(),q=g.attributes.position,c=new Color(),col=[];for(let i=0;i<q.count;i+=3){const x=(q.getX(i)+q.getX(i+1)+q.getX(i+2))/3,z=(q.getZ(i)+q.getZ(i+1)+q.getZ(i+2))/3;groundCol(x,z,land(x,z),c);for(let k=0;k<3;k++)col.push(c.r,c.g,c.b);}g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();return new T.Mesh(g,mk({vertexColors:true}));}
   g0.computeVertexNormals();return new T.Mesh(g0,mk({map:groundTex(),rough:.95}));
@@ -700,14 +702,15 @@ function setMood(dt){
 function farCopy(id){
   const r=rigs[id];if(r.far){r.far.geometry.dispose();r.far.parent.remove(r.far);}r.g.visible=true;const f=bake(r.g);f.position.copy(r.g.position);f.rotation.copy(r.g.rotation);r.g.parent.add(f);r.far=f;f.visible=false;
 }
-function farPerson(p){const f=bake(p);f.visible=false;p.add(f);p.userData.far=f;}
+function farPerson(p){const f=bake(p,.034);f.visible=false;p.add(f);p.userData.far=f;}
 function plain(p,on){const f=p.userData.far;if(!f||f.visible===on)return;for(const c of p.children)c.visible=c===f?on:!on;}
-function bake(g){
+function bake(g,cell=0){ // cell: size of the grid that corners are snapped to. Triangles that shrink to nothing are left out
   const pos=[],nor=[],col=[],mi=new T.Matrix4(),mm=new T.Matrix4(),n3=new T.Matrix3(),v=new V3(),c=new Color(),vc=new Color();
   g.updateMatrixWorld(true);mi.copy(g.matrixWorld).invert();
   g.traverseVisible(m=>{if(!m.isMesh||m.material.transparent||m.material.visible===false||m.material.colorWrite===false||!m.material.opacity||!m.geometry.attributes.position)return;const a=m.geometry.attributes,ix=m.geometry.index,n=ix?ix.count:a.position.count,many=m.isInstancedMesh?m.count:1,mat=m.material;if(many*n>40000)return;
     for(let q=0;q<many;q++){mm.copy(mi).multiply(m.matrixWorld);c.copy(mat.color||vc.set('#888'));if(mat.map)try{dot.drawImage(mat.map.image,0,0,1,1);const p=dot.getImageData(0,0,1,1).data;c.setRGB(p[0]/255,p[1]/255,p[2]/255,T.SRGBColorSpace);}catch{c.set('#0f343c');}if(m.isInstancedMesh){m.getMatrixAt(q,lm4);if(lm4.elements[13]<-5||Math.hypot(lm4.elements[0],lm4.elements[1],lm4.elements[2])<.01)continue;mm.multiply(lm4);if(m.instanceColor){m.getColorAt(q,vc);c.multiply(vc);}}
       n3.getNormalMatrix(mm);for(let i=0;i<n;i++){const j=ix?ix.getX(i):i;v.fromBufferAttribute(a.position,j).applyMatrix4(mm);pos.push(v.x,v.y,v.z);if(a.normal)v.fromBufferAttribute(a.normal,j).applyMatrix3(n3).normalize();else v.set(0,1,0);nor.push(v.x,v.y,v.z);if(mat.vertexColors&&a.color)col.push(c.r*a.color.getX(j),c.g*a.color.getY(j),c.b*a.color.getZ(j));else col.push(c.r,c.g,c.b);}}});
+  if(cell){let w=0;const q=i=>Math.round(pos[i]/cell);for(let i=0;i<pos.length;i+=9){const k=[0,1,2].map(j=>q(i+j*3)+','+q(i+j*3+1)+','+q(i+j*3+2));if(k[0]===k[1]||k[1]===k[2]||k[0]===k[2])continue;for(let j=0;j<9;j++){pos[w]=q(i+j)*cell;nor[w]=nor[i+j];col[w++]=col[i+j];}}pos.length=nor.length=col.length=w;}
   const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(pos,3));o.setAttribute('normal',new T.Float32BufferAttribute(nor,3));o.setAttribute('color',new T.Float32BufferAttribute(col,3));
   const f=new T.Mesh(o,mk({vertexColors:true,rough:.7}));f.receiveShadow=true;return f;
 }
@@ -718,7 +721,8 @@ function curtain(){ // hides what cannot be seen from here
   for(const k of ['isle','con','hangar','launch','sea',...HALL4])zoneG[k].visible=on[k]=!!on[k];zoneG.outer.visible=!shut&&(z!=='sea'||dock);zoneG.shell.visible=!shut&&z!=='sea';sea.visible=sky.visible=!shut&&(z!=='sea'||dock);
   const near=(w,d)=>Math.hypot(w[0]-p.x,w[2]-p.z)<d&&Math.abs(w[1]-p.y)<4;
   flat.isle.visible=z==='isle';flat.con.visible=false;for(const k of ['hangar','launch','sea',...HALL4])flat[k].visible=on[k]&&(k===z||z==='con'||HALL4.includes(k));
-  for(const id of EXHIBITS){const q=SPOTS[id],g=rigs[id].g,seen=on[q.zone]&&(q.cabin?P.fp:!P.fp),far=rigs[id].far;g.visible=lab?.id===id||!!seen&&near(q.w,far?lab?5:11:26);if(far)far.visible=!!seen&&!g.visible&&near(q.w,34);}
+  let best=null,bd=11;if(!lab)for(const id of EXHIBITS){const w=SPOTS[id].w,d=Math.hypot(w[0]-p.x,w[2]-p.z);if(d<bd&&Math.abs(w[1]-p.y)<4){bd=d;best=id;}}
+  for(const id of EXHIBITS){const q=SPOTS[id],g=rigs[id].g,seen=on[q.zone]&&(q.cabin?P.fp:!P.fp),far=rigs[id].far;g.visible=lab?.id===id||!!seen&&near(q.w,far?lab||id!==best?5:11:26);if(far)far.visible=!!seen&&!g.visible&&near(q.w,34);}
   for(const q of rings)q.g.visible=play&&!lab&&near(q.w||SPOTS[q.id].w,44)&&(!SPOTS[q.id]?.cabin||P.fp);
   for(const g of guides)plain(g.p,Math.hypot(g.at[0]-p.x,g.at[2]-p.z)>20);
   return on;
@@ -1006,5 +1010,5 @@ if(S.gfx==='auto'&&weakGpu)S.look=0;if(S.gfx!=='auto')S.look=S.gfx==='light'?0:1
 load(stored('sc-guest'));size();buildWorld();
 acct=await startAccount({progress,load,guest:()=>stored('sc-guest'),clearGuest:()=>store('sc-guest',{}),begin,dress:()=>open_('dress'),open:open_,close,home:()=>{endDash();leaveLab();mode='title';$('#title').hidden=false;$('#ui').hidden=true;document.body.classList.remove('play');}});
 quest();$('#load').remove();$('#title').hidden=false;
-window.__look={cam,enterLab,study,hands,get lab(){return lab;},get rigs(){return rigs;},get zone(){return zone;},SPOTS,STATIONS,LABS,enterGame,startGame,picks,get earned(){return earned;},lifts,mood,scene,toWorld,put(x,y,z,cy=P.cy){P.pos.set(x,y,z);P.v.set(0,0,0);P.ground=false;P.air=0;P.cy=cy;zone=zoneAt(P.pos);mood.key='';mood.f=1;},wear(a,f){S.avatar={...DEFAULT,...a};face=near1=f;dress();},tris:()=>{const o=[];world.traverse(m=>{if(m.isMesh)o.push([m.material.type,m.isInstancedMesh?m.count:1,(m.geometry.index?.count??m.geometry.attributes.position.count)/3*(m.isInstancedMesh?m.count:1)|0,m.castShadow]);});return o.sort((a,b)=>b[2]-a[2]).slice(0,14);},S,P,setGfx,setTod,acct,gates,GATES,get run(){return run;},R,keys,near,step:n=>{for(let i=0;i<n;i++){for(const l of lifts){const on=l.on(P.pos)&&P.ground;l.step(1/60);if(on)P.pos.y=l.y;}move(1/60);zone=zoneAt(P.pos);U.t.value+=1/60;}camera(1/60);}}; // for automated checks
+window.__look={cam,get boxes(){return boxes;},enterLab,study,hands,get lab(){return lab;},get rigs(){return rigs;},get zone(){return zone;},SPOTS,STATIONS,LABS,enterGame,startGame,picks,get earned(){return earned;},lifts,mood,scene,toWorld,put(x,y,z,cy=P.cy){P.pos.set(x,y,z);P.v.set(0,0,0);P.ground=false;P.air=0;P.cy=cy;zone=zoneAt(P.pos);mood.key='';mood.f=1;},wear(a,f){S.avatar={...DEFAULT,...a};face=near1=f;dress();},tris:()=>{const o=[];world.traverse(m=>{if(m.isMesh)o.push([m.material.type,m.isInstancedMesh?m.count:1,(m.geometry.index?.count??m.geometry.attributes.position.count)/3*(m.isInstancedMesh?m.count:1)|0,m.castShadow]);});return o.sort((a,b)=>b[2]-a[2]).slice(0,14);},S,P,setGfx,setTod,acct,gates,GATES,get run(){return run;},R,keys,near,step:n=>{for(let i=0;i<n;i++){for(const l of lifts){const on=l.on(P.pos)&&P.ground;l.step(1/60);if(on)P.pos.y=l.y;}move(1/60);zone=zoneAt(P.pos);U.t.value+=1/60;}camera(1/60);}}; // for automated checks
 requestAnimationFrame(frame);

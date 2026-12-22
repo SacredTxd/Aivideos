@@ -30,7 +30,7 @@ export function puff(T,a,b,c,n=4,nu=28,nv=14,skip){
 export const inPuff=(x,z,a,c,n=4)=>Math.abs(x/a)**n+Math.abs(z/c)**n<1;
 
 // the outside walls and flat roof of a hall, with a gap for the door. gap: [side 'e' or 'n', from, to, height]
-export function casing(O,cls,col,[x0,x1,z0,z1],h,gap,t=.5){
+export function casing(O,cls,col,[x0,x1,z0,z1],h,gap,t=.4){
   const wall=(a,b,c,d,y0=0,y1=h)=>{if(b-a>.01&&d-c>.01)O.box(cls,col,b-a,y1-y0,d-c,(a+b)/2,(y0+y1)/2,(c+d)/2);},[side,g0,g1,gh]=gap;
   wall(x0,x0+t,z0,z1);wall(x0+t,x1-t,z1-t,z1);if(side==='e'){wall(x0+t,x1-t,z0,z0+t);wall(x1-t,x1,z0,g0);wall(x1-t,x1,g1,z1);wall(x1-t,x1,g0,g1,gh);}else{wall(x1-t,x1,z0,z1);wall(x0+t,g0,z0,z0+t);wall(g1,x1-t,z0,z0+t);wall(g0,g1,z0,z0+t,gh);}
   O.box('matte','roof',x1-x0+.9,.35,z1-z0+.9,(x0+x1)/2,h+.1,(z0+z1)/2);
