@@ -74,14 +74,14 @@ export function planeRigs(kit){
     // air: streaks past the model, and air drawn through the real engine
     const flow=(n,box,len,col)=>{const m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.55,depthWrite:false}),n),A=[];for(let i=0;i<n;i++)A.push([lerp(box[0],box[1],k.rand()),lerp(box[2],box[3],k.rand()),lerp(box[4],box[5],k.rand())]);m.frustumCulled=false;g.add(m);return (dt,v,l)=>{A.forEach((a,i)=>{a[0]-=v*dt;if(a[0]<box[0])a[0]=box[1];m.setMatrixAt(i,mat4(a[0],a[1],a[2],0,0,0,[Math.max(.02,l*len),.006,.006]));});m.instanceMatrix.needsUpdate=true;};};
     const w1=flow(34,[-1.7,1.7,1.2,2.05,-.5,.5],1,'#ffffff'),w2=flow(60,[-7.2,-2.6,1.5,2.4,-4.6,-3.8],3,'#ffd9a0'),w3=flow(30,[2.3,5,1.3,2.6,-4.7,-3.7],2,'#cfe9ff');
-    const aT=arrow(g,GR,.03),aD=arrow(g,RD,.03),pB=arrow(g,BL,.09),pF=arrow(g,GR,.09),lv=lever(g,1.32,.9,.46,1.25),setThr=t=>{const v=Math.round((40+t*160)/4)*4;if(v>st.thr)up=0;st.thr=v;};
+    const aT=arrow(g,GR,.03),aD=arrow(g,RD,.03),pB=arrow(g,BL,.09),pF=arrow(g,GR,.09),lv=lever(g,1.32,.9,.46,1.25),setThr=t=>{const v=Math.round((40+t*160)/4)*4;st.thr=v;};
     const thr=()=>st.thr*1000,drag=()=>K*st.v*st.v,net=()=>thr()-drag(),even=()=>Math.abs(net())<.02*thr();let up=0,dn=0;
     out.engine={g,cam:()=>[V(.15,2.35,4.1),V(.1,1.55,-.6)],hands:[lv.hand('throttle','Throttle',()=>(st.thr-40)/160,setThr,{nudge:.025})],reset(){st.thr=72;st.v=150;up=dn=0;},
-      step(dt){for(let i=0;i<4;i++)st.v+=net()/M*dt*10/4;if(even()&&st.v>200)up=1;if(up&&even()&&st.v<185)dn=1;bt.offset.x+=st.v*dt*.0022;const f=st.thr/200;w1(dt,st.v*.022,st.v*.0011);w2(dt,3+f*9,.15+f*.35);w3(dt,1+f*4,.1+f*.25);k.fans[0].userData.v=2+f*26;pl.rotation.z=Math.sin(k.U.t.value*.9)*.03;pl.position.y=y+Math.sin(k.U.t.value*1.3)*.012;
+      step(dt){for(let i=0;i<4;i++)st.v+=net()/M*dt*10/4;if(even()&&st.v>170)up=Math.max(up,st.v);if(up&&even()&&st.v<up-9)dn=1;bt.offset.x+=st.v*dt*.0022;const f=st.thr/200;w1(dt,st.v*.022,st.v*.0011);w2(dt,3+f*9,.15+f*.35);w3(dt,1+f*4,.1+f*.25);k.fans[0].userData.v=2+f*26;pl.rotation.z=Math.sin(k.U.t.value*.9)*.03;pl.position.y=y+Math.sin(k.U.t.value*1.3)*.012;
         aT.put(.62,y,.02,thr()*4.2e-6);aD.put(-.62,y,.02,-drag()*4.2e-6);pB.put(-2.9,1.95,-2.55,-.5-f*1.7);pF.put(1.4,1.95,-2.55,.5+f*1.7);lv.to((st.thr-40)/160);},
       off(){k.fans[0].userData.v=.6;},
       read:()=>[['Thrust',`${num(st.thr)} kN`],['Drag',`${num(drag()/1000)} kN`],['Resultant force',even()?'0, balanced':`${num(Math.abs(net())/1000)} kN ${net()>0?'forwards':'backwards'}`],['Speed',`${num(st.v)} m/s`]],
-      done:[()=>up,()=>dn],tags:[[V(1.32,.78,.7),()=>'Throttle'],[V(1.15,y+.17,0),()=>'Thrust'],[V(-1.15,y+.17,0),()=>'Drag'],[V(-3.4,2.42,-2.6),()=>'Engine pushes air back'],[V(2.3,2.42,-2.6),()=>'Air pushes engine forward']]};
+      done:[()=>!!up,()=>dn],tags:[[V(1.32,.78,.7),()=>'Throttle'],[V(1.15,y+.17,0),()=>'Thrust'],[V(-1.15,y+.17,0),()=>'Drag'],[V(-3.4,2.42,-2.6),()=>'Engine pushes air back'],[V(2.3,2.42,-2.6),()=>'Air pushes engine forward']]};
   }
   { /* 6. seatbelt sled: you ride it, on 28 m of rail */
     const g=place('belt'),st={dec:2,mass:60,x:-13,v:0,ph:'ready',t:0,lean:0,F:0,last:0,bag:[0,0]},V0=6;let me_;
