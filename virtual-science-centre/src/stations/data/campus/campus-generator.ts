@@ -19,6 +19,10 @@ export const GENERATOR = {
   /** turning rates for the buttons, in turns each second */
   slow: 0.5,
   fast: 2,
+  /** the fastest the handle can be turned by hand, in turns each second: its peak of 4.8 V stays on the meter */
+  maxRate: 2.4,
+  /** e.m.f. at the ends of the meter's scale and the top of the screen, in volts */
+  fullScale: 5,
 } as const;
 
 export const station: Station = {
@@ -43,7 +47,7 @@ export const station: Station = {
       prompt: 'The handle is turned twice as fast. What happens to the e.m.f. from the generator?',
       options: ['Its peak value doubles and its frequency doubles', 'Its peak value doubles and its frequency stays the same', 'Its peak value stays the same and its frequency doubles', 'Nothing changes'],
       answer: 0,
-      feedback: 'Turning faster makes the coil cut the field lines at a greater rate, so the peak e.m.f. is larger. Each turn also takes less time, so the e.m.f. changes direction more often: the frequency is higher too.',
+      feedback: 'At twice the speed the coil cuts the field lines at twice the rate, so the peak e.m.f. doubles. Each turn takes half the time, so the e.m.f. changes direction twice as often: the frequency doubles too.',
     },
     {
       kind: 'number',

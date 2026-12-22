@@ -50,7 +50,8 @@ describe('depth gauge', () => {
   it('writes pressures and depths as the screen shows them', () => {
     expect(kPaText(102.5)).toBe('102.5 kPa');
     expect(kPaText(205)).toBe('205.0 kPa');
-    expect(kPaText(1025)).toBe('1 025 kPa');
+    expect(kPaText(1025)).toBe('1025 kPa');
+    expect(kPaText(10250)).toBe('10 250 kPa');
     expect(kPaText(20500)).toBe('20 500 kPa');
     expect(depthText(10)).toBe('10.0 m');
   });
@@ -111,7 +112,7 @@ describe('depth gauge', () => {
     expect(m.message).toMatch(/820\.0 kPa: too low/);
     m.crank(4);
     expect(m.log()).toBe('high');
-    expect(m.message).toMatch(/1 230 kPa: too high/);
+    expect(m.message).toMatch(/1230 kPa: too high/);
     expect(m.solved).toBe(false);
     m.crank(-2);
     expect(m.log()).toBe('ok');

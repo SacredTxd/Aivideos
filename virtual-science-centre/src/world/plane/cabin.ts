@@ -95,8 +95,10 @@ export function buildBays(b: Batches, liner: Batch): { colliders: THREE.BufferGe
     // the seats are on the side the exhibit is not
     const side = bay.side === 'north' ? 1 : -1;
     const mid = bay.from + BAY_LENGTH / 2;
+    // The rows open out in the middle of the bay: the exhibit opposite is looked at from there, over the
+    // seats and from against this wall, and a headrest must not stand in front of the camera.
     for (let r = 0; r < 4; r++) {
-      const X = bay.from + 0.42 + r * 1.0;
+      const X = bay.from + [0.3, 1.18, 2.62, 3.5][r];
       const colour = (i + r) % 2 ? 0x2a7f99 : 0x235f86;
       for (const Z of [0.95, 1.47, 1.99]) seat(b, X, side * Z, colour);
       for (const Z of [0.69, 1.21, 1.73, 2.25]) b.paint.box(0.42, 0.05, 0.05, wx(X + 0.04), F + 0.66, wz(side * Z), 0x2a3038);

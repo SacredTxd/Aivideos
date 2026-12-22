@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="t d" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">
+  <title id="t">Moments about the root of a wing in flight</title>
+  <desc id="d">One wing seen from the front. The wing root is the pivot. Lift of 350 kN acts upwards 6.0 m from the root. The weight of the wing, 50 kN, acts downwards 4.0 m from the root and the weight of the fuel in the wing, 120 kN, acts downwards 5.0 m from the root. The resultant moment at the root is 2100 minus 200 minus 600, which is 1300 kN m.</desc>
+  <rect x="0" y="0" width="360" height="260" fill="#ffffff"/>
+  <!-- the body of the plane, nose on -->
+  <circle cx="52" cy="128" r="36" fill="#eef2f6" stroke="#14213a" stroke-width="1.5"/>
+  <text x="52" y="124" text-anchor="middle" font-size="10.5" fill="#14213a">body</text>
+  <!-- the wing: 20 px for each metre, root at x = 88 -->
+  <path d="M88 134 L328 126 L328 132 L88 148 Z" fill="#f6f7f9" stroke="#14213a" stroke-width="1.5"/>
+  <!-- the fuel tank inside the wing, 1.0 m to 9.0 m from the root -->
+  <path d="M108 135.5 L268 130 L268 136 L108 145.5 Z" fill="#e0a422" stroke="#8a6410" stroke-width="1"/>
+  <text x="150" y="160" text-anchor="middle" font-size="10" fill="#8a6410">fuel tank</text>
+  <!-- the pivot -->
+  <circle cx="88" cy="141" r="4.5" fill="#b5451b"/>
+  <text x="84" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#b5451b">wing root</text>
+  <text x="84" y="191" text-anchor="middle" font-size="10.5" fill="#b5451b">(pivot)</text>
+  <!-- lift, 6.0 m from the root -->
+  <line x1="208" y1="130" x2="208" y2="52" stroke="#1e8a4c" stroke-width="5"/>
+  <polygon points="208,38 199,56 217,56" fill="#1e8a4c"/>
+  <text x="208" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#1e8a4c">lift 350 kN</text>
+  <!-- weight of the wing, 4.0 m from the root -->
+  <line x1="168" y1="144" x2="168" y2="176" stroke="#a36a00" stroke-width="4"/>
+  <polygon points="168,188 160,172 176,172" fill="#a36a00"/>
+  <text x="166" y="202" text-anchor="end" font-size="11" fill="#a36a00">weight of</text>
+  <text x="166" y="215" text-anchor="end" font-size="11" fill="#a36a00">wing 50 kN</text>
+  <!-- weight of the fuel, 5.0 m from the root -->
+  <line x1="188" y1="143" x2="188" y2="196" stroke="#a36a00" stroke-width="4"/>
+  <polygon points="188,208 180,192 196,192" fill="#a36a00"/>
+  <text x="194" y="222" text-anchor="start" font-size="11" fill="#a36a00">weight of fuel 120 kN</text>
+  <!-- the distances from the pivot -->
+  <g stroke="#5b6577" stroke-width="1" fill="none">
+    <line x1="88" y1="92" x2="208" y2="92"/>
+    <line x1="88" y1="86" x2="88" y2="98"/>
+    <line x1="208" y1="86" x2="208" y2="98"/>
+    <line x1="88" y1="108" x2="188" y2="108"/>
+    <line x1="88" y1="103" x2="88" y2="113"/>
+    <line x1="188" y1="103" x2="188" y2="113"/>
+    <line x1="88" y1="121" x2="168" y2="121"/>
+    <line x1="88" y1="117" x2="88" y2="125"/>
+    <line x1="168" y1="117" x2="168" y2="125"/>
+  </g>
+  <text x="148" y="88" text-anchor="middle" font-size="10.5" fill="#5b6577">6.0 m</text>
+  <text x="138" y="105" text-anchor="middle" font-size="10.5" fill="#5b6577">5.0 m</text>
+  <text x="128" y="119" text-anchor="middle" font-size="10.5" fill="#5b6577">4.0 m</text>
+  <!-- the working -->
+  <text x="180" y="244" text-anchor="middle" font-size="11.5" fill="#14213a">Moment at the root = 350 × 6.0 − 50 × 4.0 − 120 × 5.0 = 1300 kN m</text>
+</svg>

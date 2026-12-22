@@ -9,8 +9,8 @@ import { Hands, Turner } from '../../hands';
 import type { SimContext, SimLabel, StationSim } from '../types';
 import { GeneratorModel, frequency } from './campus-generator.model';
 
-/** e.m.f. that fills the meter and the screen, in volts */
-const FULL_SCALE = 4;
+/** e.m.f. that fills the meter and the screen, in volts: more than the fastest hand turn gives, so the wave is never cut off */
+const FULL_SCALE = GENERATOR.fullScale;
 /** seconds of trace on the screen, and how many points it has */
 const TRACE_SECONDS = 4;
 const TRACE_POINTS = 160;

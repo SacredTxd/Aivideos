@@ -49,10 +49,10 @@ export const station: Station = {
   sim: 'campus-butterfly-pea',
   tryIt: 'Pick three flowers and brew the tea. Pour four glasses, then use lime juice and sodium carbonate solution to make one glass each of blue, purple, pink and green.',
   explain: [
-    'The blue pigment in butterfly pea petals is a natural indicator: a substance that has different colours in acidic, neutral and alkaline solutions. The tea is blue because it is a neutral solution, with a pH of about 7.',
+    'The blue pigment in butterfly pea petals is a natural indicator: a substance that has different colours in acidic, neutral and alkaline solutions. The tea is blue because it is neutral, or close to neutral, with a pH of about 7.',
     'Lime juice is acidic. Adding it lowers the pH of the tea. As the pH falls, the indicator turns purple, and with more acid it turns pink.',
     'Sodium carbonate solution is alkaline. Adding it raises the pH above 7, and the indicator turns green.',
-    'The colour follows the pH, whatever was added first. When you add an alkali to the pink tea, the pH rises again and the colour goes back through purple to blue.',
+    'The colour follows the pH, whatever was added first. When you add the alkaline solution to the pink tea, the pH rises again and the colour goes back through purple to blue.',
   ],
   diagram: 'campus-butterfly-pea.svg',
   checks: [
@@ -61,7 +61,7 @@ export const station: Station = {
       prompt: 'Butterfly pea tea is added to three colourless liquids. Liquid X turns pink, liquid Y stays blue and liquid Z turns green. Which line is correct?',
       options: ['X is acidic, Y is neutral, Z is alkaline', 'X is alkaline, Y is neutral, Z is acidic', 'X is neutral, Y is acidic, Z is alkaline', 'X is acidic, Y is alkaline, Z is neutral'],
       answer: 0,
-      feedback: 'The indicator is pink in an acid, blue in a neutral solution and green in an alkali. So X is acidic (low pH), Y is neutral (about pH 7) and Z is alkaline (pH above 7).',
+      feedback: 'The indicator is pink in an acidic solution, blue in a solution that is neutral or close to neutral, and green in an alkaline solution. So X is acidic (low pH), Y is neutral (about pH 7) and Z is alkaline (pH above 7).',
     },
     {
       kind: 'mcq',

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="ft-t ft-d" font-family="inherit" font-size="13">
+  <title id="ft-t">Energy level diagram for hydrogen burning, and hydrogen as a gas and as a liquid</title>
+  <desc id="ft-d">An energy level diagram. The reactants, 2 H2 and O2, are at the starting level. Breaking the H–H and O=O bonds takes in 1368 kilojoules, up to the level of the separate atoms. Making the four O–H bonds of two water molecules gives out 1852 kilojoules, down to the level of the products, which is 484 kilojoules below the reactants: the reaction is exothermic. Beside it, two boxes of particles: far apart in hydrogen gas, close together in liquid hydrogen at minus 253 degrees Celsius, which takes up about 800 times less room.</desc>
+  <defs>
+    <marker id="ft-u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5451b"/></marker>
+    <marker id="ft-d2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+    <marker id="ft-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+  </defs>
+
+  <!-- energy level diagram: 1 kJ = 0.09 units; reactants at y = 150 -->
+  <path d="M22 236V16" fill="none" stroke="#14213a" stroke-width="1.6" marker-end="url(#ft-k)"/>
+  <text x="14" y="130" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700" transform="rotate(-90 14 130)">Energy</text>
+
+  <path d="M34 150H96" stroke="#14213a" stroke-width="2.4"/>
+  <text x="65" y="166" text-anchor="middle" fill="#14213a" font-weight="700">2H₂ + O₂</text>
+  <path d="M96 150H222" stroke="#8a93a3" stroke-width="1" stroke-dasharray="4 3"/>
+
+  <path d="M96 27H160" stroke="#14213a" stroke-width="2.4"/>
+  <text x="128" y="20" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">4H + 2O (atoms)</text>
+
+  <path d="M160 194H222" stroke="#14213a" stroke-width="2.4"/>
+  <text x="191" y="210" text-anchor="middle" fill="#14213a" font-weight="700">2H₂O</text>
+
+  <path d="M84 148V33" fill="none" stroke="#b5451b" stroke-width="2.4" marker-end="url(#ft-u)"/>
+  <text x="30" y="84" fill="#b5451b" font-size="12" font-weight="700">bonds</text>
+  <text x="30" y="98" fill="#b5451b" font-size="12" font-weight="700">broken</text>
+  <text x="30" y="112" fill="#b5451b" font-size="12" font-weight="700">+1368 kJ</text>
+
+  <path d="M172 29V188" fill="none" stroke="#0b6f8c" stroke-width="2.4" marker-end="url(#ft-d2)"/>
+  <text x="180" y="84" fill="#0b6f8c" font-size="12" font-weight="700">bonds</text>
+  <text x="180" y="98" fill="#0b6f8c" font-size="12" font-weight="700">made</text>
+  <text x="180" y="112" fill="#0b6f8c" font-size="12" font-weight="700">−1852 kJ</text>
+
+  <path d="M214 152V188" fill="none" stroke="#14213a" stroke-width="1.8" marker-end="url(#ft-k)"/>
+  <text x="128" y="232" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">Overall 484 kJ given out: exothermic</text>
+  <path d="M206 222L214 196" fill="none" stroke="#14213a" stroke-width="1"/>
+
+  <!-- gas and liquid -->
+  <rect x="256" y="22" width="84" height="84" rx="6" fill="#eef5f8" stroke="#14213a" stroke-width="1.4"/>
+  <g fill="#5b6577">
+    <circle cx="270" cy="38" r="3"/><circle cx="312" cy="34" r="3"/><circle cx="328" cy="58" r="3"/><circle cx="290" cy="60" r="3"/>
+    <circle cx="266" cy="76" r="3"/><circle cx="304" cy="88" r="3"/><circle cx="330" cy="94" r="3"/><circle cx="282" cy="96" r="3"/>
+  </g>
+  <text x="298" y="121" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">Gas: far apart</text>
+
+  <rect x="256" y="134" width="84" height="84" rx="6" fill="#eef5f8" stroke="#14213a" stroke-width="1.4"/>
+  <g fill="#0b6f8c">
+    <circle cx="263" cy="213" r="3"/><circle cx="269.5" cy="213" r="3"/><circle cx="276" cy="213" r="3"/><circle cx="282.5" cy="213" r="3"/>
+    <circle cx="266" cy="207.5" r="3"/><circle cx="272.5" cy="207.5" r="3"/><circle cx="279" cy="207.5" r="3"/><circle cx="289" cy="213" r="3"/>
+  </g>
+  <text x="298" y="232" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">Liquid at −253 °C</text>
+  <text x="298" y="247" text-anchor="middle" fill="#0b6f8c" font-size="12" font-weight="700">about 1/800 the room</text>
+</svg>

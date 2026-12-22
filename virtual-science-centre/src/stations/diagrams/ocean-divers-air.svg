@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="da-t da-d" font-family="inherit" font-size="12">
+  <title id="da-t">The air in a diver's lungs expands as the diver rises</title>
+  <desc id="da-d">A column of sea with the same breath of air shown at three depths. At 30 m the total pressure is 408.5 kilopascals and the air takes up 4.0 litres. At 10 m the pressure is 203.5 kilopascals and the same air takes up 8.0 litres. At the surface the pressure is 101 kilopascals and it takes up 16.2 litres. The particles of air are the same in number, spread through a bigger volume. Pressure times volume stays the same, 1634, which is enrichment. Breathing out on the way up lets the extra air escape.</desc>
+  <defs>
+    <linearGradient id="da-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe6f3"/>
+      <stop offset="1" stop-color="#3f8fc4"/>
+    </linearGradient>
+  </defs>
+  <text x="8" y="14" fill="#14213a" font-weight="700">The same breath of air, held, at three depths</text>
+  <rect x="8" y="24" width="150" height="228" rx="4" fill="url(#da-sea)"/>
+  <path d="M8 27C20 21 32 21 44 25S68 29 80 25S104 21 116 25S146 29 158 25" fill="none" stroke="#14213a" stroke-width="1.6"/>
+
+  <!-- the air at the surface: 16.2 L (the circles' areas follow the volumes) -->
+  <circle cx="72" cy="70" r="40" fill="#ffd9e0" stroke="#b5451b" stroke-width="2"/>
+  <g fill="#b5451b">
+    <circle cx="48" cy="56" r="2.6"/><circle cx="70" cy="44" r="2.6"/><circle cx="96" cy="58" r="2.6"/><circle cx="58" cy="78" r="2.6"/>
+    <circle cx="84" cy="74" r="2.6"/><circle cx="44" cy="80" r="2.6"/><circle cx="72" cy="96" r="2.6"/><circle cx="100" cy="84" r="2.6"/>
+    <circle cx="62" cy="62" r="2.6"/><circle cx="88" cy="98" r="2.6"/><circle cx="54" cy="98" r="2.6"/><circle cx="80" cy="56" r="2.6"/>
+  </g>
+  <!-- at 10 m: 8.0 L -->
+  <circle cx="72" cy="150" r="28" fill="#ffd9e0" stroke="#b5451b" stroke-width="2"/>
+  <g fill="#b5451b">
+    <circle cx="56" cy="140" r="2.6"/><circle cx="72" cy="132" r="2.6"/><circle cx="88" cy="142" r="2.6"/><circle cx="62" cy="154" r="2.6"/>
+    <circle cx="80" cy="152" r="2.6"/><circle cx="54" cy="160" r="2.6"/><circle cx="72" cy="168" r="2.6"/><circle cx="90" cy="160" r="2.6"/>
+    <circle cx="66" cy="144" r="2.6"/><circle cx="82" cy="166" r="2.6"/><circle cx="60" cy="168" r="2.6"/><circle cx="78" cy="140" r="2.6"/>
+  </g>
+  <!-- at 30 m: 4.0 L -->
+  <circle cx="72" cy="220" r="20" fill="#ffd9e0" stroke="#b5451b" stroke-width="2"/>
+  <g fill="#b5451b">
+    <circle cx="62" cy="212" r="2.6"/><circle cx="72" cy="206" r="2.6"/><circle cx="82" cy="213" r="2.6"/><circle cx="66" cy="222" r="2.6"/>
+    <circle cx="78" cy="221" r="2.6"/><circle cx="60" cy="226" r="2.6"/><circle cx="72" cy="233" r="2.6"/><circle cx="84" cy="227" r="2.6"/>
+    <circle cx="68" cy="215" r="2.6"/><circle cx="79" cy="231" r="2.6"/><circle cx="64" cy="232" r="2.6"/><circle cx="76" cy="212" r="2.6"/>
+  </g>
+  <g fill="#14213a" font-size="11" font-weight="700">
+    <text x="120" y="48">0 m</text>
+    <text x="120" y="154">10 m</text>
+    <text x="120" y="224">30 m</text>
+  </g>
+
+  <!-- the figures -->
+  <g fill="#14213a">
+    <text x="170" y="42" font-weight="700">Depth</text>
+    <text x="218" y="42" font-weight="700">Pressure</text>
+    <text x="300" y="42" font-weight="700">Volume</text>
+    <path d="M170 48H352" stroke="#5b6577" stroke-width="1"/>
+    <text x="170" y="66">0 m</text><text x="218" y="66">101 kPa</text><text x="300" y="66" fill="#b5451b" font-weight="700">16.2 L</text>
+    <text x="170" y="86">10 m</text><text x="218" y="86">203.5 kPa</text><text x="300" y="86" fill="#b5451b" font-weight="700">8.0 L</text>
+    <text x="170" y="106">30 m</text><text x="218" y="106">408.5 kPa</text><text x="300" y="106" fill="#b5451b" font-weight="700">4.0 L</text>
+  </g>
+  <g fill="#14213a" font-size="11">
+    <text x="170" y="132">Total pressure = 101 kPa + hρg</text>
+    <text x="170" y="154" fill="#0b6f8c" font-weight="700">Same particles, bigger volume:</text>
+    <text x="170" y="169" fill="#0b6f8c">they hit the walls less often,</text>
+    <text x="170" y="184" fill="#0b6f8c">so the gas pressure is lower.</text>
+    <text x="170" y="208" fill="#5b6577">Enrichment: pressure × volume</text>
+    <text x="170" y="223" fill="#5b6577">stays the same: 408.5 × 4 = 1634</text>
+    <text x="170" y="246" fill="#1d8a4f" font-weight="700">Breathe out: the extra air escapes.</text>
+  </g>
+</svg>

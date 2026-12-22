@@ -28,7 +28,7 @@
 .st-tryit { font-size: 1.12rem; line-height: 1.4; text-wrap: pretty; }
 .st-actions { display: flex; align-items: center; gap: 0.6rem 0.9rem; flex-wrap: wrap; }
 .st-go { min-width: 8.5rem; margin-left: auto; }
-.st-ctls { display: flex; gap: 0.5rem; }
+.st-ctls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .st-ctl { touch-action: manipulation; }
 .st-hint { flex: 1 1 12rem; font-size: 0.9rem; color: var(--ink-2); text-wrap: balance; }
 

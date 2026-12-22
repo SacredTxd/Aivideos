@@ -35,7 +35,7 @@ export const station: Station = {
   tryIt: 'Put the four tiles on the board in the order of the food chain. Scoop the tadpoles out with the net, turn each arrow to predict what happens to the others, then turn the season wheel.',
   explain: [
     'Algae are producers. Tadpoles eat algae, small fish eat tadpoles and a kingfisher eats the fish. This is a food chain: algae → tadpoles → small fish → kingfisher.',
-    'Each arrow points from the organism that is eaten to the organism that eats it. It shows the direction in which energy passes along the food chain. Some energy is lost at each step.',
+    'Each arrow points from the organism that is eaten to the organism that eats it. It shows the direction in which energy passes along the food chain. Some energy is lost to the environment at each step, for example as heat from respiration, so less is passed on.',
     'Removing one organism changes the numbers of the others. With no tadpoles to eat them, the algae increase. With no tadpoles to eat, the small fish decrease, and then the kingfishers decrease because there are fewer fish for them.',
     'This is what happens in the short term in a single food chain. A real pond has a food web, in which most animals eat more than one kind of food, so the changes are less simple.',
   ],

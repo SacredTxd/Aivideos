@@ -241,6 +241,13 @@
 .vsc-map-sheet.is-tiny .vsc-map-part-name { top: 0.2rem; max-width: 100%; padding: 0.14rem 0.32rem 0.18rem; border-radius: 0.45rem; box-shadow: none; }
 .vsc-map-sheet.is-tiny .vsc-map-part-name b { font-size: 0.66rem; letter-spacing: -0.01em; }
 .vsc-map-sheet.is-tiny .vsc-map-part-name i { display: none; }
+/* smaller still (ten parts on a phone): each part carries its number, and the key under the map names them */
+.vsc-map-part-no { display: none; font-style: normal; font-weight: 800; }
+.vsc-map-sheet.is-mini .vsc-map-part-name b { display: none; }
+.vsc-map-sheet.is-mini .vsc-map-part-name .vsc-map-part-no { display: block; min-width: 0.9rem; font-size: 0.78rem; }
+.vsc-map-legend li.vsc-map-key-part { display: none; }
+.vsc-map.is-mini .vsc-map-legend li.vsc-map-key-part { display: flex; }
+.vsc-map-key-part .vsc-map-part-no { display: grid; place-items: center; flex: none; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--part); color: #fff; font-size: 0.78rem; }
 
 /* a closer look: at each opening, the part that lies through it, as a button that turns the map to it */
 .vsc-map-way { position: absolute; z-index: 3; display: grid; padding: 0; border: 0; background: none; cursor: pointer; }

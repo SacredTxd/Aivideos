@@ -11,7 +11,7 @@
   <g fill="none" stroke="#5b6577" stroke-width="1.3" marker-end="url(#pond-g)">
     <path d="M45 60q-6 -6 0 -11q6 -5 0 -11"/><path d="M135 60q-6 -6 0 -11q6 -5 0 -11"/><path d="M225 60q-6 -6 0 -11q6 -5 0 -11"/><path d="M315 60q-6 -6 0 -11q6 -5 0 -11"/>
   </g>
-  <text x="180" y="32" text-anchor="middle" fill="#5b6577" font-size="12">some energy is lost at each step</text>
+  <text x="180" y="32" text-anchor="middle" fill="#5b6577" font-size="12">some energy is lost to the environment at each step</text>
 
   <!-- the chain -->
   <g stroke="#14213a" stroke-width="1.5">

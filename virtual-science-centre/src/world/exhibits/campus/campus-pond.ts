@@ -247,7 +247,7 @@ export function build(kit: ExhibitKit): Exhibit<PondRig> {
     c.fillText('Pond food chain', h * 0.2, h * 0.32);
     c.fillStyle = '#3d4654';
     c.font = `600 ${h * 0.3}px ${BODY}`;
-    c.fillText('Each arrow shows the way the energy passes. Some energy is lost at each step.', h * 0.2, h * 0.8);
+    c.fillText('Each arrow shows the way the energy passes. Some is lost to the environment at each step.', h * 0.2, h * 0.8);
   }, { px: PX });
   B.slotX.forEach((x, i) => {
     // a space for a tile: a dashed frame with what belongs in it

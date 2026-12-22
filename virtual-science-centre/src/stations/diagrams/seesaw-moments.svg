@@ -30,7 +30,7 @@
   <!-- weights -->
   <path d="M118 100V166" stroke="#b5451b" stroke-width="3" marker-end="url(#ssm-w)"/>
   <text x="110" y="162" text-anchor="end" font-weight="700" fill="#b5451b">300 N</text>
-  <path d="M304 106V150" stroke="#0b6f8c" stroke-width="3" marker-end="url(#ssm-c)"/>
+  <path d="M304 106V139" stroke="#0b6f8c" stroke-width="3" marker-end="url(#ssm-c)"/>
   <text x="312" y="162" font-weight="700" fill="#0b6f8c">150 N</text>
 
   <!-- distances from the pivot -->

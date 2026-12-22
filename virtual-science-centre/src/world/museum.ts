@@ -1,9 +1,10 @@
-// The museum: the campus and the three halls in one scene, with no doors to load behind. It builds the one
+// The museum: the campus and every hall and outdoor part in one scene, with no doors to load behind. It builds the one
 // collision mesh, decides each frame what is near enough to draw, and blends the light and air of wherever
 // the student is standing.
 import * as THREE from 'three';
 import { damp } from '../core/math';
 import type { Area, Atmosphere, CameraShot, Ctx, HallId, Host, Lamp, Quality, SeesawRig, ViewInfo, World, WorldPart, Zone } from '../core/types';
+import { buildBodyHall } from './body';
 import { buildBase } from './campus/base';
 import { makeMaterials } from './campus/base/materials';
 import { OUTDOORS } from './campus/base/sky';
@@ -11,11 +12,22 @@ import { buildCampusExhibits } from './campus/exhibits';
 import { buildGarden } from './campus/garden';
 import { LAYOUT } from './campus/layout';
 import { buildPlayground } from './campus/playground';
+import { buildChemHall } from './chem';
 import { buildCollision } from './collision';
+import { buildFairHall } from './fair';
 import type { HallCtx } from './hall';
+import { buildLightHall } from './light';
+import { buildMangroveHall } from './mangrove';
 import { buildOceanHall } from './ocean';
 import { buildPlaneHall } from './plane';
+import { buildPowerHall } from './power';
 import { buildRocketHall } from './rocket';
+import { NearShadows } from './shadows';
+
+/** Every hall and outdoor part joined to the campus, in the order of `LAYOUT.halls`. A new part is one more line here. */
+const PARTS: ((h: HallCtx) => Zone)[] = [buildPlaneHall, buildRocketHall, buildOceanHall, buildBodyHall, buildChemHall, buildLightHall, buildPowerHall, buildFairHall, buildMangroveHall];
+/** how far from a part's ground its shell is still drawn, unless the part says otherwise */
+const SHELL_WITHIN = 150;
 
 type Lod = 'full' | 'far' | 'hidden';
 
@@ -28,6 +40,42 @@ function distanceTo(areas: Area[], p: THREE.Vector3): number {
   for (const a of areas) best = Math.min(best, Math.hypot(Math.max(a.minX - p.x, 0, p.x - a.maxX), Math.max(a.minZ - p.z, 0, p.z - a.maxZ)));
   return best;
 }
+
+/**
+ * The shadow casters under one part of the world, switched together. Small things far from the student are not
+ * worth a place in the sun's shadow map: each is a draw call and its triangles a second time.
+ */
+class Casters {
+  private list: THREE.Object3D[] = [];
+  private on = true;
+  constructor(private root: THREE.Object3D) {}
+  set(on: boolean): void {
+    if (on === this.on) return;
+    this.on = on;
+    // whatever casts now is what comes back, so a part that changes its own shadows in between is not overruled
+    if (!on) {
+      this.list = [];
+      this.root.traverse((o) => {
+        if (o.castShadow) this.list.push(o);
+      });
+    }
+    for (const o of this.list) o.castShadow = on;
+  }
+}
+
+/** True within `within` metres of some boxes; once true it stays so for `slack` metres more, so nothing flickers at the edge. */
+const reach = (was: boolean, d: number, within: number, slack = 4): boolean => d < (was ? within + slack : within);
+
+/** how far from a part's ground anything in it still casts a shadow while the student is outside it */
+const SHELL_SHADOWS = 32;
+/** the garden and the playground: how far away each is still drawn, and how far away its plants and frames still cast shadows */
+const YARD_SHOWN = 46;
+/** …and at low quality, where the picture is small and the budget of triangles is tight */
+const YARD_SHOWN_LOW = 34;
+const YARD_SHADOWS = 16;
+/** beyond this distance from the campus its grass, flowers and butterflies are not drawn, and beyond CAMPUS_SHOWN nor are its exhibits and characters */
+const GRASS_SHOWN = 45;
+const CAMPUS_SHOWN = 90;
 
 /** Blends the light and air towards a target; colours and strengths glide, the rest follows at once. */
 class Air {
@@ -91,7 +139,12 @@ export function buildWorld(ctx: Ctx): World {
   scene.environment = env;
 
   /* ---- the halls ---- */
-  const zones: Zone[] = [buildPlaneHall(h), buildRocketHall(h), buildOceanHall(h)];
+  const zones: Zone[] = PARTS.map((build) => build(h));
+  /** by zone: whether the student is near enough for its shell to be drawn */
+  const near = new Map<Zone, boolean>(zones.map((z) => [z, true]));
+  // (of the whole part, not only its shell: its characters and its yard furniture cast shadows too)
+  const shadows = new Map<Zone, { cast: boolean; near: NearShadows }>(zones.map((z) => [z, { cast: true, near: new NearShadows(z.object) }]));
+  const campusShadows = new NearShadows(campusLayer);
   const layers = new Map<HallId, THREE.Object3D>([['campus', campusLayer]]);
   for (const z of zones) {
     scene.add(z.object);
@@ -105,17 +158,27 @@ export function buildWorld(ctx: Ctx): World {
   const collision = buildCollision([...campus.flatMap((p) => p.colliders ?? []), ...zones.flatMap((z) => z.colliders)]);
   scene.add(collision);
 
+  const L = LAYOUT;
   let lod: Lod = 'full';
-  const setLod = (next: Lod) => {
-    lod = next;
-    base.object.visible = next !== 'hidden';
-    base.setLod(next === 'full' ? 'full' : 'far');
-    garden.object.visible = playground.object.visible = outdoor.object.visible = campusLayer.visible = next === 'full';
+  // the campus by distance: the two yards each on their own, the rest by how far the student is from the campus as a whole
+  const yards = [
+    { part: garden, area: L.garden as Area, shown: true, cast: true, casters: new Casters(garden.object) },
+    { part: playground, area: L.playground as Area, shown: true, cast: true, casters: new Casters(playground.object) },
+  ];
+  /** the campus with the two lawns behind its north hedge */
+  const grounds: Area[] = [{ ...L.bounds, minZ: L.north.concourse.maxZ }];
+  let grassy = true;
+  let lively = true;
+  let yardShown = YARD_SHOWN;
+  const showCampus = () => {
+    base.object.visible = lod !== 'hidden';
+    base.setLod(lod === 'full' && grassy ? 'full' : 'far');
+    for (const y of yards) y.part.object.visible = lod === 'full' && y.shown;
+    outdoor.object.visible = campusLayer.visible = lod === 'full' && lively;
   };
 
   const air = new Air();
   const target: Atmosphere = { ...OUTDOORS };
-  const L = LAYOUT;
   const v = (x: number, z: number) => new THREE.Vector3(x, 0, z);
   const seesawShot: CameraShot = { position: new THREE.Vector3(...L.seesawShot.position), target: new THREE.Vector3(...L.seesawShot.target), fov: L.seesawShot.fov };
   const rigs: Record<string, unknown> = { 'campus-seesaw': playground.seesaw satisfies SeesawRig, ...outdoor.rigs };
@@ -157,10 +220,28 @@ export function buildWorld(ctx: Ctx): World {
         const d = z === cur ? 0 : distanceTo(z.inside, p);
         const within = z.showWithin ?? 34;
         if (z.interior.visible ? d > within + 4 : d < within) z.interior.visible = !z.interior.visible;
+        // the shell goes when the part is too far away to matter (with a few metres' slack, so it does not flicker at the edge)
+        near.set(z, reach(!!near.get(z), d, z.shellWithin ?? SHELL_WITHIN, 6));
+        // and its shadows go sooner (the sun's shadow map only reaches some 45 m from the student anyway), the small ones soonest
+        const sh = shadows.get(z)!;
+        const cast = reach(sh.cast, d, SHELL_SHADOWS);
+        if (cast) sh.near.update(p);
+        else if (sh.cast) sh.near.none();
+        sh.cast = cast;
       }
-      const want: Lod = cur ? (typeof cur.campus === 'function' ? cur.campus(view) : cur.campus) : 'full';
-      if (want !== lod) setLod(want);
-      for (const z of zones) z.shell.visible = z === cur || lod !== 'hidden';
+      campusShadows.update(p);
+      lod = cur ? (typeof cur.campus === 'function' ? cur.campus(view) : cur.campus) : 'full';
+      for (const y of yards) {
+        const d = distanceTo([y.area], p);
+        y.shown = reach(y.shown, d, yardShown);
+        y.cast = reach(y.cast, d, YARD_SHADOWS, 3);
+        y.casters.set(y.cast);
+      }
+      const away = distanceTo(grounds, p);
+      grassy = reach(grassy, away, GRASS_SHOWN);
+      lively = reach(lively, away, CAMPUS_SHOWN);
+      showCampus();
+      for (const z of zones) z.shell.visible = z === cur || (lod !== 'hidden' && !!near.get(z));
 
       // light and air
       Object.assign(target, OUTDOORS, cur?.atmosphere?.(view) ?? null);
@@ -173,6 +254,7 @@ export function buildWorld(ctx: Ctx): World {
       for (const z of zones) z.update?.(dt, t, view);
     },
     setQuality(q: Quality) {
+      yardShown = q.name === 'low' ? YARD_SHOWN_LOW : YARD_SHOWN;
       for (const part of campus) part.setQuality?.(q);
       for (const z of zones) z.setQuality?.(q);
     },

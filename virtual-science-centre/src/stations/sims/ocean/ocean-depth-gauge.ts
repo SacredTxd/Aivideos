@@ -104,7 +104,7 @@ export function createSim(ctx: SimContext): StationSim {
         : `Lower the probe to ${GAUGE.logs[0]} m and log the pressure there.`;
       return [
         { label: 'Depth h', value: depthText(d) },
-        { label: 'Liquid pressure = hρg', value: model.covered ? 'Covered' : `${depthText(d)} × ${GAUGE.density} kg/m³ × ${GAUGE.g} N/kg = ${kPaText(liquidKPa(d))}` },
+        { label: 'Liquid pressure = hρg', value: model.covered ? 'Covered' : `${depthText(d)} × ${GAUGE.density} kg/m³ × ${GAUGE.g} N/kg = ${Math.round(liquidKPa(d) * 1000).toString().replace(/\B(?=(\d{3})+$)/g, ' ')} Pa = ${kPaText(liquidKPa(d))}` },
         { label: `Total = ${GAUGE.atmosphere} kPa + liquid pressure`, value: model.covered ? 'Covered' : kPaText(totalKPa(d)) },
         { label: 'Winch gear', value: `One turn pays out ${model.perTurn} m` },
         { label: 'Your task', value: model.solved ? task : `Step ${Math.min(3, model.step + 1)} of 3. ${task}`, tone: model.solved ? ('ok' as const) : ('plain' as const) },

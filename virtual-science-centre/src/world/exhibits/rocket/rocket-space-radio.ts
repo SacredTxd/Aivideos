@@ -19,7 +19,7 @@ export interface RadioRig {
   setCrank(angle: number): void;
   /** turn the valve's wheel to an angle in radians */
   setValve(angle: number): void;
-  /** the gauge: the fraction of the air left, 1 = 100 kPa */
+  /** the gauge: the pressure in the jar as a fraction of the 100 kPa mark at the end of its scale */
   setGauge(air: number): void;
   /** the bell's hammer: -1 to 1 through one strike */
   setHammer(swing: number): void;

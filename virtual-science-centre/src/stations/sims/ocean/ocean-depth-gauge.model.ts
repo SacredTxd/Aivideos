@@ -17,6 +17,8 @@ export const depthFor = (kPa: number): number => (kPa * 1000) / (GAUGE.density *
 /** A pressure as the screen shows it: one decimal place below 1000 kPa, whole kilopascals above, thousands spaced. */
 export function kPaText(kPa: number): string {
   if (kPa < 1000) return `${kPa.toFixed(1)} kPa`;
+  // four figures are written closed up (1025 kPa), five or more in groups of three (10 250 kPa)
+  if (kPa < 9999.5) return `${Math.round(kPa)} kPa`;
   return `${Math.round(kPa).toString().replace(/\B(?=(\d{3})+$)/g, ' ')} kPa`;
 }
 

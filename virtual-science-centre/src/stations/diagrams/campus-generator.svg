@@ -21,11 +21,18 @@
   <path d="M158 84A28 28 0 0 0 166 66" fill="none" stroke="#0b6f8c" stroke-width="2.2" marker-end="url(#gen-r)"/>
   <text x="140" y="14" text-anchor="middle" fill="#14213a" font-weight="700">Coil turns in the magnetic field</text>
   <!-- slip rings, brushes, lamp -->
-  <path d="M140 62V118H286V92" fill="none" stroke="#14213a" stroke-width="1.6"/>
+  <!-- two slip rings on the shaft, a brush on each, and a wire from each brush to the lamp -->
+  <rect x="196" y="55" width="7" height="14" rx="1.5" fill="#d9a441" stroke="#14213a" stroke-width="1.2"/>
+  <rect x="212" y="55" width="7" height="14" rx="1.5" fill="#d9a441" stroke="#14213a" stroke-width="1.2"/>
+  <path d="M145 62H196M203 62H212" stroke="#14213a" stroke-width="2.4"/>
+  <rect x="196.5" y="69" width="6" height="8" fill="#5b6577"/>
+  <rect x="212.5" y="69" width="6" height="8" fill="#5b6577"/>
+  <path d="M199.5 77V118H280V91" fill="none" stroke="#14213a" stroke-width="1.6"/>
+  <path d="M215.5 77V106H292V91" fill="none" stroke="#14213a" stroke-width="1.6"/>
   <circle cx="286" cy="78" r="14" fill="#ffe7a3" stroke="#14213a" stroke-width="1.6"/>
   <path d="M277 69L295 87M295 69L277 87" stroke="#14213a" stroke-width="1.6"/>
   <text x="286" y="52" text-anchor="middle" fill="#14213a">Lamp</text>
-  <text x="212" y="134" text-anchor="middle" fill="#5b6577" font-size="12">slip rings and brushes</text>
+  <text x="212" y="134" text-anchor="middle" fill="#5b6577" font-size="12">two slip rings, each with a brush</text>
 
   <!-- graph -->
   <path d="M40 150V246" stroke="#14213a" stroke-width="1.6"/>

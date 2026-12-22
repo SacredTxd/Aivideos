@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="bl-t bl-d" font-family="inherit" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 278" role="img" aria-labelledby="bl-t bl-d" font-family="inherit" font-size="12">
   <title id="bl-t">The forces on a submarine that sinks, hovers and rises</title>
-  <desc id="bl-d">Three drawings of the same small submarine under water. In each, the upward force of the water is 41 kilonewtons. On the left the ballast tanks hold 1500 kg of water and the weight is 46 kilonewtons: the weight is greater, the resultant force is 5 kilonewtons downwards and the submarine sinks. In the middle the tanks hold 1000 kg of water and the weight is 41 kilonewtons: the forces are balanced, the resultant force is zero and the submarine hovers. On the right the tanks hold 500 kg of water and the weight is 36 kilonewtons: the weight is less, the resultant force is 5 kilonewtons upwards and the submarine rises.</desc>
+  <desc id="bl-d">Three drawings of the same small submarine under water. In each, the upward force of the water is 41 kilonewtons. On the left the ballast tanks hold 1500 kg of water and the weight is 46 kilonewtons: the weight is greater, the resultant force is 5 kilonewtons downwards and the submarine sinks. In the middle the tanks hold 1000 kg of water and the weight is 41 kilonewtons: the forces are balanced, the resultant force is zero and the submarine hovers. On the right the tanks hold 500 kg of water and the weight is 36 kilonewtons: the weight is less, the resultant force is 5 kilonewtons upwards and the submarine rises. A note says each drawing shows the submarine starting from rest, and that once it moves the water also resists its motion.</desc>
   <defs>
     <linearGradient id="bl-sea" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#d3eef7"/>
@@ -88,4 +88,5 @@
     <text x="298" y="229">resultant force</text>
     <text x="298" y="244">5 kN upwards</text>
   </g>
+  <text x="180" y="268" fill="#3d4a63" font-size="10.5" text-anchor="middle">Each drawing shows the submarine starting from rest. Once it moves, the water also resists its motion.</text>
 </svg>

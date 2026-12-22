@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { awardBadges } from '../../src/game/badges';
-import { BADGES, CHARACTERS, LEVELS, QUESTS, XP } from '../../src/game/data';
-import * as ocean from '../../src/game/halls/ocean';
-import * as plane from '../../src/game/halls/plane';
-import * as rocket from '../../src/game/halls/rocket';
+import { BADGES, CHARACTERS, HALL_DATA, LEVELS, QUESTS, XP } from '../../src/game/data';
 import { applyEvent, currentStep, questStatus, startQuest } from '../../src/game/quests';
 import { completeStation, report, talk } from '../../src/game/rules';
 import { levelFor } from '../../src/game/xp';
@@ -44,7 +41,7 @@ describe('quest data', () => {
       for (const step of q.steps) for (const t of step.targets) expect(pool[step.kind].has(t), `${q.id}: ${t}`).toBe(true);
     }
     // the campus characters stand at spots in the campus layout; each hall places its own
-    const inHalls = new Set([plane, rocket, ocean].flatMap((h) => h.characters.map((c) => c.id)));
+    const inHalls = new Set(HALL_DATA.flatMap((h) => h.characters.map((c) => c.id)));
     for (const c of CHARACTERS) if (!inHalls.has(c.id)) expect(LAYOUT.npcs.some((n) => n.id === c.id), c.id).toBe(true);
     expect(new Set(CHARACTERS.map((c) => c.id)).size).toBe(CHARACTERS.length);
     expect(new Set(QUESTS.map((q) => q.id)).size).toBe(QUESTS.length);

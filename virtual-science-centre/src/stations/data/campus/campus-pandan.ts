@@ -53,7 +53,7 @@ export const station: Station = {
   explain: [
     'When the leaf is crushed, scent particles leave it and mix with the particles of the air.',
     'The scent particles move randomly in all directions. They keep colliding with air particles, so each one follows a zigzag path and no particle heads straight for your nose.',
-    'There are more scent particles near the leaf than far from it. Because the movement is random, more of them move away from the leaf than move back towards it. The scent spreads from where it is more concentrated to where it is less concentrated. This is diffusion.',
+    'There are more scent particles near the leaf than far from it. Because the movement is random, more of them move away from the leaf than move back towards it. There is a net movement of scent particles from the region of higher concentration near the leaf to the region of lower concentration further away. This is diffusion.',
     'Diffusion is faster at a higher temperature, because the particles move faster. That is why the scent reached the nose of the warm tube first.',
   ],
   diagram: 'campus-pandan.svg',
@@ -65,7 +65,7 @@ export const station: Station = {
         'The particles move faster at the higher temperature, so diffusion is faster',
         'The warm plate pushes the scent particles along the tube',
         'Warm scent particles are lighter, so they float to the end of the tube',
-        'More scent particles left the leaf in the warm tube',
+        'The scent particles are smaller in the warm tube, so they slip between the air particles',
       ],
       answer: 0,
       feedback: 'The same amount of scent left each piece of leaf. In the warm tube the particles move faster, so they spread along the tube sooner: diffusion is faster at a higher temperature.',
@@ -74,13 +74,13 @@ export const station: Station = {
       kind: 'mcq',
       prompt: 'Which statement describes how the scent gets from the leaf to your nose by diffusion?',
       options: [
-        'Each particle moves randomly, and the scent as a whole spreads from where it is more concentrated to where it is less concentrated',
+        'Each particle moves randomly, and there is a net movement of scent particles from a region of higher concentration to a region of lower concentration',
         'Each particle travels in a straight line from the leaf to the nose',
         'The particles move only away from the leaf and never back towards it',
         'The particles stay still until something pushes them towards the nose',
       ],
       answer: 0,
-      feedback: 'A single particle moves randomly and changes direction each time it collides with another particle. It is the net movement of many particles that goes from the more concentrated region near the leaf to the less concentrated region further away.',
+      feedback: 'A single particle moves randomly and changes direction each time it collides with another particle. It is the net movement of many particles that goes from the region of higher concentration near the leaf to the region of lower concentration further away.',
     },
   ],
 };

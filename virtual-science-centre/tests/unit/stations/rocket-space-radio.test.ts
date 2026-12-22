@@ -11,7 +11,7 @@ describe('space radio', () => {
     expect(airAfter(4)).toBeCloseTo(0.1975, 4);
   });
 
-  it('eight turns bring the pressure from 100 kPa down to 3.9 kPa, where the bell can hardly be heard', () => {
+  it('eight turns bring the pressure from 101 kPa down to 3.9 kPa, where the bell can hardly be heard', () => {
     expect(RADIO.atmosphere * airAfter(8)).toBeCloseTo(3.9, 1);
     expect(airAfter(7)).toBeGreaterThan(RADIO.quiet);
     expect(airAfter(8)).toBeLessThan(RADIO.quiet);
@@ -23,19 +23,20 @@ describe('space radio', () => {
     const m = new RadioModel();
     m.crank(100);
     expect(m.air).toBe(RADIO.floor);
-    expect(m.pressure).toBeCloseTo(1, 10);
+    // 1% of 101 kPa
+    expect(m.pressure).toBeCloseTo(1.01, 10);
   });
 
   it('the sound is as loud as the air that is left, and the pressure falls with it', () => {
     const m = new RadioModel();
     expect(m.loudness).toBe(1);
-    expect(m.pressure).toBe(100);
+    expect(m.pressure).toBe(RADIO.atmosphere);
     let last = m.loudness;
     for (let turn = 1; turn <= 8; turn++) {
       m.crank(1);
       expect(m.loudness).toBeLessThan(last);
       expect(m.loudness).toBeCloseTo(airAfter(turn), 10);
-      expect(m.pressure).toBeCloseTo(100 * airAfter(turn), 8);
+      expect(m.pressure).toBeCloseTo(RADIO.atmosphere * airAfter(turn), 8);
       last = m.loudness;
     }
     expect(m.quiet).toBe(true);

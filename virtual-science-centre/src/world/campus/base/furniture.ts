@@ -7,7 +7,7 @@ import { signQuad, type Patch } from './signs';
 const DARK = 0x262a30;
 const SLAT = 0xa67c50;
 
-function lamp(k: Kit, x: number, z: number, yaw: number): void {
+export function lamp(k: Kit, x: number, z: number, yaw: number): void {
   const sin = Math.sin(yaw);
   const cos = Math.cos(yaw);
   k.steel.cyl(0.09, 0.11, 0.35, x, 0, z, DARK, 10);
@@ -19,7 +19,7 @@ function lamp(k: Kit, x: number, z: number, yaw: number): void {
 }
 
 /** A slatted bench. It faces +z before the turn. */
-function bench(k: Kit, x: number, z: number, yaw: number): void {
+export function bench(k: Kit, x: number, z: number, yaw: number): void {
   const sin = Math.sin(yaw);
   const cos = Math.cos(yaw);
   const at = (lx: number, lz: number): [number, number] => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
@@ -45,7 +45,7 @@ function bench(k: Kit, x: number, z: number, yaw: number): void {
   k.colliders.push(boxCollider(x, 0.45, z, 1.8, 0.9, 0.6, yaw));
 }
 
-function bin(k: Kit, x: number, z: number): void {
+export function bin(k: Kit, x: number, z: number): void {
   k.steel.cyl(0.26, 0.24, 0.82, x, 0.04, z, DARK, 14);
   k.steel.cyl(0.29, 0.29, 0.05, x, 0.86, z, 0x8d949b, 14);
   for (let i = 0; i < 12; i++) {
@@ -56,7 +56,7 @@ function bin(k: Kit, x: number, z: number): void {
 }
 
 /** A post with fingers. Each finger: the label's patch and the direction it points, radians about y (0 = south). */
-function signpost(k: Kit, x: number, z: number, fingers: { patch: Patch; dir: number }[]): void {
+export function signpost(k: Kit, x: number, z: number, fingers: { patch: Patch; dir: number }[]): void {
   k.steel.cyl(0.05, 0.06, 3.15, x, 0, z, DARK, 10);
   k.steel.cyl(0.1, 0.12, 0.06, x, 0, z, DARK, 10);
   k.steel.cyl(0.075, 0.075, 0.06, x, 3.15, z, 0xe2a91a, 10);
@@ -91,7 +91,7 @@ export function buildFurniture(k: Kit, labels: Record<string, Patch>): void {
 
   // benches face the promenade from its south side, and one sits under the big tree
   for (const x of [-23, -10, 31.5]) bench(k, x, 4.0, Math.PI);
-  bench(k, -21.5, -6.6, 0.25);
+  bench(k, -29.5, -6.6, 0.25);
   bench(k, 31, -6.4, -0.5);
   bin(k, -24.6, 4.0);
   bin(k, 33.2, 4.0);

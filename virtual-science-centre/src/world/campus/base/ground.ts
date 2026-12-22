@@ -7,18 +7,30 @@ import type { Kit } from './kit';
 import type { Materials } from './materials';
 
 const L = LAYOUT;
-/** flat land: the campus with the building's footprint and the dock apron to the west, then the ground of the hangar and the launch pad */
+/**
+ * Flat land: the campus with the building's footprint and the dock apron to the west, the ground of the hangar
+ * and of the launch pad, then the north concourse with the first row of halls and the avenue, and the fun fair.
+ * Each reaches past the walls that close it by more than a cell of the terrain sheet (8 m round the halls, where
+ * the sheet is coarse), so that the rise beyond starts out of reach and never creeps over a hall's paving.
+ */
 const FLATS = [
   { minX: -57, maxX: 40, minZ: -33, maxZ: 36 },
-  { minX: 38, maxX: 115, minZ: -33, maxZ: 35 },
-  { minX: -38, maxX: 38, minZ: 34, maxZ: 107 },
+  { minX: 38, maxX: 121, minZ: -33, maxZ: 41 },
+  { minX: -44, maxX: 44, minZ: 34, maxZ: 113 },
+  { minX: -57, maxX: 121, minZ: -113, maxZ: -31 },
+  { minX: -28, maxX: 80, minZ: -185, maxZ: -105 },
 ];
 /** the quay edge; the sea lies west of it */
-export const QUAY_X = -57;
+export const QUAY_X: number = L.quayX;
 export const SEA_Y = -0.9;
-/** True on the ground of a hall (with a margin in metres): no campus grass or trees grow there. */
+/** the quay runs straight between these; beyond them the shore falls away to the west */
+const QUAY_NORTH = -107;
+const QUAY_SOUTH = 44;
+/** the paved ways north of the campus */
+const WAYS = [L.north.concourse, L.north.avenue, ...L.north.paths];
+/** True on the ground of a hall or on the paved ways to it (with a margin in metres): no campus grass or trees grow there. */
 export function onHallGround(x: number, z: number, margin = 0): boolean {
-  return L.halls.some((h) => x > h.area.minX - margin && x < h.area.maxX + margin && z > h.area.minZ - margin && z < h.area.maxZ + margin);
+  return [...L.halls.map((h) => h.area), ...WAYS].some((a) => x > a.minX - margin && x < a.maxX + margin && z > a.minZ - margin && z < a.maxZ + margin);
 }
 export const POOL = { minX: -11.2, maxX: -6.2, minZ: -13.2, maxZ: -7.2 };
 
@@ -28,34 +40,42 @@ export function makeHeight(noise: (x: number, z: number, oct?: number) => number
     let d = Infinity;
     for (const f of FLATS) d = Math.min(d, Math.hypot(Math.max(f.minX - x, 0, x - f.maxX), Math.max(f.minZ - z, 0, z - f.maxZ)));
     let h = smooth(2, 75, d) * (2.4 + 6 * noise(x * 0.016 + 40, z * 0.016 + 40));
-    const coast = QUAY_X - Math.max(0, Math.abs(z - 2) - 42) * 0.8;
-    h = lerp(h, -3.4, smooth(coast - 0.3, coast - 2.2, x));
+    // the drop to the sea bed is inside the quay wall's thickness, so no bank shows at its foot
+    const coast = QUAY_X - Math.max(0, z - QUAY_SOUTH, QUAY_NORTH - z) * 0.8;
+    h = lerp(h, -3.4, smooth(coast - 0.05, coast - 0.4, x));
     return h;
   };
 }
 
 export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): void {
-  /* ---- terrain: one sheet, finer near the campus ---- */
-  const SEG = 88;
-  const warp = (u: number) => Math.sign(u) * (Math.abs(u) * 70 + Math.pow(Math.abs(u), 3.2) * 300);
+  /* ---- terrain: one sheet, in fine steps across the campus, coarse ones under the halls (whose own floors cover it) and growing ones out to the horizon ---- */
+  const even = (a: number, b: number, step: number): number[] => {
+    const n = Math.round((b - a) / step);
+    return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
+  };
+  /** nine widening cells from an edge out to the horizon */
+  const outward = (edge: number, far: number): number[] => Array.from({ length: 9 }, (_, i) => edge + (far - edge) * Math.pow((i + 1) / 9, 2.2));
+  // two lines close together at the quay make the drop to the sea bed a step, hidden in the quay wall
+  const xs = [...outward(QUAY_X - 0.4, -400).reverse(), QUAY_X - 0.4, ...even(QUAY_X - 0.05, 40, 3.6), ...even(40, 121, 7.3).slice(1), ...outward(121, 400)];
+  const zs = [...outward(-183, -440).reverse(), ...even(-183, -40, 7.2), ...even(-40, 40, 3.6).slice(1), ...even(40, 113, 7.3).slice(1), ...outward(113, 460)];
+  const NX = xs.length - 1;
+  const NZ = zs.length - 1;
   const pos: number[] = [];
   const uv: number[] = [];
   const col: number[] = [];
   const idx: number[] = [];
   const c = new THREE.Color();
-  for (let j = 0; j <= SEG; j++)
-    for (let i = 0; i <= SEG; i++) {
-      const x = warp((i / SEG) * 2 - 1);
-      const z = warp((j / SEG) * 2 - 1) + 6;
+  for (const z of zs)
+    for (const x of xs) {
       pos.push(x, k.heightAt(x, z), z);
       uv.push(x / 5, z / 5);
       tintAt(k, x, z, c);
       col.push(c.r, c.g, c.b);
     }
-  for (let j = 0; j < SEG; j++)
-    for (let i = 0; i < SEG; i++) {
-      const a = j * (SEG + 1) + i;
-      idx.push(a, a + SEG + 1, a + 1, a + 1, a + SEG + 1, a + SEG + 2);
+  for (let j = 0; j < NZ; j++)
+    for (let i = 0; i < NX; i++) {
+      const a = j * (NX + 1) + i;
+      idx.push(a, a + NX + 1, a + 1, a + 1, a + NX + 1, a + NX + 2);
     }
   const tg = new THREE.BufferGeometry();
   tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -67,9 +87,9 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   terrain.name = 'terrain';
   terrain.receiveShadow = true;
   parent.add(terrain);
-  // the walkable ground is one flat slab under the campus, the hangar and the launch pad. It stops at the quay:
-  // the dock builds its own floors over the water.
-  k.colliders.push(boxCollider(29.3, -0.5, 23.5, 173.4, 1, 171));
+  // the walkable ground is one flat slab under the campus, every hall on land, the concourse, the avenue and the
+  // fun fair. It stops at the quay: the dock and the mangrove build their own floors over the water.
+  k.colliders.push(boxCollider(29.3, -0.5, -36, 173.4, 1, 290));
 
   /* ---- paving ---- */
   const flat = (b: Kit['slabs'], minX: number, maxX: number, minZ: number, maxZ: number, y: number, colour: number) => {
@@ -93,13 +113,20 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   flat(k.pavers, mp.minX, mp.maxX, mp.minZ, 35.3, 0.015, 0xffffff);
   flat(k.pavers, L.garden.maxX, mp.minX, L.linkZ - 1.2, L.linkZ + 1.2, 0.015, 0xf4efe6);
   flat(k.pavers, mp.maxX, L.playground.minX, L.linkZ - 1.2, L.linkZ + 1.2, 0.015, 0xf4efe6);
+  // the two paths north through the hedge (the concourse and the avenue are paved in north.ts)
+  for (const r of L.north.paths) flat(k.pavers, r.minX, r.maxX, r.minZ, pr.minZ, 0.015, 0xffffff);
 
   /* ---- kerbs: a low granite edge along every path ---- */
   const KERB = 0x8f8b85;
   const kerbX = (x0: number, x1: number, z: number) => k.stone.box(x1 - x0, 0.06, 0.14, (x0 + x1) / 2, 0.03, z, KERB);
   const kerbZ = (z0: number, z1: number, x: number) => k.stone.box(0.14, 0.06, z1 - z0, x, 0.03, (z0 + z1) / 2, KERB);
-  kerbX(-39.3, P.minX, pr.minZ);
-  kerbX(P.maxX, 39.3, pr.minZ);
+  // (the north kerb of the promenade breaks where the two paths to the concourse leave it)
+  const [nw, ne] = L.north.paths;
+  kerbX(-39.3, nw.minX, pr.minZ);
+  kerbX(nw.maxX, P.minX, pr.minZ);
+  kerbX(P.maxX, ne.minX, pr.minZ);
+  kerbX(ne.maxX, 39.3, pr.minZ);
+  for (const r of L.north.paths) for (const x of [r.minX, r.maxX]) kerbZ(r.minZ, pr.minZ, x);
   kerbX(-39.3, mp.minX, pr.maxZ);
   kerbX(mp.maxX, 39.3, pr.maxZ);
   for (const s of [-1, 1]) {
@@ -133,7 +160,9 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   k.steel.beam([pcx - 0.25, 0.68, pcz + 0.6], [pcx + 0.25, 1.96, pcz - 0.6], 0.025, BRASS);
 
   /* ---- the quay wall and the sea to the west; the dock itself belongs to the Deep sea dock hall ---- */
-  k.stone.box(0.7, 3.8, 110, QUAY_X - 0.1, -1.65, 2, 0x9c978d);
+  // (it stands a kerb's height proud along the dock; north of the dock it is flush, where the concourse meets the mangrove deck)
+  k.stone.box(0.7, 3.8, 89, QUAY_X - 0.1, -1.65, 12.5, 0x9c978d);
+  k.stone.box(0.7, 3.55, 76, QUAY_X - 0.1, -1.78, -70, 0x9c978d);
   const sea = new THREE.PlaneGeometry(470, 900, 1, 1);
   sea.rotateX(-Math.PI / 2);
   k.water.add(place(sea, QUAY_X - 235, SEA_Y, 2), 0x2f6474);

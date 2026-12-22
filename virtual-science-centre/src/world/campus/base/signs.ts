@@ -21,6 +21,12 @@ export const HALL_COLOURS: Record<string, { main: string; dark: string; light: s
   plane: { main: '#1c7f9c', dark: '#0f4c63', light: '#bfe6f0' },
   rocket: { main: '#c2512f', dark: '#7a2c18', light: '#ffd9c2' },
   ocean: { main: '#1d4f86', dark: '#0e2b52', light: '#bcd9f5' },
+  body: { main: '#b02e55', dark: '#6b1630', light: '#f7cfdb' },
+  chem: { main: '#5b49b5', dark: '#33287a', light: '#d9d3f5' },
+  light: { main: '#96690a', dark: '#5c3f02', light: '#f5e3b3' },
+  power: { main: '#4a5560', dark: '#252c33', light: '#d6dde3' },
+  fair: { main: '#9b2fa5', dark: '#5c1763', light: '#f0cdf3' },
+  mangrove: { main: '#636b1a', dark: '#3a400c', light: '#e3e8b8' },
 };
 
 export class SignAtlas {
@@ -192,77 +198,83 @@ export function drawFinger(label: string) {
   };
 }
 
-/** The campus plan for the totem. southUp turns it so that what lies ahead of the reader is at the top. */
+/** The plan of the whole museum for the totem. southUp turns it so that what lies ahead of the reader is at the top. */
 export function drawMap(southUp: boolean) {
   return (c: CanvasRenderingContext2D, w: number, h: number): void => {
     const L = LAYOUT;
     c.fillStyle = '#f3efe2';
     c.fillRect(0, 0, w, h);
     c.fillStyle = '#17384a';
-    c.fillRect(0, 0, w, h * 0.16);
+    c.fillRect(0, 0, w, h * 0.115);
     c.fillStyle = '#ffffff';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.font = `800 ${h * 0.075}px ${FONT}`;
-    c.fillText('You are here', w / 2, h * 0.085);
+    c.font = `800 ${h * 0.062}px ${FONT}`;
+    c.fillText('You are here', w / 2, h * 0.062);
 
-    const top = h * 0.19;
-    const mh = h * 0.6;
+    // everything the museum stands on, with a margin
     const B = L.bounds;
-    const k = Math.min((w * 0.9) / (B.maxX - B.minX), mh / (B.maxZ - L.building.front + 2));
+    const all = [B, ...L.halls.map((g) => g.area)];
+    const ext = { minX: Math.min(...all.map((a) => a.minX)) - 4, maxX: Math.max(...all.map((a) => a.maxX)) + 4, minZ: Math.min(...all.map((a) => a.minZ)) - 4, maxZ: Math.max(...all.map((a) => a.maxZ)) + 4 };
+    const top = h * 0.13;
+    const mh = h * 0.585;
+    const k = Math.min((w * 0.94) / (ext.maxX - ext.minX), mh / (ext.maxZ - ext.minZ));
     const cx = w / 2;
     const cy = top + mh / 2;
-    const midZ = (B.maxZ + L.building.front - 2) / 2;
+    const midX = (ext.minX + ext.maxX) / 2;
+    const midZ = (ext.minZ + ext.maxZ) / 2;
     const s = southUp ? -1 : 1;
-    const px = (x: number) => cx + s * x * k;
+    const px = (x: number) => cx + s * (x - midX) * k;
     const pz = (z: number) => cy + s * (z - midZ) * k;
     const rect = (r: { minX: number; maxX: number; minZ: number; maxZ: number }, fill: string) => {
       c.fillStyle = fill;
       c.fillRect(Math.min(px(r.minX), px(r.maxX)), Math.min(pz(r.minZ), pz(r.maxZ)), Math.abs(px(r.maxX) - px(r.minX)), Math.abs(pz(r.maxZ) - pz(r.minZ)));
     };
+    // land, and the sea west of the quay
+    rect(ext, '#dfe6cf');
+    rect({ ...ext, maxX: L.quayX }, '#bcd6e6');
     rect(B, '#b9d3a0');
+    const paths = [L.promenade, L.mainPath, ...L.north.paths, L.north.concourse, L.north.avenue];
+    for (const r of paths) rect(r, '#e2cfae');
     rect(L.plaza, '#d9d3c5');
-    rect(L.promenade, '#e2cfae');
-    rect(L.mainPath, '#e2cfae');
-    rect({ minX: L.garden.maxX, maxX: L.playground.minX, minZ: L.linkZ - 1.2, maxZ: L.linkZ + 1.2 }, '#e2cfae');
     rect(L.garden, '#7fae62');
     rect(L.playground, '#d98f6c');
-    rect({ minX: -L.building.width / 2, maxX: L.building.width / 2, minZ: L.building.front - 2, maxZ: L.building.front }, '#55606e');
-    const label = (text: string, x: number, z: number, colour = '#14213a') => {
-      c.fillStyle = colour;
-      c.font = `700 ${h * 0.034}px ${BODY}`;
-      c.fillText(text, px(x), pz(z));
-    };
-    label('Herb garden', (L.garden.minX + L.garden.maxX) / 2, (L.garden.minZ + L.garden.maxZ) / 2, '#ffffff');
-    label('Playground', (L.playground.minX + L.playground.maxX) / 2, (L.playground.minZ + L.playground.maxZ) / 2, '#ffffff');
-    label('Entrance', 0, L.building.front + 3.2);
-    for (const g of L.halls) {
-      c.fillStyle = HALL_COLOURS[g.id].main;
-      c.beginPath();
-      c.arc(px(g.x * 0.94), pz(g.z > 20 ? g.z - 3 : g.z), h * 0.018, 0, Math.PI * 2);
-      c.fill();
-    }
+    rect({ minX: L.building.x - L.building.width / 2, maxX: L.building.x + L.building.width / 2, minZ: L.building.front - L.building.depth, maxZ: L.building.front }, '#55606e');
+    // every hall and outdoor part in its colour, with its number from the key
+    c.font = `800 ${h * 0.036}px ${FONT}`;
+    L.halls.forEach((g, i) => {
+      rect(g.area, HALL_COLOURS[g.id].main);
+      c.fillStyle = '#ffffff';
+      c.fillText(String(i + 1), px((g.area.minX + g.area.maxX) / 2), pz((g.area.minZ + g.area.maxZ) / 2) + 1);
+    });
     // you are here
     c.fillStyle = '#d6332a';
     c.beginPath();
-    c.arc(px(L.totem.x), pz(L.totem.z), h * 0.02, 0, Math.PI * 2);
+    c.arc(px(L.totem.x), pz(L.totem.z), h * 0.013, 0, Math.PI * 2);
     c.fill();
     c.strokeStyle = '#ffffff';
-    c.lineWidth = 3;
+    c.lineWidth = 2.5;
     c.stroke();
 
-    // key
-    const keyTop = top + mh + h * 0.035;
+    // key: two columns, numbered like the plan
+    const keyTop = top + mh + h * 0.04;
+    const rows = Math.ceil(L.halls.length / 2);
     c.textAlign = 'left';
-    c.font = `700 ${h * 0.034}px ${BODY}`;
     L.halls.forEach((g, i) => {
-      const y = keyTop + i * h * 0.052;
+      const x = w * (i < rows ? 0.045 : 0.525);
+      const y = keyTop + (i % rows) * h * 0.047;
       c.fillStyle = HALL_COLOURS[g.id].main;
       c.beginPath();
-      c.arc(w * 0.1, y, h * 0.016, 0, Math.PI * 2);
+      c.arc(x + h * 0.017, y, h * 0.017, 0, Math.PI * 2);
       c.fill();
+      c.fillStyle = '#ffffff';
+      c.textAlign = 'center';
+      c.font = `800 ${h * 0.024}px ${FONT}`;
+      c.fillText(String(i + 1), x + h * 0.017, y + 1);
       c.fillStyle = '#14213a';
-      c.fillText(g.name, w * 0.15, y + 1);
+      c.textAlign = 'left';
+      fitText(c, g.short, 700, h * 0.029, w * 0.37, BODY);
+      c.fillText(g.short, x + h * 0.045, y + 1);
     });
   };
 }

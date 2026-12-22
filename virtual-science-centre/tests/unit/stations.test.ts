@@ -16,7 +16,7 @@ describe('station data', () => {
     for (const s of loadStations()) expect(SIMS[s.sim], s.id).toBeTypeOf('function');
   });
   it('station numbers are not repeated within a hall', () => {
-    for (const hall of ['campus', 'plane', 'rocket', 'ocean']) {
+    for (const hall of ['campus', ...LAYOUT.halls.map((h) => h.id)]) {
       const numbers = loadStations().filter((s) => s.hall === hall).map((s) => s.number);
       expect(new Set(numbers).size, hall).toBe(numbers.length);
     }

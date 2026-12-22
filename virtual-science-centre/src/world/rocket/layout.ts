@@ -118,5 +118,5 @@ export const ANCHORS: Record<string, Anchor> = {
   /** 6 Space radio: a bench in the north-east of the floor, front facing south. The student stands by its right-hand end, at the transmitter's key. */
   'rocket-space-radio': { x: 13.5, y: 0, z: 57, yaw: 0, ring: [1.75, 2.2] },
   /** 7 Solar panels: in the open in the middle of the north floor, in full sun all day, front facing south. */
-  'rocket-solar-panels': { x: 0, y: 0, z: 57.5, yaw: 0 },
+  'rocket-solar-panels': { x: 0, y: 0, z: 57.5, yaw: 0, ring: [-1.6, 3.6] },
 };

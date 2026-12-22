@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="ow-title ow-desc" font-family="inherit" font-size="13">
+  <title id="ow-title">The same energy raises the temperature of water much less than rock</title>
+  <desc id="ow-desc">Two bars compare the rise in temperature when 8400 J is transferred to 1 kg of water and to 1 kg of granite. The water rises 2.0 °C and the granite 10.5 °C.</desc>
+  <text x="180" y="20" text-anchor="middle" font-weight="700" fill="#14213a">8400 J transferred to 1 kg of each</text>
+  <line x1="60" y1="210" x2="330" y2="210" stroke="#14213a" stroke-width="2"/>
+  <line x1="60" y1="40" x2="60" y2="210" stroke="#14213a" stroke-width="2"/>
+  <g fill="#5b6577" font-size="11" text-anchor="end">
+    <text x="54" y="214">0</text>
+    <text x="54" y="186">2</text>
+    <text x="54" y="158">4</text>
+    <text x="54" y="130">6</text>
+    <text x="54" y="102">8</text>
+    <text x="54" y="74">10</text>
+    <text x="54" y="46">12</text>
+  </g>
+  <g stroke="#5b6577" stroke-width="1" opacity="0.35">
+    <line x1="60" y1="182" x2="330" y2="182"/>
+    <line x1="60" y1="154" x2="330" y2="154"/>
+    <line x1="60" y1="126" x2="330" y2="126"/>
+    <line x1="60" y1="98" x2="330" y2="98"/>
+    <line x1="60" y1="70" x2="330" y2="70"/>
+    <line x1="60" y1="42" x2="330" y2="42"/>
+  </g>
+  <text x="18" y="125" text-anchor="middle" fill="#14213a" transform="rotate(-90 18 125)">Rise in temperature / °C</text>
+  <rect x="100" y="182" width="70" height="28" fill="#0b6f8c"/>
+  <text x="135" y="174" text-anchor="middle" font-weight="700" fill="#0b6f8c">2.0 °C</text>
+  <text x="135" y="228" text-anchor="middle" fill="#14213a">Water</text>
+  <text x="135" y="244" text-anchor="middle" font-size="11" fill="#5b6577">c = 4200 J/(kg °C)</text>
+  <rect x="225" y="63" width="70" height="147" fill="#b5451b"/>
+  <text x="260" y="55" text-anchor="middle" font-weight="700" fill="#b5451b">10.5 °C</text>
+  <text x="260" y="228" text-anchor="middle" fill="#14213a">Granite</text>
+  <text x="260" y="244" text-anchor="middle" font-size="11" fill="#5b6577">c = 800 J/(kg °C)</text>
+</svg>

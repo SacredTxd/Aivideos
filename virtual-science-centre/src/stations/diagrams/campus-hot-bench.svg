@@ -16,8 +16,8 @@
   </g>
   <!-- radiation reflected: little by the black, most by the white -->
   <g stroke="#d8342b" marker-end="url(#bench-a)">
-    <path d="M112 148L128 110" stroke-width="1.6"/>
-    <path d="M296 148L314 106" stroke-width="4"/>
+    <path d="M112 148L128 110" stroke-width="0.8"/>
+    <path d="M296 148L314 106" stroke-width="3.75"/>
   </g>
   <text x="134" y="106" fill="#5b6577" font-size="12">little reflected</text>
   <text x="352" y="94" text-anchor="end" fill="#5b6577" font-size="12">most reflected</text>

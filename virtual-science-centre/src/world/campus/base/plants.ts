@@ -19,10 +19,11 @@ const inRect = (r: { minX: number; maxX: number; minZ: number; maxZ: number }, x
 
 /* ------------------------------------------------------------------ hedge */
 
-function hedge(k: Kit, x0: number, z0: number, x1: number, z1: number, h = 1.38, w = 1.0, collide = false): void {
+/** A clipped hedge between two points. `plain` is for long runs seen from a distance: fewer, larger faces. */
+export function hedge(k: Kit, x0: number, z0: number, x1: number, z1: number, h = 1.38, w = 1.0, collide = false, plain = false): void {
   const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
   const len = alongX ? Math.abs(x1 - x0) : Math.abs(z1 - z0);
-  const g = new THREE.BoxGeometry(len, h, w, Math.max(2, Math.round(len / 1.1)), 3, 2);
+  const g = plain ? new THREE.BoxGeometry(len, h, w, Math.max(2, Math.round(len / 2.4)), 2, 1) : new THREE.BoxGeometry(len, h, w, Math.max(2, Math.round(len / 1.1)), 3, 2);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const v = p.getY(i) / h + 0.5;
@@ -51,9 +52,13 @@ function hedge(k: Kit, x0: number, z0: number, x1: number, z1: number, h = 1.38,
 function hedges(k: Kit): void {
   const e = 0.6; // hedge centre line, just outside the walkable edge
   const bd = L.building;
-  // north, either side of the building
-  hedge(k, B.minX - e, B.minZ - e, bd.x - bd.width / 2 - 0.2, B.minZ - e);
-  hedge(k, bd.x + bd.width / 2 + 0.2, B.minZ - e, B.maxX + e, B.minZ - e);
+  // north, either side of the building, with an opening each side for the path to the north concourse and short returns beside it
+  const [ow, oe] = L.north.openings;
+  hedge(k, B.minX - e, B.minZ - e, ow.from, B.minZ - e);
+  hedge(k, ow.to, B.minZ - e, bd.x - bd.width / 2 - 0.2, B.minZ - e);
+  hedge(k, bd.x + bd.width / 2 + 0.2, B.minZ - e, oe.from, B.minZ - e);
+  hedge(k, oe.to, B.minZ - e, B.maxX + e, B.minZ - e);
+  for (const o of L.north.openings) for (const x of [o.from, o.to]) hedge(k, x, B.minZ - e - 0.5, x, B.minZ + 1.4, 1.38, 1.0, true);
   // east and west, with a gap where the path runs on to a hall and short returns either side of it
   for (const s of [-1, 1]) {
     const x = s * (B.maxX + e);
@@ -74,8 +79,16 @@ function hedges(k: Kit): void {
     wall(x, (4.65 + B.maxZ + 1) / 2, 1, B.maxZ + 1 - 4.65);
   }
   for (const s of [-1, 1]) wall(s * (3.65 + B.maxX + 1) / 2, B.maxZ + 0.5, B.maxX + 1 - 3.65, 1);
-  wall(-26.5, B.minZ - 0.5, 23, 1);
-  wall(26.5, B.minZ - 0.5, 23, 1);
+  // north: from each corner to the opening, and from the opening to the building
+  for (const o of L.north.openings) {
+    const s = Math.sign(o.x);
+    const outer = s * (B.maxX + 1);
+    const far = s < 0 ? o.from : o.to;
+    const near = s < 0 ? o.to : o.from;
+    const end = bd.x + s * (bd.width / 2);
+    wall((outer + far) / 2, B.minZ - 0.5, Math.abs(outer - far), 1);
+    wall((near + end) / 2, B.minZ - 0.5, Math.abs(near - end), 1);
+  }
 }
 
 /* ------------------------------------------------------------------ trees */
@@ -171,7 +184,7 @@ function rainTree(k: Kit, x: number, z: number, s: number, far = false): void {
 
 const BLOSSOM = [0xf3a9c6, 0xfbe9ef, 0xf6d36a, 0xe58fb4];
 
-function flowerTree(k: Kit, x: number, z: number, y0: number, s: number, blossom: number, collide = true): void {
+export function flowerTree(k: Kit, x: number, z: number, y0: number, s: number, blossom: number, collide = true): void {
   const R = k.rnd;
   const BARK = 0x8d8378;
   const fork = new THREE.Vector3(x + (R() - 0.5) * 0.3, y0 + 1.8 * s, z + (R() - 0.5) * 0.3);
@@ -205,7 +218,7 @@ function flowerTree(k: Kit, x: number, z: number, y0: number, s: number, blossom
 }
 
 /** lean: the way the trunk curves (radians, 0 = east); omit for a random lean. size scales the fronds. */
-function palm(k: Kit, x: number, z: number, h: number, collide = true, leanTo?: number, size = 1): void {
+export function palm(k: Kit, x: number, z: number, h: number, collide = true, leanTo?: number, size = 1): void {
   const R = k.rnd;
   const y0 = k.heightAt(x, z);
   const lean = leanTo ?? R() * TAU;
@@ -355,6 +368,8 @@ function beds(k: Kit): void {
 function lawn(x: number, z: number): boolean {
   if (inRect(L.plaza, x, z, 0.15) || inRect(L.promenade, x, z, 0.15) || x < -39.4 || x > 52 || z > 48) return false;
   if (Math.abs(x) < L.mainPath.maxX + 0.15 && z > 0) return false;
+  // the two paths north to the concourse (which is the hall check's business, like the avenue)
+  if (L.north.paths.some((r) => inRect(r, x, z, 0.15))) return false;
   // the promenade runs on through the hedge to the hangar and the dock
   if (z > L.promenade.minZ - 0.15 && z < L.promenade.maxZ + 0.15 && Math.abs(x) < 39.5) return false;
   if (x > L.garden.maxX - 0.2 && x < L.playground.minX + 0.2 && Math.abs(z - L.linkZ) < 1.35) return false;
@@ -417,7 +432,7 @@ export function buildPlants(k: Kit): void {
   hedges(k);
 
   // rain trees shade the lawns; none stands over the garden or the playground
-  for (const [x, z, s] of [[-23, -10.5, 1], [25, -10, 1.05], [-34, 29.5, 0.95], [34, 29.5, 1], [-11, 31, 0.9], [11.5, 31, 0.92], [34.5, -14, 0.8]] as const) rainTree(k, x, z, s);
+  for (const [x, z, s] of [[-31, -10.5, 1], [31.5, -10, 1.05], [-34, 29.5, 0.95], [34, 29.5, 1], [-11, 31, 0.9], [11.5, 31, 0.92], [34.5, -14, 0.8]] as const) rainTree(k, x, z, s);
 
   // palms line the main path and frame the entrance and the side gateways
   // (they lean in over the path, so their crowns stay clear of the garden and the playground)
@@ -429,7 +444,7 @@ export function buildPlants(k: Kit): void {
   }
 
   // small flowering trees along the promenade lawns
-  ([[-17.5, -3.6, 0], [-29, -4.2, 1], [17.5, -3.6, 3], [29.5, -8.5, 0], [-33, -12.5, 2], [-16, -15.5, 3], [17, -15.8, 1]] as const).forEach(([x, z, b]) => flowerTree(k, x, z, 0, 0.95 + R() * 0.25, BLOSSOM[b]));
+  ([[-17.5, -3.6, 0], [-29, -4.2, 1], [17.5, -3.6, 3], [18.2, -9.6, 0], [-17.8, -9.8, 2], [-16, -15.5, 3], [17, -15.8, 1]] as const).forEach(([x, z, b]) => flowerTree(k, x, z, 0, 0.95 + R() * 0.25, BLOSSOM[b]));
 
   planters(k);
   beds(k);

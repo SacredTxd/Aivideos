@@ -69,8 +69,10 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   let lastNote: { index: number; text: string } | null = null;
   let tagEls = new Map<string, { el: HTMLElement; text: HTMLElement; sub: HTMLElement; w: number; h: number }>();
   // pieces of the try view that change while the student works
-  let tiles: { value: HTMLElement; box: HTMLElement; text: string; tone: string }[] = [];
-  let controls: { button: HTMLButtonElement; id: string }[] = [];
+  let tiles: { value: HTMLElement; label: HTMLElement; box: HTMLElement; text: string; name: string; tone: string }[] = [];
+  let controls: { button: HTMLButtonElement; id: string; label: string }[] = [];
+  let hint: HTMLElement | null = null;
+  let hintText = '';
   let go: HTMLButtonElement | null = null;
   const at = { x: 0, y: 0 };
 
@@ -110,20 +112,23 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     if (!sim) return;
     tiles = sim.readout().map((r) => {
       const value = h('strong', { class: 'st-tile-value vsc-num', text: units(r.value) });
-      const box = h('div', { class: 'st-tile' }, h('span', { class: 'st-tile-label', text: r.label }), value);
-      return { value, box, text: r.value, tone: '' };
+      const label = h('span', { class: 'st-tile-label', text: r.label });
+      const box = h('div', { class: 'st-tile' }, label, value);
+      return { value, label, box, text: r.value, name: r.label, tone: '' };
     });
     controls = sim.controls().map((c, i) => {
       const b = button(c.label, `sim-${c.id}`, () => {}, 'vsc-btn st-ctl', i === 0 ? ICON.left : ICON.right, i === 0);
       hold(b, c.id);
-      return { button: b, id: c.id };
+      return { button: b, id: c.id, label: c.label };
     });
+    hintText = sim.hint();
+    hint = h('p', { class: 'st-hint', attrs: { 'aria-live': 'polite', 'data-test': 'station-hint' }, text: hintText });
     go = button('Continue', 'station-next', () => game.stationNext(), 'vsc-btn is-primary st-go', ICON.next);
     go.disabled = true;
     fill(
       dock,
       h('div', { class: 'st-tiles', attrs: { 'aria-live': 'polite', 'data-test': 'station-readout' } }, ...tiles.map((t) => t.box)),
-      h('div', { class: 'st-actions' }, h('div', { class: 'st-ctls' }, ...controls.map((c) => c.button)), h('p', { class: 'st-hint', text: sim.hint() }), go),
+      h('div', { class: 'st-actions' }, h('div', { class: 'st-ctls' }, ...controls.map((c) => c.button)), hint, go),
     );
     wasSolved = false;
     dock.focus({ preventScroll: true });
@@ -157,6 +162,10 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
         t.text = r.value;
         t.value.textContent = units(r.value);
       }
+      if (t.name !== r.label) {
+        t.name = r.label;
+        t.label.textContent = r.label;
+      }
       const tone = r.tone ?? '';
       if (t.tone !== tone) {
         t.tone = tone;
@@ -165,8 +174,21 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     });
     const now = sim.controls();
     for (const c of controls) {
-      const off = !!now.find((n) => n.id === c.id)?.disabled;
+      const live = now.find((n) => n.id === c.id);
+      const off = !live || !!live.disabled;
       if (c.button.disabled !== off) c.button.disabled = off;
+      // a control may change what it says as the experiment moves on, e.g. "Let go" after "Pull back"
+      if (live && live.label !== c.label) {
+        c.label = live.label;
+        const text = c.button.querySelector('span');
+        if (text) text.textContent = live.label;
+      }
+    }
+    // the help line follows the student's progress
+    const help = sim.hint();
+    if (hint && help !== hintText) {
+      hintText = help;
+      hint.textContent = help;
     }
     const solved = sim.solved;
     if (go && go.disabled === solved) go.disabled = !solved;

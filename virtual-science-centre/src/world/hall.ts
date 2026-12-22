@@ -171,8 +171,9 @@ export interface ExhibitKit extends Batches {
  */
 export type ExhibitBuilder<R = unknown> = (kit: ExhibitKit) => Exhibit<R>;
 
-/** beyond this many metres from the student an exhibit's moving parts are not drawn */
-const FAR = 60;
+/** beyond this many metres from the student an exhibit's moving parts are not drawn, and beyond SHADOWS they cast no shadow */
+const FAR = 38;
+const SHADOWS = 18;
 
 const MODULES = import.meta.glob('./exhibits/*/*.ts', { eager: true }) as Record<string, { build?: ExhibitBuilder }>;
 
@@ -193,6 +194,8 @@ export function placeExhibits(hall: HallId, anchors: Record<string, Anchor>, h: 
   const rigs: Record<string, unknown> = {};
   const shots: Record<string, CameraShot> = {};
   const built: Exhibit[] = [];
+  /** by exhibit: the moving parts whose shadows are switched off while the student is far away */
+  const unlit = new Map<Exhibit, THREE.Object3D[]>();
   const all = [batches.stone, batches.timber, batches.steel, batches.paint, batches.glass, batches.slabs, batches.pavers, batches.plates];
   for (const [path, mod] of Object.entries(MODULES)) {
     const match = /^\.\/exhibits\/([a-z]+)\/([a-z0-9-]+)\.ts$/.exec(path);
@@ -226,8 +229,22 @@ export function placeExhibits(hall: HallId, anchors: Record<string, Anchor>, h: 
         // an exhibit's moving parts are small: from far away they are not worth their draw calls
         const dx = e.object.position.x - view.player.x;
         const dz = e.object.position.z - view.player.z;
-        e.object.visible = dx * dx + dz * dz < FAR * FAR;
+        const d2 = dx * dx + dz * dz;
+        e.object.visible = d2 < FAR * FAR;
         if (e.object.visible) e.update?.(dt, t, view);
+        // their shadows are smaller still: each caster is one more draw call in the sun's shadow map
+        const off = unlit.get(e);
+        if (!off && d2 > (SHADOWS + 3) * (SHADOWS + 3)) {
+          const list: THREE.Object3D[] = [];
+          e.object.traverse((o) => {
+            if (o.castShadow) list.push(o);
+          });
+          for (const o of list) o.castShadow = false;
+          unlit.set(e, list);
+        } else if (off && d2 < SHADOWS * SHADOWS) {
+          for (const o of off) o.castShadow = true;
+          unlit.delete(e);
+        }
       }
     },
     setQuality(q) {

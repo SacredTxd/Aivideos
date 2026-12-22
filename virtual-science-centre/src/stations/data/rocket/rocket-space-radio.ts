@@ -4,8 +4,8 @@ import { ANCHORS } from '../../../world/rocket/layout';
 import type { Station } from '../../types';
 
 export const RADIO = {
-  /** air pressure in the jar before any pumping, in kilopascals */
-  atmosphere: 100,
+  /** air pressure in the jar before any pumping, in kilopascals: atmospheric pressure, as at the other stations */
+  atmosphere: 101,
   /** volume of the bell jar and of the pump's cylinder, in litres: each turn of the crank is one stroke */
   jarVolume: 12,
   strokeVolume: 6,
@@ -35,7 +35,7 @@ export const station: Station = {
   tryIt: 'Crank the pump to take the air out of the jar and listen to the bell. When you can hardly hear it, press the key to send a radio signal across the jar.',
   explain: [
     'Sound is a longitudinal wave. The vibrating bell makes the air particles next to it vibrate, and the vibrations are passed on from particle to particle until they reach your ear.',
-    'As you pumped the air out, there were fewer and fewer particles in the jar to pass on the vibrations. The sound faded, although the hammer was still striking the bell. Sound needs a medium: it cannot travel through a vacuum.',
+    'As you pumped the air out, there were fewer and fewer particles in the jar to pass on the vibrations. The sound faded, although the hammer was still striking the bell. (In this model the loudness is taken to fall in step with the air left.) Sound needs a medium: it cannot travel through a vacuum.',
     'Radio waves are electromagnetic waves. They do not need a medium, and they travel through a vacuum at 3 × 10⁸ m/s. The radio signal crossed the jar and lit the lamp with the air pumped out.',
     'There is almost no air outside a spacecraft, so sound cannot travel from one astronaut to another there. Their radios send the message as radio waves instead.',
   ],
@@ -59,7 +59,7 @@ export const station: Station = {
       answer: 1.28,
       tolerance: 0.02,
       unit: 's',
-      feedback: 'Change the distance to metres: 384\u00a0000 km = 3.84 × 10⁸ m. Time = distance ÷ speed = 3.84 × 10⁸ m ÷ 3.0 × 10⁸ m/s = 1.28 s.',
+      feedback: 'Change the distance to metres: 384\u00a0000 km = 3.84 × 10⁸ m. Time = distance ÷ speed = (3.84 × 10⁸ m) ÷ (3.0 × 10⁸ m/s) = 1.28 s.',
     },
   ],
 };

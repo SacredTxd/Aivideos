@@ -49,10 +49,10 @@ export const station: Station = {
   sim: 'ocean-ballast',
   tryIt: 'Turn the flood valve wheel to let seawater into the ballast tanks, and pull the blow lever to push it out with compressed air. Sink, hover between the two green lines for 3 seconds, then rise to the surface.',
   explain: [
-    'Two forces act on the submarine: its weight, which acts downwards, and the upward force of the water on it. Letting water into the ballast tanks increases the weight.',
-    'When the weight is greater than the upward force, the forces are unbalanced. The resultant force is downwards, so the submarine sinks.',
+    'Two forces act on a submarine at rest under water: its weight, which acts downwards, and the upward force of the water on it. Letting water into the ballast tanks increases the weight.',
+    'When the weight is greater than the upward force, the forces are unbalanced. The resultant force is downwards, so the submarine starts to sink. As it moves, the water resists its motion. The resistance grows with the speed until the forces are balanced again, and the submarine then sinks at a steady speed.',
     'Blowing water out of the tanks with compressed air reduces the weight. When the weight is less than the upward force, the resultant force is upwards, so the submarine rises.',
-    'When the weight equals the upward force, the forces are balanced and the resultant force is zero. The resistance of the water brings the submarine to rest, and it hovers. The upward force of the water is called upthrust.',
+    'When the weight equals the upward force, these two forces are balanced. If the submarine is still moving, the resistance of the water slows it until it is at rest. The resultant force is then zero, and it hovers. The upward force of the water is called upthrust.',
   ],
   diagram: 'ocean-ballast.svg',
   checks: [

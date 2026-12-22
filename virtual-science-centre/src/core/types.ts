@@ -97,7 +97,7 @@ export interface CameraShot {
   fov?: number;
 }
 
-export type HallId = 'campus' | 'plane' | 'rocket' | 'ocean';
+export type HallId = 'campus' | 'plane' | 'rocket' | 'ocean' | 'body' | 'chem' | 'light' | 'power' | 'fair' | 'mangrove';
 export type ZoneId = Exclude<HallId, 'campus'>;
 
 /** A box on the map, in metres. The heights are optional, for places with more than one floor. */
@@ -210,8 +210,13 @@ export interface Zone {
   name: string;
   /** everything of the hall; holds `shell` and `interior` */
   object: THREE.Object3D;
-  /** what can be seen of the hall from the campus. Always drawn, so keep it light. */
+  /** what can be seen of the hall from outside it. Drawn while the student is within `shellWithin` metres, so keep it light. */
   shell: THREE.Object3D;
+  /**
+   * How far from the hall's ground (the `inside` boxes) the shell is still drawn; 150 m if left out. Infinity
+   * keeps a landmark that is meant to be seen from everywhere.
+   */
+  shellWithin?: number;
   /** the inside and its exhibits. Drawn only while the student is inside or within `showWithin` metres. */
   interior: THREE.Object3D;
   /** static collision shapes in world space, floors and boundary walls included */

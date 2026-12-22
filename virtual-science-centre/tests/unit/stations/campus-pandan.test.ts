@@ -133,6 +133,6 @@ describe('pandan scent tubes', () => {
     const [first, second] = station.checks;
     expect(first.kind === 'mcq' && first.options[first.answer]).toMatch(/move faster at the higher temperature/);
     expect(second.kind === 'mcq' && second.options[second.answer]).toMatch(/moves randomly/);
-    expect(station.explain.join(' ')).toMatch(/more concentrated to where it is less concentrated/);
+    expect(station.explain.join(' ')).toMatch(/net movement of scent particles from the region of higher concentration near the leaf to the region of lower concentration/);
   });
 });

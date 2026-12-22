@@ -122,7 +122,7 @@ export function buildWorld(ctx: Ctx): World {
   colliders.push(cylinderCollider(L.challenge.x, L.challenge.z, 0.2, 2.1));
 
   // a coloured post where the path to each hall leaves the campus (the plain campus has no halls beyond its wall)
-  for (const g of L.halls) {
+  for (const g of L.halls.filter((x) => x.from === 'campus')) {
     const side = Math.abs(Math.sin(g.yaw)) > 0.5;
     for (const s of [-3.2, 3.2]) add(place(new THREE.BoxGeometry(0.5, 3.2, 0.5), g.x + (side ? 0 : s), 1.6, g.z + (side ? s : 0)), mat(g.id === 'plane' ? 0x1f8aa8 : g.id === 'rocket' ? 0xc4553b : 0x23507a, 0.6));
   }
@@ -183,7 +183,7 @@ export function buildWorld(ctx: Ctx): World {
     shots: { 'campus-seesaw': { position: new THREE.Vector3(...L.seesawShot.position), target: new THREE.Vector3(...L.seesawShot.target), fov: L.seesawShot.fov } },
     npcs: L.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, position: v(n.x, n.z), yaw: n.yaw })),
     finds: L.herbs.map((h) => ({ id: h.id, name: h.name, position: v(h.x, h.z) })),
-    visits: L.halls.map((g) => ({ id: g.id, name: g.name, position: v(g.x * 0.95, g.z > 20 ? g.z - 2 : g.z) })),
+    visits: L.halls.filter((g) => g.from === 'campus').map((g) => ({ id: g.id, name: g.name, position: v(g.x * 0.95, g.z > 20 ? g.z - 2 : g.z) })),
     interactables: [],
     dynamic,
     layer: () => dynamic,

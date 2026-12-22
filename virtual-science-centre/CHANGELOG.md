@@ -6,6 +6,11 @@
 - Stations register themselves by file: data in `src/stations/data/<hall>/`, simulation in `src/stations/sims/<hall>/`, exhibit in `src/world/exhibits/<hall>/`, each exhibit standing at an anchor in its hall's layout.
 - Hands-on toolkit (`src/stations/hands.ts`): grab, drag, turn a crank or wheel, tap; shared force arrows; exhibit sounds and continuous tones.
 - New station: the hand generator on the forecourt (turn the handle, light the lamp). Not in the brief: for the owner's check.
+- Deep sea dock: a pier, a dive platform and a submarine whose cabin the student walks into. The dive is seen through the bow window with the depth always on screen: sunlit reef at 15 m, twilight at 200 m, midnight at 1000 m and the vent field at 2000 m. First stations: depth gauge (winch a probe down), ballast (flood valve and blow lever) and fading light (colour tiles outside the window).
+- Launch pad: a rocket on its table in a banked bowl, a gantry with a lift the student rides, the access arm and the crew capsule, and a viewing deck. First stations: lift-off (the thrust lever flies the real rocket), weigh yourself (carry a 5 kg mass between Earth, Moon and Mars bays) and space radio (pump the air out of a bell jar).
+- Garden and playground: butterfly pea, pandan and the pond in the garden; the swing and the hot bench in the playground. The swing in the playground is now the exhibit itself.
+- Passport grouped by part of the museum, a map of the whole museum with a close-up level, and a station help line that follows the student's progress.
+- Far rings, characters and small exhibit parts are no longer drawn, to keep the frame within its budget as stations are added.
 
 ## 0.2.0: class sign-in, leaderboards and phones (22 December 2026)
 

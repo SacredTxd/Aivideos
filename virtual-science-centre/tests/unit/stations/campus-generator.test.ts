@@ -54,6 +54,18 @@ describe('hand generator', () => {
     for (let i = 0; i < 200; i++) tooSlow.step(0.05, false);
     expect(tooSlow.solved).toBe(false);
   });
+  it('keeps the fastest hand turn on the scale of the meter and the screen', () => {
+    // 0.32 x 2 pi x 2.4 = 4.83 V, inside the 5 V scale, so the wave on the screen is never cut flat
+    expect(peakEmf(GENERATOR.maxRate)).toBeCloseTo(4.825, 2);
+    expect(peakEmf(GENERATOR.maxRate)).toBeLessThan(GENERATOR.fullScale);
+    expect(peakEmf(GENERATOR.fast)).toBeLessThan(GENERATOR.fullScale);
+    const m = new GeneratorModel();
+    for (let i = 0; i < 200; i++) {
+      m.push(10); // a wild drag: far more than the handle allows
+      m.step(0.05, true);
+    }
+    expect(Math.abs(m.rate)).toBeLessThanOrEqual(GENERATOR.maxRate + 1e-9);
+  });
   it('slows to a stop when the handle is let go, and the bright time starts again', () => {
     const m = new GeneratorModel();
     m.setAuto(GENERATOR.fast);

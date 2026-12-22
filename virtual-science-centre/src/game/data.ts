@@ -1,7 +1,13 @@
 // Quest, XP and badge values. The owner can tune every number and line here without touching the code.
 // Characters' lines carry no science beyond what the stations say (section 18 of the brief).
+import * as body from './halls/body';
+import * as chem from './halls/chem';
+import * as fair from './halls/fair';
+import * as light from './halls/light';
+import * as mangrove from './halls/mangrove';
 import * as ocean from './halls/ocean';
 import * as plane from './halls/plane';
+import * as power from './halls/power';
 import * as rocket from './halls/rocket';
 
 export const XP = {
@@ -34,7 +40,9 @@ export interface Character {
  * Each hall adds its own character, quests and badges in `src/game/halls/<hall>.ts`. Those files, like this
  * one, are also loaded by the sign-in service, so they import nothing but types.
  */
-const HALLS = [plane, rocket, ocean];
+const HALLS = [plane, rocket, ocean, body, chem, light, power, fair, mangrove];
+/** what each hall and outdoor part adds, in the order of the layout's halls */
+export const HALL_DATA: { characters: Character[]; quests: Quest[]; badges: Badge[] }[] = HALLS;
 
 export const CHARACTERS: Character[] = [
   { id: 'guide', name: 'Kai', role: 'Centre guide', idle: ['Every hall has experiments to try. Step into a glowing ring to start one.', 'Your passport shows what you have found.'] },
@@ -100,7 +108,39 @@ export const QUESTS: Quest[] = [
     ],
     offer: ['The centre has three halls: the Aviation hangar, the Launch pad and the Deep sea dock.', 'Follow the signposts and walk to each one, then come and tell me.'],
     reminder: ['Each hall is at the end of a path. The signposts at the junctions point the way.'],
-    thanks: ['Now you know your way around. Every hall has experiments to try.'],
+    thanks: ['Now you know your way around. Every hall has experiments to try.', 'The playground has two more puzzles. Talk to me again when you would like to try them.'],
+  },
+  {
+    id: 'playground',
+    giver: 'guide',
+    title: 'Swing and sun',
+    summary: 'Kai has two more puzzles in the playground: the swing and the two benches.',
+    requires: 'tour',
+    steps: [
+      { text: 'Try the swing and the hot bench in the playground', kind: 'station', targets: ['campus-swing', 'campus-hot-bench'] },
+      { text: 'Go back to Kai at the forecourt', kind: 'talk', targets: ['guide'] },
+    ],
+    offer: [
+      'Here are two puzzles from the playground.',
+      'Where is the swing moving fastest? Pull the rider back, let go and find out with the speed gate.',
+      'And one of the two benches in the corner gets much hotter in the sun than the other. Stand a thermometer on each and see which.',
+    ],
+    reminder: ['The swing is in the playground, and the two benches are in its north-west corner by the hedge. Step into the glowing ring at each.'],
+    thanks: ['Fastest at the lowest point, and the bench under the black cover was the hotter one. Good work!', 'One more thing: there is a machine on the forecourt that needs a strong arm.'],
+  },
+  {
+    id: 'hand-power',
+    giver: 'guide',
+    title: 'Hand power',
+    summary: 'The generator on the forecourt needs someone to turn its handle.',
+    requires: 'playground',
+    steps: [
+      { text: 'Light the lamp at the hand generator on the forecourt', kind: 'station', targets: ['campus-generator'] },
+      { text: 'Go back to Kai', kind: 'talk', targets: ['guide'] },
+    ],
+    offer: ['See the machine with the crank handle on the east side of the forecourt? It is a generator.', 'Turn the handle and see if you can light its lamp.'],
+    reminder: ['The hand generator is on the east side of the forecourt. Step into the glowing ring and turn the handle.'],
+    thanks: ['You lit the lamp with your own hands, and the faster you turned, the brighter it shone.'],
   },
   {
     id: 'herbs',
@@ -169,6 +209,7 @@ export const BADGES: Badge[] = [
   { id: 'first-stamp', title: 'First stamp', text: 'Complete your first station.', minStamps: 1 },
   { id: 'pathfinder', title: 'Pathfinder', text: 'Walk to every hall.' },
   { id: 'green-fingers', title: 'Green fingers', text: 'Find every herb in the garden.' },
+  { id: 'playground-physicist', title: 'Playground physicist', text: 'Complete the three experiments in the playground.', stations: ['campus-seesaw', 'campus-swing', 'campus-hot-bench'] },
   { id: 'garden-laboratory', title: 'Garden laboratory', text: 'Complete the three experiments in the herb garden.', stations: ['campus-butterfly-pea', 'campus-pandan', 'campus-pond'] },
   ...HALLS.flatMap((h) => h.badges),
 ];
@@ -203,7 +244,7 @@ export const MINIGAMES: MiniGame[] = [
     blurb: 'Balance as many beams as you can in 90 seconds.',
     rules: [
       'The beam is held level while you place your crate.',
-      'Work out where it must go so the moments are equal, then let the beam go.',
+      'Work out where it must go so the clockwise moment equals the anticlockwise moment, then let the beam go.',
       '10 points for each beam that balances, and 5 more if it balances the first time you let go.',
     ],
     requires: 'campus-seesaw',

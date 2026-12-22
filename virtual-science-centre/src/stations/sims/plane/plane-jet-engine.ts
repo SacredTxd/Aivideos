@@ -270,7 +270,7 @@ export function createSim(ctx: SimContext): StationSim {
       return [
         { id: 'thrust', position: rig.tags.thrust.getWorldPosition(tagAt.thrust), text: kN(model.thrust), sub: 'thrust: the air pushes the engine' },
         { id: 'air', position: rig.tags.air.getWorldPosition(tagAt.air), text: kN(model.onAir), sub: 'the engine pushes the air' },
-        { id: 'drag', position: rig.tags.drag.getWorldPosition(tagAt.drag), text: kN(model.drag), sub: 'drag' },
+        { id: 'drag', position: rig.tags.drag.getWorldPosition(tagAt.drag), text: kN(model.drag, 1), sub: 'drag' },
       ];
     },
     stop() {

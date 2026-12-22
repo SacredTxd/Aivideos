@@ -202,7 +202,7 @@ export function createSim(ctx: SimContext): StationSim {
       /* the exhibit follows */
       rig.setCrank(crankAngle);
       rig.setValve(valveAngle);
-      rig.setGauge(model.air);
+      rig.setGauge(model.pressure / 100);
       keyShown += ((model.keyDown ? 1 : 0) - keyShown) * (1 - Math.exp(-dt * 30));
       rig.setKey(keyShown);
       if (model.lamp !== wasLit) {

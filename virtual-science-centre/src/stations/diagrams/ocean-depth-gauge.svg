@@ -43,8 +43,8 @@
   <rect x="44" y="58" width="36" height="50" fill="#0b6f8c" opacity="0.28"/>
   <path d="M62 20V104" stroke="#14213a" stroke-width="1.4"/>
   <rect x="52" y="104" width="20" height="20" rx="3" fill="#f2c21c" stroke="#14213a" stroke-width="1.4"/>
-  <path d="M30 60V112" stroke="#14213a" stroke-width="1.4"/>
-  <path d="M25 60H35M25 112H35" stroke="#14213a" stroke-width="1.4"/>
+  <path d="M30 58V114" stroke="#14213a" stroke-width="1.4"/>
+  <path d="M25 58H35M25 114H35" stroke="#14213a" stroke-width="1.4"/>
   <text x="20" y="90" text-anchor="middle" fill="#14213a" font-weight="700" font-style="italic" font-size="14">h</text>
   <text x="62" y="142" text-anchor="middle" fill="#14213a" font-size="11">probe</text>
   <text x="62" y="84" text-anchor="middle" fill="#14213a" font-size="10.5">water</text>

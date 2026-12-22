@@ -16,8 +16,8 @@ import { ICON, initialOf, svg } from './parts';
 
 const L = LAYOUT;
 const B = L.building;
-/** the land ends at the quay and the sea lies west of it (see the halls in the layout) */
-const QUAY_X = -57;
+/** the land ends at the quay and the sea lies west of it */
+const QUAY_X: number = L.quayX;
 const BUILDING: Rect = { minX: B.x - B.width / 2, maxX: B.x + B.width / 2, minZ: B.front - B.depth, maxZ: B.front };
 const LINK: Rect = { minX: L.garden.maxX, maxX: L.playground.minX, minZ: L.linkZ - 1.2, maxZ: L.linkZ + 1.2 };
 
@@ -29,22 +29,27 @@ const viewOf = (part: Part): Rect => (part.id === 'campus' ? pad(union([part.are
 
 type Side = 'n' | 'e' | 's' | 'w';
 
-/** The opening in the hedge that leads to each hall, and the paving that runs through it a few metres into the hall. */
+/**
+ * The opening each hall is entered by, and the paving that runs through it a few metres into the hall. A hall
+ * next to the campus is reached through the campus hedge; the others open onto the north concourse or the avenue.
+ */
 const WAYS = L.halls.map((g) => {
-  const side: Side = g.x > L.bounds.maxX ? 'e' : g.x < L.bounds.minX ? 'w' : g.z > L.bounds.maxZ ? 's' : 'n';
-  const P = L.promenade;
-  const M = L.mainPath;
+  const a = g.area;
+  const direct = g.from === 'campus';
+  const half = g.from === 'avenue' ? (L.north.avenue.maxX - L.north.avenue.minX) / 2 : 2;
   const paving: Rect =
-    side === 'e'
-      ? { minX: P.maxX, maxX: g.area.minX + 6, minZ: P.minZ, maxZ: P.maxZ }
-      : side === 'w'
-        ? { minX: g.area.maxX - 6, maxX: P.minX, minZ: P.minZ, maxZ: P.maxZ }
-        : side === 's'
-          ? { minX: M.minX, maxX: M.maxX, minZ: M.maxZ, maxZ: g.area.minZ + 6 }
-          : { minX: M.minX, maxX: M.maxX, minZ: g.area.maxZ - 6, maxZ: L.bounds.minZ };
-  return { id: g.id as string, x: g.x as number, z: g.z as number, side, paving };
+    g.side === 'w'
+      ? { minX: direct ? L.promenade.maxX : a.minX - 1, maxX: a.minX + 6, minZ: g.z - half, maxZ: g.z + half }
+      : g.side === 'e'
+        ? { minX: a.maxX - 6, maxX: direct ? L.promenade.minX : a.maxX + 1, minZ: g.z - half, maxZ: g.z + half }
+        : g.side === 'n'
+          ? { minX: g.x - half, maxX: g.x + half, minZ: direct ? L.mainPath.maxZ : a.minZ - 1, maxZ: a.minZ + 6 }
+          : { minX: g.x - half, maxX: g.x + half, minZ: a.maxZ - 6, maxZ: a.maxZ + 1 };
+  return { id: g.id as string, x: g.x as number, z: g.z as number, direct, outside: g.from === 'avenue' ? 'Avenue' : 'North concourse', paving };
 });
-const PATHS: Rect[] = [L.promenade, L.mainPath, LINK, ...WAYS.map((w) => w.paving)];
+/** the paved ways north of the campus: the two paths through the hedge, the concourse and the avenue */
+const NORTH: Rect[] = [...L.north.paths, L.north.concourse, L.north.avenue];
+const PATHS: Rect[] = [L.promenade, L.mainPath, LINK, ...NORTH, ...WAYS.map((w) => w.paving)];
 
 /** Where the student is, in words. */
 export function placeName(x: number, z: number): string {
@@ -190,7 +195,8 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
             attrs: { type: 'button', 'data-test': `map-part-${part.id}`, 'aria-label': `${part.name}: ${mine.length ? `${got} of ${mine.length} ${mine.length === 1 ? 'station' : 'stations'} stamped` : 'no stations yet'}. Look closer.` },
             on: { click: () => show('part', part) },
           },
-          h('span', { class: 'vsc-map-part-name' }, h('b', { text: part.name }), mine.length ? h('i', { class: 'vsc-num', text: `${got} of ${mine.length}` }) : null),
+          // (the number stands in for the name where the map is too small for names: see is-mini and the key)
+          h('span', { class: 'vsc-map-part-name' }, h('b', { text: part.name }), h('em', { class: 'vsc-map-part-no vsc-num', text: String(parts.indexOf(part) + 1) }), mine.length ? h('i', { class: 'vsc-num', text: `${got} of ${mine.length}` }) : null),
         );
         b.style.left = `${((r.minX - view.minX) / (view.maxX - view.minX)) * 100}%`;
         b.style.top = `${((r.minZ - view.minZ) / (view.maxZ - view.minZ)) * 100}%`;
@@ -200,7 +206,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
       };
 
       /** In a closer look: the name of the part that lies through an opening, as a button that turns the map to it. */
-      const wayButton = (to: Part, x: number, z: number): HTMLElement => {
+      const wayButton = (to: Part, x: number, z: number, all?: string): HTMLElement => {
         const edges: [Side, number][] = [
           ['n', z - view.minZ],
           ['e', view.maxX - x],
@@ -211,8 +217,10 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         // the button is at least a fingertip wide; what shows is the pill inside it, which drops the name on a small map
         const b = h(
           'button',
-          { class: `vsc-map-way is-${side}`, attrs: { type: 'button', title: to.name, 'data-test': `map-way-${to.id}`, 'aria-label': `This way to the ${to.name}. Show it on the map.` }, on: { click: () => show('part', to) } },
-          h('span', { class: 'vsc-map-way-pill' }, h('span', { class: 'vsc-map-way-name', text: to.name })),
+          all
+            ? { class: `vsc-map-way is-${side}`, attrs: { type: 'button', title: all, 'data-test': 'map-way-all', 'aria-label': `This way to the ${all.toLowerCase()}. Show the whole museum.` }, on: { click: () => show('all') } }
+            : { class: `vsc-map-way is-${side}`, attrs: { type: 'button', title: to.name, 'data-test': `map-way-${to.id}`, 'aria-label': `This way to the ${to.name}. Show it on the map.` }, on: { click: () => show('part', to) } },
+          h('span', { class: 'vsc-map-way-pill' }, h('span', { class: 'vsc-map-way-name', text: all ?? to.name })),
         );
         return tintOf(at(x, z, b), to);
       };
@@ -237,13 +245,20 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         }
         if (close && chosen.area.minX < QUAY_X) markers.push(label((Math.max(view.minX, chosen.area.minX) + QUAY_X) / 2, chosen.area.minZ + (chosen.area.maxZ - chosen.area.minZ) * 0.86, 'Sea'));
         if (!close) markers.push(...parts.map(partButton));
-        else
+        else {
+          let beyond = false;
           for (const w of WAYS) {
             const hall = parts.find((p) => p.id === w.id);
-            if (!hall || !on(w.x, w.z)) continue;
+            if (!hall) continue;
+            beyond ||= !w.direct;
+            if (!on(w.x, w.z)) continue;
             if (chosen.id === 'campus') markers.push(wayButton(hall, w.x, w.z));
-            else if (chosen.id === hall.id) markers.push(wayButton(parts[0], w.x, w.z));
+            // a hall on the concourse or the avenue has no single neighbour: its way out turns the map to the whole museum
+            else if (chosen.id === hall.id) markers.push(w.direct ? wayButton(parts[0], w.x, w.z) : wayButton(parts[0], w.x, w.z, w.outside));
           }
+          // from the campus, the two north openings lead on to every hall that is not next to it
+          if (chosen.id === 'campus' && beyond) for (const o of L.north.openings) if (on(o.x, o.z)) markers.push(wayButton(parts[0], o.x, o.z, 'More halls'));
+        }
         for (const a of finds) {
           if (!on(a.position.x, a.position.z)) continue;
           const herb = isHerb(a.id);
@@ -333,7 +348,11 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         spots('herb').some((a) => isHerb(a.id)) ? sample(h('span', { class: 'vsc-map-herb is-sample' }, icon(ICON.leaf, 14)), 'Herb found') : null,
         spots('herb').some((a) => !isHerb(a.id)) ? sample(h('span', { class: 'vsc-map-herb is-sample' }, icon(HUD_ICON.find, 14)), 'Found for a quest') : null,
         whole.minX < QUAY_X ? sample(h('span', { class: 'vsc-map-sea-sample' }), 'Sea') : null,
+        // the parts by number, for a map of the whole museum that is too small to carry their names
+        ...(parts.length > 1 ? parts.map((p, i) => tintOf(h('li', { class: 'vsc-map-key-part' }, h('em', { class: 'vsc-map-part-no vsc-num', text: String(i + 1) }), h('span', { text: p.name })), p)) : []),
       );
+      /** the narrowest part of the museum, in metres: its name has to fit across it on the overview */
+      const narrowest = Math.min(...parts.map((p) => p.area.maxX - p.area.minX));
 
       body.append(h('div', { class: 'vsc-map' }, h('div', { class: 'vsc-map-bar' }, h('div', { class: 'vsc-map-says' }, where, hint), views), sheet, legend));
 
@@ -373,6 +392,10 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
           const perMetre = wide / (view.maxX - view.minX);
           sheet.classList.toggle('is-tiny', perMetre < 2.6);
           sheet.classList.toggle('is-small', perMetre >= 2.6 && perMetre < 5);
+          // on the whole museum, names give way to numbers when the narrowest part is under about 46 pixels across
+          const mini = level === 'all' && parts.length > 1 && perMetre * narrowest < 46;
+          sheet.classList.toggle('is-mini', mini);
+          sheet.parentElement?.classList.toggle('is-mini', mini);
           spread(p.x, p.z, perMetre);
         }
         const text = `You are ${placeName(p.x, p.z)}.`;

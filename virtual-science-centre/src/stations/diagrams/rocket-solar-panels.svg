@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="sp-t sp-d" font-family="inherit" font-size="13">
+  <title id="sp-t">Two ways to supply a spacecraft with electricity</title>
+  <desc id="sp-d">Top: light rays reach a solar panel. When the panel faces the light, all eight rays land on it and it gives its greatest power. Turned 60 degrees away, only four rays land on it and it gives half the power. Bottom: a hydrogen fuel cell. Hydrogen and oxygen go in, electricity and water come out. The equation is 2 H2 plus O2 gives 2 H2O.</desc>
+  <defs>
+    <marker id="sp-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b8860b"/></marker>
+    <marker id="sp-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+  </defs>
+
+  <!-- panel facing the light -->
+  <text x="88" y="16" text-anchor="middle" fill="#14213a" font-weight="700">Facing the light</text>
+  <g stroke="#b8860b" stroke-width="1.6" marker-end="url(#sp-a)">
+    <path d="M18 34H120"/><path d="M18 44H120"/><path d="M18 54H120"/><path d="M18 64H120"/>
+    <path d="M18 74H120"/><path d="M18 84H120"/><path d="M18 94H120"/><path d="M18 104H120"/>
+  </g>
+  <rect x="122" y="28" width="7" height="82" fill="#1b3f92" stroke="#14213a" stroke-width="1"/>
+  <text x="88" y="126" text-anchor="middle" fill="#14213a" font-size="12">8 rays land: 20 W</text>
+
+  <!-- panel turned 60 degrees -->
+  <text x="268" y="16" text-anchor="middle" fill="#14213a" font-weight="700">Turned 60° away</text>
+  <g stroke="#b8860b" stroke-width="1.6" marker-end="url(#sp-a)">
+    <path d="M198 54H313"/><path d="M198 64H296"/><path d="M198 74H279"/><path d="M198 84H262"/>
+  </g>
+  <g stroke="#b8860b" stroke-width="1.6" opacity="0.4" marker-end="url(#sp-a)">
+    <path d="M198 34H346"/><path d="M198 44H346"/><path d="M198 94H346"/><path d="M198 104H346"/>
+  </g>
+  <g transform="rotate(60 288 69)">
+    <rect x="284.500" y="28" width="7" height="82" fill="#1b3f92" stroke="#14213a" stroke-width="1"/>
+  </g>
+  <text x="268" y="126" text-anchor="middle" fill="#14213a" font-size="12">4 rays land: 10 W</text>
+
+  <line x1="12" y1="140" x2="348" y2="140" stroke="#c9ced6" stroke-width="1"/>
+
+  <!-- fuel cell -->
+  <text x="180" y="158" text-anchor="middle" fill="#14213a" font-weight="700">Hydrogen fuel cell</text>
+  <rect x="140" y="170" width="80" height="50" rx="5" fill="#e8eef6" stroke="#14213a" stroke-width="1.6"/>
+  <text x="180" y="200" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">fuel cell</text>
+  <path d="M70 182H134" stroke="#14213a" stroke-width="1.6" marker-end="url(#sp-b)"/>
+  <path d="M70 208H134" stroke="#14213a" stroke-width="1.6" marker-end="url(#sp-b)"/>
+  <text x="64" y="186" text-anchor="end" fill="#b02a20" font-weight="700">hydrogen</text>
+  <text x="64" y="212" text-anchor="end" fill="#1f55ad" font-weight="700">oxygen</text>
+  <path d="M226 182H290" stroke="#14213a" stroke-width="1.6" marker-end="url(#sp-b)"/>
+  <path d="M226 208H290" stroke="#14213a" stroke-width="1.6" marker-end="url(#sp-b)"/>
+  <text x="296" y="186" fill="#8a6a00" font-weight="700">electricity</text>
+  <text x="296" y="212" fill="#0b6f8c" font-weight="700">water</text>
+  <text x="180" y="246" text-anchor="middle" fill="#14213a" font-weight="700">2H₂ + O₂ → 2H₂O</text>
+</svg>

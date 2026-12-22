@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" role="img" aria-labelledby="sn-t sn-d" font-family="inherit" font-size="12">
+  <title id="sn-t">How sonar finds the distance to the seabed</title>
+  <desc id="sn-d">A submarine in the sea with the seabed far below it. A pulse of sound travels straight down from the submarine to the seabed, and its echo travels back up. The sound covers the distance twice, so distance equals speed times time divided by 2. An echo after 4.0 seconds at 1500 metres per second means the seabed is 3000 metres away.</desc>
+  <defs>
+    <linearGradient id="sn-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d3eef7"/>
+      <stop offset="1" stop-color="#7fb6dc"/>
+    </linearGradient>
+    <marker id="sn-down" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#0b6f8c"/>
+    </marker>
+    <marker id="sn-up" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#b5451b"/>
+    </marker>
+    <marker id="sn-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#14213a"/>
+    </marker>
+  </defs>
+
+  <rect x="4" y="6" width="176" height="238" rx="6" fill="url(#sn-sea)"/>
+  <!-- the seabed -->
+  <path d="M4 214Q50 204 92 212T180 208V238Q180 244 174 244H10Q4 244 4 238z" fill="#8a7a5c"/>
+  <text x="92" y="234" text-anchor="middle" fill="#ffffff" font-weight="700">seabed</text>
+
+  <!-- the submarine -->
+  <g transform="translate(92 34)">
+    <rect x="-10" y="-20" width="16" height="10" rx="2" fill="#f2c21c" stroke="#14213a" stroke-width="1.2"/>
+    <ellipse cx="0" cy="0" rx="40" ry="13" fill="#f2c21c" stroke="#14213a" stroke-width="1.4"/>
+  </g>
+
+  <!-- the pulse on its way down, and the echo on its way back -->
+  <path d="M78 50V206" stroke="#0b6f8c" stroke-width="3.5" marker-end="url(#sn-down)"/>
+  <g fill="none" stroke="#0b6f8c" stroke-width="2">
+    <path d="M66 96Q78 104 90 96"/>
+    <path d="M62 108Q78 119 94 108"/>
+    <path d="M58 120Q78 134 98 120"/>
+  </g>
+  <path d="M108 208V52" stroke="#b5451b" stroke-width="3.5" marker-end="url(#sn-up)"/>
+  <g fill="none" stroke="#b5451b" stroke-width="2">
+    <path d="M96 168Q108 160 120 168"/>
+    <path d="M92 156Q108 145 124 156"/>
+  </g>
+  <text x="52" y="150" text-anchor="end" fill="#0b6f8c" font-weight="700">pulse</text>
+  <text x="130" y="184" fill="#b5451b" font-weight="700">echo</text>
+
+  <!-- the distance to the seabed -->
+  <path d="M158 50V208" stroke="#14213a" stroke-width="1.4" marker-start="url(#sn-m)" marker-end="url(#sn-m)"/>
+  <text x="164" y="132" fill="#14213a" font-size="11" transform="rotate(-90 164 132)" text-anchor="middle">distance</text>
+
+  <g fill="#14213a">
+    <text x="192" y="30" font-weight="700" font-size="13">The sound goes down</text>
+    <text x="192" y="47" font-weight="700" font-size="13">and comes back:</text>
+    <text x="192" y="66" font-size="11.5">it travels the distance twice.</text>
+    <rect x="188" y="80" width="166" height="44" rx="6" fill="#eef4f8" stroke="#14213a" stroke-width="1"/>
+    <text x="271" y="99" text-anchor="middle" font-weight="700" font-size="12">distance =</text>
+    <text x="271" y="115" text-anchor="middle" font-weight="700" font-size="12">speed × time ÷ 2</text>
+    <text x="192" y="148" font-size="11.5">Speed of sound in seawater:</text>
+    <text x="192" y="164" font-size="11.5">about 1500 m/s</text>
+    <text x="192" y="190" font-size="11.5">Echo after 4.0 s:</text>
+    <text x="192" y="207" font-size="11.5" font-weight="700">1500 m/s × 4.0 s ÷ 2</text>
+    <text x="192" y="224" font-size="11.5" font-weight="700" fill="#1d8a4f">= 3000 m</text>
+  </g>
+</svg>

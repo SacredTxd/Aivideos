@@ -102,7 +102,7 @@ export function createSim(ctx: SimContext): StationSim {
     blow(kg);
   };
 
-  const view = () => ({ depth: model.depth, trace, resultant: model.excess, state: model.state, hovered: model.hovered, step: model.step });
+  const view = () => ({ depth: model.depth, trace, resultant: model.resultant, state: model.state, hovered: model.hovered, step: model.step });
 
   return {
     get shot() {
@@ -143,9 +143,12 @@ export function createSim(ctx: SimContext): StationSim {
         arrows.weight.set(p.centre, DOWN, model.weight * SCALE);
         arrows.upward.set(p.centre, UP, model.upward * SCALE);
         const r = model.resistance;
-        arrows.resistance.set(p.resistance, r > 0 ? DOWN : UP, Math.abs(r) * SCALE);
-        // the resultant of the weight and the upward force: what the student changes with the tanks
-        const net = model.excess;
+        const bed = model.support;
+        // the water resists only while the submarine moves; resting on the sea bed, the bed pushes up instead
+        if (bed > 0) arrows.resistance.set(p.resistance, UP, bed * SCALE);
+        else arrows.resistance.set(p.resistance, r > 0 ? DOWN : UP, Math.abs(r) * SCALE);
+        // the resultant of all the forces on the submarine: zero at rest and at a steady speed
+        const net = model.resultant;
         arrows.resultant.set(p.resultant, net > 0 ? DOWN : UP, Math.abs(net) * SCALE);
       }
 
@@ -169,7 +172,8 @@ export function createSim(ctx: SimContext): StationSim {
       return 'Drag the red wheel round to let seawater into the tanks. Pull the blue lever down and hold it to blow the water out. Watch the arrows: the submarine sinks, hovers or rises as the forces change. The buttons below do the same.';
     },
     readout() {
-      const net = model.excess;
+      const net = model.resultant;
+      const moving = model.state === 'sinking' || model.state === 'rising';
       const task =
         model.step === 0
           ? 'Sink: let water into the tanks until the submarine goes down.'
@@ -184,7 +188,7 @@ export function createSim(ctx: SimContext): StationSim {
         { label: 'Seawater in the tanks', value: `${model.ballast} kg` },
         { label: 'Weight', value: kN(model.weight) },
         { label: 'Upward force of the water', value: kN(model.upward) },
-        { label: 'Resultant of the two forces', value: Math.abs(net) < 50 ? '0.0 kN: balanced' : `${kN(net)} ${net > 0 ? 'downwards' : 'upwards'}` },
+        { label: 'Resultant force', value: Math.abs(net) < 50 ? (moving ? '0.0 kN: steady speed' : '0.0 kN: at rest') : `${kN(net)} ${net > 0 ? 'downwards' : 'upwards'}` },
         { label: 'Depth', value: `${model.depth.toFixed(1)} m` },
         { label: 'Your task', value: model.solved ? task : `Step ${model.step + 1} of 3. ${task}`, tone: model.solved ? ('ok' as const) : ('plain' as const) },
       ];
@@ -201,14 +205,15 @@ export function createSim(ctx: SimContext): StationSim {
     },
     labels(): SimLabel[] {
       if (!running) return [];
-      const net = model.excess;
+      const net = model.resultant;
       const out: SimLabel[] = [
         { id: 'resultant', position: rig.at.resultantTag.getWorldPosition(p.resultantTag), text: Math.abs(net) < 50 ? 'Balanced' : 'Resultant', sub: Math.abs(net) < 50 ? 'resultant 0.0 kN' : `${kN(net)} ${net > 0 ? 'downwards' : 'upwards'}` },
         { id: 'weight', position: rig.at.weightTag.getWorldPosition(p.weightTag), text: `Weight ${kN(model.weight)}` },
         { id: 'upward', position: rig.at.upwardTag.getWorldPosition(p.upwardTag), text: `Upward force ${kN(model.upward)}`, sub: 'of the water on the submarine' },
       ];
       // the water resists only while the submarine moves through it
-      if (Math.abs(model.resistance) >= 50) out.push({ id: 'resistance', position: rig.at.resistanceTag.getWorldPosition(p.resistanceTag), text: `Resistance ${kN(model.resistance)}`, sub: model.resistance > 0 ? 'of the water, downwards' : 'of the water, upwards' });
+      if (model.support >= 50) out.push({ id: 'resistance', position: rig.at.resistanceTag.getWorldPosition(p.resistanceTag), text: `Push of the sea bed ${kN(model.support)}`, sub: 'on the submarine, upwards' });
+      else if (Math.abs(model.resistance) >= 50) out.push({ id: 'resistance', position: rig.at.resistanceTag.getWorldPosition(p.resistanceTag), text: `Resistance ${kN(model.resistance)}`, sub: model.resistance > 0 ? 'of the water, downwards' : 'of the water, upwards' });
       return out;
     },
     stop() {

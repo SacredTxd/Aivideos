@@ -169,7 +169,7 @@ export function buildRocketHall(h: HallCtx): Zone {
     npcs: [
       {
         id: 'rocket-engineer',
-        name: 'Ms Kavitha',
+        name: 'Ms Farah',
         role: 'Launch engineer',
         position: new THREE.Vector3(ENGINEER.x, ENGINEER.y, ENGINEER.z),
         yaw: ENGINEER.yaw,

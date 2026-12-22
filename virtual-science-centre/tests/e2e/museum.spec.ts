@@ -1,5 +1,5 @@
-// The museum as one connected place: a walk from the forecourt into each hall and back with no page load in
-// between, the passport and the map opened inside a hall, and a station on the campus (the hand generator)
+// The museum as one connected place: a walk from the forecourt into each hall and back, then north through both
+// openings to the concourse, the avenue, the fun fair and the mangrove, with no page load in between, the passport and the map opened inside a hall, and a station on the campus (the hand generator)
 // taken from its ring to its stamp.
 import { expect, test, type Page } from '@playwright/test';
 import { mode, open, phase, place, save, step, talkTo } from './helpers';
@@ -13,6 +13,31 @@ const HALLS = [
 /** where the promenade meets the main path: every walk between halls passes through here */
 const JUNCTION = { x: 0, z: 1 };
 
+/**
+ * The way north, one leg after another: up the east path through its opening in the hedge to the concourse,
+ * up the avenue into the fun fair and back, into a hall of the first row and back, west along the concourse
+ * to the mangrove and back, then down the west path through the other opening to the promenade.
+ * `hall` is where each leg must end: a part's id, or null for the campus, the concourse and the avenue.
+ */
+const NORTH: { name: string; to: { x: number; z: number }; hall: string | null }[] = [
+  { name: 'along the promenade to the east path', to: { x: 23.65, z: 1 }, hall: null },
+  { name: 'through the north-east opening', to: { x: 23.65, z: -24 }, hall: null },
+  { name: 'on to the concourse', to: { x: 23.65, z: -35.5 }, hall: null },
+  { name: 'to the foot of the avenue', to: { x: 26, z: -35.5 }, hall: null },
+  { name: 'up the avenue', to: { x: 26, z: -104 }, hall: null },
+  { name: 'into the fun fair', to: { x: 26, z: -114 }, hall: 'fair' },
+  { name: 'back down the avenue', to: { x: 26, z: -35.5 }, hall: null },
+  { name: 'along the concourse to the Chemistry works', to: { x: 3, z: -35.5 }, hall: null },
+  { name: 'into the Chemistry works', to: { x: 3, z: -46 }, hall: 'chem' },
+  { name: 'back to the concourse', to: { x: 3, z: -35.5 }, hall: null },
+  { name: 'west along the concourse', to: { x: -54, z: -35.5 }, hall: null },
+  { name: 'through the mangrove opening', to: { x: -64, z: -35.5 }, hall: 'mangrove' },
+  { name: 'back to the concourse', to: { x: -54, z: -35.5 }, hall: null },
+  { name: 'to the head of the west path', to: { x: -23.65, z: -35.5 }, hall: null },
+  { name: 'through the north-west opening', to: { x: -23.65, z: -14 }, hall: null },
+  { name: 'down to the promenade', to: { x: -23.65, z: 1 }, hall: null },
+];
+
 const hallNow = (page: Page): Promise<string | null> => page.evaluate(() => (window as any).__vsc.hall.current?.id ?? null);
 const hallName = (page: Page, id: string): Promise<string> => page.evaluate((hall) => (window as any).__vsc.hall.zones.find((z: any) => z.id === hall).name, id);
 
@@ -23,8 +48,8 @@ async function walk(page: Page, to: { x: number; z: number }): Promise<void> {
     player.walkTo(player.position.clone().set(x, 0, z));
   }, [to.x, to.z]);
   let left = Infinity;
-  // a minute of walking is far more than any leg here needs
-  for (let t = 0; t < 60 && left > 0.5; t++) {
+  // a minute and a half of walking is far more than any leg here needs
+  for (let t = 0; t < 90 && left > 0.5; t++) {
     await step(page, 1);
     left = await page.evaluate(([x, z]) => {
       const p = (window as any).__vsc.game.player.position;
@@ -110,6 +135,41 @@ test('one connected museum: a walk into every hall and back, with the passport a
   await page.keyboard.press('KeyM');
   await expect(page.locator('[data-test=map-where]')).toContainText('on the paths');
   await page.keyboard.press('Escape');
+
+  // the way north: both openings in the north hedge, the concourse, the avenue, the fun fair, a hall of the first row and the mangrove
+  await walk(page, JUNCTION);
+  const seen = new Set<string>();
+  for (const leg of NORTH) {
+    await walk(page, leg.to);
+    expect(await hallNow(page), leg.name).toBe(leg.hall);
+    expect(await mode(page)).toBe('explore');
+    if (!leg.hall || seen.has(leg.hall)) continue;
+    seen.add(leg.hall);
+    // the map knows each new part: where the student is, and a closer look at it with the way back out
+    const name = await hallName(page, leg.hall);
+    await page.keyboard.press('KeyM');
+    await expect(page.locator('[data-test=map-where]')).toContainText(name);
+    await page.locator('[data-test=map-view-part]').click();
+    await expect(page.locator('[data-test=map-sheet]')).toHaveAttribute('data-view', leg.hall);
+    await expect(page.locator('[data-test=map-way-all]')).toBeVisible();
+    await expect(page.locator('[data-test=map-you]')).toBeVisible();
+    // the whole museum shows all nine parts and the campus
+    await page.locator('[data-test=map-view-all]').click();
+    await expect(page.locator('[data-test^=map-part-]')).toHaveCount(10);
+    if (leg.hall === 'fair') await page.screenshot({ path: test.info().outputPath('map-whole-museum.png') });
+    await page.keyboard.press('Escape');
+    // a part with no stations yet has no stamps to list in the passport
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-panel=passport]')).toBeVisible();
+    const built = await page.evaluate((hall) => (window as any).__vsc.stations.some((s: any) => s.hall === hall), leg.hall);
+    await expect(page.locator(`[data-test=stamps-${leg.hall}]`)).toHaveCount(built ? 1 : 0);
+    await page.keyboard.press('Escape');
+    expect(await mode(page)).toBe('explore');
+  }
+  expect([...seen].sort()).toEqual(['chem', 'fair', 'mangrove']);
+  // the concourse and the avenue count as the museum's paths
+  await walk(page, JUNCTION);
+  expect(await hallNow(page)).toBeNull();
 
   // one page, one canvas, one scene from start to finish: no portal
   expect(loads).toBe(0);

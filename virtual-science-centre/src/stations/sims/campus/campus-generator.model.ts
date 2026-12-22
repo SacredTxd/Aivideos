@@ -71,7 +71,7 @@ export class GeneratorModel {
     } else if (held) {
       // the handle follows the hand; the rate is smoothed so a jerky drag still reads steadily
       const now = this.pushed / TAU / dt;
-      this.rate += (Math.max(-4, Math.min(4, now)) - this.rate) * (1 - Math.exp(-dt * 6));
+      this.rate += (Math.max(-GENERATOR.maxRate, Math.min(GENERATOR.maxRate, now)) - this.rate) * (1 - Math.exp(-dt * 6));
       this.angle += this.pushed;
     } else {
       // let go: friction and the lamp's load slow the coil down

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="sg-t sg-d" font-family="inherit" font-size="12">
+  <title id="sg-t">Rate of photosynthesis against light intensity for seagrass at different depths</title>
+  <desc id="sg-d">A graph of the bubbles of oxygen counted in ten seconds against light intensity, as a percentage of the light at the surface. From 0 to 40 per cent the line rises in a straight line from 0 to 30 bubbles: light is the limiting factor. From 40 to 100 per cent the line is level at 30 bubbles: another factor, such as carbon dioxide concentration or temperature, limits the rate. Points: at the surface, 100 per cent light, 30 bubbles; at 10 m, 44 per cent, 30 bubbles; at 20 m, 29 per cent, 21 bubbles; at 30 m, 20 per cent, 15 bubbles; at 40 m, 14 per cent, 10 bubbles. Deeper water has less light, so photosynthesis is slower.</desc>
+  <text x="8" y="14" fill="#14213a" font-weight="700">Deeper water, less light, slower photosynthesis</text>
+
+  <!-- axes: 2.6 units for each 1% of light, 5 units for each bubble -->
+  <g stroke="#d5dbe5" stroke-width="1">
+    <path d="M60 160H320M60 110H320M60 60H320"/>
+    <path d="M112 30V210M164 30V210M216 30V210M268 30V210M320 30V210"/>
+  </g>
+  <path d="M60 30V210H324" fill="none" stroke="#14213a" stroke-width="2"/>
+  <g fill="#14213a" font-size="11">
+    <text x="54" y="214" text-anchor="end">0</text>
+    <text x="54" y="164" text-anchor="end">10</text>
+    <text x="54" y="114" text-anchor="end">20</text>
+    <text x="54" y="64" text-anchor="end">30</text>
+    <text x="60" y="224" text-anchor="middle">0</text>
+    <text x="112" y="224" text-anchor="middle">20</text>
+    <text x="164" y="224" text-anchor="middle">40</text>
+    <text x="216" y="224" text-anchor="middle">60</text>
+    <text x="268" y="224" text-anchor="middle">80</text>
+    <text x="320" y="224" text-anchor="middle">100</text>
+    <text x="190" y="242" text-anchor="middle" font-weight="700">light intensity (% of the light at the surface)</text>
+    <text transform="translate(18 120) rotate(-90)" text-anchor="middle" font-weight="700">bubbles of oxygen in 10 s</text>
+  </g>
+
+  <!-- the line: proportional to the light up to 40%, then level -->
+  <path d="M60 210L164 60H320" fill="none" stroke="#1d8a4f" stroke-width="3"/>
+  <g fill="#b5451b" stroke="#ffffff" stroke-width="1.5">
+    <circle cx="320" cy="60" r="5"/>
+    <circle cx="174.4" cy="60" r="5"/>
+    <circle cx="135.4" cy="105" r="5"/>
+    <circle cx="112" cy="135" r="5"/>
+    <circle cx="96.4" cy="160" r="5"/>
+  </g>
+  <g fill="#b5451b" font-size="10" font-weight="700">
+    <text x="316" y="50" text-anchor="end">0 m</text>
+    <text x="182" y="50">10 m</text>
+    <text x="144" y="109">20 m</text>
+    <text x="121" y="139">30 m</text>
+    <text x="105" y="164">40 m</text>
+  </g>
+  <g font-size="11" font-weight="700">
+    <text x="196" y="84" fill="#0b6f8c">another factor limits the rate</text>
+    <text x="196" y="98" fill="#5b6577" font-weight="400">(carbon dioxide or temperature)</text>
+    <text x="150" y="184" fill="#0b6f8c">light is the limiting factor:</text>
+    <text x="150" y="198" fill="#5b6577" font-weight="400">half the light, half the bubbles</text>
+  </g>
+</svg>

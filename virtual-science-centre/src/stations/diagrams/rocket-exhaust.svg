@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="ex-t ex-d" font-family="inherit" font-size="13">
+  <title id="ex-t">The pair of forces between a rocket and its exhaust gas</title>
+  <desc id="ex-d">A rocket in space with exhaust gas leaving its engine. An arrow on the gas points backwards: the force of the rocket on the gas. An arrow of the same length on the rocket points forwards: the force of the gas on the rocket. The two forces are equal in size, opposite in direction and act on different bodies. The pair acts between the rocket and its gas, so no air is needed.</desc>
+  <defs>
+    <marker id="ex-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+    <marker id="ex-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5451b"/></marker>
+  </defs>
+
+  <text x="180" y="18" text-anchor="middle" fill="#14213a" font-weight="700">In space: no air to push against</text>
+
+  <!-- exhaust gas, leaving backwards (to the left) -->
+  <g fill="#c9cfd8">
+    <circle cx="128" cy="92" r="7"/><circle cx="112" cy="84" r="8"/><circle cx="110" cy="100" r="8"/><circle cx="92" cy="92" r="10"/>
+    <circle cx="74" cy="82" r="9"/><circle cx="72" cy="102" r="9"/><circle cx="54" cy="92" r="11"/><circle cx="36" cy="84" r="8"/><circle cx="34" cy="102" r="8"/>
+  </g>
+  <!-- the rocket, pointing to the right -->
+  <path d="M140 80H232L262 92L232 104H140z" fill="#f2f2ee" stroke="#14213a" stroke-width="1.6"/>
+  <path d="M232 80L262 92L232 104z" fill="#c2512f" stroke="#14213a" stroke-width="1.6"/>
+  <path d="M140 84L130 80V104L140 100z" fill="#5b6577" stroke="#14213a" stroke-width="1.4"/>
+  <path d="M150 80L140 66H162L170 80zM150 104L140 118H162L170 104z" fill="#c2512f" stroke="#14213a" stroke-width="1.4"/>
+  <text x="190" y="96" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">rocket</text>
+  <text x="62" y="126" text-anchor="middle" fill="#5b6577" font-size="12" font-weight="700">exhaust gas</text>
+
+  <!-- the pair: equal lengths, opposite directions, one on each body -->
+  <path d="M200 58H288" fill="none" stroke="#0b6f8c" stroke-width="3" marker-end="url(#ex-a)"/>
+  <text x="246" y="46" text-anchor="middle" fill="#0b6f8c" font-weight="700">Force of the gas</text>
+  <text x="246" y="34" text-anchor="middle" fill="#0b6f8c" font-weight="700" opacity="0"> </text>
+  <text x="290" y="76" text-anchor="middle" fill="#0b6f8c" font-size="12" font-weight="700">on the rocket</text>
+  <path d="M118 58H30" fill="none" stroke="#b5451b" stroke-width="3" marker-end="url(#ex-b)"/>
+  <text x="76" y="46" text-anchor="middle" fill="#b5451b" font-weight="700">Force of the rocket</text>
+  <text x="30" y="76" text-anchor="middle" fill="#b5451b" font-size="12" font-weight="700" dx="18">on the gas</text>
+
+  <rect x="24" y="146" width="312" height="72" rx="10" fill="#f4efe4"/>
+  <text x="180" y="166" text-anchor="middle" fill="#14213a" font-weight="700">An action-reaction pair</text>
+  <text x="180" y="184" text-anchor="middle" fill="#14213a" font-size="12">equal in size, opposite in direction,</text>
+  <text x="180" y="200" text-anchor="middle" fill="#14213a" font-size="12">acting on different bodies: the gas and the rocket</text>
+
+  <text x="180" y="240" text-anchor="middle" fill="#14213a" font-size="12">The pair acts between the rocket and its gas, so no air is needed.</text>
+</svg>

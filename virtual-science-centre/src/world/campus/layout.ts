@@ -31,17 +31,48 @@ export const LAYOUT = {
   challenge: { id: 'balance-rush', x: 19.8, z: 15.2 },
   /** the class leaderboard screen on the forecourt, west of the totem, facing the entrance */
   leaderboard: { x: -3.6, z: -8.2, yaw: Math.PI - 0.45 },
-  swing: { x: 23, z: 18 },
-  hotBench: { x: 9, z: 9 },
+  /** the swing and the two benches of the hot bench station (the exhibits stand at their anchors below; the plain campus uses these) */
+  swing: { x: 23.4, z: 18.6 },
+  hotBench: { x: 8.1, z: 8.6 },
+  /** the land ends at the quay, a straight line from z = -107 to z = 44; the sea lies west of it */
+  quayX: -57,
   /**
-   * The three halls. x and z are where each path leaves the campus through a gap in the hedge (7.3 m wide to
-   * the east and west, between z = -2.65 and 4.65; 7.3 m wide to the south, between x = -3.65 and 3.65).
-   * `area` is the level ground the hall stands on. To the west the land ends at the quay, x = -57; the sea lies beyond.
+   * The way north. Two more openings in the campus hedge, 7.3 m wide, either side of the entrance building,
+   * each with a path 4 m wide from the promenade to the north concourse. The concourse runs behind the building,
+   * the dock and the hangar from the quay to the east end; the avenue leaves it northwards for the fun fair.
+   */
+  north: {
+    openings: [
+      { x: -23.65, z: -19, from: -27.3, to: -20 },
+      { x: 23.65, z: -19, from: 20, to: 27.3 },
+    ],
+    paths: [
+      { minX: -25.65, maxX: -21.65, minZ: -32.5, maxZ: -1 },
+      { minX: 21.65, maxX: 25.65, minZ: -32.5, maxZ: -1 },
+    ],
+    concourse: { minX: -57, maxX: 113, minZ: -38.5, maxZ: -32.5 },
+    avenue: { minX: 23, maxX: 29, minZ: -107, maxZ: -38.5 },
+  },
+  /**
+   * The halls and outdoor parts. x and z are the middle of the opening each is entered by, `gap` metres wide, and
+   * `side` is the side of its own ground that the opening is in; yaw faces whoever walks in. `from` is what
+   * lies outside the opening: the campus (a gap in its hedge, between z = -2.65 and 4.65 to the east and west
+   * and between x = -3.65 and 3.65 to the south), the north concourse or the avenue. `area` is the level ground
+   * the part stands on. West of the quay line there is no land: the dock and the mangrove build their own floors.
    */
   halls: [
-    { id: 'plane', name: 'Aviation hangar', x: 38.6, z: 1, yaw: -Math.PI / 2, area: { minX: 39.2, maxX: 113, minZ: -31, maxZ: 33 } },
-    { id: 'rocket', name: 'Launch pad', x: 0, z: 34.6, yaw: Math.PI, area: { minX: -36, maxX: 36, minZ: 35.2, maxZ: 105 } },
-    { id: 'ocean', name: 'Deep sea dock', x: -38.6, z: 1, yaw: Math.PI / 2, area: { minX: -113, maxX: -39.2, minZ: -31, maxZ: 33 } },
+    { id: 'plane', name: 'Aviation hangar', short: 'Aviation hangar', from: 'campus', side: 'w', gap: 7.3, x: 38.6, z: 1, yaw: -Math.PI / 2, area: { minX: 39.2, maxX: 113, minZ: -31, maxZ: 33 } },
+    { id: 'rocket', name: 'Launch pad', short: 'Launch pad', from: 'campus', side: 'n', gap: 7.3, x: 0, z: 34.6, yaw: Math.PI, area: { minX: -36, maxX: 36, minZ: 35.2, maxZ: 105 } },
+    { id: 'ocean', name: 'Deep sea dock', short: 'Deep sea dock', from: 'campus', side: 'e', gap: 7.3, x: -38.6, z: 1, yaw: Math.PI / 2, area: { minX: -113, maxX: -39.2, minZ: -31, maxZ: 33 } },
+    // the first row north of the concourse, west to east
+    { id: 'body', name: 'Body hall', short: 'Body hall', from: 'concourse', side: 's', gap: 7.3, x: -37, z: -38.7, yaw: 0, area: { minX: -56, maxX: -18, minZ: -105, maxZ: -39.2 } },
+    { id: 'chem', name: 'Chemistry works', short: 'Chemistry works', from: 'concourse', side: 's', gap: 7.3, x: 3, z: -38.7, yaw: 0, area: { minX: -16, maxX: 22, minZ: -105, maxZ: -39.2 } },
+    { id: 'light', name: 'Light and sound hall', short: 'Light and sound', from: 'concourse', side: 's', gap: 7.3, x: 49, z: -38.7, yaw: 0, area: { minX: 30, maxX: 68, minZ: -105, maxZ: -39.2 } },
+    { id: 'power', name: 'Power station', short: 'Power station', from: 'concourse', side: 's', gap: 7.3, x: 91.5, z: -38.7, yaw: 0, area: { minX: 70, maxX: 113, minZ: -105, maxZ: -39.2 } },
+    // at the head of the avenue
+    { id: 'fair', name: 'Fun fair', short: 'Fun fair', from: 'avenue', side: 's', gap: 7.3, x: 26, z: -107.4, yaw: 0, area: { minX: -20, maxX: 72, minZ: -177, maxZ: -107.8 } },
+    // on the coast, at the west end of the concourse
+    { id: 'mangrove', name: 'Mangrove boardwalk and water works', short: 'Mangrove boardwalk', from: 'concourse', side: 'e', gap: 6, x: -57.3, z: -35.5, yaw: Math.PI / 2, area: { minX: -113, maxX: -57.6, minZ: -105, maxZ: -32.2 } },
   ],
   npcs: [
     { id: 'guide', name: 'Kai', role: 'Centre guide', x: 2.8, z: -8.2, yaw: -0.5 },

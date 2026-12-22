@@ -256,7 +256,7 @@ export const createBalanceRush: MiniFactory = (ctx, seed) => {
       else if (o && flashFor !== o) {
         flashFor = o;
         flash = o.balanced
-          ? { tone: 'right', text: `Balanced: the moments are equal. +${o.points} points` }
+          ? { tone: 'right', text: `Balanced: the clockwise moment equals the anticlockwise moment. +${o.points} points` }
           : { tone: 'wrong', text: `The ${o.turns} moment is larger, so the beam turns ${o.turns}.` };
       }
       const labels: SimLabel[] = running ? SIDES.map((k) => ({ id: k === mine ? 'mine' : 'fixed', position: top[k], text: `${w[k]} N`, sub: `${fmt(m.distance(k))} m from the pivot` })) : [];

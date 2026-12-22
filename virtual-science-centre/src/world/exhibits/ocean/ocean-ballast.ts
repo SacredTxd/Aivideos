@@ -17,7 +17,7 @@ export interface BallastView {
   depth: number;
   /** depths from oldest to newest, one every `traceStep` seconds; NaN where there is none yet */
   trace: ArrayLike<number>;
-  /** the resultant of the weight and the upward force of the water, in newtons: positive is downwards */
+  /** the resultant force on the submarine, in newtons: positive is downwards */
   resultant: number;
   state: BallastState;
   /** seconds hovered between the marks so far */
@@ -273,7 +273,7 @@ export function build(kit: ExhibitKit): Exhibit<BallastRig> {
     g.fillText(STATE[v.state], w - 18, 22);
     g.textAlign = 'left';
     g.fillStyle = '#8fb6d6';
-    g.fillText('RESULTANT OF WEIGHT AND UPWARD FORCE', 20, 420);
+    g.fillText('RESULTANT FORCE', 20, 420);
     const balanced = Math.abs(v.resultant) < 50;
     g.fillStyle = balanced ? '#7be39a' : '#ffffff';
     g.font = `800 34px ${FONT}`;

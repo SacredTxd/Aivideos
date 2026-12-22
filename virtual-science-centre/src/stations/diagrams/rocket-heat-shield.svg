@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="hs-t hs-d" font-family="inherit" font-size="13">
+  <title id="hs-t">A poor thermal conductor keeps the cabin cool</title>
+  <desc id="hs-d">Two tests side by side. In each, a hot block at 600 degrees Celsius touches one face of a tile and the cabin wall touches the other face. Through the copper tile, a good thermal conductor, energy is conducted quickly and the cabin wall reaches 600 degrees Celsius in 15 seconds. Through the ceramic fibre tile, a poor thermal conductor, very little energy is conducted and the cabin wall stays at about 31 degrees Celsius.</desc>
+  <defs>
+    <marker id="hs-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5451b"/></marker>
+  </defs>
+
+  <!-- copper -->
+  <text x="90" y="18" text-anchor="middle" fill="#14213a" font-weight="700">Copper tile</text>
+  <text x="90" y="34" text-anchor="middle" fill="#14213a" font-size="12">good thermal conductor</text>
+  <rect x="18" y="62" width="44" height="86" rx="3" fill="#e2561c"/>
+  <text x="40" y="100" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">hot</text>
+  <text x="40" y="114" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">block</text>
+  <rect x="62" y="62" width="40" height="86" fill="#c0703a" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="102" y="62" width="10" height="86" fill="#e2561c" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="112" y="56" width="50" height="98" rx="4" fill="#fbe3d6" stroke="#14213a" stroke-width="1.4"/>
+  <text x="137" y="109" text-anchor="middle" fill="#14213a" font-size="11">cabin</text>
+  <g stroke="#b5451b" stroke-width="5" marker-end="url(#hs-a)">
+    <path d="M66 82H96"/><path d="M66 105H96"/><path d="M66 128H96"/>
+  </g>
+  <text x="40" y="166" text-anchor="middle" fill="#b5451b" font-weight="700">600 °C</text>
+  <text x="130" y="172" text-anchor="middle" fill="#b5451b" font-weight="700">wall 600 °C</text>
+  <text x="90" y="194" text-anchor="middle" fill="#14213a" font-size="12">energy is conducted</text>
+  <text x="90" y="209" text-anchor="middle" fill="#14213a" font-size="12">through quickly</text>
+
+  <!-- ceramic fibre tile -->
+  <text x="270" y="18" text-anchor="middle" fill="#14213a" font-weight="700">Ceramic fibre tile</text>
+  <text x="270" y="34" text-anchor="middle" fill="#14213a" font-size="12">poor thermal conductor</text>
+  <rect x="198" y="62" width="44" height="86" rx="3" fill="#e2561c"/>
+  <text x="220" y="100" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">hot</text>
+  <text x="220" y="114" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">block</text>
+  <rect x="242" y="62" width="40" height="86" fill="#f4f1e8" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="282" y="62" width="10" height="86" fill="#cfd8e3" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="292" y="56" width="50" height="98" rx="4" fill="#e6f0f8" stroke="#14213a" stroke-width="1.4"/>
+  <text x="317" y="109" text-anchor="middle" fill="#14213a" font-size="11">cabin</text>
+  <path d="M248 105H274" stroke="#b5451b" stroke-width="1.4" marker-end="url(#hs-a)"/>
+  <text x="220" y="166" text-anchor="middle" fill="#b5451b" font-weight="700">600 °C</text>
+  <text x="310" y="172" text-anchor="middle" fill="#0b6f8c" font-weight="700">wall 31 °C</text>
+  <text x="270" y="194" text-anchor="middle" fill="#14213a" font-size="12">very little energy</text>
+  <text x="270" y="209" text-anchor="middle" fill="#14213a" font-size="12">is conducted through</text>
+
+  <text x="180" y="238" text-anchor="middle" fill="#14213a" font-size="12">Same size of tile, same hot block, 15 s of heating.</text>
+  <text x="180" y="254" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">The heat shield is a poor thermal conductor.</text>
+</svg>

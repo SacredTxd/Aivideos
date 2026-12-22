@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="bpea-t bpea-d" font-family="inherit" font-size="13">
   <title id="bpea-t">The colour of butterfly pea tea at different pH values</title>
-  <desc id="bpea-d">A pH scale from 2 to 11. Butterfly pea tea is pink at pH 3 and below, purple at pH 4 and 5, blue from pH 6 to 8, which includes neutral pH 7, and green from pH 9 to 11. Adding lime juice, an acid, lowers the pH. Adding sodium carbonate solution, an alkali, raises the pH.</desc>
+  <desc id="bpea-d">A pH scale from 2 to 11. Butterfly pea tea is pink at pH 3 and below, purple at pH 4 and 5, blue from pH 6 to 8, which includes neutral pH 7, and green from pH 9 to 11. Adding lime juice, an acid, lowers the pH. Adding sodium carbonate solution, which is alkaline, raises the pH.</desc>
   <defs>
     <marker id="bpea-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5451b"/></marker>
     <marker id="bpea-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
@@ -12,7 +12,7 @@
   <path d="M168 44H44" stroke="#b5451b" stroke-width="2.4" marker-end="url(#bpea-a)"/>
   <text x="106" y="38" text-anchor="middle" fill="#b5451b" font-weight="700" font-size="12">add lime juice (acid)</text>
   <path d="M192 44H316" stroke="#0b6f8c" stroke-width="2.4" marker-end="url(#bpea-b)"/>
-  <text x="254" y="38" text-anchor="middle" fill="#0b6f8c" font-weight="700" font-size="12">add an alkali</text>
+  <text x="254" y="38" text-anchor="middle" fill="#0b6f8c" font-weight="700" font-size="12">add sodium carbonate solution</text>
 
   <!-- the pH scale: one cell for each whole number from 2 to 11 -->
   <g stroke="#ffffff" stroke-width="1.5">
@@ -46,6 +46,6 @@
   <!-- what happens on the bench -->
   <rect x="24" y="188" width="312" height="62" rx="8" fill="#f1ecdf"/>
   <text x="36" y="207" fill="#14213a"><tspan font-weight="700" fill="#b5451b">More acid</tspan>, lower pH: blue → purple → pink</text>
-  <text x="36" y="225" fill="#14213a"><tspan font-weight="700" fill="#0b6f8c">Alkali</tspan>, pH above 7: blue → green</text>
+  <text x="36" y="225" fill="#14213a"><tspan font-weight="700" fill="#0b6f8c">Alkaline</tspan>, pH above 7: blue → green</text>
   <text x="36" y="242" fill="#5b6577" font-size="12">The exact pH of each change depends on the tea.</text>
 </svg>

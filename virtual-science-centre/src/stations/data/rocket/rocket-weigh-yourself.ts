@@ -29,7 +29,7 @@ export const station: Station = {
   sim: 'rocket-weigh-yourself',
   tryIt: 'Carry the 5 kg mass into each bay. Hang it on the newton meter, then set it on the beam balance. Fill the results board and find out which reading changes.',
   explain: [
-    'Mass is the amount of matter in an object, measured in kilograms. It stays the same wherever the object is. The beam balance compared the mass with standard masses, and gravity pulled on both pans alike, so it read 5.0 kg in every bay.',
+    'Mass is the amount of matter in an object, measured in kilograms. It stays the same wherever the object is. The beam balance compared the mass with standard masses, and gravity pulled equally on each kilogram on both pans, so it read 5.0 kg in every bay.',
     'Weight is the gravitational force acting on an object, measured in newtons: W = mg, where g is the gravitational field strength, the gravitational force on each kilogram.',
     'Gravitational field strength is 10 N/kg on Earth, about 1.6 N/kg on the Moon and about 3.7 N/kg on Mars. So the 5.0 kg mass has a weight of 50 N on Earth, 8.0 N on the Moon and 18.5 N on Mars. The newton meter measures force, so its reading changed from bay to bay.',
     'It is the same for you. A student of mass 50 kg has a weight of 500 N on Earth. On the Moon the student still has a mass of 50 kg, but a weight of only 80 N.',

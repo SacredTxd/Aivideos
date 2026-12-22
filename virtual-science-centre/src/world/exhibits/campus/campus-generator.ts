@@ -110,8 +110,9 @@ export function build(kit: ExhibitKit): Exhibit<GeneratorRig> {
     c.font = `700 ${h * 0.11}px ${BODY}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    for (let i = -4; i <= 4; i++) {
-      const a = -Math.PI / 2 + (i / 4) * (Math.PI / 4);
+    // the scale runs from -5 V to +5 V (GENERATOR.fullScale), numbered every 2 V
+    for (let i = -5; i <= 5; i++) {
+      const a = -Math.PI / 2 + (i / 5) * (Math.PI / 4);
       const long = i % 2 === 0;
       c.beginPath();
       c.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
