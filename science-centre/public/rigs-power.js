@@ -17,7 +17,7 @@ export function powerRigs(kit,outside){
     out.house={g,cam:()=>[V(0,1.95,3.75),V(0,1.55,0)],hands:[...sw.map((b,i)=>b.hand('s'+i,i?'Parallel switch':'Series switch',()=>{st.sw[i]=1-st.sw[i];})),...lamp.map((o,i)=>carry(g,'l'+i,['Series lamp 1','Series lamp 2','Upstairs lamp','Downstairs lamp'][i],o,[['in',S4[i]],['out',V([-1.35,-.95,.35,.75][i],.9,.34)]],to=>{st.in[i]=to==='in'?1:0;},{r:.16,hy:.06,quiet:i%2>0}))],
       reset(){Object.assign(st,{sw:[0,0],in:[1,1,1,1],a:0,s:0,p:0,h:0});},
       step(dt){const c=cur();st.h=st.sw[0]&&st.sw[1]&&st.in.every(Boolean)?st.h+dt:0;if(st.h>1)st.a=1;if(st.a&&st.sw[0]&&st.in[0]+st.in[1]===1)st.s=1;if(st.a&&st.sw[1]&&st.in[2]+st.in[3]===1)st.p=1;lamp.forEach((o,i)=>{const b=(c.v[i]/6)**2,t=o.g.material;t.emissiveIntensity=lerp(t.emissiveIntensity,b*2.2,ease(dt,10));t.color.set(mixC('#5a5038','#fff0b0',b));o.h.material.opacity=lerp(o.h.material.opacity,b*.34,ease(dt,10));o.h.visible=o.h.material.opacity>.01;});sw.forEach((b,i)=>{b.in(st.sw[i]);});ls(dt,c.s*.9,1);lp.forEach((f,i)=>f(dt,c.p[i]*.9,1));},
-      read:()=>{const c=cur();return [['Series: current from the battery',`${f1(c.s)} A`],['Each series lamp',`${num(c.s*6)} V`],['Parallel: current from the battery',`${f1(c.p[0]+c.p[1])} A`],['Each parallel lamp',c.p[0]||c.p[1]?'6 V':'0 V']];},
+      read:()=>{const c=cur();return [['Series current',`${f1(c.s)} A`],['Each series lamp',`${num(c.s*6)} V`],['Parallel current',`${f1(c.p[0]+c.p[1])} A`],['Each parallel lamp',c.p[0]||c.p[1]?'6 V':'0 V']];},
       done:[()=>st.a,()=>st.s&&st.p],
       tags:[...X.map((x,i)=>[V(x+.5,.68,.55),()=>st.sw[i]?'On':'Switch']),...X.map(x=>[V(x,Y0-.12,.1),()=>'6 V battery']),[V(X[0],1.5,0),()=>st.sw[0]&&!cur().s?'Circuit broken':'']]};
   }

@@ -817,12 +817,12 @@ function enterLab(id){
   leaveLab();const rig=rigs[id],d=LABS[id];rig.dressUp?.();rig.reset();hands.start(rig);const was=!!S.checks[id]?.ok;lab={id,rig,d,sel:-1,ok:d.tasks.map(()=>false),was,turn:0,tick:0,from:cam.position.clone(),look:cam.position.clone().sub(ray),in:0};
   document.body.classList.remove('game');$('#lgame').hidden=!GAMES[id];$('#lgame').textContent=GAMES[id]?`Play ${GAMES[id].name}`:'';$('#lhelp').textContent=HELP;
   $('#lq').textContent=d.q;$('#ltasks').innerHTML='';d.tasks.forEach(t=>{const li=document.createElement('li');li.textContent=t;$('#ltasks').append(li);});
-  $('#lctl').innerHTML=rig.hands.map((h,i)=>`<button class="chip" data-h="${i}"><kbd>${i+1}</kbd>${h.label}</button>`).join('');$('#lctl').classList.toggle('many',rig.hands.length>6);
+  $('#lctl').innerHTML=rig.hands.map((h,i)=>`<button class="chip" data-h="${i}"><kbd>${i+1}</kbd>${h.label}</button>`).join('');$('#lctl').classList.toggle('many',rig.hands.length>5);
   document.body.classList.add('lab');open_('lab');labMarks();$('#lctl button')?.focus();
 }
 function leaveLab(){if(!lab)return;cam.zoom=1;document.body.classList.remove('lab','game','playing');$('#count').hidden=true;cam.clearViewOffset();cam.updateProjectionMatrix();const old=lab.rig;hands.stop();old.off?.();lab=null;old.step(0);for(const e of [...tagEls,...markEls])e.hidden=true;P.d=.01;}
 function choose(i){if(lab&&lab.rig.hands[i]){lab.sel=i;labMarks();$(`#lctl [data-h="${i}"]`)?.focus();}}
-function labMarks(){for(const e of $$('#lctl [data-h]')){const i=+e.dataset.h,h=lab.rig.hands[i];e.setAttribute('aria-pressed',String(lab.sel===i));e.setAttribute('aria-disabled',String(!!h.lock?.()));e.hidden=!!((h.tuck||lab.rig.hands.length>6)&&h.lock?.());}}
+function labMarks(){for(const e of $$('#lctl [data-h]')){const i=+e.dataset.h,h=lab.rig.hands[i];e.setAttribute('aria-pressed',String(lab.sel===i));e.setAttribute('aria-disabled',String(!!h.lock?.()));e.hidden=!!((h.tuck||lab.rig.hands.length>5)&&h.lock?.());}}
 // the buttons under the exhibit do the same job as working the part by hand
 $('#lctl').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h,h=lab.rig.hands[i];lab.sel=i;if(h.kind!=='turn'&&h.kind!=='pull')hands.key(h,1);labMarks();});
 function labKey(e){ // number keys pick a part, arrow keys work it
@@ -838,7 +838,7 @@ function enterGame(id){
     step(dt){base.step(dt);if(gm.ph==='play'||gm.ph==='over')pl.step(dt);},off(){pl.stop();base.off?.();base.reset();}};
   hands.start(rig);lab={id,rig,pl,game:gm,d:{q:G.name,tasks:G.rules},sel:-1,ok:[],was:false,turn:0,tick:0,from:cam.position.clone(),look:cam.position.clone().sub(ray),in:0};
   $('#lq').textContent=G.name;$('#lhelp').textContent=HELP;$('#lgame').hidden=true;rules(G.rules);
-  $('#lctl').innerHTML=rig.hands.map((h,i)=>`<button class="chip" data-h="${i}"><kbd>${i+1}</kbd>${h.label}</button>`).join('');$('#lctl').classList.toggle('many',rig.hands.length>6);
+  $('#lctl').innerHTML=rig.hands.map((h,i)=>`<button class="chip" data-h="${i}"><kbd>${i+1}</kbd>${h.label}</button>`).join('');$('#lctl').classList.toggle('many',rig.hands.length>5);
   document.body.classList.add('lab','game');open_('lab');labMarks();$('#lnext').disabled=false;$('#lnext').textContent='Start';$('#lnext').focus();
 }
 function rules(l){$('#ltasks').innerHTML='';for(const t of l){const li=document.createElement('li');li.textContent=t;$('#ltasks').append(li);}}

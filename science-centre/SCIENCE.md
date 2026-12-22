@@ -1,8 +1,8 @@
 # Science check
 
-Every explanation, number, question and answer in the 35 exhibits was checked against the build brief, worked through again, and compared with outside sources where it states a fact about the world. This list is for the owner's final check.
+Every explanation, number, question and answer in the 63 exhibits was worked through again, and compared with outside sources where it states a fact about the world, apart from the points marked below. The first 35 exhibits were also checked against the build brief. The other 28 are not in the brief, so their wording, tasks and questions are new and need the owner's eye most. This list is for the owner's final check.
 
-**Result:** no statement in the brief was found to be wrong. Three values are less certain than the rest, two wordings differ from the brief, one station is new, and some models are simplified. All of these are listed below.
+**Result:** no statement in the brief was found to be wrong. Some values are less certain than the rest, two wordings differ from the brief, 29 stations are new, and some models are simplified. All of these are listed below.
 
 ## Please look at these first
 
@@ -11,6 +11,10 @@ Every explanation, number, question and answer in the 35 exhibits was checked ag
 3. **Generator and motor (not in the brief).** Turning one machine and watching a second, wired to it, follow is standard physics for alternating current machines. No single published source was found for this exact exhibit. The motor half is labelled as beyond the syllabus. The K323 wording for the generator half has not been compared with the syllabus document.
 4. **Red light.** The brief says red light is absorbed "within the first few metres". The station says "within the first 10 m or so", which matches the ocean science sources better.
 5. **Ocean heat.** The brief says "more than 90%". The station says "about 90%", as NASA does. Both figures are in use.
+6. **The 28 new stations.** They cover the human body, chemistry, light, sound and waves, and the power station. They were written from the usual O-level treatment of each topic. They have not been compared line by line with the K323, K324 and K325 syllabus documents.
+7. **Boiling ranges of the crude oil fractions.** Below 25, 25 to 75, 150 to 240, 240 to 350 and above 350 °C are rounded textbook ranges. No outside source was found for these exact numbers, and textbooks differ. The 75 to 150 °C gap is naphtha, which is left out.
+8. **Oxygen in kilopascals.** The air sac station shows levels in kPa and says that students only need to know which is higher.
+9. **The live wire station.** Students use a test hand to show that a faulty toaster gives a shock. The text says to try this only on a model. Please check that you are happy with it for your classes.
 
 ## Values and where they were checked
 
@@ -33,6 +37,13 @@ Every explanation, number, question and answer in the 35 exhibits was checked ag
 | Vent | Water hotter than 350 °C does not boil at depth, bacteria use chemicals | NOAA, Woods Hole |
 | Pandan | The scent evaporates and is released when the leaf is crushed | Published research on 2-acetyl-1-pyrroline |
 | Pond | Tadpoles eat algae, fish eat tadpoles, kingfishers eat fish | University of St Andrews, Lee Kong Chian Natural History Museum, PUB |
+| Beating heart | 70 cm³ a beat, about 5 litres a minute at rest | University of Nottingham, NCBI Bookshelf |
+| Flame colours | Lithium red, sodium yellow, potassium lilac, calcium orange-red, copper(II) blue-green | Royal Society of Chemistry |
+| Invisible light | Wavelength ranges of the seven parts, all approximate. NASA puts the radio and microwave border at 0.1 m. The station uses 1 m, which is also common | NASA Goddard |
+| Catch the wind | Singapore's average wind speed is about 2 to 3 m/s | Energy Market Authority |
+| Toaster | 230 V mains. Brown live, blue neutral, green and yellow earth (drawn plain green here) | HDB |
+| Radiation | Paper stops alpha, 2 to 4 mm of aluminium stops beta, lead only weakens gamma | Japan Ministry of the Environment, Harvard |
+| Blanket of gas | −18 °C without a greenhouse effect, 15 °C with it | NASA |
 
 ## Worked answers
 
@@ -53,6 +64,22 @@ Every explanation, number, question and answer in the 35 exhibits was checked ag
 | Ocean warming | 2 × 4200 × 5 = 42 000 J |
 | Seesaw | 300 × 1.0 = 150 × 2.0 = 300 N m |
 | Swing | 40 × 10 × 0.80 = 320 J |
+| Folded intestine | 60 ÷ 10 = 6 times |
+| Beating heart | 70 × 70 = 4900 cm³ a minute |
+| Titration | 0.100 × 25.0 ÷ 1000 = 0.00250 mol, ÷ 0.0200 dm³ = 0.125 mol/dm³ |
+| Splitting water | 30 ÷ 2 = 15 cm³ of oxygen |
+| Reaction race | 0.00250 × 24 000 = 60 cm³ |
+| Ink detective | 6.0 ÷ 8.0 = 0.75 |
+| Mirror | 90 − 30 = 60° |
+| Trapped light | sin c = 1 ÷ 1.5, c = 41.8° |
+| Lens bench | Same size at 2f: 2 × 15 = 30 cm |
+| Seeing sound | 1 ÷ 0.0050 = 200 Hz |
+| Ripple tank | 8.0 × 3.0 = 24 cm/s |
+| Two houses | Lamps of 6 Ω on 6 V. Series: 6 ÷ 12 = 0.5 A and 3 V each. Parallel: 1.0 A each, 2.0 A in all. Question: 0.4 + 0.4 = 0.8 A |
+| Wind | ½mv² gives 4 times, mass each second gives 2 times, so 8 times: 30 W to 240 W. Question: 240 ÷ 600 = 40% |
+| Transformer | 12 × 200 ÷ 100 = 24 V. Question: 230 × 50 ÷ 500 = 23 V |
+| Radiation | 340 − 20 = 320 counts a minute |
+| Half-life | 18 ÷ 6 = 3 half-lives, 800 → 400 → 200 → 100 |
 
 ## Where the models are simplified
 
@@ -85,13 +112,45 @@ Every explanation, number, question and answer in the 35 exhibits was checked ag
 - In the pandan station the air is still, time is speeded up, and the effect of temperature is made larger so that it can be seen. The station says this.
 - The pond has one food chain. Real ponds have many links, and the station says so.
 
+**Human body**
+
+- The percentages in the small intestine, the oxygen levels at the air sac and all speeds are model values.
+- The heart leaves out the second set of valves, at the start of each artery, and says so. With the valve propped open, exactly half of each beat leaks back.
+- The reflex is slowed down a lot, and the station says so.
+
+**Chemistry lab**
+
+- Hydrogen and oxygen collect in exactly a 2 : 1 ratio. Real results differ a little because oxygen dissolves slightly.
+- In the reaction race, crushing makes the reaction 3 times faster, doubling the concentration 2 times faster, and each 10 °C about 2 times faster. The last is a rough rule.
+- The tower leaves out naphtha and lubricating oil, and says so.
+
+**Light, sound and waves**
+
+- The prism spreads the colours much more than real glass does, and the station says so.
+- The fibre is far thicker than a real one, so it leaks at a much wider bend. The station says so.
+- The lens is treated as thin, with a focal length of 20 cm.
+- The string's frequency is 220 × 60 ÷ length in cm. Its tension stays the same.
+- Ripples move at 24 cm/s in the deep part and 14 cm/s over the glass. These are model values, shown in slow motion.
+
+**Power station**
+
+- Each lamp is a fixed 6 Ω resistor, and the station says so.
+- The turbine catches power in proportion to the cube of the wind speed, and to the cube of the cosine of the angle it is turned away. The second rule is a rough one.
+- The transformer is ideal, and the short pulse when d.c. is switched on or off is left out. The station says so.
+- Counts a minute are model values: 600 with no sheet, 20 for background. The aluminium lets 96% of gamma through and the lead 28%. Alpha would not cross this much air in reality, and the station says so.
+- The greenhouse model uses its own temperatures (22 °C rising to 30 °C) and exaggerates the amount of gas. The station says that a real atmosphere does not trap heat the way a glass dome does.
+
 **Mini-games**
 
 - Balance it uses moment = force × perpendicular distance from the pivot, with the beam balanced on its own. Every load balances with the 300 N crate at a whole number of 0.1 m marks. Worked example: 450 N at 1.2 m gives 540 N m, so the crate goes at 540 ÷ 300 = 1.8 m.
 - Find the seabed uses depth = 1500 × echo time ÷ 2, the same as the sonar station. Every depth is a multiple of 75 m, so the echo time shown to 0.1 s gives the exact answer. Worked example: 2.6 s gives 1500 × 2.6 ÷ 2 = 1950 m.
 - Hold the depth uses the same model submarine as the ballast station.
 - Moon landing uses a 2000 kg lander where g = 1.6 N/kg, so its weight is 3200 N. Resultant force = weight − thrust, and acceleration = resultant force ÷ mass. The mass stays the same as fuel burns, which is not true of a real lander. The thrust goes up to 8000 N. Fuel use is a model value, proportional to thrust. There is no air on the Moon, so there is no air resistance.
+- Keep the beat runs from 70 beats a minute at rest to 160 in the sprint, then back to 75.
+- End point uses the same titration as the bench, with a new volume of acid for each flask.
+- Beam maze uses the law of reflection. Mirrors turn in steps of 22.5°, so the beam turns in steps of 45°.
+- Keep the lights on uses model values: up to 320 MW from wind, 360 MW from hydroelectric power and 700 MW from gas, and a made-up demand curve with an evening peak. Singapore has no hydroelectric power station, so the island is not meant to be Singapore.
 
 ## Marked as beyond the syllabus
 
-Upthrust, the way gas volume depends on pressure, absorption of light by colour, shields that burn away, food made from chemicals at vents, and the a.c. motor.
+Upthrust, the way gas volume depends on pressure, absorption of light by colour, shields that burn away, food made from chemicals at vents, the a.c. motor, flame tests, and splitting light into colours.
