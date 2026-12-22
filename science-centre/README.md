@@ -1,6 +1,6 @@
 # Virtual science centre
 
-A 3D science museum on an island. Students join a class with a code and a nickname, design a character, explore, finish quests and stations, and race classmates in the island dash. The yellow door at the back of the museum opens the Aviation hangar, where six hands-on stations sit in and around an airliner.
+A 3D science museum on an island. Students join a class with a code and a nickname, design a character, explore, finish quests and stations, and race classmates in the island dash. The yellow door at the back of the museum opens the Aviation hangar, where nine hands-on stations sit in and around an airliner.
 
 ## Run it
 
@@ -27,6 +27,10 @@ TEACHER_INVITE="a long private phrase" npm start
 
 The site must be served over https, because sign-in cookies are only sent over a secure connection. Run one copy of the server, since the database is a single file.
 
+## Phones, tablets and laptops
+
+The same site runs in the browser on all of them, with nothing to install. Phones and tablets get an on-screen stick, a jump button and larger panels, upright or sideways. Phones start in light graphics. On a phone, "Add to Home Screen" opens the site without the browser bars, but only the hosted site, not a preview link. It needs a browser with WebGL 2: Chrome, Edge or Firefox from the last few years, or Safari 15.4 or later.
+
 ## What is stored
 
 - Teachers: username and a scrambled (scrypt) password.
@@ -40,7 +44,7 @@ Teachers keep their own list of which student has which nickname, away from the 
 - `public/game.js`: world, movement, quests, stations, character creator, island dash
 - `public/stations.js`: all hangar station wording, diagrams and questions. Edit this file to change the text or the answers.
 - `public/hangar.js`: the hangar, airliner and cabin
-- `public/rigs.js`: the six working exhibits
+- `public/rigs.js`: the nine working exhibits
 - `public/avatar.js`, `public/names.js`: character choices and nicknames, shared by the page and the server
 - `public/account.js`: sign-in screens, teacher page, saving
 - `public/demo.js`: pretend server, used only when the page runs without the real one
@@ -57,4 +61,7 @@ The stations follow the owner's brief. Some values in the models are simplified 
 - Drag is proportional to speed squared, and time runs ten times faster at the engine station so that it settles in seconds.
 - The pushes that make the pure metal (24%) and the alloy (82%) slide are for comparison only.
 - The blood oxygen gauge shows the direction of the change, not a medical value.
+- The wing model gives each wing 400 kN of lift acting 6 m from the root (2400 kN m) and up to 120 kN of fuel acting 5 m from it. The wing's own weight is left out, and the bending is drawn larger than life.
+- Cabin pressure at the ear station rises evenly from 75 to 101 kPa during the descent.
+- The burner treats 100% as just enough oxygen for complete combustion. Its energy gauge shows only more or less.
 - The oxygen counts (21 molecules in a breath at sea level) stand for the 21% share.

@@ -6,6 +6,7 @@ import {mkdirSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {randomBytes,randomInt,scrypt,timingSafeEqual,createHash} from 'node:crypto';
 import {promisify} from 'node:util';
+import {gzip} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {dirname,join,extname,normalize} from 'node:path';
 import {cleanAvatar} from './public/avatar.js';
@@ -108,6 +109,7 @@ export function createApp({dbPath=':memory:',invite='',secure=true,trustProxy=fa
     'POST student/delete'(c,b){const s=ownStudent(c,b.id);run("DELETE FROM sessions WHERE kind='student' AND uid=?",s.id);run('DELETE FROM students WHERE id=?',s.id);return {ok:true};}
   };
   const read=req=>new Promise((ok,bad)=>{let n=0;const a=[];req.on('data',d=>{n+=d.length;if(n>16384){bad(new Refuse(413,'That is too much data.'));req.destroy();}else a.push(d);});req.on('end',()=>{try{const v=JSON.parse(Buffer.concat(a).toString()||'{}');ok(v&&typeof v==='object'?v:{});}catch(e){bad(new Refuse(400,'That request could not be read.'));}});req.on('error',bad);});
+  const zipped=new Map(); // compressed copies of the page files, so phones download about a quarter as much
   const server=createServer(async(req,res)=>{
     const head={'content-security-policy':CSP,'x-content-type-options':'nosniff','referrer-policy':'same-origin'};
     try{
@@ -121,7 +123,10 @@ export function createApp({dbPath=':memory:',invite='',secure=true,trustProxy=fa
       }
       if(req.method!=='GET'&&req.method!=='HEAD')no(405,'Not allowed.');
       const file=normalize(join(PUBLIC,path==='/'?'index.html':path));if(!file.startsWith(PUBLIC+'/')||!MIME[extname(file)])no(404,'Not found.');
-      const data=await readFile(file).catch(()=>no(404,'Not found.'));res.writeHead(200,{...head,'content-type':MIME[extname(file)],'cache-control':'no-cache'});res.end(req.method==='HEAD'?undefined:data);
+      const data=await readFile(file).catch(()=>no(404,'Not found.'));const h={...head,'content-type':MIME[extname(file)],'cache-control':'no-cache',etag:`"${sha(data).slice(0,24)}"`,vary:'accept-encoding'};
+      if(req.headers['if-none-match']===h.etag){res.writeHead(304,h);return res.end();} // already on the student's device
+      let out=data;if(/\bgzip\b/.test(req.headers['accept-encoding']||'')&&/html|javascript|css|svg/.test(h['content-type'])){out=zipped.get(h.etag);if(!out){out=await promisify(gzip)(data);zipped.set(h.etag,out);}h['content-encoding']='gzip';}
+      res.writeHead(200,h);res.end(req.method==='HEAD'?undefined:out);
     }catch(e){
       if(!(e instanceof Refuse)&&!(e instanceof URIError))console.error(e);if(res.headersSent)return res.end();
       res.writeHead(e.status||(e instanceof URIError?400:500),{...head,'content-type':'application/json'});res.end(JSON.stringify({error:e instanceof Refuse?e.message:'Something went wrong on the server. Try again.',...e.extra}));

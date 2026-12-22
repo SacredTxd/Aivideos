@@ -53,3 +53,7 @@ test('hangar results are saved and the teacher sees them, and made-up stations a
   const {c,k}=await teacher('una'),j=await join(k,'Calm Heron 44');
   await api(j.c,'PUT','save',{stage:0,got:[],stamps:['hole','crew','nope'],checks:{hole:{tries:3,ok:1},belt:{tries:2,ok:0},nope:{tries:1,ok:1}}});
   const s=(await api(c,'GET','classes')).classes[0].students[0];assert.equal(s.stamps,2);assert.deepEqual(Object.keys(s.checks).sort(),['belt','hole']);assert.equal(s.checks.hole.ok,1);assert.equal(s.checks.belt.tries,2);});
+test('page files are compressed, and not sent again when the device already has them',async()=>{
+  const r=await fetch(base+'/three.module.min.js',{headers:{'accept-encoding':'gzip'}}),n=(await r.arrayBuffer()).byteLength;assert.equal(r.headers.get('content-encoding'),'gzip');assert.ok(n>600000);
+  const again=await fetch(base+'/three.module.min.js',{headers:{'if-none-match':r.headers.get('etag')}});assert.equal(again.status,304);
+  const plain=await fetch(base+'/',{headers:{'accept-encoding':'identity'}});assert.equal(plain.headers.get('content-encoding'),null);assert.match(await plain.text(),/^<!DOCTYPE html>/);});

@@ -5,11 +5,14 @@ export const HOME=[24,14],GUIDE=[15.5,14.5],START=[21.5,14];
 export const inCabin=p=>p.y>FY-.3&&p.y<FY+1&&Math.abs(p.x)<2.05&&p.z>Z0&&p.z<Z1;
 const rowZ=i=>-6.9+i*ROW,ROWS=17;
 // rows left out to make room for the exhibits, as [side, first row, last row]
-const GAPS=[[-1,10,12],[1,6,7],[-1,3,5]];
+const GAPS=[[-1,10,12],[1,6,7],[-1,3,5],[1,12,14]];
 export const SPOTS={ // [x, floor height, z, turn] for each exhibit, and where its ring sits
   hole:{at:[-1.12,FY,rowZ(12)-.05,Math.PI],ring:[-1.1,rowZ(10)+.1],r:.5},
   fog:{at:[1.42,FY,rowZ(6)+.46,-Math.PI/2],ring:[.95,rowZ(6)+.46],r:.5},
   mask:{at:[-1.3,FY,rowZ(4),Math.PI/2],ring:[-.42,rowZ(4)],r:.45},
+  ears:{at:[1.4,FY,rowZ(13),-Math.PI/2],ring:[.6,rowZ(13)],r:.45},
+  wing:{at:[13.6,0,1.4,0],ring:[13.6,4.4]},
+  burn:{at:[-9,0,-13.4,0],ring:[-9,-10.4]},
   engine:{at:[-10,0,3.6,-Math.PI/2],ring:[-13.2,3.6]},
   belt:{at:[-19.4,0,-1,-Math.PI/2],ring:[-22,-12]},
   alloy:{at:[15,0,-14,0],ring:[15,-10.6]}};
@@ -116,7 +119,7 @@ export function buildHangar(k,B){
   for(let i=0;i<(lo?1500:9000);i++){c.globalAlpha=.05+rnd()*.07;c.fillStyle=rnd()<.5?'#fff':'#3a3a38';c.beginPath();c.arc(rnd()*N,rnd()*N,(1+rnd()*(rnd()<.05?26:5))*N/2048,0,7);c.fill();}
   c.globalAlpha=.5;c.strokeStyle='#5c5a55';c.lineWidth=N/900;for(let v=-40;v<=40;v+=5){c.beginPath();c.moveTo(X(v),0);c.lineTo(X(v),N);c.moveTo(0,X(v));c.lineTo(N,X(v));c.stroke();}
   c.globalAlpha=1;c.strokeStyle='#e0ae2b';c.lineWidth=.22*q;c.beginPath();c.moveTo(X(0),X(-20));c.lineTo(X(0),N);c.stroke();c.strokeStyle='#e9e6dc';c.lineWidth=.14*q;c.setLineDash([.9*q,.6*q]);c.strokeRect(X(-18),X(-20.5),36*q,42*q);c.setLineDash([]);
-  c.fillStyle='#2c6e78';c.globalAlpha=.85;for(const [a,b,w,h] of [[-24.4,-17,4.4,33],[9.6,-19.5,10.8,10]]){c.beginPath();c.roundRect(X(a),X(b),w*q,h*q,.6*q);c.fill();}c.globalAlpha=1;
+  c.fillStyle='#2c6e78';c.globalAlpha=.85;for(const [a,b,w,h] of [[-24.4,-17,4.4,33],[9.6,-19.5,10.8,10],[10.6,-.6,6,6.4],[-12,-15.4,6,6.4]]){c.fillRect(X(a),X(b),w*q,h*q);}c.globalAlpha=1;
   const ft=new T.CanvasTexture(cv);ft.colorSpace=T.SRGBColorSpace;ft.anisotropy=8;const fl=new T.Mesh(new T.PlaneGeometry(80,80).rotateX(-Math.PI/2),mk({map:ft,rough:.42}));fl.receiveShadow=true;world.add(fl);
   const gr=new T.Mesh(new T.PlaneGeometry(900,900,1,1).rotateX(-Math.PI/2),mk({color:kc('g2'),rough:1}));gr.position.y=-.06;world.add(gr);
   B.box('matte','#6d6c68',400,.04,34,0,-.02,92);for(let i=-9;i<10;i++)B.box('matte','#e9e6dc',11,.02,.7,i*20,.01,92);for(const s of [-1,1])B.box('matte','#e9e6dc',400,.02,.4,0,.01,92+s*15);

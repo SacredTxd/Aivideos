@@ -1,4 +1,4 @@
-// The six working exhibits. Each one returns:
+// The nine working exhibits. Each one returns:
 //   cam   where the camera stands, in the exhibit's own space: () => [position, target]
 //   ctl   its controls: {id: {min, max, step, val, unit}} for a slider, {id: {on}} for a switch, {id: {press}} for a button
 //   set   reacts to a control, step(dt,t) runs it, read() gives the live figures, done[i]() says if task i is met
@@ -17,16 +17,16 @@ export function buildRigs(k){
   const pane=(g,geo,x,y,z,op=.3,col='#a9d3e4')=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:col,transparent:true,opacity:op,roughness:.05,metalness:0,side:T.DoubleSide,depthWrite:false}));m.position.set(x,y,z);m.renderOrder=3;g.add(m);return m;};
   // force arrow along ±x that grows with the force
   const arrow=(g,col,w=.035)=>{const a=new T.Group(),m=new T.MeshBasicMaterial({color:col,depthTest:false,transparent:true}),s=new T.Mesh(new T.CylinderGeometry(w,w,1,12).rotateZ(-Math.PI/2).translate(.5,0,0),m),h=new T.Mesh(new T.ConeGeometry(w*2.6,w*5.5,16).rotateZ(-Math.PI/2).translate(w*2.75,0,0),m);s.renderOrder=h.renderOrder=8;a.add(s,h);g.add(a);
-    a.put=(x,y,z,len)=>{const l=Math.abs(len);a.visible=l>w*3&&(k.live(g)||k.live(g.parent));a.position.set(x,y,z);a.rotation.y=len<0?Math.PI:0;const q=Math.max(.001,l-w*5.5);s.scale.x=q;h.position.x=q;};return a;};
+    a.put=(x,y,z,len)=>{const l=Math.abs(len);a.visible=l>w*3&&k.live(g);a.position.set(x,y,z);a.rotation.set(0,len<0?Math.PI:0,0);const q=Math.max(.001,l-w*5.5);s.scale.x=q;h.position.x=q;};a.up=(x,y,z,len)=>{a.put(x,y,z,Math.abs(len));a.rotation.z=len<0?-Math.PI/2:Math.PI/2;};return a;};
   // gas particles bouncing in a box
   const gas=(g,n,b,col,size)=>{const p=new Float32Array(n*3),v=new Float32Array(n*3),geo=new T.BufferGeometry();for(let i=0;i<n*3;i++){const a=i%3;p[i]=lerp(b[a*2],b[a*2+1],k.rand());v[i]=(k.rand()-.5)*.9;}geo.setAttribute('position',new T.BufferAttribute(p,3));
     const m=new T.Points(geo,new T.PointsMaterial({color:col,size,map:new T.CanvasTexture(spr),alphaTest:.5,sizeAttenuation:true}));m.frustumCulled=false;g.add(m);
-    return {n:c=>geo.setDrawRange(0,Math.round(clamp(c,0,n))),step(dt,ball){m.material.size=size*(k.live(g)||k.live(g.parent)?k.cam.zoom:1);for(let i=0;i<n;i++){for(let a=0;a<3;a++){const j=i*3+a;p[j]+=v[j]*dt;if(p[j]<b[a*2]){p[j]=b[a*2];v[j]=Math.abs(v[j]);}else if(p[j]>b[a*2+1]){p[j]=b[a*2+1];v[j]=-Math.abs(v[j]);}}
+    return {n:c=>geo.setDrawRange(0,Math.round(clamp(c,0,n))),step(dt,ball){m.material.size=size*(k.live(g)?k.cam.zoom:1);for(let i=0;i<n;i++){for(let a=0;a<3;a++){const j=i*3+a;p[j]+=v[j]*dt;if(p[j]<b[a*2]){p[j]=b[a*2];v[j]=Math.abs(v[j]);}else if(p[j]>b[a*2+1]){p[j]=b[a*2+1];v[j]=-Math.abs(v[j]);}}
       if(ball){const j=i*3,r=Math.hypot(p[j],p[j+1],p[j+2]);if(r>ball){const q=[p[j]/r,p[j+1]/r,p[j+2]/r],d=v[j]*q[0]+v[j+1]*q[1]+v[j+2]*q[2];if(d>0)for(let a=0;a<3;a++)v[j+a]-=2*d*q[a];for(let a=0;a<3;a++)p[j+a]=q[a]*ball;}}}geo.attributes.position.needsUpdate=true;}};};
   // a lever the student can drag; its angle follows the control
   const lever=(g,x,y,z,s=1,col=RD)=>{const h=new T.Group();h.position.set(x,y,z);h.scale.setScalar(s);fixed(h,b=>{b.box('m','#30383c',.2,.1,.34,0,0,0);b.box('m','yellow',.05,.012,.3,0,.052,0);});const a=new T.Group();me(a,new T.CylinderGeometry(.018,.022,.34,10).translate(0,.17,0),'metal',{metal:.8,rough:.3});me(a,new T.SphereGeometry(.055,lo?10:20,lo?8:14),col,{rough:.25},0,.36,0);const hit=new T.Mesh(new T.SphereGeometry(.17,8,6),new T.MeshBasicMaterial({visible:false}));hit.position.y=.3;a.add(hit);h.add(a);g.add(h);a.to=f=>a.rotation.x=lerp(.75,-.75,f);return a;};
   const stand=(id,text,x,z,ry=0)=>{const g=place(id),h=1.15;fixed(g,b=>{b.cyl('metal','metal',.03,.03,h,x,h/2,z);b.cyl('m','dark',.2,.24,.05,x,.025,z);});const s=new T.Group();s.position.set(x,h+.25,z);s.rotation.set(-.35,ry,0,'YXZ');g.add(s);k.plaque(s,text,1.15,.46,[0,0,.02],0,0,'#12444d','#fff',2);return g;};
-  const f1=v=>v.toFixed(1),num=(v,d=0)=>v.toLocaleString('en-GB',{maximumFractionDigits:d,minimumFractionDigits:d}).replace(/,/g,' ');
+  const f1=v=>v.toFixed(1),num=(v,d=0)=>v.toLocaleString('en-GB',{maximumFractionDigits:d,minimumFractionDigits:d}).replace(/,/g,Math.abs(v)<9999.5?'':' ');
 
   { /* 1. window hole: the three panes pulled apart, cabin on the left and outside on the right */
     const g=place('hole'),y=1.3,st={alt:0,shut:false,gap:101.3},X=[-.34,0,.34];
@@ -136,7 +136,72 @@ export function buildRigs(k){
       read:()=>[['Sample',st.mix?'Aluminium alloy':'Pure aluminium'],['Push',`${st.push}% of full`],['Layers',st.vel>.05?'Sliding':'Holding'],['Pure slid at',st.slip[0]===null?'Not found yet':`${st.slip[0]}%`],['Alloy slid at',st.slip[1]===null?'Not found yet':`${st.slip[1]}%`]],
       done:[()=>st.slip[0]!==null,()=>st.slip[1]!==null],tags:[[V(2.5,2.22,0),()=>'Pure'],[V(3.05,2.22,0),()=>'Alloy'],[V(-.1,.72,.66),()=>st.mix?'Orange and red: other metals':'All aluminium atoms']]};
   }
+  { /* 3. popping ears: a cutaway ear, with the eardrum, middle ear and the tube to the throat */
+    const g=place('ears'),y=1.3,st={des:0,ear:75,open:0,b:0,popped:0},P0=()=>75+26.3*st.des/100;
+    fixed(g,b=>{b.box('m','#3b474c',1.7,.72,.42,0,.36,-.02);b.box('metal','metal',1.74,.03,.62,0,.735,.06);
+      const s=a=>new T.ExtrudeGeometry(new T.Shape(a.map(p=>new T.Vector2(...p))),{depth:.24,bevelEnabled:!lo,bevelSize:.008,bevelThickness:.008,bevelSegments:2});
+      b.add('m','#d59482',s([[-.7,.12],[-.02,.12],[-.02,.2],[.1,.24],[.28,.2],[.38,.05],[.43,-.08],[.51,-.27],[.62,-.52],[.8,-.52],[.8,.44],[.72,.5],[-.6,.5],[-.7,.42]]),mat4(0,y,-.2));
+      b.add('m','#d59482',s([[-.7,-.12],[-.7,-.44],[-.62,-.52],[.5,-.52],[.41,-.32],[.32,-.14],[.22,-.2],[.1,-.24],[-.02,-.2],[-.02,-.12]]),mat4(0,y,-.2));
+      b.box('m','#8f4f45',1.46,.98,.02,.05,y-.01,-.21);b.box('m','#f0e6d2',.24,.1,.02,-.3,y+.3,.05);b.box('m','#f0e6d2',.3,.09,.02,-.36,y-.3,.05);
+      for(const [a,h,r] of [[.27,.2,.35],[-.25,.17,-.3]])b.add('m','#e0a48f',prim('s'),mat4(-.76,y+a,-.08,0,0,r,[.085,h,.17]));});
+    const drumG=new T.BoxGeometry(.02,.25,.25,1,20,1),drum=me(g,drumG,'#f0b429',{rough:.5},0,y,-.08),D0=drumG.attributes.position.array.slice(),bone=new T.Group();
+    fixed(bone,b=>{b.cyl('m','#f4eedd',.012,.016,.17,.075,.05,0,0,0,-1);b.sph('m','#f4eedd',.03,.15,.1,0);b.cyl('m','#f4eedd',.01,.012,.12,.2,.07,0,0,0,1);b.tor('m','#f4eedd',.028,.008,.26,.04,0,Math.PI/2);});bone.position.set(.01,y,-.06);g.add(bone);
+    const lip=[-1,1].map(s=>me(g,new T.SphereGeometry(.075,lo?8:16,lo?6:12),'#b9604f',{},.42+s*.03,y-.2,-.08)),flow=[...Array(9)].map((_,i)=>{const m=me(g,new T.SphereGeometry(.014,8,6),'#fff1c9',{},0,0,.03);m.userData.i=i/9;return m;});
+    const c=.021,g1=gas(g,130,[-.68,-.05,y-.1,y+.1,-.17,.03],'#2b7fd0',c),g2=gas(g,90,[.05,.29,y-.16,y+.16,-.17,.03],'#ffe2a0',c);
+    const lv=lever(g,-.66,.79,.24,.58),bt=new T.Group();bt.position.set(.62,.76,.24);g.add(bt);fixed(bt,b=>b.box('m','#30383c',.2,.05,.2,0,.025,0));const btn=me(bt,new T.CylinderGeometry(.065,.065,.05,20),GR,{},0,.07,0),hit=new T.Mesh(new T.SphereGeometry(.15,8,6),new T.MeshBasicMaterial({visible:false}));hit.position.y=.08;bt.add(hit);
+    const a=arrow(g,RD,.022),dif=()=>P0()-st.ear;
+    out.ears={g,cam:()=>[V(.12,y+.12,1.62),V(.03,y-.1,0)],ctl:{des:{min:0,max:100,step:1,val:0,unit:'%'},swallow:{press:1,lock:()=>st.open>0}},grab:[[lv,'des']],tap:[[hit,'swallow']],
+      set(id,v){if(id==='des')st.des=v;else{if(Math.abs(dif())>9)st.popped=1;if(Math.abs(dif())>3)k.pop();st.open=1.1;}},reset(){Object.assign(st,{des:0,ear:75,open:0,b:0,popped:0});},
+      step(dt){if(st.open>0){st.open=Math.max(0,st.open-dt);const e=1-Math.exp(-dt*6);st.ear=lerp(st.ear,P0(),e);if(st.open<.2)st.ear=P0();}
+        st.b=lerp(st.b,clamp(dif()/26,-1,1)*.115,1-Math.exp(-dt*12));const q=drumG.attributes.position;for(let i=0;i<q.count;i++){const v=D0[i*3+1]/.125;q.setX(i,D0[i*3]+st.b*(1-v*v));}q.needsUpdate=true;if(!lo)drumG.computeVertexNormals();bone.position.x=.01+st.b*.8;
+        const o=ss(0,.25,st.open);lip.forEach((m,i)=>m.position.x=.42+(i?1:-1)*lerp(.03,.105,o));flow.forEach(m=>{m.visible=st.open>.05;const t=(m.userData.i+st.open*1.6)%1;m.position.set(lerp(.33,.56,1-t),lerp(y-.05,y-.5,1-t),-.08);});
+        g1.n(P0()*1.15);g2.n(st.ear*.8);g1.step(dt);g2.step(dt);const d=dif();a.put(d>0?-.05-d*.0115:.06-d*.0115,y,.08,d*.0115);btn.position.y=st.open>0?.055:.07;lv.to(st.des/100);},
+      read:()=>[['Cabin',`${num(P0())} kPa`],['Middle ear',`${num(st.ear)} kPa`],['Difference',`${num(Math.abs(Math.round(P0())-Math.round(st.ear)))} kPa`],['Eardrum',Math.abs(dif())<2?'Flat':dif()>0?'Pushed inwards':'Pushed outwards'],['Tube',st.open>0?'Open':'Closed']],
+      done:[()=>dif()>9,()=>st.popped&&Math.abs(dif())<1],
+      tags:[[V(-.42,y+.2,.06),()=>'Ear canal'],[V(-.04,y+.32,.06),()=>'Eardrum'],[V(.36,y+.32,.06),()=>'Middle ear'],[V(.6,y-.2,.06),()=>'Tube to the throat']]};
+  }
+  { /* 7. wing fuel: the plane from the front, with the wings cut open */
+    const g=place('wing'),y=1.72,N=8,W=.235,st={f:100,b:.2,was:0,hold:0},lift=2400,M=()=>lift-6*st.f; // moments in kN m about the wing root
+    fixed(g,b=>{b.box('m','#2f3a3e',2.2,.78,.95,0,.39,0);b.box('metal','metal',2.26,.04,1.0,0,.8,0);b.box('m','yellow',2.22,.05,.96,0,.08,0);b.cyl('metal','metal',.05,.07,.6,0,1.1,-.12);
+      b.add('m','white',new T.TorusGeometry(.35,.035,lo?6:12,lo?20:48),mat4(0,y,.26));b.add('m','white',new T.CylinderGeometry(.38,.38,.62,lo?16:40,1,true),mat4(0,y,-.05,0,Math.PI/2));b.add('m','#c9d2d4',new T.CircleGeometry(.36,lo?16:40),mat4(0,y,-.3));b.box('m','#8d9498',.68,.02,.5,0,y-.06,-.02);
+      for(const s of [-1,1])for(const x of [.12,.25]){b.box('m','#27545f',.09,.03,.09,s*x,y+.03,.1);b.box('m','#27545f',.09,.12,.025,s*x,y+.09,.05);}b.box('m','#5f7075',.5,.02,.44,0,y-.29,0);});solid(12.4,14.8,.9,1.9,0,1.3);
+    const blue=mk({color:'#2f8fe0',rough:.2,transparent:true,opacity:.92}),tank=new T.Mesh(new T.BoxGeometry(.46,1,.42).translate(0,.5,0),blue);tank.position.set(0,y-.28,.02);g.add(tank);
+    const wings=[-1,1].map(s=>{const J=[],F=[];let p=g;for(let i=0;i<N;i++){const j=new T.Group();j.position.set(i?s*W:s*.36,i?0:y-.12,0);p.add(j);const t0=lerp(.15,.05,i/N),d=lerp(.5,.2,i/N);fixed(j,b=>{for(const q of [-1,1])b.box('m',i===N-1?'roof':'white',W+.012,.014,d,s*W/2,q*t0/2,0);b.box('m','#c9d2d4',W+.01,t0,.014,s*W/2,0,-d/2);});
+        if(i<6){const f=new T.Mesh(new T.BoxGeometry(W+.004,1,d*.86).translate(0,.5,0),blue);f.position.set(s*W/2,-t0/2+.008,.02);j.add(f);F.push([f,t0-.018]);}J.push(j);p=j;}
+      const A=[1,3,5,7].map(i=>[arrow(J[i],GR,.022),lerp(.44,.2,i/N)]),w=arrow(J[2],RD,.03);return {s,J,F,A,w};});
+    fixed(g,b=>{b.box('m','white',.26,1.2,.06,2.35,1.5,-.1);b.cyl('metal','metal',.04,.05,.95,2.35,.45,-.1);b.box('m','dark',.5,.05,.4,2.35,.03,-.1);for(let i=0;i<=6;i++)b.box('m','dark',.07,.007,.01,2.43,.96+i*.18,-.065);});const bar=me(g,new T.BoxGeometry(.13,1,.04).translate(0,.5,0),'mari',{},2.31,.96,-.06);me(g,new T.BoxGeometry(.28,.014,.03),RD,{},2.35,.96+1.08*2100/2500,-.05);
+    const body=arrow(g,RD,.04),lv=lever(g,-.8,.84,.3,1.05,BL);
+    out.wing={g,cam:()=>[V(.25,1.95,4.25),V(.2,1.62,0)],ctl:{fuel:{min:0,max:100,step:5,val:100,unit:'%'}},grab:[[lv,'fuel']],tap:[],set(id,v){st.f=v;st.hold=0;},reset(){Object.assign(st,{f:100,b:.2,was:0,hold:0});},
+      step(dt){st.b=lerp(st.b,.16+(M()-1800)/600*.62,1-Math.exp(-dt*5));if(st.f===0)st.was=1;st.hold=st.was&&M()===2100?st.hold+dt:0;const f=st.f/100;
+        for(const {s,J,F,A,w} of wings){J.forEach((j,i)=>j.rotation.z=s*st.b*(1-i/N)*.17);F.forEach(([m,h])=>{m.visible=f>0;m.scale.y=Math.max(.001,h*f);});for(const [a,l] of A)a.up(s*W/2,.06,.1,l);w.up(s*W/2,-.06,.16,-f*.42);}
+        tank.visible=f<1;tank.scale.y=Math.max(.001,.2*(1-f));body.up(0,y-.4,.34,-(.2+.16*(1-f)));bar.scale.y=lerp(bar.scale.y,1.08*M()/2500,1-Math.exp(-dt*7));lv.to(f);},
+      read:()=>[['Fuel in each wing',`${num(1.2*st.f)} kN`],['Fuel in the body',`${num(240-2.4*st.f)} kN`],['Moment of the lift',`${num(lift)} kN m up`],['Moment of the fuel',`${num(6*st.f)} kN m down`],['At the wing root',`${num(M())} kN m`]],
+      done:[()=>st.was&&st.b>.7,()=>st.hold>.6],tags:[[V(1.25,y+.72,0),()=>'Lift'],[V(-1.25,y+.72,0),()=>'Lift'],[V(1.12,y-.5,.2),()=>st.f?'Weight of fuel':''],[V(0,y+.5,.2),()=>'Body'],[V(2.35,2.22,0),()=>'Moment at the root']]};
+  }
+  { /* 9. jet fuel burner: change the oxygen and see the flame, the products and the soot */
+    const g=place('burn'),st={o:100,soot:0,t:0,x:0,cut:0},bad=()=>clamp((100-st.o)/60,0,1);
+    fixed(g,b=>{b.box('m','#2f3a3e',2.7,.78,1,0,.39,0);b.box('metal','metal',2.76,.04,1.06,0,.8,0);b.box('m','yellow',2.72,.05,1.02,0,.08,0);b.cyl('metal','metal',.09,.13,.28,0,.95,0);b.cyl('metal','dark',.11,.11,.03,0,1.09,0);b.cyl('m','blue',.17,.17,.5,-1.0,1.08,-.12);b.cyl('metal','metal',.025,.025,.95,-.5,.92,-.05,0,0,Math.PI/2);
+      for(const s of [-1,1])b.cyl('metal','metal',.02,.02,1.55,s*.62,1.58,-.2);b.box('metal','metal',1.28,.03,.03,0,2.35,-.2);b.box('m','white',.95,.03,.62,0,2.2,-.04,0,-1.05);
+      b.box('m','white',.2,1.1,.05,1.62,1.4,-.1);b.cyl('metal','metal',.03,.03,.9,1.62,.43,-.1);b.cyl('m','dark',.16,.2,.05,1.62,.03,-.1);for(let i=0;i<=5;i++)b.box('m','dark',.05,.006,.005,1.68,.92+i*.18,-.072);});solid(-10.4,-7.6,-13.95,-12.85,0,1.4);
+    pane(g,new T.CylinderGeometry(.5,.5,.95,lo?16:40,1,true),0,1.4,0,.14);pane(g,new T.CylinderGeometry(.06,.06,.95,14,1,true).rotateZ(Math.PI/2),.6,.96,0,.3);
+    const sc=document.createElement('canvas');sc.width=sc.height=128;const q=sc.getContext('2d'),gr=q.createRadialGradient(64,64,6,64,64,64);gr.addColorStop(0,'rgba(12,11,10,1)');gr.addColorStop(.55,'rgba(20,18,16,.85)');gr.addColorStop(1,'rgba(30,26,22,0)');q.fillStyle=gr;q.fillRect(0,0,128,128);
+    const soot=new T.Mesh(new T.PlaneGeometry(.9,.58).rotateX(Math.PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false,side:T.DoubleSide}));soot.position.set(0,2.2,-.04);soot.rotation.x=-1.05;soot.translateY(-.02);soot.renderOrder=2;g.add(soot);
+    const tear=new T.LatheGeometry([[0,0],[.6,.02],[.95,.16],[1,.3],[.82,.5],[.45,.76],[.14,.94],[0,1]].map(a=>new T.Vector2(...a)),lo?10:24),flame=[[.13,'#2a7ff0','#f08a1c',.5],[.09,'#59b4ff','#ffb62e',.62],[.045,'#dcf3ff','#fff0a8',.9]].map(([r,a,b,o],i)=>{const m=new T.Mesh(tear,new T.MeshBasicMaterial({transparent:true,opacity:o,depthWrite:false}));m.position.set(0,1.1,i*.002);m.renderOrder=4+i;g.add(m);return {m,r,a:new T.Color(a),b:new T.Color(b),h:1-i*.27};});
+    // atoms: black carbon, red oxygen, white hydrogen
+    const CC='#23262a',OO='#d8392b',HH='#f4f4f0',MOL={co2:[[0,0,CC,1],[-.075,0,OO,.95],[.075,0,OO,.95]],h2o:[[0,0,OO,1],[-.05,-.045,HH,.68],[.05,-.045,HH,.68]],co:[[-.035,0,CC,1],[.04,0,OO,.95]],soot:[[0,0,CC,1],[.06,.03,CC,1],[-.05,.04,CC,1],[.01,-.06,CC,1],[.03,.08,CC,1]],o2:[[-.035,0,OO,.95],[.035,0,OO,.95]]};
+    const NM=lo?16:24,NO=9,atoms=new T.InstancedMesh(new T.SphereGeometry(.043,lo?8:14,lo?6:10),mk({color:'#ffffff',rough:.35}),NM*5+NO*2),col={},rk=[...Array(NM)].map(()=>[k.rand(),k.rand(),k.rand(),k.rand()]);for(const c of [CC,OO,HH])col[c]=new T.Color(c);atoms.frustumCulled=false;g.add(atoms);
+    const bar=me(g,new T.BoxGeometry(.075,1,.03).translate(0,.5,0),RD,{},1.59,.92,-.06),lv=lever(g,.95,.84,.28,.95);let near0=0;
+    out.burn={g,cam:()=>[V(.25,1.75,3.55),V(.2,1.52,0)],ctl:{oxy:{min:40,max:120,step:5,val:100,unit:'%'}},grab:[[lv,'oxy']],tap:[],set(id,v){st.o=v;},reset(){Object.assign(st,{o:100,soot:0,x:0,cut:0});},
+      step(dt){st.t+=dt;st.x=lerp(st.x,bad(),1-Math.exp(-dt*4));st.soot=clamp(st.soot+(st.x>.08?st.x*.32:-.5)*dt,0,1);if(st.soot>.7)st.cut=1;soot.material.opacity=st.soot*.95;
+        for(const {m,r,a,b,h} of flame){const f=1+Math.sin(st.t*(9+st.x*4)+h*5)*(.03+st.x*.09);m.material.color.lerpColors(a,b,ss(.03,.4,st.x));m.scale.set(r*(1+st.x*.45),h*lerp(.4,.78,st.x)*f,r*(1+st.x*.45));m.position.x=Math.sin(st.t*5+h*3)*.02*st.x;}
+        let n=0;const put=(mol,x,w,z,rot,s)=>{const c=Math.cos(rot),d=Math.sin(rot);for(const [ax,ay,cl,r] of mol){atoms.setMatrixAt(n,mat4(x+(ax*c-ay*d)*s,w+(ax*d+ay*c)*s,z,0,0,0,r*s));atoms.setColorAt(n++,col[cl]);}};
+        for(let i=0;i<NM;i++){const [a,b,c,d]=rk[i],t=(st.t*.2+i/NM)%1,kind=(i*7%NM)/NM,mol=kind<st.x*.3?MOL.soot:kind<st.x*.62?MOL.co:i%2?MOL.h2o:MOL.co2;put(mol,(a-.5)*.75*ss(0,.5,t),1.3+t*.72,.05+(b-.2)*.3,c*6+st.t*(d-.5),Math.min(1,t*6)*Math.min(1,(1-t)*8)*.92);}
+        const c=Math.round(NO*st.o/120);for(let i=0;i<c;i++){const t=(st.t*(.18+st.o*.0012)+i/c)%1;put(MOL.o2,lerp(1.07,.14,t),.96,0,i,.72);}while(n<atoms.count)atoms.setMatrixAt(n++,mat4(0,-9,0,0,0,0,.001));atoms.instanceMatrix.needsUpdate=true;if(atoms.instanceColor)atoms.instanceColor.needsUpdate=true;
+        bar.scale.y=lerp(bar.scale.y,(1-st.x*.5)*.9,1-Math.exp(-dt*6));lv.to((st.o-40)/80);},
+      read:()=>[['Combustion',bad()>0?'Incomplete':'Complete'],['Carbon dioxide and water','Made'],['Carbon monoxide',bad()>0?'Made':'None'],['Soot',bad()>0?'Made':'None'],['Energy released',bad()>0?'Less':'Most']],
+      done:[()=>st.cut,()=>st.cut&&bad()===0&&st.x<.05],tags:[[V(-1.0,1.46,0),()=>'Jet fuel'],[V(.86,1.12,.05),()=>'Oxygen'],[V(.72,2.3,0),()=>st.soot>.25?'Soot on the tile':'White tile'],[V(1.62,2.04,0),()=>'Energy released'],[V(-.86,1.86,0),()=>bad()>0?'CO₂, H₂O, CO and soot':'CO₂ and H₂O']]};
+  }
   // signs in the hall that ask each question
-  for(const [id,x,z,r] of [['engine',2.4,1.0,-.4],['belt',-9.4,-1.6,0],['alloy',-2.5,1.9,.35]])stand(id,k.LABS[id].q,x,z,r);
+  for(const [id,x,z,r] of [['engine',2.4,1.0,-.4],['belt',-9.4,-1.6,0],['alloy',-2.5,1.9,.35],['wing',-2.3,1.5,.35],['burn',-2.2,1.5,.35]])stand(id,k.LABS[id].q,x,z,r);
   return out;
 }
