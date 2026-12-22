@@ -1,6 +1,8 @@
 # Virtual science centre
 
-A 3D science museum on an island. Students join a class with a code and a nickname, design a character, explore, finish quests and stations, and race classmates in the island dash. The yellow door at the back of the museum opens the Aviation hangar, where nine hands-on stations sit in and around an airliner.
+A 3D science museum on an island. Students join a class with a code and a nickname, design a character, explore, finish quests and stations, and race classmates in the island dash. Everything is one connected place with no portals or loading screens: the garden and forecourt, the museum, a concourse behind it, then the Launch pad, the Aviation hangar and the four floors of the Deep sea hall.
+
+There are 35 exhibits: nine in the hangar, seven at the launch pad, twelve in the deep sea hall and seven around the museum and garden. Each one is worked by hand (cranks, pumps, levers, parts to drag). None uses a slider. The buttons in the panel do the same job from a keyboard.
 
 ## Run it
 
@@ -41,10 +43,13 @@ Teachers keep their own list of which student has which nickname, away from the 
 
 ## Files
 
-- `public/game.js`: world, movement, quests, stations, character creator, island dash
-- `public/stations.js`: all hangar station wording, diagrams and questions. Edit this file to change the text or the answers.
-- `public/hangar.js`: the hangar, airliner and cabin
-- `public/rigs.js`: the nine working exhibits
+- `public/game.js`: world, movement, quests, exhibits panel, character creator, island dash
+- `public/stations.js`: the plane exhibits' wording, diagrams and questions, and the list of all exhibits. `stations-launch.js`, `stations-sea.js` and `stations-grounds.js` hold the other halls. Edit these files to change the text or the answers.
+- `public/rigs-plane.js`, `rigs-launch.js`, `rigs-sea.js`, `rigs-grounds.js`: the working exhibits
+- `public/hands.js`: turning, pulling, pumping, carrying and tapping by mouse, finger or key
+- `public/places.js`: where each hall, exhibit, guide and lift stands
+- `public/concourse.js`, `hangar.js`, `launch.js`, `sea.js`: the halls
+- `public/kit.js`, `diagram.js`: shared shapes and diagram pieces
 - `public/avatar.js`, `public/names.js`: character choices and nicknames, shared by the page and the server
 - `public/account.js`: sign-in screens, teacher page, saving
 - `public/demo.js`: pretend server, used only when the page runs without the real one
@@ -53,15 +58,6 @@ Teachers keep their own list of which student has which nickname, away from the 
 
 Graphics start at full and switch to light (low-poly) on a computer without a graphics chip or when the frame rate stays low. Settings can force either.
 
-## Science in the hangar
+## Science
 
-The stations follow the owner's brief. Some values in the models are simplified for teaching, and these need the owner's sign-off:
-
-- Outside pressure uses the standard atmosphere. Cabin pressure follows it down to 75 kPa, then holds.
-- Drag is proportional to speed squared, and time runs ten times faster at the engine station so that it settles in seconds.
-- The pushes that make the pure metal (24%) and the alloy (82%) slide are for comparison only.
-- The blood oxygen gauge shows the direction of the change, not a medical value.
-- The wing model gives each wing 400 kN of lift acting 6 m from the root (2400 kN m) and up to 120 kN of fuel acting 5 m from it. The wing's own weight is left out, and the bending is drawn larger than life.
-- Cabin pressure at the ear station rises evenly from 75 to 101 kPa during the descent.
-- The burner treats 100% as just enough oxygen for complete combustion. Its energy gauge shows only more or less.
-- The oxygen counts (21 molecules in a breath at sea level) stand for the 21% share.
+[SCIENCE.md](SCIENCE.md) lists what was checked, the sources, the worked answers, and where a model is simplified. It is for the owner's final check.
