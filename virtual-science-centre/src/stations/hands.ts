@@ -109,7 +109,7 @@ export class Hands {
   private hintMap: THREE.Texture | null = null;
   private clock = 0;
 
-  constructor(private ctx: { camera: THREE.PerspectiveCamera; canvas: HTMLCanvasElement; input: Input; reducedMotion: boolean }, private layer: THREE.Object3D) {}
+  constructor(private ctx: { camera: THREE.PerspectiveCamera; canvas: HTMLCanvasElement; input: Input; reducedMotion: boolean; done?: () => boolean }, private layer: THREE.Object3D) {}
 
   add(handle: Handle): Handle {
     this.handles.push(handle);
@@ -223,8 +223,10 @@ export class Hands {
   /** Call every frame from the simulation's update(): keeps the hint rings over their handles. */
   update(dt: number): void {
     this.clock += dt;
+    // the rings show what to take hold of: once the goal is met there is nothing left to point at
+    const done = this.ctx.done?.() ?? false;
     for (const [hd, s] of this.hints) {
-      const on = this.running && !this.used.has(hd) && (!hd.enabled || hd.enabled()) && visibleInScene(hd.object);
+      const on = this.running && !done && !this.used.has(hd) && (!hd.enabled || hd.enabled()) && visibleInScene(hd.object);
       s.visible = on;
       if (!on) continue;
       hd.object.updateWorldMatrix(true, true);

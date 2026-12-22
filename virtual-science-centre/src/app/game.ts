@@ -158,6 +158,7 @@ export class Game {
   readonly events = new Emitter<GameEvents>();
   readonly camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 700);
   readonly player: Player;
+  private readonly seatScale = new THREE.Vector3();
   mode: Mode = 'explore';
   dialogue: DialogueState | null = null;
   run: StationRun | null = null;
@@ -305,6 +306,7 @@ export class Game {
       setShot: (shot) => this.player.setShot(shot),
       note: (title, text) => this.events.emit('note', { title, text }),
       stamped: (id) => !!this.d.store.data.stamps[id],
+      did: (id) => this.give(report(this.d.store.data, { kind: 'visit', id })),
       sound: (name) => this.events.emit('sound', name),
       voice,
     };
@@ -324,6 +326,7 @@ export class Game {
       reducedMotion: this.reducedMotion,
       sound: (name) => this.events.emit('sound', name),
       voice,
+      done: () => this.run?.sim?.solved ?? false,
     };
   }
 
@@ -784,11 +787,31 @@ export class Game {
     // keep the camera's matrices fresh for anything that casts rays before the next drawn frame
     this.camera.updateMatrixWorld();
     const pos = this.player.position;
-    this.avatar.object.position.copy(pos);
-    this.avatar.object.rotation.y = this.player.facing;
-    this.avatar.update(dt, { speed: this.player.speed, grounded: this.player.grounded });
+    const seat = this.player.seat;
+    if (seat) {
+      // on a ride the character belongs to its seat: place and tilt come from it
+      seat.updateWorldMatrix(true, false);
+      seat.matrixWorld.decompose(this.avatar.object.position, this.avatar.object.quaternion, this.seatScale);
+    } else {
+      this.avatar.object.position.copy(pos);
+      this.avatar.object.rotation.set(0, this.player.facing, 0);
+    }
+    this.avatar.update(dt, { speed: seat ? 0 : this.player.speed, grounded: seat ? true : this.player.grounded, seated: !!seat, armsUp: this.player.armsUp });
     // at an experiment the student's character steps out of sight when it would stand between the camera and the exhibit
-    this.avatar.object.visible = !(staged && Math.hypot(this.camera.position.x - pos.x, this.camera.position.z - pos.z) < 3 && this.camera.position.y - pos.y < 3.2);
+    // during an experiment the student's own character must not stand in the picture: it is left out when it
+    // is close under the camera, or anywhere on the line of sight from the camera to what the shot looks at
+    let inTheWay = false;
+    if (staged) {
+      const cam = this.camera.position;
+      const near = Math.hypot(cam.x - pos.x, cam.z - pos.z) < 3 && cam.y - pos.y < 3.2;
+      const tx = staged.shot.target.x - cam.x;
+      const tz = staged.shot.target.z - cam.z;
+      const len2 = tx * tx + tz * tz;
+      const along = len2 > 0 ? ((pos.x - cam.x) * tx + (pos.z - cam.z) * tz) / len2 : 0;
+      const off = Math.hypot(pos.x - (cam.x + tx * along), pos.z - (cam.z + tz * along));
+      inTheWay = near || (along > 0 && along < 1.05 && off < 0.9);
+    }
+    this.avatar.object.visible = !inTheWay;
 
     // characters turn to face a nearby player
     for (const n of this.npcs) {

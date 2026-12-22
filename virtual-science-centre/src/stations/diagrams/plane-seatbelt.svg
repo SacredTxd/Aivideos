@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="t d" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">
+  <title id="t">A passenger while the plane brakes, with and without a seatbelt</title>
+  <desc id="d">Two side views of a passenger in a seat, moving to the right while the seat slows down. With the belt undone no resultant force acts on the passenger, who keeps moving at the same velocity and slides forward off the seat. With the belt fastened, the belt pulls backwards on the passenger with a force equal to mass times deceleration, so the passenger slows down with the seat.</desc>
+  <rect x="0" y="0" width="360" height="260" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5b6577"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0b6f8c"/></marker>
+  </defs>
+
+  <!-- belt undone -->
+  <text x="90" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14213a">Belt undone</text>
+  <line x1="12" y1="150" x2="170" y2="150" stroke="#5b6577" stroke-width="2"/>
+  <!-- seat -->
+  <rect x="30" y="64" width="9" height="62" rx="3" fill="#235f86"/>
+  <rect x="30" y="118" width="44" height="9" rx="3" fill="#235f86"/>
+  <rect x="46" y="127" width="10" height="23" fill="#6b7682"/>
+  <!-- passenger, slid forward -->
+  <rect x="74" y="74" width="24" height="44" rx="8" fill="#ee8f2d"/>
+  <circle cx="87" cy="60" r="11" fill="#d97f22"/>
+  <rect x="82" y="108" width="40" height="12" rx="5" fill="#ee8f2d"/>
+  <rect x="112" y="112" width="11" height="34" rx="5" fill="#ee8f2d"/>
+  <line x1="42" y1="96" x2="70" y2="96" stroke="#b5451b" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <text x="56" y="90" text-anchor="middle" font-size="9" fill="#b5451b">gap</text>
+  <!-- velocities -->
+  <line x1="92" y1="40" x2="138" y2="40" stroke="#5b6577" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="116" y="34" text-anchor="middle" font-size="9.5" fill="#5b6577">keeps its velocity</text>
+  <line x1="30" y1="164" x2="52" y2="164" stroke="#5b6577" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="58" y="168" font-size="9.5" fill="#5b6577">seat slowing down</text>
+  <text x="90" y="190" text-anchor="middle" font-size="10.5" fill="#14213a">No resultant force on the</text>
+  <text x="90" y="204" text-anchor="middle" font-size="10.5" fill="#14213a">passenger: inertia keeps</text>
+  <text x="90" y="218" text-anchor="middle" font-size="10.5" fill="#14213a">them moving forward.</text>
+
+  <!-- belt fastened -->
+  <text x="270" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14213a">Belt fastened</text>
+  <line x1="192" y1="150" x2="350" y2="150" stroke="#5b6577" stroke-width="2"/>
+  <rect x="250" y="64" width="9" height="62" rx="3" fill="#235f86"/>
+  <rect x="250" y="118" width="44" height="9" rx="3" fill="#235f86"/>
+  <rect x="266" y="127" width="10" height="23" fill="#6b7682"/>
+  <rect x="260" y="74" width="24" height="44" rx="8" fill="#ee8f2d" transform="rotate(8 272 118)"/>
+  <circle cx="279" cy="59" r="11" fill="#d97f22"/>
+  <rect x="266" y="108" width="40" height="12" rx="5" fill="#ee8f2d"/>
+  <rect x="296" y="112" width="11" height="34" rx="5" fill="#ee8f2d"/>
+  <!-- the belt across the lap -->
+  <line x1="262" y1="118" x2="286" y2="104" stroke="#14213a" stroke-width="4" stroke-linecap="round"/>
+  <!-- force from the belt on the passenger, backwards -->
+  <line x1="268" y1="100" x2="214" y2="100" stroke="#0b6f8c" stroke-width="4" marker-end="url(#b)"/>
+  <text x="228" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#0b6f8c">force from</text>
+  <text x="228" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#0b6f8c">the belt</text>
+  <line x1="286" y1="40" x2="308" y2="40" stroke="#5b6577" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="297" y="34" text-anchor="middle" font-size="9.5" fill="#5b6577">slowing down</text>
+  <line x1="250" y1="164" x2="272" y2="164" stroke="#5b6577" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="278" y="168" font-size="9.5" fill="#5b6577">seat slowing down</text>
+  <text x="270" y="190" text-anchor="middle" font-size="10.5" fill="#14213a">The belt provides the</text>
+  <text x="270" y="204" text-anchor="middle" font-size="10.5" fill="#14213a">resultant force that slows</text>
+  <text x="270" y="218" text-anchor="middle" font-size="10.5" fill="#14213a">the passenger with the seat.</text>
+
+  <text x="180" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="#14213a">F = ma: for example, 40 kg × 2 m/s² = 80 N, backwards</text>
+</svg>

@@ -32,6 +32,10 @@ export class Player {
   frozen = false;
   /** true while something else carries the player (a lift, a vehicle): the controller leaves the position alone */
   kinematic = false;
+  /** a seat on something that moves (a ride): the character sits there and follows it, tilt included */
+  seat: THREE.Object3D | null = null;
+  /** both arms in the air, as on a ride's drop */
+  armsUp = false;
   /** 1 on Earth. A hall may change it while the student is in a low-gravity room. */
   gravityScale = 1;
   /** 1 on foot. A hall may slow the student down, e.g. wading under water. */

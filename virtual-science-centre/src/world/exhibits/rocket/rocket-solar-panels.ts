@@ -328,7 +328,7 @@ export function build(kit: ExhibitKit): Exhibit<SolarRig> {
   };
   const wing = grab(WING.x, WING.y, WING.z, WING.width + 0.04, WING.width + 0.04, WING.length);
   const lever = grab(SWITCH.x, SWITCH.y + 0.1, SWITCH.z + 0.02, 0.32, 0.3, 0.08);
-  const plugs: Record<Gas, THREE.Object3D> = { hydrogen: grab(0, 0, 0, 0.1, 0.14, 0.1), oxygen: grab(0, 0, 0, 0.1, 0.14, 0.1) };
+  const plugs: Record<Gas, THREE.Object3D> = { hydrogen: grab(0, 0, 0, 0.15, 0.2, 0.12), oxygen: grab(0, 0, 0, 0.15, 0.2, 0.12) };
   const valve = grab(VALVE.x, VALVE.y, VALVE.z, VALVE.radius * 2 + 0.05, VALVE.radius * 2 + 0.05, 0.06);
 
   const setPlug = (which: Gas, x: number, y: number, z: number) => {
@@ -407,9 +407,9 @@ export function build(kit: ExhibitKit): Exhibit<SolarRig> {
     },
     tags: {
       meter: [METER.x, METER.y + METER.r + 0.03, BOARD_Z + 0.06],
-      wing: [WING.x, WING.y + WING.width / 2 + 0.08, WING.z],
+      wing: [WING.x + 0.37, WING.y + 0.2, WING.z],
       beaker: [BEAKER.x, TOP + BEAKER.h + 0.04, BEAKER.z],
-      cell: [CELL.x, TOP + CELL.h + 0.2, CELL.z],
+      cell: [CELL.x - 0.05, TOP + CELL.h + 0.5, CELL.z],
     },
     setHighlight(on) {
       boxMat.emissive.setHex(on ? 0x120e08 : 0x000000);

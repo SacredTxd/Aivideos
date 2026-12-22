@@ -85,56 +85,36 @@ export function build(kit: ExhibitKit): Exhibit<FuelRig> {
     c.fillText('Pull apart to break a bond. Push H onto O to make one.', w / 2, h / 2);
   }, { px: 520 });
 
-  /* the energy level board: axes and the starting level; the levels themselves are moving parts */
-  kit.plates.add(1.2, 0.88, [0, 1.42, -0.415], (c, w, h) => {
-    const X = (x: number) => ((x + 0.6) / 1.2) * w;
-    const Y = (y: number) => ((1.86 - y) / 0.88) * h;
+  /*
+   * The energy level board: a pale panel with the energy axis, the dashed starting level and a key. The
+   * lines are thin bars in the paint batch and only the words are printed plates, which keeps this board's
+   * share of the hall's plate texture small. The levels themselves are moving parts.
+   */
+  kit.paint.box(1.22, 0.9, 0.012, 0, 1.42, -0.415, 0xd9d4c6);
+  // the panel's face is a plain plate of a few pixels, so that it has the same shade as the words printed on it
+  kit.plates.add(1.2, 0.88, [0, 1.42, -0.4075], (c, w, h) => {
     c.fillStyle = '#f6f3ea';
     c.fillRect(0, 0, w, h);
-    c.strokeStyle = '#14213a';
-    c.fillStyle = '#14213a';
-    c.lineWidth = h * 0.008;
-    // the energy axis
-    c.beginPath();
-    c.moveTo(X(-0.52), Y(1.0));
-    c.lineTo(X(-0.52), Y(1.82));
-    c.stroke();
-    c.beginPath();
-    c.moveTo(X(-0.52), Y(1.845));
-    c.lineTo(X(-0.535), Y(1.805));
-    c.lineTo(X(-0.505), Y(1.805));
-    c.fill();
-    c.save();
-    c.translate(X(-0.56), Y(1.5));
-    c.rotate(-Math.PI / 2);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = `800 ${h * 0.05}px ${FONT}`;
-    c.fillText('Energy', 0, 0);
-    c.restore();
-    // the level of the reactants
-    c.setLineDash([h * 0.014, h * 0.012]);
-    c.strokeStyle = '#8a93a3';
-    c.beginPath();
-    c.moveTo(X(-0.5), Y(ENERGY.zero));
-    c.lineTo(X(0.57), Y(ENERGY.zero));
-    c.stroke();
-    c.setLineDash([]);
-    c.textAlign = 'left';
-    c.textBaseline = 'top';
-    c.font = `800 ${h * 0.042}px ${BODY}`;
-    c.fillText('2H₂ + O₂', X(-0.49), Y(ENERGY.zero - 0.014));
-    // the key, below the starting level where no step reaches
-    c.font = `800 ${h * 0.05}px ${BODY}`;
-    c.textBaseline = 'middle';
-    c.fillStyle = '#b5451b';
-    c.fillText('Up: energy taken in', X(-0.49), Y(1.14));
-    c.fillStyle = '#1f6a9c';
-    c.fillText('Down: energy given out', X(-0.49), Y(1.09));
-    c.fillStyle = '#5b6577';
-    c.font = `700 ${h * 0.042}px ${BODY}`;
-    c.fillText('for 2 mol of H₂ and 1 mol of O₂', X(-0.49), Y(1.025));
-  }, { px: 340 });
+  }, { px: 24 });
+  kit.paint.box(0.008, 0.82, 0.004, -0.52, 1.41, -0.406, NAVY);
+  kit.paint.add(place(new THREE.ConeGeometry(0.018, 0.045, 8), -0.52, 1.84, -0.406), NAVY);
+  for (let x = -0.49; x < 0.56; x += 0.07) kit.paint.box(0.04, 0.005, 0.004, x, ENERGY.zero, -0.406, 0x8a93a3);
+  const words = (width: number, height: number, x: number, y: number, lines: readonly (readonly [string, string])[], size: number, font = BODY) =>
+    kit.plates.add(width, height, [x, y, -0.405], (c, w, h) => {
+      c.fillStyle = '#f6f3ea';
+      c.fillRect(0, 0, w, h);
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      c.font = `800 ${(size / height) * h}px ${font}`;
+      lines.forEach(([text, colour], i) => {
+        c.fillStyle = colour;
+        c.fillText(text, h * 0.06, ((i + 0.5) / lines.length) * h);
+      });
+    }, { px: 340 });
+  words(0.2, 0.055, -0.39, 1.825, [['Energy', '#14213a']], 0.046, FONT);
+  words(0.26, 0.05, -0.36, ENERGY.zero - 0.038, [['2H₂ + O₂', '#14213a']], 0.04);
+  // the key, below the starting level where no step reaches
+  words(0.66, 0.15, -0.17, 1.08, [['Up: energy taken in', '#b5451b'], ['Down: energy given out', '#1f6a9c'], ['for 2 mol of H₂ and 1 mol of O₂', '#5b6577']], 0.04);
 
   /* the cylinder of hydrogen on its cold plate */
   kit.paint.cyl(TANK.radius + 0.06, TANK.radius + 0.08, TANK.floor - TOP, TANK.x, TOP, TANK.z, DARK, 28);
@@ -155,8 +135,8 @@ export function build(kit: ExhibitKit): Exhibit<FuelRig> {
     c.fillStyle = '#dfe7f1';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.font = `800 ${h * 0.56}px ${BODY}`;
-    c.fillText('Model: particles drawn far too big', w / 2, h / 2);
+    c.font = `800 ${h * 0.5}px ${BODY}`;
+    c.fillText('Model: particles not to scale', w / 2, h / 2);
   }, { px: 520 });
 
   /* the chiller: a box with a wheel on its front, piped to the cold plate, and a thermometer on the board behind */

@@ -22,18 +22,18 @@
   <text x="62" y="126" text-anchor="middle" fill="#5b6577" font-size="12" font-weight="700">exhaust gas</text>
 
   <!-- the pair: equal lengths, opposite directions, one on each body -->
-  <path d="M200 58H288" fill="none" stroke="#0b6f8c" stroke-width="3" marker-end="url(#ex-a)"/>
-  <text x="246" y="46" text-anchor="middle" fill="#0b6f8c" font-weight="700">Force of the gas</text>
-  <text x="246" y="34" text-anchor="middle" fill="#0b6f8c" font-weight="700" opacity="0"> </text>
-  <text x="290" y="76" text-anchor="middle" fill="#0b6f8c" font-size="12" font-weight="700">on the rocket</text>
-  <path d="M118 58H30" fill="none" stroke="#b5451b" stroke-width="3" marker-end="url(#ex-b)"/>
-  <text x="76" y="46" text-anchor="middle" fill="#b5451b" font-weight="700">Force of the rocket</text>
-  <text x="30" y="76" text-anchor="middle" fill="#b5451b" font-size="12" font-weight="700" dx="18">on the gas</text>
+  <path d="M200 60H288" fill="none" stroke="#0b6f8c" stroke-width="3" marker-end="url(#ex-a)"/>
+  <text x="246" y="38" text-anchor="middle" fill="#0b6f8c" font-size="12" font-weight="700">Force of the gas</text>
+  <text x="246" y="52" text-anchor="middle" fill="#0b6f8c" font-size="12" font-weight="700">on the rocket</text>
+  <path d="M118 60H30" fill="none" stroke="#b5451b" stroke-width="3" marker-end="url(#ex-b)"/>
+  <text x="76" y="38" text-anchor="middle" fill="#b5451b" font-size="12" font-weight="700">Force of the rocket</text>
+  <text x="76" y="52" text-anchor="middle" fill="#b5451b" font-size="12" font-weight="700">on the gas</text>
 
-  <rect x="24" y="146" width="312" height="72" rx="10" fill="#f4efe4"/>
-  <text x="180" y="166" text-anchor="middle" fill="#14213a" font-weight="700">An action-reaction pair</text>
-  <text x="180" y="184" text-anchor="middle" fill="#14213a" font-size="12">equal in size, opposite in direction,</text>
-  <text x="180" y="200" text-anchor="middle" fill="#14213a" font-size="12">acting on different bodies: the gas and the rocket</text>
+  <rect x="24" y="142" width="312" height="72" rx="10" fill="#f4efe4"/>
+  <text x="180" y="162" text-anchor="middle" fill="#14213a" font-weight="700">An action-reaction pair</text>
+  <text x="180" y="180" text-anchor="middle" fill="#14213a" font-size="12">equal in size, opposite in direction,</text>
+  <text x="180" y="196" text-anchor="middle" fill="#14213a" font-size="12">acting on different bodies: the gas and the rocket</text>
 
-  <text x="180" y="240" text-anchor="middle" fill="#14213a" font-size="12">The pair acts between the rocket and its gas, so no air is needed.</text>
+  <text x="180" y="240" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">The pair is between the rocket and its gas:</text>
+  <text x="180" y="255" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">no air is needed.</text>
 </svg>

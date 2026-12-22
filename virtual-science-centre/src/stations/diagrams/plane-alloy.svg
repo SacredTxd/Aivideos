@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="t d" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">
+  <title id="t">Layers of atoms in a pure metal and in an alloy</title>
+  <desc id="d">On the left, a pure metal: atoms of one size in regular layers, and a force makes the upper layers slide over the lower ones. On the right, an alloy: atoms of other elements, of different sizes, disrupt the regular arrangement, so the layers cannot slide over each other easily.</desc>
+  <rect x="0" y="0" width="360" height="260" fill="#ffffff"/>
+  <text x="90" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#14213a">Pure metal</text>
+  <text x="270" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#14213a">Alloy</text>
+  <!-- pure metal: the lower two layers, and the upper two slid one place to the right -->
+  <g fill="#c9d2da" stroke="#5b6577" stroke-width="1.2">
+    <circle cx="38" cy="168" r="13"/><circle cx="64" cy="168" r="13"/><circle cx="90" cy="168" r="13"/><circle cx="116" cy="168" r="13"/><circle cx="142" cy="168" r="13"/>
+    <circle cx="51" cy="145.5" r="13"/><circle cx="77" cy="145.5" r="13"/><circle cx="103" cy="145.5" r="13"/><circle cx="129" cy="145.5" r="13"/>
+    <circle cx="64" cy="123" r="13"/><circle cx="90" cy="123" r="13"/><circle cx="116" cy="123" r="13"/><circle cx="142" cy="123" r="13"/>
+    <circle cx="77" cy="100.5" r="13"/><circle cx="103" cy="100.5" r="13"/><circle cx="129" cy="100.5" r="13"/><circle cx="155" cy="100.5" r="13"/>
+  </g>
+  <line x1="14" y1="112" x2="42" y2="112" stroke="#0b6f8c" stroke-width="4"/>
+  <polygon points="52,112 38,104 38,120" fill="#0b6f8c"/>
+  <text x="14" y="92" font-size="11" fill="#0b6f8c">force</text>
+  <text x="90" y="206" text-anchor="middle" font-size="11" fill="#14213a">Atoms of one size, in regular layers:</text>
+  <text x="90" y="220" text-anchor="middle" font-size="11" fill="#14213a">the layers slide over each other easily.</text>
+  <text x="90" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#b5451b">Soft</text>
+  <!-- alloy: atoms of other sizes among the aluminium atoms -->
+  <g fill="#c9d2da" stroke="#5b6577" stroke-width="1.2">
+    <circle cx="218" cy="168" r="13"/><circle cx="244" cy="168" r="13"/><circle cx="270" cy="169" r="13"/><circle cx="322" cy="168" r="13"/>
+    <circle cx="230" cy="145" r="13"/><circle cx="283" cy="144" r="13"/><circle cx="309" cy="145.5" r="13"/>
+    <circle cx="216" cy="121" r="13"/><circle cx="262" cy="117" r="13"/><circle cx="289" cy="119" r="13"/><circle cx="321" cy="123" r="13"/>
+    <circle cx="229" cy="98" r="13"/><circle cx="255" cy="94" r="13"/><circle cx="335" cy="100.5" r="13"/>
+  </g>
+  <g stroke="#14213a" stroke-width="1.2">
+    <circle cx="296" cy="169" r="10" fill="#c77a3a"/>
+    <circle cx="256" cy="142" r="16.5" fill="#3d6f7d"/>
+    <circle cx="240" cy="121" r="10" fill="#c77a3a"/>
+    <circle cx="306" cy="97" r="16.5" fill="#3d6f7d"/>
+    <circle cx="281" cy="95" r="10" fill="#c77a3a"/>
+  </g>
+  <line x1="186" y1="110" x2="198" y2="110" stroke="#0b6f8c" stroke-width="4"/>
+  <polygon points="208,110 194,102 194,118" fill="#0b6f8c"/>
+  <text x="186" y="90" font-size="11" fill="#0b6f8c">force</text>
+  <text x="270" y="206" text-anchor="middle" font-size="11" fill="#14213a">Atoms of different sizes disrupt the</text>
+  <text x="270" y="220" text-anchor="middle" font-size="11" fill="#14213a">layers: they cannot slide easily.</text>
+  <text x="270" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#1e8a4c">Harder and stronger</text>
+  <line x1="180" y1="40" x2="180" y2="244" stroke="#d5dae2" stroke-width="1"/>
+</svg>

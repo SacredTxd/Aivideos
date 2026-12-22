@@ -1,14 +1,127 @@
 // Where everything in the Chemistry works stands, in metres. Plain numbers only: station data files read the anchors.
+//
+// The ground is 38 m wide (x -16 to 22) and 65.8 m deep (z -105 to -39.2). The student walks in from the
+// concourse through the opening in the south side and crosses, from south to north:
+//   the court (z -58 to -39.2), open to the sky, whose floor is a giant Periodic Table;
+//   the teaching laboratory (the room is x -6.6 to 12.6, z -79.6 to -58.4), entered by its front door from
+//   the court and left by the big doors in its north wall;
+//   the plant yard (z -105 to -80.2), with the fractionating column, its furnace and stack and the pipe rack.
+// The strips either side of the laboratory are fenced off: trees to the west, the tank farm to the east.
 import type { Anchor, Area } from '../../core/types';
 import { LAYOUT } from '../campus/layout';
 
 const PART = LAYOUT.halls.find((h) => h.id === 'chem')!;
+
 export const NAME: string = PART.name;
 /** the level ground this part stands on */
 export const AREA: Area = PART.area;
-/** the opening onto the north concourse, 7.3 m wide, in the middle of the south side */
+/** the opening in the south side, where the way from the concourse comes in */
 export const GAP = { side: 's', from: -0.65, to: 6.65 } as const;
-/** where the path arrives, a few steps inside the opening */
+/** where the path from the campus arrives */
 export const ENTRANCE = { x: 3, z: -43.5 };
-/** where each exhibit stands, by station id */
-export const ANCHORS: Record<string, Anchor> = {};
+
+/** The laboratory: the room between the inner faces of its walls. The walls are `wall` thick, outside these. */
+export const LAB = {
+  minX: -6.6,
+  maxX: 12.6,
+  minZ: -79.6,
+  maxZ: -58.4,
+  wall: 0.4,
+  /** height of the ceiling, and of the top of the parapet outside */
+  height: 5,
+  parapet: 5.6,
+  /** the front door, in the south wall: open from x to x, this high */
+  door: { from: 1, to: 5, height: 3.2 },
+  /** the big doors onto the yard, in the north wall */
+  yardDoor: { from: 0, to: 6, height: 4.2 },
+  /** the two rows of island benches: the middle of each row in x, and each bench as [from z, to z] */
+  islandX: [0.1, 5.9],
+  islands: [
+    [-66.8, -62.2],
+    [-73.3, -68.7],
+  ],
+  /** the two slots in the roof that let the sun in, each from x to x; they run from z to z */
+  skylights: [
+    [-0.9, 1.1],
+    [4.9, 6.9],
+  ],
+  skylightZ: [-76, -62],
+  /** the fume cupboard, against the north wall beside the gas tests station */
+  fume: { minX: -6.0, maxX: -3.9, depth: 0.9 },
+} as const;
+
+/**
+ * The Periodic Table on the floor of the court. Tiles are `tile` metres square. Group 1 is the westernmost
+ * column and period 1 the northernmost row, so the table reads the right way up to someone walking in from the
+ * concourse. Rows 8 and 9 are the lanthanoids and actinoids, set `gap` metres south of period 7.
+ */
+export const TABLE = {
+  tile: 1.2,
+  /** the west edge of Group 1 and the north edge of period 1 */
+  minX: -7.8,
+  minZ: -56.4,
+  gap: 0.6,
+  /** room round the tiles for the group and period numbers */
+  margin: 0.7,
+} as const;
+
+/** The middle of a tile of the floor table, by row (1 to 9) and column (1 to 18). */
+export function tileCentre(row: number, column: number): { x: number; z: number } {
+  return { x: TABLE.minX + (column - 0.5) * TABLE.tile, z: TABLE.minZ + (row - 0.5) * TABLE.tile + (row > 7 ? TABLE.gap : 0) };
+}
+
+/**
+ * The fractionating column in the yard. Its seven draw-offs leave its east side at the heights in `levels`,
+ * from the bottom (bitumen) to the top (petroleum gas), `pitch` metres apart.
+ */
+export const COLUMN = {
+  x: 7.5,
+  z: -95.5,
+  radius: 1.2,
+  /** height of the top of the shell, under its domed head */
+  top: 11.4,
+  levels: [1.5, 3.0, 4.5, 6.0, 7.5, 9.0, 10.5],
+  /** each draw-off runs east to a riser this far from the column's middle */
+  riser: 3.7,
+  /** the middle of the sight glass on each draw-off, east of the column's middle, and its radius */
+  glass: 2.35,
+  glassRadius: 0.42,
+} as const;
+
+/** The furnace that heats the crude oil, west of the column, and its stack. */
+export const FURNACE = { x: 3.1, z: -96.1, w: 2.6, d: 2.4, h: 3.2, stackX: 2.5, stackZ: -98.1, stackTop: 19 } as const;
+
+/** The three storage tanks in the east strip: their middles, radius and height. */
+export const TANKS = { x: 17.6, zs: [-62.6, -69.1, -75.6], radius: 2.5, height: 5.2 } as const;
+
+/** The pipe rack: it runs north from the tank farm to the column's riser, with its pipes this high. */
+export const RACK = { x: 14.8, fromZ: -78, toZ: -97.5, y: 4.4 } as const;
+
+/** Mdm Siti, the works chemist, waits in the court beside the way in. */
+export const CHEMIST = { id: 'chem-chemist', name: 'Mdm Siti', role: 'Works chemist', x: 6.5, z: -44.3, yaw: -0.6 } as const;
+
+const EAST = Math.PI / 2;
+const WEST = -Math.PI / 2;
+
+/**
+ * Where each exhibit stands: its origin on the floor and the way it faces (yaw 0 faces south). An exhibit is
+ * built round its own origin with the visitor on its +z side; its ring lies 2.6 m in front.
+ *
+ * In the laboratory an exhibit's origin is 1.25 m from the wall behind it, so it may reach back to z = -1.2
+ * in its own space, and 1.5 m either side (the titration bench is 2 m either side). The island benches and
+ * their stools begin 3.9 m in front of the origin.
+ */
+export const ANCHORS: Record<string, Anchor> = {
+  // on the west wall of the laboratory, facing east
+  'chem-titration': { x: -5.35, y: 0, z: -63.5, yaw: EAST },
+  'chem-ion-tests': { x: -5.35, y: 0, z: -70.5, yaw: EAST },
+  // on the north wall, facing south, with the fume cupboard on its right-hand side (to the west)
+  'chem-gas-tests': { x: -2.2, y: 0, z: -78.35, yaw: 0 },
+  // on the east wall, facing west
+  'chem-rates': { x: 11.35, y: 0, z: -63.5, yaw: WEST },
+  'chem-electroplating': { x: 11.35, y: 0, z: -70.5, yaw: WEST },
+  // in the yard, 4 m south of the middle of the column, facing south
+  'chem-fractions': { x: COLUMN.x, y: 0, z: COLUMN.z + 4, yaw: 0 },
+  // in the court, west of Group 1 of the floor table and level with sodium, facing east
+  'chem-periodic-floor': { x: -11.9, y: 0, z: tileCentre(3, 1).z, yaw: EAST },
+};

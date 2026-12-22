@@ -25,6 +25,13 @@ export interface AvatarState {
   talking?: boolean;
   /** one arm raised in a wave */
   waving?: boolean;
+  /**
+   * Sitting on a ride: the origin is then the floor under the seat. The hip joints sit 0.455 m up (times the
+   * build's scale), the seat's top about 0.40 m up, and the feet rest flat about 0.38 m ahead.
+   */
+  seated?: boolean;
+  /** both arms in the air, as on a ride's drop */
+  armsUp?: boolean;
 }
 
 export interface Avatar {

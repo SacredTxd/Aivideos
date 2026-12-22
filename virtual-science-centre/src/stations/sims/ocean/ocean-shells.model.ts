@@ -104,10 +104,9 @@ export class ShellsModel {
     }
     this.doses++;
     if (this.onset === null && dissolving(this.doses)) this.onset = this.pH;
-    if (this.step === 0) {
-      this.step = 1;
-      this.message = `pH ${pHText(this.pH)}: the gas formed a weak acid. Pump on, a stroke at a time, until the shell starts to dissolve.`;
-    }
+    if (this.step === 0) this.step = 1;
+    // the message carries the meter's reading, so it is written afresh at every stroke until the shell goes
+    if (this.step === 1) this.message = `pH ${pHText(this.pH)}: the gas formed a weak acid. Pump on, a stroke at a time, until the shell starts to dissolve.`;
   }
 
   /** Move the model on by `dt` seconds. */

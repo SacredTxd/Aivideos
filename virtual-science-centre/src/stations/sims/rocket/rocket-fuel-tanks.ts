@@ -8,7 +8,8 @@
 // file reads the hand and draws the particles.
 //
 // The cylinder is a particle model, like the ball-bearing models in a school laboratory: its particles are
-// drawn far too big, so the packed liquid fills more of the cylinder than the real 1/800. The piston stands
+// drawn far too big (a sign on the bench says they are not to scale), so the packed liquid fills more of the
+// cylinder than the real 1/800. The piston stands
 // on the packed layer plus the room the gas really needs, and the panel gives the real figures.
 import * as THREE from 'three';
 import { BOARD, ENERGY, LENGTH, RADIUS, START, TANK, THERMOMETER, type FuelRig } from '../../../world/exhibits/rocket/rocket-fuel-tanks';

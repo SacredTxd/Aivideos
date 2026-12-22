@@ -251,7 +251,7 @@ export function build(kit: ExhibitKit): Exhibit<ShieldRig> {
       object.updateWorldMatrix(true, false);
       return out.set(0, 0, 1).transformDirection(object.matrixWorld);
     },
-    tags: { dial: [DIAL.x, DIAL.y + DIAL.r + 0.03, BOARD_Z + 0.06], slot: [SLOT_X, RY + 0.12, RZ], capsule: [1.17, RY + 0.24, RZ] },
+    tags: { dial: [DIAL.x, DIAL.y + DIAL.r + 0.03, BOARD_Z + 0.06], slot: [SLOT_X, RY + 0.12, RZ], capsule: [1.17, RY + 0.42, RZ] },
     setHighlight(on) {
       boxMat.emissive.setHex(on ? 0x14100a : 0x000000);
     },

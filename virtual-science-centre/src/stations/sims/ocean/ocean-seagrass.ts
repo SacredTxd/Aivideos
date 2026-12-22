@@ -133,6 +133,8 @@ export function createSim(ctx: SimContext): StationSim {
       running = false;
       hands.dispose();
       rig.setHighlight(false);
+      // a finished graph stays on the screen while the explanation is read; the next visit starts afresh
+      if (model.solved) return;
       // wind the cage back up for the next visitor
       rig.setCage(0);
       rig.setCrank(0);

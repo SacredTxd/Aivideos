@@ -11,6 +11,14 @@
 - Garden and playground: butterfly pea, pandan and the pond in the garden; the swing and the hot bench in the playground. The swing in the playground is now the exhibit itself.
 - Passport grouped by part of the museum, a map of the whole museum with a close-up level, and a station help line that follows the student's progress.
 - Far rings, characters and small exhibit parts are no longer drawn, to keep the frame within its budget as stations are added.
+- Aviation hangar: a hangar with a jet the student boards by the airstairs; stations stand along the cabin aisle and on the hangar floor. Stations so far: window hole, foggy windows, popping ears, oxygen masks, seatbelt, wing fuel, alloy, jet engine and jet fuel.
+- Launch pad: all seven stations (added exhaust, fuel tanks, heat shield at the top of the gantry, and solar panels with a fuel cell).
+- Deep sea dock: hull, sonar and the vent in the submarine; warming, coral and shells on the dock veranda.
+- Six more grounds north of the campus, joined by a concourse and an avenue: Power station, Body hall, Chemistry works, Light and sound hall, Fun fair and Mangrove boardwalk. Each is an open yard until its hall is built.
+- Power station, Body hall and Chemistry works: first versions of the halls and their first stations.
+- The student's character can sit on a ride and raise both arms (`player.seat`, `player.armsUp`), and a ride can report itself to the quests (`host.did`).
+- During a station the student's character is hidden when it stands between the camera and the exhibit, and the hint rings go out once the goal is met. The station panel's help line, readings and buttons refresh as the experiment changes.
+- `SCIENCE-CHECK.md`: for the owner's end check, every invented number, model and departure from the brief, station by station.
 
 ## 0.2.0: class sign-in, leaderboards and phones (22 December 2026)
 

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { ShieldRig } from '../../../world/exhibits/rocket/rocket-heat-shield';
 import { fittedShot } from '../../arrows';
 import { SHIELD } from '../../data/rocket/rocket-heat-shield';
-import { alongLine, Hands, onPlane } from '../../hands';
+import { alongLine, Hands, onPlane, type Handle } from '../../hands';
 import type { SimContext, SimControl, SimLabel, SimReadout, StationSim } from '../types';
 import { BEST, MATERIAL_IDS, materialOf, ShieldModel, type MaterialId } from './rocket-heat-shield.model';
 
@@ -75,9 +75,10 @@ export function createSim(ctx: SimContext): StationSim {
     ctx.sound(model.solved ? 'ping' : 'thud');
   };
 
+  const tileHandles: Handle[] = [];
   for (const id of MATERIAL_IDS) {
     const t = tiles[id];
-    hands.add({
+    tileHandles.push(hands.add({
       object: rig.tiles[id],
       hint: id === 'steel',
       enabled: () => !(model.heating && model.slot === id) && !(pressOwed && model.slot === id),
@@ -103,9 +104,9 @@ export function createSim(ctx: SimContext): StationSim {
         else if (model.slot === id) model.place(null);
         else if (model.fitted === id) model.fit(null);
       },
-    });
+    }));
   }
-  hands.add({
+  const blockHandle = hands.add({
     object: rig.handle,
     hint: true,
     enabled: () => !model.heating && !pressOwed,
@@ -125,6 +126,14 @@ export function createSim(ctx: SimContext): StationSim {
     },
   });
 
+  /** A button has done a handle's job: its glowing ring is no longer needed. */
+  const used = (handle: Handle) => {
+    if (!handle.hint) return;
+    hands.remove(handle);
+    handle.hint = false;
+    hands.add(handle);
+  };
+
   return {
     get shot() {
       return fitted.get();
@@ -141,7 +150,7 @@ export function createSim(ctx: SimContext): StationSim {
         const [x, y, z] = rig.rack(id);
         tiles[id].at.set(x, y, z);
         tiles[id].turned = 0;
-        rig.toWorld(x, y + 0.2, z, tiles[id].tag);
+        rig.toWorld(x, y + 0.11, z, tiles[id].tag);
       }
       rig.toWorld(...rig.slot, planePoint);
       rig.front(front);
@@ -209,6 +218,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (f && !model.results.has(f)) return `You have not tested the ${lower(materialOf(f).name)} yet. Test it before you trust it with the crew.`;
       if (f && f !== model.coolest) return `${materialOf(f).name} let the cabin wall reach ${deg(model.results.get(f)!)}. Another tile did better.`;
       if (f && f !== BEST) return `${materialOf(f).name} is the best so far, but one tile is still untested.`;
+      if (model.slot && !model.results.has(model.slot)) return `Now push the hot block against the ${lower(materialOf(model.slot).name)}: slide its handle to the right, or tap it.`;
       if (done === 0) return 'Drag a tile from the rack into the slot, then push the hot block against it by its handle. Or use the buttons.';
       if (done < SHIELD.need) return `Take the tile out and test another: ${SHIELD.need - done} more before you choose.`;
       return 'Now drag the tile that kept the cabin wall coolest onto the capsule.';
@@ -232,13 +242,13 @@ export function createSim(ctx: SimContext): StationSim {
         id,
         label: `${materialOf(id).name} into the slot`,
         disabled: busy || model.slot === id,
-        run: () => toSlot(id),
+        run: () => (tileHandles.forEach(used), toSlot(id)),
       }));
       out.push({
         id: 'heat',
         label: model.heating ? `Heating: ${Math.ceil(SHIELD.seconds - model.time)} s left` : 'Push the hot block on',
         disabled: busy || model.slot === null,
-        run: tryPress,
+        run: () => (used(blockHandle), tryPress()),
       });
       out.push({
         id: 'fit',

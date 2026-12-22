@@ -124,8 +124,8 @@ export function buildDock(b: DockSets, colliders: THREE.BufferGeometry[]): void 
   land.steel.add(place(new THREE.BoxGeometry(vLen, 0.1, vd), (vx0 + vx1) / 2, 3.42, vz, 0, 0, vTilt), C.roof);
   colliders.push(place(new THREE.BoxGeometry(vLen, 0.3, vd), (vx0 + vx1) / 2, 3.5, vz, 0, 0, vTilt));
   flat(land.slabs, { minX: VERANDA_X, maxX: SHED_N.minX, minZ: SHED_N.minZ + 0.3, maxZ: SHED_N.maxZ - 0.3 }, 0.02, 0xbfc8cc);
-  for (let i = 0; i <= 5; i++) {
-    const z = SHED_N.minZ + 0.6 + ((vd - 0.6) * i) / 5;
+  // posts at the two ends and midway between the three stations, so none stands in front of an exhibit
+  for (const z of [SHED_N.minZ + 0.6, -21.25, -13.75, SHED_N.maxZ - 0.6]) {
     land.steel.cyl(0.07, 0.07, 3.02, VERANDA_X, 0, z, C.steel, 8);
     colliders.push(cylinderCollider(VERANDA_X, z, 0.1, 3));
   }

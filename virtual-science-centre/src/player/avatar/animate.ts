@@ -87,6 +87,8 @@ export class Animator {
   private air = 0;
   private talk = 0;
   private wave = 0;
+  private sit = 0;
+  private thrill = 0;
   private blink = 0;
   private nextBlink = 1.5;
   private hipY = 0;
@@ -142,6 +144,8 @@ export class Animator {
     this.air += ((state.grounded ? 0 : 1) - this.air) * damp(state.grounded ? 14 : 9, dt);
     this.talk += ((state.talking ? 1 : 0) - this.talk) * damp(6, dt);
     this.wave += ((state.waving ? 1 : 0) - this.wave) * damp(5, dt);
+    this.sit += ((state.seated ? 1 : 0) - this.sit) * damp(8, dt);
+    this.thrill += ((state.armsUp ? 1 : 0) - this.thrill) * damp(6, dt);
     const move = this.move;
     const air = this.air;
 
@@ -268,6 +272,47 @@ export class Animator {
       bone.handR.rotation.z = lerp(bone.handR.rotation.z, -beat * 0.2, wv);
       bone.head.rotation.z += 0.05 * wv;
       bone.chest.rotation.z += 0.03 * wv;
+    }
+
+    // ---- seated on a ride: the pelvis comes down to the seat, thighs forward, shins down, feet flat on the floor
+    const st = this.sit;
+    if (st > 0.001) {
+      const hips = bone.hips;
+      const seatHip = build.shin + build.ankle;
+      hips.position.y = lerp(hips.position.y, build.at.hips.y + (seatHip - build.hipHeight), st);
+      hips.position.x = lerp(hips.position.x, 0, st);
+      hips.rotation.set(lerp(hips.rotation.x, 0, st), lerp(hips.rotation.y, 0, st), lerp(hips.rotation.z, 0, st));
+      for (const [leg, shin, foot] of [[bone.legL, bone.shinL, bone.footL], [bone.legR, bone.shinR, bone.footR]] as const) {
+        leg.rotation.x = lerp(leg.rotation.x, -Math.PI / 2, st);
+        leg.rotation.z = lerp(leg.rotation.z, 0, st);
+        shin.rotation.x = lerp(shin.rotation.x, Math.PI / 2, st);
+        foot.rotation.x = lerp(foot.rotation.x, 0, st);
+        foot.rotation.z = lerp(foot.rotation.z, 0, st);
+      }
+      // hands rest on the lap bar unless they are in the air
+      for (const side of [0, 1] as const) {
+        const [arm, fore] = side === 0 ? [bone.armL, bone.foreL] : [bone.armR, bone.foreR];
+        arm.rotation.x = lerp(arm.rotation.x, -0.55, st);
+        fore.rotation.x = lerp(fore.rotation.x, -0.75, st);
+      }
+    }
+
+    // ---- both arms in the air
+    const up = this.thrill;
+    if (up > 0.001) {
+      for (const side of [0, 1] as const) {
+        const s = side === 0 ? 1 : -1;
+        const [arm, fore, hand] = side === 0 ? [bone.armL, bone.foreL, bone.handL] : [bone.armR, bone.foreR, bone.handR];
+        const shake = Math.sin(t * 11 + side * 1.7) * 0.05;
+        arm.rotation.x = lerp(arm.rotation.x, 0.08, up);
+        arm.rotation.y = lerp(arm.rotation.y, 0, up);
+        // 2.7 rad from hanging straight down: nearly overhead and a little apart
+        arm.rotation.z = lerp(arm.rotation.z, s * (2.7 - ARM_OUT) + shake, up);
+        fore.rotation.x = lerp(fore.rotation.x, -0.15, up);
+        fore.rotation.y = lerp(fore.rotation.y, 0, up);
+        fore.rotation.z = lerp(fore.rotation.z, s * 0.2, up);
+        hand.rotation.x = lerp(hand.rotation.x, 0, up);
+      }
     }
 
     // ---- blink

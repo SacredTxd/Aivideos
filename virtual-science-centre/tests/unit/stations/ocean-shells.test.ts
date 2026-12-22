@@ -92,6 +92,8 @@ describe('shells and carbon dioxide', () => {
     m.move(0.1);
     m.move(1);
     expect(m.doses).toBe(2);
+    // the message keeps up with the meter
+    expect(m.message).toMatch(/^pH 7\.62: the gas formed a weak acid/);
     // two strokes: the shell is whole however long it waits
     for (let i = 0; i < 400; i++) m.update(0.05);
     expect(m.left).toBe(100);

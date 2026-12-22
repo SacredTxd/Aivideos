@@ -11,29 +11,29 @@
   <path d="M22 236V16" fill="none" stroke="#14213a" stroke-width="1.6" marker-end="url(#ft-k)"/>
   <text x="14" y="130" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700" transform="rotate(-90 14 130)">Energy</text>
 
-  <path d="M34 150H96" stroke="#14213a" stroke-width="2.4"/>
-  <text x="65" y="166" text-anchor="middle" fill="#14213a" font-weight="700">2H₂ + O₂</text>
-  <path d="M96 150H222" stroke="#8a93a3" stroke-width="1" stroke-dasharray="4 3"/>
+  <path d="M34 150H102" stroke="#14213a" stroke-width="2.4"/>
+  <text x="68" y="166" text-anchor="middle" fill="#14213a" font-weight="700">2H₂ + O₂</text>
+  <path d="M102 150H222" stroke="#8a93a3" stroke-width="1" stroke-dasharray="4 3"/>
 
-  <path d="M96 27H160" stroke="#14213a" stroke-width="2.4"/>
-  <text x="128" y="20" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">4H + 2O (atoms)</text>
+  <path d="M100 27H164" stroke="#14213a" stroke-width="2.4"/>
+  <text x="132" y="20" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">4H + 2O (atoms)</text>
 
   <path d="M160 194H222" stroke="#14213a" stroke-width="2.4"/>
   <text x="191" y="210" text-anchor="middle" fill="#14213a" font-weight="700">2H₂O</text>
 
-  <path d="M84 148V33" fill="none" stroke="#b5451b" stroke-width="2.4" marker-end="url(#ft-u)"/>
-  <text x="30" y="84" fill="#b5451b" font-size="12" font-weight="700">bonds</text>
-  <text x="30" y="98" fill="#b5451b" font-size="12" font-weight="700">broken</text>
-  <text x="30" y="112" fill="#b5451b" font-size="12" font-weight="700">+1368 kJ</text>
+  <path d="M94 148V33" fill="none" stroke="#b5451b" stroke-width="2.4" marker-end="url(#ft-u)"/>
+  <text x="28" y="84" fill="#b5451b" font-size="12" font-weight="700">bonds</text>
+  <text x="28" y="98" fill="#b5451b" font-size="12" font-weight="700">broken</text>
+  <text x="28" y="112" fill="#b5451b" font-size="12" font-weight="700">+1368 kJ</text>
 
-  <path d="M172 29V188" fill="none" stroke="#0b6f8c" stroke-width="2.4" marker-end="url(#ft-d2)"/>
-  <text x="180" y="84" fill="#0b6f8c" font-size="12" font-weight="700">bonds</text>
-  <text x="180" y="98" fill="#0b6f8c" font-size="12" font-weight="700">made</text>
-  <text x="180" y="112" fill="#0b6f8c" font-size="12" font-weight="700">−1852 kJ</text>
+  <path d="M174 29V188" fill="none" stroke="#0b6f8c" stroke-width="2.4" marker-end="url(#ft-d2)"/>
+  <text x="182" y="84" fill="#0b6f8c" font-size="12" font-weight="700">bonds</text>
+  <text x="182" y="98" fill="#0b6f8c" font-size="12" font-weight="700">made</text>
+  <text x="182" y="112" fill="#0b6f8c" font-size="12" font-weight="700">−1852 kJ</text>
 
   <path d="M214 152V188" fill="none" stroke="#14213a" stroke-width="1.8" marker-end="url(#ft-k)"/>
-  <text x="128" y="232" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">Overall 484 kJ given out: exothermic</text>
-  <path d="M206 222L214 196" fill="none" stroke="#14213a" stroke-width="1"/>
+  <text x="138" y="232" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">Overall: 484 kJ given out</text>
+  <text x="138" y="247" text-anchor="middle" fill="#14213a" font-size="12" font-weight="700">(exothermic)</text>
 
   <!-- gas and liquid -->
   <rect x="256" y="22" width="84" height="84" rx="6" fill="#eef5f8" stroke="#14213a" stroke-width="1.4"/>

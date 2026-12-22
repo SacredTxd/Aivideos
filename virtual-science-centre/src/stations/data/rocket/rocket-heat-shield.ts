@@ -40,7 +40,7 @@ export const station: Station = {
   tryIt: 'Lift a tile from the rack into the slot and push the hot block against it. Watch the cabin wall thermometer for 15 seconds. Test at least three tiles, then fit the best one to the capsule.',
   explain: [
     'When a capsule comes back into the atmosphere, its outside is heated to very high temperatures, well over 1000 °C. The crew sit only a short distance behind that hot surface.',
-    'Energy is transferred through a solid from its hotter side to its cooler side by conduction: the particles vibrate and pass energy on to their neighbours. Metals also have free electrons that transfer energy quickly, so copper and steel are good thermal conductors. Behind them the cabin wall was soon almost as hot as the hot block.',
+    'Energy is transferred through a solid from its hotter side to its cooler side by conduction: the particles vibrate and pass energy on to their neighbours. Metals also have free electrons that transfer energy quickly, so copper and steel are good thermal conductors. Behind them the cabin wall heated up within seconds.',
     'The ceramic fibre tile is a poor thermal conductor. With one face held at 600 °C, the cabin wall behind it warmed by only about 1 °C in 15 seconds, because very little energy reached it by conduction.',
     'That is how the capsule survives. Its heat shield is a poor thermal conductor, so little energy reaches the cabin by conduction during the few minutes of re-entry. (Enrichment: many heat shields also char and slowly burn away, and the material that is lost carries energy away with it.)',
   ],

@@ -161,6 +161,15 @@ export interface Host {
     readonly position: THREE.Vector3;
     facing: number;
     kinematic: boolean;
+    /**
+     * Seat the student on something that moves (a ride): while set, their character sits at this object's
+     * origin, facing its +z, and follows its position and tilt. The origin is the floor under the seat: the
+     * seat's top is about 0.40 m up and the feet rest about 0.38 m ahead. Set `kinematic` as well and move
+     * `position` with the ride so the camera and the rest of the game follow. Null to stand up again.
+     */
+    seat: THREE.Object3D | null;
+    /** both arms in the air, as on a ride's drop */
+    armsUp: boolean;
     gravityScale: number;
     speedScale: number;
     teleport(x: number, z: number, yaw?: number, y?: number): void;
@@ -176,6 +185,11 @@ export interface Host {
   note(title: string, text: string): void;
   /** true once a station has its stamp */
   stamped(stationId: string): boolean;
+  /**
+   * Tell the game the student has done something that is not a station, such as finishing a ride. A quest
+   * step of kind 'visit' that names this id then counts it. Safe to call every time it happens.
+   */
+  did(id: string): void;
   /** a short sound: interface sounds and the sounds of exhibits */
   sound(name: 'click' | 'open' | 'close' | 'right' | 'wrong' | 'find' | 'pop' | 'ping' | 'bell' | 'hiss' | 'thud' | 'splash' | 'tick' | 'whoosh'): void;
   /** a sound that goes on until stopped, e.g. a lift motor or a rocket's roar: set its level (0..1) as it runs */

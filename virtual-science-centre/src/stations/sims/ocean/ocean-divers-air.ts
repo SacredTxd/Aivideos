@@ -139,6 +139,8 @@ export function createSim(ctx: SimContext): StationSim {
       hands.dispose();
       rig.setHighlight(false);
       rig.setWarning(false);
+      // a diver safely at the surface stays there while the explanation is read; the next visit starts afresh
+      if (model.solved) return;
       // send the diver back down for the next visitor
       rig.setDiver(AIR.depth, AIR.breath);
       rig.setCrank(0);

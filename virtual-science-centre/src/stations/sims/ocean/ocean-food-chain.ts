@@ -116,8 +116,15 @@ export function createSim(ctx: SimContext): StationSim {
       return fitted.get();
     },
     start() {
+      // every tile back on the ledge, whatever the last visit left on the board
+      for (const o of TRAY) {
+        rig.tiles[o].position.copy(rig.tray[o]);
+        rig.setLit(o, chainOf(o) === 'deep');
+      }
+      rig.setRight('deep', false);
+      rig.setRight('vent', false);
+      rig.draw({ bars: 0 });
       hands.start();
-      redraw();
     },
     update(dt) {
       if (checkIn >= 0) {
@@ -227,7 +234,8 @@ export function createSim(ctx: SimContext): StationSim {
     },
     stop() {
       hands.dispose();
-      // put every tile back on the ledge for the next visitor
+      // a finished board stays up while the explanation is read; the next visit clears it
+      if (model.solved) return;
       for (const o of TRAY) {
         rig.tiles[o].position.copy(rig.tray[o]);
         rig.setLit(o, chainOf(o) === 'deep');

@@ -22,6 +22,8 @@ export interface SimContext {
   canvas: HTMLCanvasElement;
   input: Input;
   reducedMotion: boolean;
+  /** true once the goal of the experiment on screen is met (the game fills this in): hint rings then go out */
+  done?: () => boolean;
 }
 
 export interface SimReadout {

@@ -175,7 +175,7 @@ export function build(kit: ExhibitKit): Exhibit<ExhaustRig> {
     c.fillStyle = '#9fb4c8';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.font = `800 ${h * 0.62}px ${BODY}`;
+    c.font = `800 ${h * 0.5}px ${BODY}`;
     c.fillText('TIME BETWEEN THE GATES', w / 2, h / 2);
   }, { px: 520 });
 

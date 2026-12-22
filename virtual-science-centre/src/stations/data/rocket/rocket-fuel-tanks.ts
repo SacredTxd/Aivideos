@@ -45,8 +45,8 @@ export const station: Station = {
   sim: 'rocket-fuel-tanks',
   tryIt: 'Pull the hydrogen and oxygen molecules apart, then push the atoms together to make water, and watch the energy level. Then push the piston on the hydrogen, and turn the chiller until the gas becomes a liquid.',
   explain: [
-    'Hydrogen burns in oxygen to make water: 2H₂ + O₂ → 2H₂O. First the bonds in the hydrogen and oxygen molecules are broken. Breaking bonds takes in energy: 2 × 436 kJ for the two moles of H–H bonds and 496 kJ for the mole of O=O bonds, 1368 kJ in all.',
-    'Then the new bonds are made. Making bonds gives out energy: the four moles of O–H bonds in the water give out 4 × 463 kJ = 1852 kJ. More energy is given out than is taken in, so the reaction is exothermic: 1852 kJ − 1368 kJ = 484 kJ is given out. A rocket engine uses this energy.',
+    'Hydrogen burns in oxygen to make water: 2H₂ + O₂ → 2H₂O. First the bonds in the hydrogen and oxygen molecules are broken. Breaking bonds takes in energy: 2 × 436 kJ for the two moles of H\u2060–\u2060H bonds and 496 kJ for the mole of O=O bonds, 1368 kJ in all.',
+    'Then the new bonds are made. Making bonds gives out energy: the four moles of O\u2060–\u2060H bonds in the water give out 4 × 463 kJ = 1852 kJ. More energy is given out than is taken in, so the reaction is exothermic: 1852 kJ − 1368 kJ = 484 kJ is given out. A rocket engine uses this energy.',
     'Hydrogen and oxygen are gases at room temperature. The particles of a gas are far apart, so a gas takes up a lot of room. Pushing the piston squeezed the gas a little, but it pushed back harder and harder.',
     'Cooling makes the particles move more slowly. At −253 °C hydrogen condenses to a liquid (oxygen does at −183 °C). In a liquid the particles are close together, so the same mass takes up about 800 times less room. Carried as cold liquids, the hydrogen and oxygen fit in much smaller tanks.',
   ],
@@ -54,11 +54,11 @@ export const station: Station = {
   checks: [
     {
       kind: 'number',
-      prompt: 'Bond energies: H–H 436 kJ/mol, O=O 496 kJ/mol, O–H 463 kJ/mol. How much energy is given out overall when 2 mol of hydrogen react with 1 mol of oxygen (2H₂ + O₂ → 2H₂O)?',
+      prompt: 'Bond energies: H\u2060–\u2060H 436 kJ/mol, O=O 496 kJ/mol, O\u2060–\u2060H 463 kJ/mol. How much energy is given out overall when 2 mol of hydrogen react with 1 mol of oxygen (2H₂ + O₂ → 2H₂O)?',
       answer: 484,
       tolerance: 1,
       unit: 'kJ',
-      feedback: 'Energy taken in to break bonds: 2 × 436 + 496 = 1368 kJ. Energy given out when the four moles of O–H bonds are made: 4 × 463 = 1852 kJ. Overall 1852 − 1368 = 484 kJ is given out, so the reaction is exothermic.',
+      feedback: 'Energy taken in to break bonds: 2 × 436 + 496 = 1368 kJ. Energy given out when the four moles of O\u2060–\u2060H bonds are made: 4 × 463 = 1852 kJ. Overall 1852 − 1368 = 484 kJ is given out, so the reaction is exothermic.',
     },
     {
       kind: 'mcq',

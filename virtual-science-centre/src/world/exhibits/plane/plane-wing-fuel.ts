@@ -135,7 +135,7 @@ const ROOT_Y = 0.96; // top of the wing at its root
 const L = 1.0; // model wing, root to tip: 1 m stands for 12 m
 const REAL = 12;
 const DIHEDRAL = 0.03;
-const BEND = 0.25; // rise of the tip at full bend
+const BEND = 0.3; // rise of the tip at full bend
 const TANK = { from: 1 / REAL, to: 9 / REAL, height: 0.055, depth: 0.12 };
 const SKIN = 0.012;
 const BODY_TANK = { w: 0.34, h: 0.11, y0: 0.9, depth: 0.24 };
@@ -168,7 +168,7 @@ export function build(kit: ExhibitKit): Exhibit<WingFuelRig> {
   // the dial's case
   kit.paint.box(0.36, 0.6, 0.14, DIAL.x, TOP + 0.3, 0.0, 0x59626d);
   // a scale behind each wing tip
-  for (const side of [-1, 1]) kit.steel.box(0.02, 0.66, 0.02, side * 1.3, TOP + 0.33, -0.03, 0x8d98a4);
+  for (const side of [-1, 1]) kit.steel.box(0.02, 0.74, 0.02, side * 1.3, TOP + 0.37, -0.03, 0x8d98a4);
   // the rule under the right-hand wing
   kit.paint.box(1.12, 0.1, 0.02, ROOT_X + L / 2, TOP + 0.05, 0.3, 0x2a2f38);
 
@@ -421,7 +421,7 @@ export function build(kit: ExhibitKit): Exhibit<WingFuelRig> {
     object,
     rig,
     // the dock covers the foot of the screen, so the shot aims above the middle of the exhibit
-    shot: { position: [0, 1.62, 4.1], target: [0, 1.36, 0.1], fov: 46 },
+    shot: { position: [0, 1.62, 3.2], target: [0, 1.24, 0.1], fov: 46 },
     dispose() {
       solid.dispose();
       clear.dispose();

@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import type { Gas, SolarRig } from '../../../world/exhibits/rocket/rocket-solar-panels';
 import { fittedShot } from '../../arrows';
 import { SOLAR } from '../../data/rocket/rocket-solar-panels';
-import { Hands, onPlane, Turner } from '../../hands';
+import { Hands, onPlane, Turner, type Handle } from '../../hands';
 import type { SimContext, SimControl, SimLabel, SimReadout, StationSim } from '../types';
 import { MAX_POWER, RAY_OFFSETS, rayMeets, raysLanding, SolarModel, wrap, type Source } from './rocket-solar-panels.model';
 
@@ -80,7 +80,7 @@ export function createSim(ctx: SimContext): StationSim {
     if (!before && model.valve && (model.hydrogen || model.oxygen)) ctx.sound('hiss');
   };
 
-  hands.add({
+  const wingHandle = hands.add({
     object: rig.wing,
     hint: true,
     onGrab(ray) {
@@ -92,7 +92,7 @@ export function createSim(ctx: SimContext): StationSim {
       model.turn(wingTurner.drag(ray) / RAD);
     },
   });
-  hands.add({
+  const leverHandle = hands.add({
     object: rig.lever,
     hint: true,
     // push the lever over to one side or the other
@@ -106,8 +106,9 @@ export function createSim(ctx: SimContext): StationSim {
       setSource(model.source === 'panel' ? 'cell' : 'panel');
     },
   });
+  const plugHandles: Handle[] = [];
   for (const gas of GASES) {
-    hands.add({
+    plugHandles.push(hands.add({
       object: rig.plugs[gas],
       hint: gas === 'hydrogen',
       onGrab() {
@@ -129,7 +130,7 @@ export function createSim(ctx: SimContext): StationSim {
       onTap() {
         setGas(gas, !plugWas[gas]);
       },
-    });
+    }));
   }
   hands.add({
     object: rig.valve,
@@ -146,7 +147,15 @@ export function createSim(ctx: SimContext): StationSim {
     },
   });
 
+  /** A button has done a handle's job: its glowing ring is no longer needed. */
+  const used = (handle: Handle) => {
+    if (!handle.hint) return;
+    hands.remove(handle);
+    handle.hint = false;
+    hands.add(handle);
+  };
   const turnBy = (direction: 1 | -1) => {
+    used(wingHandle);
     const from = wingGoal ?? model.angle;
     wingGoal = wrap(Math.round(from / SOLAR.step) * SOLAR.step + direction * SOLAR.step);
     ctx.sound('tick');
@@ -310,9 +319,9 @@ export function createSim(ctx: SimContext): StationSim {
       return [
         { id: 'turn-a', label: 'Panel anticlockwise', run: () => turnBy(1) },
         { id: 'turn-c', label: 'Panel clockwise', run: () => turnBy(-1) },
-        { id: 'switch', label: model.source === 'panel' ? 'Switch to fuel cell' : 'Switch to solar panel', run: () => setSource(model.source === 'panel' ? 'cell' : 'panel') },
-        { id: 'hydrogen', label: model.hydrogen ? 'Unplug hydrogen' : 'Plug in hydrogen', run: () => setGas('hydrogen', !model.hydrogen) },
-        { id: 'oxygen', label: model.oxygen ? 'Unplug oxygen' : 'Plug in oxygen', run: () => setGas('oxygen', !model.oxygen) },
+        { id: 'switch', label: model.source === 'panel' ? 'Switch to fuel cell' : 'Switch to solar panel', run: () => (used(leverHandle), setSource(model.source === 'panel' ? 'cell' : 'panel')) },
+        { id: 'hydrogen', label: model.hydrogen ? 'Unplug hydrogen' : 'Plug in hydrogen', run: () => (plugHandles.forEach(used), setGas('hydrogen', !model.hydrogen)) },
+        { id: 'oxygen', label: model.oxygen ? 'Unplug oxygen' : 'Plug in oxygen', run: () => (plugHandles.forEach(used), setGas('oxygen', !model.oxygen)) },
         {
           id: 'valve',
           label: (valveGoal ?? valveAngle) > VALVE_OPEN / 2 ? 'Shut gas valve' : 'Open gas valve',

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="t d" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">
+  <title id="t">Complete and incomplete combustion of jet fuel</title>
+  <desc id="d">Two burners side by side. On the left the air hole is open: with plenty of oxygen the flame is clean and blue, combustion is complete and the products are carbon dioxide and water. On the right the air hole is closed: with too little oxygen the flame is yellow and smoky, combustion is incomplete and gives carbon monoxide and soot. Below is the balanced equation 2 C12H26 + 37 O2 gives 24 CO2 + 26 H2O, with 24 carbon, 52 hydrogen and 74 oxygen atoms on each side.</desc>
+  <rect x="0" y="0" width="360" height="260" fill="#ffffff"/>
+  <text x="92" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14213a">Plenty of oxygen</text>
+  <text x="268" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14213a">Not enough oxygen</text>
+  <!-- left burner: air hole open, blue flame -->
+  <rect x="62" y="150" width="60" height="8" rx="2" fill="#5b6577"/>
+  <rect x="85" y="92" width="14" height="58" fill="#aab4be" stroke="#5b6577" stroke-width="1"/>
+  <rect x="88" y="132" width="8" height="10" fill="#14213a"/>
+  <path d="M92 40 C104 62 106 78 99 92 L85 92 C78 78 80 62 92 40 Z" fill="#2f6dff"/>
+  <path d="M92 62 C98 74 98 84 96 92 L88 92 C86 84 86 74 92 62 Z" fill="#a8ecff"/>
+  <line x1="46" y1="137" x2="78" y2="137" stroke="#0b6f8c" stroke-width="2.5"/>
+  <polygon points="86,137 76,131.5 76,142.5" fill="#0b6f8c"/>
+  <text x="44" y="128" text-anchor="middle" font-size="10.5" fill="#0b6f8c">air in</text>
+  <text x="92" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#0b6f8c">Complete combustion</text>
+  <text x="92" y="190" text-anchor="middle" font-size="11" fill="#14213a">carbon dioxide + water</text>
+  <!-- right burner: air hole closed, yellow smoky flame -->
+  <rect x="238" y="150" width="60" height="8" rx="2" fill="#5b6577"/>
+  <rect x="261" y="92" width="14" height="58" fill="#aab4be" stroke="#5b6577" stroke-width="1"/>
+  <rect x="259" y="130" width="18" height="14" fill="#d9a441" stroke="#8a6410" stroke-width="1"/>
+  <path d="M268 30 C286 56 288 78 277 92 L259 92 C250 78 254 58 268 30 Z" fill="#ff8a1c"/>
+  <path d="M268 56 C276 70 277 82 273 92 L263 92 C260 82 261 70 268 56 Z" fill="#ffe680"/>
+  <g fill="#3a3632">
+    <circle cx="256" cy="34" r="4"/><circle cx="282" cy="28" r="5"/><circle cx="270" cy="18" r="3.5"/><circle cx="290" cy="42" r="3"/><circle cx="248" cy="48" r="3"/>
+  </g>
+  <text x="316" y="34" text-anchor="middle" font-size="10.5" fill="#3a3632">soot</text>
+  <text x="222" y="128" text-anchor="middle" font-size="10.5" fill="#8a6410">air hole</text>
+  <text x="222" y="140" text-anchor="middle" font-size="10.5" fill="#8a6410">closed</text>
+  <text x="268" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#b5451b">Incomplete combustion</text>
+  <text x="268" y="190" text-anchor="middle" font-size="11" fill="#14213a">carbon monoxide + soot</text>
+  <line x1="180" y1="30" x2="180" y2="194" stroke="#d5dae2" stroke-width="1"/>
+  <!-- the balanced equation -->
+  <rect x="14" y="204" width="332" height="46" rx="6" fill="#eef4f7"/>
+  <text x="180" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#14213a">2C<tspan baseline-shift="sub" font-size="9">12</tspan>H<tspan baseline-shift="sub" font-size="9">26</tspan> + 37O<tspan baseline-shift="sub" font-size="9">2</tspan> → 24CO<tspan baseline-shift="sub" font-size="9">2</tspan> + 26H<tspan baseline-shift="sub" font-size="9">2</tspan>O</text>
+  <text x="180" y="242" text-anchor="middle" font-size="10.5" fill="#14213a">each side: 24 carbon, 52 hydrogen and 74 oxygen atoms</text>
+</svg>
