@@ -1,0 +1,60 @@
+// Station content: the shape the build brief gives (section 4), checked with zod when the app starts and in the unit tests.
+import { z } from 'zod';
+
+export const CheckSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('mcq'),
+    prompt: z.string().min(8),
+    options: z.array(z.string().min(1)).min(3).max(5),
+    answer: z.number().int().min(0),
+    feedback: z.string().min(8),
+  }),
+  z.object({
+    kind: z.literal('number'),
+    prompt: z.string().min(8),
+    answer: z.number(),
+    tolerance: z.number().min(0),
+    unit: z.string(),
+    feedback: z.string().min(8),
+  }),
+]);
+
+export const StationSchema = z
+  .object({
+    id: z.string().regex(/^[a-z]+(-[a-z0-9]+)+$/),
+    hall: z.enum(['campus', 'plane', 'rocket', 'ocean']),
+    /** the why question */
+    title: z.string().min(8).endsWith('?'),
+    position: z.tuple([z.number(), z.number(), z.number()]),
+    syllabus: z
+      .array(
+        z.object({
+          subject: z.enum(['Physics', 'Chemistry', 'Biology']),
+          code: z.enum(['K323', 'K324', 'K325']),
+          topic: z.number().int().min(1),
+          note: z.string().optional(),
+        }),
+      )
+      .min(1),
+    enrichment: z.boolean().optional(),
+    /** key of a simulation module in src/stations/sims */
+    sim: z.string().min(1),
+    /** one line telling the student what to do in the world */
+    tryIt: z.string().min(8),
+    /** 3 or 4 short paragraphs */
+    explain: z.array(z.string().min(20)).min(3).max(4),
+    /** svg file in public/diagrams */
+    diagram: z.string().endsWith('.svg').optional(),
+    checks: z.array(CheckSchema).min(1).max(2),
+  })
+  .refine((s) => s.checks.every((c) => c.kind !== 'mcq' || c.answer < c.options.length), { message: 'mcq answer index is outside the options' });
+
+export type Check = z.infer<typeof CheckSchema>;
+export type Station = z.infer<typeof StationSchema>;
+
+/** Marks a typed answer. Number answers accept a comma or a point as the decimal mark. */
+export function markCheck(check: Check, given: number | string): boolean {
+  if (check.kind === 'mcq') return Number(given) === check.answer;
+  const v = typeof given === 'number' ? given : Number(String(given).trim().replace(',', '.'));
+  return Number.isFinite(v) && Math.abs(v - check.answer) <= check.tolerance + 1e-9;
+}

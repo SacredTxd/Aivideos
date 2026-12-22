@@ -1,0 +1,15 @@
+import type { Game } from '../app/game';
+import type { Input } from '../core/input';
+import type { AvatarModule } from '../player/avatarTypes';
+import type { ProgressStore } from '../progress/store';
+
+export interface UiDeps {
+  game: Game;
+  store: ProgressStore;
+  input: Input;
+  /** the layer above the canvas; children take pointer events, the layer itself does not */
+  root: HTMLElement;
+  avatars: AvatarModule;
+  /** go straight into the world without the start screen (tests and screenshots) */
+  skipIntro: boolean;
+}

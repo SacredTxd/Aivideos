@@ -1,0 +1,161 @@
+// The frame every part of the interface hangs from: four layers above the 3D view, one modal panel at a time,
+// toasts, and the keys that open and close things. Parts register themselves here (see index.ts).
+import type { Game } from '../app/game';
+import type { Input } from '../core/input';
+import { fill, h, icon } from './dom';
+import { play, type SoundName } from './sound';
+
+export type PanelId = 'start' | 'menu' | 'passport' | 'settings' | 'map' | 'designer' | 'help';
+
+export interface Panel {
+  title: string;
+  /** wider frame, for the passport and the map */
+  wide?: boolean;
+  /** no title bar or close button; the panel draws everything itself and must offer its own way out (start screen) */
+  bare?: boolean;
+  /** leave the 3D view visible and sharp behind the panel (character designer) */
+  seeThrough?: boolean;
+  /** Draw the panel's content. Called each time it opens. May return a function to run when it closes. */
+  render(body: HTMLElement, shell: UiShell): void | (() => void);
+}
+
+export interface Toast {
+  title: string;
+  text?: string;
+  tone?: 'xp' | 'quest' | 'badge' | 'stamp' | 'note';
+  /** seconds on screen; default 4 */
+  seconds?: number;
+}
+
+export interface UiShell {
+  /** always-on layer: quest tracker, XP chip, buttons, the interact prompt */
+  readonly hud: HTMLElement;
+  /** dialogue and station interface */
+  readonly stage: HTMLElement;
+  /** which modal panel is open, if any */
+  readonly current: PanelId | null;
+  register(id: PanelId, panel: Panel): void;
+  /** Open a panel (closing any other). The game pauses while a panel is open. */
+  open(id: PanelId): void;
+  close(): void;
+  toggle(id: PanelId): void;
+  toast(t: Toast): void;
+  sound(name: SoundName): void;
+  /** runs after a panel opens or closes */
+  onChange(fn: (current: PanelId | null) => void): void;
+}
+
+const CLOSE = 'M6 6l12 12M18 6L6 18';
+
+export function createShell(root: HTMLElement, game: Game, input: Input): UiShell {
+  const hud = h('div', { class: 'vsc-layer vsc-hud' });
+  const stage = h('div', { class: 'vsc-layer vsc-stage' });
+  const modal = h('div', { class: 'vsc-layer vsc-modal', attrs: { hidden: true } });
+  const toasts = h('div', { class: 'vsc-toasts', attrs: { role: 'status', 'aria-live': 'polite' } });
+  root.append(hud, stage, modal, toasts);
+
+  const panels = new Map<PanelId, Panel>();
+  const listeners: ((c: PanelId | null) => void)[] = [];
+  let current: PanelId | null = null;
+  let cleanup: void | (() => void);
+  let lastFocus: HTMLElement | null = null;
+
+  function close(): void {
+    if (!current) return;
+    cleanup?.();
+    cleanup = undefined;
+    current = null;
+    modal.hidden = true;
+    fill(modal);
+    root.classList.remove('vsc-paused');
+    game.pause(false);
+    (lastFocus ?? document.getElementById('view'))?.focus({ preventScroll: true });
+    listeners.forEach((fn) => fn(null));
+  }
+
+  function open(id: PanelId): void {
+    const panel = panels.get(id);
+    if (!panel || current === id) return;
+    // a panel can open while exploring, or replace another panel; not during a chat or a station
+    if (!current && game.mode !== 'explore') return;
+    if (current) {
+      cleanup?.();
+      cleanup = undefined;
+    } else lastFocus = document.activeElement as HTMLElement | null;
+    current = id;
+    game.pause(true);
+    const body = h('div', { class: 'vsc-panel-body' });
+    const frame = h(
+      'section',
+      { class: `vsc-panel${panel.wide ? ' is-wide' : ''}${panel.bare ? ' is-bare' : ''}`, attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': panel.title, tabindex: -1, 'data-panel': id } },
+      !panel.bare && h('header', { class: 'vsc-panel-head' }, h('h2', { text: panel.title }), h('button', { class: 'vsc-icon-btn', attrs: { 'aria-label': 'Close', 'data-test': 'panel-close' }, on: { click: close } }, icon(CLOSE))),
+      body,
+    );
+    modal.className = `vsc-layer vsc-modal${panel.seeThrough ? ' is-clear' : ''}`;
+    fill(modal, frame);
+    modal.hidden = false;
+    root.classList.add('vsc-paused');
+    cleanup = panel.render(body, shell);
+    (frame.querySelector<HTMLElement>('[autofocus]') ?? frame).focus({ preventScroll: true });
+    listeners.forEach((fn) => fn(id));
+  }
+
+  // keep Tab inside the open panel
+  modal.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const items = [...modal.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+    e.stopPropagation();
+  });
+  // Esc closes a panel even while a text field has the focus
+  modal.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && current && !panels.get(current)?.bare) {
+      e.stopPropagation();
+      close();
+    }
+  });
+
+  function toast(t: Toast): void {
+    const el = h('div', { class: `vsc-toast is-${t.tone ?? 'note'}` }, h('strong', { text: t.title }), t.text ? h('span', { text: t.text }) : null);
+    toasts.append(el);
+    while (toasts.children.length > 4) toasts.firstElementChild?.remove();
+    setTimeout(() => {
+      el.classList.add('is-leaving');
+      setTimeout(() => el.remove(), 400);
+    }, (t.seconds ?? 4) * 1000);
+  }
+
+  const shell: UiShell = {
+    hud,
+    stage,
+    get current() {
+      return current;
+    },
+    register: (id, panel) => void panels.set(id, panel),
+    open,
+    close,
+    toggle: (id) => (current === id ? close() : open(id)),
+    toast,
+    sound: play,
+    onChange: (fn) => void listeners.push(fn),
+  };
+
+  input.on('menu', () => {
+    if (current) {
+      if (!panels.get(current)?.bare) close();
+    } else if (game.mode === 'explore') open('menu');
+    else game.toggleMenu(); // leaves a chat or a station
+  });
+  input.on('passport', () => shell.toggle('passport'));
+  input.on('map', () => shell.toggle('map'));
+  return shell;
+}

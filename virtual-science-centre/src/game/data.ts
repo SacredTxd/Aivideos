@@ -1,0 +1,125 @@
+// Quest, XP and badge values. The owner can tune every number and line here without touching the code.
+// Characters' lines carry no science beyond what the stations say (section 18 of the brief).
+
+export const XP = {
+  /** for a station's first stamp */
+  stamp: 10,
+  /** bonus for each check answered correctly at the first attempt */
+  firstTryCheck: 5,
+  /** for finishing a quest, unless the quest sets its own value */
+  quest: 30,
+} as const;
+
+/** Levels are titles only: they unlock nothing. */
+export const LEVELS: { xp: number; title: string }[] = [
+  { xp: 0, title: 'Visitor' },
+  { xp: 40, title: 'Explorer' },
+  { xp: 100, title: 'Investigator' },
+  { xp: 200, title: 'Junior scientist' },
+  { xp: 350, title: 'Senior scientist' },
+];
+
+export interface Character {
+  id: string;
+  name: string;
+  role: string;
+  /** said when the character has no quest to give or collect */
+  idle: string[];
+}
+
+export const CHARACTERS: Character[] = [
+  { id: 'guide', name: 'Kai', role: 'Centre guide', idle: ['The halls are getting their finishing touches.', 'Explore the grounds while you wait. Your passport shows what you have found.'] },
+  { id: 'gardener', name: 'Mr Rahim', role: 'Gardener', idle: ['The herb garden is at its best after the morning rain.', 'Come back soon. I am setting up an experiment bench here.'] },
+];
+
+export type StepKind = 'talk' | 'station' | 'find' | 'visit';
+
+export interface QuestStep {
+  /** shown in the quest tracker */
+  text: string;
+  kind: StepKind;
+  /** every target must be reached, in any order: character ids, station ids, herb ids or gateway ids */
+  targets: string[];
+}
+
+export interface Quest {
+  id: string;
+  /** character id */
+  giver: string;
+  title: string;
+  summary: string;
+  /** quest id that must be finished first */
+  requires?: string;
+  steps: QuestStep[];
+  xp?: number;
+  /** badge id awarded with the quest */
+  badge?: string;
+  offer: string[];
+  reminder: string[];
+  thanks: string[];
+}
+
+export const QUESTS: Quest[] = [
+  {
+    id: 'balance',
+    giver: 'guide',
+    title: 'Find your balance',
+    summary: 'Two crates sit on the playground seesaw and it will not balance.',
+    steps: [
+      { text: 'Balance the seesaw in the playground', kind: 'station', targets: ['campus-seesaw'] },
+      { text: 'Go back to Kai at the forecourt', kind: 'talk', targets: ['guide'] },
+    ],
+    offer: [
+      'Welcome to the science centre! I am Kai, one of the guides.',
+      'Could you help me with something? Two crates are sitting on the playground seesaw and it will not balance.',
+      'Follow the path east to the playground and step into the glowing ring.',
+    ],
+    reminder: ['The seesaw is in the playground, east of the main path. Step into the glowing ring beside it.'],
+    thanks: ['You balanced it, and the two crates do not even weigh the same. Well done!', 'Your passport has its first stamp. Press Tab or the passport button to see it.'],
+  },
+  {
+    id: 'tour',
+    giver: 'guide',
+    title: 'Grand tour',
+    summary: 'Three halls are opening soon. Find the gateway to each one.',
+    requires: 'balance',
+    badge: 'pathfinder',
+    steps: [
+      { text: 'Find the three hall gateways', kind: 'visit', targets: ['plane', 'rocket', 'ocean'] },
+      { text: 'Go back to Kai at the forecourt', kind: 'talk', targets: ['guide'] },
+    ],
+    offer: ['Three halls are opening soon: the Aviation hangar, the Launch pad and the Deep sea dock.', 'Follow the signposts and find the gateway to each one, then come and tell me.'],
+    reminder: ['Each gateway is at the end of a path. The signposts at the junctions point the way.'],
+    thanks: ['Now you know your way around. When the halls open, you will be first in.'],
+  },
+  {
+    id: 'herbs',
+    giver: 'gardener',
+    title: 'Herb hunt',
+    summary: 'Mr Rahim has lost track of what is growing where.',
+    badge: 'green-fingers',
+    steps: [
+      { text: 'Find five herbs in the garden', kind: 'find', targets: ['pandan', 'butterfly-pea', 'lemongrass', 'mint', 'laksa-leaf'] },
+      { text: 'Go back to Mr Rahim', kind: 'talk', targets: ['gardener'] },
+    ],
+    offer: ['Hello there! I am Mr Rahim. I look after this garden.', 'I have five herbs growing here, and the labels have gone walkabout. Could you find each one for me?', 'Walk up to a bed and have a close look.'],
+    reminder: ['Pandan, butterfly pea, lemongrass, mint and laksa leaf. Have a close look at each bed.'],
+    thanks: ['All five! You have sharp eyes.', 'Some of these plants will be part of an experiment here soon. Come back and try it.'],
+  },
+];
+
+export interface Badge {
+  id: string;
+  title: string;
+  text: string;
+  /** earned when the save has at least this many stamps */
+  minStamps?: number;
+  /** earned when every listed station is stamped */
+  stations?: string[];
+}
+
+export const BADGES: Badge[] = [
+  { id: 'first-stamp', title: 'First stamp', text: 'Complete your first station.', minStamps: 1 },
+  { id: 'pathfinder', title: 'Pathfinder', text: 'Find the gateway to every hall.' },
+  { id: 'green-fingers', title: 'Green fingers', text: 'Find every herb in the garden.' },
+];
