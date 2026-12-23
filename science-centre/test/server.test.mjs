@@ -5,6 +5,7 @@ import {DEFAULT} from '../public/avatar.js';
 import {STATIONS,STAMP_IDS} from '../public/stations.js';
 import {FINDS} from '../public/places.js';
 import {tally,medal,QUESTS,QUEST_IDS,BADGES,SUBJECT,FIND_IDS,GAME_IDS} from '../public/rewards.js';
+import {MOVES,TOTAL,HOLD,POINTS,REST,NEUTRAL,poseAt,shape,scorer,handScore,mirrored} from '../public/moves.js';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -61,7 +62,7 @@ test('XP comes from stamps, first-time answers, quests and medals, and replaying
   const p={stamps:['hole','fog'],checks:{hole:{tries:1,ok:1},fog:{tries:3,ok:1}}},r=tally(p);assert.deepEqual(r.quests,['window']);assert.equal(r.xp,2*10+5+30);
   assert.equal(tally({...p,games:{sonar:400}}).xp,r.xp+10);assert.equal(tally({...p,games:{sonar:950}}).xp,r.xp+30);assert.equal(tally({...p,games:{sonar:10}}).xp,r.xp);
   assert.equal(medal('seesaw',50000),3);assert.equal(medal('seesaw',50001),2);assert.equal(medal('seesaw',null),0);
-  const all=tally({stamps:STAMP_IDS,checks:Object.fromEntries(STATIONS.map(i=>[i,{tries:1,ok:1}])),finds:FIND_IDS,games:{seesaw:4e4,sonar:999,ballast:999,lander:999,dash:3e4,heart:999,titrate:999,mirror:3e4,grid:999}});assert.equal(all.quests.length,QUEST_IDS.length);assert.equal(all.badges.length,BADGES.length);assert.equal(all.next,null);});
+  const all=tally({stamps:STAMP_IDS,checks:Object.fromEntries(STATIONS.map(i=>[i,{tries:1,ok:1}])),finds:FIND_IDS,games:{seesaw:4e4,sonar:999,ballast:999,lander:999,dash:3e4,heart:999,titrate:999,mirror:3e4,grid:999,brocade:999}});assert.equal(all.quests.length,QUEST_IDS.length);assert.equal(all.badges.length,BADGES.length);assert.equal(all.next,null);});
 test('every quest and subject list uses real stations, stamps, halls and games',()=>{
   assert.deepEqual(Object.values(SUBJECT).flat().sort(),[...STATIONS].sort());assert.equal(new Set(QUEST_IDS).size,QUEST_IDS.length);
   for(const n of Object.values(QUESTS).flat().flatMap(q=>q.need)){const [k,v]=n.split(':');assert.ok({c:STATIONS,s:STAMP_IDS,f:FINDS.map(f=>f[1]),m:GAME_IDS}[k].includes(v),n);}});
@@ -76,7 +77,7 @@ test('sessions run out',async()=>{const {k}=await teacher('ivy'),p=(await join(k
 test('requests from other sites and odd paths are refused',async()=>{
   const {c}=await teacher('jon');assert.equal((await api(c,'POST','class',{name:'x'},{origin:'https://evil.example'})).status,403);
   for(const p of ['/..%2fserver.mjs','/%2e%2e/server.mjs','/../data/centre.db','/nope.js'])assert.equal((await fetch(base+p)).status,404);
-  assert.equal((await fetch(base+'/%')).status,400);assert.match((await fetch(base+'/')).headers.get('content-security-policy'),/script-src 'self';/);});
+  assert.equal((await fetch(base+'/%')).status,400);assert.match((await fetch(base+'/')).headers.get('content-security-policy'),/script-src 'self' 'wasm-unsafe-eval';/);});
 test('merging never loses progress',()=>{const m=merge({stage:4,got:[1],stamps:['chem'],checks:{indicator:{tries:2,ok:1}}},{stage:1,got:[2,9],stamps:'x',checks:{indicator:{tries:1,ok:0}},avatar:{skin:99}});assert.deepEqual(m,{stage:4,got:[1,2],stamps:['chem'],checks:{indicator:{tries:2,ok:1}},finds:[],avatar:null});});
 test('hangar results are saved and the teacher sees them, and made-up stations are dropped',async()=>{
   const {c,k}=await teacher('una'),j=await join(k,'Calm Heron 44');
@@ -86,3 +87,11 @@ test('page files are compressed, and not sent again when the device already has 
   const r=await fetch(base+'/three.module.min.js',{headers:{'accept-encoding':'gzip'}}),n=(await r.arrayBuffer()).byteLength;assert.equal(r.headers.get('content-encoding'),'gzip');assert.ok(n>600000);
   const again=await fetch(base+'/three.module.min.js',{headers:{'if-none-match':r.headers.get('etag')}});assert.equal(again.status,304);
   const plain=await fetch(base+'/',{headers:{'accept-encoding':'identity'}});assert.equal(plain.headers.get('content-encoding'),null);assert.match(await plain.text(),/^<!DOCTYPE html>/);});
+test('the Baduanjin class gives more points for closer movements, and none for standing still',()=>{
+  const play=f=>{const s=scorer();for(let t=0;t<TOTAL;t+=.1)s.take(t,f(t));return s.total();};
+  assert.equal(MOVES.length*POINTS,1000);assert.equal(play(t=>shape(poseAt(t))),1000);assert.ok(play(t=>shape(poseAt(t-.6)))>950);assert.ok(play(()=>REST)<20);assert.equal(play(()=>null),0);
+  const bad=play(t=>shape(poseAt(t-4))),half=play(t=>t<TOTAL/2?shape(poseAt(t)):null);assert.ok(bad<500,`${bad}`);assert.ok(half>400&&half<600,`${half}`);
+  for(const q of HOLD.slice(0,7)){assert.equal(Math.round(handScore(q,q)*100),100);assert.ok(handScore(NEUTRAL,q)<.05);}assert.ok(handScore(mirrored(HOLD[2]),HOLD[2])<.5);});
+test('the movement tracker is served in a form browsers accept, and nothing may load from elsewhere',async()=>{
+  const r=await fetch(base+'/pose/vision_wasm_internal.wasm');assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'application/wasm');const csp=r.headers.get('content-security-policy');assert.match(csp,/script-src 'self' 'wasm-unsafe-eval'/);assert.match(csp,/connect-src 'self'/);await r.arrayBuffer();
+  const m=await fetch(base+'/pose/pose_landmarker_lite.bin',{method:'HEAD'});assert.equal(m.status,200);});

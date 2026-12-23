@@ -1,8 +1,8 @@
 # Science check
 
-Every explanation, number, question and answer in the 63 exhibits was worked through again, and compared with outside sources where it states a fact about the world, apart from the points marked below. The first 35 exhibits were also checked against the build brief. The other 28 are not in the brief, so their wording, tasks and questions are new and need the owner's eye most. This list is for the owner's final check.
+Every explanation, number, question and answer in the 67 exhibits was worked through again, and compared with outside sources where it states a fact about the world, apart from the points marked below. The first 35 exhibits were also checked against the build brief. The other 32 are not in the brief, so their wording, tasks and questions are new and need the owner's eye most. This list is for the owner's final check.
 
-**Result:** no statement in the brief was found to be wrong. Some values are less certain than the rest, two wordings differ from the brief, 29 stations are new, and some models are simplified. All of these are listed below.
+**Result:** no statement in the brief was found to be wrong. Some values are less certain than the rest, two wordings differ from the brief, 33 stations are new, and some models are simplified. All of these are listed below.
 
 ## Please look at these first
 
@@ -15,6 +15,13 @@ Every explanation, number, question and answer in the 63 exhibits was worked thr
 7. **Boiling ranges of the crude oil fractions.** Below 25, 25 to 75, 150 to 240, 240 to 350 and above 350 °C are rounded textbook ranges. No outside source was found for these exact numbers, and textbooks differ. The 75 to 150 °C gap is naphtha, which is left out.
 8. **Oxygen in kilopascals.** The air sac station shows levels in kPa and says that students only need to know which is higher.
 9. **The live wire station.** Students use a test hand to show that a faulty toaster gives a shock. The text says to try this only on a model. Please check that you are happy with it for your classes.
+10. **The four Chinese medicine stations.** They are new and not in the brief. Each one keeps the tradition, the science and the evidence apart. The claims to check most closely are these.
+    - Tuina: trials of massage in general suggest short-term relief of lower back pain, on weak evidence. The station does not claim more.
+    - Acupuncture: it may help some kinds of long-lasting pain, and much of the benefit also appears with sham needles. The station says that meridian channels have not been found in the body, and tells students never to try it.
+    - Baduanjin: small or weak trials suggest help with balance, sleep and blood pressure. The health claims in the names of the movements are called traditional.
+    - Herbs: natural does not mean harmless, the dose matters, and some herbs react with other medicines.
+11. **The shapes of the eight Baduanjin movements.** The names, the order, the horse stance in movement 5 and the seven heel drops in movement 8 were checked against published descriptions. The exact arm and leg positions come partly from general knowledge. The versions also differ between schools. Someone who practises it should watch the class once.
+12. **Acupuncture points on the bronze figure.** Hegu, Neiguan, Zusanli and Baihui are placed from the standard descriptions, on a simplified figure. They are for recognising, not for treatment.
 
 ## Values and where they were checked
 
@@ -44,6 +51,12 @@ Every explanation, number, question and answer in the 63 exhibits was worked thr
 | Toaster | 230 V mains. Brown live, blue neutral, green and yellow earth (drawn plain green here) | HDB |
 | Radiation | Paper stops alpha, 2 to 4 mm of aluminium stops beta, lead only weakens gamma | Japan Ministry of the Environment, Harvard |
 | Blanket of gas | −18 °C without a greenhouse effect, 15 °C with it | NASA |
+| Tuina | Massage may ease lower back pain for a short time. The evidence is of low quality | [Cochrane review CD001929](https://www.cochrane.org/evidence/CD001929) |
+| Bronze figure | Cast around 1027 by Wang Weiyi, covered in wax, and liquid ran out of the right hole. Sources disagree on the number of points, so no number is given | [Science Museum](https://collection.sciencemuseumgroup.org.uk/objects/co123830/acupuncture-training-model-china-1725-1730), encyclopaedia entries |
+| Acupuncture | May help some pain conditions, with smaller differences against sham than against no treatment. Needles must be sterile and used once | [US National Center for Complementary and Integrative Health](https://www.nccih.nih.gov/health/acupuncture) |
+| Acupuncture in Singapore | Practitioners must be registered | [Ministry of Health](https://hpp.moh.gov.sg/tcm-practitioners/about/) |
+| Herbalist’s scale | Tu Youyou, low-temperature ether extraction, artemisinin, a share of the 2015 Nobel Prize | [Nobel Prize](https://www.nobelprize.org/stories/women-who-changed-science/tu-youyou/) |
+| Baduanjin | May help sleep, balance and blood pressure. Study quality is low overall | [Systematic review, 2017](https://pubmed.ncbi.nlm.nih.gov/28367223/) |
 
 ## Worked answers
 
@@ -80,6 +93,8 @@ Every explanation, number, question and answer in the 63 exhibits was worked thr
 | Transformer | 12 × 200 ÷ 100 = 24 V. Question: 230 × 50 ÷ 500 = 23 V |
 | Radiation | 340 − 20 = 320 counts a minute |
 | Half-life | 18 ÷ 6 = 3 half-lives, 800 → 400 → 200 → 100 |
+| Tuina | 40 ÷ 0.0080 = 5000 Pa, 40 ÷ 0.0004 = 100 000 Pa, 20 times as much. Question: 60 ÷ 0.0012 = 50 000 Pa |
+| Herbalist’s scale | 0.15 N × 4.0 cm = 0.60 N cm, ÷ 0.10 N = 6.0 cm. Question: 20 × 4.0 ÷ 10 = 8.0 cm |
 
 ## Where the models are simplified
 
@@ -140,6 +155,14 @@ Every explanation, number, question and answer in the 63 exhibits was worked thr
 - Counts a minute are model values: 600 with no sheet, 20 for background. The aluminium lets 96% of gamma through and the lead 28%. Alpha would not cross this much air in reality, and the station says so.
 - The greenhouse model uses its own temperatures (22 °C rising to 30 °C) and exaggerates the amount of gas. The station says that a real atmosphere does not trap heat the way a glass dome does.
 
+**Chinese medicine hall**
+
+- The contact areas of the palm and thumb, 0.0080 m² and 0.0004 m², are round model values. The practice back is a gel that softens after seven strokes. Real muscle is more complicated, and the station says so.
+- The beam of the scale is taken to balance by itself, so only the pan and the weight have moments. g = 10 N/kg. A scoop is always 5 g.
+- The strength of the tea is a model value that rises faster with heat and stirring.
+- The nerve impulse is shown in slow motion along one path. Real pathways have several neurones in a row, and the station does not go into this.
+- In the Baduanjin station the body tips when the line through its centre of gravity passes the edge of its base. The centre of gravity is 0.96 m high standing and 0.74 m high at the lowest. The push tips the body by 28°. All of these are model values.
+
 **Mini-games**
 
 - Balance it uses moment = force × perpendicular distance from the pivot, with the beam balanced on its own. Every load balances with the 300 N crate at a whole number of 0.1 m marks. Worked example: 450 N at 1.2 m gives 540 N m, so the crate goes at 540 ÷ 300 = 1.8 m.
@@ -149,6 +172,7 @@ Every explanation, number, question and answer in the 63 exhibits was worked thr
 - Keep the beat runs from 70 beats a minute at rest to 160 in the sprint, then back to 75.
 - End point uses the same titration as the bench, with a new volume of acid for each flask.
 - Beam maze uses the law of reflection. Mirrors turn in steps of 22.5°, so the beam turns in steps of 45°.
+- Baduanjin class gives up to 125 points for each of the eight movements. The tracker finds the shoulders, elbows, wrists, hips, knees and ankles, and the score compares the direction of each arm, the trunk and the legs with the teacher’s. It allows a delay of up to 0.9 s and takes off what standing still would earn. Without a camera it compares the two hands with seven held poses, then the timing of the heels. The score measures likeness, not health benefit.
 - Keep the lights on uses model values: up to 320 MW from wind, 360 MW from hydroelectric power and 700 MW from gas, and a made-up demand curve with an evening peak. Singapore has no hydroelectric power station, so the island is not meant to be Singapore.
 
 ## Marked as beyond the syllabus

@@ -15,8 +15,8 @@ import {STAMP_IDS as STAMPS,CHECK_IDS as CHECKS} from './public/stations.js';
 import {FIND_IDS,GAMES,GAME_IDS,better,tally} from './public/rewards.js';
 
 const PUBLIC=join(dirname(fileURLToPath(import.meta.url)),'public');
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary'};
-const CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary','.wasm':'application/wasm','.bin':'application/octet-stream'};
+const CSP="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
 const kdf=promisify(scrypt),sha=t=>createHash('sha256').update(t).digest('hex');
 const hash=async s=>{const salt=randomBytes(16);return salt.toString('hex')+':'+(await kdf(s,salt,32)).toString('hex');};
 const DUMMY=await hash('nobody');
@@ -137,7 +137,7 @@ export function createApp({dbPath=':memory:',invite='',secure=true,trustProxy=fa
       const file=normalize(join(PUBLIC,path==='/'?'index.html':path));if(!file.startsWith(PUBLIC+'/')||!MIME[extname(file)])no(404,'Not found.');
       const data=await readFile(file).catch(()=>no(404,'Not found.'));const h={...head,'content-type':MIME[extname(file)],'cache-control':'no-cache',etag:`"${sha(data).slice(0,24)}"`,vary:'accept-encoding'};
       if(req.headers['if-none-match']===h.etag){res.writeHead(304,h);return res.end();} // already on the student's device
-      let out=data;if(/\bgzip\b/.test(req.headers['accept-encoding']||'')&&/html|javascript|css|svg/.test(h['content-type'])){out=zipped.get(h.etag);if(!out){out=await promisify(gzip)(data);zipped.set(h.etag,out);}h['content-encoding']='gzip';}
+      let out=data;if(/\bgzip\b/.test(req.headers['accept-encoding']||'')&&/html|javascript|css|svg|wasm/.test(h['content-type'])){out=zipped.get(h.etag);if(!out){out=await promisify(gzip)(data);zipped.set(h.etag,out);}h['content-encoding']='gzip';}
       res.writeHead(200,h);res.end(req.method==='HEAD'?undefined:out);
     }catch(e){
       if(!(e instanceof Refuse)&&!(e instanceof URIError))console.error(e);if(res.headersSent)return res.end();

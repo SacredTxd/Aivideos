@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Virtual science centre</title>
-<meta name="claude:search" content="A 3D science museum on an island, walked through as one connected place: garden, museum hall, aviation hangar, launch pad, deep sea hall, human body, chemistry lab, light and sound, and power station. 63 hands-on exhibits to crank, pump, drag and press, on physics, chemistry and biology. Class login with nicknames, character design, passport stamps, quests, XP levels, nine mini-games and class leaderboards. Realistic graphics, with a low-poly version for weaker laptops.">
+<meta name="claude:search" content="A 3D science museum on an island, walked through as one connected place: garden, museum hall, aviation hangar, launch pad, deep sea hall, human body, chemistry lab, light and sound, power station and Chinese medicine hall. 67 hands-on exhibits to crank, pump, drag and press, on physics, chemistry and biology. Class login with nicknames, character design, passport stamps, quests, XP levels, ten mini-games and class leaderboards. Realistic graphics, with a low-poly version for weaker laptops.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c4a55"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Science centre">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
@@ -61,7 +61,11 @@ kbd{font:800 14px/1 "Nunito Sans",sans-serif;background:var(--ink);color:#fff;bo
 .note{font-size:14px;color:#4a6468}
 #mybest{font-weight:800;font-size:18px;margin-bottom:0}#gmedal{margin-top:2px}#btabs .opt{flex:0 0 auto;padding:6px 13px;font-size:15px}
 #quests summary{cursor:pointer;font-weight:700;padding:9px 0}#quests ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}#quests li{background:#f1f1ea;border-radius:12px;padding:9px 13px;font-size:15px;line-height:1.35}#quests li b{display:block}#quests li.got{background:var(--soft)}#quests li span{display:block;color:#4a6468}
-#count{position:fixed;transform:translate(-50%,-50%);z-index:5;font:400 120px/1 var(--disp);color:#fff;text-shadow:0 4px 30px rgba(0,30,40,.7);pointer-events:none}.playing #ltasks,.playing #lhelp,.playing #lnext{display:none}.game #ltasks li{padding-left:0}.game #ltasks li::before{display:none}#lgame{flex:none}
+#count{position:fixed;transform:translate(-50%,-50%);z-index:5;font:400 120px/1 var(--disp);color:#fff;text-shadow:0 4px 30px rgba(0,30,40,.7);pointer-events:none}.playing #ltasks,.playing #lhelp,.playing #lnext{display:none}.game #ltasks li{padding-left:0}.game #ltasks li::before{display:none}#lgame{flex:none}.playing #lgame,.filmed #lctl,.filmed #lhelp{display:none}#lcam{margin:0 0 8px;font-weight:600;color:var(--bad)}
+/* the exercise class: what to do next, and the camera picture */
+#dance{position:fixed;left:0;top:0;z-index:4;padding:calc(var(--t) + 2px) var(--r) 0 var(--l);display:flex;align-items:flex-start;gap:12px;pointer-events:none}#cue{order:2}
+#cue{flex:0 1 460px;margin:0 auto;background:rgba(12,47,54,.9);color:#fff;border-radius:14px;padding:10px 16px 12px;text-align:center}#cue b{display:block;font:600 clamp(20px,3.2vw,30px)/1.2 "Songti SC","Noto Serif SC",SimSun,serif;color:var(--gold)}#cue strong{display:block;font-size:16px;line-height:1.3}#cue span{display:block;font-size:clamp(17px,2.2vw,22px);line-height:1.3;margin-top:4px;min-height:1.3em}#cue i{display:block;height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:8px}#cue u{display:block;height:100%;width:0;border-radius:5px;background:#ff8a6a;transition:width .2s}#cue .fair u{background:var(--gold)}#cue .good u{background:#4fe39a}
+#eye{flex:none;width:clamp(104px,20vw,230px);background:rgba(12,47,54,.9);border-radius:14px;padding:5px;color:#fff}#eye div{position:relative;border-radius:10px;overflow:hidden;background:#0a2026;aspect-ratio:4/3}#eye video,#eye canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#eye p{margin:4px 5px 3px;font-size:13px;line-height:1.25;font-weight:600}#eye p::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4a3a;margin-right:6px}
 #badges,#stamps{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
 #badges li,#stamps li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:8px;border-radius:12px;background:var(--soft);line-height:1.3;font-size:15px}
 #badges li b,#stamps li b{display:block}#badges svg,#stamps svg{width:44px;height:44px}
@@ -152,10 +156,12 @@ body.busy #joy,body.busy #jump,body.busy #prompt{display:none!important}
 <section class="sheet" id="talk" hidden><h3 id="tn"></h3><p id="tx"></p><div class="stack" id="topts"></div><button class="solid" id="tb">Continue</button></section>
 
 <div id="tags" aria-hidden="true"></div><div id="count" hidden></div>
+<div id="dance" hidden><div id="cue" hidden><b lang="zh"></b><strong></strong><span></span><i><u></u></i></div><div id="eye" hidden><div><video muted playsinline></video><canvas></canvas></div><p role="status"></p></div></div>
+
 <section class="sheet" id="lab" hidden>
   <button class="x" data-close aria-label="Leave this station">×</button>
   <div><h2 id="lq"></h2><ol id="ltasks"></ol></div>
-  <div><p id="lhelp">Work the yellow parts with your mouse or finger. On a keyboard, pick a part with its number, then use the arrow keys.</p><div id="lctl"></div></div>
+  <div><p id="lhelp">Work the yellow parts with your mouse or finger. On a keyboard, pick a part with its number, then use the arrow keys.</p><p id="lcam" role="status" hidden></p><div id="lctl"></div></div>
   <div id="lfoot"><dl id="lread"></dl><button class="opt" id="lgame" hidden></button><button class="solid" id="lnext" disabled></button></div>
 </section>
 

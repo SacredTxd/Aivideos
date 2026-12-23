@@ -12,9 +12,9 @@ export const LEVELS=[[0,'Visitor'],[60,'Explorer'],[200,'Investigator'],[450,'Ju
 
 // Main subject of each station, from the first syllabus topic in the brief.
 export const SUBJECT={
-  Physics:['hole','fog','ears','engine','belt','wing','liftoff','exhaust','weigh','shield','radio','solar','gauge','hull','ballast','diver','light','warm','sonar','vent','seesaw','swing','hotbench','motor','mirror','fibre','lens','prism','spectrum','string','ripple','house','fault','windmill','coils','rays','halflife'],
-  Chemistry:['alloy','burn','fuel','shells','indicator','pandan','titrate','flame','metals','electro','tower','rates','chroma','warming'],
-  Biology:['mask','coral','seagrass','chain','pond','enzyme','villi','breathe','sacs','heart','eye','reflex']};
+  Physics:['hole','fog','ears','engine','belt','wing','liftoff','exhaust','weigh','shield','radio','solar','gauge','hull','ballast','diver','light','warm','sonar','vent','seesaw','swing','hotbench','motor','mirror','fibre','lens','prism','spectrum','string','ripple','house','fault','windmill','coils','rays','halflife','tuina'],
+  Chemistry:['alloy','burn','fuel','shells','indicator','pandan','titrate','flame','metals','electro','tower','rates','chroma','warming','herbs'],
+  Biology:['mask','coral','seagrass','chain','pond','enzyme','villi','breathe','sacs','heart','eye','reflex','bronze','brocade']};
 
 // Mini-games. low: true means a lower score is better (a time in milliseconds). Otherwise it is points out of 1000.
 // medals: scores for bronze, silver and gold. secs: the shortest time a real game can take, so the server can refuse made-up scores.
@@ -35,6 +35,8 @@ export const GAMES={
     rules:['Press a mirror to turn it a little further round.','Guide the beam past the walls to the green ring.','Five rooms against the clock. Every room needs all its mirrors.']},
   grid:{name:'Keep the lights on',where:'In the control room, on the left wall of the power station',medals:[450,650,800],secs:60,max:1000,
     rules:['Move the three levers so that the gold line stays on the white line for one day, about 66 seconds.','The wind changes by itself, the reservoir holds only so much water, and the gas plant is slow to respond.','You score for staying balanced and for burning less gas.']},
+  brocade:{name:'Baduanjin class',where:'In front of the mirror in the Chinese medicine hall',medals:[350,600,800],secs:25,max:1000,
+    rules:['Turn on your camera, stand back until it sees your hands and hips, and copy the teacher. The closer you match, the more points you get.','Clear some space first. Move gently, and stop if you feel dizzy or sore.','Your picture stays on this device. It is never saved or sent.','No camera? Start anyway and drag your figure’s hands to match the teacher.']},
   dash:{name:'Island dash',where:'From the board by the fountain',low:true,medals:[120000,80000,60000],secs:20,max:3600000}
 };
 export const GAME_IDS=Object.keys(GAMES);
@@ -93,10 +95,16 @@ export const QUESTS={
     {id:'send',name:'From wind to wire',goal:'Catch the wind outdoors, then change its voltage.',need:['c:windmill','c:coils'],say:['Next, make some power. Turn the wind turbine outdoors, then find out how we change the voltage before sending it out.']},
     {id:'atom',name:'Inside the atom',goal:'Stop three kinds of radiation, then throw two hundred coins.',need:['c:rays','c:halflife'],say:['Now for something smaller. Find out what stops radiation, then what two hundred coins can tell you about it.']},
     {id:'keep',name:'Keep the lights on',goal:'Pass the greenhouse station, then win a medal in the control room.',need:['c:warming','m:grid'],say:['Every fuel has a cost. See what carbon dioxide does, then run the island for a day from the control room. Use as little gas as you can.']},
-    {id:'fuses',name:'Spare fuses',goal:'Find the three spare fuses in and around the power station.',need:['f:power'],say:['I always carry three spare fuses. Today I carry none. Could you find them for me?']}]
+    {id:'fuses',name:'Spare fuses',goal:'Find the three spare fuses in and around the power station.',need:['f:power'],say:['I always carry three spare fuses. Today I carry none. Could you find them for me?']}],
+  tcm:[
+    {id:'press',name:'Under pressure',goal:'Compare a palm and a thumb at the massage couch.',need:['c:tuina'],say:['Start with the couch on your right. Find out why my thumbs do more than my palms.']},
+    {id:'exam',name:'The bronze exam',goal:'Pass the needle test on the bronze figure.',need:['c:bronze'],say:['Students sat this examination a thousand years ago. Place the needles on the bronze figure and see if the water runs.']},
+    {id:'brew',name:'Weigh and brew',goal:'Weigh the herbs, brew the tea and explain both.',need:['c:herbs'],say:['The recipe by the drawers needs three herbs. Weigh them properly, then brew the tea.']},
+    {id:'class',name:'Join the class',goal:'Explain the Baduanjin station and win any medal in the class.',need:['c:brocade','m:brocade'],say:['There is a gap in the front row for you. Learn why the stance is wide, then follow the whole class. The closer you copy the teacher, the better your score.']},
+    {id:'pouches',name:'Lost pouches',goal:'Find the three herb pouches.',need:['f:tcm'],say:['Three herb pouches have gone missing, and one may be in the courtyard. Follow your nose.']}]
 };
 export const QUEST_IDS=Object.values(QUESTS).flat().map(q=>q.id);
-export const LOST={hangar:'Luggage tag',launch:'Mission patch',sea:'Message in a bottle',body:'X-ray film',chem:'Element tile',optic:'Coloured filter',power:'Spare fuse'};
+export const LOST={hangar:'Luggage tag',launch:'Mission patch',sea:'Message in a bottle',body:'X-ray film',chem:'Element tile',optic:'Coloured filter',power:'Spare fuse',tcm:'Herb pouch'};
 export const FIND_IDS=FINDS.map(f=>f[0]);
 
 const okAll=(p,ids)=>ids.every(i=>p.checks?.[i]?.ok);

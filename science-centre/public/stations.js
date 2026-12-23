@@ -12,6 +12,7 @@ import {BODY,BODY_HALL} from './stations-body.js';
 import {CHEM,CHEM_HALL} from './stations-chem.js';
 import {OPTIC,OPTIC_HALL} from './stations-optic.js';
 import {POWER,POWER_HALL} from './stations-power.js';
+import {TCM,TCM_HALL} from './stations-tcm.js';
 const PLANE={
 hole:{
   name:'Window hole',where:'In the cabin',q:'Why is there a tiny hole in the plane window?',
@@ -104,11 +105,11 @@ burn:{
   checks:[{q:'Jet fuel burns without enough oxygen. Which products show that combustion is incomplete?',opts:['Carbon monoxide and soot','Carbon dioxide and water','Hydrogen and oxygen'],ans:0,right:'Correct. With enough oxygen, all the carbon would become carbon dioxide.',wrong:'Not quite. Think about what appeared when you cut the oxygen supply.'},
     {q:'Balance the equation for the complete combustion of dodecane, an alkane in jet fuel. Drag the numbers into the boxes, or tap them.',bal:{left:[['C₁₂H₂₆',{C:12,H:26}],['O₂',{O:2}]],right:[['CO₂',{C:1,O:2}],['H₂O',{H:2,O:1}]],tiles:[24,13,37,2,12,26]},right:'Correct. There are 24 carbon, 52 hydrogen and 74 oxygen atoms on each side.',wrong:'Not balanced yet. Use the atom count to see which element differs.'}]}
 };
-export const LABS={...PLANE,...LAUNCH,...SEA,...GROUNDS,...BODY,...CHEM,...OPTIC,...POWER};
+export const LABS={...PLANE,...LAUNCH,...SEA,...GROUNDS,...BODY,...CHEM,...OPTIC,...POWER,...TCM};
 // one entry for each part of the museum. stamps: [id, name, how to earn it, icon path in a 48 × 48 box]
 export const HALLS={
 isle:{ids:Object.keys(GROUNDS),badge:'grounds',quest:'Around the grounds',hint:'One exhibit is in the museum hall, one is on the plaza, two are in the playground, two are by the herb garden and one is by the pond.',
-  finished:'The museum hall and grounds',after:'All done. Follow the coloured stones and the open doorways to the other seven halls.',
+  finished:'The museum hall and grounds',after:'All done. Follow the coloured stones and the open doorways to the other eight halls.',
   hello:['Have a look round. The exhibits in the grounds are marked with blue rings, and you work every one of them with your hands.'],win:['Every exhibit in the grounds, done and explained. That is worth a badge.'],back:['Good to see you. The other halls are through the doorways at the back of the museum.'],
   stamps:[['motor','Spark maker','Pass the hand-cranked generator','M14 14v14a10 10 0 0 0 20 0V14h-6v14a4 4 0 0 1-8 0V14z'],['seesaw','Balancer','Pass the seesaw','M9 26h30M24 26l-5 10h10zM12 18h9v8h-9zM33 20h6v6h-6z'],['swing','Swinger','Pass the swing','M12 36L18 10h12l6 26M22 10l-3 18h10L26 10'],['hotbench','Sun watcher','Pass the hot bench','M24 14a4 4 0 1 0 .1 0M10 30h28v5H10zM24 8v2M16 11l2 2M32 11l-2 2'],['pandan','Scent finder','Pass the pandan leaf','M24 38C10 28 14 14 24 9c10 5 14 19 0 29zM24 38V16'],['pond','Pond keeper','Pass the pond life station','M12 26c8-9 16-9 22 0c-6 9-14 9-22 0zM34 26l6-6v12zM18 25v.1'],['grounds','Groundskeeper','Pass every exhibit in the grounds','M24 9l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z']]},
 hangar:{ids:Object.keys(PLANE),badge:'crew',quest:'Aviation hangar',hint:'Four stations are up the stairs in the cabin and five are on the hangar floor.',
@@ -124,7 +125,7 @@ sea:{ids:Object.keys(SEA),badge:'deep',quest:'Deep sea hall',hint:'Three station
   hello:['Welcome to the dock. The water in the middle goes down four floors, from the surface to the deep sea.','Each floor has its own stations, twelve in all. Walk down the ramps round the pool, or take the lift.'],win:['Twelve stations, all the way to the vents and back. You have earned your diver’s badge.'],back:['Welcome back up. The fish have missed you.'],
   stamps:[['gauge','Depth reader','Pass the depth gauge','M24 10a14 14 0 1 0 .1 0M24 24l7-6M24 14v2M34 24h-2M14 24h2'],['hull','Hull designer','Pass the submarine hull station','M24 11a13 13 0 1 0 .1 0M24 18a6 6 0 1 0 .1 0'],['sonar','Echo ranger','Pass the sonar station','M14 14h20l-4 6H18zM18 26a8 8 0 0 0 12 0M14 30a14 14 0 0 0 20 0M10 38h28'],['ballast','Submariner','Pass the ballast tanks station','M10 25a7 7 0 0 1 7-7h14a7 7 0 0 1 0 14H17a7 7 0 0 1-7-7zM22 18v-5h6v5'],['coral','Reef keeper','Pass the coral reef station','M24 38V14M24 28c-8 0-9-6-9-12M24 24c8 0 9-5 9-10M24 34c6 0 11-3 12-9'],['seagrass','Seagrass grower','Pass the seagrass station','M16 38c4-10-4-16 0-28M24 38c4-12-4-18 0-28M32 38c4-10-4-16 0-28'],['shells','Shell saver','Pass the shells station','M12 32c0-24 24-24 24 0zM24 32V14M18 32l-2-12M30 32l2-12'],['light','Light catcher','Pass the fading light station','M10 12h28M14 18v4M20 18v9M26 18v14M32 18v20'],['diver','Safe diver','Pass the diver’s air station','M12 16h24v12c-6 0-8 0-12-4-4 4-6 4-12 4zM38 14v-6M24 32v.1M28 37v.1'],['warm','Heat measurer','Pass the ocean warming station','M22 10a3 3 0 0 1 6 0v16a7 7 0 1 1-6 0zM25 18v12'],['chain','Food chain builder','Pass the deep sea food chain station','M10 24a5 5 0 1 0 .1 0M24 19a5 5 0 1 0 .1 0M38 24a5 5 0 1 0 .1 0M15 28l4-2M29 26l4 2'],['vent','Vent explorer','Pass the hydrothermal vent station','M16 38l4-14h8l4 14zM24 20c-4-4 4-6 0-10M31 18c-3-3 3-5 0-8M17 18c-3-3 3-5 0-8'],['deep','Deep sea diver','Pass every station in the deep sea hall','M24 9v20M24 29l-9-9M24 29l9-9M11 38h26']]}
 };
-HALLS.body=BODY_HALL;HALLS.chem=CHEM_HALL;HALLS.optic=OPTIC_HALL;HALLS.power=POWER_HALL;
+HALLS.body=BODY_HALL;HALLS.chem=CHEM_HALL;HALLS.optic=OPTIC_HALL;HALLS.power=POWER_HALL;HALLS.tcm=TCM_HALL;
 export const STATIONS=Object.values(HALLS).flatMap(h=>h.ids);
 export const CHECK_NAMES=Object.fromEntries(STATIONS.map(k=>[k,LABS[k].name]));
 export const CHECK_IDS=STATIONS;

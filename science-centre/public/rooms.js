@@ -1,4 +1,4 @@
-// Shared building tools for the four newer halls. A hall is a list of rooms (see ROOMS in places.js).
+// Shared building tools for the five newer halls. A hall is a list of rooms (see ROOMS in places.js).
 // carve() turns the list into floors, walls, ceilings and collisions, all on the same half-metre grid.
 import {ROOMS} from './places.js';
 const Q=.5;
