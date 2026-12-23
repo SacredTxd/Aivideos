@@ -165,7 +165,7 @@ export function createSim(ctx: SimContext): StationSim {
     },
     hint() {
       if (refusedFor > 0 && model.phase === 'held') return refused;
-      if (model.solved) return 'Twice the speed, four times the braking distance: the energy to be taken away goes as the speed squared.';
+      if (model.solved) return 'Twice the speed, four times the braking distance: the energy in the kinetic store, which the brakes must transfer away, goes as the speed squared.';
       if (model.moving) return model.phase === 'braking' ? 'The brakes are on: 100 N against the motion. Watch where the kart stops on the tape.' : 'The kart speeds up down the ramp. Its brakes come on at the red line.';
       if (model.phase === 'held') {
         const mark = model.mark;

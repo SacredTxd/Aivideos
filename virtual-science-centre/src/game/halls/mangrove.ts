@@ -54,8 +54,33 @@ export const quests: Quest[] = [
       'The filter column is on the first bench in the open shed of the water works, north of where we are standing.',
     ],
     thanks: [
-      'So the strip in seawater lost water and went limp, and the filter made the muddy water clear but left the salt in it.',
+      'So the strip in seawater lost water and went limp, and the filter made the muddy water clear, but it could not take the salt out of the salty water.',
       'That is the mangrove’s water for you. Thank you for finding out!',
+    ],
+  },
+  {
+    id: 'mangrove-cycle',
+    giver: 'mangrove-ranger',
+    title: 'Carbon and fresh water',
+    summary: 'Two more questions for the mangrove: where its carbon goes, and how to get fresh water from the sea when a filter cannot take the salt out.',
+    requires: 'mangrove-water',
+    steps: [
+      { text: 'In the shelter half way along the boardwalk, follow the carbon round the table model and turn its year crank', kind: 'station', targets: ['mangrove-carbon'] },
+      { text: 'In the shed of the water works, set up the distillation set and test the distillate', kind: 'station', targets: ['mangrove-still'] },
+      { text: 'Go back to Ranger Nora at the start of the boardwalk', kind: 'talk', targets: ['mangrove-ranger'] },
+    ],
+    offer: [
+      'Two more things, if you have the time. People ask me where the carbon in all these trees and all this mud comes from, and where it goes.',
+      'There is a table model in the shelter, half way along the boardwalk. Take the gold ball round and back to the air, turn the year crank, and then see what clearing the forest would do.',
+      'And your filter could not take the salt out of the salty water. Past the filter column in the shed of the water works there is a distillation set. Set it up, collect some distillate and test it for salt.',
+    ],
+    reminder: [
+      'The carbon table is in the shelter half way along the boardwalk, on its east side.',
+      'The distillation set is on the bench north of the filter column, in the open shed of the water works.',
+    ],
+    thanks: [
+      'So in the model the air lost carbon each year while the forest stood, and gained it once the forest was cleared.',
+      'And the distillate had no salt in it at all, though it took a good deal of heating to get it. Thank you for finding out!',
     ],
   },
 ];
@@ -64,7 +89,7 @@ export const badges: Badge[] = [
   {
     id: 'mangrove-explorer',
     title: 'Mangrove explorer',
-    text: 'Complete the food web board, the osmosis bench and the filter column at the Mangrove boardwalk.',
-    stations: ['mangrove-food-web', 'mangrove-roots', 'mangrove-filter'],
+    text: 'Complete the food web board, the carbon table, the osmosis bench, the filter column and the distillation set at the Mangrove boardwalk and water works.',
+    stations: ['mangrove-food-web', 'mangrove-carbon', 'mangrove-roots', 'mangrove-filter', 'mangrove-still'],
   },
 ];

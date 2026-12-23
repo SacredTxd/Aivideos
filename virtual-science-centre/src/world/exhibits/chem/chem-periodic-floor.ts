@@ -109,7 +109,7 @@ export function build(kit: ExhibitKit): Exhibit<GroupRig> {
     3.1,
     0.36,
     [0, 0.62, -0.322],
-    words(['Group 1: the alkali metals', WORD_EQUATION, `${INDICATOR.name} is ${INDICATOR.neutral} in water and ${INDICATOR.alkaline} in an alkaline solution`], '#1c2233', null),
+    words(['Group 1: the alkali metals', WORD_EQUATION, `${INDICATOR.name} is ${INDICATOR.neutral} in water and ${INDICATOR.alkaline} in a strongly alkaline solution`], '#1c2233', null),
     { px: 210 },
   );
   // three glass troughs, and behind each its jar of oil with the metal's name. The glass is one clear mesh of

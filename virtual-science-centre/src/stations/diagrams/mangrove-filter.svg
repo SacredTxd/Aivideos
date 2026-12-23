@@ -28,7 +28,7 @@
 
   <!-- labels -->
   <g fill="none" stroke="#5b6577" stroke-width="1" marker-end="url(#mfi-l)">
-    <path d="M142 70H100"/><path d="M142 92H104"/><path d="M142 118H104"/><path d="M142 144H104"/><path d="M142 164H112"/><path d="M142 236H98"/>
+    <path d="M142 76H100"/><path d="M142 92H104"/><path d="M142 118H104"/><path d="M142 144H104"/><path d="M142 164L112 158"/><path d="M142 236H98"/>
   </g>
   <g fill="#14213a">
     <text x="146" y="66" font-weight="700">residue</text>

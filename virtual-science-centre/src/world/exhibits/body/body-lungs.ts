@@ -14,8 +14,9 @@ import type { ExhibitKit } from '../../hall';
 
 /** the clear chest: where it stands, its radius, the height of its rim and of the top of its straight wall */
 const JAR = { x: -0.62, z: -0.42, r: 0.42, rim: 1.45, shoulder: 2.05, top: 2.27 } as const;
-/** the rubber sheet: how far its middle stands above the rim when pushed up, and below it when pulled down */
-const SHEET = { up: 0.13, down: 0.08, stem: 0.28, ring: 0.07 } as const;
+/** the rubber sheet: how far its middle stands above the rim when pushed up, and below it when pulled down.
+ *  Pulled down it is flat and no lower: a diaphragm flattens, it never bulges downwards. */
+const SHEET = { up: 0.18, down: 0, stem: 0.28, ring: 0.07 } as const;
 /** the ribs: the hinge line on the backbone, the length of a hoop from back to front, and its slope in degrees when down and when up */
 const RIBS = { back: JAR.z - 0.47, hinges: [1.86, 2.04, 2.22], length: 1.0, half: 0.5, down: 20, up: 5 } as const;
 /** where the windpipe opens to the air */
@@ -183,7 +184,7 @@ export function build(kit: ExhibitKit): Exhibit<LungRig> {
         const y = base[i * 3 + 1];
         const z = base[i * 3 + 2];
         if (p.kind === 'sheet') {
-          // a dome when pushed up, flat and a little past flat when pulled down; the rim stays on the chest
+          // a dome when pushed up, flat when pulled down; the rim stays on the chest
           const rho = Math.min(1, Math.hypot(x, z) / (JAR.r + 0.02));
           a[i * 3] = JAR.x + x * wide;
           a[i * 3 + 1] = JAR.rim + bulge * (1 - rho * rho);

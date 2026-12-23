@@ -35,7 +35,7 @@ export const station: Station = {
     'A food web is made of food chains that are linked together. Each arrow points from the organism that is eaten to the organism that eats it, and shows the direction in which energy flows.',
     'Mangrove trees and algae are producers: they make their own food by photosynthesis. The other organisms are consumers: they get their energy by feeding on other organisms. Tree-climbing crabs feed on mangrove leaves, and kingfishers and herons feed on the crabs.',
     'Removing one population changes the numbers of the others. With no crabs, fewer mangrove leaves are eaten. The kingfishers and the herons have lost a food source, so they decrease, and they eat more of their other prey, such as small fish, so those decrease too.',
-    'A consumer with several food sources is affected less than one with few. The heron here feeds on four kinds of animal, so it decreases only slightly; the kingfisher feeds on two, so it decreases more. In a single food chain, a consumer whose only food disappears has nothing left to eat. This web is simplified: a real mangrove has many more organisms and links.',
+    'A consumer with several food sources is affected less than one with few. The heron here feeds on four kinds of animal, so it decreases only slightly; the kingfisher feeds on two, so it decreases more. In a single food chain, a consumer whose only food disappears has nothing left to eat. This web is simplified: the mudskipper is the kind that grazes on algae on the mud (the blue-spotted mudskipper), and a real mangrove has many more organisms and links.',
   ],
   diagram: 'mangrove-food-web.svg',
   checks: [

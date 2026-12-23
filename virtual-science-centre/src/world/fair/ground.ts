@@ -286,6 +286,20 @@ export function buildGround(b: Batches, colliders: THREE.BufferGeometry[]): void
 const BOARD = { w: 2.5, h: 1.6, y: 1.6 };
 const PX = 400;
 
+/** How many lines the text takes at the font now set. */
+function lines(c: CanvasRenderingContext2D, text: string, width: number): number {
+  let n = 0;
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (c.measureText(next).width > width && line) {
+      n += 1;
+      line = word;
+    } else line = next;
+  }
+  return n + (line ? 1 : 0);
+}
+
 function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, width: number, lineHeight: number): number {
   let line = '';
   for (const word of text.split(' ')) {
@@ -406,8 +420,14 @@ export class RideBoards {
       y += h * 0.075;
     }
     c.fillStyle = '#14213a';
-    c.font = `500 ${h * 0.042}px ${BODY}`;
-    wrap(c, t.foot, w * 0.04, y, w * 0.92, h * 0.056);
+    // the lines underneath are set as large as will fit in what is left of the board
+    for (let size = 0.042; size > 0.024; size -= 0.002) {
+      c.font = `500 ${h * size}px ${BODY}`;
+      if (y + lines(c, t.foot, w * 0.92) * h * size * 1.33 <= h * 0.985 || size - 0.002 <= 0.024) {
+        wrap(c, t.foot, w * 0.04, y, w * 0.92, h * size * 1.33);
+        break;
+      }
+    }
     c.restore();
     this.map.needsUpdate = true;
   }

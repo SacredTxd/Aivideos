@@ -94,8 +94,10 @@ export class GroupModel {
     if (k < 0) k = shells.length;
     const have = shells[k] ?? 0;
     const total = sum(shells);
-    if (have + n > SHELL_MAX[k]) {
-      this.message = `The ${ORDINAL[k]} shell holds at most ${SHELL_MAX[k]} electrons${have ? `, and it has ${have} already` : ''}.`;
+    // (the fourth shell is never said to be full: for potassium the count of electrons, below, is what stops it.
+    //  Eight in the third shell is the rule for the first 20 elements only, and the message says so.)
+    if (k < 3 && have + n > SHELL_MAX[k]) {
+      this.message = `${k === 2 ? 'For the first 20 elements, the' : 'The'} ${ORDINAL[k]} shell holds at most ${SHELL_MAX[k]} electrons${have ? `, and it has ${have} already` : ''}.`;
       this.refused++;
       return false;
     }

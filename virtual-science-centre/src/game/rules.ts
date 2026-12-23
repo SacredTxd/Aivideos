@@ -3,8 +3,8 @@
 import type { SaveData } from '../progress/store';
 import { awardBadges } from './badges';
 import { medalsFor } from '../../shared/progress';
-import { CHARACTERS, MEDAL_XP, MINIGAMES, QUESTS, XP, type Badge, type Medal, type MiniGame, type Quest } from './data';
-import { applyEvent, talkTo, type GameEvent, type QuestUpdate } from './quests';
+import { CHARACTERS, MEDAL_XP, MINIGAMES, QUESTS, VISITS, XP, type Badge, type Medal, type MiniGame, type Quest } from './data';
+import { activeQuests, applyEvent, questStatus, startQuest, talkTo, type GameEvent, type QuestUpdate } from './quests';
 import { levelFor } from './xp';
 
 export type Reward =
@@ -61,10 +61,22 @@ export function completeStation(save: SaveData, stationId: string, firstTry: num
   return finish(save, out);
 }
 
-/** The player found a herb or reached a gateway. */
-export function report(save: SaveData, ev: GameEvent): Reward[] {
+/** The player found a herb, reached a part of the museum, finished a ride or made a find on a dive. */
+export function report(save: SaveData, ev: GameEvent, quests = QUESTS, visits = VISITS): Reward[] {
   const out: Reward[] = [];
-  fromQuests(save, applyEvent(save, ev), out);
+  const updates: QuestUpdate[] = [];
+  // A ride taken or a dive made before its quest was offered still counts: a quest that opens with it and is
+  // free to start begins by itself (its giver then greets the student with the reminder, or the thanks).
+  if (ev.kind === 'visit' && visits.includes(ev.id)) {
+    for (const q of quests) {
+      const first = q.steps[0];
+      if (first.kind !== 'visit' || !first.targets.includes(ev.id) || questStatus(save, q) !== 'available') continue;
+      if (activeQuests(save, quests).some((a) => a.giver === q.giver)) continue;
+      updates.push(...startQuest(save, q));
+    }
+  }
+  updates.push(...applyEvent(save, ev, quests));
+  fromQuests(save, updates, out);
   return finish(save, out);
 }
 

@@ -39,7 +39,7 @@
   <text x="180" y="121" text-anchor="middle" fill="#14213a" font-size="10">in the spinal cord</text>
   <text x="35" y="121" text-anchor="middle" fill="#14213a" font-size="10">stimulus: heat</text>
   <text x="325" y="121" text-anchor="middle" fill="#14213a" font-size="10">contracts</text>
-  <text x="8" y="138" fill="#14213a" font-size="10.5">Rapid and automatic, with no conscious control. Impulses travel one way only.</text>
+  <text x="8" y="138" fill="#14213a" font-size="10.2">Rapid and automatic, with no conscious control. Impulses travel one way only.</text>
 
   <line x1="8" y1="147" x2="352" y2="147" stroke="#c9c2b4" stroke-width="1"/>
 

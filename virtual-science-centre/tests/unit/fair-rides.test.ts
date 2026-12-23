@@ -81,7 +81,7 @@ describe('roller coaster: the speed of the car', () => {
     expect(phaseAt(TRACK.release + 1)).toBe('run');
   });
 
-  it('with nothing lost, v² = v₀² + 2g(h₀ − h): from 5 m/s at 30 m to 24.0 m/s at 2.0 m', () => {
+  it('with nothing lost, v² = v₀² + 2g(h₀ − h): from 5 m/s at 30 m to 24.2 m/s at 2.0 m', () => {
     // v² = 5² + 2 × 10 × (30 − 2.0) = 25 + 560 = 585, v = 24.2 m/s
     expect(idealSpeed(2)).toBeCloseTo(Math.sqrt(585), 12);
     expect(idealSpeed(2)).toBeCloseTo(24.19, 2);
@@ -167,8 +167,11 @@ describe('roller coaster: the speed of the car', () => {
     expect(board.rows[1].where).toBe('at the bottom of the first drop, 2.0 m above the ground');
     expect(board.foot).toContain('6% of the car');
     expect(board.foot).toContain('each hill is lower than the one before');
+    expect(board.foot).toContain('internal store');
+    expect(board.foot).toContain('In this model');
     // before any ride it gives nothing away
     const blank = coasterBoard(null);
+    expect(blank.foot).not.toContain('fastest at the bottom');
     expect(blank.rows.every((r) => r.value === '– –')).toBe(true);
     expect(blank.note).toBe('Ride to the end to fill in this board.');
   });
@@ -250,6 +253,13 @@ describe('drop tower', () => {
     expect(board.foot).toContain('v = gt = 10 × 2.0 = 20 m/s');
     expect(board.foot).toContain('½ × 10 × 2.0² = 20 m');
     expect(board.foot).toContain('deceleration of 10 m/s²');
+    // the three stretches add up to the height it was let go from: 20 m of free fall, 20 m of braking, 5 m lowered
+    expect(board.rows[3].where).toBe('then lowered the last 5 m');
+    expect(board.foot).toContain('to rest 5 m above where you got on; it is lowered the last 5 m');
+    const F = towerFigures();
+    expect(F.fall + F.brakeDistance + F.restAt).toBe(F.top);
+    // before the ride the board asks and does not tell
+    expect(towerBoard(null).foot).not.toContain('20 m');
     expect(towerBoard(null).rows.every((r) => r.value === '– –')).toBe(true);
   });
 });

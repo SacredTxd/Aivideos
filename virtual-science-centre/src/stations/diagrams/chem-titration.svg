@@ -34,16 +34,17 @@
   <!-- the working -->
   <rect x="216" y="8" width="138" height="184" rx="6" fill="#ffffff" stroke="#5b49b5" stroke-width="1.5"/>
   <g fill="#14213a" font-size="11">
-    <text x="224" y="26" font-weight="700" fill="#5b49b5">Titre = 20.0 cm³</text>
-    <text x="224" y="46">n(NaOH) = c × V</text>
-    <text x="224" y="60">= 0.100 × 20.0 ÷ 1000</text>
-    <text x="224" y="74" font-weight="700">= 0.00200 mol</text>
-    <text x="224" y="96">HCl + NaOH → NaCl + H₂O</text>
-    <text x="224" y="110">1 mol reacts with 1 mol, so</text>
-    <text x="224" y="124" font-weight="700">n(HCl) = 0.00200 mol</text>
-    <text x="224" y="146">c(HCl) = n ÷ V</text>
-    <text x="224" y="160">= 0.00200 ÷ 0.0250</text>
-    <text x="224" y="176" font-weight="700" fill="#b5451b">= 0.0800 mol/dm³</text>
+    <text x="224" y="26" font-weight="700" fill="#5b49b5">Titre = 20.00 cm³</text>
+    <text x="224" y="44">n(NaOH) = c × V</text>
+    <text x="224" y="58">= 0.100 × 20.00 ÷ 1000</text>
+    <text x="224" y="72" font-weight="700">= 0.00200 mol</text>
+    <text x="224" y="92">HCl(aq) + NaOH(aq) →</text>
+    <text x="224" y="105">NaCl(aq) + H₂O(l)</text>
+    <text x="224" y="119">mole ratio 1 : 1, so</text>
+    <text x="224" y="133" font-weight="700">n(HCl) = 0.00200 mol</text>
+    <text x="224" y="152">c(HCl) = n ÷ V</text>
+    <text x="224" y="166">= 0.00200 ÷ 0.0250</text>
+    <text x="224" y="182" font-weight="700" fill="#b5451b">= 0.0800 mol/dm³</text>
   </g>
   <text x="285" y="212" text-anchor="middle" font-size="11" fill="#14213a">end-point: the first pale pink</text>
   <text x="285" y="226" text-anchor="middle" font-size="11" fill="#14213a">that stays after swirling</text>

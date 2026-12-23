@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="da-t da-d" font-family="inherit" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 272" role="img" aria-labelledby="da-t da-d" font-family="inherit" font-size="12">
   <title id="da-t">The air in a diver's lungs expands as the diver rises</title>
   <desc id="da-d">A column of sea with the same breath of air shown at three depths. At 30 m the total pressure is 408.5 kilopascals and the air takes up 4.0 litres. At 10 m the pressure is 203.5 kilopascals and the same air takes up 8.0 litres. At the surface the pressure is 101 kilopascals and it takes up 16.2 litres. The particles of air are the same in number, spread through a bigger volume. Pressure times volume stays the same, 1634, which is enrichment. Breathing out on the way up lets the extra air escape.</desc>
   <defs>
@@ -54,7 +54,8 @@
     <text x="170" y="169" fill="#0b6f8c">they hit the walls less often,</text>
     <text x="170" y="184" fill="#0b6f8c">so the gas pressure is lower.</text>
     <text x="170" y="208" fill="#5b6577">Enrichment: pressure × volume</text>
-    <text x="170" y="223" fill="#5b6577">stays the same: 408.5 kPa × 4.0 L = 1634 kPa L</text>
-    <text x="170" y="246" fill="#1d8a4f" font-weight="700">Breathe out: the extra air escapes.</text>
+    <text x="170" y="221" fill="#5b6577">stays the same:</text>
+    <text x="170" y="234" fill="#5b6577">408.5 kPa × 4.0 L = 1634 kPa L</text>
+    <text x="170" y="256" fill="#1d8a4f" font-weight="700">Breathe out: the extra air escapes.</text>
   </g>
 </svg>

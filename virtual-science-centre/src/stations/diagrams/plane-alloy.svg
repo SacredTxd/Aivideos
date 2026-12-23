@@ -14,9 +14,10 @@
   <line x1="14" y1="112" x2="42" y2="112" stroke="#0b6f8c" stroke-width="4"/>
   <polygon points="52,112 38,104 38,120" fill="#0b6f8c"/>
   <text x="14" y="92" font-size="11" fill="#0b6f8c">force</text>
-  <text x="90" y="206" text-anchor="middle" font-size="11" fill="#14213a">Atoms of one size, in regular layers:</text>
-  <text x="90" y="220" text-anchor="middle" font-size="11" fill="#14213a">the layers slide over each other easily.</text>
-  <text x="90" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#b5451b">Soft</text>
+  <text x="90" y="202" text-anchor="middle" font-size="11" fill="#14213a">Atoms of one size, in regular</text>
+  <text x="90" y="215" text-anchor="middle" font-size="11" fill="#14213a">layers: the layers slide over</text>
+  <text x="90" y="228" text-anchor="middle" font-size="11" fill="#14213a">each other easily.</text>
+  <text x="90" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#b5451b">Soft</text>
   <!-- alloy: atoms of other sizes among the aluminium atoms -->
   <g fill="#c9d2da" stroke="#5b6577" stroke-width="1.2">
     <circle cx="218" cy="168" r="13"/><circle cx="244" cy="168" r="13"/><circle cx="270" cy="169" r="13"/><circle cx="322" cy="168" r="13"/>
@@ -34,14 +35,16 @@
   <line x1="186" y1="110" x2="198" y2="110" stroke="#0b6f8c" stroke-width="4"/>
   <polygon points="208,110 194,102 194,118" fill="#0b6f8c"/>
   <text x="186" y="90" font-size="11" fill="#0b6f8c">force</text>
-  <text x="270" y="206" text-anchor="middle" font-size="11" fill="#14213a">Atoms of different sizes disrupt the</text>
-  <text x="270" y="220" text-anchor="middle" font-size="11" fill="#14213a">layers: they cannot slide easily.</text>
-  <text x="270" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#1e8a4c">Harder and stronger</text>
+  <text x="270" y="202" text-anchor="middle" font-size="11" fill="#14213a">Atoms of different sizes</text>
+  <text x="270" y="215" text-anchor="middle" font-size="11" fill="#14213a">disrupt the layers: they</text>
+  <text x="270" y="228" text-anchor="middle" font-size="11" fill="#14213a">cannot slide easily.</text>
+  <text x="270" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#1e8a4c">Harder and stronger</text>
   <line x1="180" y1="40" x2="180" y2="244" stroke="#d5dae2" stroke-width="1"/>
   <!-- key -->
   <circle cx="200" cy="50" r="5" fill="#c9d2da" stroke="#5b6577" stroke-width="1"/>
   <text x="209" y="53.5" font-size="9.5" fill="#5b6577">aluminium atoms</text>
   <circle cx="200" cy="66" r="4" fill="#c77a3a" stroke="#14213a" stroke-width="1"/>
   <circle cx="211" cy="66" r="6" fill="#3d6f7d" stroke="#14213a" stroke-width="1"/>
-  <text x="221" y="69.5" font-size="9.5" fill="#5b6577">atoms of other elements (not to scale)</text>
+  <text x="221" y="69.5" font-size="9.5" fill="#5b6577">atoms of other elements</text>
+  <text x="221" y="80" font-size="9.5" fill="#5b6577">(not to scale)</text>
 </svg>

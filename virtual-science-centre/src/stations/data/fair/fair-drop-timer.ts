@@ -35,8 +35,8 @@ export const station: Station = {
   explain: [
     'When air resistance is negligible, every object falling near the Earth has the same acceleration: the acceleration of free fall, g = 10 m/s². It does not depend on the mass. So the 2.0 kg steel ball and the 0.2 kg wooden ball, let go together from the same height, land together.',
     'The steel ball\'s weight is ten times greater (W = mg: 20 N against 2 N), but its mass is ten times greater too. So the acceleration, a = F/m, is the same for both: 20 N ÷ 2.0 kg = 10 m/s² and 2 N ÷ 0.2 kg = 10 m/s².',
-    'A ball that falls from rest for a time t reaches a speed v = gt and has fallen a distance h = ½gt². From 5.0 m: 5.0 = ½ × 10 × t², so t = 1.0 s, and it lands at v = 10 × 1.0 = 10 m/s. From 1.25 m the fall takes 0.50 s, and from 3.2 m it takes 0.80 s.',
-    'Air resistance acts against the motion. It is small compared with the weight of the balls and the coin, so they are close to free fall. It is not small compared with the weight of the feather: in air the feather soon falls at a slow, steady speed, its terminal velocity, when the air resistance balances its weight. With the air pumped out of the tube there is no air resistance, and the feather and the coin fall together.',
+    'A ball that falls from rest for a time t reaches a speed v = gt. The distance fallen is the area under its speed–time graph, a triangle: h = ½ × t × gt = ½gt². From 5.0 m: 5.0 = ½ × 10 × t², so t = 1.0 s, and it lands at v = 10 × 1.0 = 10 m/s. From 1.25 m the fall takes 0.50 s, and from 3.2 m it takes 0.80 s.',
+    'Air resistance acts against the motion and increases as the speed increases. On the balls and the coin it stays small compared with their weight, so they are close to free fall. The feather has a very small weight and a large area: after a very short fall the air resistance on it is as large as its weight, the resultant force is zero, and it falls at a slow, steady speed, its terminal velocity. With the air pumped out of the tube there is no air resistance, and the feather and the coin fall together.',
   ],
   diagram: 'fair-drop-timer.svg',
   checks: [

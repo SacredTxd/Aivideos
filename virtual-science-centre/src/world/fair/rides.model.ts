@@ -460,7 +460,7 @@ export type TowerPhase = 'hoist' | 'hold' | 'fall' | 'brakes' | 'lower' | 'home'
 /** One ride on the drop tower, stepped through time. Height is in metres above where the riders get on. */
 export class TowerRun {
   height = 0;
-  /** speed in m/s: positive going up, negative coming down */
+  /** velocity in m/s: positive going up, negative coming down */
   v = 0;
   phase: TowerPhase = 'hoist';
   /** seconds in the present phase, and since the ride began */

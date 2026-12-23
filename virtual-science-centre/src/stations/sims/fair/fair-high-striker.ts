@@ -197,7 +197,9 @@ export function createSim(ctx: SimContext): StationSim {
         const would = heightFor(p.hit.energy, STRIKER.standard);
         const truth = comparedWithStandard(p.mass);
         const stopped = p.hit.rang && p.hit.free > STRIKER.bell + 1e-9 ? ` (it would reach ${high(p.hit.free)}, but the bell stops it)` : '';
-        third = { label: `You predicted ${WORDS[p.guess]}`, value: `${p.hit.energy} J: ${kg(p.mass)} ${told(p.hit)}${stopped}; 2.0 kg would rise ${high(would)}. It is ${WORDS[truth]}`, ...(model.solved ? { tone: 'ok' as const } : {}) };
+        // (where either puck would pass the bell, the comparison is of the heights with no bell in the way)
+        const open = would > STRIKER.bell + 1e-9 || p.hit.free > STRIKER.bell + 1e-9;
+        third = { label: `You predicted ${WORDS[p.guess]}`, value: `${p.hit.energy} J: ${kg(p.mass)} ${told(p.hit)}${stopped}; ${open ? 'with no bell in the way ' : ''}2.0 kg would rise ${high(would)}. For the same energy the ${kg(p.mass)} puck ${open ? 'would go' : 'goes'} ${WORDS[truth]}`, ...(model.solved ? { tone: 'ok' as const } : {}) };
       } else if (p) third = { label: `${kg(p.mass)} puck`, value: `You predicted ${WORDS[p.guess]} as the 2.0 kg puck. Now hit it` };
       else if (model.puck !== STRIKER.standard) third = { label: `${kg(model.puck)} puck`, value: 'Predict first: pick a card' };
       return [first, second, third];

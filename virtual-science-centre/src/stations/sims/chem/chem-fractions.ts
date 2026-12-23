@@ -358,7 +358,7 @@ export function createSim(ctx: SimContext): StationSim {
           id: `level-${f}`,
           position: rig.labelAt(f, tagAt[f]),
           text: `Level ${levelOf(f)}: ${temp} °C`,
-          sub: model.collected(f) ? `${x.name}${x.also ? ` (${x.also})` : ''}, boils ${boils(x)}` : model.running ? 'tap not opened yet' : model.valve > 0 ? 'warming up' : 'cold',
+          sub: model.collected(f) ? `${x.name}${x.also ? ` (${x.also})` : ''}, boils ${x.low !== null && x.high !== null ? 'at ' : ''}${boils(x)}` : model.running ? 'tap not opened yet' : model.valve > 0 ? 'warming up' : 'cold',
         });
       });
       if (model.at === 0) list.push({ id: 'wheel', position: rig.wheelLabel(wheelTag), text: 'Fuel valve', sub: `${Math.round(model.valve * 100)}% open` });

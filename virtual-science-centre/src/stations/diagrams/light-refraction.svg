@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="lr-t lr-d" font-family="inherit" font-size="13">
+  <title id="lr-t">Refraction of light from air into glass</title>
+  <desc id="lr-d">Left: a ray in air strikes a glass surface at an angle of incidence of 45 degrees, measured from the normal. In the glass the refracted ray is on the other side of the normal and closer to it: the angle of refraction is 28.1 degrees. A weak ray is reflected at the surface. Right: a table of readings. For glass, angles of incidence of 30, 45 and 60 degrees give angles of refraction of 19.5, 28.1 and 35.3 degrees, and sine i divided by sine r is 1.50 each time. For the liquid, 60 degrees gives 40.6 degrees and 1.33, so the liquid is water.</desc>
+  <defs>
+    <marker id="lr-a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+  </defs>
+
+  <!-- the ray diagram: air above, glass below -->
+  <text x="8" y="16" fill="#14213a" font-weight="700">Into glass: towards the normal</text>
+  <rect x="10" y="130" width="180" height="104" fill="#d6ecf3"/>
+  <path d="M10 130H190" stroke="#14213a" stroke-width="2.2"/>
+  <path d="M100 34V230" stroke="#14213a" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="104" y="44" fill="#14213a" font-size="12">normal</text>
+  <text x="16" y="122" fill="#14213a" font-size="12">air</text>
+  <text x="16" y="148" fill="#14213a" font-size="12">glass</text>
+  <g stroke="#c0392b" stroke-width="2.2" fill="none">
+    <path d="M29.3 59.3L100 130"/>
+    <path d="M29.3 59.3L68 98" marker-end="url(#lr-a)"/>
+    <path d="M100 130L147.1 218.2"/>
+    <path d="M100 130L126 178.7" marker-end="url(#lr-a)"/>
+  </g>
+  <!-- the weak reflected ray -->
+  <path d="M100 130L149.5 80.5" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="3 3" fill="none" opacity="0.7"/>
+  <text x="152" y="78" fill="#14213a" font-size="11">weak reflected ray</text>
+  <path d="M100 96A34 34 0 0 0 75.96 105.96" fill="none" stroke="#b8860b" stroke-width="2"/>
+  <path d="M100 164A34 34 0 0 0 116 160" fill="none" stroke="#1b7fa3" stroke-width="2"/>
+  <text x="84" y="90" text-anchor="middle" fill="#8a6408" font-weight="700">i</text>
+  <text x="111" y="178" text-anchor="middle" fill="#14607c" font-weight="700">r</text>
+  <text x="8" y="56" fill="#14213a" font-size="12">incident ray</text>
+  <text x="150" y="206" fill="#14213a" font-size="12">refracted</text>
+  <text x="150" y="220" fill="#14213a" font-size="12">ray</text>
+  <text x="100" y="252" text-anchor="middle" fill="#14213a" font-weight="700">i = 45°, r = 28.1°</text>
+
+  <!-- the readings -->
+  <text x="206" y="104" fill="#14213a" font-weight="700" font-size="12">Glass</text>
+  <g fill="#14213a" font-size="12">
+    <text x="206" y="122">i</text><text x="250" y="122">r</text><text x="300" y="122">sin i ÷ sin r</text>
+    <path d="M204 127H356" stroke="#14213a" stroke-width="1"/>
+    <text x="206" y="142">30°</text><text x="250" y="142">19.5°</text><text x="300" y="142">1.50</text>
+    <text x="206" y="158">45°</text><text x="250" y="158">28.1°</text><text x="300" y="158">1.50</text>
+    <text x="206" y="174">60°</text><text x="250" y="174">35.3°</text><text x="300" y="174">1.50</text>
+  </g>
+  <text x="206" y="196" fill="#14213a" font-weight="700" font-size="12">Liquid</text>
+  <g fill="#14213a" font-size="12">
+    <text x="206" y="212">60°</text><text x="250" y="212">40.6°</text><text x="300" y="212">1.33</text>
+  </g>
+  <text x="206" y="232" fill="#14607c" font-weight="700" font-size="12">1.33 is water</text>
+  <text x="206" y="252" fill="#14213a" font-weight="700" font-size="12">n = sin i ÷ sin r</text>
+</svg>

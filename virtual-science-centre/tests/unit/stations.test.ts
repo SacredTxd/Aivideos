@@ -36,7 +36,8 @@ describe('station data', () => {
       for (const c of s.checks) {
         expect(c.feedback.length, s.id).toBeGreaterThan(20);
         if (c.kind === 'number') {
-          expect(c.unit.length, s.id).toBeGreaterThan(0);
+          // a quantity with no unit (a refractive index) may leave it out, but its feedback has to say so
+          if (!c.unit) expect(c.feedback, s.id).toMatch(/has no unit/);
           expect(c.tolerance, s.id).toBeGreaterThanOrEqual(0);
         }
       }

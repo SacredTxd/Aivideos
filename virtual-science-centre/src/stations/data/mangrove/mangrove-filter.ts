@@ -27,7 +27,7 @@ export const station: Station = {
   number: 4,
   title: 'How does muddy water become safe to drink?',
   position: ringOf(ANCHORS['mangrove-filter']),
-  syllabus: [{ subject: 'Chemistry', code: 'K324', topic: 1, note: 'Experimental chemistry: filtration as a method of separation, and the treatment of water' }],
+  syllabus: [{ subject: 'Chemistry', code: 'K324', topic: 1, note: 'Experimental chemistry: filtration as a method of separation (the water works is the context)' }],
   sim: 'mangrove-filter',
   tryIt: 'Lower the layers into the column and pour in the muddy water until the filtrate reads clear. Add chlorine with the dropper. Then pour the salty water through the same filter and dip the probe in the filtrate.',
   explain: [

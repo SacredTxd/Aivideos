@@ -76,7 +76,7 @@ describe('the alkali metals, beside Group 1 of the floor table', () => {
     expect(METALS[1].seconds).toBeGreaterThan(METALS[2].seconds);
     expect(METALS[0].seen).toMatch(/fizzes steadily/);
     expect(METALS[1].seen).toMatch(/melts into a silvery ball that darts about/);
-    expect(METALS[2].seen).toMatch(/catches fire at once with a lilac flame/);
+    expect(METALS[2].seen).toMatch(/the hydrogen given off catches fire at once and burns with a lilac flame/);
     expect(INDICATOR).toEqual({ name: 'Universal Indicator', neutral: 'green', alkaline: 'violet' });
     expect(station.explain[2]).toMatch(/Universal Indicator from green to violet/);
     expect(RUBIDIUM).toEqual({ symbol: 'Rb', name: 'rubidium', protons: 37 });
@@ -141,12 +141,15 @@ describe('the alkali metals, beside Group 1 of the floor table', () => {
     for (const n of [2, 8, 8]) expect(m.place(n)).toBe(true);
     expect(m.place(2)).toBe(false);
     expect(m.message).toBe('Potassium has 19 electrons, one for each proton, so only 1 is left to place.');
+    // the pile of 8 is refused for the same reason: nothing is said about how many the fourth shell can hold
+    expect(m.place(8)).toBe(false);
+    expect(m.message).toBe('Potassium has 19 electrons, one for each proton, so only 1 is left to place.');
     expect(m.place(1)).toBe(true);
     expect(m.built[2]).toEqual([2, 8, 8, 1]);
     expect(m.message).toMatch(/^Potassium is 2\.8\.8\.1: 1 valence electron\. All three have one valence electron/);
     expect(m.atom).toBe(-1);
     expect(m.phase).toBe('predict');
-    expect(m.refused).toBe(5);
+    expect(m.refused).toBe(6);
   });
 
   it('the prediction for rubidium is one valence electron and a more violent reaction than potassium', () => {

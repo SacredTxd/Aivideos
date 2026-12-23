@@ -21,7 +21,7 @@ export const station: Station = {
   explain: [
     'The heart is two pumps side by side. The right side pumps deoxygenated blood to the lungs. The left side pumps oxygenated blood to the rest of the body. A wall called the septum separates the two sides.',
     'Deoxygenated blood from the body enters the right atrium through the venae cavae and passes to the right ventricle, which pumps it through the pulmonary artery to the lungs. Oxygenated blood returns through the pulmonary veins to the left atrium and passes to the left ventricle, which pumps it through the aorta to the rest of the body.',
-    'This is a double circulation: blood passes through the heart twice in one complete circuit. Valves prevent the backflow of blood, so it flows in one direction only.',
+    'This is a double circulation: blood passes through the heart twice in one complete circuit. Valves prevent the backflow of blood, so it flows in one direction only. The board is a model: blue and red are only a colour code (deoxygenated blood is dark red, not blue), and in a real heart the blood flows all the time and does not wait in the chambers for a squeeze.',
     'The left ventricle has a thicker muscular wall than the right ventricle, because it pumps blood at a higher pressure, all round the body. The right ventricle pumps blood only as far as the lungs.',
   ],
   diagram: 'body-heart.svg',

@@ -50,9 +50,9 @@ export const station: Station = {
   tryIt: 'Turn the tap of the burette to run sodium hydroxide into the acid, swirl the flask, and stop at the first pale pink that stays. Read the burette at the bottom of the meniscus. Do a rough titration first, then accurate ones, until two titres agree within 0.10 cm³.',
   explain: [
     `A titration finds the volume of one solution that exactly reacts with a known volume of another. Here sodium hydroxide of known concentration is run from a burette into 25.0 cm³ of hydrochloric acid until the acid is just neutralised: ${EQUATION.symbols}.`,
-    'An indicator shows the end-point. Phenolphthalein is colourless in the acid and pink in alkali, so the first pale pink that stays after swirling marks the end-point. It suits a strong acid and a strong alkali because the pH rises very sharply at the end-point: one drop of alkali is enough to change its colour.',
+    'An indicator shows the end-point. Phenolphthalein is colourless in the acid and pink in alkali, so the first pale pink that stays after swirling marks the end-point. Near the end-point one drop of alkali is enough to change its colour.',
     'A rough titration shows about where the end-point is. In the accurate titrations the alkali is added drop by drop near the end-point, and the burette is read at the bottom of the meniscus. Titres that agree within 0.10 cm³ are averaged.',
-    'The concentration comes from the equation and n = cV. A titre of 20.0 cm³ gives n(NaOH) = 0.100 × 20.0 ÷ 1000 = 0.00200 mol. One mole of NaOH reacts with one mole of HCl, so n(HCl) = 0.00200 mol in 25.0 cm³. Concentration of the acid = 0.00200 ÷ 0.0250 = 0.0800 mol/dm³.',
+    'The concentration comes from the equation and n = cV. A titre of 20.00 cm³ gives n(NaOH) = 0.100 × 20.00 ÷ 1000 = 0.00200 mol. One mole of NaOH reacts with one mole of HCl, so n(HCl) = 0.00200 mol in 25.0 cm³. Concentration of the acid = 0.00200 ÷ 0.0250 = 0.0800 mol/dm³.',
   ],
   diagram: 'chem-titration.svg',
   checks: [

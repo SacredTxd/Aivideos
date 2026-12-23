@@ -233,7 +233,7 @@ export function createSim(ctx: SimContext): StationSim {
         model.phase === 'predict' ? 'Short plants in the 4 boxes?' : model.phase === 'verdict' ? 'The mystery plant is…' : model.solved ? 'The mystery plant is Tt' : '',
       chips: chipWords(),
       picked: model.solved ? VERDICTS.indexOf(CROSS.mystery) : -1,
-      tally: drumOn ? { tall: n.tall, short: n.short, of, expected: of === total ? `expected: about ${total * (1 - share)} and ${total * share}` : `${of} of ${total} planted` } : null,
+      tally: drumOn ? { tall: n.tall, short: n.short, of, expected: of === total && (!model.testing || model.solved) ? `expected: about ${total * (1 - share)} and ${total * share}` : `${of} of ${total} planted` } : null,
       known: model.solved,
     };
   };

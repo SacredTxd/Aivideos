@@ -146,7 +146,7 @@ export const quests: Quest[] = [
       'The ladder is on the north arm of the dive platform, at the end of the pier, by the yellow mat. Swim with the same keys you walk with: Space rises and C sinks.',
       'Find the giant clam, the big sea fan, the brain coral, the ray and the turtle, and swim down to the sand at the foot of the reef. You can climb out and dive again as often as you like.',
     ],
-    thanks: ['Welcome back! You went down about 18 m, and the pressure of the water grew all the way.', 'And you saw how the colours fade with depth, just as they did from the submarine’s window. Thank you for all your help!'],
+    thanks: ['Welcome back! You swam down to the foot of the reef, where the sand is about 18 m below the surface, and the pressure of the water grew all the way.', 'And you saw how the colours fade with depth, just as they did from the submarine’s window. Thank you for all your help!'],
   },
 ];
 

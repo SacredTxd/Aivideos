@@ -150,7 +150,7 @@ test('a guest with the seesaw stamp plays Balance rush and keeps the best score'
   await step(page, 0.5);
   x = await hud(page);
   expect(x.score).toBe(10);
-  await expect(page.locator('[data-test=mini-flash]')).toContainText('Balanced: the moments are equal.');
+  await expect(page.locator('[data-test=mini-flash]')).toContainText('Balanced: the clockwise moment equals the anticlockwise moment.');
   await step(page, 1.4);
 
   // two more beams with the keys, each at the first let-go: 15 points each

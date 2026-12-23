@@ -247,7 +247,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (BEAKERS.some((b) => !model.soaked(b))) return `The strips soak for ${OSMOSIS.soakMinutes} minutes. Here that takes ${OSMOSIS.soakSeconds} seconds.`;
       if (BEAKERS.some((b) => !model.measured[b])) return 'Lift each strip out onto the balance. Read its length on the ruler and its mass, and compare them with 100 mm and 10.0 g.';
       if (!model.solved) return model.last?.ok ? model.last.reason : 'Turn the arrow above each beaker: which way did the water molecules move, overall?';
-      return 'Water molecules moved from the higher water potential to the lower each time. In seawater the cells lost water and were plasmolysed.';
+      return 'Where the water potentials differed, the net movement of water molecules was from the higher water potential to the lower. In seawater the cells lost water and were plasmolysed.';
     },
     readout() {
       return BEAKERS.map((b) => ({ label: LIQUID[b], value: state(b), tone: model.measured[b] && model.right(b) ? ('ok' as const) : ('plain' as const) }));

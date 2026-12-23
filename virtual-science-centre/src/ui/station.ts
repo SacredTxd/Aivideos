@@ -4,6 +4,7 @@
 import type { StationRun } from '../app/game';
 import type { Reward } from '../game/rules';
 import type { SimLabel } from '../stations/sims/types';
+import { optionOrder } from '../stations/order';
 import type { Check, Station } from '../stations/types';
 import { fill, h, icon } from './dom';
 import { ICON } from './icons';
@@ -339,8 +340,10 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
 
   function mcq(check: Extract<Check, { kind: 'mcq' }>, index: number, run: StationRun, mark: (given: number) => boolean | null): { el: HTMLElement; focus(): void } {
     const done = run.right[index];
-    const buttons = check.options.map((text, k) => {
-      const b = h('button', { class: 'st-option', attrs: { type: 'button', 'data-test': `opt-${k}` } }, h('b', { text: LETTERS[k] }), h('span', { text: units(text) }));
+    // the options are shown in a fixed shuffled order (see stations/order.ts); each keeps its own number k
+    const buttons = optionOrder(run.station.id, index, check.options.length).map((k, shown) => {
+      const text = check.options[k];
+      const b = h('button', { class: 'st-option', attrs: { type: 'button', 'data-test': `opt-${k}` } }, h('b', { text: LETTERS[shown] }), h('span', { text: units(text) }));
       if (done) {
         b.disabled = true;
         if (k === check.answer) b.classList.add('is-right');
@@ -369,7 +372,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
 
   function numeric(check: Extract<Check, { kind: 'number' }>, run: StationRun, mark: (given: string) => boolean | null): { el: HTMLElement; focus(): void } {
     const done = run.right[run.checkIndex];
-    const input = h('input', { class: 'vsc-input st-answer', attrs: { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': `Your answer in ${check.unit}`, 'data-test': 'answer', enterkeyhint: 'done' } });
+    const input = h('input', { class: 'vsc-input st-answer', attrs: { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': check.unit ? `Your answer in ${check.unit}` : 'Your answer', 'data-test': 'answer', enterkeyhint: 'done' } });
     const submit = button('Check', 'mark', () => send(), 'vsc-btn');
     const warn = h('p', { class: 'st-answer-warn vsc-muted', attrs: { hidden: true }, text: 'Type your answer as a number.' });
     if (done) {

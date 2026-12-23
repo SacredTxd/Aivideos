@@ -34,7 +34,7 @@ export const METALS = [
     protons: 19,
     structure: [2, 8, 8, 1],
     seconds: 4,
-    seen: 'catches fire at once with a lilac flame and darts about',
+    seen: 'reacts so fast that the hydrogen given off catches fire at once and burns with a lilac flame, and the metal darts about',
     equation: '2K(s) + 2H₂O(l) → 2KOH(aq) + H₂(g)',
   },
 ] as const;
@@ -66,9 +66,9 @@ export const station: Station = {
   tryIt: 'Lift a piece of each metal out of its jar of oil with the tongs and drop it into its own trough of water. Watch how each reacts and what happens to the indicator. Then place electrons on the shell diagrams and predict how rubidium behaves.',
   explain: [
     'The Periodic Table arranges the elements in order of proton number. A vertical column is a group. Elements in the same group have the same number of valence (outer shell) electrons, so they have similar chemical properties.',
-    'Lithium (2.1), sodium (2.8.1) and potassium (2.8.8.1) each have one valence electron: they are in Group 1, the alkali metals. They are soft metals with low densities and low melting points.',
+    'Lithium (2.1), sodium (2.8.1) and potassium (2.8.8.1) each have one valence electron: they are in Group 1, the alkali metals. They are soft metals with low densities and low melting points. Their melting points decrease down the group.',
     `Each reacts with cold water to give an alkaline solution of the metal hydroxide and hydrogen gas, for example ${METALS[1].equation}. The alkaline solution turns Universal Indicator from green to violet.`,
-    'The alkali metals become more reactive down the group: lithium fizzes steadily, sodium melts into a silvery ball and darts about, and potassium catches fire with a lilac flame. Rubidium is below potassium, so it also has one valence electron and reacts even more violently.',
+    'The alkali metals become more reactive down the group: lithium fizzes steadily, sodium melts into a silvery ball and darts about, and with potassium the hydrogen given off catches fire at once and burns with a lilac flame. Rubidium is below potassium, so it also has one valence electron and reacts even more violently.',
   ],
   diagram: 'chem-periodic-floor.svg',
   checks: [

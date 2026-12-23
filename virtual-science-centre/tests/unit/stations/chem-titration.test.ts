@@ -60,7 +60,7 @@ describe('titration', () => {
     expect(station.explain[0]).toContain(EQUATION.symbols);
   });
 
-  it('works the numbers of the brief: a titre of 20.0 cm³ gives 0.0800 mol/dm³', () => {
+  it('works the numbers of the brief: a titre of 20.00 cm³ gives 0.0800 mol/dm³', () => {
     const n = moles(TITRATION.alkaliConc, 20.0);
     expect(n).toBeCloseTo(0.002, 12);
     expect(sig(n, 3)).toBe('0.00200');
@@ -68,7 +68,7 @@ describe('titration', () => {
     expect(c).toBeCloseTo(0.08, 12);
     expect(sig(c, 3)).toBe('0.0800');
     expect(acidConcentration(20)).toBeCloseTo(TITRATION.acidConc, 12);
-    expect(station.explain[3]).toContain('0.100 × 20.0 ÷ 1000 = 0.00200 mol');
+    expect(station.explain[3]).toContain('0.100 × 20.00 ÷ 1000 = 0.00200 mol');
     expect(station.explain[3]).toContain('0.00200 ÷ 0.0250 = 0.0800 mol/dm³');
     expect(sig(TITRATION.acidVolume / 1000, 3)).toBe('0.0250');
     // the end-point follows from what is in the flask and the burette

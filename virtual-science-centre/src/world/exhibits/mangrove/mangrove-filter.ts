@@ -292,9 +292,9 @@ export function build(kit: ExhibitKit): Exhibit<FilterRig> {
     c.fillStyle = view.plate === 'present' ? '#ffb4a8' : '#9fe8c0';
     c.textAlign = 'center';
     c.font = `700 32px ${BODY}`;
-    c.fillText(view.plate === 'none' ? 'nothing to test' : view.plate === 'present' ? 'microorganisms' : 'no microorganisms', x + 160, 368, 308);
+    c.fillText(view.plate === 'none' ? 'nothing to test' : view.plate === 'present' ? 'microorganisms' : 'no live microorganisms', x + 160, 368, 308);
     c.fillStyle = '#ffffff';
-    c.fillText(view.plate === 'present' ? 'present: not safe' : view.plate === 'gone' ? 'killed by chlorine' : '', x + 160, 408, 308);
+    c.fillText(view.plate === 'present' ? 'present: not safe' : view.plate === 'gone' ? 'chlorine has killed them' : '', x + 160, 408, 308);
     // the salt probe
     x = panel(2, 'SALT PROBE', 'dissolved salt');
     c.fillStyle = '#0c1418';

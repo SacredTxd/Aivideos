@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 268" role="img" aria-labelledby="dia-t dia-d" font-family="inherit" font-size="11">
+  <title id="dia-t">How a dialysis machine cleans the blood</title>
+  <desc id="dia-d">Blood from the arm is pumped through long coiled tubing that lies in a tank of dialysis fluid, then goes back to the arm. The blood flows from left to right. Fresh dialysis fluid enters at the right and used fluid leaves at the left, so the fluid flows in the opposite direction to the blood. A magnified view of the tubing wall, a partially permeable membrane, shows urea diffusing out of the blood into the fluid, glucose at the same concentration on both sides with no net movement, and a red blood cell and a protein molecule that are too large to pass.</desc>
+  <defs>
+    <marker id="dia-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5382d"/></marker>
+    <marker id="dia-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+    <marker id="dia-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+  </defs>
+
+  <!-- the tank of dialysis fluid with the coiled tubing in it -->
+  <rect x="96" y="30" width="216" height="84" rx="6" fill="#d3eaf6" stroke="#0b6f8c" stroke-width="1.4"/>
+  <text x="176" y="24" text-anchor="middle" fill="#14213a" font-weight="700">dialysis fluid at body temperature</text>
+  <path d="M96 72h14c4 0 4-22 9-22s5 44 10 44 5-44 10-44 5 44 10 44 5-44 10-44 5 44 10 44 5-44 10-44 5 44 10 44 5-44 10-44 5 44 10 44 5-44 10-44 5 44 10 44 5-44 10-44 5 44 10 44 5-44 10-44 5 44 10 44 5-22 9-22h14" fill="none" stroke="#b5382d" stroke-width="3" stroke-linejoin="round"/>
+  <!-- blood in from the arm, through the pump, and back -->
+  <path d="M14 72H50" stroke="#b5382d" stroke-width="3" marker-end="url(#dia-r)"/>
+  <circle cx="68" cy="72" r="14" fill="#e9edf0" stroke="#14213a" stroke-width="1.4"/>
+  <text x="68" y="76" text-anchor="middle" fill="#14213a" font-size="10">pump</text>
+  <path d="M82 72H96" stroke="#b5382d" stroke-width="3"/>
+  <path d="M312 72H346" stroke="#b5382d" stroke-width="3" marker-end="url(#dia-r)"/>
+  <text x="6" y="60" fill="#14213a">blood from</text>
+  <text x="6" y="92" fill="#14213a">the arm</text>
+  <text x="356" y="60" text-anchor="end" fill="#14213a" font-size="9.5">back to</text>
+  <text x="356" y="90" text-anchor="end" fill="#14213a" font-size="9.5">the arm</text>
+  <!-- the fluid flows the opposite way to the blood -->
+  <path d="M292 16V36" stroke="#0b6f8c" stroke-width="2" marker-end="url(#dia-b)"/>
+  <text x="318" y="12" text-anchor="middle" fill="#0b6f8c" font-size="10">fresh fluid in</text>
+  <path d="M116 108V128" stroke="#0b6f8c" stroke-width="2" marker-end="url(#dia-b)"/>
+  <text x="116" y="140" text-anchor="middle" fill="#0b6f8c" font-size="10">used fluid out, with urea</text>
+  <path d="M276 104H150" stroke="#0b6f8c" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#dia-b)"/>
+  <path d="M150 40H262" stroke="#b5382d" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#dia-r)"/>
+  <text x="270" y="44" fill="#b5382d" font-size="10">blood</text>
+  <text x="282" y="108" fill="#0b6f8c" font-size="10">fluid</text>
+
+  <!-- the wall of the tubing, magnified -->
+  <text x="180" y="160" text-anchor="middle" fill="#14213a" font-weight="700">The wall of the tubing, magnified</text>
+  <rect x="40" y="168" width="280" height="36" fill="#f6d3d0"/>
+  <rect x="40" y="212" width="280" height="36" fill="#d3eaf6"/>
+  <g fill="#7a6a58"><rect x="40" y="204" width="34" height="8"/><rect x="92" y="204" width="76" height="8"/><rect x="186" y="204" width="134" height="8"/></g>
+  <text x="46" y="180" fill="#b5382d" font-size="10" font-weight="700">blood</text>
+  <text x="46" y="244" fill="#0b6f8c" font-size="10" font-weight="700">dialysis fluid</text>
+  <!-- urea: much in the blood, none in the fluid, so it diffuses out -->
+  <g fill="#e08a1e"><circle cx="70" cy="190" r="3.5"/><circle cx="96" cy="184" r="3.5"/><circle cx="104" cy="196" r="3.5"/><circle cx="83" cy="226" r="3.5"/></g>
+  <path d="M83 192V218" stroke="#14213a" stroke-width="1.4" marker-end="url(#dia-k)"/>
+  <text x="94" y="223" fill="#14213a" font-size="10">urea</text>
+  <text x="94" y="234" fill="#14213a" font-size="10">diffuses out</text>
+  <!-- glucose: the same concentration on both sides -->
+  <g fill="#2f9e62"><path d="M160 180l4 2.5v5l-4 2.5l-4-2.5v-5z"/><path d="M192 186l4 2.5v5l-4 2.5l-4-2.5v-5z"/><path d="M164 226l4 2.5v5l-4 2.5l-4-2.5v-5z"/><path d="M194 222l4 2.5v5l-4 2.5l-4-2.5v-5z"/></g>
+  <text x="177" y="176" text-anchor="middle" fill="#14213a" font-size="10">glucose: no net movement</text>
+  <!-- too large to pass -->
+  <ellipse cx="246" cy="188" rx="14" ry="10" fill="#c43c3c"/><ellipse cx="246" cy="188" rx="6" ry="4" fill="#a52f2f"/>
+  <ellipse cx="290" cy="188" rx="12" ry="9" fill="#8e6bd1"/>
+  <text x="268" y="230" text-anchor="middle" fill="#14213a" font-size="10">blood cells and proteins</text>
+  <text x="268" y="241" text-anchor="middle" fill="#14213a" font-size="10">are too large to pass</text>
+  <text x="40" y="260" fill="#14213a" font-size="9.5">brown: partially permeable membrane, with gaps drawn much too large</text>
+</svg>

@@ -101,7 +101,7 @@ export function build(kit: ExhibitKit): Exhibit<DropRig> {
         c.fillStyle = '#ffffff';
         c.font = `800 ${w * 0.3}px ${BODY}`;
         c.textAlign = 'center';
-        c.fillText(`${metres} m`, w / 2, y(metres) + 1);
+        c.fillText(`${Number.isInteger(metres) ? metres.toFixed(1) : metres} m`, w / 2, y(metres) + 1);
       }
     },
     { px: 95 },

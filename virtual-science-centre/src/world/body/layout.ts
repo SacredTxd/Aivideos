@@ -110,7 +110,7 @@ export const GUT = {
 
 /**
  * The genes gallery's spiral ramp. It starts on the floor at the south point of the circle heading east,
- * climbs clockwise (seen from above) through `climb` degrees to the height of the mezzanine, and then runs
+ * climbs anticlockwise (seen from above: south, east, north; the right-handed sense of the DNA model) through `climb` degrees to the height of the mezzanine, and then runs
  * level for `level` degrees to its end, just past the north point, where the mezzanine meets it.
  */
 export const HELIX = {

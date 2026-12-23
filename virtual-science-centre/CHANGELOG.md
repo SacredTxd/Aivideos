@@ -30,6 +30,12 @@
 - A part of the museum more than about 34 m away is drawn as one mesh baked from its walls, roofs and paving (`src/world/far.ts`), instead of one draw call for each material. Name plates, glowing and moving things are left as they are.
 - Characters that are off screen are neither drawn nor animated; shadows are cast only by what is near the student. At low quality distant halls, characters and the Body hall's big models come on nearer to.
 - `SCIENCE-CHECK.md`: for the owner's end check, every invented number, model and departure from the brief, station by station.
+- More stations in the new halls. Body hall: enzymes, the exercise bike and the dialysis machine. Chemistry works: ion tests, gas tests, rates of reaction and electroplating. Mangrove boardwalk: the carbon table and the distillation set. Light and sound hall: refraction, optical fibre and the sound scope. Power station: the circuit wall, the plug and fuse, and radiation.
+- New quests in the Body hall, the Chemistry works and the Mangrove boardwalk, with badges for completing the Body hall and the Chemistry works.
+- A ride or a dive taken before its quest is offered now counts towards that quest.
+- Check questions: the options stand in a fixed, shuffled order, so the right answer is no longer mostly the first (`src/stations/order.ts`).
+- Third independent science review, of the fun fair, the dive, the Body hall, the Chemistry works and the Mangrove boardwalk: findings applied and logged in `SCIENCE-CHECK.md`.
+- Station diagrams: 24 labels that ran off the picture or into each other fixed, found with a new check (`node dev/diagram-audit.mjs`).
 
 ## 0.2.0: class sign-in, leaderboards and phones (22 December 2026)
 

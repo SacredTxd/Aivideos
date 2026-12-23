@@ -111,6 +111,11 @@ export function createSim(ctx: SimContext): StationSim {
     });
   }
 
+  /** How far along its vessel bead k of a lot is, 0 to 1, at time t of the move: the beads set off one after another. */
+  const progress = (t: number, k: number) => THREE.MathUtils.smootherstep(THREE.MathUtils.clamp(t * 1.24 - k * 0.08, 0, 1), 0, 1);
+  /** The stretch of the way over which a bead changes colour: the last of it, inside the lungs or the body. */
+  const CHANGE = [0.88, 0.99] as const;
+
   const place = () => {
     for (let lot = 0; lot < LOTS; lot++) {
       const mv = moves[lot];
@@ -126,16 +131,17 @@ export function createSim(ctx: SimContext): StationSim {
           oxygen = oxygenatedIn(mv.to) ? 1 : 0;
         } else {
           // the beads set off one after another and run in a line along the vessel
-          const u = THREE.MathUtils.smootherstep(THREE.MathUtils.clamp(mv.t * 1.24 - k * 0.08, 0, 1), 0, 1);
+          const u = progress(mv.t, k);
           along(ROUTE[mv.from], u, spot);
           const spread = Math.pow(Math.abs(1 - 2 * u), 3);
           x = spot[0] + nest[0] * spread;
           y = spot[1] + nest[1] * spread;
           lift = spot[2];
-          // blood takes in oxygen in the lungs and gives it up in the body: the colour changes as it arrives there
+          // blood takes in oxygen in the lungs and gives it up in the body: the colour changes only once the bead
+          // is inside the lungs or the body, never in the artery on the way there
           const a = oxygenatedIn(mv.from) ? 1 : 0;
           const b = oxygenatedIn(mv.to) ? 1 : 0;
-          oxygen = a + (b - a) * THREE.MathUtils.smoothstep(u, 0.72, 0.98);
+          oxygen = a + (b - a) * THREE.MathUtils.smoothstep(u, CHANGE[0], CHANGE[1]);
         }
         const marked = lot === 0 && k === 0;
         rig.setBead(lot * per + k, x, y, lift + (marked ? 0.012 : 0), marked ? MARKED : 1, oxygen);
@@ -186,20 +192,24 @@ export function createSim(ctx: SimContext): StationSim {
     },
     readout() {
       const cell = model.cell;
-      const moving = moves[0].t < 1;
+      // the marked cell leads its lot; it has arrived when it is half-way through its change of colour, so that
+      // the words "in the lungs, oxygenated" and the bead's colour change together
+      const moving = moves[0].t < 1 && moves[0].from !== moves[0].to && progress(moves[0].t, 0) < (CHANGE[0] + CHANGE[1]) / 2;
       const from = moves[0].from;
       const through = VESSEL_OUT[from];
       const where = moving ? `passing through the ${through ?? 'valve'} to the ${PLACE_NAMES[cell]}` : `in the ${PLACE_NAMES[cell]}`;
       // the colour changes as the cell arrives in the lungs or in the body, not on the way there
-      const oxygenated = moving && moves[0].t < 0.85 ? oxygenatedIn(from) : model.oxygenated;
-      const pumped = model.passes === 0 ? 'not yet' : model.passes === 1 ? 'once: to the lungs' : 'twice: to the lungs, then to the body';
+      const oxygenated = moving ? oxygenatedIn(from) : model.oxygenated;
+      // counted afresh in each circuit: once when the right ventricle has pumped it, twice when the left has too
+      const times = model.passes === 0 ? 0 : ((model.passes - 1) % 2) + 1;
+      const pumped = times === 0 ? 'not yet' : times === 1 ? 'once: to the lungs' : 'twice: to the lungs, then to the body';
       const task = model.solved
         ? 'Back in the right atrium: through the heart twice in one circuit. A double circulation.'
         : `Take the marked cell right round the circuit. Now squeeze the ${model.due}.`;
       // three tiles, so that the panel stays one row high and the board stays in view
       return [
         { label: 'Marked red blood cell', value: `${where}, ${oxygenated ? 'oxygenated' : 'deoxygenated'}` },
-        { label: 'Pumped out of the heart', value: pumped },
+        { label: 'Pumped out of the heart in this circuit', value: pumped },
         { label: 'Your task', value: task, tone: model.solved ? ('ok' as const) : ('plain' as const) },
       ];
     },

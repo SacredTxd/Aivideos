@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="cg-title cg-desc" font-family="inherit" font-size="8.500">
+  <title id="cg-title">How four gases are made and the test that identifies each</title>
+  <desc id="cg-desc">A chart with four rows. Hydrogen, made from zinc and dilute hydrochloric acid, burns with a pop with a lighted splint. Carbon dioxide, made from marble chips and dilute hydrochloric acid, gives a white precipitate with limewater. Oxygen, made from hydrogen peroxide with manganese(IV) oxide as a catalyst, relights a glowing splint. Ammonia, made by warming ammonium chloride with aqueous sodium hydroxide, turns damp red litmus paper blue. A note below says that chlorine and sulfur dioxide are toxic and are shown only in sealed jars: chlorine, a greenish-yellow gas, turns damp blue litmus paper red and then bleaches it; sulfur dioxide turns acidified aqueous potassium manganate(VII) from purple to colourless.</desc>
+  <rect x="0" y="0" width="360" height="260" fill="#ffffff"/>
+  <rect x="2" y="2" width="356" height="22" rx="4" fill="#5b49b5"/>
+  <g fill="#ffffff" font-weight="700" font-size="9.500">
+    <text x="8" y="17">Gas</text>
+    <text x="84" y="17">Made from</text>
+    <text x="204" y="17">Test</text>
+    <text x="268" y="17">What you see</text>
+  </g>
+  <g>
+    <rect x="2" y="28" width="356" height="44" rx="3" fill="#faf9fd"/>
+    <text x="8" y="47" font-size="10" font-weight="700" fill="#14213a">Hydrogen</text>
+    <text x="8" y="60" fill="#44506a">H₂</text>
+    <text x="84" y="47" fill="#14213a">zinc + dilute</text>
+    <text x="84" y="59" fill="#14213a">hydrochloric acid</text>
+    <line x1="210" y1="49" x2="224" y2="65" stroke="#b98a54" stroke-width="2.500" stroke-linecap="round"/><path d="M210 49 q-5 -7 0 -15 q5 8 0 15 z" fill="#ffb428" stroke="#d9641a" stroke-width="0.800"/><path d="M229 51 h9 m-3 -3 l3 3 l-3 3" fill="none" stroke="#14213a" stroke-width="1.200"/><line x1="246" y1="49" x2="260" y2="65" stroke="#b98a54" stroke-width="2.500" stroke-linecap="round"/><path d="M246 37 l2.500 5 l5.500 -2 l-2 5.500 l5 2.500 l-5 2.500 l2 5.500 l-5.500 -2 l-2.500 5 l-2.500 -5 l-5.500 2 l2 -5.500 l-5 -2.500 l5 -2.500 l-2 -5.500 l5.500 2 z" fill="#ffd66b" stroke="#d9641a" stroke-width="0.800"/><text x="246" y="50.5" font-size="6" font-weight="700" text-anchor="middle" fill="#14213a">pop</text>
+    <text x="268" y="47" fill="#14213a">lighted splint:</text>
+    <text x="268" y="59" font-weight="700" fill="#14213a">burns with a "pop"</text>
+  </g>
+  <g>
+    <rect x="2" y="74" width="356" height="44" rx="3" fill="#f3f0fa"/>
+    <text x="8" y="93" font-size="10" font-weight="700" fill="#14213a">Carbon dioxide</text>
+    <text x="8" y="106" fill="#44506a">CO₂</text>
+    <text x="84" y="93" fill="#14213a">marble chips + dilute</text>
+    <text x="84" y="105" fill="#14213a">hydrochloric acid</text>
+    <path d="M208 85 v16 a5 5 0 0 0 10 0 v-16" fill="#f4f8fb" stroke="#14213a" stroke-width="1"/><path d="M208.5 93 v8 a4.500 4.500 0 0 0 9 0 v-8 z" fill="#d3e4ec"/><path d="M227 97 h9 m-3 -3 l3 3 l-3 3" fill="none" stroke="#14213a" stroke-width="1.200"/><path d="M244 85 v16 a5 5 0 0 0 10 0 v-16" fill="#f4f8fb" stroke="#14213a" stroke-width="1"/><path d="M244.5 93 v8 a4.500 4.500 0 0 0 9 0 v-8 z" fill="#ffffff"/><g fill="#9aa7b5"><circle cx="247" cy="99" r="0.800"/><circle cx="250" cy="102" r="0.800"/><circle cx="251" cy="97" r="0.800"/></g>
+    <text x="268" y="93" fill="#14213a">limewater:</text>
+    <text x="268" y="105" font-weight="700" fill="#14213a">white precipitate</text>
+  </g>
+  <g>
+    <rect x="2" y="120" width="356" height="44" rx="3" fill="#faf9fd"/>
+    <text x="8" y="139" font-size="10" font-weight="700" fill="#14213a">Oxygen</text>
+    <text x="8" y="152" fill="#44506a">O₂</text>
+    <text x="84" y="139" fill="#14213a">hydrogen peroxide +</text>
+    <text x="84" y="151" fill="#14213a">manganese(IV) oxide</text>
+    <line x1="210" y1="141" x2="224" y2="157" stroke="#b98a54" stroke-width="2.500" stroke-linecap="round"/><circle cx="210" cy="141" r="2.500" fill="#ff5a14"/><path d="M229 143 h9 m-3 -3 l3 3 l-3 3" fill="none" stroke="#14213a" stroke-width="1.200"/><line x1="246" y1="141" x2="260" y2="157" stroke="#b98a54" stroke-width="2.500" stroke-linecap="round"/><path d="M246 141 q-5.75 -8.049999999999999 0 -17.25 q5.75 9.2 0 17.25 z" fill="#ffb428" stroke="#d9641a" stroke-width="0.800"/>
+    <text x="268" y="139" fill="#14213a">glowing splint:</text>
+    <text x="268" y="151" font-weight="700" fill="#14213a">relights</text>
+  </g>
+  <g>
+    <rect x="2" y="166" width="356" height="44" rx="3" fill="#f3f0fa"/>
+    <text x="8" y="185" font-size="10" font-weight="700" fill="#14213a">Ammonia</text>
+    <text x="8" y="198" fill="#44506a">NH₃</text>
+    <text x="84" y="185" fill="#14213a">ammonium chloride + aqueous</text>
+    <text x="84" y="197" fill="#14213a">sodium hydroxide, warmed</text>
+    <rect x="210" y="177" width="7" height="22" fill="#d8343c" stroke="#14213a" stroke-width="0.800"/><path d="M227 189 h9 m-3 -3 l3 3 l-3 3" fill="none" stroke="#14213a" stroke-width="1.200"/><rect x="246" y="177" width="7" height="22" fill="#2848c8" stroke="#14213a" stroke-width="0.800"/>
+    <text x="268" y="185" fill="#14213a">damp red litmus</text>
+    <text x="268" y="197" font-weight="700" fill="#14213a">paper: turns blue</text>
+  </g>
+  <rect x="2" y="214" width="356" height="44" rx="3" fill="#fdecea" stroke="#c8372d" stroke-width="1"/>
+  <g fill="#14213a" font-size="7.800">
+    <text x="8" y="226" font-weight="700">Toxic: shown only in sealed jars, as kept in a fume cupboard.</text>
+    <text x="8" y="238">Chlorine (greenish-yellow) turns damp blue litmus paper red, then bleaches it.</text>
+    <text x="8" y="250">Sulfur dioxide turns acidified aqueous potassium manganate(VII) from purple to colourless.</text>
+  </g>
+</svg>

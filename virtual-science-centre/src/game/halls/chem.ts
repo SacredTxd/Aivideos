@@ -57,13 +57,57 @@ export const quests: Quest[] = [
       'And you ran the column: the fractions with the lower boiling points came off higher up, each with its own use. Thank you!',
     ],
   },
+  {
+    id: 'chem-analysis',
+    giver: 'chem-chemist',
+    title: 'More bottles with no labels',
+    summary: 'Three bottles of solution and two jars of gas have lost their labels. Mdm Siti wants each one named.',
+    requires: 'chem-works',
+    steps: [
+      { text: 'Name the metal ions in bottles X, Y and Z at the second bench on the left of the laboratory', kind: 'station', targets: ['chem-ion-tests'] },
+      { text: 'Name the gases in jars P and Q at the bench on the back wall of the laboratory', kind: 'station', targets: ['chem-gas-tests'] },
+      { text: 'Go back to Mdm Siti at the way in', kind: 'talk', targets: ['chem-chemist'] },
+    ],
+    offer: [
+      'The stores have done it again: three more bottles with no labels. Each holds a solution of one metal ion.',
+      'They are on the second bench along the left wall of the laboratory, after the titration bench. Two reagents there will tell you which ion is in each bottle.',
+      'Then go on to the bench on the back wall, beside the fume cupboard. Two jars of gas have lost their labels as well.',
+    ],
+    reminder: ['Both benches are in the laboratory: the bottles are on the second bench along the left wall, and the jars of gas are on the back wall, beside the fume cupboard.'],
+    thanks: [
+      'The colour of the precipitate, and whether it dissolves when the reagent is in excess: two clues for each ion.',
+      'And each gas was identified by its own test. Nobody had to smell anything. Thank you!',
+    ],
+  },
+  {
+    id: 'chem-faster-and-shinier',
+    giver: 'chem-chemist',
+    title: 'Faster, and shinier',
+    summary: 'Two benches on the right of the laboratory: one to speed up a reaction, one to coat a steel key with copper.',
+    requires: 'chem-analysis',
+    steps: [
+      { text: 'Make the marble react faster at the first bench on the right of the laboratory', kind: 'station', targets: ['chem-rates'] },
+      { text: 'Coat the key with copper at the second bench on the right of the laboratory', kind: 'station', targets: ['chem-electroplating'] },
+      { text: 'Go back to Mdm Siti at the way in', kind: 'talk', targets: ['chem-chemist'] },
+    ],
+    offer: [
+      'Two benches are left, both on the right-hand wall of the laboratory.',
+      'At the first, marble reacts with acid and a gas syringe collects the carbon dioxide. Find out what makes the reaction go faster.',
+      'At the second, a steel key is waiting for a coat of copper. Find out which way round it has to be connected.',
+    ],
+    reminder: ['Both benches are along the right-hand wall of the laboratory as you go in: the marble and acid first, then the key and the copper strip.'],
+    thanks: [
+      'Powder, more concentrated acid, a warmer flask: each one made the reaction faster. Yet the same mass of marble gave the same volume of gas every time.',
+      'And the key was plated only when it was the cathode, joined to the negative terminal. You have worked every bench in the works. Thank you!',
+    ],
+  },
 ];
 
 export const badges: Badge[] = [
   {
     id: 'works-chemist',
     title: 'Works chemist',
-    text: 'Complete the titration, the alkali metals and the crude oil column in the Chemistry works.',
-    stations: ['chem-titration', 'chem-periodic-floor', 'chem-fractions'],
+    text: 'Complete all seven stations in the Chemistry works.',
+    stations: ['chem-titration', 'chem-periodic-floor', 'chem-ion-tests', 'chem-gas-tests', 'chem-rates', 'chem-electroplating', 'chem-fractions'],
   },
 ];

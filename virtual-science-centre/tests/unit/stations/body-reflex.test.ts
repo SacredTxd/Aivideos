@@ -111,10 +111,10 @@ describe('the ruler drop and the reflex arc', () => {
     const m = new ReflexModel();
     expect(m.nextPlace).toBe('sensory');
     expect(m.place('motor', 'sensory')).toBe('wrong');
-    expect(refusal('motor', 'sensory')).toContain('from the spinal cord to an effector');
+    expect(refusal('motor', 'sensory')).toContain('from the central nervous system, here the spinal cord, to an effector');
     expect(refusal('motor', 'sensory')).toContain('from the receptor in the fingertip to the spinal cord');
-    expect(refusal('sensory', 'motor')).toContain('from a receptor to the spinal cord');
-    expect(refusal('relay', 'motor')).toContain('inside the spinal cord');
+    expect(refusal('sensory', 'motor')).toContain('from a receptor to the central nervous system, here the spinal cord');
+    expect(refusal('relay', 'motor')).toContain('inside the central nervous system, here the spinal cord');
     expect(refusal('relay', 'relay')).toBe('');
     expect(m.place('sensory', 'sensory')).toBe('ok');
     expect(m.place('sensory', 'relay')).toBe('done');

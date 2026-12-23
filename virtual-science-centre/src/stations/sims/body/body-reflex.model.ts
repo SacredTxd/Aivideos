@@ -51,9 +51,9 @@ export const NEURONES: readonly Neurone[] = ['sensory', 'relay', 'motor'];
 export const ARC = ['receptor', 'sensory neurone', 'relay neurone', 'motor neurone', 'effector'] as const;
 
 export const JOB: Record<Neurone, string> = {
-  sensory: 'A sensory neurone carries nerve impulses from a receptor to the spinal cord.',
-  relay: 'A relay neurone lies inside the spinal cord and passes nerve impulses from the sensory neurone to the motor neurone.',
-  motor: 'A motor neurone carries nerve impulses from the spinal cord to an effector, here the biceps.',
+  sensory: 'A sensory neurone carries nerve impulses from a receptor to the central nervous system, here the spinal cord.',
+  relay: 'A relay neurone lies inside the central nervous system, here the spinal cord, and passes nerve impulses from the sensory neurone to the motor neurone.',
+  motor: 'A motor neurone carries nerve impulses from the central nervous system, here the spinal cord, to an effector, here the biceps.',
 };
 export const PLACE: Record<Neurone, string> = {
   sensory: 'This place runs from the receptor in the fingertip to the spinal cord',

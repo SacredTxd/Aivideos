@@ -21,7 +21,7 @@
   <polygon points="84,135 100,126 100,144" fill="#5b6577"/>
   <text x="92" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b6577">40 kN on the air</text>
   <text x="92" y="174" text-anchor="middle" font-size="10" fill="#5b6577">engine pushes air</text>
-  <text x="180" y="204" text-anchor="middle" font-size="11" fill="#14213a">Newton’s third law: the two forces at the engine are equal and opposite,</text>
+  <text x="180" y="204" text-anchor="middle" font-size="10.4" fill="#14213a">Newton’s third law: the two forces at the engine are equal and opposite,</text>
   <text x="180" y="218" text-anchor="middle" font-size="11" fill="#14213a">one on the air and one on the engine.</text>
-  <text x="180" y="240" text-anchor="middle" font-size="11" fill="#14213a">On the plane: thrust − drag = 40 kN − 40 kN = 0, so the speed is steady.</text>
+  <text x="180" y="240" text-anchor="middle" font-size="10.4" fill="#14213a">On the plane: thrust − drag = 40 kN − 40 kN = 0, so the speed is steady.</text>
 </svg>

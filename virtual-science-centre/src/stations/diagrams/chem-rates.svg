@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="cr-title cr-desc" font-family="inherit" font-size="11">
+  <title id="cr-title">Volume of carbon dioxide against time for marble and hydrochloric acid: three model curves</title>
+  <desc id="cr-desc">A graph of volume of gas in cm³ against time in s. The curve for 0.50 g of large chips rises and levels off at 120 cm³ after about 120 s. The curve for 0.50 g of powder is steeper at the start and levels off at the same 120 cm³ after about 60 s. The curve for 0.25 g of large chips levels off at 60 cm³, half the volume. The gradient of each curve shows the rate: steepest at the start and zero when the reaction is over. Below is the working: 0.50 g divided by 100 g/mol is 0.0050 mol of calcium carbonate, which gives 0.0050 mol of carbon dioxide, and 0.0050 times 24 dm³/mol is 0.12 dm³, or 120 cm³, at room temperature and pressure.</desc>
+  <g stroke="#d5dbe6" stroke-width="0.8"><line x1="52" y1="158.3" x2="250" y2="158.3"/><line x1="80.3" y1="28" x2="80.3" y2="180"/><line x1="52" y1="136.6" x2="250" y2="136.6"/><line x1="108.6" y1="28" x2="108.6" y2="180"/><line x1="52" y1="114.9" x2="250" y2="114.9"/><line x1="136.9" y1="28" x2="136.9" y2="180"/><line x1="52" y1="93.1" x2="250" y2="93.1"/><line x1="165.1" y1="28" x2="165.1" y2="180"/><line x1="52" y1="71.4" x2="250" y2="71.4"/><line x1="193.4" y1="28" x2="193.4" y2="180"/><line x1="52" y1="49.7" x2="250" y2="49.7"/><line x1="221.7" y1="28" x2="221.7" y2="180"/><line x1="52" y1="28.0" x2="250" y2="28.0"/><line x1="250.0" y1="28" x2="250.0" y2="180"/></g>
+  <g stroke="#14213a" stroke-width="1.5"><line x1="52" y1="28" x2="52" y2="180"/><line x1="52" y1="180" x2="250" y2="180"/></g>
+  <g fill="#14213a"><text x="47" y="184.0" text-anchor="end">0</text><text x="52.0" y="194" text-anchor="middle">0</text><text x="47" y="162.3" text-anchor="end">20</text><text x="80.3" y="194" text-anchor="middle">20</text><text x="47" y="140.6" text-anchor="end">40</text><text x="108.6" y="194" text-anchor="middle">40</text><text x="47" y="118.9" text-anchor="end">60</text><text x="136.9" y="194" text-anchor="middle">60</text><text x="47" y="97.1" text-anchor="end">80</text><text x="165.1" y="194" text-anchor="middle">80</text><text x="47" y="75.4" text-anchor="end">100</text><text x="193.4" y="194" text-anchor="middle">100</text><text x="47" y="53.7" text-anchor="end">120</text><text x="221.7" y="194" text-anchor="middle">120</text><text x="47" y="32.0" text-anchor="end">140</text><text x="250.0" y="194" text-anchor="middle">140</text></g>
+  <text x="18" y="16" fill="#14213a">volume of CO₂ / cm³</text>
+  <text x="250" y="208" text-anchor="end" fill="#14213a">time / s</text>
+  <path d="M52.0 180.0 L57.7 144.4 L63.3 118.5 L69.0 99.7 L74.6 86.1 L80.3 76.1 L85.9 68.9 L91.6 63.7 L97.3 59.9 L102.9 57.1 L108.6 55.1 L114.2 53.6 L119.9 52.5 L125.5 51.8 L131.2 51.2 L136.9 50.8 L142.5 50.5 L148.2 50.3 L153.8 50.1 L159.5 50.0 L165.1 49.9 L170.8 49.9 L176.5 49.8 L182.1 49.8 L187.8 49.8 L193.4 49.8 L199.1 49.7 L204.7 49.7 L210.4 49.7 L216.1 49.7 L221.7 49.7 L227.4 49.7 L233.0 49.7 L238.7 49.7 L244.3 49.7 L250.0 49.7" fill="none" stroke="#7a4fd0" stroke-width="2.5"/>
+  <path d="M52.0 180.0 L57.7 160.8 L63.3 144.4 L69.0 130.4 L74.6 118.5 L80.3 108.4 L85.9 99.7 L91.6 92.3 L97.3 86.1 L102.9 80.7 L108.6 76.1 L114.2 72.2 L119.9 68.9 L125.5 66.1 L131.2 63.7 L136.9 61.6 L142.5 59.9 L148.2 58.4 L153.8 57.1 L159.5 56.0 L165.1 55.1 L170.8 54.3 L176.5 53.6 L182.1 53.0 L187.8 52.5 L193.4 52.1 L199.1 51.8 L204.7 51.5 L210.4 51.2 L216.1 51.0 L221.7 50.8 L227.4 50.6 L233.0 50.5 L238.7 50.4 L244.3 50.3 L250.0 50.2" fill="none" stroke="#0e7c86" stroke-width="2.5"/>
+  <path d="M52.0 180.0 L57.7 170.4 L63.3 162.2 L69.0 155.2 L74.6 149.3 L80.3 144.2 L85.9 139.9 L91.6 136.2 L97.3 133.0 L102.9 130.3 L108.6 128.1 L114.2 126.1 L119.9 124.5 L125.5 123.0 L131.2 121.8 L136.9 120.8 L142.5 119.9 L148.2 119.2 L153.8 118.5 L159.5 118.0 L165.1 117.5 L170.8 117.1 L176.5 116.8 L182.1 116.5 L187.8 116.3 L193.4 116.1 L199.1 115.9 L204.7 115.7 L210.4 115.6 L216.1 115.5 L221.7 115.4 L227.4 115.3 L233.0 115.3 L238.7 115.2 L244.3 115.1 L250.0 115.1" fill="none" stroke="#c2571a" stroke-width="2.5" stroke-dasharray="6 3"/>
+  <g font-weight="700">
+    <text x="49.1" y="51.9" fill="#7a4fd0">powder</text>
+    <text x="125.5" y="80.1" fill="#0e7c86">large chips</text>
+    <text x="142.5" y="134.4" fill="#c2571a">half the marble</text>
+  </g>
+  <g fill="#14213a">
+    <text x="258" y="39.7">same final volume:</text>
+    <text x="258" y="52.7">the marble is the</text>
+    <text x="258" y="65.7">limiting reactant</text>
+    <text x="258" y="117.9">half the gas</text>
+    <text x="258" y="160.5">steeper at the start</text>
+    <text x="258" y="173.5">= higher rate</text>
+  </g>
+  <g fill="#14213a">
+    <text x="12" y="222">0.50 g ÷ 100 g/mol = 0.0050 mol CaCO₃ → 0.0050 mol CO₂</text>
+    <text x="12" y="238">0.0050 mol × 24 dm³/mol = 0.12 dm³ = 120 cm³ at r.t.p.</text>
+    <text x="12" y="254" fill="#5b6478">Model curves: V = 120 × (1 − e^(−kt)), with k doubled for powder.</text>
+  </g>
+</svg>

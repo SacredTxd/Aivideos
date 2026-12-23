@@ -345,8 +345,15 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
     c.textAlign = 'left';
     c.font = `800 26px ${FONT}`;
     c.fillText('RESULTS (model values)', x0 + 12, 31, 350);
-    c.font = `700 25px ${BODY}`;
     const col = [x0 + 12, x0 + 132, x0 + 232, x0 + 312];
+    // what the columns are: the last one is the change in mass, not in length
+    c.fillStyle = '#5b6577';
+    c.font = `700 18px ${BODY}`;
+    c.fillText('length', col[1], 62, 96);
+    c.fillText('mass', col[2], 62, 76);
+    c.fillText('of mass', col[3], 70, 62);
+    c.fillText('change', col[3], 52, 62);
+    c.font = `700 25px ${BODY}`;
     const line = (y: number, name: string, colour: string, l: string, m: string, ch: string) => {
       c.fillStyle = colour;
       c.fillText(name, col[0], y, 116);
@@ -355,10 +362,10 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
       c.fillText(m, col[2], y, 76);
       c.fillText(ch, col[3], y, 56);
     };
-    line(74, 'Start', '#5b6577', view.start.length, view.start.mass, '');
+    line(98, 'Start', '#5b6577', view.start.length, view.start.mass, '');
     BEAKERS.forEach((b, i) => {
       const r = view.rows[b];
-      line(116 + i * 42, ['Distilled', 'Sugar', 'Seawater'][i], NAME_TINT[b], r ? r.length : '…', r ? r.mass : '…', r ? r.change : '');
+      line(136 + i * 38, ['Distilled', 'Sugar', 'Seawater'][i], NAME_TINT[b], r ? r.length : '…', r ? r.mass : '…', r ? r.change : '');
     });
     c.fillStyle = '#10201a';
     c.fillRect(x0 + 10, 240, w - x0 - 28, 94);

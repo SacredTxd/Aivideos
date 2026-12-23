@@ -297,6 +297,6 @@ function vessels(model: Batch, inn: Batches, signs: Plates): void {
   board(inn.paint, signs, [-30.6, 6.75, L.z + 0.42], 3.0, 0.56, 'Pulmonary artery', 'deoxygenated blood, to the lungs', BLUE_CSS);
   board(inn.paint, signs, [-30.2, 5.05, zh - 0.6], 3.0, 0.56, 'Pulmonary veins', 'oxygenated blood, from the lungs', RED_CSS);
   board(inn.paint, signs, [-43.4, 7.85, -58.6], 3.0, 0.56, 'Aorta', 'oxygenated blood, to the rest of the body', RED_CSS);
-  board(inn.paint, signs, [-45.6, 5.55, -57.2], 3.0, 0.56, 'Vena cava', 'deoxygenated blood, from the body', BLUE_CSS);
+  board(inn.paint, signs, [-45.6, 5.55, -57.2], 3.0, 0.56, 'Venae cavae', 'deoxygenated blood, from the body', BLUE_CSS);
   board(inn.paint, signs, [HALL.minX + HALL.wall / 2 + 0.03, 5.75, -47.45], 3.2, 0.62, 'Capillaries in the body', 'oxygen passes from the blood to the cells', '#5a3d8a', Math.PI / 2);
 }

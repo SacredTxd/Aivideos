@@ -43,7 +43,7 @@
   <line x1="262" y1="52" x2="263" y2="88" stroke="#b5451b" stroke-width="1"/>
   <text x="294" y="168" text-anchor="middle" font-size="9.5" fill="#5a2d1e">tube to the throat</text>
 
-  <text x="180" y="204" text-anchor="middle" font-size="11" fill="#14213a">Swallowing opens the tube. Air moves from the higher pressure</text>
-  <text x="180" y="219" text-anchor="middle" font-size="11" fill="#14213a">to the lower pressure until the two are equal, and the eardrum goes flat.</text>
+  <text x="180" y="204" text-anchor="middle" font-size="11" fill="#14213a">Swallowing opens the tube. Air moves from the higher pressure to</text>
+  <text x="180" y="219" text-anchor="middle" font-size="11" fill="#14213a">the lower pressure until they are equal, and the eardrum goes flat.</text>
   <text x="180" y="244" text-anchor="middle" font-size="10.5" fill="#5b6577">resultant force of the air on the eardrum = pressure difference × area</text>
 </svg>

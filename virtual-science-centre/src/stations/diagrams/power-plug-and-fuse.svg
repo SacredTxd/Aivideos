@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="pf-t pf-d" font-family="inherit" font-size="11">
+  <title id="pf-t">A three-pin plug and the circuit of an earthed kettle</title>
+  <desc id="pf-d">Left: a three-pin plug seen from the back with the cable at the bottom. The green-and-yellow earth wire goes to the top terminal, the blue neutral wire to the bottom left terminal and the brown live wire to the bottom right terminal, which is joined to the fuse. Right: the circuit. The switch and the fuse are in the live wire, the heater is connected between the live and neutral wires, and the earth wire joins the metal case to earth. The kettle's current is 2000 watts divided by 230 volts, which is 8.7 amperes, so the 10 ampere fuse is fitted.</desc>
+
+  <!-- the plug, from the back -->
+  <text x="82" y="14" text-anchor="middle" fill="#14213a" font-weight="800" font-size="13">The plug, from the back</text>
+  <rect x="22" y="24" width="120" height="124" rx="14" fill="#f4f1e8" stroke="#14213a" stroke-width="1.8"/>
+  <!-- the cable and its three wires -->
+  <rect x="72" y="148" width="20" height="24" fill="#e4e0d6" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="64" y="134" width="36" height="9" rx="2" fill="#d8d2c4" stroke="#14213a" stroke-width="1.2"/>
+  <path d="M82 148V60" fill="none" stroke="#3a9a4a" stroke-width="4.5"/>
+  <path d="M82 148V60" fill="none" stroke="#e8d23a" stroke-width="4.5" stroke-dasharray="7 7"/>
+  <path d="M77 148C77 118 45 128 45 104" fill="none" stroke="#2b62b8" stroke-width="4.5"/>
+  <path d="M87 148C87 120 119 132 119 112" fill="none" stroke="#7a4a2a" stroke-width="4.5"/>
+  <!-- the terminals, the fuse and the live pin -->
+  <g fill="#d8a24a" stroke="#14213a" stroke-width="1.4">
+    <rect x="72" y="38" width="20" height="24"/>
+    <rect x="34" y="86" width="22" height="18"/>
+    <rect x="108" y="96" width="22" height="16"/>
+    <rect x="108" y="36" width="22" height="12"/>
+  </g>
+  <path d="M119 48V96" fill="none" stroke="#14213a" stroke-width="1.6"/>
+  <rect x="113" y="56" width="12" height="32" fill="#ffffff" stroke="#14213a" stroke-width="1.6"/>
+  <path d="M119 56V88" fill="none" stroke="#14213a" stroke-width="1.2"/>
+  <text x="62" y="54" text-anchor="end" fill="#14213a" font-weight="800">E</text>
+  <text x="45" y="81" text-anchor="middle" fill="#14213a" font-weight="800">N</text>
+  <text x="136" y="108" fill="#14213a" font-weight="800">L</text>
+  <text x="108" y="76" text-anchor="end" fill="#14213a" font-size="10">fuse</text>
+  <!-- the colours -->
+  <path d="M24 186H44" stroke="#7a4a2a" stroke-width="4.5"/>
+  <text x="50" y="190" fill="#14213a">brown: live (L)</text>
+  <path d="M24 199H44" stroke="#2b62b8" stroke-width="4.5"/>
+  <text x="50" y="203" fill="#14213a">blue: neutral (N)</text>
+  <path d="M24 212H44" stroke="#3a9a4a" stroke-width="4.5"/>
+  <path d="M24 212H44" stroke="#e8d23a" stroke-width="4.5" stroke-dasharray="5 5"/>
+  <text x="50" y="216" fill="#14213a">green and yellow: earth (E)</text>
+
+  <!-- the circuit -->
+  <text x="268" y="14" text-anchor="middle" fill="#14213a" font-weight="800" font-size="13">The circuit</text>
+  <g fill="none" stroke="#14213a" stroke-width="1.8">
+    <!-- live wire: supply, switch, fuse, heater; neutral wire back -->
+    <path d="M196 90V50H216M240 50H318V82M318 118V150H196V110" />
+    <path d="M218 50L240 50"/>
+    <circle cx="196" cy="100" r="10" fill="#ffffff"/>
+    <circle cx="218" cy="50" r="2.4" fill="#ffffff"/>
+    <circle cx="240" cy="50" r="2.4" fill="#ffffff"/>
+    <rect x="254" y="45" width="26" height="10" fill="#ffffff"/>
+    <path d="M254 50H280" stroke-width="1.2"/>
+    <rect x="311" y="82" width="14" height="36" fill="#ffffff"/>
+    <!-- the metal case -->
+    <rect x="262" y="68" width="76" height="64" stroke="#6b7280" stroke-dasharray="5 4" stroke-width="1.4"/>
+    <!-- the earth wire and the earth symbol -->
+    <path d="M330 132V160M320 160H340M324 165H336M327.5 170H332.5" stroke="#3a9a4a"/>
+  </g>
+  <text x="196" y="104" text-anchor="middle" fill="#14213a" font-weight="800">~</text>
+  <text x="210" y="104" fill="#14213a" font-size="10">230 V</text>
+  <text x="199" y="44" fill="#7a4a2a" font-weight="800">L</text>
+  <text x="199" y="164" fill="#2b62b8" font-weight="800">N</text>
+  <text x="229" y="41" text-anchor="middle" fill="#14213a" font-size="10">switch</text>
+  <text x="267" y="40" text-anchor="middle" fill="#14213a" font-size="10">fuse</text>
+  <text x="306" y="104" text-anchor="end" fill="#14213a" font-size="10">heater</text>
+  <text x="266" y="79" fill="#6b7280" font-size="9">metal case</text>
+  <text x="316" y="166" text-anchor="end" fill="#3a9a4a" font-size="10" font-weight="700">earth wire</text>
+  <text x="268" y="192" text-anchor="middle" fill="#14213a" font-weight="700">I = P ÷ V = 2000 ÷ 230 = 8.7 A</text>
+  <text x="268" y="206" text-anchor="middle" fill="#14213a">so the 10 A fuse is fitted</text>
+
+  <text x="12" y="238" fill="#14213a" font-size="10.5">If the live wire touches the metal case, a large current flows</text>
+  <text x="12" y="251" fill="#14213a" font-size="10.5">through the earth wire and melts the fuse.</text>
+</svg>

@@ -37,9 +37,10 @@
   <!-- radio wave from the right -->
   <path d="M352 150C346 140 340 160 334 150S322 140 316 150S304 160 298 150S286 140 278 150" fill="none" stroke="#0b6f8c" stroke-width="2" marker-end="url(#sr-a)"/>
   <text x="338" y="134" text-anchor="middle" fill="#0b6f8c" font-size="12" font-weight="700">radio</text>
-  <text x="262" y="198" text-anchor="middle" fill="#b5451b" font-weight="700">Sound cannot get out: almost a vacuum</text>
-  <text x="262" y="214" text-anchor="middle" fill="#0b6f8c" font-size="12" font-weight="700">Radio waves cross it</text>
-  <text x="262" y="229" text-anchor="middle" fill="#0b6f8c" font-size="12">at 3 × 10⁸ m/s</text>
+  <text x="262" y="196" text-anchor="middle" fill="#b5451b" font-size="12" font-weight="700">Sound cannot get out:</text>
+  <text x="262" y="209" text-anchor="middle" fill="#b5451b" font-size="12" font-weight="700">almost a vacuum</text>
+  <text x="262" y="223" text-anchor="middle" fill="#0b6f8c" font-size="12" font-weight="700">Radio waves cross it</text>
+  <text x="262" y="236" text-anchor="middle" fill="#0b6f8c" font-size="12">at 3 × 10⁸ m/s</text>
 
   <text x="180" y="252" text-anchor="middle" fill="#14213a" font-size="12">Sound is a longitudinal wave. Radio waves are electromagnetic.</text>
 </svg>

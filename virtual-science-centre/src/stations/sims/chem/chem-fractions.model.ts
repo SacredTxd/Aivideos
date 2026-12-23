@@ -136,12 +136,13 @@ export class ColumnModel {
     if (this.stage !== 'collect' || !this.collected(f) || this.matched[f]) return false;
     const x = FRACTIONS[f];
     if (USE_ORDER[tile] !== f) {
-      this.message = `Not that one: ${x.name} is not used as ${FRACTIONS[USE_ORDER[tile]].use.split(',')[0]}. Try another use.`;
+      // (nothing is said about what the fraction is not used for: kerosene is also a fuel for cooking, and diesel for cars)
+      this.message = `Not that one: on this board that use belongs to another fraction. Try another use for ${x.name}.`;
       this.refused++;
       return false;
     }
     this.matched[f] = true;
-    this.message = `Yes: ${x.name} is used as ${x.use}.`;
+    this.message = `Yes. ${cap(x.name)}: ${x.use}.`;
     if (this.count >= NEED && this.waiting.length === 0) {
       this.asked = ASK_ORDER.find((k) => !this.collected(k)) ?? ASK_ORDER[0];
       this.tap = -1;

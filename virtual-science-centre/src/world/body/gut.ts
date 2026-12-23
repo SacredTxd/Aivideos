@@ -67,7 +67,7 @@ export function buildGut(model: Batch, inn: Batches, signs: Plates, colliders: T
 
   /* a name at the way into each part, facing the visitor who walks north */
   const pt = (i: number) => GUT.path[i];
-  board(inn.paint, signs, [first.x, first.h + 0.75, first.z + 0.3], 3.4, 0.62, 'Walk through the gut', 'mouth · gullet · stomach · small intestine', '#a8324a');
+  board(inn.paint, signs, [first.x, first.h + 0.75, first.z + 0.3], 3.4, 0.62, 'Walk through the gut (alimentary canal)', 'mouth · gullet · stomach · small intestine (the large intestine is not shown)', '#a8324a');
   board(inn.paint, signs, [pt(4).x, 2.6, pt(4).z + 0.5], 1.7, 0.36, 'Gullet (oesophagus)', null, '#8a4a3a');
   board(inn.paint, signs, [pt(6).x, 2.5, pt(6).z - 0.5], 1.4, 0.36, 'Stomach', null, '#8a5a2a');
   board(inn.paint, signs, [pt(10).x + 0.1, 2.4, pt(10).z + 0.2], 1.3, 0.3, 'Small intestine', null, '#8a6a2a');

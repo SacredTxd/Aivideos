@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="ci-title ci-desc" font-family="inherit" font-size="8">
+  <title id="ci-title">Tests for six cations with aqueous sodium hydroxide and aqueous ammonia</title>
+  <desc id="ci-desc">A chart. Each row is a cation and shows a test-tube after a few drops of the reagent and after the reagent is in excess. With aqueous sodium hydroxide: copper(II) gives a light blue precipitate, insoluble in excess; iron(II) a green precipitate, insoluble in excess; iron(III) a red-brown precipitate, insoluble in excess; zinc and aluminium a white precipitate, soluble in excess giving a colourless solution; calcium a white precipitate, insoluble in excess. With aqueous ammonia: copper(II) gives a light blue precipitate, soluble in excess giving a dark blue solution; iron(II) a green precipitate, insoluble in excess; iron(III) a red-brown precipitate, insoluble in excess; zinc a white precipitate, soluble in excess giving a colourless solution; aluminium a white precipitate, insoluble in excess; calcium no precipitate, or a very slight white precipitate.</desc>
+  <rect x="0" y="0" width="360" height="260" fill="#ffffff"/>
+  <rect x="2" y="2" width="356" height="30" rx="4" fill="#5b49b5"/>
+  <g fill="#ffffff" font-weight="700">
+    <text x="8" y="21" font-size="10">Cation</text>
+    <text x="78" y="14" font-size="9.500">Aqueous sodium hydroxide</text>
+    <text x="78" y="26" font-weight="400">a few drops, then in excess</text>
+    <text x="220" y="14" font-size="9.500">Aqueous ammonia</text>
+    <text x="220" y="26" font-weight="400">a few drops, then in excess</text>
+  </g>
+  <g>
+    <rect x="2" y="36" width="356" height="32" rx="3" fill="#faf9fd"/>
+    <text x="8" y="50" font-size="10" font-weight="700" fill="#14213a">copper(II)</text>
+    <text x="8" y="62" fill="#44506a">Cu²⁺, blue</text>
+    <path d="M78 39 L78 59 A6 6 0 0 0 90 59 L90 39 z" fill="#f4f8fb"/><path d="M78 53.3 L78 59 A6 6 0 0 0 90 59 L90 53.3 z" fill="#3f9fe0"/><path d="M78 58.21 L78 59 A6 6 0 0 0 90 59 L90 58.21 z" fill="#a3d6f7"/><path d="M78 39 L78 59 A6 6 0 0 0 90 59 L90 39" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M95 39 L95 59 A6 6 0 0 0 107 59 L107 39 z" fill="#f4f8fb"/><path d="M95 44.2 L95 59 A6 6 0 0 0 107 59 L107 44.2 z" fill="#d3e4ec"/><path d="M95 52.94 L95 59 A6 6 0 0 0 107 59 L107 52.94 z" fill="#a3d6f7"/><path d="M95 39 L95 59 A6 6 0 0 0 107 59 L107 39" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="113" y="50" font-weight="700" fill="#14213a">light blue precipitate</text>
+    <text x="113" y="61" fill="#14213a">insoluble in excess</text>
+    <path d="M220 39 L220 59 A6 6 0 0 0 232 59 L232 39 z" fill="#f4f8fb"/><path d="M220 53.3 L220 59 A6 6 0 0 0 232 59 L232 53.3 z" fill="#3f9fe0"/><path d="M220 58.21 L220 59 A6 6 0 0 0 232 59 L232 58.21 z" fill="#a3d6f7"/><path d="M220 39 L220 59 A6 6 0 0 0 232 59 L232 39" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M237 39 L237 59 A6 6 0 0 0 249 59 L249 39 z" fill="#f4f8fb"/><path d="M237 44.2 L237 59 A6 6 0 0 0 249 59 L249 44.2 z" fill="#14228f"/><path d="M237 39 L237 59 A6 6 0 0 0 249 59 L249 39" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="255" y="46" font-weight="700" fill="#14213a">light blue precipitate</text>
+    <text x="255" y="55" fill="#14213a">soluble in excess:</text>
+    <text x="255" y="64" fill="#14213a">dark blue solution</text>
+  </g>
+  <g>
+    <rect x="2" y="70" width="356" height="32" rx="3" fill="#f3f0fa"/>
+    <text x="8" y="84" font-size="10" font-weight="700" fill="#14213a">iron(II)</text>
+    <text x="8" y="96" fill="#44506a">Fe²⁺, pale green</text>
+    <path d="M78 73 L78 93 A6 6 0 0 0 90 93 L90 73 z" fill="#f4f8fb"/><path d="M78 87.3 L78 93 A6 6 0 0 0 90 93 L90 87.3 z" fill="#c3e2ae"/><path d="M78 92.21 L78 93 A6 6 0 0 0 90 93 L90 92.21 z" fill="#4c8a42"/><path d="M78 73 L78 93 A6 6 0 0 0 90 93 L90 73" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M95 73 L95 93 A6 6 0 0 0 107 93 L107 73 z" fill="#f4f8fb"/><path d="M95 78.2 L95 93 A6 6 0 0 0 107 93 L107 78.2 z" fill="#d3e4ec"/><path d="M95 86.94 L95 93 A6 6 0 0 0 107 93 L107 86.94 z" fill="#4c8a42"/><path d="M95 73 L95 93 A6 6 0 0 0 107 93 L107 73" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="113" y="84" font-weight="700" fill="#14213a">green precipitate</text>
+    <text x="113" y="95" fill="#14213a">insoluble in excess</text>
+    <path d="M220 73 L220 93 A6 6 0 0 0 232 93 L232 73 z" fill="#f4f8fb"/><path d="M220 87.3 L220 93 A6 6 0 0 0 232 93 L232 87.3 z" fill="#c3e2ae"/><path d="M220 92.21 L220 93 A6 6 0 0 0 232 93 L232 92.21 z" fill="#4c8a42"/><path d="M220 73 L220 93 A6 6 0 0 0 232 93 L232 73" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M237 73 L237 93 A6 6 0 0 0 249 93 L249 73 z" fill="#f4f8fb"/><path d="M237 78.2 L237 93 A6 6 0 0 0 249 93 L249 78.2 z" fill="#d3e4ec"/><path d="M237 86.94 L237 93 A6 6 0 0 0 249 93 L249 86.94 z" fill="#4c8a42"/><path d="M237 73 L237 93 A6 6 0 0 0 249 93 L249 73" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="255" y="84" font-weight="700" fill="#14213a">green precipitate</text>
+    <text x="255" y="95" fill="#14213a">insoluble in excess</text>
+  </g>
+  <g>
+    <rect x="2" y="104" width="356" height="32" rx="3" fill="#faf9fd"/>
+    <text x="8" y="118" font-size="10" font-weight="700" fill="#14213a">iron(III)</text>
+    <text x="8" y="130" fill="#44506a">Fe³⁺, yellow</text>
+    <path d="M78 107 L78 127 A6 6 0 0 0 90 127 L90 107 z" fill="#f4f8fb"/><path d="M78 121.3 L78 127 A6 6 0 0 0 90 127 L90 121.3 z" fill="#e8c436"/><path d="M78 126.21 L78 127 A6 6 0 0 0 90 127 L90 126.21 z" fill="#8a3a1b"/><path d="M78 107 L78 127 A6 6 0 0 0 90 127 L90 107" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M95 107 L95 127 A6 6 0 0 0 107 127 L107 107 z" fill="#f4f8fb"/><path d="M95 112.2 L95 127 A6 6 0 0 0 107 127 L107 112.2 z" fill="#d3e4ec"/><path d="M95 120.94 L95 127 A6 6 0 0 0 107 127 L107 120.94 z" fill="#8a3a1b"/><path d="M95 107 L95 127 A6 6 0 0 0 107 127 L107 107" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="113" y="118" font-weight="700" fill="#14213a">red-brown precipitate</text>
+    <text x="113" y="129" fill="#14213a">insoluble in excess</text>
+    <path d="M220 107 L220 127 A6 6 0 0 0 232 127 L232 107 z" fill="#f4f8fb"/><path d="M220 121.3 L220 127 A6 6 0 0 0 232 127 L232 121.3 z" fill="#e8c436"/><path d="M220 126.21 L220 127 A6 6 0 0 0 232 127 L232 126.21 z" fill="#8a3a1b"/><path d="M220 107 L220 127 A6 6 0 0 0 232 127 L232 107" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M237 107 L237 127 A6 6 0 0 0 249 127 L249 107 z" fill="#f4f8fb"/><path d="M237 112.2 L237 127 A6 6 0 0 0 249 127 L249 112.2 z" fill="#d3e4ec"/><path d="M237 120.94 L237 127 A6 6 0 0 0 249 127 L249 120.94 z" fill="#8a3a1b"/><path d="M237 107 L237 127 A6 6 0 0 0 249 127 L249 107" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="255" y="118" font-weight="700" fill="#14213a">red-brown precipitate</text>
+    <text x="255" y="129" fill="#14213a">insoluble in excess</text>
+  </g>
+  <g>
+    <rect x="2" y="138" width="356" height="32" rx="3" fill="#f3f0fa"/>
+    <text x="8" y="152" font-size="10" font-weight="700" fill="#14213a">zinc</text>
+    <text x="8" y="164" fill="#44506a">Zn²⁺, colourless</text>
+    <path d="M78 141 L78 161 A6 6 0 0 0 90 161 L90 141 z" fill="#f4f8fb"/><path d="M78 155.3 L78 161 A6 6 0 0 0 90 161 L90 155.3 z" fill="#d3e4ec"/><path d="M78 160.21 L78 161 A6 6 0 0 0 90 161 L90 160.21 z" fill="#ffffff"/><path d="M78 141 L78 161 A6 6 0 0 0 90 161 L90 141" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M95 141 L95 161 A6 6 0 0 0 107 161 L107 141 z" fill="#f4f8fb"/><path d="M95 146.2 L95 161 A6 6 0 0 0 107 161 L107 146.2 z" fill="#d3e4ec"/><path d="M95 141 L95 161 A6 6 0 0 0 107 161 L107 141" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="113" y="148" font-weight="700" fill="#14213a">white precipitate</text>
+    <text x="113" y="157" fill="#14213a">soluble in excess:</text>
+    <text x="113" y="166" fill="#14213a">colourless solution</text>
+    <path d="M220 141 L220 161 A6 6 0 0 0 232 161 L232 141 z" fill="#f4f8fb"/><path d="M220 155.3 L220 161 A6 6 0 0 0 232 161 L232 155.3 z" fill="#d3e4ec"/><path d="M220 160.21 L220 161 A6 6 0 0 0 232 161 L232 160.21 z" fill="#ffffff"/><path d="M220 141 L220 161 A6 6 0 0 0 232 161 L232 141" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M237 141 L237 161 A6 6 0 0 0 249 161 L249 141 z" fill="#f4f8fb"/><path d="M237 146.2 L237 161 A6 6 0 0 0 249 161 L249 146.2 z" fill="#d3e4ec"/><path d="M237 141 L237 161 A6 6 0 0 0 249 161 L249 141" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="255" y="148" font-weight="700" fill="#14213a">white precipitate</text>
+    <text x="255" y="157" fill="#14213a">soluble in excess:</text>
+    <text x="255" y="166" fill="#14213a">colourless solution</text>
+  </g>
+  <g>
+    <rect x="2" y="172" width="356" height="32" rx="3" fill="#faf9fd"/>
+    <text x="8" y="186" font-size="10" font-weight="700" fill="#14213a">aluminium</text>
+    <text x="8" y="198" fill="#44506a">Al³⁺, colourless</text>
+    <path d="M78 175 L78 195 A6 6 0 0 0 90 195 L90 175 z" fill="#f4f8fb"/><path d="M78 189.3 L78 195 A6 6 0 0 0 90 195 L90 189.3 z" fill="#d3e4ec"/><path d="M78 194.21 L78 195 A6 6 0 0 0 90 195 L90 194.21 z" fill="#ffffff"/><path d="M78 175 L78 195 A6 6 0 0 0 90 195 L90 175" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M95 175 L95 195 A6 6 0 0 0 107 195 L107 175 z" fill="#f4f8fb"/><path d="M95 180.2 L95 195 A6 6 0 0 0 107 195 L107 180.2 z" fill="#d3e4ec"/><path d="M95 175 L95 195 A6 6 0 0 0 107 195 L107 175" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="113" y="182" font-weight="700" fill="#14213a">white precipitate</text>
+    <text x="113" y="191" fill="#14213a">soluble in excess:</text>
+    <text x="113" y="200" fill="#14213a">colourless solution</text>
+    <path d="M220 175 L220 195 A6 6 0 0 0 232 195 L232 175 z" fill="#f4f8fb"/><path d="M220 189.3 L220 195 A6 6 0 0 0 232 195 L232 189.3 z" fill="#d3e4ec"/><path d="M220 194.21 L220 195 A6 6 0 0 0 232 195 L232 194.21 z" fill="#ffffff"/><path d="M220 175 L220 195 A6 6 0 0 0 232 195 L232 175" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M237 175 L237 195 A6 6 0 0 0 249 195 L249 175 z" fill="#f4f8fb"/><path d="M237 180.2 L237 195 A6 6 0 0 0 249 195 L249 180.2 z" fill="#d3e4ec"/><path d="M237 188.94 L237 195 A6 6 0 0 0 249 195 L249 188.94 z" fill="#ffffff"/><path d="M237 175 L237 195 A6 6 0 0 0 249 195 L249 175" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="255" y="186" font-weight="700" fill="#14213a">white precipitate</text>
+    <text x="255" y="197" fill="#14213a">insoluble in excess</text>
+  </g>
+  <g>
+    <rect x="2" y="206" width="356" height="32" rx="3" fill="#f3f0fa"/>
+    <text x="8" y="220" font-size="10" font-weight="700" fill="#14213a">calcium</text>
+    <text x="8" y="232" fill="#44506a">Ca²⁺, colourless</text>
+    <path d="M78 209 L78 229 A6 6 0 0 0 90 229 L90 209 z" fill="#f4f8fb"/><path d="M78 223.3 L78 229 A6 6 0 0 0 90 229 L90 223.3 z" fill="#d3e4ec"/><path d="M78 228.21 L78 229 A6 6 0 0 0 90 229 L90 228.21 z" fill="#ffffff"/><path d="M78 209 L78 229 A6 6 0 0 0 90 229 L90 209" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M95 209 L95 229 A6 6 0 0 0 107 229 L107 209 z" fill="#f4f8fb"/><path d="M95 214.2 L95 229 A6 6 0 0 0 107 229 L107 214.2 z" fill="#d3e4ec"/><path d="M95 222.94 L95 229 A6 6 0 0 0 107 229 L107 222.94 z" fill="#ffffff"/><path d="M95 209 L95 229 A6 6 0 0 0 107 229 L107 209" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="113" y="220" font-weight="700" fill="#14213a">white precipitate</text>
+    <text x="113" y="231" fill="#14213a">insoluble in excess</text>
+    <path d="M220 209 L220 229 A6 6 0 0 0 232 229 L232 209 z" fill="#f4f8fb"/><path d="M220 223.3 L220 229 A6 6 0 0 0 232 229 L232 223.3 z" fill="#d3e4ec"/><path d="M220 209 L220 229 A6 6 0 0 0 232 229 L232 209" fill="none" stroke="#14213a" stroke-width="1"/>
+    <path d="M237 209 L237 229 A6 6 0 0 0 249 229 L249 209 z" fill="#f4f8fb"/><path d="M237 214.2 L237 229 A6 6 0 0 0 249 229 L249 214.2 z" fill="#d3e4ec"/><path d="M237 209 L237 229 A6 6 0 0 0 249 229 L249 209" fill="none" stroke="#14213a" stroke-width="1"/>
+    <text x="255" y="220" font-weight="700" fill="#14213a">no precipitate</text>
+    <text x="255" y="231" fill="#14213a">(or a very slight white one)</text>
+  </g>
+  <text x="8" y="252" font-size="8.5" fill="#14213a">A precipitate is an insoluble solid: here, the metal hydroxide. Use a fresh sample each time.</text>
+</svg>

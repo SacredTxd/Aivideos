@@ -261,8 +261,8 @@ export function createSim(ctx: SimContext): StationSim {
         { label: 'Steel ball 2.0 kg, wooden ball 0.2 kg', value: last ? `From ${metres(last.height)} both landed after ${secs(last.time)}, at v = gt = ${last.speed.toFixed(1)} m/s` : 'Not timed yet' },
         second,
         {
-          label: `Tube: ${model.air >= 1 ? 'air in' : model.air <= 0 ? 'air pumped out' : `${Math.round(model.air * 100)}% of the air left`}`,
-          value: tube ? `${tube.air >= 1 ? 'With air' : tube.air <= 0 ? 'With no air' : `With ${Math.round(tube.air * 100)}% of the air`}: coin ${secs(tube.coin)}, feather ${secs(tube.feather)}` : 'Coin and feather not dropped yet',
+          label: `Tube: ${model.air >= 1 ? 'air in' : model.air <= 0 ? 'air pumped out' : `${Math.round(model.air * 100)}% of the air left (model)`}`,
+          value: tube ? `${tube.air >= 1 ? 'With air' : tube.air <= 0 ? 'With no air' : `With ${Math.round(tube.air * 100)}% of the air (model)`}: coin ${secs(tube.coin)}, feather ${secs(tube.feather)}` : 'Coin and feather not dropped yet',
         },
       ];
     },
@@ -295,7 +295,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (mast && !model.fall && model.last && !model.bothLoaded) out.push({ id: 'plates', position: rig.tags.plates.getWorldPosition(tagAt.plates), text: `Both ${secs(model.last.time)}`, sub: `from ${metres(model.last.height)}` });
       const air = model.air >= 1 ? 'Air in' : model.air <= 0 ? 'No air' : `${Math.round(model.air * 100)}% air`;
       const t = model.tubeLast;
-      out.push({ id: 'tube', position: rig.tags.tube.getWorldPosition(tagAt.tube), text: air, sub: t && model.tube.phase !== 'falling' ? `coin ${secs(t.coin)}, feather ${secs(t.feather)}` : 'coin and feather' });
+      out.push({ id: 'tube', position: rig.tags.tube.getWorldPosition(tagAt.tube), text: air, sub: t && model.tube.phase !== 'falling' ? `coin ${secs(t.coin)}, feather ${secs(t.feather)}` : 'coin and feather, 1.8 m fall' });
       if (model.toPredict !== null) out.push({ id: 'cards', position: rig.tags.cards.getWorldPosition(tagAt.cards), text: `Time from ${metres(DROP.heights[model.toPredict])}?`, sub: 'pick a card' });
       return out;
     },

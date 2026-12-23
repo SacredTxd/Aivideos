@@ -150,12 +150,12 @@ describe('fractional distillation of crude oil', () => {
     expect(m.match(3, USE_ORDER.indexOf(3))).toBe(false);
     // petrol on the tile for road surfaces
     expect(m.match(1, USE_ORDER.indexOf(6))).toBe(false);
-    expect(m.message).toBe('Not that one: petrol is not used as road surfaces. Try another use.');
+    expect(m.message).toBe('Not that one: on this board that use belongs to another fraction. Try another use for petrol.');
     expect(m.match(1, USE_ORDER.indexOf(1))).toBe(true);
-    expect(m.message).toBe('Yes: petrol is used as fuel for cars.');
+    expect(m.message).toBe('Yes. Petrol: fuel for cars.');
     expect(m.stage).toBe('collect');
     for (const f of [0, 4, 6]) expect(m.match(f, USE_ORDER.indexOf(f))).toBe(true);
-    expect(m.message).toBe('Yes: bitumen is used as road surfaces. Every flask is on its use: now one more question, back at the column.');
+    expect(m.message).toBe('Yes. Bitumen: road surfaces. Every flask is on its use: now one more question, back at the column.');
     expect(m.matched).toEqual([true, true, false, false, true, false, true]);
     // the last question is about a fraction that was not collected: kerosene first
     expect(m.stage).toBe('ask');

@@ -258,7 +258,7 @@ export function buildSwim(h: HallCtx): Swim {
           if (!reached && depth >= SWIM.deep - 2) {
             reached = true;
             host.did(SWIM_VISIT);
-            host.note('The foot of the reef', 'The sand here is about 18 m below the surface. Beyond the buoy line the sea bed falls away.');
+            host.note('The foot of the reef', 'The sand at the foot of the reef is about 18 m below the surface. Beyond the buoy line the sea bed falls away.');
           }
           if (turned && t - warned > 20) {
             warned = t;

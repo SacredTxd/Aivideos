@@ -41,12 +41,12 @@ const tipAt = (flex: number): P => [ELBOW[0] - FORE * Math.cos(flex * FLEX), ELB
 /** from the receptor in the fingertip, along the arm and in by the dorsal root */
 const sensoryPath = (flex: number): P[] => {
   const a = flex * FLEX;
-  return [tipAt(flex), [ELBOW[0] - 0.1 * Math.cos(a), ELBOW[1] + 0.1 * Math.sin(a)], [0.25, 1.74], [0.25, 2.2], [0.33, 2.34], [0.5, 2.3], [0.64, 2.12], [0.84, 2.09], [0.985, 2.07]];
+  return [tipAt(flex), [ELBOW[0] - 0.1 * Math.cos(a), ELBOW[1] + 0.1 * Math.sin(a)], [0.35, 1.74], [0.35, 2.2], [0.38, 2.34], [0.5, 2.3], [0.64, 2.12], [0.84, 2.09], [0.985, 2.07]];
 };
 /** inside the grey matter of the spinal cord */
 const RELAY: P[] = [[1.0, 2.03], [1.0, 1.9]];
 /** out by the ventral root, and along the arm to the biceps */
-const MOTOR: P[] = [[1.0, 1.84], [0.84, 1.83], [0.64, 1.99], [0.52, 2.2], [0.4, 2.26], [0.355, 2.2], [0.35, 2.08]];
+const MOTOR: P[] = [[1.0, 1.84], [0.84, 1.83], [0.64, 1.99], [0.52, 2.2], [0.4, 2.26], [0.27, 2.2], [0.25, 2.08]];
 /** up the spinal cord to the brain */
 const TO_BRAIN: P[] = [[1.0, 2.07], [1.12, 2.19], [1.12, 2.43]];
 
@@ -328,10 +328,11 @@ export function build(kit: ExhibitKit): Exhibit<ReflexRig> {
     line([ELBOW, at(0.48)], 0.15, SKIN_INK);
     line([at(0.48), at(0.61)], 0.11, SKIN_INK);
     line([at(0.6), tip], 0.05, SKIN_INK);
-    // the biceps: shorter and fatter when it contracts
-    ellipse([0.35, 1.97], 0.045 + 0.03 * v.flex, 0.17 - 0.035 * v.flex, '#c0504d');
-    text('biceps', 0.46, 1.71, 0.052, { align: 'left' });
-    text('(effector)', 0.46, 1.648, 0.046, { align: 'left', colour: GREY, weight: 600 });
+    // the biceps: shorter and fatter when it contracts. It lies on the front of the upper arm, the side the
+    // forearm bends towards; a muscle on the back of the arm would straighten the elbow, not bend it
+    ellipse([0.25, 1.97], 0.045 + 0.03 * v.flex, 0.17 - 0.035 * v.flex, '#c0504d');
+    text('biceps', 0.15, 2.19, 0.052, { align: 'right' });
+    text('(effector)', 0.15, 2.128, 0.046, { align: 'right', colour: GREY, weight: 600 });
     text('receptor', -0.44, 1.78, 0.052, { align: 'left' });
     // the three places of the arc: dashed while empty, the neurone itself once it is in place
     const paths: Record<Neurone, P[]> = { sensory: sensoryPath(v.flex), relay: RELAY, motor: MOTOR };

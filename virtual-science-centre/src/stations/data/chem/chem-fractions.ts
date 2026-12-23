@@ -68,7 +68,7 @@ export const station: Station = {
     'Petroleum (crude oil) is a mixture of hydrocarbons. Fractional distillation separates it into fractions, each a mixture of hydrocarbons with boiling points in a certain range.',
     'The crude oil is heated in a furnace until most of it boils, and the vapour enters the fractionating column. The column is hottest at the bottom and coolest at the top. As the vapour rises it cools, and each fraction condenses where the temperature falls below its boiling point.',
     'Fractions with lower boiling points have smaller molecules and are collected higher up the column: petroleum gas leaves the top, then come petrol, naphtha, kerosene (paraffin), diesel and lubricating oil. Bitumen has the highest boiling points and is left at the bottom. Going down the column the fractions get darker and less runny.',
-    'Each fraction has its uses: petroleum gas is a fuel for cooking, petrol a fuel for cars, naphtha a feedstock for the chemical industry, kerosene a fuel for aircraft engines, diesel a fuel for diesel engines such as buses and lorries, lubricating oil makes lubricants, waxes and polishes, and bitumen makes road surfaces. The boiling ranges, chain lengths and temperatures shown at this station are typical values.',
+    'Each fraction has its uses: petroleum gas is a fuel for cooking, petrol a fuel for cars, naphtha a feedstock for the chemical industry, kerosene a fuel for aircraft engines (and for heating and cooking), diesel a fuel for diesel engines such as buses and lorries, lubricating oil makes lubricants, waxes and polishes, and bitumen makes road surfaces. The boiling ranges, chain lengths and temperatures shown at this station are typical values.',
   ],
   diagram: 'chem-fractions.svg',
   checks: [

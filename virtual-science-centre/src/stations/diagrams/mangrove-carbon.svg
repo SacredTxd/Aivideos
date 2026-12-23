@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 278" role="img" aria-labelledby="mca-t mca-d" font-family="inherit" font-size="12">
+  <title id="mca-t">The carbon cycle in a mangrove</title>
+  <desc id="mca-d">Four stores of carbon joined by arrows. Carbon dioxide in the air is at the top. An arrow labelled photosynthesis points from the air down to the trees. Arrows labelled respiration and combustion point from the trees up to the air. An arrow labelled feeding points from the trees to the animals. An arrow labelled respiration points from the animals up to the air. Arrows labelled death and waste point from the trees and from the animals down to the dead matter and waste on the mud. An arrow labelled decomposition points from the mud up to the air. Some carbon is buried in the waterlogged mud and stays stored there.</desc>
+  <defs>
+    <marker id="mca-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f7d3a"/></marker>
+    <marker id="mca-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2c66a6"/></marker>
+    <marker id="mca-r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker>
+    <marker id="mca-o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c26f14"/></marker>
+    <marker id="mca-n" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b4c2f"/></marker>
+    <marker id="mca-p" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6d4691"/></marker>
+  </defs>
+
+  <!-- the four stores -->
+  <rect x="10" y="8" width="322" height="28" rx="6" fill="#d3e7f4" stroke="#26324a"/>
+  <rect x="10" y="126" width="124" height="34" rx="6" fill="#cfe3c2" stroke="#26324a"/>
+  <rect x="210" y="126" width="110" height="34" rx="6" fill="#f3dcbd" stroke="#26324a"/>
+  <rect x="56" y="216" width="248" height="54" rx="6" fill="#c9ad8c" stroke="#26324a"/>
+  <path d="M57 244H303V264a5 5 0 0 1-5 5H62a5 5 0 0 1-5-5z" fill="#86694c"/>
+  <g fill="#14213a" text-anchor="middle">
+    <text x="171" y="26" font-weight="700">carbon dioxide in the air</text>
+    <text x="72" y="141" font-weight="700">trees</text>
+    <text x="72" y="154" font-size="10.5">(producers)</text>
+    <text x="265" y="141" font-weight="700">animals</text>
+    <text x="265" y="154" font-size="10.5">(consumers)</text>
+    <text x="180" y="234" font-weight="700">dead matter and waste on the mud</text>
+    <text x="180" y="260" font-size="10.5" fill="#ffffff">buried in waterlogged mud: carbon stays stored</text>
+  </g>
+
+  <!-- air to trees: photosynthesis -->
+  <path d="M30 36V124" fill="none" stroke="#2f7d3a" stroke-width="2.4" marker-end="url(#mca-g)"/>
+  <text transform="translate(22 80) rotate(-90)" text-anchor="middle" fill="#2f7d3a" font-weight="700" font-size="11">photosynthesis</text>
+  <!-- trees to air: respiration and combustion -->
+  <path d="M72 126V38" fill="none" stroke="#2c66a6" stroke-width="2.4" marker-end="url(#mca-b)"/>
+  <text transform="translate(64 82) rotate(-90)" text-anchor="middle" fill="#2c66a6" font-weight="700" font-size="11">respiration</text>
+  <path d="M114 126V38" fill="none" stroke="#b3261e" stroke-width="2.4" marker-end="url(#mca-r)"/>
+  <text transform="translate(106 82) rotate(-90)" text-anchor="middle" fill="#b3261e" font-weight="700" font-size="11">combustion</text>
+  <!-- trees to animals: feeding -->
+  <path d="M134 143H208" fill="none" stroke="#c26f14" stroke-width="2.4" marker-end="url(#mca-o)"/>
+  <text x="171" y="136" text-anchor="middle" fill="#c26f14" font-weight="700" font-size="11">feeding</text>
+  <!-- animals to air: respiration -->
+  <path d="M265 126V38" fill="none" stroke="#2c66a6" stroke-width="2.4" marker-end="url(#mca-b)"/>
+  <text transform="translate(257 82) rotate(-90)" text-anchor="middle" fill="#2c66a6" font-weight="700" font-size="11">respiration</text>
+  <!-- trees and animals to the mud: death and waste -->
+  <path d="M90 160V214" fill="none" stroke="#6b4c2f" stroke-width="2.4" marker-end="url(#mca-n)"/>
+  <path d="M265 160V214" fill="none" stroke="#6b4c2f" stroke-width="2.4" marker-end="url(#mca-n)"/>
+  <g fill="#6b4c2f" font-weight="700" font-size="11">
+    <text x="97" y="184">death and</text>
+    <text x="97" y="196">waste</text>
+    <text x="258" y="184" text-anchor="end">death and</text>
+    <text x="258" y="196" text-anchor="end">waste</text>
+  </g>
+  <!-- the mud to the air: decomposition -->
+  <path d="M304 232H348V22H334" fill="none" stroke="#6d4691" stroke-width="2.4" marker-end="url(#mca-p)"/>
+  <text transform="translate(340 80) rotate(-90)" text-anchor="middle" fill="#6d4691" font-weight="700" font-size="11">decomposition</text>
+  <text transform="translate(340 180) rotate(-90)" text-anchor="middle" fill="#6d4691" font-size="9.5">(respiration)</text>
+</svg>

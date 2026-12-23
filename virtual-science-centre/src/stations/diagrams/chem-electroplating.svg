@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="ce-title ce-desc" font-family="inherit" font-size="11">
+  <title id="ce-title">Electroplating a steel key with copper: the circuit, the electrodes and what moves</title>
+  <desc id="ce-desc">A d.c. supply is joined to two electrodes in a beaker of aqueous copper(II) sulfate. The copper strip on the left is joined to the positive terminal: it is the anode. The steel key on the right is joined to the negative terminal: it is the cathode. In the wires, arrows show electrons flowing from the negative terminal to the key, and from the copper strip to the positive terminal. In the solution, an arrow shows copper(II) ions moving towards the key, the cathode, and another shows sulfate ions moving towards the copper strip, the anode. At the cathode: copper(II) ion plus two electrons gives copper, a reduction. At the anode: copper gives copper(II) ion plus two electrons, an oxidation.</desc>
+  <defs>
+    <marker id="ce-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b7791f"/></marker>
+    <marker id="ce-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c2571a"/></marker>
+    <marker id="ce-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#14213a"/></marker>
+  </defs>
+  <!-- the d.c. supply: positive terminal on the left, negative on the right -->
+  <rect x="140" y="10" width="80" height="30" rx="4" fill="#39424e"/>
+  <text x="180" y="29" text-anchor="middle" fill="#ffffff" font-weight="700">d.c. supply</text>
+  <circle cx="140" cy="25" r="7" fill="#c8372d"/><text x="140" y="29" text-anchor="middle" fill="#ffffff" font-weight="700">+</text>
+  <circle cx="220" cy="25" r="7" fill="#15181d"/><text x="220" y="29" text-anchor="middle" fill="#ffffff" font-weight="700">−</text>
+  <!-- the leads -->
+  <path d="M133 25 H112 V78" fill="none" stroke="#c8372d" stroke-width="2.5"/>
+  <path d="M227 25 H248 V78" fill="none" stroke="#15181d" stroke-width="2.5"/>
+  <!-- electrons: from the negative terminal to the cathode (down the right-hand lead), and from the anode to the positive terminal (up the left-hand lead) -->
+  <path d="M258 36 V66" fill="none" stroke="#b7791f" stroke-width="2" marker-end="url(#ce-e)"/>
+  <text x="264" y="54" fill="#8a5a10">electrons</text>
+  <path d="M102 66 V36" fill="none" stroke="#b7791f" stroke-width="2" marker-end="url(#ce-e)"/>
+  <text x="96" y="54" text-anchor="end" fill="#8a5a10">electrons</text>
+  <!-- the beaker of copper(II) sulfate solution -->
+  <path d="M84 92 V176 Q84 184 92 184 H268 Q276 184 276 176 V92" fill="#cfe4fb" stroke="#14213a" stroke-width="1.5"/>
+  <rect x="85" y="104" width="190" height="79" fill="#7fb6f2"/>
+  <!-- the copper strip (anode) and the steel key (cathode) -->
+  <rect x="106" y="78" width="12" height="92" fill="#c8733a" stroke="#7a4a2a"/>
+  <line x1="248" y1="78" x2="248" y2="118" stroke="#6b7480" stroke-width="2"/>
+  <circle cx="248" cy="128" r="10" fill="#c8733a" stroke="#6b7480" stroke-width="2"/>
+  <rect x="245" y="138" width="6" height="30" fill="#c8733a" stroke="#6b7480"/>
+  <rect x="251" y="150" width="7" height="4" fill="#c8733a" stroke="#6b7480"/><rect x="251" y="160" width="7" height="4" fill="#c8733a" stroke="#6b7480"/>
+  <text x="80" y="100" text-anchor="end" fill="#14213a" font-weight="700">anode (+)</text>
+  <text x="80" y="113" text-anchor="end" fill="#14213a">copper strip</text>
+  <text x="282" y="100" fill="#14213a" font-weight="700">cathode (−)</text>
+  <text x="282" y="113" fill="#14213a">steel key</text>
+  <!-- ions in the solution: Cu2+ towards the cathode, SO4 2- towards the anode -->
+  <path d="M150 128 H216" fill="none" stroke="#c2571a" stroke-width="2.5" marker-end="url(#ce-c)"/>
+  <text x="183" y="122" text-anchor="middle" fill="#8a3a0c" font-weight="700">Cu²⁺</text>
+  <path d="M216 160 H150" fill="none" stroke="#14213a" stroke-width="2.5" marker-end="url(#ce-a)"/>
+  <text x="183" y="154" text-anchor="middle" fill="#14213a" font-weight="700">SO₄²⁻</text>
+  <text x="180" y="198" text-anchor="middle" fill="#14213a">aqueous copper(II) sulfate: it stays blue</text>
+  <g fill="#14213a">
+    <text x="12" y="222">Cathode: Cu²⁺(aq) + 2e⁻ → Cu(s)   reduction (gain of electrons)</text>
+    <text x="12" y="238">Anode: Cu(s) → Cu²⁺(aq) + 2e⁻   oxidation (loss of electrons)</text>
+    <text x="12" y="254" fill="#5b6478">Mass gained by the cathode = mass lost by the anode.</text>
+  </g>
+</svg>

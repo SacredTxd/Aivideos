@@ -101,6 +101,33 @@ describe('quests', () => {
     // with the herbs found, Mr Rahim offers the next job at his benches
     expect(talk(save, 'gardener').lines).toEqual(quest('garden-benches').offer);
   });
+  it('a ride taken before its quest is offered starts the quest and counts', () => {
+    const rides = QUESTS.find((q) => q.id === 'fair-rides')!;
+    const save = emptySave();
+    expect(questStatus(save, rides)).toBe('available');
+    const first = report(save, { kind: 'visit', id: 'fair-coaster' });
+    expect(first.some((r) => r.kind === 'quest-started' && r.quest.id === 'fair-rides')).toBe(true);
+    expect(currentStep(save, rides)).toMatchObject({ index: 0, got: 1, need: 2 });
+    // the same ride again adds nothing; the other ride finishes the step
+    expect(report(save, { kind: 'visit', id: 'fair-coaster' })).toEqual([]);
+    report(save, { kind: 'visit', id: 'fair-drop-tower' });
+    expect(currentStep(save, rides)).toMatchObject({ index: 1 });
+    // its giver then thanks the student straight away
+    const said = talk(save, rides.giver);
+    expect(said.lines).toEqual(rides.thanks);
+    expect(questStatus(save, rides)).toBe('done');
+  });
+
+  it('a find on a dive does not start a quest that is still locked, and walking into a hall starts none', () => {
+    const reef = QUESTS.find((q) => q.id === 'ocean-reef')!;
+    const save = emptySave();
+    expect(questStatus(save, reef)).toBe('locked');
+    expect(report(save, { kind: 'visit', id: 'ocean-swim' })).toEqual([]);
+    expect(questStatus(save, reef)).toBe('locked');
+    expect(report(save, { kind: 'visit', id: 'plane' })).toEqual([]);
+    expect(Object.keys(save.quests)).toEqual([]);
+  });
+
   it('does not count things found before the quest starts', () => {
     const save = emptySave();
     expect(applyEvent(save, { kind: 'find', id: 'mint' })).toEqual([]);

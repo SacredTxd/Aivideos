@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="lf-t lf-d" font-family="inherit" font-size="13">
+  <title id="lf-t">The critical angle, total internal reflection and an optical fibre</title>
+  <desc id="lf-d">Three diagrams of a ray inside glass meeting the surface with air, each with the normal drawn. First, the angle of incidence is 30 degrees, less than the critical angle: a refracted ray leaves the glass, bent away from the normal at 48.6 degrees, and a weak ray is reflected. Second, the angle of incidence equals the critical angle, 41.8 degrees: the refracted ray runs along the surface, at 90 degrees to the normal. Third, the angle of incidence is 60 degrees, greater than the critical angle: there is no refracted ray and all the light is reflected, with the angle of reflection equal to the angle of incidence. Below, a ray zigzags along an optical fibre, totally internally reflected at each wall.</desc>
+  <defs>
+    <marker id="lf-a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker>
+  </defs>
+
+  <text x="8" y="16" fill="#14213a" font-weight="700">Out of glass: away from the normal</text>
+  <!-- glass below each surface, air above -->
+  <g fill="#d6ecf3">
+    <rect x="10" y="80" width="100" height="56"/>
+    <rect x="130" y="80" width="100" height="56"/>
+    <rect x="250" y="80" width="100" height="56"/>
+  </g>
+  <g stroke="#14213a" stroke-width="2.2">
+    <path d="M10 80H110"/><path d="M130 80H230"/><path d="M250 80H350"/>
+  </g>
+  <g stroke="#14213a" stroke-width="1.3" stroke-dasharray="5 4">
+    <path d="M60 30V132"/><path d="M180 30V132"/><path d="M300 30V132"/>
+  </g>
+  <g fill="#14213a" font-size="11">
+    <text x="14" y="74">air</text><text x="14" y="94">glass</text>
+    <text x="64" y="38">normal</text>
+  </g>
+
+  <!-- 1: less than the critical angle -->
+  <g stroke="#c0392b" stroke-width="2.2" fill="none">
+    <path d="M32.5 127.6L60 80"/>
+    <path d="M32.5 127.6L49 99" marker-end="url(#lf-a)"/>
+    <path d="M60 80L93.8 50.2"/>
+    <path d="M60 80L81 61.5" marker-end="url(#lf-a)"/>
+  </g>
+  <path d="M60 80L82.5 119" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="3 3" fill="none" opacity="0.7"/>
+  <path d="M60 108A28 28 0 0 1 46 104.2" fill="none" stroke="#b8860b" stroke-width="2"/>
+  <path d="M60 56A24 24 0 0 1 78 64.1" fill="none" stroke="#1b7fa3" stroke-width="2"/>
+  <text x="50" y="122" text-anchor="middle" fill="#8a6408" font-weight="700" font-size="12">i</text>
+  <text x="74" y="52" text-anchor="middle" fill="#14607c" font-weight="700" font-size="12">r</text>
+
+  <!-- 2: at the critical angle -->
+  <g stroke="#c0392b" stroke-width="2.2" fill="none">
+    <path d="M143.3 121L180 80"/>
+    <path d="M143.3 121L165 96.8" marker-end="url(#lf-a)"/>
+  </g>
+  <g stroke="#c0392b" stroke-width="1.6" fill="none">
+    <path d="M180 77.6H228"/>
+    <path d="M180 77.6H212" marker-end="url(#lf-a)"/>
+    <path d="M180 80L210 113.5"/>
+  </g>
+  <path d="M180 108A28 28 0 0 1 161.3 100.9" fill="none" stroke="#b8860b" stroke-width="2"/>
+  <text x="169" y="122" text-anchor="middle" fill="#8a6408" font-weight="700" font-size="12">c</text>
+
+  <!-- 3: greater than the critical angle -->
+  <g stroke="#c0392b" stroke-width="2.2" fill="none">
+    <path d="M252.4 107.5L300 80"/>
+    <path d="M252.4 107.5L281 91" marker-end="url(#lf-a)"/>
+    <path d="M300 80L347.6 107.5"/>
+    <path d="M300 80L328 96.2" marker-end="url(#lf-a)"/>
+  </g>
+  <path d="M300 108A28 28 0 0 1 275.8 94" fill="none" stroke="#b8860b" stroke-width="2"/>
+  <path d="M300 108A28 28 0 0 0 324.2 94" fill="none" stroke="#b8860b" stroke-width="2"/>
+  <text x="288" y="122" text-anchor="middle" fill="#8a6408" font-weight="700" font-size="12">i</text>
+  <text x="312" y="122" text-anchor="middle" fill="#8a6408" font-weight="700" font-size="12">i</text>
+
+  <g fill="#14213a" font-size="10.5" text-anchor="middle">
+    <text x="60" y="150">i = 30°, less than c:</text>
+    <text x="60" y="163">refracted at r = 48.6°</text>
+    <text x="180" y="150">i = c = 41.8°:</text>
+    <text x="180" y="163">r = 90°</text>
+    <text x="300" y="150">i = 60°, greater than c:</text>
+    <text x="300" y="163">total internal reflection</text>
+  </g>
+
+  <!-- the fibre -->
+  <rect x="20" y="190" width="320" height="30" fill="#d6ecf3" stroke="#14213a" stroke-width="1.6"/>
+  <g stroke="#c0392b" stroke-width="2" fill="none">
+    <path d="M20 205L45 190L95 220L145 190L195 220L245 190L295 220L340 193"/>
+    <path d="M45 190L72 206.2" marker-end="url(#lf-a)"/>
+    <path d="M145 190L172 206.2" marker-end="url(#lf-a)"/>
+    <path d="M245 190L272 206.2" marker-end="url(#lf-a)"/>
+  </g>
+  <text x="20" y="184" fill="#14213a" font-size="11">optical fibre: i is greater than c at every bounce</text>
+  <text x="20" y="238" fill="#14213a" font-size="11">so all the light is reflected back into the glass</text>
+  <text x="20" y="254" fill="#14213a" font-weight="700" font-size="12">sin c = 1 ÷ n = 1 ÷ 1.50 = 0.667, c = 41.8°</text>
+</svg>
