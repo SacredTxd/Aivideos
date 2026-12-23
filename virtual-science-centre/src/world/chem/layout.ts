@@ -120,6 +120,16 @@ export const ANCHORS: Record<string, Anchor> = {
   // on the east wall, facing west
   'chem-rates': { x: 11.35, y: 0, z: -63.5, yaw: WEST },
   'chem-electroplating': { x: 11.35, y: 0, z: -70.5, yaw: WEST },
+  // on the island benches, whose tops are 0.92 m up: two to a bench, back to back with nothing behind them, facing the
+  // middle aisle. The origin is on the floor under the middle of the bench; there is 2.2 m of bench for each
+  'chem-filtration': { x: 0.1, y: 0, z: -63.35, yaw: EAST, ring: [0, 1.9] },
+  'chem-simple-distillation': { x: 0.1, y: 0, z: -65.65, yaw: EAST, ring: [0, 1.9] },
+  'chem-fractional-distillation': { x: 0.1, y: 0, z: -69.85, yaw: EAST, ring: [0, 1.9] },
+  'chem-sublimation': { x: 0.1, y: 0, z: -72.15, yaw: EAST, ring: [0, 1.9] },
+  'chem-paper-chromatography': { x: 5.9, y: 0, z: -63.35, yaw: WEST, ring: [0, 1.9] },
+  'chem-tlc': { x: 5.9, y: 0, z: -65.65, yaw: WEST, ring: [0, 1.9] },
+  'chem-separating-funnel': { x: 5.9, y: 0, z: -69.85, yaw: WEST, ring: [0, 1.9] },
+  'chem-metals': { x: 5.9, y: 0, z: -72.15, yaw: WEST, ring: [0, 1.9] },
   // in the yard, 4 m south of the middle of the column, facing south
   'chem-fractions': { x: COLUMN.x, y: 0, z: COLUMN.z + 4, yaw: 0 },
   // in the court, west of Group 1 of the floor table and level with sodium, facing east

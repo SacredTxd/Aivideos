@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="cfl-title cfl-desc" font-family="inherit" font-size="13">
+  <title id="cfl-title">Filtration of a mixture of sand and salt solution, and evaporation of the filtrate</title>
+  <desc id="cfl-desc">On the left a mixture of sand and salt solution is poured down a glass rod into a filter funnel lined with folded filter paper. The liquid stays below the edge of the paper. Sand is left on the paper as the residue. Clear salt solution, the filtrate, drips into a conical flask below. On the right the filtrate is heated in an evaporating dish over a Bunsen burner. Water leaves as steam and salt is left.</desc>
+  <!-- the beaker, tipped, and the glass rod -->
+  <path d="M86 46 L45 54.700 L43.200 46 z" fill="#cdb789"/>
+  <path d="M79 12.700 L38 21.500 L45 54.700 L88 45.500" fill="none" stroke="#14213a" stroke-width="1.500" stroke-linejoin="round"/>
+  <path d="M87 46 Q88 52 80 92" fill="none" stroke="#cdb789" stroke-width="4"/>
+  <line x1="101" y1="16" x2="79" y2="92" stroke="#7d97a6" stroke-width="4" stroke-linecap="round"/>
+  <!-- the funnel with its paper -->
+  <path d="M30 70 L68 134 L68 172 M116 70 L78 134 L78 172" fill="none" stroke="#14213a" stroke-width="1.500"/>
+  <path d="M46 96 L100 96 L73 138 z" fill="#d9e6e2"/>
+  <path d="M58 115 L88 115 L73 138 z" fill="#c39a58"/>
+  <path d="M38 82 L73 138 L108 82" fill="none" stroke="#c9b77d" stroke-width="4"/>
+  <line x1="28" y1="82" x2="126" y2="82" stroke="#b3261e" stroke-width="1.500" stroke-dasharray="5 3"/>
+  <!-- the flask -->
+  <path d="M60 164 L86 164 L86 184 L112 232 Q115 240 106 240 L40 240 Q31 240 34 232 L60 184 z" fill="#f6fbfd" stroke="#14213a" stroke-width="1.500"/>
+  <path d="M46.500 212 L99.500 212 L110 232 Q112 238 106 238 L40 238 Q34 238 36 232 z" fill="#b9ddec"/>
+  <g fill="#4d9dbf"><circle cx="73" cy="180" r="2.200"/><circle cx="73" cy="194" r="2.200"/></g>
+  <g font-size="12" fill="#14213a">
+    <text x="4" y="10">sand in salt solution</text>
+    <text x="108" y="30">glass rod</text>
+    <text x="130" y="80" fill="#b3261e" font-weight="700">edge of the paper</text>
+    <text x="130" y="94" fill="#b3261e">keep the liquid below it</text>
+    <text x="124" y="124" font-weight="700">residue: sand</text>
+    <text x="124" y="138">insoluble, too big</text>
+    <text x="124" y="152">for the holes</text>
+    <text x="126" y="212" font-weight="700">filtrate:</text>
+    <text x="126" y="226">salt solution</text>
+  </g>
+  <g stroke="#14213a" stroke-width="1"><line x1="121" y1="121" x2="82" y2="122"/><line x1="123" y1="209" x2="100" y2="222"/></g>
+  <!-- evaporation -->
+  <line x1="232" y1="146" x2="232" y2="240" stroke="#14213a" stroke-width="2"/>
+  <line x1="318" y1="146" x2="318" y2="240" stroke="#14213a" stroke-width="2"/>
+  <line x1="226" y1="146" x2="324" y2="146" stroke="#14213a" stroke-width="3"/>
+  <path d="M238 122 Q244 144 262 144 L288 144 Q306 144 312 122 z" fill="#f4f3ee" stroke="#14213a" stroke-width="1.500"/>
+  <path d="M243 127 L307 127 Q302 141 288 141 L262 141 Q248 141 243 127 z" fill="#b9ddec"/>
+  <g fill="#ffffff" stroke="#6d7f8a" stroke-width="0.800"><rect x="262" y="134" width="5" height="5"/><rect x="271" y="135" width="5" height="5"/><rect x="280" y="134" width="5" height="5"/></g>
+  <path d="M275 190 Q264 174 275 154 Q286 174 275 190 z" fill="#8ab4f0" stroke="#2e6fd0" stroke-width="1"/>
+  <rect x="270" y="190" width="10" height="42" fill="#b7a26a" stroke="#14213a" stroke-width="1"/>
+  <path d="M256 240 L294 240 L284 232 L266 232 z" fill="#4a525c"/>
+  <g fill="none" stroke="#8fa6b3" stroke-width="2"><path d="M258 116 q-5 -7 0 -13 q5 -6 0 -13"/><path d="M275 114 q-5 -7 0 -13 q5 -6 0 -13"/><path d="M292 116 q-5 -7 0 -13 q5 -6 0 -13"/></g>
+  <line x1="20" y1="241" x2="340" y2="241" stroke="#14213a" stroke-width="2"/>
+  <g font-size="12" fill="#14213a" text-anchor="middle">
+    <text x="275" y="50">water leaves as steam</text>
+    <text x="275" y="32" font-weight="700" fill="#5b49b5">Evaporation to dryness</text>
+    <text x="275" y="256">salt is left in the dish</text>
+    <text x="73" y="256">filtration</text>
+  </g>
+</svg>

@@ -11,6 +11,7 @@
 - Pages (`src/pages`): what cannot be handled in the 3D world, such as a chart or a two-dimensional activity, opens over it from one file. A mini-game can be played on one.
 - A character can come running to the student with something to say (`host.fetch`).
 - The deep dive: at the start of the pier a student takes a small submarine down, in two dimensions, through three zones and past nineteen animals that show only in the lamp. The hull is built for 2000 m: deeper, it creaks and bends inwards, a fish is caught in the bent rail, and at 2600 m it implodes, the game is over and the visit starts again at the gate. Bring the caught fish up and its swim bladder bursts; Dr Kavitha comes running and shows why (`p₁V₁ = p₂V₂`). Two more games on the dock: Find the seabed and Hold the depth.
+- Chemistry works: four separation stations on the laboratory's island benches, set up and worked by hand: filtration and evaporation (the paper is folded, the mixture poured down a rod), simple distillation, fractional distillation of ethanol and water, and the separating funnel. Shared glassware for the benches in `src/world/chem/glassware.ts`.
 - Pop-up notes move below a wide banner instead of covering its words.
 
 ## Version 2 (2.0.0, 23 December 2026)

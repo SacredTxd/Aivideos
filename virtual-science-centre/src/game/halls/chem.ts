@@ -101,6 +101,32 @@ export const quests: Quest[] = [
       'And the key was plated only when it was the cathode, joined to the negative terminal. You have worked every bench in the works. Thank you!',
     ],
   },
+  {
+    id: 'chem-apart',
+    giver: 'chem-chemist',
+    title: 'Mixed up in the stores',
+    summary: 'Four mixtures stand on the island benches in the middle of the laboratory. Mdm Siti wants each one separated.',
+    requires: 'chem-faster-and-shinier',
+    steps: [
+      { text: 'Get the sand out of the salt water at the first island bench on the left', kind: 'station', targets: ['chem-filtration'] },
+      { text: 'Get pure water from salt water at the other end of the same bench', kind: 'station', targets: ['chem-simple-distillation'] },
+      { text: 'Separate ethanol from water at the second island bench on the left', kind: 'station', targets: ['chem-fractional-distillation'] },
+      { text: 'Separate oil from water at the second island bench on the right', kind: 'station', targets: ['chem-separating-funnel'] },
+      { text: 'Go back to Mdm Siti at the way in', kind: 'talk', targets: ['chem-chemist'] },
+    ],
+    offer: [
+      'I have set out four mixtures on the island benches, in the middle of the laboratory. Every one of them has to be separated.',
+      'There is sand in salt water, salt in water, ethanol in water, and oil with water. No single method works for all four.',
+      'The glassware is waiting beside each stand. Put it together yourself, and work down the middle of the room.',
+    ],
+    reminder: [
+      'The island benches are in the middle of the laboratory. Walk in between them: sand and salt water are first on the left, then the two distillations, and the separating funnel is on the right.',
+    ],
+    thanks: [
+      'The filter paper kept the sand back and let the salt solution through. The condenser gave you pure water from salt water.',
+      'The fractionating column told ethanol from water by their boiling points, and the funnel let the denser layer out first. The right method for each mixture. Thank you!',
+    ],
+  },
 ];
 
 export const badges: Badge[] = [

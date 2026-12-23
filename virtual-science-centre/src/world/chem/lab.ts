@@ -1,6 +1,7 @@
 // The teaching laboratory of the Chemistry works: a bright hall with island benches, stools, sinks, a fume
 // cupboard and shelves of labelled bottles. Its front door opens onto the court and the big doors in its north
-// wall onto the plant yard. The stations are bench set-ups along its walls (see ANCHORS in the layout).
+// wall onto the plant yard. The stations are bench set-ups along its walls and, two to a bench, on the islands
+// (see ANCHORS in the layout).
 import * as THREE from 'three';
 import { boxCollider, place } from '../../core/geo';
 import { BODY, FONT, HALL_COLOURS } from '../campus/base/signs';
@@ -167,56 +168,45 @@ export function buildLabInside(b: Batches, detail: boolean): LabInside {
   /* ---- lamps: long panels under the ceiling ---- */
   for (const x of [-3.4, 3, 9.4]) for (const z of [-62, -67.4, -72.8, -77.6]) glow.push(place(new THREE.BoxGeometry(0.5, 0.06, 2.2), x, L.height - 0.08, z));
 
-  /* ---- island benches, each with a sink, gas taps, a few pieces of apparatus and six stools ---- */
-  L.islandX.forEach((x, column) =>
-    L.islands.forEach(([za, zb], row) => {
+  /* ---- island benches: each holds two stations that face the middle aisle, so the visitor's side and
+     the top are kept clear for them (each has 2.2 m of the 4.6 m). A sink is fixed to the bench's north end, and the
+     stools are on the outer side ---- */
+  L.islandX.forEach((x) => {
+    /** away from the middle aisle */
+    const out = x < mx ? -1 : 1;
+    L.islands.forEach(([za, zb]) => {
       const zc = (za + zb) / 2;
       const len = zb - za;
       b.paint.box(1.04, 0.86, len - 0.1, x, 0.43, zc, CABINET);
       b.stone.box(1.2, 0.06, len, x, 0.89, zc, TOP);
-      b.steel.box(0.5, 0.03, 0.44, x, 0.925, za + 0.75, 0xb9c0c7);
-      b.steel.box(0.4, 0.02, 0.34, x, 0.945, za + 0.75, 0x6f7780);
-      // a swan-neck tap over the sink
-      b.steel.beam([x, 0.92, za + 0.42], [x, 1.3, za + 0.42], 0.03, 0xc9d0d6);
-      b.steel.beam([x, 1.3, za + 0.42], [x, 1.3, za + 0.66], 0.03, 0xc9d0d6);
-      b.steel.beam([x, 1.3, za + 0.66], [x, 1.2, za + 0.66], 0.03, 0xc9d0d6);
-      // gas taps down the middle of the bench
-      for (let z = za + 1.5; z < zb - 0.4; z += 1.1) {
-        b.steel.cyl(0.03, 0.035, 0.1, x, 0.92, z, 0xd8a31c, 6);
-        b.steel.box(0.16, 0.03, 0.03, x, 1.03, z, 0xd8a31c);
+      // cupboard doors on the aisle side
+      for (let i = 0; i < 4; i++) {
+        const z = za + len * (0.125 + i * 0.25);
+        b.paint.box(0.02, 0.66, len / 4 - 0.12, x - out * 0.525, 0.46, z, 0xd6dbe0);
+        b.steel.box(0.03, 0.02, 0.2, x - out * 0.545, 0.74, z, FRAME);
       }
-      if (detail) {
-        // a tripod with a beaker, a Bunsen burner and a rack of test tubes
-        const s = (column + row) % 2 ? 1 : -1;
-        const z = zc + 0.5;
-        const px = x + s * 0.3;
-        for (const [dx, dz] of [
-          [0.1, 0],
-          [-0.05, 0.087],
-          [-0.05, -0.087],
-        ])
-          b.steel.beam([px + dx * 1.3, 0.92, z + dz * 1.3], [px + dx, 1.13, z + dz], 0.012, 0x3a3f47);
-        b.steel.cyl(0.11, 0.11, 0.01, px, 1.13, z, 0x8f969e, 8);
-        b.glass.cyl(0.075, 0.075, 0.17, px, 1.14, z, 0xe6f4fa, 10);
-        b.paint.cyl(0.07, 0.07, 0.07, px, 1.145, z, [0x7fb7e6, 0xe9c46a, 0x9bd08f, 0xd48ad0][(column * 2 + row) % 4], 10);
-        b.steel.cyl(0.05, 0.06, 0.02, px, 0.92, z, 0x3a3f47, 8);
-        b.steel.cyl(0.016, 0.016, 0.15, px, 0.94, z, 0x9aa3ab, 6);
-        const rz = zc - 0.9;
-        b.timber.box(0.34, 0.1, 0.1, x - s * 0.2, 0.97, rz, 0xb98a54);
-        for (let i = 0; i < 4; i++) b.glass.cyl(0.014, 0.014, 0.16, x - s * 0.2 - 0.12 + i * 0.08, 0.95, rz, 0xe6f4fa, 6);
+      // the sink, with a swan-neck tap
+      const sz = za - 0.25;
+      b.paint.box(0.7, 0.86, 0.46, x, 0.43, sz, CABINET);
+      b.stone.box(0.8, 0.06, 0.5, x, 0.89, sz, TOP);
+      b.steel.box(0.5, 0.02, 0.36, x, 0.925, sz, 0xb9c0c7);
+      b.steel.box(0.42, 0.012, 0.28, x, 0.932, sz, 0x59616a);
+      b.steel.beam([x + out * 0.32, 0.92, sz], [x + out * 0.32, 1.24, sz], 0.03, 0xc9d0d6);
+      b.steel.beam([x + out * 0.32, 1.24, sz], [x + out * 0.08, 1.24, sz], 0.03, 0xc9d0d6);
+      b.steel.beam([x + out * 0.08, 1.24, sz], [x + out * 0.08, 1.15, sz], 0.03, 0xc9d0d6);
+      // stools on the outer side only
+      for (let i = 0; i < 3; i++) {
+        const sx = x + out * 0.82;
+        const z = za + len * (0.2 + i * 0.3);
+        b.timber.cyl(0.17, 0.17, 0.04, sx, 0.6, z, 0x8d6b45, 8);
+        b.steel.cyl(0.025, 0.025, 0.6, sx, 0, z, 0x4a515a, 5);
+        b.steel.cyl(0.16, 0.2, 0.02, sx, 0, z, 0x4a515a, 8);
       }
-      // stools, tucked under the edge of the bench
-      for (const side of [-1, 1])
-        for (let i = 0; i < 3; i++) {
-          const sx = x + side * 0.82;
-          const sz = za + len * (0.2 + i * 0.3);
-          b.timber.cyl(0.17, 0.17, 0.04, sx, 0.6, sz, 0x8d6b45, 8);
-          b.steel.cyl(0.025, 0.025, 0.6, sx, 0, sz, 0x4a515a, 5);
-          b.steel.cyl(0.16, 0.2, 0.02, sx, 0, sz, 0x4a515a, 8);
-        }
-      colliders.push(boxCollider(x, 0.6, zc, 2.06, 1.2, len + 0.1));
-    }),
-  );
+      colliders.push(boxCollider(x, 0.6, zc, 1.24, 1.2, len + 0.04));
+      colliders.push(boxCollider(x + out * 0.8, 0.6, zc, 0.46, 1.2, len));
+      colliders.push(boxCollider(x, 0.6, sz, 0.82, 1.2, 0.5));
+    });
+  });
 
   /* ---- shelves of labelled bottles over a cupboard: built against a wall, facing into the room ---- */
   let n = 0;

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="cfd-title cfd-desc" font-family="inherit" font-size="12">
+  <title id="cfd-title">Fractional distillation of ethanol and water, and the temperature at the top of the column</title>
+  <desc id="cfd-desc">On the left a round-bottomed flask of ethanol and water is heated. Above it stands a fractionating column packed with glass beads, with a thermometer at the top whose bulb is beside the side arm. A condenser slopes down to a conical flask. Water vapour condenses on the beads and runs back, and ethanol vapour passes over. On the right a graph of temperature against time rises, stays flat at 78 °C while ethanol distils over, rises again, and stays flat at 100 °C while water distils over. The flask is changed between the two flat parts.</desc>
+  <!-- flask -->
+  <path d="M19.700 206 A25 25 0 0 0 66.300 206 z" fill="#b9ddec"/>
+  <path d="M36 168 L36 173 A25 25 0 1 0 50 173 L50 168" fill="none" stroke="#14213a" stroke-width="1.500"/>
+  <!-- column with beads -->
+  <path d="M38 172 L38 164 L30 156 L30 92 L36 84 L36 50 M48 172 L48 164 L56 156 L56 92 L50 84 L50 74 M50 62 L50 50" fill="none" stroke="#14213a" stroke-width="1.500"/>
+  <g fill="#e3f0f6" stroke="#5d7f92" stroke-width="0.900">
+    <circle cx="35" cy="152" r="4"/><circle cx="43" cy="152" r="4"/><circle cx="51" cy="152" r="4"/>
+    <circle cx="39" cy="145" r="4"/><circle cx="47" cy="145" r="4"/>
+    <circle cx="35" cy="138" r="4"/><circle cx="43" cy="138" r="4"/><circle cx="51" cy="138" r="4"/>
+    <circle cx="39" cy="131" r="4"/><circle cx="47" cy="131" r="4"/>
+    <circle cx="35" cy="124" r="4"/><circle cx="43" cy="124" r="4"/><circle cx="51" cy="124" r="4"/>
+    <circle cx="39" cy="117" r="4"/><circle cx="47" cy="117" r="4"/>
+    <circle cx="35" cy="110" r="4"/><circle cx="43" cy="110" r="4"/><circle cx="51" cy="110" r="4"/>
+    <circle cx="39" cy="103" r="4"/><circle cx="47" cy="103" r="4"/>
+    <circle cx="35" cy="96" r="4"/><circle cx="43" cy="96" r="4"/><circle cx="51" cy="96" r="4"/>
+  </g>
+  <!-- stopper and thermometer -->
+  <path d="M33 42 L53 42 L50 54 L36 54 z" fill="#8c4a35" stroke="#14213a" stroke-width="1"/>
+  <rect x="41" y="8" width="4" height="56" rx="2" fill="#ffffff" stroke="#14213a" stroke-width="1"/>
+  <line x1="43" y1="26" x2="43" y2="62" stroke="#c4202c" stroke-width="1.800"/>
+  <circle cx="43" cy="66" r="3.800" fill="#c4202c" stroke="#14213a" stroke-width="1"/>
+  <!-- condenser, slope 35 degrees -->
+  <g transform="translate(50 62) rotate(35)">
+    <path d="M0 0 L122 0 M6 9 L117 9" stroke="#14213a" stroke-width="1.500"/>
+    <rect x="30" y="-7" width="72" height="23" rx="6" fill="#a8d2ec" stroke="#14213a" stroke-width="1.500"/>
+    <rect x="28" y="0.750" width="76" height="7.500" fill="#f6fbfd"/>
+    <path d="M28 0 L106 0 M28 9 L106 9" stroke="#14213a" stroke-width="1.500"/>
+    <path d="M38 -7 L38 -15 M44 -7 L44 -15 M86 16 L86 24 M92 16 L92 24" stroke="#14213a" stroke-width="1.500"/>
+    <rect x="38.750" y="-15" width="4.500" height="9" fill="#a8d2ec"/>
+    <rect x="86.750" y="15" width="4.500" height="9" fill="#a8d2ec"/>
+  </g>
+  <path d="M150 132 L150 154 M140.700 136.500 L140.700 154" fill="none" stroke="#14213a" stroke-width="1.500"/>
+  <circle cx="145.500" cy="166" r="2" fill="#4d9dbf"/>
+  <path d="M137 146 L137 170 L122 208 Q120 215 127 215 L164 215 Q171 215 169 208 L154 170 L154 146" fill="none" stroke="#14213a" stroke-width="1.500"/>
+  <path d="M128 197 L163 197 L168 209 Q169 214 164 214 L127 214 Q122 214 123 209 z" fill="#b9ddec"/>
+  <rect x="112" y="216" width="66" height="20" fill="#c69a65" stroke="#14213a" stroke-width="1"/>
+  <!-- flame -->
+  <line x1="8" y1="222" x2="78" y2="222" stroke="#14213a" stroke-width="2.500"/>
+  <path d="M12 222 L9 237 M74 222 L77 237" stroke="#14213a" stroke-width="1.800"/>
+  <path d="M43 234 Q38 229 43 223.500 Q48 229 43 234 z" fill="#8ab4f0" stroke="#2e6fd0" stroke-width="1"/>
+  <line x1="4" y1="237" x2="184" y2="237" stroke="#14213a" stroke-width="2"/>
+  <g fill="#14213a">
+    <text x="54" y="20" font-weight="700">78 °C while</text>
+    <text x="54" y="34" font-weight="700">ethanol comes over</text>
+    <text x="62" y="150" font-weight="700">glass beads:</text>
+    <text x="62" y="163">water runs</text>
+    <text x="62" y="176">back down</text>
+    <text x="74" y="196">ethanol</text>
+    <text x="74" y="210">+ water</text>
+    <text x="4" y="253">heat gently</text>
+    <text x="118" y="253">ethanol first</text>
+  </g>
+  <line x1="72" y1="199" x2="60" y2="209" stroke="#14213a" stroke-width="1"/>
+  <!-- the graph -->
+  <rect x="190" y="44" width="166" height="194" rx="6" fill="#ffffff" stroke="#5b49b5" stroke-width="1.500"/>
+  <g stroke="#14213a" stroke-width="1.500" fill="none"><path d="M222 72 L222 212 L348 212"/></g>
+  <g stroke="#8796a3" stroke-width="1" stroke-dasharray="4 3"><line x1="222" y1="87" x2="348" y2="87"/><line x1="222" y1="114.500" x2="348" y2="114.500"/></g>
+  <path d="M222 181 L234 178 Q243 172 246 140 Q248 115 256 114.500 L298 114.500 Q304 114 307 102 Q310 87 318 87 L346 87" fill="none" stroke="#c4202c" stroke-width="2.500"/>
+  <line x1="302" y1="150" x2="302" y2="120" stroke="#5b49b5" stroke-width="1.500"/>
+  <g fill="#14213a" font-size="11">
+    <text x="198" y="60" font-weight="700" fill="#5b49b5">Temperature at the top</text>
+    <text x="196" y="91">100</text>
+    <text x="202" y="118">78</text>
+    <text x="200" y="76">°C</text>
+    <text x="322" y="226">time</text>
+    <text x="254" y="129" fill="#b3261e">ethanol</text>
+    <text x="316" y="81" fill="#1f56a8">water</text>
+    <text x="272" y="163" fill="#5b49b5" font-weight="700">change the</text>
+    <text x="272" y="176" fill="#5b49b5" font-weight="700">flask here</text>
+  </g>
+</svg>

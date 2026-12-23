@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="csf-title csf-desc" font-family="inherit" font-size="12">
+  <title id="csf-title">Separating oil and water with a separating funnel</title>
+  <desc id="csf-desc">Three pictures of a separating funnel. First, with the stopper out, oil of density 0.92 g/cm³ floats on water of density 1.00 g/cm³. Second, the tap is open and water runs into a beaker until the boundary between the layers reaches the tap, and the tap is shut. Third, the funnel is tipped and the oil is poured out of the top into a clean beaker.</desc>
+  <!-- 1: two layers -->
+  <g>
+    <path d="M27.500 92 L88.500 92 Q86 104 63 144 L63 151 L53 151 L53 144 Q30 104 27.500 92 z" fill="#8cc6df"/>
+    <path d="M27.500 92 Q25 72 36 64 L80 64 Q91 72 88.500 92 z" fill="#e2ad3c"/>
+    <path d="M51 30 L51 46 Q49 54 36 63 Q24 72 27.500 92 Q30 104 53 144 L53 151 M65 30 L65 46 Q67 54 80 63 Q92 72 88.500 92 Q86 104 63 144 L63 151" fill="none" stroke="#14213a" stroke-width="1.500"/>
+    <circle cx="58" cy="156" r="6.500" fill="#ffffff" stroke="#14213a" stroke-width="1.500"/>
+    <rect x="46" y="153.500" width="24" height="5" fill="#2e6fd0"/>
+    <path d="M55 163 L55 182 M61 163 L61 182" stroke="#14213a" stroke-width="1.500"/>
+    <line x1="22" y1="92" x2="93" y2="92" stroke="#b3261e" stroke-width="1.200" stroke-dasharray="4 3"/>
+  </g>
+  <!-- 2: running the water off, just before the tap is shut -->
+  <g transform="translate(128 0)">
+    <path d="M53 140 L63 140 L63 151 L53 151 z" fill="#8cc6df"/>
+    <path d="M27 88 L89 88 Q86 106 63 140 L53 140 Q30 106 27 88 z" fill="#e2ad3c"/>
+    <path d="M51 30 L51 46 Q49 54 36 63 Q24 72 27.500 92 Q30 104 53 144 L53 151 M65 30 L65 46 Q67 54 80 63 Q92 72 88.500 92 Q86 104 63 144 L63 151" fill="none" stroke="#14213a" stroke-width="1.500"/>
+    <circle cx="58" cy="156" r="6.500" fill="#ffffff" stroke="#14213a" stroke-width="1.500"/>
+    <rect x="55.500" y="144" width="5" height="24" fill="#2e6fd0"/>
+    <path d="M55 164 L55 182 M61 164 L61 182" stroke="#14213a" stroke-width="1.500"/>
+    <line x1="58" y1="170" x2="58" y2="216" stroke="#5aa6c8" stroke-width="2.500"/>
+    <line x1="30" y1="140" x2="88" y2="140" stroke="#b3261e" stroke-width="1.200" stroke-dasharray="4 3"/>
+    <path d="M37 214 L79 214 L79 234 L37 234 z" fill="#8cc6df"/>
+    <path d="M33 192 L36 196 L36 232 Q36 235 39 235 L77 235 Q80 235 80 232 L80 196" fill="none" stroke="#14213a" stroke-width="1.500"/>
+  </g>
+  <!-- 3: pouring the oil out of the top -->
+  <clipPath id="csf-body">
+    <path transform="translate(292 88) rotate(100) scale(0.62)" d="M-7 -52 L-7 -36 Q-9 -28 -22 -19 Q-34 -10 -30.500 10 Q-28 22 -5 62 L5 62 Q28 22 30.500 10 Q34 -10 22 -19 Q9 -28 7 -36 L7 -52 z"/>
+  </clipPath>
+  <rect x="240" y="96.500" width="90" height="24" fill="#e2ad3c" clip-path="url(#csf-body)"/>
+  <g transform="translate(292 88) rotate(100) scale(0.62)" stroke="#14213a" stroke-width="2.400">
+    <path d="M-7 -52 L-7 -36 Q-9 -28 -22 -19 Q-34 -10 -30.500 10 Q-28 22 -5 62 L-5 69 M7 -52 L7 -36 Q9 -28 22 -19 Q34 -10 30.500 10 Q28 22 5 62 L5 69" fill="none"/>
+    <circle cx="0" cy="74" r="6.500" fill="#ffffff"/>
+    <rect x="-12" y="71.500" width="24" height="5" fill="#2e6fd0" stroke="none"/>
+    <path d="M-3 81 L-3 100 M3 81 L3 100"/>
+  </g>
+  <path d="M322.500 97.500 Q325 100 325 218" fill="none" stroke="#e2ad3c" stroke-width="2.500"/>
+  <path d="M301 218 L343 218 L343 234 L301 234 z" fill="#e2ad3c"/>
+  <path d="M297 192 L300 196 L300 232 Q300 235 303 235 L341 235 Q344 235 344 232 L344 196" fill="none" stroke="#14213a" stroke-width="1.500"/>
+  <line x1="8" y1="236" x2="352" y2="236" stroke="#14213a" stroke-width="2"/>
+  <g fill="#14213a">
+    <text x="4" y="14" font-weight="700" fill="#5b49b5">1 Stopper out</text>
+    <text x="122" y="14" font-weight="700" fill="#5b49b5">2 Run off the water</text>
+    <text x="252" y="14" font-weight="700" fill="#5b49b5">3 Pour out the oil</text>
+    <text x="94" y="76" font-weight="700">oil</text>
+    <text x="94" y="89" font-size="11">0.92 g/cm³</text>
+    <text x="93" y="112" font-weight="700">water</text>
+    <text x="93" y="125" font-size="11">1.00 g/cm³</text>
+    <text x="8" y="200">immiscible: the</text>
+    <text x="8" y="214">denser liquid is</text>
+    <text x="8" y="228">at the bottom</text>
+    <text x="218" y="160" fill="#b3261e" font-weight="700">shut the tap</text>
+    <text x="218" y="174" fill="#b3261e">when the</text>
+    <text x="218" y="188" fill="#b3261e">boundary</text>
+    <text x="218" y="202" fill="#b3261e">reaches it</text>
+    <text x="170" y="252">water</text>
+    <text x="314" y="252">oil</text>
+  </g>
+</svg>
