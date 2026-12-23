@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>How China plays mahjong</title>
-<meta name="claude:search" content="A guide to Chinese mahjong: the shared basics, twenty regional rule sets from Sichuan blood battle to Fuzhou sixteen-tile, a full section on Singapore mahjong with its tai scoring, and seven strategic playstyles. Readers jump to any style from an index, filter regions by rule, see an example winning hand drawn in tiles for each, see how each hand is scored, and get Mandarin questions to ask before joining a table. Cinnabar red with ivory tiles. Also: mahjong variants, majiang rules, SG mahjong tai guide.">
+<meta name="claude:search" content="A guide to Chinese mahjong, in English or Chinese (中文) at a toggle: the shared basics, twenty regional rule sets from Sichuan blood battle to Fuzhou sixteen-tile, a full section on Singapore mahjong with its tai scoring, and seven strategic playstyles. Readers jump to any style from an index, filter regions by rule, see an example winning hand drawn in tiles for each, see how each hand is scored, and get Mandarin questions to ask before joining a table. Also: mahjong variants, majiang rules, SG mahjong tai guide.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Noto+Serif+SC:wght@700;900&display=swap">
 <style>
@@ -24,7 +24,7 @@ p{margin:0;max-width:68ch}
 .t{width:var(--w,33px);height:auto;aspect-ratio:60/88;display:block;flex:none}
 .rack{--w:clamp(46px,5.6vw,72px)}
 nav{background:var(--blue);position:sticky;top:0;z-index:2;display:flex;align-items:stretch;padding-left:max(5vw,16px)}
-nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:11px 12px;min-height:46px}nav a:hover{text-decoration:underline}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:11px clamp(8px,.75vw,12px);min-height:46px}nav a:hover{text-decoration:underline}
 nav .all{background:#fff;color:#173f78;margin:6px 10px 6px 0;padding:4px 14px;min-height:0;border-radius:6px;display:flex;align-items:center}
 .links{display:flex;overflow-x:auto;scrollbar-width:none;padding-right:16px}
 .links a[aria-current]{box-shadow:inset 0 -4px #ff9c8c}
@@ -87,118 +87,127 @@ table{border-collapse:collapse;width:100%;margin-top:16px}th,td{text-align:right
 .red{background:var(--red);color:#fff}
 .src{columns:2 320px;column-gap:48px;padding:0;list-style:none;margin:20px 0 0}.src li{break-inside:avoid;padding:5px 0}
 a{color:var(--redink)}
+.lang{flex:none;border:0;background:#fff;color:#173f78;min-height:44px;min-width:76px;padding:4px 14px}.hero .lang{float:right;margin:0 0 12px 20px;color:#9c1a14}
+nav .lang{align-self:center;min-height:36px;margin:5px max(5vw,16px) 5px 10px}.links{flex:1;padding-right:0}
+:root:lang(zh) body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",Figtree,sans-serif;line-height:1.75;word-break:normal;line-break:strict}
+:root:lang(zh) :is(h1,h2,h3){line-height:1.3}:root:lang(zh) p{max-width:44em}:root:lang(zh) .lead{line-height:1.8}
+:root:lang(zh) h1{word-break:keep-all}:root:lang(zh) .sg dt{margin-right:0}:root:lang(zh) .sg dt::after{content:"："}
+:root:lang(zh) .lang{font-family:Figtree,sans-serif}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <header class="hero band"><div class="in">
-<h1>How China plays mahjong</h1>
-<p class="lead">There is no single Chinese mahjong. Nearly every city starts from the same target, four sets and a pair, then changes a handful of rules. Those rules decide whether the table races, gambles, builds or defends, so learn the local rules first and choose your playstyle second. Singapore’s own version has a full section too.</p>
+<button type="button" class="lang"></button>
+<h1 data-zh="中国人<wbr>怎么打麻将">How China plays mahjong</h1>
+<p class="lead" data-zh="中国麻将没有统一的打法。各地的目标大致相同，都是凑成四副面子加一对将，再各改几条规则。一桌牌是拼速度、赌运气、做大牌还是重防守，就由这几条规则决定。所以先问清当地规则，再选打法。新加坡麻将也有完整的一节。">There is no single Chinese mahjong. Nearly every city starts from the same target, four sets and a pair, then changes a handful of rules. Those rules decide whether the table races, gambles, builds or defends, so learn the local rules first and choose your playstyle second. Singapore’s own version has a full section too.</p>
 <div class="rack" id="rack"></div>
 </div></header>
-<nav aria-label="Sections" id="nav"><a class="all" href="#find">All styles</a><div class="links" id="links"><a href="#basics">Basics</a><a href="#rules">Five rules</a><a href="#scoring">Scoring</a><a href="#regions">Regional games</a><a href="#singapore">Singapore</a><a href="#styles">Playstyles</a><a href="#example">Worked hand</a><a href="#ask">Before you sit</a><a href="#sources">Sources</a></div></nav>
+<nav aria-label="Sections" id="nav"><a class="all" href="#find" data-zh="全部玩法">All styles</a><div class="links" id="links"><a href="#basics" data-zh="基础">Basics</a><a href="#rules" data-zh="五条规则">Five rules</a><a href="#scoring" data-zh="算分">Scoring</a><a href="#regions" data-zh="各地麻将">Regional games</a><a href="#singapore" data-zh="新加坡">Singapore</a><a href="#styles" data-zh="打法">Playstyles</a><a href="#example" data-zh="实例">Worked hand</a><a href="#ask" data-zh="上桌前">Before you sit</a><a href="#sources" data-zh="资料来源">Sources</a></div><button type="button" class="lang"></button></nav>
 
 <section class="band" id="find"><div class="in">
-<h2>Find a style</h2>
-<p class="lead">Go straight to a game or a way of playing. “All styles” in the bar above brings you back here from anywhere.</p>
+<h2 data-zh="查找玩法">Find a style</h2>
+<p class="lead" data-zh="直接选一种麻将或一种打法。无论看到哪里，点上方的“全部玩法”都能回到这里。">Go straight to a game or a way of playing. “All styles” in the bar above brings you back here from anywhere.</p>
 <div class="idx" id="idx"></div></div></section>
 
 <section class="band" id="basics"><div class="in">
-<h2>What every table shares</h2>
-<p class="lead">Four players usually hold 13 tiles each. On your turn you draw one and discard one, with play passing anticlockwise. You win when your 14th tile completes four sets and a pair (将). A set is a run (顺子), three in a row in one suit, or a triplet (刻子), three of a kind.</p>
+<h2 data-zh="各地通用的基础">What every table shares</h2>
+<p class="lead" data-zh="通常四人对局，每人13张牌。轮到自己时摸一张、打一张，按逆时针方向进行。第14张牌凑成四副面子加一对将，就算胡牌。面子有两种：顺子是同花色的三张连牌，刻子是三张相同的牌。">Four players usually hold 13 tiles each. On your turn you draw one and discard one, with play passing anticlockwise. You win when your 14th tile completes four sets and a pair (将). A set is a run (顺子), three in a row in one suit, or a triplet (刻子), three of a kind.</p>
 <div class="suits" id="suits"></div>
-<p style="margin-top:20px">The three suits make 108 tiles. Adding winds (风牌) and dragons (箭牌) makes 136, and adding eight flowers and seasons (花牌) makes 144. The tile count alone tells you a lot about which regional game you are looking at.</p>
+<p style="margin-top:20px" data-zh="万、筒、条三门共108张；加上风牌和箭牌是136张；再加8张花牌是144张。只看总张数，就能大致判断是哪里的麻将。">The three suits make 108 tiles. Adding winds (风牌) and dragons (箭牌) makes 136, and adding eight flowers and seasons (花牌) makes 144. The tile count alone tells you a lot about which regional game you are looking at.</p>
 <div class="calls">
-<div><b>吃</b><h3>Chow, chī</h3><p>Take the discard of the player before you to finish a run. Many regions ban it.</p></div>
-<div><b>碰</b><h3>Pong, pèng</h3><p>Take anyone’s discard to finish three of a kind. It beats a chow and can skip other players’ turns.</p></div>
-<div><b>杠</b><h3>Kong, gàng</h3><p>Declare four of a kind and draw a replacement. In many cities it earns points even if you never win.</p></div>
-<div><b>胡</b><h3>Win, hú</h3><p>Complete the hand by your own draw (自摸, zìmō) or, where allowed, from a discard (点炮, diǎnpào). A win beats every other claim.</p></div>
+<div><b>吃</b><h3 data-zh="吃">Chow, chī</h3><p data-zh="用上家打出的牌凑成顺子。不少地方不许吃。">Take the discard of the player before you to finish a run. Many regions ban it.</p></div>
+<div><b>碰</b><h3 data-zh="碰">Pong, pèng</h3><p data-zh="用任何一家打出的牌凑成刻子。碰比吃优先，还能让别人少摸一轮。">Take anyone’s discard to finish three of a kind. It beats a chow and can skip other players’ turns.</p></div>
+<div><b>杠</b><h3 data-zh="杠">Kong, gàng</h3><p data-zh="四张相同的牌可以开杠，再补摸一张。在许多地方，就算没有胡牌，杠也能得分。">Declare four of a kind and draw a replacement. In many cities it earns points even if you never win.</p></div>
+<div><b>胡</b><h3 data-zh="胡">Win, hú</h3><p data-zh="自己摸到最后一张叫自摸；规则允许时，也可以胡别人打出的牌，叫点炮。胡牌优先于吃、碰、杠。">Complete the hand by your own draw (自摸, zìmō) or, where allowed, from a discard (点炮, diǎnpào). A win beats every other claim.</p></div>
 </div></div></section>
 
 <section class="band pale" id="rules"><div class="in">
-<h2>Five rules decide how a table plays</h2>
-<p class="lead">Ask about these and you can predict the pace and mood of a game you have never seen.</p>
+<h2 data-zh="五条规则决定一桌牌的打法">Five rules decide how a table plays</h2>
+<p class="lead" data-zh="问清这五条，没打过的麻将也能猜到节奏和气氛。">Ask about these and you can predict the pace and mood of a game you have never seen.</p>
 <ul class="five">
-<li><strong>Can you chow (吃)?</strong><span>Without chows, you must draw your own runs (顺子). Pairs (对子) gain value because pong (碰) is the only quick call.</span><span>With chows, hands finish faster and the player on your right feeds off what you discard.</span></li>
-<li><strong>Can you win from a discard (点炮)?</strong><span>If so, late discards are dangerous and defence is a real skill.</span><span>If only self-draws (自摸) win, throw freely. What matters is how many tiles complete your hand.</span></li>
-<li><strong>Is there a wild tile (癞子)?</strong><span>Wild tiles (癞子, 混儿, 财神, 鬼牌, 金) speed hands up and raise the swings.</span><span>Keep them and build flexible shapes around them. Some tables also pay extra for winning without one.</span></li>
-<li><strong>What must a winning hand contain?</strong><span>A minimum (起胡) score, a missing suit, a 2-5-8 pair (二五八将), an opened hand or a declared ready (报听) hand.</span><span>The stricter the entry rule, the earlier you must plan. A complete hand that breaks it wins nothing.</span></li>
-<li><strong>When does the hand stop?</strong><span>Usually at the first win, so speed denies everyone else.</span><span>In Sichuan it carries on, so coming second still pays and falling behind can cost you several times.</span></li>
+<li><strong data-zh="能不能吃？">Can you chow (吃)?</strong><span data-zh="不能吃，顺子就只能靠自己摸。碰成了唯一的快招，对子也就更值钱。">Without chows, you must draw your own runs (顺子). Pairs (对子) gain value because pong (碰) is the only quick call.</span><span data-zh="能吃，成牌更快，你打出的牌也会喂到下家。">With chows, hands finish faster and the player on your right feeds off what you discard.</span></li>
+<li><strong data-zh="能不能点炮？">Can you win from a discard (点炮)?</strong><span data-zh="能点炮，后期打牌就有风险，防守是真功夫。">If so, late discards are dangerous and defence is a real skill.</span><span data-zh="只能自摸，打牌就不必担心放炮，关键是听的牌还剩多少张。">If only self-draws (自摸) win, throw freely. What matters is how many tiles complete your hand.</span></li>
+<li><strong data-zh="有没有癞子？">Is there a wild tile (癞子)?</strong><span data-zh="各地叫法不同：癞子、混儿、财神、鬼牌、金。有了它，成牌更快，输赢也更大。">Wild tiles (癞子, 混儿, 财神, 鬼牌, 金) speed hands up and raise the swings.</span><span data-zh="癞子要留住，围绕它组成灵活的牌型。有些桌不用癞子胡牌还会加分。">Keep them and build flexible shapes around them. Some tables also pay extra for winning without one.</span></li>
+<li><strong data-zh="胡牌有什么条件？">What must a winning hand contain?</strong><span data-zh="可能要够起胡番数、缺一门、二五八做将、开门，或者先报听。">A minimum (起胡) score, a missing suit, a 2-5-8 pair (二五八将), an opened hand or a declared ready (报听) hand.</span><span data-zh="条件越严，越要早做打算。牌凑齐了却不合条件，一样不能胡。">The stricter the entry rule, the earlier you must plan. A complete hand that breaks it wins nothing.</span></li>
+<li><strong data-zh="什么时候结束？">When does the hand stop?</strong><span data-zh="一般有人胡牌就结束，抢先胡就断了别人的机会。">Usually at the first win, so speed denies everyone else.</span><span data-zh="四川麻将胡了还接着打，第二个胡也有钱收，落后的人可能连输几次。">In Sichuan it carries on, so coming second still pays and falling behind can cost you several times.</span></li>
 </ul></div></section>
 
 <section class="band pale" id="scoring"><div class="in">
-<h2>How to count the score (算分)</h2>
-<p class="lead">Every region uses the same four steps. Only the numbers and the way they combine change. Each game below ends with its own worked count.</p>
+<h2 data-zh="怎样算分">How to count the score (算分)</h2>
+<p class="lead" data-zh="各地算分都是这四步，不同的只是分值和合计的方法。下面每种麻将都附有一手牌的算分示范。">Every region uses the same four steps. Only the numbers and the way they combine change. Each game below ends with its own worked count.</p>
 <ol class="steps">
-<li><h3>Check that the hand may win</h3><p>Complete the shape, then meet the local minimum (起胡) or condition. If it fails, stop: declaring anyway is a false win (诈胡) and you pay a penalty.</p></li>
-<li><h3>List the patterns</h3><p>Name every scoring feature (番种) you can see: suits first, then sets, then dragons (箭牌) and winds (风牌). Do not count a small pattern that a bigger one already guarantees. A full flush (清一色) never also scores as a half flush (混一色).</p></li>
-<li><h3>Combine them into one number</h3><p>Add in the extras, such as self-draw (自摸) and flowers (花牌). Then use the table’s system: add, double or multiply. Apply the cap (封顶) last.</p></li>
-<li><h3>Work out who pays</h3><p>On a self-draw, all three opponents pay. On a discard (点炮), it may be the discarder alone or everyone. Kongs (杠) are often settled separately.</p></li>
+<li><h3 data-zh="先看能不能胡">Check that the hand may win</h3><p data-zh="牌型要凑齐，还要符合当地的起胡番数或条件。不符合就不能胡，硬要倒牌算诈胡，要赔钱。">Complete the shape, then meet the local minimum (起胡) or condition. If it fails, stop: declaring anyway is a false win (诈胡) and you pay a penalty.</p></li>
+<li><h3 data-zh="列出番种">List the patterns</h3><p data-zh="把能算分的番种一一找出来：先看花色，再看面子，最后看箭牌和风牌。大番种已经包含的小番种不能重复计算，例如清一色就不再算混一色。">Name every scoring feature (番种) you can see: suits first, then sets, then dragons (箭牌) and winds (风牌). Do not count a small pattern that a bigger one already guarantees. A full flush (清一色) never also scores as a half flush (混一色).</p></li>
+<li><h3 data-zh="合成总分">Combine them into one number</h3><p data-zh="加上自摸、花牌等附加分，再按本桌的算法相加、翻番或连乘。最后才看有没有超过封顶。">Add in the extras, such as self-draw (自摸) and flowers (花牌). Then use the table’s system: add, double or multiply. Apply the cap (封顶) last.</p></li>
+<li><h3 data-zh="看谁付钱">Work out who pays</h3><p data-zh="自摸由三家付。点炮可能只由放炮的一家付，也可能三家都付。杠钱往往另外结算。">On a self-draw, all three opponents pay. On a discard (点炮), it may be the discarder alone or everyone. Kongs (杠) are often settled separately.</p></li>
 </ol>
 <div class="two">
-<div><h3>The three systems</h3>
-<p style="margin-top:8px"><strong>Adding (加分).</strong> Each pattern has a fixed value and you total them. Guobiao, Changsha and Guiyang work this way. 8 + 2 is simply 10.</p>
-<p style="margin-top:10px"><strong>Doubling (翻番).</strong> Add up the fan (番), then double the base once for each. Sichuan, Guangdong, Hong Kong, Shanghai, Beijing, Shenyang and Singapore do this. Singapore calls its fan “tai” (台), and Hong Kong charts often rise more slowly after four.</p>
-<p style="margin-top:10px"><strong>Multiplying (倍数).</strong> Each feature multiplies the last result: ×2 for this, ×4 for that. Wuhan, Xiangyang, Harbin and Tianjin do this in part or whole.</p></div>
-<div><h3>Why one more fan (番) matters</h3><p>Payment for a base of 1. Five fan pay 32 times as much as none, which is why most doubling tables set a cap (封顶).</p><ul class="tai dbl" id="dbl"></ul></div>
+<div><h3 data-zh="三种算法">The three systems</h3>
+<p style="margin-top:8px" data-zh="<strong>加分。</strong>每个番种有固定分值，全部相加。国标、长沙和贵阳都是这样算，8 + 2就是10。"><strong>Adding (加分).</strong> Each pattern has a fixed value and you total them. Guobiao, Changsha and Guiyang work this way. 8 + 2 is simply 10.</p>
+<p style="margin-top:10px" data-zh="<strong>翻番。</strong>先把番数加起来，每一番把底分翻一倍。四川、广东、香港、上海、北京、沈阳和新加坡都用这种算法。新加坡把番叫作“台”；香港的番数表过了四番，往往升得较慢。"><strong>Doubling (翻番).</strong> Add up the fan (番), then double the base once for each. Sichuan, Guangdong, Hong Kong, Shanghai, Beijing, Shenyang and Singapore do this. Singapore calls its fan “tai” (台), and Hong Kong charts often rise more slowly after four.</p>
+<p style="margin-top:10px" data-zh="<strong>倍数。</strong>每个条件都在前面的结果上再乘，有的×2，有的×4。武汉、襄阳、哈尔滨和天津全部或部分采用这种算法。"><strong>Multiplying (倍数).</strong> Each feature multiplies the last result: ×2 for this, ×4 for that. Wuhan, Xiangyang, Harbin and Tianjin do this in part or whole.</p></div>
+<div><h3 data-zh="多一番差多少">Why one more fan (番) matters</h3><p data-zh="以底分1计算，五番是零番的32倍，所以翻番的牌桌大多设有封顶。">Payment for a base of 1. Five fan pay 32 times as much as none, which is why most doubling tables set a cap (封顶).</p><ul class="tai dbl" id="dbl"></ul></div>
 </div>
-<h3 style="margin-top:44px">The same hand is worth different amounts</h3>
-<p>Common values for the patterns you will meet most. Units differ between columns, so compare down a column and not across.</p>
-<div class="scroll"><table class="cmp"><thead><tr><th>Pattern</th><th>Guobiao 国标</th><th>Sichuan 四川</th><th>Guangdong 鸡平胡</th><th>Hong Kong 香港</th><th>Singapore 新加坡</th></tr></thead><tbody id="cmp"></tbody></table></div>
+<h3 style="margin-top:44px" data-zh="同一手牌，各地分值不同">The same hand is worth different amounts</h3>
+<p data-zh="下面是最常见番种的一般分值。各列单位不同，只宜上下比较，不宜左右比较。">Common values for the patterns you will meet most. Units differ between columns, so compare down a column and not across.</p>
+<div class="scroll"><table class="cmp"><thead><tr><th data-zh="番种">Pattern</th><th data-zh="国标">Guobiao 国标</th><th data-zh="四川">Sichuan 四川</th><th data-zh="广东鸡平胡">Guangdong 鸡平胡</th><th data-zh="香港">Hong Kong 香港</th><th data-zh="新加坡">Singapore 新加坡</th></tr></thead><tbody id="cmp"></tbody></table></div>
 </div></section>
 
 <section class="band" id="regions"><div class="in">
-<h2>Twenty games, region by region</h2>
-<p class="lead">These are the best-documented games, not every village’s version. Rules vary between tables in the same city, so read each entry as the usual shape of the game. Each worked count (算分) uses one published score table, in units, and yours may differ. The outlined tile is the one to notice.</p>
+<h2 data-zh="二十种地方麻将">Twenty games, region by region</h2>
+<p class="lead" data-zh="这里收录的是资料较多的麻将，并非各县各村的打法都在内。同一座城市里，各桌规则也可能不同，所以每一条讲的是一般打法。算分示范各取一份公开的分值表，以“分”为单位，可能与你那一桌不同。加框的牌是重点。">These are the best-documented games, not every village’s version. Rules vary between tables in the same city, so read each entry as the usual shape of the game. Each worked count (算分) uses one published score table, in units, and yours may differ. The outlined tile is the one to notice.</p>
 <div class="chips" id="chips" role="group" aria-label="Filter regional games"></div><p id="n" aria-live="polite"></p>
 <div id="list"></div></div></section>
 
 <section class="band pale sgp" id="singapore"><div class="in">
-<h2>Singapore mahjong</h2>
-<p class="zh" style="margin-top:6px;font-weight:600;color:var(--soft)">新加坡麻将 Xīnjiāpō májiàng</p>
-<p class="lead">Singapore plays a cousin of the Hong Kong game with four extra animal tiles, for 148 in all. You may chow (吃), pong (碰) and win from a discard (点炮), and there is no wild tile (癞子). Hands are scored in tai (台). Most tables ask for at least one tai to win and stop counting at five.</p>
+<h2 data-zh="新加坡麻将">Singapore mahjong</h2>
+<p class="zh" style="margin-top:6px;font-weight:600;color:var(--soft)" data-zh="Singapore mahjong">新加坡麻将 Xīnjiāpō májiàng</p>
+<p class="lead" data-zh="新加坡麻将与香港麻将相近，多了四张动物牌，一共148张。可以吃、碰，也可以点炮，没有癞子。牌的大小按“台”计算，多数牌桌至少一台才能胡，五台封顶。">Singapore plays a cousin of the Hong Kong game with four extra animal tiles, for 148 in all. You may chow (吃), pong (碰) and win from a discard (点炮), and there is no wild tile (癞子). Hands are scored in tai (台). Most tables ask for at least one tai to win and stop counting at five.</p>
 <div class="an" id="an"></div>
 <div class="two">
-<div><h3>What scores</h3><p>Add the tai together, up to the cap (封顶).</p><ul class="tai" id="tai"></ul></div>
-<div><h3>Who pays</h3><p>Each tai doubles the payment. This is a common scale in units, so agree what one unit is worth.</p>
-<table><thead><tr><th>Hand</th><th>Discarder (点炮者) pays</th><th>Other two each pay</th><th>Self-draw (自摸), each pays</th></tr></thead><tbody id="pay"></tbody></table>
-<p style="margin-top:14px">Some tables make the discarder (点炮者), or “shooter”, pay for everyone instead. Kongs (杠) usually earn an instant payment as well.</p>
-<h3 style="margin-top:28px">When you pay for the whole table</h3><p>Under the <strong>bao</strong> (包) rule, feeding an obviously dangerous hand makes you cover all three shares. The usual triggers are giving someone their third dragon (箭牌) set, their fourth wind set, or a fourth exposed set in one suit.</p></div>
+<div><h3 data-zh="哪些算台">What scores</h3><p data-zh="把台数加起来，不超过封顶。">Add the tai together, up to the cap (封顶).</p><ul class="tai" id="tai"></ul></div>
+<div><h3 data-zh="谁付钱">Who pays</h3><p data-zh="每多一台，付的钱翻一倍。下面是常见的分数表，开打前先说好一分是多少钱。">Each tai doubles the payment. This is a common scale in units, so agree what one unit is worth.</p>
+<table><thead><tr><th data-zh="台数">Hand</th><th data-zh="放炮者付">Discarder (点炮者) pays</th><th data-zh="另外两家各付">Other two each pay</th><th data-zh="自摸时三家各付">Self-draw (自摸), each pays</th></tr></thead><tbody id="pay"></tbody></table>
+<p style="margin-top:14px" data-zh="有些桌规定由放炮的一家包付三家的钱。开杠通常也当场收钱。">Some tables make the discarder (点炮者), or “shooter”, pay for everyone instead. Kongs (杠) usually earn an instant payment as well.</p>
+<h3 style="margin-top:28px" data-zh="什么时候要包">When you pay for the whole table</h3><p data-zh="按照<strong>包</strong>的规则，明知危险还打牌给别人，就要一个人付三家的钱。常见的情形有：让人碰成第三副箭牌、第四副风牌，或让人凑成同一花色的第四副明牌。">Under the <strong>bao</strong> (包) rule, feeding an obviously dangerous hand makes you cover all three shares. The usual triggers are giving someone their third dragon (箭牌) set, their fourth wind set, or a fourth exposed set in one suit.</p></div>
 </div>
 <div class="two">
-<div><h3>Ping hu (平胡): the hand to know</h3><p>Four runs (顺子) and a plain pair (对子), finished on a two-sided wait (听口). With no flowers (花牌), seasons or animals it is worth four tai. A single bonus tile turns it into “smelly” ping hu (臭平胡), worth one plus whatever the bonus tile scores. Every flower you draw therefore changes your plan.</p><div class="hand" id="h1"></div><p class="cap">Holding 6-7, this hand wins on a 5 or an 8.</p></div>
-<div><h3>Half flush (混一色): the reliable climb</h3><p>One suit plus honours (字牌) starts at two tai, and bonus tiles only help. This is the natural route once an animal has ruled out a clean ping hu.</p><div class="hand" id="h2" style="--w:28px"></div><p class="cap">Half flush with the cat on display.</p><div id="sgbill"></div></div>
+<div><h3 data-zh="平胡：最该先学会的牌">Ping hu (平胡): the hand to know</h3><p data-zh="四副顺子加一对不算台的将，而且要两面听。没有花牌和动物牌时算四台；只要有一张，就变成“臭平胡”，只算一台，再加上那张牌本身的台数。所以每摸到一张花，都要重新考虑怎么打。">Four runs (顺子) and a plain pair (对子), finished on a two-sided wait (听口). With no flowers (花牌), seasons or animals it is worth four tai. A single bonus tile turns it into “smelly” ping hu (臭平胡), worth one plus whatever the bonus tile scores. Every flower you draw therefore changes your plan.</p><div class="hand" id="h1"></div><p class="cap" data-zh="手里有六、七条，五条和八条都能胡。">Holding 6-7, this hand wins on a 5 or an 8.</p></div>
+<div><h3 data-zh="混一色：稳步加台">Half flush (混一色): the reliable climb</h3><p data-zh="一种花色加字牌，起步就有两台，有花和动物只会更好。摸到动物牌、做不成平胡时，自然就转做混一色。">One suit plus honours (字牌) starts at two tai, and bonus tiles only help. This is the natural route once an animal has ruled out a clean ping hu.</p><div class="hand" id="h2" style="--w:28px"></div><p class="cap" data-zh="混一色，外加一张亮出来的猫。">Half flush with the cat on display.</p><div id="sgbill"></div></div>
 </div>
 <div class="two">
-<div><h3>How to play it</h3><p><strong>With an animal or your own flower,</strong> you already have the minimum (起胡). Sprint: any complete hand now wins.</p><p style="margin-top:10px"><strong>With no bonus tiles,</strong> stay closed (门清) and flexible, and aim for clean ping hu.</p><p style="margin-top:10px"><strong>With pairs (对子) of dragons (箭牌) or winds (风牌),</strong> be the pressure player. One pong (碰) gives you a tai and frees the rest of the hand.</p><p style="margin-top:10px"><strong>Late in the hand,</strong> defend. Discarding the winner (点炮) costs double, and bao can cost far more.</p></div>
-<div><h3>Table habits that catch visitors out</h3><p>The last 15 tiles are left undrawn, so the wall (牌墙) ends sooner than it looks.</p><p style="margin-top:10px">Flowers (花牌) and animals are shown at once and replaced from the back of the wall. A flower or season scores only if its number matches your seat.</p><p style="margin-top:10px">At many tables, if you pass on a tile you cannot claim the same one until you have taken your next turn.</p><p style="margin-top:10px"><strong>Ask first:</strong> minimum (起胡) and maximum tai, price per unit, who pays on a discard, animal and kong (杠) payments, and when bao applies.</p></div>
+<div><h3 data-zh="怎么打">How to play it</h3><p data-zh="<strong>有动物牌或本位花时，</strong>已经够台起胡。尽快成牌，凑齐就能胡。"><strong>With an animal or your own flower,</strong> you already have the minimum (起胡). Sprint: any complete hand now wins.</p><p style="margin-top:10px" data-zh="<strong>没有花和动物时，</strong>保持门清，留住变化，争取做平胡。"><strong>With no bonus tiles,</strong> stay closed (门清) and flexible, and aim for clean ping hu.</p><p style="margin-top:10px" data-zh="<strong>有箭牌或风牌对子时，</strong>可以主动出击。碰出一副就有一台，其余的牌怎么凑都行。"><strong>With pairs (对子) of dragons (箭牌) or winds (风牌),</strong> be the pressure player. One pong (碰) gives you a tai and frees the rest of the hand.</p><p style="margin-top:10px" data-zh="<strong>到了后期，</strong>要注意防守。放炮要付双份，被判包就更贵。"><strong>Late in the hand,</strong> defend. Discarding the winner (点炮) costs double, and bao can cost far more.</p></div>
+<div><h3 data-zh="新手容易忽略的习惯">Table habits that catch visitors out</h3><p data-zh="最后15张牌不摸，所以牌局比看上去结束得早。">The last 15 tiles are left undrawn, so the wall (牌墙) ends sooner than it looks.</p><p style="margin-top:10px" data-zh="花牌和动物牌摸到就亮出来，再从牌墙尾部补一张。花牌的号码要与自己的门风相符才算台。">Flowers (花牌) and animals are shown at once and replaced from the back of the wall. A flower or season scores only if its number matches your seat.</p><p style="margin-top:10px" data-zh="许多桌规定，放过一张牌之后，要等自己再摸打一轮，才能碰或胡同一张牌。">At many tables, if you pass on a tile you cannot claim the same one until you have taken your next turn.</p><p style="margin-top:10px" data-zh="<strong>先问清楚：</strong>几台起胡、几台封顶、一分多少钱、放炮谁付、动物和杠怎么收、什么情况要包。"><strong>Ask first:</strong> minimum (起胡) and maximum tai, price per unit, who pays on a discard, animal and kong (杠) payments, and when bao applies.</p></div>
 </div><p class="fit" id="sgfit" style="margin-top:28px"></p></div></section>
 
 <section class="band styles" id="styles"><div class="in">
-<h2>Seven ways to play your hand</h2>
-<p class="lead">These are strategic habits, and you will meet them in every region. The groupings are this guide’s own, not official schools. Strong players switch between them, often within one hand.</p>
+<h2 data-zh="七种打牌风格">Seven ways to play your hand</h2>
+<p class="lead" data-zh="这些是打牌的思路，在哪里都用得上。分类是本指南自己定的，并非公认的流派。高手会随时切换，一手牌里也常常变换。">These are strategic habits, and you will meet them in every region. The groupings are this guide’s own, not official schools. Strong players switch between them, often within one hand.</p>
 <div class="sg" id="sg"></div></div></section>
 
 <section class="band" id="example"><div class="in">
-<h2>One hand, four different discards</h2>
-<p class="lead">You hold these 14 tiles and must throw one. The right answer depends on your plan and on where you are playing.</p>
+<h2 data-zh="一手牌，四种打法">One hand, four different discards</h2>
+<p class="lead" data-zh="手里有这14张牌，必须打出一张。打哪张最好，要看你的思路，也要看在哪里打。">You hold these 14 tiles and must throw one. The right answer depends on your plan and on where you are playing.</p>
 <div class="hand" id="eh" style="--w:clamp(38px,5vw,58px);margin-top:26px"></div>
 <ul class="plans" id="plans"></ul>
-<p class="cap" style="margin-top:14px">Counted by program for a standard four-sets-and-a-pair hand. “Useful tiles” assumes you have seen only your own hand.</p>
+<p class="cap" style="margin-top:14px" data-zh="用程序按四副面子加一对将的一般牌型计算。“有效牌”只考虑自己手里的牌，没有扣除桌上已经打出的牌。">Counted by program for a standard four-sets-and-a-pair hand. “Useful tiles” assumes you have seen only your own hand.</p>
 </div></section>
 
 <section class="band red" id="ask"><div class="in">
-<h2>Ask this before you sit down</h2>
-<p class="lead">House rules are normal and nobody minds the questions. Settle them before the first tile, especially the cap (封顶) and what each point is worth.</p>
+<h2 data-zh="上桌前先问清楚">Ask this before you sit down</h2>
+<p class="lead" data-zh="各桌有各桌的规矩，问一问很正常，没有人会介意。开打前先说好，尤其是封顶多少、一分多少钱。">House rules are normal and nobody minds the questions. Settle them before the first tile, especially the cap (封顶) and what each point is worth.</p>
 <div class="ask" id="askl"></div>
-<p style="margin-top:32px">Playing for points avoids trouble. Gambling is illegal in mainland China, although small-stakes social games are widely tolerated. Singapore has allowed social gambling in person with family and friends at home since August 2022, though not online.</p>
+<p style="margin-top:32px" data-zh="只计分、不赌钱最省事。在中国内地赌博违法，不过小额的亲友娱乐一般不会被追究。新加坡自2022年8月起，允许亲友在家中面对面进行社交赌博，但不包括网上赌博。">Playing for points avoids trouble. Gambling is illegal in mainland China, although small-stakes social games are widely tolerated. Singapore has allowed social gambling in person with family and friends at home since August 2022, though not online.</p>
 </div></section>
 
 <section class="band" id="sources"><div class="in">
-<h2>Sources, and how far to trust them</h2>
-<p class="lead">Guobiao has a published rulebook. Most city games do not, so their rules come from game platforms, encyclopaedias and players’ write-ups, which often disagree on scores. These pages were consulted through search extracts, not read in full. The strategy advice is this guide’s own reasoning from the rules. Where a point value appears, check it with your table.</p>
+<h2 data-zh="资料来源与可信程度">Sources, and how far to trust them</h2>
+<p class="lead" data-zh="国标有正式出版的规则书，多数地方麻将没有，规则来自游戏平台、百科和玩家文章，分值常有出入。本指南参考的是这些网页的搜索摘要，没有逐页通读。打法建议是根据规则自行推出的。凡是写到分值的地方，都请先和同桌核对。">Guobiao has a published rulebook. Most city games do not, so their rules come from game platforms, encyclopaedias and players’ write-ups, which often disagree on scores. These pages were consulted through search extracts, not read in full. The strategy advice is this guide’s own reasoning from the rules. Where a point value appears, check it with your table.</p>
 <ul class="src" id="src"></ul></div></section>
 
 <script>
 {
+/* zh is true while the page is in Chinese; t picks the right text */
+let zh=false,cur='',moved=false;const t=(e,z)=>zh?z:e;try{zh=localStorage.getItem('mahjong-lang')=='zh'}catch{}
 const $=i=>document.getElementById(i),R='#c4261d',G='#1f7a4d',B='#1d4c94';
 /* ---------- tile faces, 60 x 88 ---------- */
 const N='一二三四五六七八九',Z={E:['東','East wind'],S:['南','South wind'],W:['西','West wind'],N:['北','North wind'],C:['中','Red dragon'],F:['發','Green dragon'],B:['','White dragon']};
@@ -225,20 +234,19 @@ const face=c=>{if(A[c])return A[c][1]+txt(A[c][2],72,A[c][2].length>1?17:20,K);c
  return c=='B'?`<rect x="13" y="13" width="34" height="54" rx="3" fill="none" stroke="${B}" stroke-width="4"/><rect x="19" y="19" width="22" height="42" fill="none" stroke="${B}" stroke-width="1.5"/>`:txt(Z[c][0],56,44,c=='C'?R:c=='F'?G:'#1b2433')};
 const all=[...'mps'].flatMap(s=>[1,2,3,4,5,6,7,8,9].map(n=>n+s)).concat(Object.keys(Z),Object.keys(A));
 $('defs').innerHTML=all.map(c=>`<symbol id="t${c}" viewBox="0 0 60 88"><rect y="4" width="60" height="84" rx="7" fill="#2c6b8f"/><rect y="2" width="60" height="81" rx="7" fill="#d9ccb0"/><rect x=".6" y=".6" width="58.8" height="77" rx="6.6" fill="#fffaf0" stroke="#cdbf9f" stroke-width="1.2"/>${face(c)}</symbol>`).join('');
-const name=c=>A[c]?A[c][0]:Z[c]?Z[c][1]:c[0]+' '+{m:'characters',p:'dots',s:'bamboo'}[c[1]];
-const tile=c=>{const k=c.endsWith('*');if(k)c=c.slice(0,-1);return`<svg class="t${k?' k':''}" role="img" aria-label="${name(c)}${k?', highlighted':''}"><use href="#t${c}"/></svg>`};
+const AN={cat:'猫',rat:'老鼠',rooster:'公鸡',centipede:'蜈蚣'},ZN={E:'东风',S:'南风',W:'西风',N:'北风',C:'红中',F:'发财',B:'白板'};
+const name=c=>zh?AN[c]||ZN[c]||N[c[0]-1]+{m:'万',p:'筒',s:'条'}[c[1]]:A[c]?A[c][0]:Z[c]?Z[c][1]:c[0]+' '+{m:'characters',p:'dots',s:'bamboo'}[c[1]];
+const tile=c=>{const k=c.endsWith('*');if(k)c=c.slice(0,-1);return`<svg class="t${k?' k':''}" role="img" aria-label="${name(c)}${k?t(', highlighted','，重点'):''}"><use href="#t${c}"/></svg>`};
 const parse=g=>{const m=g.match(/^([1-9*]+)([mps])$/);return m?[...m[1].matchAll(/(\d)(\*?)/g)].map(x=>x[1]+m[2]+x[2]):g.split('+')};
 const set=g=>`<span class="set">${g.split('+').flatMap(parse).map(tile).join('')}</span>`;
 const hand=h=>h.split(' ').map(set).join('');
 
-$('rack').innerHTML=[['234m','Run (顺子)'],['456p','Run (顺子)'],['888s','Triplet (刻子)'],['C+C+C','Triplet (刻子)'],['99p','Pair (将)']].map(([g,t])=>`<figure>${set(g)}<figcaption>${t}</figcaption></figure>`).join('');
-$('suits').innerHTML=[['Characters, wàn 万','123456789m','The number sits above 萬, “ten thousand”.'],['Dots, tǒng 筒','123456789p','Also called circles, or bǐng 饼.'],['Bamboo, tiáo 条','123456789s','The 1 is a bird, nicknamed yāojī 幺鸡, the “little chicken”.'],['Winds and dragons','E+S+W+N+C+F+B','Together called honours (字牌). They never form runs (顺子), only triplets (刻子) or pairs (对子).']].map(([a,b,c])=>`<div><h3>${a}</h3>${set(b)}<p>${c}</p></div>`).join('');
 
 /* name, Chinese, tiles, chow, discard win, wild, tags, difference, play, hand, caption */
 const D=[['National standard',[
 ['Guobiao, the competition game','国标麻将 Guóbiāo','144','Yes','Yes','None','gate','The tournament rules set by China’s sports authority in 1998. There are 81 scoring patterns (番种) worth 1 to 88 points, and you need at least 8 before you may win. Flowers (花牌) do not count towards the 8.','Choose an 8-point route within your first few turns. A mixed straight (花龙), a mixed triple chow (三色三同顺) or a half flush (混一色) plus one extra will get you there. Drawing it yourself (自摸) collects 8 plus your points from all three players. From a discard (点炮), the thrower pays that and the other two pay 8 each.','123m 456p 789s 678m 55p','Mixed straight: 1 to 9 split across the three suits. Its 8 points clear the minimum (起胡) alone.']]],
 ['Southwest',[
-['Sichuan blood battle','血战到底 Xuèzhàn dàodǐ','108','No','Yes','None','nochow suits gate on','The hand continues until three players have won or the wall (牌墙) runs (顺子) out. Everyone names a suit to abandon (定缺) and must clear it before winning. Many tables first swap three tiles of one suit (换三张). Kongs (杠) pay at once: exposed ones (明杠) are “wind” (刮风), concealed ones (暗杠) “rain” (下雨).','Abandon your shortest suit and get ready (听牌) early. When the wall ends, anyone still holding all three suits (the “flower pig”, 花猪) pays a penalty, and players who are not ready pay those who are (查大叫). Two suits make full flushes (清一色), all-triplet hands (碰碰胡) and seven pairs (七对) realistic.','222m 777m 444p 888p 33p','All triplets with bamboo abandoned.'],
+['Sichuan blood battle','血战到底 Xuèzhàn dàodǐ','108','No','Yes','None','nochow suits gate on','The hand continues until three players have won or the wall (牌墙) is used up. Everyone names a suit to abandon (定缺) and must clear it before winning. Many tables first swap three tiles of one suit (换三张). Kongs (杠) pay at once: exposed ones (明杠) are “wind” (刮风), concealed ones (暗杠) “rain” (下雨).','Abandon your shortest suit and get ready (听牌) early. When the wall ends, anyone still holding all three suits (the “flower pig”, 花猪) pays a penalty, and players who are not ready pay those who are (查大叫). Two suits make full flushes (清一色), all-triplet hands (碰碰胡) and seven pairs (七对) realistic.','222m 777m 444p 888p 33p','All triplets with bamboo abandoned.'],
 ['Sichuan blood river','血流成河 Xuèliú chénghé','108','No','Yes','None','nochow suits gate on','A wilder cousin of blood battle. Winners stay in with their hand locked and can keep winning on the same wait (听口) until the wall (牌墙) is empty.','Wait quality beats hand value. A wide wait completed early may pay several times, so avoid locking yourself into one dead tile.','234m 345m 678m 567p 99p','Once it wins, this hand is locked and keeps collecting.'],
 ['Guiyang catch-the-chicken','贵阳捉鸡 Guìyáng zhuōjī','108','No','Limited','None','nochow suits gate','The 1 of bamboo is a chicken (鸡) worth bonus points, and at many tables so is the 8 of dots. After a win a tile is flipped, and the next number up becomes a chicken too. A basic hand can usually win from a discard (点炮) only if you have a kong (杠) or have declared ready (报听). Many tables also require a missing suit (缺一门).','Treat it as two games at once: the hand and the chickens. The first chicken thrown (冲锋鸡) scores extra, but if someone pongs (碰) it, the thrower owes extra instead (责任鸡). Chickens normally count only if you finish ready (听牌).','1*1*1*s 8*8*8*p 345s 678s 22p','Six chickens in one hand, with characters missing.']]],
 ['South',[
@@ -292,25 +300,85 @@ const C={
 'harbin':[[['Self-draw (自摸)','2'],['Won on the middle 5 of 4-5-6 (夹胡)','×2']],['From each player','4'],'All three pay, so you collect 12. If you win from a discard (点炮) and the thrower was not ready (听牌), they also cover the other two.','Plain win (平胡) 1; treasure tile (摸宝) 3; treasure that is also your middle tile (宝中宝) 12. Kongs (杠) usually score nothing.'],
 'shenyang':[[['Self-draw (自摸)','1 fan'],['Single wait (夹胡), the middle 4 of 3-4-5','1 fan']],['2 fan (番), doubled twice','4'],'Two players pay 4. The dealer (庄家) adds a fan and pays 8, so you collect 16.','All triplets (飘胡) 3; dragon triplet (箭刻) 1; exposed kong (明杠) 1; concealed kong (暗杠) 2; closed hand (闭门) 1 where allowed.'],
 'singapore':[[['Half flush (混一色)','2 tai'],['Cat (猫)','1 tai']],['3 tai (台), doubled three times','8'],'From a discard (点炮), the thrower pays 16 and the others pay 8 each, 32 in all. On a self-draw (自摸), each player pays 16, 48 in all.','If East is your seat wind (门风) or the round’s wind (圈风), it is 4 tai and every payment doubles.']};
-const bill=k=>{const[a,t,p,o]=C[k];return`<div class="bill"><h4>Count this hand (算分)</h4><ul>${a.map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}<li class="sum"><span>${t[0]}</span><b>${t[1]}</b></li></ul><p>${p}</p><p><strong>${k=='singapore'||k=='sichuan-blood-river'?'Note':'Other values'}:</strong> ${o}</p></div>`};
-const fit=g=>U[g].split(' ').map(k=>`<a href="#style-${k}">${T[k]}</a>`).join(', ');
+const unit=v=>zh?v.replace(' fan','番').replace(' faan','番').replace(' tai','台'):v;
+const bill=k=>{const[a,s,p,o]=C[k],z=CZ[k],n=k=='singapore'||k=='sichuan-blood-river';return`<div class="bill"><h4>${t('Count this hand (算分)','这手牌怎么算')}</h4><ul>${a.map((x,i)=>`<li><span>${t(x[0],z[0][i])}</span><b>${unit(x[1])}</b></li>`).join('')}<li class="sum"><span>${t(s[0],z[1])}</span><b>${s[1]}</b></li></ul><p>${t(p,z[2])}</p><p><strong>${n?t('Note:','说明：'):t('Other values:','其他分值：')}</strong>${t(' '+o,z[3])}</p></div>`};
+const gname=(g,n)=>t(n,DZ[g][0]),sname=k=>t(T[k],TC[k]),sep=()=>t(', ','、');
+const fit=g=>U[g].split(' ').map(k=>`<a href="#style-${k}">${sname(k)}</a>`).join(sep());
+/* ---------- Chinese text ---------- */
+const AZ={'National standard':'全国标准','Southwest':'西南','South':'华南','Central China':'华中','East coast':'华东','North and northwest':'华北与西北','Northeast':'东北'};
+const VZ={Yes:'可以',No:'不可以',Limited:'有条件',Rarely:'少见',Varies:'各桌不同','Often no':'多半不可以'};
+const WZ={None:'没有',Yes:'有','Optional ghost':'可选鬼牌',Optional:'可选','White dragon':'白板','Gold tile':'金牌',Often:'常有','Red dragon option':'可选红中','Treasure tile':'宝牌'};
+const TC={sprinter:'速胡型',builder:'做大牌型',closed:'门清型',pressure:'碰碰型',defender:'防守型',kong:'赌杠型',reader:'看牌型'};
+/* name, difference, how to play, caption */
+const DZ={
+'guobiao-the-competition-game':['国标麻将','国家体育总局1998年制定的比赛规则。共有81个番种，分值从1番到88番，至少8番才能和牌，花牌不计入这8番。','开局几轮内就要选好一条够8番的路线。花龙、三色三同顺，或者混一色再加一个小番种，都能达到。自摸时三家各付8分加番数；点炮时放炮者付同样的数目，另外两家各付8分。','花龙：一到九分在三种花色里。单这一项就有8番，已够起和。'],
+'sichuan-blood-battle':['血战到底','一局要打到三家胡牌或牌墙摸完为止。每人先定缺一门，打完那一门才能胡。许多桌开局先换三张同花色的牌。杠牌当场收钱：明杠叫“刮风”，暗杠叫“下雨”。','定缺选最短的一门，尽早听牌。牌墙摸完时，手里还有三门花色的叫“花猪”，要赔钱；没听牌的要赔给听牌的，叫“查大叫”。只剩两门花色，清一色、对对胡和七对都不难做。','对对胡，缺条子。'],
+'sichuan-blood-river':['血流成河','比血战更刺激。胡牌的人不离场，手牌锁定，之后还能反复胡同一个听口，直到牌墙摸完。','听口好坏比番数大小更重要。早早听一个宽口，可能连收几次钱，不要把自己锁死在一张绝张上。','胡过之后，这手牌就锁定，可以一直收钱。'],
+'guiyang-catch-the-chicken':['贵阳捉鸡','幺鸡（一条）是“鸡”，有额外分；许多桌把八筒也算作鸡。胡牌后翻一张牌，点数加一的那张也成为鸡。平胡一般要有杠或已经报听，才能胡别人的点炮。许多桌还要求缺一门。','要当成两盘棋来下：一盘是胡牌，一盘是抓鸡。第一只打出的鸡叫“冲锋鸡”，有额外分；但若被人碰走，打的人反而要赔，叫“责任鸡”。通常要听牌，手里的鸡才算分。','一手牌里有六只鸡，缺万子。'],
+'guangdong-chicken-and-common':['鸡平胡','珠三角的经典打法。没有任何番种的“鸡胡”也能胡，每多一番翻一倍，一般三番左右封顶。','什么牌都能胡，所以随时可以抢快。看到别人牌好就先胡小牌；自己的牌本来就偏一门或对子多，再去做混一色或碰碰胡。','鸡胡：牌型完整，可以胡，分值最低。'],
+'guangdong-push-down':['推倒胡','简单、节奏快。不能吃，主要靠自摸或抢杠胡。许多桌加鬼牌作癞子，胡牌后还要“买马”，翻中的马可以加倍。','打牌大多没有危险，尽管去追最宽的听口。对子留着，能杠就杠，但也要知道买马的运气成分很大。','平常的一手牌就够了，输赢看自摸和马。'],
+'hong-kong-old-style':['香港麻雀','海外最熟悉的打法。以番计算，每多一番大约翻一倍，常见的规矩是三番起胡。','以混一色或对对糊为主，各有三番。箭刻和门风刻加番最快。看到有人连续吃碰同一门花色，就要小心。','混一色：一种花色加字牌，三番起胡的桌子也够。'],
+'changsha':['长沙麻将','普通的“小胡”必须用二、五、八做将。清一色、七对这类“大胡”一般不受限制，有一种常见的算法是大胡抵六个小胡。有些起手牌可以当场得分，叫“起手胡”，例如起手四张相同，或一张二、五、八都没有。','要么从一开始就留住二五八将，要么一心做大胡。胡牌后翻开的“鸟”（扎鸟）能使付钱翻倍，所以大牌的输赢很大。','这是小胡。如果将是一对六，就不能胡。'],
+'wuhan-red-dragon-wild-kong':['红中癞子杠','先翻一张牌，点数加一的那张是癞子。红中要一张一张当作杠打出去，每打一张翻一倍，手里还有红中就不能胡。必须先开口，小胡还要用二五八做将。','倍数比牌型更重要，要算清楚开口、杠和红中各有多少。没有拿癞子代替别的牌，叫“硬胡”，再翻一倍。放炮的一家要比另外两家多付。','加框的牌是癞子，当作九筒用。'],
+'xiangyang-stuck-five-star':['卡五星','鄂北的三人麻将，只用两门花色加中发白。最有代表性的胡法是用五卡在四、六中间，叫“卡五星”。听牌后可以把手牌“亮倒”，输赢都翻倍。','牌少人也少，清一色和刻子来得快。听口宽、牌还没出完时才亮倒；窄口亮给大家看，很难收到钱。','卡五星：四、六中间缺五，正好摸到五。'],
+'shanghai-knock-mahjong':['上海敲麻','要先“敲牌”报听才能胡，敲过之后手牌就锁定。花牌加分，付钱以约定的封顶为限，叫“勒子”。更严格的“清混碰”只许胡清一色、混一色和碰碰胡。','听口过得去就早点敲，没敲牌再好也不能胡。别人敲牌以后，打出的牌不再透露信息，要看他敲之前打过什么。','混一色加碰碰胡，在最严格的打法里也能胡。'],
+'hangzhou':['杭州麻将','白板是“财神”，可以当任何牌，主要靠自摸。最想要的是“爆头”：四副面子齐了，只剩一张财神，摸到什么都能胡，还要加倍。','财神留着做将。有两张财神时可以打出一张，叫“财飘”，这一轮别人不能吃碰，之后再胡又翻一倍。不要让同一家吃碰你三副牌，否则可能要替他包付，叫“三摊承包”。','四副面子加一张财神，摸到什么就用什么做将。'],
+'fuzhou-sixteen-tile':['福州麻将','手里16张，凑成17张胡牌：五副面子加一对将。字牌一般当作花牌，摸到就补。翻开一张牌，与它相同的牌就是“金”，可以当任何牌。另外三张金都摸到，就是“三金倒”，当场胡牌。','多了一副面子，顺子和灵活的搭子特别重要。有人放炮也是三家都付，所以防守作用不大，抢快更划算。拿一对金做将叫“金雀”，是特殊的胡法。','一共17张，金牌当作四条用。'],
+'beijing':['北京麻将','适合家庭玩的打法，规则比较灵活。有混儿，门清、一条龙和“捉五魁”都加番。有些桌规定，吃碰之后只能自摸。','牌好就尽量门清，既加番，又不受只能自摸的限制。流局或连庄可能使下一局的输赢翻倍。','一条龙：同一花色从一到九。'],
+'tianjin':['天津麻将','只能自摸，翻一张牌来定混儿。算分的叫法很有名：“龙”是同花色一到九；“捉五”是四万、六万中间摸到五万；“素”是一张混儿也没用。','没有点炮，打牌只管自己的牌型。多数桌有起胡的要求，所以要早点往龙、捉五或混吊上靠。最好的两样可以叠加：按常见算法，捉五龙是4 + 3 = 7。','捉五龙：既是龙，又捉到五。'],
+'zhengzhou':['郑州麻将','一般只能自摸，翻一张牌来定混子。发牌前可以“下跑”，给自己加1到3分的注。杠另外算钱，牌型大小影响不大。','下跑时还没看到牌，所以只会加大输赢，并不占便宜。想打得稳一点就不跑。打起来很简单：尽快听牌，听口越宽越好。','混子补成一对将。'],
+'shanxi-count-the-pips':['山西扣点点','胡哪张牌，就按那张牌的点数算分：胡9得9分，字牌算10分。必须先报听，一般要听6点以上才能胡。没有报听就放炮，要一个人付三家的钱。','从最后一张牌倒着想。把大牌留作听口，例如七八、八九，或者一对字牌，小牌先凑成面子。报听还能保护自己，万一放炮，由三家分担。','七八搭子可以胡六或九，胡九得分更多。'],
+'xi-an':['西安麻将','可以选择的规则很多。常见的有红中当癞子、只能自摸（只炸不胡）、必须二五八做将，还可以下最多四个“炮子”来加注。','先问清楚开了哪些规则，差别很大。红中是癞子，就一张也别浪费；要求二五八将，就留好二、五、八。','红中补成顺子，再用一对八万做将，最严格的桌子也能胡。'],
+'harbin':['哈尔滨麻将','三门花色加四张红中。听牌前必须先开门，还要有幺九、有刻子、有顺子，至少两门花色。红中可以代替幺九。听牌后还能胡暗藏的宝牌，但只能自己摸到。','从第一轮起就逐项对照：早点开门，留住幺九，找一副刻子。凑够了就赶快报听，因为听牌以后宝牌才有用。胡顺子中间那张叫“夹胡”，可以加倍。','幺九、刻子、顺子齐全，也不止一门花色，条件都够了。'],
+'shenyang':['沈阳麻将','也要逐项凑够条件：三门花色齐全，有幺九或字牌，要开门，还要有刻子。许多桌可以用一对箭牌代替刻子。全是刻子的“飘”分值很高。','清一色往往不能胡，不要不知不觉做成一门。刻子既满足条件又能得分，所以对子很宝贵。只听一张牌，还有小额加分。','三门齐全，有幺九，也有刻子。'],
+'singapore':['新加坡麻将']};
+const CZ={
+'guobiao-the-competition-game':[['花龙','平和'],'总番数','点炮：放炮者付8 + 10 = 18分，另外两家各付8分，共34分。自摸多算1番，三家各付8 + 11 = 19分，共57分。','混一色、碰碰和各6番；清一色、七对各24番；大三元、十三幺各88番。花牌每张1番，要够了8番起和才加上去。'],
+'sichuan-blood-battle':[['对对胡'],'1番，翻一次','点炮时只由放炮者付2分。许多桌自摸加1番，还在场的各家各付4分。','平胡0番；清一色2番；七对2番；每有一根（四张相同的牌）加1番。通常3番封顶，即8分。杠另外算：暗杠每家2分，补杠每家1分，直杠由放杠的人付2分。'],
+'sichuan-blood-river':[['第一次胡，点炮','第二次胡，自摸：三家各2分','第三次胡，自摸'],'一手平胡总共收到','番数与血战到底相同，但锁定的手牌每胡一次，就再收一次钱。','所以听口宽，比牌型漂亮更有用。'],
+'guiyang-catch-the-chicken':[['平胡','三只幺鸡（一条），每只1分','三只乌骨鸡（八筒），每只2分'],'合计','自摸时三家各付10分。光是鸡就抵得上九手平胡。','大对子5分；七对7分；清一色10分。杠叫作“豆”，也要加进去。各桌的分值差别很大。'],
+'guangdong-chicken-and-common':[['鸡胡'],'0番，不翻倍','只有1分，是最小的胡牌。自摸加1番，变成三家各付2分。','平胡1番；碰碰胡2番；混一色2番；清一色4番；每副箭刻或本位风刻加1番。通常3番爆胡，即8分。'],
+'guangdong-push-down':[['自摸底分','中马两匹，每匹2分'],'每家付','三家都付，共收18分。','暗杠每家2分；补杠每家1分；放杠由放杠的人付3分。马的号码按座位对应：1、5、9归庄家，2、6归下家，3、7归对家，4、8归上家。'],
+'hong-kong-old-style':[['混一色'],'3番，按常见番数表','按一种常见算法，点炮由放炮者一人付32分。自摸加1番，底数升到16分，三家各付32分。','平糊1番；无花1番；箭刻、门风刻、圈风刻各1番；对对糊3番；清一色7番。番数对应的底数：3番8分，4番16分，再往上各表不同。'],
+'changsha':[['小胡','有庄家在内','中一只鸟'],'放炮者付','这里假设是庄家放炮。如果双方都不是庄家，又没有中鸟，同一手牌只付1分。','每种大胡6分，可以相加：清一色碰碰胡是12分。中两只鸟就×4。'],
+'wuhan-red-dragon-wild-kong':[['小胡底分','开口','打出一张红中（红中杠）','自摸'],'每家付','三家都付，共收24分。如果是点炮，就改为放炮者那一份翻倍。','大胡底分10分；没拿癞子代替别的牌（硬胡）×2；明杠×2；暗杠×4；打出癞子（癞子杠）×2或×4。这手牌用了癞子，所以不算硬胡。'],
+'xiangyang-stuck-five-star':[['底分','卡五星','亮倒'],'合计','点炮由放炮者付4分，自摸则另外两家各付4分。','碰碰胡×2；清一色×4；七对×4；四张相同的牌分在不同面子里，其中刻子是碰出来的叫明四归×2，在手里的叫暗四归×4。常见×8封顶。'],
+'shanghai-knock-mahjong':[['约定的底花','两张花牌','东风刻，算一花','混碰，2番'],'4花 × 4','点炮由放炮者付16分，自摸则三家各付16分。','门清、碰碰胡、混一色各1番；清一色2番；清碰3番。勒子可能定在20分。'],
+'hangzhou':[['爆头，第一家闲家付','第二家闲家付','庄家付'],'共收到','如果是庄家胡，三家都按庄家的标准各付6分，共18分。','普通自摸1分，与庄家之间算3分。先财飘再胡又翻一倍，是4分，与庄家之间算12分。连庄还可能再往上加。'],
+'fuzhou-sixteen-tile':[['底分','一张金','四张花牌或字牌'],'合计','点炮也是三家各付8分，共24分。自摸翻倍，三家各付16分，共48分。','明杠加1；暗杠加2；每次连庄加2。再乘特殊胡法：三金倒×3，金雀×4，抢金×5。有些桌的加分大得多。'],
+'beijing':[['一条龙','门清'],'3番，翻三次','庄家无论胡牌还是付钱，一般都算双份。许多桌由放炮者把另外两家的也付了。','捉五魁1番；七小对2番；清一色3番或更多。北京各桌的番数差别很大，要先问清楚。'],
+'tianjin':[['龙','捉五','素，没用混儿'],'每家付','只能自摸，三家都付，共收42分。如果是杠开，再翻一倍，每家付28分。','提溜1分；混吊2分；混儿用在本位上的本混龙8分。杠钱无论谁胡都要付。'],
+'zhengzhou':[['底分','你下跑','这一家下跑'],'这一家付','每家按自己下的跑分别算。如果另外两家分别跑0和3，就各付3分和6分，你一共收13分。','你或付钱的一家是庄家时，有些桌再加1分。杠另外算，也可能把跑加进去，叫杠跑。'],
+'shanxi-count-the-pips':[['胡的是九筒'],'得分','如果放炮的人已经报听，三家各付9分；没有报听，就由放炮者一人付足27分。自摸翻倍，每家18分，共54分。','字牌算10分。清一色、七对和一条龙，分数都翻倍。'],
+'xi-an':[['底分','你的炮子','放炮者的炮子'],'放炮者付','自摸时各家的一份都翻倍，所以这一家要付8分。','暗杠每家2分；明杠每家1分。有些桌胡二、五、八，或用二五八做将，还要翻倍。'],
+'harbin':[['自摸','夹胡，胡的是四、五、六中间的五'],'每家付','三家都付，共收12分。如果是点炮，而放炮的人还没听牌，就要连另外两家的也一起付。','平胡1分；摸宝3分；宝牌正好又是夹胡的那张，叫宝中宝，12分。杠一般不算分。'],
+'shenyang':[['自摸','夹胡，胡的是三、四、五中间的四'],'2番，翻两次','两家各付4分。庄家多1番，付8分，共收16分。','飘胡3番；箭刻1番；明杠1番；暗杠2番；允许闭门胡的桌子，闭门1番。'],
+'singapore':[['混一色','猫'],'3台，翻三次','点炮：放炮者付16分，另外两家各付8分，共32分。自摸则三家各付16分，共48分。','如果东风是你的门风或圈风，就是4台，付的钱全部翻倍。']};
+const FZ=['全部','不能吃','以自摸为主','有癞子','没有字牌','必须报听','胡牌条件严格','胡后继续打'];
+const SZ=['国标：概要与付分','国标：2006年规则书','国标：番种表','国标：1998年试行规则','四川：规则与打法','四川：国际麻将联盟简介','四川：血战与定缺','贵阳：捉鸡','广东：鸡平胡','广东：规则概览','香港：番数计算','长沙：规则','武汉：入门指南','襄阳：卡五星','上海：规则','杭州：本地规则','福州：规则','北京：规则','天津：规则','郑州：规则','山西：扣点点','西安：规则','哈尔滨：规则','新加坡：算台指南','新加坡：付钱与包','新加坡：社交赌博法规','新加坡：付钱表','新加坡：速查表','四川：2016年比赛计分','广东推倒胡：算分','香港：番数与付钱表','长沙：算分','襄阳：倍数','上海：花与番的算法','贵阳：算分','北京：番数表','沈阳：番数表','沈阳：规则'];
 const F=[['','All games'],['nochow','No chow (吃)'],['self','Self-draw (自摸) led'],['wild','Has a wild (癞子)'],['suits','No honours (字牌)'],['declare','Must declare ready (报听)'],['gate','Strict winning condition'],['on','Play continues after a win']];
+const suits=g=>`<strong>${t('Playstyles that suit it: ','适合的打法：')}</strong>${fit(g)}`;
 const total=D.flatMap(d=>d[1]).length;
-const show=f=>{let n=0;$('list').innerHTML=D.map(([a,g])=>{const v=g.filter(x=>!f||x[6].split(' ').includes(f));n+=v.length;return v.length?`<div class="area"><h3>${a}</h3><div class="grid">${v.map(x=>`<article id="${slug(x[0])}"><h3>${x[0]}</h3><p class="zh">${x[1]}</p><dl class="facts"><div><dt>Tiles</dt><dd>${x[2]}</dd></div><div><dt>Chow (吃)</dt><dd>${x[3]}</dd></div><div><dt>Win on discard (点炮)</dt><dd>${x[4]}</dd></div><div><dt>Wild (癞子)</dt><dd>${x[5]}</dd></div></dl><p>${x[7]}</p><p><strong>How to play it.</strong> ${x[8]}</p><div class="hand">${hand(x[9])}</div><p class="cap">${x[10]}</p>${bill(slug(x[0]))}<p class="fit"><strong>Playstyles that suit it:</strong> ${fit(slug(x[0]))}</p></article>`).join('')}</div></div>`:''}).join('');
-$('n').textContent=f?`Showing ${n} of ${total} games.`:`Showing all ${total} games.`;for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.f==f)};
-$('chips').innerHTML=F.map(([k,t])=>`<button type="button" id="f-${k||'all'}" data-f="${k}">${t}</button>`).join('');
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.f)});show('');
+const show=f=>{cur=f;let n=0;$('list').innerHTML=D.map(([a,g])=>{const v=g.filter(x=>!f||x[6].split(' ').includes(f));n+=v.length;return v.length?`<div class="area"><h3>${t(a,AZ[a])}</h3><div class="grid">${v.map(x=>{const g=slug(x[0]),z=DZ[g];return`<article id="${g}"><h3>${t(x[0],z[0])}</h3><p class="zh">${t(x[1],x[0])}</p><dl class="facts"><div><dt>${t('Tiles','张数')}</dt><dd>${x[2]}</dd></div><div><dt>${t('Chow (吃)','吃牌')}</dt><dd>${t(x[3],VZ[x[3]])}</dd></div><div><dt>${t('Win on discard (点炮)','点炮胡')}</dt><dd>${t(x[4],VZ[x[4]])}</dd></div><div><dt>${t('Wild (癞子)','癞子')}</dt><dd>${t(x[5],WZ[x[5]])}</dd></div></dl><p>${t(x[7],z[1])}</p><p><strong>${t('How to play it. ','打法：')}</strong>${t(x[8],z[2])}</p><div class="hand">${hand(x[9])}</div><p class="cap">${t(x[10],z[3])}</p>${bill(g)}<p class="fit">${suits(g)}</p></article>`}).join('')}</div></div>`:''}).join('');
+$('n').textContent=f?t(`Showing ${n} of ${total} games.`,`显示${total}种中的${n}种。`):t(`Showing all ${total} games.`,`显示全部${total}种。`);for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.f==f)};
+const chips=()=>{$('chips').innerHTML=F.map(([k,n],i)=>`<button type="button" id="f-${k||'all'}" data-f="${k}">${t(n,FZ[i])}</button>`).join('')};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.f)});
 
-$('an').innerHTML=[['cat+rat','Cat (猫) catches rat (鼠)','Hold both and every opponent pays you at once, before anyone wins.'],['rooster+centipede','Rooster (鸡) catches centipede (蜈蚣)','The second instant-payment pair. Each animal is also worth one tai if you win.']].map(([g,h,t])=>`<div>${set(g)}<h3 style="margin:12px 0 0">${h}</h3><p style="margin-top:4px">${t}</p></div>`).join('');
-$('tai').innerHTML=[['Each animal tile (动物牌)',1],['Flower or season (花牌) matching your seat',1],['Dragon (箭牌) triplet (刻子)',1],['Triplet (刻子) of your seat wind (门风) or the round’s wind (圈风)',1],['Ping hu with bonus tiles (臭平胡)',1],['Half flush (混一色), one suit plus honours (字牌)',2],['All triplets (碰碰胡)',2],['Ping hu with no bonus tiles (平胡)',4],['Full flush (清一色), one suit only',4],['All honours (字一色), or thirteen orphans (十三幺)',5]].map(([t,n])=>`<li>${t}<span style="width:${20+n*16}%">${n==5?'Limit':n+' tai'}</span></li>`).join('');
-$('pay').innerHTML=[1,2,3,4,5].map(n=>{const b=2**n;return`<tr><td>${n} tai</td><td>${2*b}</td><td>${b}</td><td>${2*b}</td></tr>`}).join('');
-$('sgfit').innerHTML='<strong>Playstyles that suit it:</strong> '+fit('singapore');
+/* everything the script writes, in the current language */
+const draw=()=>{chips();show(cur);
+
+$('rack').innerHTML=[['234m',1],['456p',1],['888s',2],['C+C+C',2],['99p',0]].map(([g,n])=>`<figure>${set(g)}<figcaption>${t(['Pair (将)','Run (顺子)','Triplet (刻子)'],['将','顺子','刻子'])[n]}</figcaption></figure>`).join('');
+$('suits').innerHTML=[['Characters, wàn 万','123456789m','The number sits above 萬, “ten thousand”.','万子','上面是数字，下面是“萬”字。'],['Dots, tǒng 筒','123456789p','Also called circles, or bǐng 饼.','筒子','也叫饼子。'],['Bamboo, tiáo 条','123456789s','The 1 is a bird, nicknamed yāojī 幺鸡, the “little chicken”.','条子','也叫索子。一条画的是鸟，俗称“幺鸡”。'],['Winds and dragons','E+S+W+N+C+F+B','Together called honours (字牌). They never form runs (顺子), only triplets (刻子) or pairs (对子).','风牌和箭牌','合称字牌。不能组成顺子，只能做刻子或对子。']].map(([a,b,c,d,e])=>`<div><h3>${t(a,d)}</h3>${set(b)}<p>${t(c,e)}</p></div>`).join('');
+$('an').innerHTML=t([['cat+rat','Cat (猫) catches rat (鼠)','Hold both and every opponent pays you at once, before anyone wins.'],['rooster+centipede','Rooster (鸡) catches centipede (蜈蚣)','The second instant-payment pair. Each animal is also worth one tai if you win.']],[['cat+rat','猫捉老鼠','两张都到手，三家当场付钱，不必等人胡牌。'],['rooster+centipede','公鸡捉蜈蚣','另一对当场收钱的动物。胡牌时，每张动物牌还算一台。']]).map(([g,h,t])=>`<div>${set(g)}<h3 style="margin:12px 0 0">${h}</h3><p style="margin-top:4px">${t}</p></div>`).join('');
+$('tai').innerHTML=t([['Each animal tile (动物牌)',1],['Flower or season (花牌) matching your seat',1],['Dragon (箭牌) triplet (刻子)',1],['Triplet (刻子) of your seat wind (门风) or the round’s wind (圈风)',1],['Ping hu with bonus tiles (臭平胡)',1],['Half flush (混一色), one suit plus honours (字牌)',2],['All triplets (碰碰胡)',2],['Ping hu with no bonus tiles (平胡)',4],['Full flush (清一色), one suit only',4],['All honours (字一色), or thirteen orphans (十三幺)',5]],[['每张动物牌',1],['与门风相符的花牌',1],['箭刻',1],['门风刻或圈风刻',1],['有花或动物的平胡（臭平胡）',1],['混一色',2],['碰碰胡',2],['没有花和动物的平胡',4],['清一色',4],['字一色、十三幺',5]]).map(([l,n])=>`<li>${l}<span style="width:${20+n*16}%">${n==5?t('Limit','封顶'):n+t(' tai','台')}</span></li>`).join('');
+$('pay').innerHTML=[1,2,3,4,5].map(n=>{const b=2**n;return`<tr><td>${n}${t(' tai','台')}</td><td>${2*b}</td><td>${b}</td><td>${2*b}</td></tr>`}).join('');
+$('sgfit').innerHTML=suits('singapore');
 $('sgbill').innerHTML=bill('singapore');
 $('h1').innerHTML=hand('234m 567m 345p 678*s 22s');$('h2').innerHTML=hand('cat* 123p 555p 789p E+E+E 44p');
 
-$('dbl').innerHTML=[0,1,2,3,4,5].map(n=>`<li>${n} fan<div><span style="width:${2**n/32*88}%"></span>${2**n}</div></li>`).join('');
-$('cmp').innerHTML=[['All runs (平胡)',2,0,1,1,'1 or 4'],['All triplets (碰碰胡)',6,1,2,3,2],['Half flush (混一色)',6,'n/a',2,3,2],['Full flush (清一色)',24,2,4,7,4],['Self-draw (自摸)',1,'+1','+1','+1','pays more'],['Minimum to win (起胡)',8,0,0,'often 3','often 1'],['Cap (封顶)','none','often 3','often 3','varies','often 5']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
-$('sg').innerHTML=[
+$('dbl').innerHTML=[0,1,2,3,4,5].map(n=>`<li>${n}${t(' fan','番')}<div><span style="width:${2**n/32*88}%"></span>${2**n}</div></li>`).join('');
+$('cmp').innerHTML=t([['All runs (平胡)',2,0,1,1,'1 or 4'],['All triplets (碰碰胡)',6,1,2,3,2],['Half flush (混一色)',6,'n/a',2,3,2],['Full flush (清一色)',24,2,4,7,4],['Self-draw (自摸)',1,'+1','+1','+1','pays more'],['Minimum to win (起胡)',8,0,0,'often 3','often 1'],['Cap (封顶)','none','often 3','often 3','varies','often 5']],[['平胡',2,0,1,1,'1或4'],['碰碰胡',6,1,2,3,2],['混一色',6,'无',2,3,2],['清一色',24,2,4,7,4],['自摸',1,'+1','+1','+1','付得更多'],['起胡',8,0,0,'常见3','常见1'],['封顶','没有','常见3','常见3','各桌不同','常见5']]).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('sg').innerHTML=t([
 ['The sprinter','速胡 sùhú, quick win','Takes the first valid win, however small, and calls whenever it saves a turn.','','High minimums (起胡). In Guobiao, a fast hand worth 5 points is worth nothing.','Get ready (听牌) yourself. You cannot outbuild someone who ends hands in eight turns.'],
 ['The builder','做大牌 zuò dàpái, making big hands','Gives up speed for flushes (清一色), all triplets (碰碰胡) or seven pairs (七对). Wins rarely, but one win can cover several losses.','','Low caps (封顶), which cut the reward while leaving the risk.','Watch for one suit missing from their discards, then hold that suit back.'],
 ['The closed hand','门清 ménqīng, clean door','Calls nothing, hides everything and keeps every option open. Opponents see only discards.','Also seven-pair (七对) hands anywhere','Harbin, Wuhan and Shenyang, where you must open to win.','Read the order of their discards. Middle tiles thrown early suggest a hand close to ready (听牌).'],
@@ -318,26 +386,50 @@ $('sg').innerHTML=[
 ['The defender','防守 fángshǒu, guarding','Tries never to throw the winning tile (点炮), breaking up a poor hand to discard only familiar ones (熟张).','','Tianjin and other self-draw (自摸) games, where there is nothing to defend against.','Do not wait for a mistake. Widen your wait (听口) and win by self-draw.'],
 ['The kong hunter','赌杠 dǔ gàng, gambling on kongs','Collects fours and wild tiles (癞子) for immediate payments and extra draws, sometimes ahead of winning.','','Adding a tile to an exposed pong (碰) can be robbed (抢杠胡) by a player waiting on it.','Discard live pairs (对子) early, before they become a third and fourth tile.'],
 ['The reader','看牌 kàn pái, reading the table','Starts neutral, counts what is visible and picks attack or defence by about the sixth to eighth discard.','Everywhere, and the style worth growing into','Slow decisions, and overthinking a cheap hand.','Vary your discard order so that your hand tells no clear story.']
-].map(([a,z,d,b,w,c],i)=>{const k=Object.keys(T)[i],l=games.filter(g=>U[g[0]].split(' ').includes(k)).map(g=>`<a href="#${g[0]}">${g[1]}</a>`).join(', ');return`<div id="style-${k}"><h3>${a}</h3><p class="zh">${z}</p><p>${d}</p><dl><div><dt>Suits</dt><dd>${l}${l&&b?'. ':''}${b}</dd></div><div><dt>Struggles with</dt><dd>${w}</dd></div><div><dt>How to beat it</dt><dd>${c}</dd></div></dl></div>`}).join('')+`<div><h3>A warning about safe tiles</h3><p style="margin-top:8px">If you learnt Japanese riichi, unlearn one habit. Most Chinese rules have no furiten (振听), so a player may win on a tile they discarded earlier. The safest throw is the tile someone else has just discarded without being called, because nobody has changed their hand since.</p></div>`;
+],[
+['速胡型','The sprinter','能胡就先胡，牌小也不嫌。只要能少等一轮，就吃碰。','','起胡番数高的桌子。国标里，5番的快牌一文不值。','自己也要赶快听牌。对手八轮就能胡，慢慢做大牌是来不及的。'],
+['做大牌型','The builder','放弃速度，追求清一色、碰碰胡或七对。胡得少，但胡一次可以抵回好几次输的。','','封顶低的桌子，风险照样有，回报却少了。','看对方一直不打哪一门花色，那一门的牌就扣住不放。'],
+['门清型','The closed hand','不吃不碰，不露底牌，保留所有变化。对手只能看到你打出的牌。','到处都可以做的七对也属于这一类','哈尔滨、武汉和沈阳，那里一定要开门或开口才能胡。','留意对方打牌的先后。很早就打中张，多半快要听牌了。'],
+['碰碰型','The pressure player','积极开碰，让别人少摸牌，自己掌握主动，给对手压力。对子就是本钱。','','手里剩的牌少，防守和改变牌型的余地都小。','别再喂牌。没露过面的牌扣住，桌上已经有的才打。'],
+['防守型','The defender','尽量不放炮。牌不好就拆牌，只打熟张。','','天津这类只能自摸的麻将，根本没有炮可防。','别等对方出错。把听口做宽，靠自摸赢。'],
+['赌杠型','The kong hunter','专门收集四张相同的牌和癞子，图的是当场收钱和多摸一张，有时比胡牌还要紧。','','把碰过的牌补成杠时，可能被正好听这张的人抢杠胡。','生张的对子要趁早打，别等对方摸到第三、第四张。'],
+['看牌型','The reader','开局不定方向，先数看得见的牌，大约到第六至第八张时，再决定进攻还是防守。','哪里都适合，值得慢慢练','决定太慢，小牌也想得太多。','变换打牌的次序，别让人看出你在做什么。']
+]).map(([a,z,d,b,w,c],i)=>{const k=Object.keys(T)[i],l=games.filter(g=>U[g[0]].split(' ').includes(k)).map(g=>`<a href="#${g[0]}">${gname(...g)}</a>`).join(sep());return`<div id="style-${k}"><h3>${a}</h3><p class="zh">${z}</p><p>${d}</p><dl><div><dt>${t('Suits','适合')}</dt><dd>${l}${l&&b?t('. ','。'):''}${b}</dd></div><div><dt>${t('Struggles with','弱点')}</dt><dd>${w}</dd></div><div><dt>${t('How to beat it','怎样对付')}</dt><dd>${c}</dd></div></dl></div>`}).join('')+t(`<div><h3>A warning about safe tiles</h3><p style="margin-top:8px">If you learnt Japanese riichi, unlearn one habit. Most Chinese rules have no furiten (振听), so a player may win on a tile they discarded earlier. The safest throw is the tile someone else has just discarded without being called, because nobody has changed their hand since.</p></div>`,`<div><h3>安全牌要小心</h3><p style="margin-top:8px">学过日本麻将的人要改掉一个习惯。中国麻将大多没有“振听”，自己打过的牌照样可以胡。最安全的是别人刚打出、又没人要的那张，因为这之后还没有人换过牌。</p></div>`);
 
 $('eh').innerHTML=hand('22346789m 5567p 45s');
-$('plans').innerHTML=[
+$('plans').innerHTML=t([
 ['9m','Sprinter, where chows are allowed','Two runs (顺子) and most of a third are done. The 9 of characters does the least work, so throw it and keep the 4-5 of bamboo open at both ends.','20','useful tiles, and one draw from ready (听牌)'],
 ['2m','Defender, when someone has just thrown a 2 of characters','Follow them with your spare 2. It is just as fast as the 9 here, so the safety costs nothing. Ties like this are where good defence hides.','20','useful tiles, and one draw from ready (听牌)'],
 ['4s','Sichuan, abandoning a suit','Bamboo is your shortest suit, so both tiles must go, even though they were your best shape. Name it at the start and clear it at once.','2','draws from ready (听牌), using two suits'],
 ['5s','Builder, chasing a full flush','Eight characters look tempting, and a full flush (清一色) scores 24 in Guobiao. The hand is still far off, so commit only early in the wall (牌墙).','4','draws from ready (听牌) as a full flush']
-].map(([t,h,p,n,l])=>`<li>${tile(t)}<div><h3>${h}</h3><p style="margin-top:4px">${p}</p></div><div class="num"><b>${n}</b>${l}</div></li>`).join('');
+],[
+['9m','速胡型：可以吃牌的桌子','已经有两副顺子，第三副也差不多了。九万用处最小，先打掉它，留住四、五条两头等牌。','20','张有效牌，差一张就听牌'],
+['2m','防守型：有人刚打过二万','跟着打出多余的二万。这里打二万和打九万一样快，求安全不必付出代价。好的防守就藏在这种两可的地方。','20','张有效牌，差一张就听牌'],
+['4s','四川麻将：打缺一门','条子最少，两张都要打掉，尽管这是最好的搭子。一开始就定缺，马上打完。','2','张才能听牌，只用两门花色'],
+['5s','做大牌型：追清一色','手里有八张万子，很有吸引力，清一色在国标里值24番。但还差得远，只有在牌墙还剩很多时才值得做。','4','张才能听清一色']
+]).map(([c,h,p,n,l])=>`<li>${tile(c)}<div><h3>${h}</h3><p style="margin-top:4px">${p}</p></div><div class="num"><b>${n}</b>${l}</div></li>`).join('');
 
-$('askl').innerHTML=[['能吃吗？','Néng chī ma?','Can we chow?'],['能点炮吗？','Néng diǎnpào ma?','Can you win from a discard?'],['有癞子吗？','Yǒu làizi ma?','Is there a wild tile?'],['几番起胡？','Jǐ fān qǐ hú?','What is the minimum to win?'],['要报听吗？','Yào bàotīng ma?','Must I declare when I am ready?'],['杠怎么算？','Gàng zěnme suàn?','How are kongs paid?'],['可以一炮多响吗？','Kěyǐ yí pào duō xiǎng ma?','Can one discard give several winners?'],['封顶多少？','Fēngdǐng duōshao?','What is the cap?']].map(([z,p,e])=>`<div><p class="zh">${z}</p><i>${p}</i><p><strong>${e}</strong></p></div>`).join('');
+$('askl').innerHTML=[['能吃吗？','Néng chī ma?','Can we chow?','不能吃的话，对子更值钱。'],['能点炮吗？','Néng diǎnpào ma?','Can you win from a discard?','也要问是放炮者一人付，还是三家都付。'],['有癞子吗？','Yǒu làizi ma?','Is there a wild tile?','也要问是哪一张，不用癞子有没有加分。'],['几番起胡？','Jǐ fān qǐ hú?','What is the minimum to win?','不够番数，牌凑齐了也不能胡。'],['要报听吗？','Yào bàotīng ma?','Must I declare when I am ready?','报听之后，手牌通常不能再换。'],['杠怎么算？','Gàng zěnme suàn?','How are kongs paid?','明杠、暗杠和补杠的分值往往不同。'],['可以一炮多响吗？','Kěyǐ yí pào duō xiǎng ma?','Can one discard give several winners?','可以的话，放一炮可能要付几家。'],['封顶多少？','Fēngdǐng duōshao?','What is the cap?','封顶越低，越不值得做大牌。']].map(([z,p,e,w])=>`<div><p class="zh">${z}</p>${t(`<i>${p}</i><p><strong>${e}</strong></p>`,`<p>${w}</p>`)}</div>`).join('');
 
-$('src').innerHTML=[['Guobiao: overview and payments','https://mahjongo.com/chinese'],['Guobiao: 2006 rulebook','https://mahjong.dk/hubfs/Mahjong%20documents/MCR/MCR_Rulebook_2006.pdf'],['Guobiao: table of patterns','https://mahjongo.com/zh/chinese/fan'],['Guobiao: 1998 trial rules','https://www.bilibili.com/opus/1193442755832971266'],['Sichuan: rules and play','https://zhuanlan.zhihu.com/p/22612168'],['Sichuan: Mahjong International League brief','https://mahjong-mil.org/wp-content/uploads/2024/08/Brief_Introduction_to_Bloody_Mahjong-1.pdf'],['Sichuan: blood battle and void suit','https://mjlab.app/docs/sichuan'],['Guiyang: catch-the-chicken','https://zhuanlan.zhihu.com/p/681755067'],['Guangdong: chicken-and-common','https://baike.baidu.com/item/%E9%B8%A1%E5%B9%B3%E8%83%A1/107367'],['Guangdong: rules overview','https://m.maigoo.com/goomai/171623.html'],['Hong Kong: scoring','https://en.wikipedia.org/wiki/Hong_Kong_mahjong_scoring_rules'],['Changsha: rules','https://zhuanlan.zhihu.com/p/608786329'],['Wuhan: beginner’s guide','https://zhuanlan.zhihu.com/p/537567818'],['Xiangyang: stuck five-star','http://www.0710yx.com/Documents/Game/kawuxing.aspx'],['Shanghai: rules','https://baike.baidu.com/item/%E4%B8%8A%E6%B5%B7%E9%BA%BB%E5%B0%86/1688864'],['Hangzhou: local rules','https://kknews.cc/zh-sg/news/6ovyxov.html'],['Fuzhou: rules','https://zh.wikipedia.org/zh-cn/%E7%A6%8F%E5%B7%9E%E9%BA%BB%E9%9B%80'],['Beijing: rules','https://zh.wikipedia.org/zh-hans/%E5%8C%97%E4%BA%AC%E9%BA%BB%E5%B0%87'],['Tianjin: rules','https://tjmj.sourceforge.net/rules.html'],['Zhengzhou: rules','https://baike.baidu.com/item/%E9%83%91%E5%B7%9E%E9%BA%BB%E5%B0%86/2197129'],['Shanxi: count-the-pips','https://www.dtgames.cn/gonglue/109.html'],['Xi\'an: rules','https://www.dtgames.cn/gonglue/66.html'],['Harbin: rules','https://baike.baidu.com/item/%E5%93%88%E5%B0%94%E6%BB%A8%E9%BA%BB%E5%B0%86/3862992'],['Singapore: scoring guide','https://singaporemahjongclub.com/scoring-guide'],['Singapore: payments and bao','https://github.com/choonang-lab/singapore-mahjong-tutor/blob/main/docs/singapore-mahjong-rules.md'],['Singapore: law on social gambling','https://mothership.sg/2022/07/social-gambling-singapore-legal'],['Singapore: payout table','https://gambiter.com/mahjong/Singaporean_mahjong_scoring_rules.html'],['Singapore: reference sheet','http://www.mahjongpictureguide.com/pdf/Singaporean-Reference.pdf'],['Sichuan: 2016 tournament scoring','https://majiang.qq.com/webplat/info/news_version3/7207/25932/25972/m16557/201611/523252.shtml'],['Guangdong push-down: scoring','https://hi8.com/g/guangdongmajiang'],['Hong Kong: faan and payment chart','https://www.mahjonggame.hk/learn/hk-mahjong/scoring'],['Changsha: scoring','https://hi8.com/g/changshamajiang'],['Xiangyang: multipliers','https://doublewin.me/guides/mahjong-kwx'],['Shanghai: flower and fan scoring','https://hi8.com/g/shanghaimajiang'],['Guiyang: scoring','https://www.sohu.com/a/781691391_121894852'],['Beijing: fan table','https://www.ourgame.com/game/game-intro-new/h2g/bjmj_003.html'],['Shenyang: fan table','http://www.pkgame.com/news.php?ac=ShowGameInfo&nid=100'],['Shenyang: rules','https://jingyan.baidu.com/article/f25ef25414eeea482d1b8267.html']].map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('');
+$('src').innerHTML=[['Guobiao: overview and payments','https://mahjongo.com/chinese'],['Guobiao: 2006 rulebook','https://mahjong.dk/hubfs/Mahjong%20documents/MCR/MCR_Rulebook_2006.pdf'],['Guobiao: table of patterns','https://mahjongo.com/zh/chinese/fan'],['Guobiao: 1998 trial rules','https://www.bilibili.com/opus/1193442755832971266'],['Sichuan: rules and play','https://zhuanlan.zhihu.com/p/22612168'],['Sichuan: Mahjong International League brief','https://mahjong-mil.org/wp-content/uploads/2024/08/Brief_Introduction_to_Bloody_Mahjong-1.pdf'],['Sichuan: blood battle and void suit','https://mjlab.app/docs/sichuan'],['Guiyang: catch-the-chicken','https://zhuanlan.zhihu.com/p/681755067'],['Guangdong: chicken-and-common','https://baike.baidu.com/item/%E9%B8%A1%E5%B9%B3%E8%83%A1/107367'],['Guangdong: rules overview','https://m.maigoo.com/goomai/171623.html'],['Hong Kong: scoring','https://en.wikipedia.org/wiki/Hong_Kong_mahjong_scoring_rules'],['Changsha: rules','https://zhuanlan.zhihu.com/p/608786329'],['Wuhan: beginner’s guide','https://zhuanlan.zhihu.com/p/537567818'],['Xiangyang: stuck five-star','http://www.0710yx.com/Documents/Game/kawuxing.aspx'],['Shanghai: rules','https://baike.baidu.com/item/%E4%B8%8A%E6%B5%B7%E9%BA%BB%E5%B0%86/1688864'],['Hangzhou: local rules','https://kknews.cc/zh-sg/news/6ovyxov.html'],['Fuzhou: rules','https://zh.wikipedia.org/zh-cn/%E7%A6%8F%E5%B7%9E%E9%BA%BB%E9%9B%80'],['Beijing: rules','https://zh.wikipedia.org/zh-hans/%E5%8C%97%E4%BA%AC%E9%BA%BB%E5%B0%87'],['Tianjin: rules','https://tjmj.sourceforge.net/rules.html'],['Zhengzhou: rules','https://baike.baidu.com/item/%E9%83%91%E5%B7%9E%E9%BA%BB%E5%B0%86/2197129'],['Shanxi: count-the-pips','https://www.dtgames.cn/gonglue/109.html'],['Xi\'an: rules','https://www.dtgames.cn/gonglue/66.html'],['Harbin: rules','https://baike.baidu.com/item/%E5%93%88%E5%B0%94%E6%BB%A8%E9%BA%BB%E5%B0%86/3862992'],['Singapore: scoring guide','https://singaporemahjongclub.com/scoring-guide'],['Singapore: payments and bao','https://github.com/choonang-lab/singapore-mahjong-tutor/blob/main/docs/singapore-mahjong-rules.md'],['Singapore: law on social gambling','https://mothership.sg/2022/07/social-gambling-singapore-legal'],['Singapore: payout table','https://gambiter.com/mahjong/Singaporean_mahjong_scoring_rules.html'],['Singapore: reference sheet','http://www.mahjongpictureguide.com/pdf/Singaporean-Reference.pdf'],['Sichuan: 2016 tournament scoring','https://majiang.qq.com/webplat/info/news_version3/7207/25932/25972/m16557/201611/523252.shtml'],['Guangdong push-down: scoring','https://hi8.com/g/guangdongmajiang'],['Hong Kong: faan and payment chart','https://www.mahjonggame.hk/learn/hk-mahjong/scoring'],['Changsha: scoring','https://hi8.com/g/changshamajiang'],['Xiangyang: multipliers','https://doublewin.me/guides/mahjong-kwx'],['Shanghai: flower and fan scoring','https://hi8.com/g/shanghaimajiang'],['Guiyang: scoring','https://www.sohu.com/a/781691391_121894852'],['Beijing: fan table','https://www.ourgame.com/game/game-intro-new/h2g/bjmj_003.html'],['Shenyang: fan table','http://www.pkgame.com/news.php?ac=ShowGameInfo&nid=100'],['Shenyang: rules','https://jingyan.baidu.com/article/f25ef25414eeea482d1b8267.html']].map(([n,u],i)=>`<li><a href="${u}">${t(n,SZ[i])}</a></li>`).join('');
 
-const link=(h,t,z)=>`<a href="#${h}">${t}<span lang="zh">${z}</span></a>`;
-$('idx').innerHTML=`<div class="ps"><h3>Playstyles</h3><div>${Object.keys(T).map(k=>link('style-'+k,T[k],TZ[k])).join('')}</div></div>`+D.map(([a,g])=>`<div><h3>${a}</h3><div class="ln">${g.map(x=>link(slug(x[0]),x[0].split(',')[0],x[1].split(' ')[0])).join('')}</div></div>`).join('')+`<div><h3>Beyond China</h3><div class="ln">${link('singapore','Singapore','新加坡麻将')}</div></div>`;
+const link=(h,e,z,l=z)=>`<a href="#${h}">${t(e,l)}<span lang="${t('zh','en')}">${t(z,e)}</span></a>`;
+$('idx').innerHTML=`<div class="ps"><h3>${t('Playstyles','打法')}</h3><div>${Object.keys(T).map(k=>link('style-'+k,T[k],TZ[k],TC[k])).join('')}</div></div>`+D.map(([a,g])=>`<div><h3>${t(a,AZ[a])}</h3><div class="ln">${g.map(x=>link(slug(x[0]),x[0].split(',')[0],x[1].split(' ')[0],DZ[slug(x[0])][0])).join('')}</div></div>`).join('')+`<div><h3>${t('Beyond China','中国以外')}</h3><div class="ln">${link('singapore','Singapore','新加坡麻将')}</div></div>`;
+for(const e of fixed)e.innerHTML=t(EN.get(e),e.dataset.zh);
+document.documentElement.lang=t('en-GB','zh-CN');document.title=t('How China plays mahjong','中国人怎么打麻将');
+$('nav').setAttribute('aria-label',t('Sections','章节'));$('chips').setAttribute('aria-label',t('Filter regional games','筛选各地麻将'));
+for(const b of langs){b.textContent=t('中文','English');b.lang=t('zh-CN','en');b.setAttribute('aria-label',t('切换到中文','Switch to English'))}};
+/* English for the fixed text lives in the markup, Chinese beside it in data-zh */
+const fixed=[...document.querySelectorAll('[data-zh]')],EN=new Map(fixed.map(e=>[e,e.innerHTML])),langs=document.querySelectorAll('.lang');draw();
+/* switch language and keep the same passage under the reader's eyes */
+const marks=()=>[...document.querySelectorAll('h1,h2,h3,h4,p,tr,.five li,.bill li,.tai li,.plans li')];
+for(const b of langs)b.addEventListener('click',()=>{const m=marks(),i=m.findIndex(e=>{const q=e.getBoundingClientRect();return q.height&&q.top>=62}),y=m[i]?.getBoundingClientRect().top;
+zh=!zh;try{localStorage.setItem('mahjong-lang',zh?'zh':'en')}catch{}draw();moved=true;
+if(scrollY>0&&i>=0)scrollBy({top:marks()[i].getBoundingClientRect().top-y,behavior:'instant'});b.focus({preventScroll:true})});
 /* a filtered-out game comes back when something links to it */
 const go=()=>{const id=location.hash.slice(1);if(!id)return;if(!$(id)&&U[id])show('');$(id)?.scrollIntoView()};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(!$(id)&&U[id])show('')});
-let moved=false;for(const t of['wheel','touchstart','keydown','pointerdown'])addEventListener(t,()=>moved=true,{once:true,passive:true});
+for(const t of['wheel','touchstart','keydown','pointerdown'])addEventListener(t,()=>moved=true,{once:true,passive:true});
 addEventListener('hashchange',go);go();document.fonts?.ready.then(()=>{if(!moved)go()});
 /* mark the current section in the bar */
 const ls=[...$('links').children];
