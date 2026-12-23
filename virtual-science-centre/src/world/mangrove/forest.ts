@@ -57,6 +57,10 @@ const _q = new THREE.Quaternion();
 const _p = new THREE.Vector3();
 const _e = new THREE.Euler();
 
+/** How many vertices each batch has been given so far: the low quality level stops drawing part way through. */
+const given = new WeakMap<Batch, number>();
+const note = (b: Batch, g: THREE.BufferGeometry): void => void given.set(b, (given.get(b) ?? 0) + (g.index ? g.index.count : g.attributes.position.count));
+
 /** A tapered limb from a to b. */
 function limb(b: Batch, a: THREE.Vector3, c: THREE.Vector3, r0: number, r1: number, colour: THREE.ColorRepresentation, foot: number, sides = 5): void {
   const d = c.clone().sub(a);
@@ -64,6 +68,7 @@ function limb(b: Batch, a: THREE.Vector3, c: THREE.Vector3, r0: number, r1: numb
   const g = scaleUV(new THREE.CylinderGeometry(r1, r0, len, sides, 1, true), 1.5, len / 1.4);
   g.applyQuaternion(_q.setFromUnitVectors(UP, d.normalize()));
   g.translate((a.x + c.x) / 2, (a.y + c.y) / 2, (a.z + c.z) / 2);
+  note(b, g);
   // dark and wet where the tide reaches
   b.add(g, colour, 'keep', (p, col) => col.multiplyScalar(0.5 + 0.5 * smooth(foot + 0.05, foot + 0.75, p.y)));
 }
@@ -82,6 +87,7 @@ function blob(leaf: Batch, cards: Inst[], R: () => number, x: number, y: number,
     nr.setXYZ(i, _p.x, _p.y, _p.z);
   }
   g.translate(x, y, z);
+  note(leaf, g);
   leaf.add(g, 0xffffff, 'box', (v, c) => {
     const up = smooth(-0.9, 0.7, (v.y - y) / ry);
     c.setRGB(tone * 0.86, tone, tone * 0.74).multiplyScalar(0.42 + 0.58 * up);
@@ -259,20 +265,34 @@ export function buildForest(h: HallCtx): Forest {
     if (fits(x, z, 4.1)) spots.push([x, z, 0.8 + R() * 0.45]);
   }
   const sets = [0, 1].map((i) => ({ bark: new Batch(`mangrove-bark-${i}`, h.mats.bark, { uvScale: 1.4, cast: i === 0 }), leaf: new Batch(`mangrove-leaves-${i}`, h.mats.leafSolid, { uvScale: 1.3, cast: i === 0 }), cards: [] as Inst[] }));
-  spots.forEach(([x, z, s], i) => {
-    // the trees by the boardwalk and three in five of the others are always drawn (and only those cast shadows)
-    const fine = i < NEAR_TREES.length;
-    const set = fine || i % 5 < 3 ? sets[0] : sets[1];
-    tree(set.bark, set.leaf, set.cards, R, x, z, s, fine);
-  });
+  // Three tiers. The trees by the boardwalk and one in five of the others are drawn at every quality level;
+  // two more in five are drawn from medium up, in the same meshes (and only these meshes cast shadows);
+  // the last two in five are a second pair of meshes, drawn from medium up, that cast none.
+  const tier = (i: number): number => (i < NEAR_TREES.length || i % 5 === 0 ? 0 : i % 5 < 3 ? 1 : 2);
+  const core = { bark: 0, leaf: 0, cards: 0 };
+  for (const t of [0, 1, 2]) {
+    spots.forEach(([x, z, s], i) => {
+      if (tier(i) !== t) return;
+      const set = t < 2 ? sets[0] : sets[1];
+      tree(set.bark, set.leaf, set.cards, R, x, z, s, i < NEAR_TREES.length);
+    });
+    if (t === 0) {
+      core.bark = given.get(sets[0].bark) ?? 0;
+      core.leaf = given.get(sets[0].leaf) ?? 0;
+      core.cards = sets[0].cards.length;
+    }
+  }
   const extra: THREE.Object3D[] = [];
   const cardMeshes: THREE.InstancedMesh[] = [];
+  /** the always-drawn meshes, with how many of their vertices belong to the first tier */
+  const ranged: [THREE.Mesh, number][] = [];
   sets.forEach((set, i) => {
     for (const b of [set.bark, set.leaf]) {
       const mesh = b.build();
       if (!mesh) continue;
       far.add(mesh);
       if (i === 1) extra.push(mesh);
+      else ranged.push([mesh, b === set.bark ? core.bark : core.leaf]);
     }
   });
   // every crown's leaf cards in one mesh; the first are those of the trees that are always drawn
@@ -292,7 +312,6 @@ export function buildForest(h: HallCtx): Forest {
   leaves.frustumCulled = false;
   far.add(leaves);
   cardMeshes.push(leaves);
-  const coreCards = sets[0].cards.length;
 
   /* ---- pencil roots: thin spikes standing out of the mud in patches beside the boardwalk ---- */
   const list: Inst[] = [];
@@ -329,7 +348,8 @@ export function buildForest(h: HallCtx): Forest {
     setQuality(quality) {
       const low = quality.name === 'low';
       for (const o of extra) o.visible = !low;
-      for (const m of cardMeshes) m.count = low ? coreCards : all.length;
+      for (const [mesh, n] of ranged) mesh.geometry.setDrawRange(0, low ? n : Infinity);
+      for (const m of cardMeshes) m.count = low ? core.cards : all.length;
       pencil.count = Math.round((pencil.userData.full as number) * (low ? 0.5 : 1));
     },
   };

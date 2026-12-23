@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { awardBadges } from '../../src/game/badges';
-import { BADGES, CHARACTERS, HALL_DATA, LEVELS, QUESTS, XP } from '../../src/game/data';
+import { BADGES, CHARACTERS, HALL_DATA, LEVELS, QUESTS, VISITS, XP } from '../../src/game/data';
 import { applyEvent, currentStep, questStatus, startQuest } from '../../src/game/quests';
 import { completeStation, report, talk } from '../../src/game/rules';
 import { levelFor } from '../../src/game/xp';
@@ -33,7 +33,8 @@ describe('quest data', () => {
     const people = new Set(CHARACTERS.map((c) => c.id));
     const herbs = new Set<string>(LAYOUT.herbs.map((h) => h.id));
     const gates = new Set<string>(LAYOUT.halls.map((g) => g.id));
-    const pool = { station: stations, talk: people, find: herbs, visit: gates };
+    // a 'visit' step names a hall, or something a hall reports with host.did (a ride, a dive, a find on the reef)
+    const pool = { station: stations, talk: people, find: herbs, visit: new Set([...gates, ...VISITS]) };
     for (const q of QUESTS) {
       expect(people.has(q.giver), q.id).toBe(true);
       if (q.requires) expect(QUESTS.some((x) => x.id === q.requires), q.id).toBe(true);

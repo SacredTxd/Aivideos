@@ -37,6 +37,8 @@ export interface AvatarState {
    * character forward itself; this only moves the limbs and lifts the head.
    */
   swim?: number;
+  /** too far off for the soft shadow at the feet to show: it is left out */
+  distant?: boolean;
 }
 
 export interface Avatar {

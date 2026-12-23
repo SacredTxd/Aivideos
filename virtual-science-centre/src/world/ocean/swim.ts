@@ -172,6 +172,9 @@ export function buildSwim(h: HallCtx): Swim {
       clock = 0;
       last.copy(p);
       phase = 'down';
+      // each dive reports afresh, so a quest taken after an earlier dive can still be done without reloading
+      reached = false;
+      found.clear();
     },
   };
   const climbOut: Interactable = {

@@ -22,6 +22,13 @@
 - Power station, Body hall and Chemistry works: first versions of the halls and their first stations.
 - The student's character can sit on a ride and raise both arms (`player.seat`, `player.armsUp`), and a ride can report itself to the quests (`host.did`).
 - During a station the student's character is hidden when it stands between the camera and the exhibit, and the hint rings go out once the goal is met. The station panel's help line, readings and buttons refresh as the experiment changes.
+- Fun fair: a roller coaster and a drop tower the student boards and watches their own character ride (nothing to operate; a board fills in with the ride's figures afterwards), and three hands-on stalls: the drop timer, the stopping track and the high striker. Uncle Lim's two quests and the Fairground tester badge.
+- Deep sea dock: the diver's swim off the dive platform (to about 18 m, with depth and pressure on screen), and a last quest, "A dive on the reef", with the Reef diver badge. A hall can now list things other than stations for a quest to count (`visits` in its file under `src/game/halls`).
+- Body hall: the reflex ruler and the Punnett square.
+- Power station and Light and sound hall: fixes from an independent science review of their first six stations.
+- What a wall hides is not drawn (`src/world/sight.ts`): from inside a closed hall only what its doorway shows, and from outside nothing that stands wholly behind one. A hall declares its closed buildings as `solids`.
+- A part of the museum more than about 34 m away is drawn as one mesh baked from its walls, roofs and paving (`src/world/far.ts`), instead of one draw call for each material. Name plates, glowing and moving things are left as they are.
+- Characters that are off screen are neither drawn nor animated; shadows are cast only by what is near the student. At low quality distant halls, characters and the Body hall's big models come on nearer to.
 - `SCIENCE-CHECK.md`: for the owner's end check, every invented number, model and departure from the brief, station by station.
 
 ## 0.2.0: class sign-in, leaderboards and phones (22 December 2026)

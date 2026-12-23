@@ -183,9 +183,9 @@ export function createSim(ctx: SimContext): StationSim {
       if (model.solved) return 'Beyond 2F the image is diminished. Between F and 2F it is magnified. Inside F no real image forms: the lens is a magnifying glass.';
       if (model.view === 'eye') {
         if (model.magnifier) return 'An upright, magnified image: a magnifying glass. It is virtual, so it cannot be caught on a screen.';
-        return 'Nothing clear from here. Slide the lit arrow closer to the lens than F, or put the screen back.';
+        return 'From here the lens is not working as a magnifying glass. With the arrow beyond F the image is real and inverted, and you catch it on the screen. Slide the lit arrow closer to the lens than F, or put the screen back.';
       }
-      if (model.u <= LENS.f) return 'This close, no place on the rail gives a sharp picture: the refracted rays spread apart. Tap the eye ring at the end of the rail to look through the lens.';
+      if (model.u <= LENS.f) return 'This close, no place on the rail gives a sharp picture: the refracted rays no longer come together. Tap the eye ring at the end of the rail to look through the lens.';
       if (model.offRail) return 'The rays meet beyond the end of the rail. Slide the lit arrow a little further from the lens.';
       if (model.sharp) {
         const next = FINDS.find((k) => !model.found[k]);

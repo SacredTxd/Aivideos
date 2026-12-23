@@ -253,14 +253,17 @@ export function createSim(ctx: SimContext): StationSim {
 
   const standing = (): string => {
     if (model.stage === 'done') return `Done: ${model.count} fractions collected and matched to their uses, and one more placed on the column.`;
-    if (model.stage === 'ask') {
-      const x = FRACTIONS[model.asked];
-      return `${cap(x.name)} boils ${x.low !== null && x.high !== null ? 'at ' : ''}${boils(x)}. Ride to the level where it comes off the column, and choose it.`;
-    }
+    if (model.stage === 'ask') return 'Ride to the level where it comes off the column, and choose it there.';
     if (view === 'bench') return model.waiting.length ? 'Carry each flask onto its use on the board.' : `Go back to the column and fill more flasks: ${model.count} of at least ${NEED} so far.`;
     if (!model.running) return `Turn the fuel valve wheel on the furnace to heat the crude oil to about ${COLUMN_RUN.furnace} °C.`;
     if (model.count < NEED) return `Ride up the column and open the taps: ${model.count} of at least ${NEED} flasks filled.`;
     return 'Carry your flasks to the sample bench and match each to its use, or fill more first.';
+  };
+
+  /** the last question, about a fraction the student did not collect */
+  const question = (): string => {
+    const x = FRACTIONS[model.asked];
+    return `${cap(x.name)} boils ${x.low !== null && x.high !== null ? 'at ' : ''}${boils(x)}. At which level does it come off the column?`;
   };
 
   return {
@@ -333,7 +336,9 @@ export function createSim(ctx: SimContext): StationSim {
       const here = model.at > 0 ? fractionAt(model.at) : -1;
       const temp = here >= 0 ? Math.round(trayTemp(here, model.heat) / 5) * 5 : 0;
       return [
-        { label: 'Crude oil from the furnace', value: `${model.crude} °C${model.running ? ': boiling, the column is running' : model.valve > 0 ? ': heating up' : ': cold'}` },
+        model.asked >= 0
+          ? { label: 'One more fraction', value: question() }
+          : { label: 'Crude oil from the furnace', value: `${model.crude} °C${model.running ? ': boiling, the column is running' : model.valve > 0 ? ': heating up' : ': cold'}` },
         {
           label: 'Where you are',
           value: here < 0 ? 'On the ground, by the furnace' : `Level ${model.at} of ${N}, at about ${temp} °C${model.collected(here) ? `: ${FRACTIONS[here].name}` : ''}`,

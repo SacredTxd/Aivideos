@@ -240,15 +240,15 @@ export function build(kit: ExhibitKit): Exhibit<FilterRig> {
       c.fillStyle = '#9fe8c0';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.font = `800 30px ${FONT}`;
-      c.fillText(title, x + 160, 40);
+      c.font = `800 38px ${FONT}`;
+      c.fillText(title, x + 160, 42, 308);
       c.fillStyle = '#8aa3ad';
-      c.font = `600 21px ${BODY}`;
-      c.fillText(sub, x + 160, h - 34, 304);
+      c.font = `600 28px ${BODY}`;
+      c.fillText(sub, x + 160, h - 36, 308);
       return x;
     };
     // the clearness meter
-    let x = panel(0, 'CLEARNESS METER', 'light through the filtrate (model values)');
+    let x = panel(0, 'CLEARNESS', 'model values');
     c.fillStyle = '#0c1418';
     c.fillRect(x + 36, 80, 70, 330);
     if (view.clearness !== null) {
@@ -262,19 +262,19 @@ export function build(kit: ExhibitKit): Exhibit<FilterRig> {
     c.fillStyle = '#ffd66b';
     c.fillRect(x + 28, 410 - 330 * 0.95 - 2, 86, 4);
     c.textAlign = 'left';
-    c.font = `700 21px ${BODY}`;
-    c.fillText('clear', x + 120, 410 - 330 * 0.95);
+    c.font = `700 28px ${BODY}`;
+    c.fillText('clear', x + 122, 410 - 330 * 0.95);
     c.fillStyle = '#ffffff';
-    c.font = `800 62px ${FONT}`;
-    c.fillText(view.clearness === null ? '…' : `${view.clearness}%`, x + 128, 230);
-    c.font = `700 30px ${BODY}`;
+    c.font = `800 76px ${FONT}`;
+    c.fillText(view.clearness === null ? '…' : `${view.clearness}%`, x + 124, 236, 190);
+    c.font = `700 38px ${BODY}`;
     c.fillStyle = '#9fe8c0';
-    c.fillText(view.clearness === null ? 'no filtrate' : view.word, x + 128, 290, 184);
+    c.fillText(view.clearness === null ? 'no filtrate' : view.word, x + 124, 300, 190);
     // the test plate
-    x = panel(1, 'TEST PLATE', 'a sample of the filtrate, grown (model picture)');
+    x = panel(1, 'TEST PLATE', 'model picture');
     c.fillStyle = view.plate === 'none' ? '#22343c' : '#e9dfb9';
     c.beginPath();
-    c.arc(x + 160, 215, 118, 0, Math.PI * 2);
+    c.arc(x + 160, 205, 118, 0, Math.PI * 2);
     c.fill();
     c.strokeStyle = '#c9d6da';
     c.lineWidth = 6;
@@ -285,29 +285,28 @@ export function build(kit: ExhibitKit): Exhibit<FilterRig> {
         const a = i * 2.399;
         const r = 14 + ((i * 53) % 90);
         c.beginPath();
-        c.arc(x + 160 + Math.cos(a) * r, 215 + Math.sin(a) * r, 5 + (i % 4) * 2.2, 0, Math.PI * 2);
+        c.arc(x + 160 + Math.cos(a) * r, 205 + Math.sin(a) * r, 5 + (i % 4) * 2.2, 0, Math.PI * 2);
         c.fill();
       }
     }
     c.fillStyle = view.plate === 'present' ? '#ffb4a8' : '#9fe8c0';
     c.textAlign = 'center';
-    c.font = `700 27px ${BODY}`;
-    c.fillText(view.plate === 'none' ? 'nothing to test yet' : view.plate === 'present' ? 'microorganisms present' : 'no microorganisms found', x + 160, 372, 300);
+    c.font = `700 32px ${BODY}`;
+    c.fillText(view.plate === 'none' ? 'nothing to test' : view.plate === 'present' ? 'microorganisms' : 'no microorganisms', x + 160, 368, 308);
     c.fillStyle = '#ffffff';
-    c.font = `700 23px ${BODY}`;
-    c.fillText(view.plate === 'present' ? 'not safe to drink yet' : view.plate === 'gone' ? 'chlorine has killed them' : '', x + 160, 410, 300);
+    c.fillText(view.plate === 'present' ? 'present: not safe' : view.plate === 'gone' ? 'killed by chlorine' : '', x + 160, 408, 308);
     // the salt probe
-    x = panel(2, 'SALT PROBE', 'dissolved salt in the filtrate');
+    x = panel(2, 'SALT PROBE', 'dissolved salt');
     c.fillStyle = '#0c1418';
     c.fillRect(x + 24, 150, 272, 130);
     c.fillStyle = view.salt === null ? '#4d646e' : '#ffffff';
-    c.font = `800 60px ${FONT}`;
-    c.fillText(view.salt === null ? '– –' : view.salt, x + 160, 206, 256);
-    c.font = `700 26px ${BODY}`;
-    c.fillText('g/dm³', x + 160, 256);
+    c.font = `800 76px ${FONT}`;
+    c.fillText(view.salt === null ? '– –' : view.salt, x + 160, 200, 256);
+    c.font = `700 34px ${BODY}`;
+    c.fillText('g/dm³', x + 160, 254);
     c.fillStyle = '#8aa3ad';
-    c.font = `600 23px ${BODY}`;
-    c.fillText(view.salt === null ? 'dip the probe in the filtrate' : `salty water in the jug: ${FILTER.salt} g/dm³`, x + 160, 330, 300);
+    c.font = `600 30px ${BODY}`;
+    c.fillText(view.salt === null ? 'dip the probe' : `in the jug: ${FILTER.salt} g/dm³`, x + 160, 340, 308);
     screen.changed();
   };
   draw(IDLE_METERS);
@@ -372,7 +371,7 @@ export function build(kit: ExhibitKit): Exhibit<FilterRig> {
       },
       draw,
     },
-    shot: { position: [0, 1.6, 2.5], target: [0, 1.28, -0.62], fov: 40 },
+    shot: { position: [0, 1.3, 2.5], target: [0, 1.62, -0.62], fov: 40 },
     dispose() {
       ghosts.dispose();
       loose.dispose();

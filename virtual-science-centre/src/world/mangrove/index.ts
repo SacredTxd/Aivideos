@@ -95,7 +95,7 @@ export function buildMangroveHall(h: HallCtx): Zone {
         host.note('Back on the boardwalk', 'The mud is soft and the tide comes in fast. Keep to the deck.');
       }
       if (interior.visible) {
-        life.update(dt, t);
+        life.update(dt, t, p);
         placed.update(dt, t, view);
       }
     },

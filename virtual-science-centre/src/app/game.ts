@@ -176,6 +176,9 @@ export class Game {
 
   private avatar: Avatar;
   private npcs: Npc[] = [];
+  private inView = new THREE.Frustum();
+  private viewMatrix = new THREE.Matrix4();
+  private npcSphere = new THREE.Sphere(new THREE.Vector3(), 3);
   private rings = new Map<string, StationRing>();
   private interactables: Interactable[] = [];
   private nearest: Interactable | null = null;
@@ -837,17 +840,23 @@ export class Game {
     }
     this.avatar.object.visible = !inTheWay;
 
-    // characters turn to face a nearby player
+    // characters turn to face a nearby player. One that is far off or out of the picture is neither drawn nor
+    // moved (a character is never culled by the renderer itself, because it moves away from its resting shape;
+    // the sphere is wide enough to take in its shadow)
+    this.camera.updateMatrixWorld();
+    this.inView.setFromProjectionMatrix(this.viewMatrix.copy(this.camera.matrixWorld).invert().premultiply(this.camera.projectionMatrix));
+    const npcReach = this.quality.name === 'low' ? 45 : 70;
     for (const n of this.npcs) {
       const dx = pos.x - n.spot.position.x;
       const dz = pos.z - n.spot.position.z;
-      n.group.visible = dx * dx + dz * dz < 70 * 70;
+      this.npcSphere.center.copy(n.spot.position).setY(n.spot.position.y + 0.9);
+      n.group.visible = dx * dx + dz * dz < npcReach * npcReach && this.inView.intersectsSphere(this.npcSphere);
       if (!n.group.visible) continue;
       const near = dx * dx + dz * dz < 25;
       n.yaw = lerpAngle(n.yaw, near ? Math.atan2(dx, dz) : n.spot.yaw, damp(4, dt));
       n.avatar.object.rotation.y = n.yaw;
       const speaking = this.dialogue?.characterId === n.spot.id;
-      n.avatar.update(dt, { speed: 0, grounded: true, talking: speaking, waving: near && !speaking && n.marker.visible && this.mode === 'explore' });
+      n.avatar.update(dt, { speed: 0, grounded: true, talking: speaking, waving: near && !speaking && n.marker.visible && this.mode === 'explore', distant: dx * dx + dz * dz > 26 * 26 });
       // the marker sits above the head, or above the name tag when one is showing
       let up = 0.45;
       if (this.tagClearance && this.mode === 'explore') {

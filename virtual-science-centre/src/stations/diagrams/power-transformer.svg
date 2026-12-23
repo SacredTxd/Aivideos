@@ -17,7 +17,7 @@
     <text x="262" y="67" fill="#14213a">400 turns</text>
     <text x="262" y="82" fill="#14213a">24 V a.c.</text>
     <text x="180" y="60" text-anchor="middle" fill="#7d3fc0" font-weight="700">changing</text>
-    <text x="180" y="74" text-anchor="middle" fill="#7d3fc0" font-weight="700">magnetic field</text>
+    <text x="180" y="74" text-anchor="middle" fill="#7d3fc0" font-weight="700">magnetic field in the core</text>
   </g>
   <text x="100" y="142" text-anchor="middle" fill="#14213a" font-weight="800" font-size="13">Vp ÷ Vs = Np ÷ Ns</text>
   <text x="262" y="142" text-anchor="middle" fill="#14213a" font-weight="800" font-size="13">Vp × Ip = Vs × Is</text>

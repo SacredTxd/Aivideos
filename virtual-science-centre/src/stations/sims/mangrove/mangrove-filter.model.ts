@@ -131,7 +131,7 @@ export class FilterModel {
     const before = [...this.stack];
     const { kept, lost } = settle(before);
     this.pouring = { water, t: 0, before, kept, lost };
-    this.stack = kept;
+    this.stack = [...kept];
     this.lost = lost;
     this.filtrate = null;
     this.probed = null;
@@ -145,7 +145,7 @@ export class FilterModel {
     p.t = Math.min(1, p.t + seconds / FILTER.pourSeconds);
     if (p.t < 1) return false;
     const clearness = clearnessOf(p.water, p.kept);
-    this.filtrate = { water: p.water, through: p.kept, clearness, salt: saltOf(p.water), microbes: p.water === 'muddy', chlorinated: false };
+    this.filtrate = { water: p.water, through: [...p.kept], clearness, salt: saltOf(p.water), microbes: p.water === 'muddy', chlorinated: false };
     if (p.water === 'muddy' && p.kept.length) this.residue = true;
     if (p.water === 'muddy' && isClear(clearness)) this.clearDone = true;
     this.pouring = null;

@@ -8,7 +8,8 @@
 //             from outside, the hall's own part of the interior (`indoor`) is drawn only while the doorway
 //             is on screen, and never from behind the building.
 //   campus    its garden, playground, exhibits and flowers are thinned out while the camera is indoors: the
-//             doorway looks south, out across the concourse.
+//             doorway looks south, out across the concourse. With the doorway off the screen none of the
+//             campus is drawn at all.
 import * as THREE from 'three';
 import { merge } from '../../core/geo';
 import type { Atmosphere, Quality, ViewInfo, Zone } from '../../core/types';
@@ -64,15 +65,22 @@ export function buildBodyHall(h: HallCtx): Zone {
   const door = new THREE.Box3(new THREE.Vector3(H.door.from, 0, H.maxZ - 0.4), new THREE.Vector3(H.door.to, H.door.height, H.maxZ + 0.4));
   /** Is this point inside the building's walls? */
   const indoors = (p: THREE.Vector3): boolean => p.x > H.minX && p.x < H.maxX && p.z > H.minZ && p.z < H.maxZ - 0.2;
-  /** Can the camera see the doorway from in front of the building? */
-  const wayInOnScreen = (cam: THREE.PerspectiveCamera): boolean => {
-    if (cam.position.z < H.maxZ) return false;
+  /** the doorway with a margin all round it, so that what lies beyond is drawn just before the doorway comes on screen */
+  const doorway = door.clone().expandByScalar(1.5);
+  const onScreen = (cam: THREE.PerspectiveCamera, box: THREE.Box3): boolean => {
     cam.updateMatrixWorld();
     frustum.setFromProjectionMatrix(m.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix));
-    return frustum.intersectsBox(door);
+    return frustum.intersectsBox(box);
   };
+  /** Can the camera see the doorway from in front of the building? */
+  const wayInOnScreen = (cam: THREE.PerspectiveCamera): boolean => cam.position.z >= H.maxZ && onScreen(cam, door);
 
   let shadows = h.ctx.quality.shadows;
+  // at low quality the big models are too dear to draw through the doorway from the far side of the concourse:
+  // they come on once the student is this near the door
+  const DOOR_REACH_LOW = 16;
+  let doorReach = h.ctx.quality.name === 'low' ? DOOR_REACH_LOW : Infinity;
+  const doorX = (H.door.from + H.door.to) / 2;
   const air: Partial<Atmosphere> = {};
 
   return {
@@ -84,8 +92,13 @@ export function buildBodyHall(h: HallCtx): Zone {
     interior,
     colliders,
     inside: [A],
+    // windowless: one doorway, in the south wall
+    solids: [{ minX: HALL.minX, maxX: HALL.maxX, minZ: HALL.minZ, maxZ: HALL.maxZ, height: HALL.height, doors: [{ ax: HALL.door.from, az: HALL.maxZ, bx: HALL.door.to, bz: HALL.maxZ }] }],
     campus(view: ViewInfo) {
-      return indoors(view.camera.position) ? 'far' : 'full';
+      // indoors the doorway is the only sight line to the campus: while it is off the screen none of the
+      // campus is drawn, nor the other buildings beyond it
+      if (!indoors(view.camera.position)) return 'full';
+      return onScreen(view.camera, doorway) ? 'far' : 'hidden';
     },
     entrance: ENTRANCE,
     rigs: placed.rigs,
@@ -121,11 +134,19 @@ export function buildBodyHall(h: HallCtx): Zone {
       return air;
     },
     update(dt: number, t: number, view: ViewInfo) {
-      if (interior.visible) indoor.visible = indoors(view.camera.position) || indoors(view.player) || wayInOnScreen(view.camera);
-      if (indoor.visible && interior.visible) placed.update(dt, t, view);
+      if (interior.visible) {
+        const nearDoor = Math.hypot(view.player.x - doorX, view.player.z - H.maxZ) < doorReach;
+        indoor.visible = indoors(view.camera.position) || indoors(view.player) || (nearDoor && wayInOnScreen(view.camera));
+      }
+      // the exhibits' moving parts (beads, balloons, blocks) are too small to make out through the doorway
+      // from the concourse, so they are drawn only once the student is at the door or inside
+      const p = view.player;
+      placed.object.visible = p.x > H.minX && p.x < H.maxX && p.z > H.minZ && p.z < H.maxZ + 4;
+      if (indoor.visible && interior.visible && placed.object.visible) placed.update(dt, t, view);
     },
     setQuality(q: Quality) {
       shadows = q.shadows;
+      doorReach = q.name === 'low' ? DOOR_REACH_LOW : Infinity;
       placed.setQuality(q);
     },
     dispose() {

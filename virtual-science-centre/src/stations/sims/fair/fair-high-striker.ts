@@ -4,10 +4,10 @@
 // The model (fair-high-striker.model.ts) holds the physics; this file reads the hand and moves the exhibit.
 import * as THREE from 'three';
 import { GUESSES, type StrikerRig } from '../../../world/exhibits/fair/fair-high-striker';
-import { fittedShot } from '../../arrows';
 import { STRIKER } from '../../data/fair/fair-high-striker';
 import { Hands, onPlane } from '../../hands';
 import type { SimContext, SimControl, SimLabel, SimReadout, StationSim } from '../types';
+import { Views, localView } from '../../../world/fair/views';
 import { Mallet, StrikerModel, comparedWithStandard, headEnergy, heightFor, reading, type Guess, type Hit } from './fair-high-striker.model';
 
 const kg = (m: number) => `${m.toFixed(1)} kg`;
@@ -20,7 +20,10 @@ export function createSim(ctx: SimContext): StationSim {
   const model = new StrikerModel();
   const mallet = new Mallet();
   const hands = new Hands(ctx, ctx.world.dynamic);
-  const fitted = fittedShot(ctx.shot, ctx.camera, 4.4);
+  // two views: a close one for swinging the mallet, and the whole tower while the puck is in the air
+  const views = new Views<'tower' | 'near'>(ctx.camera, { tower: { shot: ctx.shot, halfWidth: 3.6 }, near: { shot: localView(rig.root, rig.nearView), halfWidth: 3.5 } }, 'near');
+  /** seconds the whole tower stays in view after the puck is back */
+  let linger = 0;
   const toLocal = new THREE.Matrix4();
   const ray = new THREE.Ray();
   const hit = new THREE.Vector3();
@@ -55,7 +58,10 @@ export function createSim(ctx: SimContext): StationSim {
   const land = (energy: number) => {
     blow = energy;
     const result = model.strike(energy);
-    if (result === 'hit') ctx.sound('thud');
+    if (result === 'hit') {
+      ctx.sound('thud');
+      views.look('tower');
+    }
     else if (result === 'predict') refuse(`First predict: with the same hit, how high will the ${kg(model.puck)} puck go, compared with the 2.0 kg puck? Pick a card on the board.`);
     else if (result === 'weak') ctx.sound('tick');
   };
@@ -63,6 +69,7 @@ export function createSim(ctx: SimContext): StationSim {
     if (model.flying || raising !== null) return;
     if (model.mustPredict) return refuse(`First predict how high the ${kg(model.puck)} puck will go: pick a card on the board.`);
     raising = energy;
+    if (!model.flying) views.look('near');
   };
   const fit = (mass: number) => {
     if (model.fit(mass)) ctx.sound('click');
@@ -76,6 +83,8 @@ export function createSim(ctx: SimContext): StationSim {
     hint: true,
     enabled: () => raising === null,
     onGrab(world) {
+      if (!model.flying) views.look('near');
+      linger = 0;
       const a = pointerAngle(world);
       grabOffset = a === null ? 0 : mallet.angle - a;
       mallet.hold(mallet.angle, clock);
@@ -114,7 +123,7 @@ export function createSim(ctx: SimContext): StationSim {
 
   return {
     get shot() {
-      return fitted.get();
+      return views.shot;
     },
     start() {
       running = true;
@@ -143,8 +152,16 @@ export function createSim(ctx: SimContext): StationSim {
       }
       for (const event of model.step(dt)) {
         if (event === 'bell') ctx.sound('bell');
-        else if (event === 'back') ctx.sound('tick');
+        else if (event === 'back') {
+          ctx.sound('tick');
+          linger = 2.2;
+        }
       }
+      if (linger > 0 && !model.flying) {
+        linger -= dt;
+        if (linger <= 0) views.look('near');
+      }
+      views.update(dt, ctx.reducedMotion);
       draw();
       hands.update(dt);
     },
@@ -198,7 +215,7 @@ export function createSim(ctx: SimContext): StationSim {
       out.push({ id: 'puck', position: rig.tags.puck.getWorldPosition(tagAt.puck), text: model.flying ? high(Math.round(model.y * 10) / 10) : kg(model.puck), sub: model.flying ? undefined : 'puck' });
       if (blow !== null) out.push({ id: 'pad', position: rig.tags.pad.getWorldPosition(tagAt.pad), text: `${blow} J`, sub: 'the last blow' });
       const last = model.last;
-      if (last && last.mass === model.puck && !model.flying) out.push({ id: 'reached', position: rig.tags.reached.getWorldPosition(tagAt.reached), text: last.rang ? 'Rang the bell' : high(last.height), sub: `${last.energy} J` });
+      if (views.view === 'tower' && last && last.mass === model.puck && !model.flying) out.push({ id: 'reached', position: rig.tags.reached.getWorldPosition(tagAt.reached), text: last.rang ? 'Rang the bell' : high(last.height), sub: `${last.energy} J` });
       if (model.mustPredict) out.push({ id: 'cards', position: rig.tags.cards.getWorldPosition(tagAt.cards), text: 'How high will it go?', sub: 'pick a card' });
       return out;
     },

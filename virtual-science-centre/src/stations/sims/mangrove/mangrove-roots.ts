@@ -13,17 +13,18 @@ import { fittedShot } from '../../arrows';
 import { OSMOSIS } from '../../data/mangrove/mangrove-roots';
 import { Hands, onPlane } from '../../hands';
 import type { SimContext, SimLabel, StationSim } from '../types';
-import { BEAKERS, FLOW_WORD, IN_WORDS, LIQUID, OsmosisModel, STRIP_WORD, cellsFor, flowIn, grams, mm, percent, percentChange, progress, type Beaker, type Flow } from './mangrove-roots.model';
+import { BEAKERS, FLOW_WORD, LIQUID, OsmosisModel, STRIP_WORD, cellsFor, flowIn, grams, mm, percent, percentChange, progress, type Beaker, type Flow } from './mangrove-roots.model';
 
 const Zn = new THREE.Vector3(0, 0, 1);
 const DIAL_ANGLE: Record<Flow, number> = { in: Math.PI, none: Math.PI / 2, out: 0 };
+const SHORT: Record<Beaker, string> = { water: 'distilled', equal: 'sugar', sea: 'seawater' };
 const CELL_WORD = { turgid: 'Cells turgid', unchanged: 'Cells unchanged', plasmolysed: 'Cells plasmolysed' } as const;
 
 export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as RootsRig;
   const model = new OsmosisModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
-  const fitted = fittedShot(ctx.shot, ctx.camera, 0.98);
+  const fitted = fittedShot(ctx.shot, ctx.camera, 1.17);
   const B = BENCH;
   const T = B.top;
   let running = false;
@@ -218,8 +219,8 @@ export function createSim(ctx: SimContext): StationSim {
     if (model.where[b] === 'tile') return 'No strip yet';
     if (!model.soaked(b)) return `Soaking: ${Math.floor(model.minutes[b])} of ${OSMOSIS.soakMinutes} min`;
     if (!model.measured[b]) return 'Soaked: lift it onto the balance';
-    const found = `${mm(model.length(b))}, ${grams(model.mass(b))}: ${STRIP_WORD[cellsFor(flowIn(b))]}`;
-    return model.right(b) ? `${found}. Water: ${FLOW_WORD[flowIn(b)]}` : found;
+    const found = `${mm(model.length(b))}, ${grams(model.mass(b))}`;
+    return model.right(b) ? `${found}. Water: ${FLOW_WORD[flowIn(b)]}` : `${found}: ${STRIP_WORD[cellsFor(flowIn(b))]}`;
   };
   const labelAt = BEAKERS.map(() => new THREE.Vector3());
   const panAt = new THREE.Vector3();
@@ -255,10 +256,10 @@ export function createSim(ctx: SimContext): StationSim {
       return [
         ...BEAKERS.map((b) => {
           const step = model.step(b);
-          const label = step === 'lower' ? `Lower a strip into the ${IN_WORDS[b]}` : step === 'rest' ? `Lay the ${IN_WORDS[b]} strip on its dish` : `Lift the ${IN_WORDS[b]} strip onto the balance`;
+          const label = `${step === 'lower' ? 'Lower a strip' : step === 'rest' ? 'To its dish' : 'Lift to balance'}: ${SHORT[b]}`;
           return { id: b, label, disabled: step === null, run: () => next(b) };
         }),
-        ...BEAKERS.map((b) => ({ id: `${b}-flow`, label: `Turn the arrow: ${IN_WORDS[b]}`, disabled: !model.canAnswer(b), run: () => turn(b) })),
+        ...BEAKERS.map((b) => ({ id: `${b}-flow`, label: `Turn arrow: ${SHORT[b]}`, disabled: !model.canAnswer(b), run: () => turn(b) })),
       ];
     },
     labels(): SimLabel[] {

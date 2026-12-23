@@ -32,7 +32,7 @@ export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as FilterRig;
   const model = new FilterModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
-  const fitted = fittedShot(ctx.shot, ctx.camera, 1.5);
+  const fitted = fittedShot(ctx.shot, ctx.camera, 2.08);
   const R = RIG;
   const T = R.top;
   const C = R.column;
@@ -256,7 +256,7 @@ export function createSim(ctx: SimContext): StationSim {
     }
   };
 
-  const stackWords = (): string => (model.stack.length ? `${model.stack.map((l) => LAYER_NAME[l].toLowerCase()).join(', then ')} (bottom first)` : 'empty');
+  const stackWords = (): string => (model.stack.length ? `From the bottom: ${model.stack.map((l) => LAYER_NAME[l].toLowerCase()).join(', ')}` : 'No layers in the column');
   const at = { column: new THREE.Vector3(), beaker: new THREE.Vector3(), residue: new THREE.Vector3() };
 
   return {
@@ -290,20 +290,19 @@ export function createSim(ctx: SimContext): StationSim {
     },
     readout() {
       const f = model.filtrate;
-      const safe = !f || f.water !== 'muddy' ? (model.safeDone ? 'Made safe with chlorine' : 'Not tested yet') : f.microbes ? 'Microorganisms present: not safe yet' : 'Chlorine has killed the microorganisms';
+      const safe = !f || f.water !== 'muddy' ? '' : f.microbes ? '. Microorganisms present' : '. Chlorine has killed the microorganisms';
       return [
         { label: 'Filter', value: stackWords(), tone: 'plain' as const },
-        { label: 'Filtrate', value: model.pouring ? 'Running through…' : f ? `${WATER_NAME[f.water]}: ${f.clearness}% clearness, ${clearWord(f.clearness)}` : 'Nothing in the beaker', tone: f && isClear(f.clearness) ? ('ok' as const) : ('plain' as const) },
-        { label: 'Safe to drink?', value: safe, tone: model.safeDone ? ('ok' as const) : ('plain' as const) },
+        { label: 'Filtrate', value: model.pouring ? 'Running through…' : f ? `${f.clearness}% clearness: ${clearWord(f.clearness)}${safe}` : 'Nothing in the beaker', tone: f && isClear(f.clearness) && !f.microbes ? ('ok' as const) : ('plain' as const) },
         { label: 'Dissolved salt', value: model.probed === null ? 'Probe not dipped' : `${model.probed} g/dm³ in the filtrate`, tone: model.saltDone ? ('ok' as const) : ('plain' as const) },
       ];
     },
     controls() {
       return [
-        ...LAYERS.map((l) => ({ id: l, label: `${model.has(l) ? 'Lift out' : 'Lower in'} the ${LAYER_NAME[l].toLowerCase()}`, disabled: model.step(l) === null, run: () => void layerStep(l) })),
-        ...WATERS.map((w) => ({ id: w, label: `Pour in the ${WATER_NAME[w].toLowerCase()}`, disabled: !!model.pouring, run: () => void pour(w) })),
-        { id: 'chlorine', label: 'Add chlorine with the dropper', disabled: !model.canChlorinate(), run: () => void chlorinate() },
-        { id: 'probe', label: 'Dip the salt probe', disabled: !model.canProbe(), run: () => void dip() },
+        ...LAYERS.map((l) => ({ id: l, label: `${LAYER_NAME[l]} ${model.has(l) ? 'out' : 'in'}`, disabled: model.step(l) === null, run: () => void layerStep(l) })),
+        ...WATERS.map((w) => ({ id: w, label: `Pour ${WATER_NAME[w].toLowerCase()}`, disabled: !!model.pouring, run: () => void pour(w) })),
+        { id: 'chlorine', label: 'Add chlorine', disabled: !model.canChlorinate(), run: () => void chlorinate() },
+        { id: 'probe', label: 'Dip salt probe', disabled: !model.canProbe(), run: () => void dip() },
       ];
     },
     labels(): SimLabel[] {
@@ -311,8 +310,8 @@ export function createSim(ctx: SimContext): StationSim {
       rig.root.updateWorldMatrix(true, false);
       const out: SimLabel[] = [];
       const f = model.filtrate;
-      if (f) out.push({ id: 'filter-filtrate', position: at.beaker.set(C.x + 0.24, T + 0.14, C.z).applyMatrix4(rig.root.matrixWorld), text: 'Filtrate', sub: `${clearWord(f.clearness)}${f.salt ? ', salty' : ''}` });
-      if (model.residue) out.push({ id: 'filter-residue', position: at.residue.set(C.x + 0.26, C.grid + model.stack.length * C.layer + 0.03, C.z).applyMatrix4(rig.root.matrixWorld), text: 'Residue', sub: 'mud trapped in the filter' });
+      if (f) out.push({ id: 'filter-filtrate', position: at.beaker.set(C.x + 0.4, T + 0.1, C.z).applyMatrix4(rig.root.matrixWorld), text: 'Filtrate', sub: `${clearWord(f.clearness)}${f.salt ? ', salty' : ''}` });
+      if (model.residue) out.push({ id: 'filter-residue', position: at.residue.set(C.x + 0.46, C.grid + model.stack.length * C.layer - 0.02, C.z).applyMatrix4(rig.root.matrixWorld), text: 'Residue', sub: 'mud trapped in the filter' });
       return out;
     },
     stop() {

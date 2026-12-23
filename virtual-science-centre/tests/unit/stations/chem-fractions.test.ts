@@ -155,6 +155,7 @@ describe('fractional distillation of crude oil', () => {
     expect(m.message).toBe('Yes: petrol is used as fuel for cars.');
     expect(m.stage).toBe('collect');
     for (const f of [0, 4, 6]) expect(m.match(f, USE_ORDER.indexOf(f))).toBe(true);
+    expect(m.message).toBe('Yes: bitumen is used as road surfaces. Every flask is on its use: now one more question, back at the column.');
     expect(m.matched).toEqual([true, true, false, false, true, false, true]);
     // the last question is about a fraction that was not collected: kerosene first
     expect(m.stage).toBe('ask');
@@ -175,7 +176,7 @@ describe('fractional distillation of crude oil', () => {
     expect(m.answer(1)).toBe(false);
     expect(m.message).toMatch(/^Too high\. On its way up, the vapour of kerosene first meets a level cool enough for it to condense lower down, at about 150 °C\./);
     expect(m.answer(4)).toBe(false);
-    expect(m.message).toMatch(/^Too low\. This level is at about 240 °C, hotter than the boiling points of kerosene \(150 to 240 °C\)/);
+    expect(m.message).toBe('Too low. This level is at about 240 °C, too hot for kerosene to condense (it boils at 150 to 240 °C), so here it is still a vapour and keeps rising.');
     expect(m.solved).toBe(false);
     expect(m.answer(3)).toBe(true);
     expect(m.message).toMatch(/^Yes\. Kerosene boils at 150 to 240 °C, so it condenses at the first level, going up, that is cool enough: about 150 °C\./);

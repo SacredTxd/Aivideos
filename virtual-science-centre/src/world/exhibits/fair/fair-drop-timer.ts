@@ -32,6 +32,8 @@ export interface DropRig {
   setTube(coin: number, feather: number, rock: number): void;
   /** which time card is marked, or null */
   setCard(index: number | null): void;
+  /** a closer look at the tube and its pump, in the exhibit's own frame */
+  tubeView: { position: [number, number, number]; target: [number, number, number]; fov: number };
   /** places for name tags */
   tags: { carriage: THREE.Object3D; plates: THREE.Object3D; tube: THREE.Object3D; cards: THREE.Object3D };
   busy: boolean;
@@ -102,7 +104,7 @@ export function build(kit: ExhibitKit): Exhibit<DropRig> {
         c.fillText(`${metres} m`, w / 2, y(metres) + 1);
       }
     },
-    { px: 110 },
+    { px: 95 },
   );
   kit.colliders.push(boxCollider(MAST_X - 0.25, 1.5, 0.15, 1.7, 3, 0.95));
 
@@ -163,9 +165,9 @@ export function build(kit: ExhibitKit): Exhibit<DropRig> {
       c.fillText('Drop timer', w / 2, 0.14 * px);
       c.fillStyle = '#14213a';
       c.font = `600 ${0.092 * px}px ${BODY}`;
-      c.fillText('Steel ball 2.0 kg, wooden ball 0.2 kg: the same size.', w / 2, y(1.78));
-      c.fillText('Time them from two heights. Then predict the', w / 2, y(1.6));
-      c.fillText('time from the third: pick a card before you let go.', w / 2, y(1.47));
+      c.fillText('Steel ball 2.0 kg. Wooden ball 0.2 kg.', w / 2, y(1.79), w * 0.94);
+      c.fillText('Time them from two heights. Then predict', w / 2, y(1.61), w * 0.94);
+      c.fillText('the time from the third: pick a card.', w / 2, y(1.48), w * 0.94);
       DROP.cards.forEach((seconds, i) => {
         c.fillStyle = '#ffffff';
         c.strokeStyle = '#8c2a98';
@@ -223,7 +225,7 @@ export function build(kit: ExhibitKit): Exhibit<DropRig> {
     parent.add(o);
     return o;
   };
-  const tags = { carriage: tag(object, MAST_X + 0.75, 0, ARM_Z), plates: tag(object, MAST_X, PLATE_TOP + 0.5, ARM_Z + 0.3), tube: tag(object, TUBE.x, tubeTop + 0.25, TUBE.z), cards: tag(board, 0, CARD.y - 0.28, 0.05) };
+  const tags = { carriage: tag(object, MAST_X + 0.75, 0, ARM_Z), plates: tag(object, MAST_X, PLATE_TOP + 0.5, ARM_Z + 0.3), tube: tag(object, TUBE.x, tubeTop + 0.25, TUBE.z), cards: tag(board, 0, CARD.y - CARD.h / 2 - 0.38, 0.05) };
   object.add(boxes.mesh, balls.mesh, board, grips.carriage, grips.steel, grips.wood, grips.lever, grips.pump, grips.valve, grips.catch);
 
   const rig: DropRig = {
@@ -232,6 +234,7 @@ export function build(kit: ExhibitKit): Exhibit<DropRig> {
     mastFoot: new THREE.Vector3(MAST_X, PLATE_TOP, ARM_Z),
     pumpTop: new THREE.Vector3(PUMP.x, PUMP.top, PUMP.z),
     pumpTravel: PUMP.travel,
+    tubeView: { position: [1.3, 2.0, 7.9], target: [1.3, 1.8, 0.3], fov: 40 },
     busy: false,
     setCarriage(height, open) {
       // the claws grip the ball's middle: the sleeve and the arm sit just above it
@@ -267,8 +270,8 @@ export function build(kit: ExhibitKit): Exhibit<DropRig> {
     setTube(coin, feather, rock) {
       const from = TUBE.floor + DROP.tube;
       // the coin falls flat; the feather hangs upright and rocks as the air holds it up
-      balls.set(COIN, TUBE.x - 0.055, from - coin + 0.014, TUBE.z, 0.055, 0.014, 0.055);
-      balls.set(FEATHER, TUBE.x + 0.055, from - feather + 0.035, TUBE.z, 0.12, 0.035, 0.014, 0, 0, rock * 0.5);
+      balls.set(COIN, TUBE.x - 0.06, from - coin + 0.016, TUBE.z, 0.075, 0.016, 0.075);
+      balls.set(FEATHER, TUBE.x + 0.06, from - feather + 0.04, TUBE.z, 0.15, 0.04, 0.016, 0, 0, rock * 0.5);
     },
     setCard(index) {
       if (index === null) boxes.hide(MARK);
@@ -293,8 +296,9 @@ export function build(kit: ExhibitKit): Exhibit<DropRig> {
   return {
     object,
     rig,
-    // the panel covers the lower part of the screen: the view is aimed low, so that the whole mast stands above it
-    shot: { position: [0.8, 2.2, 10.6], target: [0.8, 0.75, 0], fov: 55 },
+    // The game puts the shot's target in the middle of the screen that the panel leaves free, which is under half
+    // of its height: the whole mast, from the grass to the 5.0 m mark, has to fit in that band.
+    shot: { position: [0.8, 3.2, 11.4], target: [0.8, 3.6, 0], fov: 62 },
     dispose() {
       material.dispose();
       unseen.dispose();

@@ -39,7 +39,7 @@ const RAMP = STOP.heights[STOP.heights.length - 1] / STOP.slope + 0.75;
 const FLAT = 7.75;
 const BRAKE_X = FOOT_X + STOP.runIn;
 const RAIL_Z = 0.72;
-const GRAPH = { x: 1.6, z: -1.15, w: 2.7, h: 2.0, y: 2.15, v0: -0.98, perSpeed: 0.36, d0: 1.5, perMetre: 0.21 };
+const GRAPH = { x: 1.6, z: -1.15, w: 2.7, h: 2.0, y: 2.0, v0: -0.98, perSpeed: 0.36, d0: 1.36, perMetre: 0.19 };
 const DARK = 0x2c3035;
 const STEEL = 0x8d9499;
 const PURPLE = 0x8c2a98;
@@ -67,9 +67,9 @@ export function build(kit: ExhibitKit): Exhibit<StopRig> {
   kit.paint.box(0.16, 0.5, WIDTH, FOOT_X + FLAT - 0.08, DECK + 0.25, 0, PURPLE);
   // the brake line, and its sign behind the track
   kit.paint.box(0.07, 0.012, WIDTH, BRAKE_X, DECK + 0.007, 0, RED);
-  kit.steel.box(0.05, 1.25, 0.05, BRAKE_X, 0.625, -WIDTH / 2 - 0.06, DARK);
-  kit.paint.box(0.84, 0.3, 0.04, BRAKE_X, 1.32, -WIDTH / 2 - 0.06, RED);
-  kit.plates.add(0.8, 0.26, [BRAKE_X, 1.32, -WIDTH / 2 - 0.035], (c, w, h) => {
+  kit.steel.box(0.05, 2.0, 0.05, BRAKE_X, 1.0, -WIDTH / 2 - 0.06, DARK);
+  kit.paint.box(1.5, 0.38, 0.04, BRAKE_X, 2.1, -WIDTH / 2 - 0.06, RED);
+  kit.plates.add(1.44, 0.32, [BRAKE_X, 2.1, -WIDTH / 2 - 0.035], (c, w, h) => {
     c.fillStyle = '#d9412f';
     c.fillRect(0, 0, w, h);
     c.fillStyle = '#ffffff';
@@ -77,7 +77,7 @@ export function build(kit: ExhibitKit): Exhibit<StopRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText('BRAKES ON: 100 N', w / 2, h * 0.54, w * 0.92);
-  });
+  }, { px: 200 });
   // the height marks: a post behind the ramp at each, with its height on a plate
   for (const h of STOP.heights) {
     const along = h / STOP.slope;
@@ -275,8 +275,9 @@ export function build(kit: ExhibitKit): Exhibit<StopRig> {
   return {
     object,
     rig,
-    // the panel covers the lower part of the screen: the view is aimed low, so that the tape stays above it
-    shot: { position: [0.2, 2.7, 10.4], target: [0.2, 0.62, 0], fov: 38 },
+    // The game puts the shot's target in the middle of the screen that the panel leaves free, which is under half
+    // of its height: the tape at the bottom and the graph at the top both have to fit in that band.
+    shot: { position: [0.2, 2.5, 10.6], target: [0.2, 1.7, 0], fov: 38 },
     dispose() {
       material.dispose();
       plain.dispose();

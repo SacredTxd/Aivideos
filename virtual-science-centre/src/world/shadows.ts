@@ -5,6 +5,17 @@
 import * as THREE from 'three';
 
 const _sphere = new THREE.Sphere();
+const _box = new THREE.Box3();
+const _at = new THREE.Vector3();
+
+/**
+ * Nothing further than this from the student casts a shadow, however large. Distance is measured to the
+ * caster's box, not its middle, so one merged batch that runs the length of a pier counts as near only where
+ * the pier is.
+ */
+const FAR = 28;
+/** a character's shadow is a small blob: it is kept only this near */
+const FIGURE = 16;
 
 interface Caster {
   o: THREE.Mesh;
@@ -27,8 +38,7 @@ export class NearShadows {
     const list: Caster[] = [];
     this.root.traverse((o) => {
       const m = o as THREE.Mesh;
-      // (a skinned mesh moves away from its resting shape, so its size here would be a guess: it is left alone)
-      if (m.isMesh && m.castShadow && !(m as THREE.SkinnedMesh).isSkinnedMesh) list.push({ o: m, mine: false });
+      if (m.isMesh && m.castShadow) list.push({ o: m, mine: false });
     });
     return (this.list = list);
   }
@@ -39,16 +49,27 @@ export class NearShadows {
       // the part's own code has the last word: what it switched on stays on, what it switched off is not touched
       if (c.mine && c.o.castShadow) c.mine = false;
       if (!c.mine && !c.o.castShadow) continue;
-      const inst = c.o as unknown as THREE.InstancedMesh;
-      if (inst.isInstancedMesh) {
-        if (!inst.boundingSphere) inst.computeBoundingSphere();
-        _sphere.copy(inst.boundingSphere!);
+      let near: boolean;
+      if ((c.o as THREE.SkinnedMesh).isSkinnedMesh) {
+        // a character moves away from its resting shape, so it is judged by where it stands
+        near = _at.setFromMatrixPosition(c.o.matrixWorld).distanceTo(p) < FIGURE + (c.mine ? 0 : 2);
       } else {
-        if (!c.o.geometry.boundingSphere) c.o.geometry.computeBoundingSphere();
-        _sphere.copy(c.o.geometry.boundingSphere!);
+        const inst = c.o as unknown as THREE.InstancedMesh;
+        if (inst.isInstancedMesh) {
+          if (!inst.boundingSphere) inst.computeBoundingSphere();
+          if (!inst.boundingBox) inst.computeBoundingBox();
+          _sphere.copy(inst.boundingSphere!);
+          _box.copy(inst.boundingBox!);
+        } else {
+          if (!c.o.geometry.boundingSphere) c.o.geometry.computeBoundingSphere();
+          if (!c.o.geometry.boundingBox) c.o.geometry.computeBoundingBox();
+          _sphere.copy(c.o.geometry.boundingSphere!);
+          _box.copy(c.o.geometry.boundingBox!);
+        }
+        _sphere.applyMatrix4(c.o.matrixWorld);
+        _box.applyMatrix4(c.o.matrixWorld);
+        near = _box.distanceToPoint(p) < Math.min(FAR, Math.max(this.least, _sphere.radius * this.perMetre)) + (c.mine ? 0 : 2);
       }
-      _sphere.applyMatrix4(c.o.matrixWorld);
-      const near = _sphere.center.distanceTo(p) - _sphere.radius < Math.max(this.least, _sphere.radius * this.perMetre) + (c.mine ? 0 : 2);
       if (near === c.mine) {
         c.o.castShadow = near;
         c.mine = !near;

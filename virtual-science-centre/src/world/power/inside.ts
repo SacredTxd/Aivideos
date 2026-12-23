@@ -191,7 +191,7 @@ export function buildInside(b: Batches): { colliders: THREE.BufferGeometry[]; gl
   };
   const face = T.z + T.depth / 2 + 0.012;
   b.plates.add(2.4, 0.36, [hpX + 1.6, top * 0.46, face], label('Steam turbine', 'Steam pushes on the blades and turns the shaft'), { px: 300 });
-  b.plates.add(2.4, 0.36, [T.x + (SET.gen.from + SET.gen.to) / 2, top * 0.46, face], label('Generator', 'The shaft turns the rotor inside the coils'), { px: 300 });
+  b.plates.add(2.4, 0.36, [T.x + (SET.gen.from + SET.gen.to) / 2, top * 0.46, face], label('Generator', 'The shaft turns a magnet (the rotor) inside fixed coils: an e.m.f. is induced in the coils'), { px: 300 });
 
   /* ---- control desk, facing the set, with the station's diagram on the wall behind it ---- */
   b.paint.box(1.0, 0.86, 3.3, DESK.x, 0.43, DESK.z, 0x3f4a55);
@@ -272,7 +272,7 @@ export function buildInside(b: Batches): { colliders: THREE.BufferGeometry[]; gl
     g.fillText('From the boiler to the town', w / 2, h * 0.14);
     g.fillStyle = '#d6dde3';
     g.font = `600 ${h * 0.07}px ${BODY}`;
-    g.fillText('White: steam and the turning shaft.  Yellow: electrical energy.', w / 2, h * 0.88);
+    g.fillText('White: steam and the turning shaft.  Yellow: energy transferred electrically.', w / 2, h * 0.88);
   }, { ry: -Math.PI / 2, px: 260 });
 
   /* ---- the shielded corner: thick concrete walls on its west and south sides ---- */

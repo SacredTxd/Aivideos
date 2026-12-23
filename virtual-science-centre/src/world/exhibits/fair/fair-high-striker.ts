@@ -23,6 +23,8 @@ export interface StrikerRig {
   setMarks(reached: number | null, standard: number | null): void;
   /** which card is marked, or null */
   setCard(index: number | null): void;
+  /** a closer look at the mallet, the pad, the rack and the cards, in the exhibit's own frame */
+  nearView: { position: [number, number, number]; target: [number, number, number]; fov: number };
   tags: { puck: THREE.Object3D; pad: THREE.Object3D; reached: THREE.Object3D; cards: THREE.Object3D };
   busy: boolean;
 }
@@ -39,7 +41,7 @@ export const GUESSES = ['half', 'same', 'twice'] as const;
 const CARD_TEXT = ['Half as high', 'Just as high', 'Twice as high'];
 /** the pucks' sizes: across and tall, in metres. The volume doubles with the mass. */
 const SIZE: [number, number][] = [[0.16, 0.07], [0.2, 0.09], [0.25, 0.115]];
-const PUCK_COLOUR = [0x1f8f95, 0xd9412f, 0x5a1c66];
+const PUCK_COLOUR = [0x1f8f95, 0xd9412f, 0xf2b824];
 const DARK = 0x2c3035;
 const STEEL = 0x8d9499;
 const PURPLE = 0x8c2a98;
@@ -93,7 +95,7 @@ export function build(kit: ExhibitKit): Exhibit<StrikerRig> {
       c.textAlign = 'center';
       c.fillText(`${STRIKER.bell.toFixed(1)} m`, w / 2, y(STRIKER.bell) + 1);
     },
-    { px: 110 },
+    { px: 95 },
   );
   kit.colliders.push(boxCollider(0.4, 1.5, 0, 1.8, 3, 0.9));
 
@@ -177,7 +179,7 @@ export function build(kit: ExhibitKit): Exhibit<StrikerRig> {
   const [REACHED, STANDARD, MARK] = [3, 4, 5];
   PUCK_COLOUR.forEach((colour, i) => discs.colour(i, colour));
   discs.colour(REACHED, 0xff6a1f);
-  discs.colour(STANDARD, YELLOW);
+  discs.colour(STANDARD, 0xffffff);
   discs.colour(MARK, YELLOW);
   const puckGrips = STRIKER.pucks.map(() => grip(unseen, 0.34, 0.3, 0.34));
   const cards = GUESSES.map((_, i) => {
@@ -191,13 +193,14 @@ export function build(kit: ExhibitKit): Exhibit<StrikerRig> {
     parent.add(o);
     return o;
   };
-  const tags = { puck: tag(object, RAIL_X + 0.42, REST, RAIL_Z), pad: tag(object, PIVOT.x - STRIKER.handle + 0.1, 0.2, PIVOT.z + 0.3), reached: tag(object, SCALE.x - 0.45, REST, 0), cards: tag(board, 0, CARD.y - 0.28, 0.05) };
+  const tags = { puck: tag(object, RAIL_X + 0.42, REST, RAIL_Z), pad: tag(object, PIVOT.x - STRIKER.handle + 0.1, 0.2, PIVOT.z + 0.3), reached: tag(object, SCALE.x - 0.45, REST, 0), cards: tag(board, 0, CARD.y - CARD.h / 2 - 0.38, 0.05) };
   object.add(mallet, discs.mesh, board, ...puckGrips);
 
   const rig: StrikerRig = {
     root: object,
     grips: { mallet: malletGrip, pucks: puckGrips, cards },
     pivot: new THREE.Vector3(PIVOT.x, PIVOT.y, PIVOT.z),
+    nearView: { position: [1.3, 1.9, 7.6], target: [1.3, 1.56, 0], fov: 42 },
     busy: false,
     setMallet(angle) {
       mallet.rotation.z = -angle;
@@ -238,8 +241,9 @@ export function build(kit: ExhibitKit): Exhibit<StrikerRig> {
   return {
     object,
     rig,
-    // the panel covers the lower part of the screen: the view is aimed low, so that the whole tower stands above it
-    shot: { position: [1.1, 2.2, 11.4], target: [1.1, 0.75, 0], fov: 55 },
+    // The game puts the shot's target in the middle of the screen that the panel leaves free, which is under half
+    // of its height: the whole tower, from the grass to the bell, has to fit in that band.
+    shot: { position: [1.1, 3.4, 11.8], target: [1.1, 3.78, 0], fov: 62 },
     dispose() {
       material.dispose();
       plain.dispose();

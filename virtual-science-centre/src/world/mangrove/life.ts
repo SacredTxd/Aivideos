@@ -82,7 +82,8 @@ function skipperPieces(): Piece[] {
 
 export interface Life {
   object: THREE.Group;
-  update(dt: number, t: number): void;
+  /** `at` is where the student stands: the small animals are not drawn from out on the concourse */
+  update(dt: number, t: number, at?: THREE.Vector3): void;
   setQuality(q: Quality): void;
 }
 
@@ -246,7 +247,10 @@ export function buildLife(h: HallCtx, near: Batches): Life {
 
   return {
     object,
-    update(dt, t) {
+    update(dt, t, at) {
+      // crabs and mudskippers are a few centimetres long: nobody sees them from beyond the gateway
+      const close = !at || at.x < -54;
+      crabMesh.visible = clawMesh.visible = skipperMesh.visible = close;
       if (still) return;
       pose(t, dt);
     },

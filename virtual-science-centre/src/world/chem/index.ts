@@ -7,7 +7,8 @@
 //   nearby   everything else out of doors; hidden once the student is more than 70 m from the ground
 //   court    the exhibits in the court; drawn while the student is south of the laboratory's north third
 //   indoor   the laboratory's furniture and its exhibits; drawn while the student or the camera is in the
-//            laboratory, or one of its two doors is on the screen from outside
+//            laboratory, or one of its two doors is on the screen from outside (the front door from within
+//            45 m, or 16 m at low quality)
 //   yard     the exhibits in the yard; drawn from the laboratory, the yard and the avenue
 import * as THREE from 'three';
 import { merge } from '../../core/geo';
@@ -144,6 +145,9 @@ export function buildChemHall(h: HallCtx): Zone {
   };
 
   let shadows = h.ctx.quality.shadows;
+  // how far south of its front door the laboratory's inside is still drawn: at low quality only from the court,
+  // which keeps the frame from the concourse light
+  let reach = quality === 'low' ? 16 : 45;
   const air: Partial<Atmosphere> = {};
 
   return {
@@ -154,6 +158,20 @@ export function buildChemHall(h: HallCtx): Zone {
     interior,
     colliders,
     inside: [A],
+    // the laboratory: a doorway at the front and another onto the yard
+    solids: [
+      {
+        minX: LAB.minX,
+        maxX: LAB.maxX,
+        minZ: LAB.minZ,
+        maxZ: LAB.maxZ,
+        height: LAB.height,
+        doors: [
+          { ax: LAB.door.from, az: LAB.maxZ, bx: LAB.door.to, bz: LAB.maxZ },
+          { ax: LAB.yardDoor.from, az: LAB.minZ, bx: LAB.yardDoor.to, bz: LAB.minZ },
+        ],
+      },
+    ],
     shellWithin: 150,
     showWithin: 30,
     campus(view: ViewInfo) {
@@ -205,7 +223,7 @@ export function buildChemHall(h: HallCtx): Zone {
         indoor.visible =
           inLab(c, 0.3) ||
           inLab(p, 0.3) ||
-          (c.z > LAB.maxZ && c.z < LAB.maxZ + 45 && doorOnScreen(LAB.door, LAB.maxZ + LAB.wall / 2)) ||
+          (c.z > LAB.maxZ && c.z < LAB.maxZ + reach && doorOnScreen(LAB.door, LAB.maxZ + LAB.wall / 2)) ||
           (c.z < LAB.minZ && doorOnScreen(LAB.yardDoor, LAB.minZ - LAB.wall / 2));
         court.visible = p.z > LAB.minZ + 7;
         // the avenue looks into the yard over its hedge
@@ -215,6 +233,7 @@ export function buildChemHall(h: HallCtx): Zone {
     },
     setQuality(q: Quality) {
       shadows = q.shadows;
+      reach = q.name === 'low' ? 16 : 45;
       placed.setQuality(q);
     },
     dispose() {

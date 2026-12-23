@@ -111,7 +111,7 @@ function buildKiosk(b: Batches, colliders: THREE.BufferGeometry[]): P3 {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText('RIDES', w / 2, h * 0.54);
-  });
+  }, { px: 300 });
   colliders.push(boxCollider(x, 1.3, z, W + 0.2, 2.6, 2.3));
   // a bunch of balloons tied to the corner
   const tie: P3 = [x - W / 2 - 0.1, 1.1, z + 1.05];
@@ -146,8 +146,8 @@ function rideSign(b: Batches, colliders: THREE.BufferGeometry[], a: [number, num
     c2.fillText(text, pw / 2, ph * 0.54, pw * 0.88);
   };
   const off = 0.046;
-  b.plates.add(w + 0.2, 0.66, [cx + Math.sin(yaw) * off, 3.1, cz + Math.cos(yaw) * off], draw, { ry: yaw, px: 220 });
-  b.plates.add(w + 0.2, 0.66, [cx - Math.sin(yaw) * off, 3.1, cz - Math.cos(yaw) * off], draw, { ry: yaw + Math.PI, px: 220 });
+  b.plates.add(w + 0.2, 0.66, [cx + Math.sin(yaw) * off, 3.1, cz + Math.cos(yaw) * off], draw, { ry: yaw, px: 170 });
+  b.plates.add(w + 0.2, 0.66, [cx - Math.sin(yaw) * off, 3.1, cz - Math.cos(yaw) * off], draw, { ry: yaw + Math.PI, px: 170 });
 }
 
 function bench(b: Batches, colliders: THREE.BufferGeometry[], x: number, z: number, yaw: number): void {
@@ -258,7 +258,8 @@ export function buildGround(b: Batches, colliders: THREE.BufferGeometry[]): void
         c.textBaseline = 'middle';
         c.fillText(face === 1 ? 'FUN FAIR' : 'SEE YOU AGAIN', w / 2, h * 0.53, w * 0.9);
       },
-      { ry: face === 1 ? 0 : Math.PI, px: 200 },
+      // (all the fair's plates share one texture: these two long ones are kept to half its width each)
+      { ry: face === 1 ? 0 : Math.PI, px: 145 },
     );
   }
 
@@ -370,7 +371,8 @@ export class RideBoards {
     c.font = `800 ${h * 0.085}px ${FONT}`;
     c.fillText(t.title, w * 0.04, h * 0.08);
     let y = h * 0.22;
-    const rowH = t.rows.length > 2 ? h * 0.098 : h * 0.15;
+    const tight = t.rows.length > 2;
+    const rowH = tight ? h * 0.098 : h * 0.15;
     for (const r of t.rows) {
       c.fillStyle = '#5b6577';
       c.font = `700 ${h * 0.05}px ${BODY}`;
@@ -381,14 +383,19 @@ export class RideBoards {
       if (r.where) {
         c.fillStyle = '#5b6577';
         c.font = `600 ${h * 0.04}px ${BODY}`;
+        // (a long line is set a little smaller, so that it ends inside the board)
+        const fit = Math.min(1, (w * 0.6) / c.measureText(r.where).width);
+        if (fit < 1) c.font = `600 ${h * 0.04 * fit}px ${BODY}`;
         c.fillText(r.where, w * 0.36, y + h * 0.058);
       }
-      y += rowH;
+      // where the rows are close together, one with a second line is given the room for it
+      y += rowH + (tight && r.where ? h * 0.04 : 0);
+      const rule = y - rowH * 0.36;
       c.strokeStyle = '#d8d2c2';
       c.lineWidth = 2;
       c.beginPath();
-      c.moveTo(w * 0.04, y - rowH * 0.36 + (r.where ? h * 0.03 : 0));
-      c.lineTo(w * 0.96, y - rowH * 0.36 + (r.where ? h * 0.03 : 0));
+      c.moveTo(w * 0.04, rule);
+      c.lineTo(w * 0.96, rule);
       c.stroke();
     }
     y = Math.max(y, h * 0.56) + h * 0.02;

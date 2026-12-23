@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="rfx-t rfx-d" font-family="inherit" font-size="11">
+  <title id="rfx-t">The reflex arc, and the longer pathway of a voluntary action</title>
+  <desc id="rfx-d">Top: a reflex arc drawn as five boxes joined by arrows that all point one way: receptor in the skin of the fingertip, sensory neurone, relay neurone in the spinal cord, motor neurone, effector, the biceps, which contracts and pulls the hand away. A dashed arrow rises from the spinal cord to the brain: pain is felt only after the hand has moved. Bottom: catching a falling ruler is a voluntary action: eye, sensory neurone, brain which decides, motor neurone, muscles of the hand. A card gives the time for the distance the ruler falls: 5 centimetres, 0.10 seconds; 20 centimetres, 0.20 seconds; 45 centimetres, 0.30 seconds.</desc>
+  <defs>
+    <marker id="rfx-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#14213a"/></marker>
+    <marker id="rfx-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b5451b"/></marker>
+  </defs>
+
+  <text x="8" y="14" fill="#14213a" font-weight="700" font-size="12.5">Reflex action: the reflex arc</text>
+
+  <!-- the brain, told afterwards -->
+  <rect x="148" y="22" width="64" height="24" rx="12" fill="#f4d9db" stroke="#14213a" stroke-width="1.2"/>
+  <text x="180" y="38" text-anchor="middle" fill="#14213a" font-weight="700">brain</text>
+  <text x="218" y="32" fill="#b5451b" font-size="10">pain is felt only after</text>
+  <text x="218" y="44" fill="#b5451b" font-size="10">the hand has moved</text>
+  <line x1="180" y1="70" x2="180" y2="49" stroke="#b5451b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#rfx-b)"/>
+
+  <!-- the arc: every arrow points from the receptor towards the effector -->
+  <g stroke="#14213a" stroke-width="1.2">
+    <rect x="6" y="72" width="58" height="36" rx="5" fill="#ece3f3"/>
+    <rect x="78" y="72" width="58" height="36" rx="5" fill="#dbe8f8"/>
+    <rect x="150" y="72" width="60" height="36" rx="5" fill="#dcefe2"/>
+    <rect x="224" y="72" width="58" height="36" rx="5" fill="#f8e1d6"/>
+    <rect x="296" y="72" width="58" height="36" rx="5" fill="#f3d4d3"/>
+  </g>
+  <g fill="#14213a" text-anchor="middle">
+    <text x="35" y="88" font-weight="700">receptor</text><text x="35" y="101" font-size="9.5">in fingertip</text>
+    <text x="107" y="88" font-weight="700">sensory</text><text x="107" y="101" font-weight="700">neurone</text>
+    <text x="180" y="88" font-weight="700">relay</text><text x="180" y="101" font-weight="700">neurone</text>
+    <text x="253" y="88" font-weight="700">motor</text><text x="253" y="101" font-weight="700">neurone</text>
+    <text x="325" y="88" font-weight="700">effector</text><text x="325" y="101" font-size="9.5">biceps</text>
+  </g>
+  <g stroke="#14213a" stroke-width="1.4" marker-end="url(#rfx-a)">
+    <line x1="64" y1="90" x2="77" y2="90"/>
+    <line x1="136" y1="90" x2="149" y2="90"/>
+    <line x1="210" y1="90" x2="223" y2="90"/>
+    <line x1="282" y1="90" x2="295" y2="90"/>
+  </g>
+  <text x="180" y="121" text-anchor="middle" fill="#14213a" font-size="10">in the spinal cord</text>
+  <text x="35" y="121" text-anchor="middle" fill="#14213a" font-size="10">stimulus: heat</text>
+  <text x="325" y="121" text-anchor="middle" fill="#14213a" font-size="10">contracts</text>
+  <text x="8" y="138" fill="#14213a" font-size="10.5">Rapid and automatic, with no conscious control. Impulses travel one way only.</text>
+
+  <line x1="8" y1="147" x2="352" y2="147" stroke="#c9c2b4" stroke-width="1"/>
+
+  <text x="8" y="163" fill="#14213a" font-weight="700" font-size="12.5">Voluntary action: catching the ruler</text>
+  <g stroke="#14213a" stroke-width="1.2" fill="#ffffff">
+    <rect x="6" y="171" width="38" height="22" rx="5"/>
+    <rect x="58" y="171" width="52" height="22" rx="5"/>
+    <rect x="124" y="171" width="64" height="22" rx="5" fill="#f4d9db"/>
+    <rect x="202" y="171" width="48" height="22" rx="5"/>
+    <rect x="264" y="171" width="90" height="22" rx="5"/>
+  </g>
+  <g fill="#14213a" text-anchor="middle" font-size="10">
+    <text x="25" y="186">eye</text>
+    <text x="84" y="186">sensory n.</text>
+    <text x="156" y="186">brain decides</text>
+    <text x="226" y="186">motor n.</text>
+    <text x="309" y="186">muscles of the hand</text>
+  </g>
+  <g stroke="#14213a" stroke-width="1.4" marker-end="url(#rfx-a)">
+    <line x1="44" y1="182" x2="57" y2="182"/>
+    <line x1="110" y1="182" x2="123" y2="182"/>
+    <line x1="188" y1="182" x2="201" y2="182"/>
+    <line x1="250" y1="182" x2="263" y2="182"/>
+  </g>
+
+  <text x="8" y="212" fill="#14213a" font-size="10.5">A longer pathway, and the brain must decide: slower than the reflex.</text>
+  <text x="8" y="230" fill="#14213a" font-weight="700">Ruler drop: distance = ½ × g × t × t, g = 10 m/s²</text>
+  <g fill="#14213a">
+    <text x="8" y="248">5 cm → 0.10 s</text>
+    <text x="128" y="248">20 cm → 0.20 s</text>
+    <text x="248" y="248">45 cm → 0.30 s</text>
+  </g>
+</svg>

@@ -18,7 +18,7 @@ export const station: Station = {
   explain: [
     'The normal is a line drawn at right angles to the mirror at the point where the ray strikes it. The angle of incidence is the angle between the incident ray and the normal. The angle of reflection is the angle between the reflected ray and the normal.',
     'The law of reflection: the angle of incidence is equal to the angle of reflection. The incident ray, the reflected ray and the normal all lie in the same plane.',
-    'Turning a mirror turns its normal, so the angle of incidence changes and the angle of reflection changes with it. On the bench, turning mirror B by 15° changed each of the two angles by 15°, so the reflected beam swung round by 30°.',
+    'Turning a mirror turns its normal, so the angle of incidence changes and the angle of reflection changes with it. Turning mirror B by 15° changes each of the two angles at B by 15°, so the reflected beam swings round by 30°: twice the angle the mirror is turned.',
     'The image in a plane mirror is the same size as the object, upright, laterally inverted and virtual. It is as far behind the mirror as the object is in front of it.',
   ],
   diagram: 'light-mirrors.svg',

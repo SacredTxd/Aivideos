@@ -16,8 +16,8 @@ export const station: Station = {
   explain: [
     'Turning the crank runs a rubber belt over a roller. The belt and the roller rub together, and electrons are transferred from one to the other. This is charging by friction. An object that gains electrons becomes negatively charged; an object that loses electrons becomes positively charged.',
     'In this model the belt gains electrons and carries them up to the metal dome, so the dome becomes negatively charged. The model head touches the dome, so electrons spread over it and onto every hair. Every hair has the same kind of charge. Like charges repel, so the hairs push away from the dome and from each other and stand on end.',
-    'The uncharged foil ball is pulled towards the charged dome. When it touches, electrons move from the dome onto the ball. Now the ball is negatively charged, like the dome, so it is pushed away. Unlike charges attract; like charges repel.',
-    'The earthed metal ball is a conductor joined to the earth. When it is brought near, the extra electrons on the dome jump through the air to it as a spark and flow to earth. The dome is left uncharged, so the hair falls.',
+    'The foil ball is uncharged, yet it is pulled towards the charged dome. The dome’s negative charge repels electrons in the foil to the far side of the ball, so the side nearer the dome is left positively charged (induced charges). That side is closer to the dome, so it is attracted more strongly than the far side is repelled, and the ball swings in. When it touches, electrons move from the dome onto the ball. Now the ball is negatively charged, like the dome, so it is pushed away. Unlike charges attract; like charges repel.',
+    'The earthed metal ball is a conductor joined to the earth. When it is brought near, the extra electrons on the dome jump through the air to it as a spark and flow to earth. The dome is left uncharged, so the hair falls. In this model, the more charge the dome holds, the longer the spark it can make.',
   ],
   diagram: 'power-static-dome.svg',
   checks: [

@@ -204,8 +204,8 @@ export function build(kit: ExhibitKit): Exhibit<LensRig> {
         g.textAlign = 'center';
         g.textBaseline = 'middle';
         g.font = `700 16px ${BODY}`;
-        g.fillText('No clear picture', mid, 104);
-        g.fillText('from here', mid, 124);
+        g.fillText('A real image:', mid, 104);
+        g.fillText('use the screen', mid, 124);
       }
       g.restore();
       g.strokeStyle = '#aeb8c4';

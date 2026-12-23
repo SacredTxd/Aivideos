@@ -4,7 +4,7 @@
 // the pipes themselves belong to the yard (src/world/chem/yard.ts). Built around the station's anchor, which
 // is 4 m south of the column's axis: the visitor stands on the +z side.
 import * as THREE from 'three';
-import { boxCollider, merge, place } from '../../../core/geo';
+import { boxCollider, merge, place, tint } from '../../../core/geo';
 import type { Exhibit } from '../../../core/types';
 import { FRACTIONS, USE_ORDER } from '../../../stations/data/chem/chem-fractions';
 import { BODY, FONT } from '../../campus/base/signs';
@@ -141,12 +141,13 @@ export function build(kit: ExhibitKit): Exhibit<ColumnRig> {
   kit.plates.add(3.0, 0.2, [BENCH.x, 0.6, BENCH.z + 0.352], words(['SAMPLE BENCH  ·  what is each fraction of crude oil used for?'], '#1c2233', null), { px: 190 });
 
   /* ---- solid parts that move or change colour, in one mesh: the strip, the levers, the samples and a stream ---- */
-  const solidMat = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 });
+  // matt, so that a dark sample stays dark under a bright sky
+  const solidMat = new THREE.MeshLambertMaterial();
   const solid = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 12), solidMat, AT.count);
   solid.frustumCulled = false;
   object.add(solid);
   /* ---- and the glass of the fourteen flasks, in another ---- */
-  const clearMat = new THREE.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.14, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide });
+  const clearMat = new THREE.MeshStandardMaterial({ color: 0xcfe6f2, transparent: true, opacity: 0.14, roughness: 0.3, depthWrite: false, side: THREE.DoubleSide });
   const glass = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 12, 1, true), clearMat, 2 * N);
   glass.frustumCulled = false;
   glass.renderOrder = 3;
@@ -367,8 +368,9 @@ export function build(kit: ExhibitKit): Exhibit<ColumnRig> {
       return 60;
     },
     benchShot(position, target) {
-      world(target, BENCH.x, 1.8, BOARD.z + 0.15);
-      world(position, BENCH.x, 1.95, 3);
+      // far enough back for the whole board and the flasks below it to fit above the panel
+      world(target, BENCH.x, 1.95, BOARD.z);
+      world(position, BENCH.x, 2.05, BOARD.z + 5.8);
       return 40;
     },
     labelAt: (f, out) => world(out, SX + 1.15, levelY(f) - 0.5, SZ),
@@ -395,8 +397,12 @@ export function build(kit: ExhibitKit): Exhibit<ColumnRig> {
       freeFlame();
       if (!on) return;
       // three tongues of flame standing on the burner, their feet at the bottom of the door
-      const tongue = (x: number, h: number) => place(new THREE.ConeGeometry(0.17, h, 8), x, h / 2, 0);
-      flame = new THREE.Mesh(merge([tongue(-0.3, 0.55), tongue(0, 0.8), tongue(0.3, 0.6)]), new THREE.MeshBasicMaterial({ color: 0xff7a14, toneMapped: false }));
+      // each an orange tongue with a yellow heart in front of it
+      const tongue = (x: number, h: number) => [
+        tint(place(new THREE.ConeGeometry(0.15, h, 10), x, h / 2, 0), 0xff6a10),
+        tint(place(new THREE.ConeGeometry(0.08, h * 0.55, 10), x, h * 0.275, 0.12), 0xffd23a),
+      ];
+      flame = new THREE.Mesh(merge([...tongue(-0.3, 0.6), ...tongue(0, 0.85), ...tongue(0.3, 0.68)]), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
       flame.position.set(FURNACE.x - HERE.x, 1.04, FURNACE.z + FURNACE.d / 2 - HERE.z + 0.2);
       flame.visible = false;
       object.add(flame);
@@ -405,7 +411,6 @@ export function build(kit: ExhibitKit): Exhibit<ColumnRig> {
       if (!flame) return;
       flame.visible = level > 0.02;
       const flick = 0.88 + 0.12 * Math.sin(time * 23) * Math.sin(time * 7.3);
-      flame.material.color.setRGB(1, 0.3 + 0.25 * level * flick, 0.03 + 0.1 * level, THREE.SRGBColorSpace);
       flame.scale.set(0.6 + 0.4 * level, (0.25 + 0.75 * level) * flick, 0.5);
     },
     draw,

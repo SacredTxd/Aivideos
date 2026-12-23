@@ -42,7 +42,13 @@ export interface Character {
  */
 const HALLS = [plane, rocket, ocean, body, chem, light, power, fair, mangrove];
 /** what each hall and outdoor part adds, in the order of the layout's halls */
-export const HALL_DATA: { characters: Character[]; quests: Quest[]; badges: Badge[] }[] = HALLS;
+export const HALL_DATA: { characters: Character[]; quests: Quest[]; badges: Badge[]; visits?: string[] }[] = HALLS;
+
+/**
+ * Things other than halls that a 'visit' step may name: a ride finished, a dive made, something found on the
+ * reef. A hall reports each with `host.did(id)` and lists the ids as `visits` in its file here.
+ */
+export const VISITS: string[] = HALL_DATA.flatMap((h) => h.visits ?? []);
 
 export const CHARACTERS: Character[] = [
   { id: 'guide', name: 'Kai', role: 'Centre guide', idle: ['Every hall has experiments to try. Step into a glowing ring to start one.', 'Your passport shows what you have found.'] },

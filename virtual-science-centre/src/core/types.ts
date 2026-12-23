@@ -35,6 +35,29 @@ export interface ViewInfo {
   player: THREE.Vector3;
 }
 
+/** A doorway in a wall, as the two ends of its opening on the map. */
+export interface Door {
+  ax: number;
+  az: number;
+  bx: number;
+  bz: number;
+}
+
+/**
+ * A building that cannot be seen through: its outer walls on the map, the height up to which they are solid
+ * all the way round, and its open doorways. The museum uses these to leave undrawn what a wall hides (see
+ * `src/world/sight.ts`). A building with glass that shows the other side is not one of these.
+ */
+export interface Solid {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  /** the walls are solid from the ground up to here (the eaves, not the ridge) */
+  height: number;
+  doors: Door[];
+}
+
 /** One buildable piece of a hall or of the campus. */
 export interface WorldPart {
   object: THREE.Object3D;
@@ -272,6 +295,11 @@ export interface Zone {
   inside: Area[];
   /** how far outside those boxes the interior is still drawn; 34 m if left out */
   showWithin?: number;
+  /**
+   * The part's closed buildings, if it has any: from inside one, the other parts are drawn only where a
+   * doorway shows them, and from outside it hides the parts that stand wholly behind it.
+   */
+  solids?: Solid[];
   /**
    * How much of the campus is drawn while the student is inside: 'far' keeps its buildings, trees and ground,
    * 'hidden' draws none of it (only where no sight line reaches the campus).

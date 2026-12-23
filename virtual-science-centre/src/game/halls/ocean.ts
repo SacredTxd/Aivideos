@@ -15,6 +15,9 @@ export const characters: Character[] = [
   },
 ];
 
+/** what the diver's swim reports with `host.did`: the foot of the reef reached, and five things found on the reef */
+export const visits: string[] = ['ocean-swim', 'reef-clam', 'reef-sea-fan', 'reef-brain-coral', 'reef-ray', 'reef-turtle'];
+
 export const quests: Quest[] = [
   {
     id: 'ocean-probe',
@@ -116,12 +119,39 @@ export const quests: Quest[] = [
     reminder: ['The three benches are under the veranda of the wet lab, the shed on the north side of the path from the campus. Step into the glowing ring at each.'],
     thanks: [
       'So the sea takes in a great deal of heat for a small rise in temperature, and still the corals turn white when the water stays too warm.',
-      'And more carbon dioxide in the water makes shells harder to build. You have done every experiment on the dock. Thank you for all your help!',
+      'And more carbon dioxide in the water makes shells harder to build. You have done every experiment on the dock. Talk to me once more: I have a treat for you.',
     ],
+  },
+  {
+    id: 'ocean-reef',
+    giver: 'ocean-scientist',
+    title: 'A dive on the reef',
+    summary: 'Put on a mask and an air cylinder, climb down the ladder and swim over the reef under the dock.',
+    requires: 'ocean-changing',
+    badge: 'reef-diver',
+    steps: [
+      {
+        text: 'Dive from the ladder on the north arm of the dive platform: swim down to the sand at the foot of the reef, and find the giant clam, the sea fan, the brain coral, the ray and the turtle',
+        kind: 'visit',
+        targets: ['ocean-swim', 'reef-clam', 'reef-sea-fan', 'reef-brain-coral', 'reef-ray', 'reef-turtle'],
+      },
+      { text: 'Climb out by the ladder and go back to Dr Kavitha near the start of the pier', kind: 'talk', targets: ['ocean-scientist'] },
+    ],
+    offer: [
+      'You have done every job on the dock. Would you like to see the reef for yourself?',
+      'There is a ladder on the north arm of the dive platform, by the yellow mat. Dive in there and swim down to the sand at the foot of the reef. The depth and the pressure of the water are on your screen all the way.',
+      'Look for five things while you are down there: the giant clam, the big sea fan, the brain coral, the ray and the turtle. Keep to the reef: the deep water beyond the buoy line is for the submarine.',
+    ],
+    reminder: [
+      'The ladder is on the north arm of the dive platform, at the end of the pier, by the yellow mat. Swim with the same keys you walk with: Space rises and C sinks.',
+      'Find the giant clam, the big sea fan, the brain coral, the ray and the turtle, and swim down to the sand at the foot of the reef. You can climb out and dive again as often as you like.',
+    ],
+    thanks: ['Welcome back! You went down about 18 m, and the pressure of the water grew all the way.', 'And you saw how the colours fade with depth, just as they did from the submarine’s window. Thank you for all your help!'],
   },
 ];
 
 export const badges: Badge[] = [
+  { id: 'reef-diver', title: 'Reef diver', text: 'Dive from the dock, reach the sand at the foot of the reef and find five things that live there.' },
   {
     id: 'deep-sea-scientist',
     title: 'Deep sea scientist',

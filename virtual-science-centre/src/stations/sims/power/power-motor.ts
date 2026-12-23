@@ -11,7 +11,7 @@ import type { MotorRig } from '../../../world/exhibits/power/power-motor';
 import { ARROW, fittedShot, ForceArrow } from '../../arrows';
 import { alongLine, Hands, Turner } from '../../hands';
 import type { SimContext, SimLabel, StationSim } from '../types';
-import { MOTOR, MotorModel, currentInSide, forceOnSide, sideAt, spinDirection, steadySpeed, type Answer } from './power-motor.model';
+import { MOTOR, MotorModel, currentInSide, forceOnSide, onGap, sideAt, spinDirection, steadySpeed, type Answer } from './power-motor.model';
 
 const FIELD = 0xc792ff;
 /** metres of sideways drag on the magnet's knob that turn it half way round */
@@ -258,7 +258,13 @@ export function createSim(ctx: SimContext): StationSim {
       return [
         {
           label: 'Current in the coil',
-          value: model.leads === 0 ? 'None: the circuit is open' : `${model.amps.toFixed(1)} A from ${model.cells === 1 ? '1 cell' : '2 cells'} (${(model.cells * MOTOR.cellVolts).toFixed(1)} V)`,
+          value:
+            model.leads === 0
+              ? 'None: the circuit is open'
+              : // stopped or held upright, the brushes rest on the gaps of the split ring and the circuit is broken there
+                model.stuck || (model.held && onGap(model.angle))
+                ? 'None: the brushes are on the gaps of the split ring'
+                : `${model.amps.toFixed(1)} A from ${model.cells === 1 ? '1 cell' : '2 cells'} (${(model.cells * MOTOR.cellVolts).toFixed(1)} V)`,
         },
         { label: 'Coil', value: model.magnet === 0 ? 'Magnet lifted off: no field at the coil' : coilWord() },
         model.byLeads && model.byMagnet

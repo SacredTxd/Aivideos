@@ -109,6 +109,8 @@ describe('filter column: the bench', () => {
     expect(m.step('fine')).toBe('lower');
     m.lower('fine');
     expect(m.full).toBe(true);
+    // what is in the beaker still came through two layers only
+    expect(m.filtrate?.through).toEqual(['gravel', 'coarse']);
   });
   it('muddy water through all three layers is clear, with the mud left as residue', () => {
     const m = ran(['gravel', 'coarse', 'fine']);

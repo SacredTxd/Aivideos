@@ -133,6 +133,8 @@ export interface DropTower {
   object: THREE.Group;
   interactables: Interactable[];
   readonly aboard: boolean;
+  /** how high the student is on the ride, in metres; 0 when they are not aboard */
+  height(): number;
   gauge(): { label: string; value: string } | null;
   /** the ride just finished, once, for the board; null when there is nothing new */
   finished(): TowerRun | null;
@@ -170,19 +172,19 @@ export function buildTower(h: HallCtx, shell: Batches, inn: Batches, colliders: 
   const aim = () => {
     seat.getWorldPosition(at);
     if (reduced()) {
-      // from the ground, well back: the camera only tilts to follow
-      shot.position.set(T.x + 9, 1.7, T.z + 30);
+      // from the ground by the way in, 31 m back across the lawn: the camera only tilts to follow
+      shot.position.set(T.x - 30, 1.7, T.z + 8);
       shot.target.set(at.x, at.y + 0.9, at.z);
-      shot.fov = 44;
+      shot.fov = 40;
       return;
     }
     const phase = run?.phase ?? 'hoist';
     if (phase === 'hold') {
-      // at the top: from behind the rider's shoulder, looking out over the whole museum
-      // (from above the neighbouring seats and just clear of the mast's corner, so nothing hides the rider)
-      shot.position.set(at.x + 3.2, at.y + 5.5, at.z - 3.5);
-      shot.target.set(at.x - 1.6, at.y - 2.9, at.z + 7.3);
-      shot.fov = 66;
+      // at the top: from above and just behind the rider's head, in the gap between their seat and the mast,
+      // looking down over their shoulders at the fair and out over the whole museum
+      shot.position.set(at.x + 0.9, at.y + 3.4, at.z - 0.55);
+      shot.target.set(at.x - 0.2, at.y - 6.1, at.z + 7.45);
+      shot.fov = 76;
     } else if (phase === 'fall' || phase === 'brakes') {
       // on the way down: from in front, falling with them
       shot.position.set(at.x + 1.1, at.y + 1.7, at.z + 4.4);
@@ -234,6 +236,9 @@ export function buildTower(h: HallCtx, shell: Batches, inn: Batches, colliders: 
     interactables,
     get aboard() {
       return aboard;
+    },
+    height() {
+      return aboard && run ? run.height : 0;
     },
     gauge() {
       if (!aboard) return null;

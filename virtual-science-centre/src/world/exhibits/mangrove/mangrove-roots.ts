@@ -24,13 +24,13 @@ export const BENCH = {
   /** the beakers, by their middles */
   beakers: { water: -0.38, equal: -0.11, sea: 0.16 } as Record<Beaker, number>,
   beakerZ: -0.52,
-  dishZ: -0.27,
+  dishZ: -0.37,
   /** the balance: the left end of a strip on its pan lies at the ruler's zero */
   balance: { x: 0.54, z: -0.42, zero: 0.47, pan: 0.99 },
   /** the plane the tongs move in while a strip is carried */
   carryZ: -0.4,
   /** the arrows above the beakers */
-  dialY: 1.185,
+  dialY: 1.175,
   panelZ: -0.78,
 } as const;
 
@@ -168,9 +168,9 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
   kit.timber.box(1.72, 0.05, 0.5, 0, 0.3, -0.46, 0x6b583f);
   kit.colliders.push(boxCollider(0, 0.75, -0.48, 1.9, 1.5, 0.76));
   // the board behind, with the arrows and the screen
-  kit.paint.box(1.72, 0.92, 0.04, 0, T + 0.46, B.panelZ - 0.03, 0x30463a);
-  for (const x of [-0.89, 0.89]) kit.timber.box(0.08, 1.9, 0.08, x, 0.95, B.panelZ - 0.03, 0x7b674b);
-  kit.timber.box(1.9, 0.08, 0.12, 0, 1.9, B.panelZ - 0.03, 0x6b583f);
+  kit.paint.box(1.72, 0.78, 0.04, 0, T + 0.39, B.panelZ - 0.03, 0x30463a);
+  for (const x of [-0.89, 0.89]) kit.timber.box(0.08, 1.78, 0.08, x, 0.89, B.panelZ - 0.03, 0x7b674b);
+  kit.timber.box(1.9, 0.08, 0.12, 0, 1.75, B.panelZ - 0.03, 0x6b583f);
   // the boardwalk's rail carried on to either side, so nobody steps off into the mud
   for (const k of [-1, 1]) {
     kit.timber.box(0.1, 1.1, 0.1, k * 1.82, 0.55, -0.82, 0x7b674b);
@@ -221,27 +221,27 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
   for (const b of BEAKERS)
     kit.plates.add(
       0.26,
-      0.21,
-      [B.beakers[b], B.dialY + 0.02, B.panelZ - 0.008],
+      0.19,
+      [B.beakers[b], B.dialY + 0.015, B.panelZ - 0.008],
       (c, w, h) => {
         c.fillStyle = '#f4efdf';
         c.beginPath();
         c.roundRect(0, 0, w, h, h * 0.06);
         c.fill();
         c.fillStyle = NAME_TINT[b];
-        c.fillRect(0, 0, w, h * 0.2);
+        c.fillRect(0, 0, w, h * 0.21);
         c.fillStyle = '#ffffff';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.font = `800 ${Math.round(h * 0.125)}px ${FONT}`;
-        c.fillText(LIQUID[b], w / 2, h * 0.105, w * 0.94);
-        const my = h * 0.595;
+        c.font = `800 ${Math.round(h * 0.15)}px ${FONT}`;
+        c.fillText(LIQUID[b], w / 2, h * 0.11, w * 0.94);
+        const my = h * (0.11 / 0.19);
         // a cell on the left, the liquid on the right
         c.strokeStyle = '#3d6b2c';
         c.lineWidth = h * 0.022;
         c.fillStyle = '#b5dc93';
         c.beginPath();
-        c.roundRect(w * 0.05, my - h * 0.12, w * 0.2, h * 0.24, h * 0.03);
+        c.roundRect(w * 0.05, my - h * 0.11, w * 0.2, h * 0.22, h * 0.03);
         c.fill();
         c.stroke();
         c.fillStyle = '#9cc4e8';
@@ -251,14 +251,14 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
         c.quadraticCurveTo(w * 0.73, my + h * 0.06, w * 0.85, my - h * 0.14);
         c.fill();
         c.fillStyle = '#1f2a1c';
-        c.font = `700 ${Math.round(h * 0.095)}px ${BODY}`;
-        c.fillText('cell', w * 0.15, h * 0.9);
-        c.fillText('liquid', w * 0.85, h * 0.9);
-        c.fillText('no net movement', w / 2, h * 0.275, w * 0.6);
+        c.font = `700 ${Math.round(h * 0.115)}px ${BODY}`;
+        c.fillText('cell', w * 0.15, h * 0.91);
+        c.fillText('liquid', w * 0.85, h * 0.91);
+        c.fillText('no net movement', w / 2, h * 0.29, w * 0.7);
         // the hub the arrow turns on
         c.fillStyle = '#d9d3bf';
         c.beginPath();
-        c.arc(w / 2, my, h * 0.2, 0, Math.PI * 2);
+        c.arc(w / 2, my, h * 0.19, 0, Math.PI * 2);
         c.fill();
       },
       { px: 900 },
@@ -303,8 +303,8 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
   for (const b of BEAKERS) dials[b] = ghosts.make(0.2, 0.15, 0.04, object, B.beakers[b], B.dialY, B.panelZ + 0.01);
 
   /* ---- the screen ---- */
-  const screen = makeScreen(1200, 380, 1.2, 0.38);
-  screen.mesh.position.set(0.11, 1.535, B.panelZ - 0.006);
+  const screen = makeScreen(1200, 350, 1.2, 0.35);
+  screen.mesh.position.set(0.11, 1.47, B.panelZ - 0.006);
   object.add(screen.mesh);
   const draw = (view: ScreenView) => {
     const { c, w, h } = screen;
@@ -316,26 +316,26 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
       const mid = ((B.beakers[b] - 0.11 + 0.6) / 1.2) * w;
       const x = mid - 126;
       c.fillStyle = NAME_TINT[b];
-      c.fillRect(x, 8, 252, 44);
+      c.fillRect(x, 8, 252, 46);
       c.fillStyle = '#ffffff';
       c.textAlign = 'center';
-      c.font = `800 25px ${FONT}`;
-      c.fillText(`In ${i === 0 ? 'distilled water' : i === 1 ? 'dilute sugar solution' : 'seawater'}`, mid, 31, 240);
+      c.font = `800 27px ${FONT}`;
+      c.fillText(`In ${i === 0 ? 'distilled water' : i === 1 ? 'sugar solution' : 'seawater'}`, mid, 32, 244);
       const v = view.cells[b];
       if (!v.present) {
         c.fillStyle = '#1c332a';
-        c.fillRect(x, 56, 252, 316);
+        c.fillRect(x, 58, 252, 284);
         c.fillStyle = '#8fb3a3';
-        c.font = `600 24px ${BODY}`;
-        c.fillText('No strip yet', mid, 214);
+        c.font = `600 27px ${BODY}`;
+        c.fillText('No strip yet', mid, 200);
         return;
       }
       c.fillStyle = '#dcebf0';
-      c.fillRect(x, 56, 252, 316);
-      cells(c, x + 34, 64, 184, 256, v);
+      c.fillRect(x, 58, 252, 284);
+      cells(c, x + 40, 62, 172, 226, v);
       c.fillStyle = '#10201a';
-      c.font = `700 23px ${BODY}`;
-      c.fillText(v.caption, mid, 348, 244);
+      c.font = `700 28px ${BODY}`;
+      c.fillText(v.caption, mid, 317, 246);
     });
     // the table of results
     const x0 = 818;
@@ -343,35 +343,30 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
     c.fillRect(x0, 8, w - x0 - 8, h - 16);
     c.fillStyle = '#1f2a1c';
     c.textAlign = 'left';
-    c.font = `800 25px ${FONT}`;
-    c.fillText('RESULTS (model values)', x0 + 14, 31);
-    c.font = `700 21px ${BODY}`;
-    const col = [x0 + 14, x0 + 146, x0 + 232, x0 + 318];
-    c.fillStyle = '#5b6577';
-    c.fillText('Strip', col[0], 70);
-    c.fillText('Length', col[1], 70);
-    c.fillText('Mass', col[2], 70);
-    c.fillText('Change', col[3], 70);
+    c.font = `800 26px ${FONT}`;
+    c.fillText('RESULTS (model values)', x0 + 12, 31, 350);
+    c.font = `700 25px ${BODY}`;
+    const col = [x0 + 12, x0 + 132, x0 + 232, x0 + 312];
     const line = (y: number, name: string, colour: string, l: string, m: string, ch: string) => {
       c.fillStyle = colour;
-      c.fillText(name, col[0], y, 126);
+      c.fillText(name, col[0], y, 116);
       c.fillStyle = '#1f2a1c';
-      c.fillText(l, col[1], y);
-      c.fillText(m, col[2], y);
-      c.fillText(ch, col[3], y);
+      c.fillText(l, col[1], y, 96);
+      c.fillText(m, col[2], y, 76);
+      c.fillText(ch, col[3], y, 56);
     };
-    line(108, 'At the start', '#1f2a1c', view.start.length, view.start.mass, '');
+    line(74, 'Start', '#5b6577', view.start.length, view.start.mass, '');
     BEAKERS.forEach((b, i) => {
       const r = view.rows[b];
-      line(150 + i * 42, ['Distilled', 'Sugar soln', 'Seawater'][i], NAME_TINT[b], r ? r.length : '…', r ? r.mass : '…', r ? r.change : '');
+      line(116 + i * 42, ['Distilled', 'Sugar', 'Seawater'][i], NAME_TINT[b], r ? r.length : '…', r ? r.mass : '…', r ? r.change : '');
     });
     c.fillStyle = '#10201a';
-    c.fillRect(x0 + 10, 286, w - x0 - 28, 76);
+    c.fillRect(x0 + 10, 240, w - x0 - 28, 94);
     c.fillStyle = '#7fe0a0';
-    c.font = `700 20px ${BODY}`;
-    c.fillText('ON THE BALANCE AND RULER', x0 + 22, 304);
-    c.font = `800 30px ${FONT}`;
-    c.fillText(view.pan || 'nothing', x0 + 22, 338);
+    c.font = `700 22px ${BODY}`;
+    c.fillText('BALANCE AND RULER', x0 + 22, 262);
+    c.font = `800 38px ${FONT}`;
+    c.fillText(view.pan || 'nothing on it', x0 + 22, 302, 336);
     screen.changed();
   };
   draw(IDLE_VIEW);
@@ -401,7 +396,7 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
       setDial: (b, angle) => loose.put(DIAL + BEAKERS.indexOf(b), B.beakers[b], B.dialY, B.panelZ + 0.004, 0, 0, angle),
       draw,
     },
-    shot: { position: [0.02, 1.56, 1.5], target: [0.02, 1.3, B.panelZ], fov: 40 },
+    shot: { position: [0.02, 1.3, 1.5], target: [0.02, 1.295, B.panelZ], fov: 40 },
     dispose() {
       ghosts.dispose();
       loose.dispose();

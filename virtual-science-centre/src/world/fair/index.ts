@@ -10,10 +10,13 @@
 //   stand over the hedges, and not from the campus beyond.
 // - The interior is everything on the lawn: the platform, fences, stalls, strings of lamps, the exhibits, the
 //   car and the gondola.
+// - Stone, timber and steel all go into the painted batch here (wood and metal keep their colours and lose
+//   their grain), so the lawn is four meshes and the shell two. The fair is looked at across the whole museum,
+//   with the Light hall and the Power station close behind it, and every draw call counts.
 import * as THREE from 'three';
 import type { Host, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
-import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
+import { addBatches, boundary, makeBatches, placeExhibits, type Batches, type HallCtx } from '../hall';
 import { buildCoaster } from './coaster';
 import { buildEdge, buildGround, RideBoards } from './ground';
 import { ANCHORS, AREA, ENTRANCE, GAP, KEEPER, NAME } from './layout';
@@ -29,8 +32,9 @@ export function buildFairHall(h: HallCtx): Zone {
   object.add(shell, interior);
   const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [GAP])];
 
-  const out = makeBatches(h.mats, 'fair-shell');
-  const inn = makeBatches(h.mats, 'fair');
+  const made = { out: makeBatches(h.mats, 'fair-shell'), inn: makeBatches(h.mats, 'fair') };
+  const out: Batches = { ...made.out, stone: made.out.paint, timber: made.out.paint, steel: made.out.paint };
+  const inn: Batches = { ...made.inn, stone: made.inn.paint, timber: made.inn.paint, steel: made.inn.paint };
   const coaster = buildCoaster(h, out, inn, colliders, AREA);
   const tower = buildTower(h, out, inn, colliders);
   buildGround(inn, colliders);
@@ -41,8 +45,16 @@ export function buildFairHall(h: HallCtx): Zone {
   if (edge) shell.add(edge);
   const boards = new RideBoards();
   const placed = placeExhibits('fair', ANCHORS, h, inn, colliders);
-  addBatches(out, shell);
-  addBatches(inn, interior);
+  addBatches(made.out, shell);
+  addBatches(made.inn, interior);
+  // What casts a shadow on the lawn: the batches' meshes and the coaster's car. From high on the drop tower the
+  // ground is out of reach of the sun's shadow map, so they are switched off while the student is up there:
+  // that view takes in the whole museum, and is the dearest frame in the fair.
+  const casters: THREE.Object3D[] = [...shell.children, ...interior.children].filter((o) => o.castShadow);
+  coaster.object.traverse((o) => {
+    if (o.castShadow) casters.push(o);
+  });
+  let aloft = false;
   interior.add(placed.object, coaster.object, tower.object, boards.object);
 
   let host: Host | null = null;
@@ -86,6 +98,11 @@ export function buildFairHall(h: HallCtx): Zone {
       placed.update(dt, t, view);
       coaster.update(dt, view);
       tower.update(dt, view);
+      const up = tower.height();
+      if (aloft ? up < 28 : up > 32) {
+        aloft = !aloft;
+        for (const o of casters) o.castShadow = !aloft;
+      }
       const rode = coaster.finished();
       if (rode) {
         boards.coaster(rode);

@@ -106,6 +106,8 @@ export function buildLightHall(h: HallCtx): Zone {
     interior,
     colliders,
     inside: [AREA],
+    // no window shows the other side: one doorway, in the south wall
+    solids: [{ minX: HALL.minX, maxX: HALL.maxX, minZ: HALL.minZ, maxZ: HALL.maxZ, height: HALL.ceiling, doors: [{ ax: HALL.door.from, az: HALL.maxZ, bx: HALL.door.to, bz: HALL.maxZ }] }],
     shellWithin: 120,
     showWithin: 30,
     campus(view: ViewInfo) {
@@ -176,7 +178,8 @@ export function buildLightHall(h: HallCtx): Zone {
         cam.updateMatrixWorld();
         frustum.setFromProjectionMatrix(m.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix));
         // from outside the building its inside can be seen only through the door
-        indoor.visible = indoors(cam.position) || indoors(view.player) || frustum.intersectsBox(doorBox);
+        // (and the door is in the south wall, so only from south of it)
+        indoor.visible = indoors(cam.position) || indoors(view.player) || (cam.position.z > HALL.maxZ - 0.5 && frustum.intersectsBox(doorBox));
       }
       placed.update(dt, t, view);
     },

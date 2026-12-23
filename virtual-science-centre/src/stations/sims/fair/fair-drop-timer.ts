@@ -4,10 +4,10 @@
 // The model (fair-drop-timer.model.ts) holds the physics; this file reads the hand and moves the exhibit.
 import * as THREE from 'three';
 import type { DropRig } from '../../../world/exhibits/fair/fair-drop-timer';
-import { fittedShot } from '../../arrows';
 import { DROP } from '../../data/fair/fair-drop-timer';
 import { Hands, alongLine } from '../../hands';
 import type { SimContext, SimControl, SimLabel, SimReadout, StationSim } from '../types';
+import { Views, localView } from '../../../world/fair/views';
 import { DropModel, type Ball } from './fair-drop-timer.model';
 
 const secs = (t: number) => `${t.toFixed(2)} s`;
@@ -19,7 +19,8 @@ export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as DropRig;
   const model = new DropModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
-  const fitted = fittedShot(ctx.shot, ctx.camera, 3.9);
+  // two views: the whole mast for the balls, and a closer look at the tube for the coin and the feather
+  const views = new Views<'mast' | 'tube'>(ctx.camera, { mast: { shot: ctx.shot, halfWidth: 3.9 }, tube: { shot: localView(rig.root, rig.tubeView), halfWidth: 2.7 } }, 'mast');
   const toLocal = new THREE.Matrix4();
   const ray = new THREE.Ray();
   const tagAt = { carriage: new THREE.Vector3(), plates: new THREE.Vector3(), tube: new THREE.Vector3(), cards: new THREE.Vector3() };
@@ -44,6 +45,8 @@ export function createSim(ctx: SimContext): StationSim {
   /** the load button was pressed with the carriage away from the lowest mark */
   let wantLoad = false;
   let clock = 0;
+  /** seconds until the view moves in to the board of cards, once a prediction is due; 0 when it is not waiting */
+  let toCards = 0;
   /** why the lever did nothing, to show as the hint for a few seconds */
   let refused = '';
   let refusedFor = 0;
@@ -60,11 +63,13 @@ export function createSim(ctx: SimContext): StationSim {
   };
 
   const load = (which: Ball) => {
+    views.look('mast');
     if (model.fall) return;
     if (model.level !== 0 || Math.abs(carriage - lowest) > 0.05) return refuse('The claws are out of reach up there. Slide the carriage down to the 1.25 m mark to load the balls.');
     if (model.load(which)) ctx.sound('click');
   };
   const loadBoth = () => {
+    views.look('mast');
     if (model.fall) return;
     if (model.level !== 0) {
       model.setLevel(0);
@@ -75,9 +80,11 @@ export function createSim(ctx: SimContext): StationSim {
     load('wood');
   };
   const move = (by: number) => {
+    views.look('mast');
     if (model.setLevel(model.level + by)) ctx.sound('tick');
   };
   const pull = () => {
+    views.look('mast');
     leverPulled = 0.45;
     if (model.fall) return;
     if (!model.bothLoaded) return refuse('Nothing to let go yet: lift both balls into the claws first.');
@@ -86,15 +93,19 @@ export function createSim(ctx: SimContext): StationSim {
     if (model.release()) ctx.sound('click');
   };
   const stroke = () => {
+    views.look('tube');
     if (model.pump()) ctx.sound('hiss');
   };
   const air = () => {
+    views.look('tube');
     if (model.letAirIn()) ctx.sound('hiss');
   };
   const dropTube = () => {
+    views.look('tube');
     if (model.dropTube()) ctx.sound('click');
   };
   const predict = (i: number) => {
+    views.look('mast');
     if (model.predict(DROP.cards[i])) ctx.sound('click');
     else if (model.prediction === null) refuse('Time the balls from two heights first. The cards are for the third height.');
   };
@@ -104,6 +115,7 @@ export function createSim(ctx: SimContext): StationSim {
     hint: true,
     enabled: () => !model.fall,
     onGrab(world) {
+      views.look('mast');
       holding = true;
       grabbed = carriage - alongLine(local(world), rig.mastFoot, UP);
     },
@@ -126,6 +138,7 @@ export function createSim(ctx: SimContext): StationSim {
     object: rig.grips.pump,
     hint: true,
     onGrab() {
+      views.look('tube');
       pumpHeld = true;
     },
     onDrag(world) {
@@ -167,7 +180,7 @@ export function createSim(ctx: SimContext): StationSim {
 
   return {
     get shot() {
-      return fitted.get();
+      return views.shot;
     },
     start() {
       running = true;
@@ -180,8 +193,11 @@ export function createSim(ctx: SimContext): StationSim {
       clock += dt;
       refusedFor = Math.max(0, refusedFor - dt);
       for (const event of model.step(dt)) {
-        if (event === 'landed') ctx.sound('thud');
-        else if (event === 'coin') ctx.sound('tick');
+        if (event === 'landed') {
+          ctx.sound('thud');
+          // the cards are small from where the whole mast is in view: go closer once one has to be picked
+          if (model.toPredict !== null && model.prediction === null) toCards = 1.6;
+        } else if (event === 'coin') ctx.sound('tick');
         else if (event === 'feather' && model.tubeLast && model.tubeLast.air > 0) ctx.sound('pop');
       }
       // the carriage eases to its mark; a hand holds it where it is
@@ -207,7 +223,12 @@ export function createSim(ctx: SimContext): StationSim {
         pump += (0 - pump) * (1 - Math.exp(-dt * 10));
         if (pump < 0.3) pumpArmed = true;
       }
+      if (toCards > 0) {
+        toCards -= dt;
+        if (toCards <= 0 && model.toPredict !== null && !model.fall) views.look('tube');
+      }
       draw();
+      views.update(dt, ctx.reducedMotion);
       hands.update(dt);
     },
     get solved() {
@@ -223,7 +244,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (model.times.size < 2) return 'They landed together. Load the balls again, slide the carriage to another mark and time them from there.';
       if (model.prediction === null) return `Two heights timed. Now predict the time from ${metres(DROP.heights[model.toPredict ?? 0])}: pick a card on the board, then try it.`;
       if (model.prediction.time === null) return `You predicted ${secs(model.prediction.guess)} from ${metres(DROP.heights[model.prediction.level])}. Load the balls, slide the carriage there and pull the lever.`;
-      if (!model.withAir) return 'Now the tube: pull the red catch to let the coin and the feather go, with the air in.';
+      if (!model.withAir) return 'Now the tube beside the mast: pull the red catch to let the coin and the feather go, with the air in.';
       if (!model.withoutAir) return model.air > 0 ? 'Pump the air out of the tube: push the pump handle down four times.' : 'The air is out. Pull the red catch.';
       return 'Open the valve to let the air back in, and try again.';
     },
@@ -269,8 +290,9 @@ export function createSim(ctx: SimContext): StationSim {
     labels(): SimLabel[] {
       if (!running) return [];
       const out: SimLabel[] = [];
-      out.push({ id: 'carriage', position: rig.tags.carriage.getWorldPosition(tagAt.carriage), text: holding ? `${carriage.toFixed(2)} m` : metres(model.height), sub: 'above the plates' });
-      if (!model.fall && model.last && !model.bothLoaded) out.push({ id: 'plates', position: rig.tags.plates.getWorldPosition(tagAt.plates), text: `Both ${secs(model.last.time)}`, sub: `from ${metres(model.last.height)}` });
+      const mast = views.view === 'mast';
+      if (mast) out.push({ id: 'carriage', position: rig.tags.carriage.getWorldPosition(tagAt.carriage), text: holding ? `${carriage.toFixed(2)} m` : metres(model.height), sub: 'above the plates' });
+      if (mast && !model.fall && model.last && !model.bothLoaded) out.push({ id: 'plates', position: rig.tags.plates.getWorldPosition(tagAt.plates), text: `Both ${secs(model.last.time)}`, sub: `from ${metres(model.last.height)}` });
       const air = model.air >= 1 ? 'Air in' : model.air <= 0 ? 'No air' : `${Math.round(model.air * 100)}% air`;
       const t = model.tubeLast;
       out.push({ id: 'tube', position: rig.tags.tube.getWorldPosition(tagAt.tube), text: air, sub: t && model.tube.phase !== 'falling' ? `coin ${secs(t.coin)}, feather ${secs(t.feather)}` : 'coin and feather' });

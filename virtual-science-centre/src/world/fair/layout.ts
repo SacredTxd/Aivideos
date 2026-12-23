@@ -49,9 +49,9 @@ export const TOWER_AT = {
   stand: { x: 57, z: -114.6, yaw: 0 },
 } as const;
 
-/** the boards that show a ride's figures: at the foot of the ramp, and by the tower's gate */
+/** the boards that show a ride's figures: in front of the fence beside the ramp, and by the tower's gate */
 export const BOARDS = {
-  coaster: { x: 13.6, z: -124.7, yaw: 0 },
+  coaster: { x: 5, z: -124.7, yaw: 0 },
   tower: { x: 50.4, z: -115.4, yaw: 0.45 },
 } as const;
 
@@ -61,14 +61,15 @@ export const KIOSK = { x: 34.4, z: -117.2 };
 
 /**
  * Where each exhibit stands, by station id. An exhibit's front faces the way `yaw` says (0 = south, +z) and
- * its ring lies 2.6 m in front unless `ring` says otherwise. The sun shines from the south-east, so fronts
- * that face south are lit.
+ * its ring lies 2.6 m in front unless `ring` says otherwise. The rings of the two tall exhibits are off to one
+ * side, so that the student's own character does not stand in the close view of the parts they handle. The
+ * sun shines from the south-east, so fronts that face south are lit.
  */
 export const ANCHORS: Record<string, Anchor> = {
   /** 1 Drop timer: a 6 m drop rig beside the drop tower, front facing south. */
-  'fair-drop-timer': { x: 43.5, y: 0, z: -119.2, yaw: 0, ring: [0, 3.4] },
+  'fair-drop-timer': { x: 43.5, y: 0, z: -120.4, yaw: 0, ring: [-4, 2.2] },
   /** 2 Stopping track: a ramp and a 9 m braking track by the kart stall on the west lawn, front facing south. */
   'fair-stopping-track': { x: -3.2, y: 0, z: -121, yaw: 0, ring: [0, 3.6] },
   /** 3 High striker: the strength tester beside the path, front facing south. */
-  'fair-high-striker': { x: 16, y: 0, z: -119.6, yaw: 0, ring: [0, 3.2] },
+  'fair-high-striker': { x: 16, y: 0, z: -121.2, yaw: 0, ring: [-3.3, 2.6] },
 };

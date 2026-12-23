@@ -22,7 +22,9 @@ import { buildOceanHall } from './ocean';
 import { buildPlaneHall } from './plane';
 import { buildPowerHall } from './power';
 import { buildRocketHall } from './rocket';
+import { FarShell } from './far';
 import { NearShadows } from './shadows';
+import { outOfSight, type Extent } from './sight';
 
 /** Every hall and outdoor part joined to the campus, in the order of `LAYOUT.halls`. A new part is one more line here. */
 const PARTS: ((h: HallCtx) => Zone)[] = [buildPlaneHall, buildRocketHall, buildOceanHall, buildBodyHall, buildChemHall, buildLightHall, buildPowerHall, buildFairHall, buildMangroveHall];
@@ -75,6 +77,13 @@ const YARD_SHOWN_LOW = 34;
 const YARD_SHADOWS = 16;
 /** beyond this distance from the campus its grass, flowers and butterflies are not drawn, and beyond CAMPUS_SHOWN nor are its exhibits and characters */
 const GRASS_SHOWN = 45;
+/** …and at low quality */
+const GRASS_SHOWN_LOW = 30;
+/** beyond this distance from a part's ground its shell is drawn as one baked mesh (see `far.ts`) */
+const FAR_SHELL = 34;
+/** at low quality every part's shell goes at this fraction of its usual distance (never nearer than SHELL_LEAST) */
+const SHELL_LOW = 0.45;
+const SHELL_LEAST = 40;
 const CAMPUS_SHOWN = 90;
 
 /** Blends the light and air towards a target; colours and strengths glide, the rest follows at once. */
@@ -145,6 +154,28 @@ export function buildWorld(ctx: Ctx): World {
   // (of the whole part, not only its shell: its characters and its yard furniture cast shadows too)
   const shadows = new Map<Zone, { cast: boolean; near: NearShadows }>(zones.map((z) => [z, { cast: true, near: new NearShadows(z.object) }]));
   const campusShadows = new NearShadows(campusLayer);
+  const outdoorShadows = new NearShadows(outdoor.object);
+  /** by zone: the one-mesh stand-in for its shell, and whether the student is far enough off for it to be used */
+  const farShells = new Map<Zone, FarShell>(zones.map((z) => [z, new FarShell(z.shell, z.id)]));
+  const distant = new Map<Zone, boolean>(zones.map((z) => [z, false]));
+  /** by zone: whether the student is near enough for its inside to be drawn */
+  const shown = new Map<Zone, boolean>(zones.map((z) => [z, false]));
+  // sight lines: every closed building, and the box each part takes up (measured once, when first needed)
+  const solids = zones.flatMap((z) => z.solids ?? []);
+  const extents = new Map<Zone, Extent>();
+  const box = new THREE.Box3();
+  const extent = (z: Zone): Extent => {
+    let e = extents.get(z);
+    if (!e) {
+      z.object.updateWorldMatrix(true, true);
+      box.setFromObject(z.object);
+      // (a part with nothing in it yet has an empty box: its ground stands in)
+      if (box.isEmpty()) for (const a of z.inside) box.expandByPoint(new THREE.Vector3(a.minX, 0, a.minZ)).expandByPoint(new THREE.Vector3(a.maxX, 12, a.maxZ));
+      e = { minX: box.min.x - 1, maxX: box.max.x + 1, minZ: box.min.z - 1, maxZ: box.max.z + 1, maxY: box.max.y + 1 };
+      extents.set(z, e);
+    }
+    return e;
+  };
   const layers = new Map<HallId, THREE.Object3D>([['campus', campusLayer]]);
   for (const z of zones) {
     scene.add(z.object);
@@ -170,6 +201,8 @@ export function buildWorld(ctx: Ctx): World {
   let grassy = true;
   let lively = true;
   let yardShown = YARD_SHOWN;
+  let grassShown = GRASS_SHOWN;
+  let shellScale = 1;
   const showCampus = () => {
     base.object.visible = lod !== 'hidden';
     base.setLod(lod === 'full' && grassy ? 'full' : 'far');
@@ -218,10 +251,10 @@ export function buildWorld(ctx: Ctx): World {
       world.current = cur;
       for (const z of zones) {
         const d = z === cur ? 0 : distanceTo(z.inside, p);
-        const within = z.showWithin ?? 34;
-        if (z.interior.visible ? d > within + 4 : d < within) z.interior.visible = !z.interior.visible;
+        shown.set(z, reach(!!shown.get(z), d, z.showWithin ?? 34));
+        distant.set(z, !reach(!distant.get(z), d, FAR_SHELL, 6));
         // the shell goes when the part is too far away to matter (with a few metres' slack, so it does not flicker at the edge)
-        near.set(z, reach(!!near.get(z), d, z.shellWithin ?? SHELL_WITHIN, 6));
+        near.set(z, reach(!!near.get(z), d, Math.max(SHELL_LEAST, (z.shellWithin ?? SHELL_WITHIN) * shellScale), 6));
         // and its shadows go sooner (the sun's shadow map only reaches some 45 m from the student anyway), the small ones soonest
         const sh = shadows.get(z)!;
         const cast = reach(sh.cast, d, SHELL_SHADOWS);
@@ -230,6 +263,7 @@ export function buildWorld(ctx: Ctx): World {
         sh.cast = cast;
       }
       campusShadows.update(p);
+      outdoorShadows.update(p);
       lod = cur ? (typeof cur.campus === 'function' ? cur.campus(view) : cur.campus) : 'full';
       for (const y of yards) {
         const d = distanceTo([y.area], p);
@@ -238,10 +272,19 @@ export function buildWorld(ctx: Ctx): World {
         y.casters.set(y.cast);
       }
       const away = distanceTo(grounds, p);
-      grassy = reach(grassy, away, GRASS_SHOWN);
+      grassy = reach(grassy, away, grassShown);
       lively = reach(lively, away, CAMPUS_SHOWN);
       showCampus();
-      for (const z of zones) z.shell.visible = z === cur || (lod !== 'hidden' && !!near.get(z));
+      // what a wall hides is not drawn: from inside a closed building only what its doorways show, from
+      // outside nothing that stands wholly behind one (never the part the student is in)
+      const eye = view.camera.position;
+      for (const z of zones) {
+        const seen = z === cur || !solids.length || !outOfSight(solids, z.solids ?? [], eye, extent(z));
+        z.shell.visible = z === cur || (seen && lod !== 'hidden' && !!near.get(z));
+        z.interior.visible = seen && !!shown.get(z);
+        // far off, the shell's plain surfaces are drawn as one mesh (only worked out for a shell that is on show)
+        if (z.shell.visible) farShells.get(z)!.set(z !== cur && !!distant.get(z), t);
+      }
 
       // light and air
       Object.assign(target, OUTDOORS, cur?.atmosphere?.(view) ?? null);
@@ -255,11 +298,16 @@ export function buildWorld(ctx: Ctx): World {
     },
     setQuality(q: Quality) {
       yardShown = q.name === 'low' ? YARD_SHOWN_LOW : YARD_SHOWN;
+      grassShown = q.name === 'low' ? GRASS_SHOWN_LOW : GRASS_SHOWN;
+      shellScale = q.name === 'low' ? SHELL_LOW : 1;
+      // a part may rebuild its shell for the new quality: the baked meshes are made afresh when next needed
+      for (const f of farShells.values()) f.reset();
       for (const part of campus) part.setQuality?.(q);
       for (const z of zones) z.setQuality?.(q);
     },
     dispose() {
       for (const part of campus) part.dispose?.();
+      for (const f of farShells.values()) f.dispose();
       for (const z of zones) z.dispose?.();
       env.dispose();
       const seen = new Set<THREE.Material>();

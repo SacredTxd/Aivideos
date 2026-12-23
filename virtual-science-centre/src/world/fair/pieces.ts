@@ -18,7 +18,7 @@ export class Pieces {
    */
   constructor(geometry: THREE.BufferGeometry, material: THREE.Material, count: number, centre: [number, number, number], radius: number) {
     this.mesh = new THREE.InstancedMesh(geometry, material, count);
-    this.mesh.castShadow = true;
+    // (small parts: they cast no shadow, which would cost a draw call for each exhibit near the student)
     this.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(...centre), radius);
     for (let i = 0; i < count; i++) {
       this.hide(i);

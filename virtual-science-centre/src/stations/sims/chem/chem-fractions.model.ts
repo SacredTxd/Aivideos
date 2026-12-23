@@ -145,6 +145,7 @@ export class ColumnModel {
     if (this.count >= NEED && this.waiting.length === 0) {
       this.asked = ASK_ORDER.find((k) => !this.collected(k)) ?? ASK_ORDER[0];
       this.tap = -1;
+      this.message += ' Every flask is on its use: now one more question, back at the column.';
     } else if (this.waiting.length === 0) this.message += ` Fill ${NEED - this.count} more at the column.`;
     return true;
   }
@@ -169,7 +170,7 @@ export class ColumnModel {
         x.high === null
           ? `Too high. ${cap(x.name)} boils ${boils(x)}, hotter than any part of the column, so it cannot rise as a vapour at all.`
           : `Too high. On its way up, the vapour of ${x.name} first meets a level cool enough for it to condense lower down, at about ${x.tray} °C.`;
-    else this.message = `Too low. This level is at about ${FRACTIONS[f].tray} °C, hotter than the boiling points of ${x.name} (${boils(x)}), so here it is still a vapour and keeps rising.`;
+    else this.message = `Too low. This level is at about ${FRACTIONS[f].tray} °C, too hot for ${x.name} to condense (it boils ${x.low !== null ? 'at ' : ''}${boils(x)}), so here it is still a vapour and keeps rising.`;
     return false;
   }
 }

@@ -152,6 +152,8 @@ export function buildPowerHall(h: HallCtx): Zone {
     interior,
     colliders,
     inside: [A],
+    // the turbine hall: its windows are mirrored glass, so the doorway in the south wall is the only way to see in or out
+    solids: [{ minX: HALL.minX, maxX: HALL.maxX, minZ: HALL.minZ, maxZ: HALL.maxZ, height: HALL.eave, doors: [{ ax: HALL.door.from, az: HALL.maxZ, bx: HALL.door.to, bz: HALL.maxZ }] }],
     shellWithin: 170,
     showWithin: 36,
     campus(view: ViewInfo) {
@@ -199,7 +201,8 @@ export function buildPowerHall(h: HallCtx): Zone {
         const cam = view.camera;
         const camIn = indoors(cam.position);
         const door = doorOnScreen(cam);
-        indoor.visible = camIn || door;
+        // (the doorway is in the south wall: from north of it the inside cannot be seen from outdoors)
+        indoor.visible = camIn || (door && cam.position.z > HALL.maxZ - 0.5);
         yard.visible = !camIn || door;
         if (indoor.visible) {
           // the set turns slowly so the wheels can be watched; it stands still for reduced motion
