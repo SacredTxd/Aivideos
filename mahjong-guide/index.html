@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>How China plays mahjong</title>
-<meta name="claude:search" content="A guide to Chinese mahjong: the shared basics, twenty regional rule sets from Sichuan blood battle to Fuzhou sixteen-tile, and seven strategic playstyles. Readers filter regions by rule, see an example winning hand drawn in tiles for each, and get Mandarin questions to ask before joining a table. Cinnabar red with ivory tiles. Also: mahjong variants, majiang rules, regional mahjong handbook.">
+<meta name="claude:search" content="A guide to Chinese mahjong: the shared basics, twenty regional rule sets from Sichuan blood battle to Fuzhou sixteen-tile, a full section on Singapore mahjong with its tai scoring, and seven strategic playstyles. Readers filter regions by rule, see an example winning hand drawn in tiles for each, and get Mandarin questions to ask before joining a table. Cinnabar red with ivory tiles. Also: mahjong variants, majiang rules, SG mahjong tai guide.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Noto+Serif+SC:wght@700;900&display=swap">
 <style>
@@ -52,6 +52,11 @@ article p+p{margin-top:10px}
 @media(max-width:600px){.rack{gap:20px 16px}.rack .set{gap:2px}.rack figcaption{margin-top:6px}.hand{--w:30px}.facts{grid-template-columns:1fr 1fr}}
 .hand .set{gap:2px}.cap{font-size:14.5px;color:var(--soft)}
 .t.k{filter:none;outline:3px solid var(--redink);outline-offset:1px;border-radius:5px}
+.sgp h3{margin-bottom:6px}.sgp .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:40px 56px;margin-top:40px}
+.an{display:flex;flex-wrap:wrap;gap:24px 48px;margin-top:30px;--w:clamp(54px,6vw,72px)}.an p{margin-top:10px;max-width:34ch}.an .set{gap:4px}
+.tai{list-style:none;margin:16px 0 0;padding:0}.tai li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:14px;align-items:center;padding:8px 0;border-top:1px solid var(--rule);line-height:1.35}
+.tai span{display:block;background:var(--red);color:#fff;font-weight:700;padding:3px 10px;border-radius:4px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin-top:16px}th,td{text-align:right;padding:9px 0 9px 12px;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}th:first-child,td:first-child{white-space:nowrap;text-align:left;padding-left:0}thead th{border:0;font-size:14px;line-height:1.3;color:var(--soft);vertical-align:bottom}td{font-size:18px;font-weight:600}
 .styles{background:var(--blue);color:#fff}
 .sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:34px 48px;margin-top:32px}
 .sg .zh{color:#ffc9bd;font-size:17px;margin:4px 0 8px}.sg dl{margin:10px 0 0;display:grid;gap:7px}.sg dt{font-weight:700;float:left;margin-right:.4em}.sg dt::after{content:":"}.sg dd{margin:0}
@@ -68,10 +73,10 @@ a{color:var(--redink)}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <header class="hero band"><div class="in">
 <h1>How China plays mahjong</h1>
-<p class="lead">There is no single Chinese mahjong. Nearly every city starts from the same target, four sets and a pair, then changes a handful of rules. Those rules decide whether the table races, gambles, builds or defends, so learn the local rules first and choose your playstyle second.</p>
+<p class="lead">There is no single Chinese mahjong. Nearly every city starts from the same target, four sets and a pair, then changes a handful of rules. Those rules decide whether the table races, gambles, builds or defends, so learn the local rules first and choose your playstyle second. Singapore’s own version has a full section too.</p>
 <div class="rack" id="rack"></div>
 </div></header>
-<nav aria-label="Sections"><div class="in"><a href="#basics">Shared basics</a><a href="#rules">Five deciding rules</a><a href="#regions">Regional games</a><a href="#styles">Playstyles</a><a href="#example">Worked hand</a><a href="#ask">Before you sit</a><a href="#sources">Sources</a></div></nav>
+<nav aria-label="Sections"><div class="in"><a href="#basics">Shared basics</a><a href="#rules">Five deciding rules</a><a href="#regions">Regional games</a><a href="#singapore">Singapore</a><a href="#styles">Playstyles</a><a href="#example">Worked hand</a><a href="#ask">Before you sit</a><a href="#sources">Sources</a></div></nav>
 
 <section class="band" id="basics"><div class="in">
 <h2>What every table shares</h2>
@@ -102,6 +107,27 @@ a{color:var(--redink)}
 <div class="chips" id="chips" role="group" aria-label="Filter regional games"></div><p id="n" aria-live="polite"></p>
 <div id="list"></div></div></section>
 
+<section class="band pale sgp" id="singapore"><div class="in">
+<h2>Singapore mahjong</h2>
+<p class="zh" style="margin-top:6px;font-weight:600;color:var(--soft)">新加坡麻将 Xīnjiāpō májiàng</p>
+<p class="lead">Singapore plays a cousin of the Hong Kong game with four extra animal tiles, for 148 in all. You may chow, pong and win from a discard, and there is no wild tile. Hands are scored in tai (台). Most tables ask for at least one tai to win and stop counting at five.</p>
+<div class="an" id="an"></div>
+<div class="two">
+<div><h3>What scores</h3><p>Add the tai together, up to the cap.</p><ul class="tai" id="tai"></ul></div>
+<div><h3>Who pays</h3><p>Each tai doubles the payment. This is a common scale in units, so agree what one unit is worth.</p>
+<table><thead><tr><th>Hand</th><th>Discarder pays</th><th>Other two each pay</th><th>Self-draw, each pays</th></tr></thead><tbody id="pay"></tbody></table>
+<p style="margin-top:14px">Some tables make the discarder, or “shooter”, pay for everyone instead. Kongs usually earn an instant payment as well.</p>
+<h3 style="margin-top:28px">When you pay for the whole table</h3><p>Under the <strong>bao</strong> (包) rule, feeding an obviously dangerous hand makes you cover all three shares. The usual triggers are giving someone their third dragon set, their fourth wind set, or a fourth exposed set in one suit.</p></div>
+</div>
+<div class="two">
+<div><h3>Ping hu: the hand to know</h3><p>Four runs and a plain pair, finished on a two-sided wait. With no flowers, seasons or animals it is worth four tai. A single bonus tile turns it into “smelly” ping hu, worth one plus whatever the bonus tile scores. Every flower you draw therefore changes your plan.</p><div class="hand" id="h1"></div><p class="cap">Holding 6-7, this hand wins on a 5 or an 8.</p></div>
+<div><h3>Half flush: the reliable climb</h3><p>One suit plus honours starts at two tai, and bonus tiles only help. This is the natural route once an animal has ruled out a clean ping hu.</p><div class="hand" id="h2" style="--w:28px"></div><p class="cap">Half flush 2, cat 1: three tai. East adds one more if it is your seat wind or the round’s wind.</p></div>
+</div>
+<div class="two">
+<div><h3>How to play it</h3><p><strong>With an animal or your own flower,</strong> you already have the minimum. Sprint: any complete hand now wins.</p><p style="margin-top:10px"><strong>With no bonus tiles,</strong> stay closed and flexible, and aim for clean ping hu.</p><p style="margin-top:10px"><strong>With pairs of dragons or winds,</strong> be the pressure player. One pong gives you a tai and frees the rest of the hand.</p><p style="margin-top:10px"><strong>Late in the hand,</strong> defend. Discarding the winner costs double, and bao can cost far more.</p></div>
+<div><h3>Table habits that catch visitors out</h3><p>The last 15 tiles are left undrawn, so the wall ends sooner than it looks.</p><p style="margin-top:10px">Flowers and animals are shown at once and replaced from the back of the wall. A flower or season scores only if its number matches your seat.</p><p style="margin-top:10px">At many tables, if you pass on a tile you cannot claim the same one until you have taken your next turn.</p><p style="margin-top:10px"><strong>Ask first:</strong> minimum and maximum tai, price per unit, who pays on a discard, animal and kong payments, and when bao applies.</p></div>
+</div></div></section>
+
 <section class="band styles" id="styles"><div class="in">
 <h2>Seven ways to play your hand</h2>
 <p class="lead">These are strategic habits, and you will meet them in every region. The groupings are this guide’s own, not official schools. Strong players switch between them, often within one hand.</p>
@@ -119,7 +145,7 @@ a{color:var(--redink)}
 <h2>Ask this before you sit down</h2>
 <p class="lead">House rules are normal and nobody minds the questions. Settle them before the first tile, especially the cap and what each point is worth.</p>
 <div class="ask" id="askl"></div>
-<p style="margin-top:32px">Playing for points avoids trouble. Gambling is illegal in mainland China, although small-stakes social games are widely tolerated.</p>
+<p style="margin-top:32px">Playing for points avoids trouble. Gambling is illegal in mainland China, although small-stakes social games are widely tolerated. Singapore has allowed social gambling in person with family and friends at home since August 2022, though not online.</p>
 </div></section>
 
 <section class="band" id="sources"><div class="in">
@@ -142,14 +168,20 @@ const bar=(x,y,c,h=22,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})"><r
 const S={2:[[M,24,B],[M,56,G]],3:[[M,24,B],[17,56,G],[43,56,G]],4:[[17,24,B],[43,24,G],[17,56,G],[43,56,B]],5:[[14,24,G],[46,24,B],[M,40,R],[14,56,B],[46,56,G]],6:[L,M,Q].flatMap(x=>[[x,24,G],[x,56,B]]),
 7:[[M,15,R,17],...[L,M,Q].flatMap(x=>[[x,38,x==M?B:G,18],[x,62,x==M?B:G,18]])],8:[[11,24,G],[49,24,G],[24,24,G,22,28],[36,24,G,22,-28],[11,57,B],[49,57,B],[24,57,B,22,-28],[36,57,B,22,28]],9:[[L,G],[M,R],[Q,B]].flatMap(([x,c])=>[15,40,65].map(y=>[x,y,c,18]))};
 const bird=`<path d="M12 60C20 66 34 66 41 54C46 45 43 36 41 29L50 24L40 20C35 11 24 15 26 26C27 34 16 38 12 60Z" fill="${G}"/><path d="M12 60C8 48 9 38 14 30C17 40 22 42 26 36C25 46 20 54 12 60Z" fill="${B}"/><path d="M29 14C28 8 34 6 35 11C39 7 43 12 39 17Z" fill="${R}"/><circle cx="35" cy="21" r="2.2" fill="#fffaf0"/><path d="M26 63V73M33 61V73M22 73h15" stroke="${R}" stroke-width="2.6" stroke-linecap="round"/>`;
-const face=c=>{const n=+c[0],s=c[1];
+const K='#1b2433',Y='#d98a1f';
+const A={
+cat:['Cat',`<path d="M12 22L15 8L25 16H35L45 8L48 22C52 40 42 50 30 50S8 40 12 22Z" fill="${Y}"/><path d="M17 17L18 12L22 16ZM43 17L42 12L38 16Z" fill="#fffaf0"/><circle cx="22" cy="28" r="3" fill="${K}"/><circle cx="38" cy="28" r="3" fill="${K}"/><path d="M27 35h6l-3 3.5Z" fill="${R}"/><path d="M30 38v3M30 41q-4 4-7 1M30 41q4 4 7 1M17 35L6 32M17 38L6 39M43 35L54 32M43 38L54 39" fill="none" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>`,'貓'],
+rat:['Rat',`<path d="M44 36C58 38 56 22 47 20" fill="none" stroke="${R}" stroke-width="2.6" stroke-linecap="round"/><path d="M5 40C9 30 16 25 27 22C40 19 49 28 48 38C47 45 40 46 30 46H14C9 46 6 44 5 40Z" fill="#6d7686"/><circle cx="22" cy="22" r="7.5" fill="#6d7686"/><circle cx="22" cy="22" r="4.2" fill="#f0b9ad"/><circle cx="14" cy="34" r="2" fill="${K}"/><circle cx="5.5" cy="40" r="2.3" fill="${R}"/><path d="M17 46v4M37 46v4" stroke="#6d7686" stroke-width="4" stroke-linecap="round"/>`,'鼠'],
+rooster:['Rooster',`<g transform="translate(1 -6) scale(.8)" >${bird}</g>`,'雞'],
+centipede:['Centipede',`<path d="M12 12C34 6 50 16 38 25S8 30 20 41S44 46 49 42" fill="none" stroke="${G}" stroke-width="13" stroke-dasharray="1 4.2"/><path d="M12 12C34 6 50 16 38 25S8 30 20 41S44 46 49 42" fill="none" stroke="${R}" stroke-width="6.5" stroke-linecap="round"/><circle cx="12" cy="12" r="5.6" fill="${R}"/><circle cx="10" cy="11" r="1.5" fill="#fffaf0"/><path d="M8 8L4 3M13 7L13 2" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>`,'蜈蚣']};
+const face=c=>{if(A[c])return A[c][1]+txt(A[c][2],72,A[c][2].length>1?17:20,K);const n=+c[0],s=c[1];
  if(s=='m')return txt(N[n-1],35,31,B)+txt('萬',70,33,R);
  if(s=='p')return P[n].map(a=>dot(...a)).join('');
  if(s=='s')return n==1?bird:S[n].map(a=>bar(...a)).join('');
  return c=='B'?`<rect x="13" y="13" width="34" height="54" rx="3" fill="none" stroke="${B}" stroke-width="4"/><rect x="19" y="19" width="22" height="42" fill="none" stroke="${B}" stroke-width="1.5"/>`:txt(Z[c][0],56,44,c=='C'?R:c=='F'?G:'#1b2433')};
-const all=[...'mps'].flatMap(s=>[1,2,3,4,5,6,7,8,9].map(n=>n+s)).concat(Object.keys(Z));
+const all=[...'mps'].flatMap(s=>[1,2,3,4,5,6,7,8,9].map(n=>n+s)).concat(Object.keys(Z),Object.keys(A));
 $('defs').innerHTML=all.map(c=>`<symbol id="t${c}" viewBox="0 0 60 88"><rect y="4" width="60" height="84" rx="7" fill="#2c6b8f"/><rect y="2" width="60" height="81" rx="7" fill="#d9ccb0"/><rect x=".6" y=".6" width="58.8" height="77" rx="6.6" fill="#fffaf0" stroke="#cdbf9f" stroke-width="1.2"/>${face(c)}</symbol>`).join('');
-const name=c=>Z[c]?Z[c][1]:c[0]+' '+{m:'characters',p:'dots',s:'bamboo'}[c[1]];
+const name=c=>A[c]?A[c][0]:Z[c]?Z[c][1]:c[0]+' '+{m:'characters',p:'dots',s:'bamboo'}[c[1]];
 const tile=c=>{const k=c.endsWith('*');if(k)c=c.slice(0,-1);return`<svg class="t${k?' k':''}" role="img" aria-label="${name(c)}${k?', highlighted':''}"><use href="#t${c}"/></svg>`};
 const parse=g=>{const m=g.match(/^([1-9*]+)([mps])$/);return m?[...m[1].matchAll(/(\d)(\*?)/g)].map(x=>x[1]+m[2]+x[2]):g.split('+')};
 const set=g=>`<span class="set">${g.split('+').flatMap(parse).map(tile).join('')}</span>`;
@@ -193,6 +225,11 @@ $('n').textContent=f?`Showing ${n} of ${total} games.`:`Showing all ${total} gam
 $('chips').innerHTML=F.map(([k,t])=>`<button type="button" id="f-${k||'all'}" data-f="${k}">${t}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.f)});show('');
 
+$('an').innerHTML=[['cat+rat','Cat catches rat','Hold both and every opponent pays you at once, before anyone wins.'],['rooster+centipede','Rooster catches centipede','The second instant-payment pair. Each animal is also worth one tai if you win.']].map(([g,h,t])=>`<div>${set(g)}<h3 style="margin:12px 0 0">${h}</h3><p style="margin-top:4px">${t}</p></div>`).join('');
+$('tai').innerHTML=[['Each animal',1],['Flower or season matching your seat',1],['Dragon triplet',1],['Triplet of your seat wind or the round’s wind',1],['Ping hu with bonus tiles (臭平胡)',1],['Half flush, one suit plus honours',2],['All triplets',2],['Ping hu with no bonus tiles (平胡)',4],['Full flush, one suit only',4],['All honours, or thirteen orphans',5]].map(([t,n])=>`<li>${t}<span style="width:${20+n*16}%">${n==5?'Limit':n+' tai'}</span></li>`).join('');
+$('pay').innerHTML=[1,2,3,4,5].map(n=>{const b=2**n;return`<tr><td>${n} tai</td><td>${2*b}</td><td>${b}</td><td>${2*b}</td></tr>`}).join('');
+$('h1').innerHTML=hand('234m 567m 345p 678*s 22s');$('h2').innerHTML=hand('cat* 123p 555p 789p E+E+E 44p');
+
 $('sg').innerHTML=[
 ['The sprinter','速胡 sùhú, quick win','Takes the first valid win, however small, and calls whenever it saves a turn.','Guangdong chicken-and-common, Fuzhou, Zhengzhou','High minimums. In Guobiao, a fast hand worth 5 points is worth nothing.','Get ready yourself. You cannot outbuild someone who ends hands in eight turns.'],
 ['The builder','做大牌 zuò dàpái, making big hands','Gives up speed for flushes, all triplets or seven pairs. Wins rarely, but one win can cover several losses.','Changsha, Sichuan, Shanghai’s strict version','Low caps, which cut the reward while leaving the risk.','Watch for one suit missing from their discards, then hold that suit back.'],
@@ -213,6 +250,6 @@ $('plans').innerHTML=[
 
 $('askl').innerHTML=[['能吃吗？','Néng chī ma?','Can we chow?'],['能点炮吗？','Néng diǎnpào ma?','Can you win from a discard?'],['有癞子吗？','Yǒu làizi ma?','Is there a wild tile?'],['几番起胡？','Jǐ fān qǐ hú?','What is the minimum to win?'],['要报听吗？','Yào bàotīng ma?','Must I declare when I am ready?'],['杠怎么算？','Gàng zěnme suàn?','How are kongs paid?'],['可以一炮多响吗？','Kěyǐ yí pào duō xiǎng ma?','Can one discard give several winners?'],['封顶多少？','Fēngdǐng duōshao?','What is the cap?']].map(([z,p,e])=>`<div><p class="zh">${z}</p><i>${p}</i><p><strong>${e}</strong></p></div>`).join('');
 
-$('src').innerHTML=[['Guobiao: overview and payments','https://mahjongo.com/chinese'],['Guobiao: 2006 rulebook','https://mahjong.dk/hubfs/Mahjong%20documents/MCR/MCR_Rulebook_2006.pdf'],['Guobiao: table of patterns','https://mahjongo.com/zh/chinese/fan'],['Guobiao: 1998 trial rules','https://www.bilibili.com/opus/1193442755832971266'],['Sichuan: rules and play','https://zhuanlan.zhihu.com/p/22612168'],['Sichuan: Mahjong International League brief','https://mahjong-mil.org/wp-content/uploads/2024/08/Brief_Introduction_to_Bloody_Mahjong-1.pdf'],['Sichuan: blood battle and void suit','https://mjlab.app/docs/sichuan'],['Guiyang: catch-the-chicken','https://zhuanlan.zhihu.com/p/681755067'],['Guangdong: chicken-and-common','https://baike.baidu.com/item/%E9%B8%A1%E5%B9%B3%E8%83%A1/107367'],['Guangdong: rules overview','https://m.maigoo.com/goomai/171623.html'],['Hong Kong: scoring','https://en.wikipedia.org/wiki/Hong_Kong_mahjong_scoring_rules'],['Changsha: rules','https://zhuanlan.zhihu.com/p/608786329'],['Wuhan: beginner’s guide','https://zhuanlan.zhihu.com/p/537567818'],['Xiangyang: stuck five-star','http://www.0710yx.com/Documents/Game/kawuxing.aspx'],['Shanghai: rules','https://baike.baidu.com/item/%E4%B8%8A%E6%B5%B7%E9%BA%BB%E5%B0%86/1688864'],['Hangzhou: local rules','https://kknews.cc/zh-sg/news/6ovyxov.html'],['Fuzhou: rules','https://zh.wikipedia.org/zh-cn/%E7%A6%8F%E5%B7%9E%E9%BA%BB%E9%9B%80'],['Beijing: rules','https://zh.wikipedia.org/zh-hans/%E5%8C%97%E4%BA%AC%E9%BA%BB%E5%B0%87'],['Tianjin: rules','https://tjmj.sourceforge.net/rules.html'],['Zhengzhou: rules','https://baike.baidu.com/item/%E9%83%91%E5%B7%9E%E9%BA%BB%E5%B0%86/2197129'],['Shanxi: count-the-pips','https://www.dtgames.cn/gonglue/109.html'],['Xi\'an: rules','https://www.dtgames.cn/gonglue/66.html'],['Harbin: rules','https://baike.baidu.com/item/%E5%93%88%E5%B0%94%E6%BB%A8%E9%BA%BB%E5%B0%86/3862992'],['Shenyang: rules','https://jingyan.baidu.com/article/f25ef25414eeea482d1b8267.html']].map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('');
+$('src').innerHTML=[['Guobiao: overview and payments','https://mahjongo.com/chinese'],['Guobiao: 2006 rulebook','https://mahjong.dk/hubfs/Mahjong%20documents/MCR/MCR_Rulebook_2006.pdf'],['Guobiao: table of patterns','https://mahjongo.com/zh/chinese/fan'],['Guobiao: 1998 trial rules','https://www.bilibili.com/opus/1193442755832971266'],['Sichuan: rules and play','https://zhuanlan.zhihu.com/p/22612168'],['Sichuan: Mahjong International League brief','https://mahjong-mil.org/wp-content/uploads/2024/08/Brief_Introduction_to_Bloody_Mahjong-1.pdf'],['Sichuan: blood battle and void suit','https://mjlab.app/docs/sichuan'],['Guiyang: catch-the-chicken','https://zhuanlan.zhihu.com/p/681755067'],['Guangdong: chicken-and-common','https://baike.baidu.com/item/%E9%B8%A1%E5%B9%B3%E8%83%A1/107367'],['Guangdong: rules overview','https://m.maigoo.com/goomai/171623.html'],['Hong Kong: scoring','https://en.wikipedia.org/wiki/Hong_Kong_mahjong_scoring_rules'],['Changsha: rules','https://zhuanlan.zhihu.com/p/608786329'],['Wuhan: beginner’s guide','https://zhuanlan.zhihu.com/p/537567818'],['Xiangyang: stuck five-star','http://www.0710yx.com/Documents/Game/kawuxing.aspx'],['Shanghai: rules','https://baike.baidu.com/item/%E4%B8%8A%E6%B5%B7%E9%BA%BB%E5%B0%86/1688864'],['Hangzhou: local rules','https://kknews.cc/zh-sg/news/6ovyxov.html'],['Fuzhou: rules','https://zh.wikipedia.org/zh-cn/%E7%A6%8F%E5%B7%9E%E9%BA%BB%E9%9B%80'],['Beijing: rules','https://zh.wikipedia.org/zh-hans/%E5%8C%97%E4%BA%AC%E9%BA%BB%E5%B0%87'],['Tianjin: rules','https://tjmj.sourceforge.net/rules.html'],['Zhengzhou: rules','https://baike.baidu.com/item/%E9%83%91%E5%B7%9E%E9%BA%BB%E5%B0%86/2197129'],['Shanxi: count-the-pips','https://www.dtgames.cn/gonglue/109.html'],['Xi\'an: rules','https://www.dtgames.cn/gonglue/66.html'],['Harbin: rules','https://baike.baidu.com/item/%E5%93%88%E5%B0%94%E6%BB%A8%E9%BA%BB%E5%B0%86/3862992'],['Singapore: scoring guide','https://singaporemahjongclub.com/scoring-guide'],['Singapore: payments and bao','https://github.com/choonang-lab/singapore-mahjong-tutor/blob/main/docs/singapore-mahjong-rules.md'],['Singapore: law on social gambling','https://mothership.sg/2022/07/social-gambling-singapore-legal'],['Singapore: payout table','https://gambiter.com/mahjong/Singaporean_mahjong_scoring_rules.html'],['Singapore: reference sheet','http://www.mahjongpictureguide.com/pdf/Singaporean-Reference.pdf'],['Shenyang: rules','https://jingyan.baidu.com/article/f25ef25414eeea482d1b8267.html']].map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('');
 }
 </script></body></html>
