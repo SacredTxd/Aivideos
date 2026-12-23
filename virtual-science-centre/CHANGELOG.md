@@ -10,6 +10,8 @@
 - New ground: the Arrival plaza, where a visit now begins, the main building as a hall of its own, the Oceanarium, the Infinity Hotel and the Stargazers' camp, each an open yard until it is built.
 - Pages (`src/pages`): what cannot be handled in the 3D world, such as a chart or a two-dimensional activity, opens over it from one file. A mini-game can be played on one.
 - A character can come running to the student with something to say (`host.fetch`).
+- The deep dive: at the start of the pier a student takes a small submarine down, in two dimensions, through three zones and past nineteen animals that show only in the lamp. The hull is built for 2000 m: deeper, it creaks and bends inwards, a fish is caught in the bent rail, and at 2600 m it implodes, the game is over and the visit starts again at the gate. Bring the caught fish up and its swim bladder bursts; Dr Kavitha comes running and shows why (`p₁V₁ = p₂V₂`). Two more games on the dock: Find the seabed and Hold the depth.
+- Pop-up notes move below a wide banner instead of covering its words.
 
 ## Version 2 (2.0.0, 23 December 2026)
 

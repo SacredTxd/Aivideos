@@ -1,6 +1,6 @@
 // The Deep sea dock's character, quests and badges. This file is also loaded by the sign-in service, so it
 // imports nothing but types: write station ids out as plain strings.
-import type { Badge, Character, Quest } from '../data';
+import type { Badge, Character, MiniGame, Quest } from '../data';
 
 export const characters: Character[] = [
   {
@@ -16,7 +16,54 @@ export const characters: Character[] = [
 ];
 
 /** what the diver's swim reports with `host.did`: the foot of the reef reached, and five things found on the reef */
-export const visits: string[] = ['ocean-swim', 'reef-clam', 'reef-sea-fan', 'reef-brain-coral', 'reef-ray', 'reef-turtle'];
+export const visits: string[] = [
+  'ocean-swim', 'reef-clam', 'reef-sea-fan', 'reef-brain-coral', 'reef-ray', 'reef-turtle',
+  // the deep dive (src/pages/deep-dive.ts): back at the surface from below 200 m, the hull crushed, a fish caught in the rail, and every animal in the logbook
+  'dive-surfaced', 'dive-imploded', 'dive-trapped-fish', 'dive-logbook',
+];
+
+/** the two games played at the dock: their rules in numbers are in src/minigames/games/<id>.model.ts */
+export const minigames: MiniGame[] = [
+  {
+    id: 'find-the-seabed',
+    title: 'Find the seabed',
+    blurb: 'Time the echo, work out the depth and lower a weight to the seabed.',
+    rules: [
+      'Press Ping. Sound travels at 1500 m/s in seawater, and the screen shows how long its echo takes.',
+      'The sound goes down and back up, so depth = 1500 × echo time ÷ 2. Set that much cable with the winch wheel, then press Drop.',
+      'Five places, up to 200 points each: 150 for being close and 50 for being quick. A cable more than 50 m out earns nothing for quickness.',
+    ],
+    requires: 'ocean-sonar',
+    seconds: null,
+    rounds: 5,
+    round: 'Sounding',
+    length: '5 soundings',
+    ending: 'all five places are done',
+    how: { touch: 'Tap Ping and Drop. Turn the blue wheel, or hold Less or More.', keys: 'Turn the blue wheel by dragging it, or hold the arrow keys. Space works Ping and Drop.' },
+    noScore: 'Get a weight within 300 m of the seabed to score.',
+    medals: { bronze: 400, silver: 700, gold: 900 },
+    maxScore: 1000,
+  },
+  {
+    id: 'hold-the-depth',
+    title: 'Hold the depth',
+    blurb: 'Keep the model submarine between the green lines for 60 seconds.',
+    rules: [
+      'Turn the valve to let water into the ballast tanks. The model gets heavier, and it sinks when its weight is more than the upthrust.',
+      'Push the pump to blow water out. The model gets lighter and rises. When its weight equals the upthrust, it can hover.',
+      'The lines move every 12 seconds. You score for every moment the whole submarine is between them, up to 1000 points.',
+    ],
+    requires: 'ocean-ballast',
+    seconds: 60,
+    round: 'Depth',
+    length: '60 seconds',
+    ending: 'time is up',
+    how: { touch: 'Turn the red wheel and push the blue handle down, or hold the buttons.', keys: 'Drag the red wheel round and push the blue handle down, or hold the down and up arrow keys.' },
+    noScore: 'Bring the submarine between the green lines to score.',
+    medals: { bronze: 300, silver: 450, gold: 600 },
+    maxScore: 1000,
+  },
+];
 
 export const quests: Quest[] = [
   {
@@ -148,10 +195,48 @@ export const quests: Quest[] = [
     ],
     thanks: ['Welcome back! You swam down to the foot of the reef, where the sand is about 18 m below the surface, and the pressure of the water grew all the way.', 'And you saw how the colours fade with depth, just as they did from the submarine’s window. Thank you for all your help!'],
   },
+  {
+    id: 'ocean-deep',
+    giver: 'ocean-scientist',
+    title: 'Out of the sunlight',
+    summary: 'Take the small one-seat submarine down past 200 m, look round with its lamp, and climb out at the pier again.',
+    requires: 'ocean-reef',
+    steps: [
+      { text: 'At the start of the pier, take the small submarine down below 200 m, come back to the surface and climb out', kind: 'visit', targets: ['dive-surfaced'] },
+      { text: 'Go back to Dr Kavitha near the start of the pier', kind: 'talk', targets: ['ocean-scientist'] },
+    ],
+    offer: [
+      'There is one more submarine you have not tried: the small orange one that hangs at the start of the pier. It has one seat, and today it is yours.',
+      'Go down past 200 m, where very little sunlight is left, and sweep the lamp from side to side. It lights only a small part of the water at a time.',
+      'The hull is built for 2000 m. If it starts to creak, go up. Then come back to the surface, climb out and tell me about it.',
+    ],
+    reminder: ['The small orange submarine hangs on the north side of the pier, close to the quay. Climb in at the yellow steps. Go below 200 m, come back to the surface and press Climb out.'],
+    thanks: ['Welcome back to the daylight.', 'You took the small submarine below 200 m and brought it home. If you have time, I have a last job for you.'],
+  },
+  {
+    id: 'ocean-logbook',
+    giver: 'ocean-scientist',
+    title: 'The deep logbook',
+    summary: 'Find every animal between the surface and 2000 m with the small submarine’s lamp, and fill the logbook.',
+    requires: 'ocean-deep',
+    badge: 'full-logbook',
+    steps: [
+      { text: 'Fill the logbook of the small submarine: hold every animal in the light for a second', kind: 'visit', targets: ['dive-logbook'] },
+      { text: 'Go back to Dr Kavitha near the start of the pier', kind: 'talk', targets: ['ocean-scientist'] },
+    ],
+    offer: [
+      'The small submarine has a logbook. Keep an animal in the light for a second and it is written in, with its depth.',
+      'Could you fill it for me? The logbook shows how many are still missing, and it keeps its pages from one dive to the next while you are at the centre.',
+      'Take your time. Some of them are near the surface, and some only at the bottom.',
+    ],
+    reminder: ['Press Logbook in the small submarine to see which animals are still missing. Look for points of light in the dark: some animals make their own.'],
+    thanks: ['Every page is full. You must have looked into every corner of that dive.', 'Thank you. This logbook goes on my shelf, next to my own.'],
+  },
 ];
 
 export const badges: Badge[] = [
   { id: 'reef-diver', title: 'Reef diver', text: 'Dive from the dock, reach the sand at the foot of the reef and find five things that live there.' },
+  { id: 'full-logbook', title: 'Deep logbook', text: 'Find every animal of the deep dive with the lamp of the small submarine.' },
   {
     id: 'deep-sea-scientist',
     title: 'Deep sea scientist',

@@ -59,9 +59,13 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   const gaugeValue = h('strong', { class: 'hud-gauge-value vsc-num' });
   const gauge = h('div', { class: 'hud-gauge vsc-glass', attrs: { hidden: true, role: 'status', 'data-test': 'hud-gauge' } }, gaugeLabel, gaugeValue);
 
+  // the banner for the big moments (a new quest, a finished quest, a new level); see nextBanner below
+  const banner = h('div', { class: 'hud-banner', attrs: { hidden: true, role: 'status', 'data-test': 'hud-banner' } });
+
   /**
    * Toasts hang from the top-right corner. Where the tracker reaches under that corner (a phone held upright),
-   * they start below it instead of on top of it, and below the hall's gauge whenever that is showing.
+   * they start below it instead of on top of it, and below the hall's gauge whenever that is showing. A banner wide
+   * enough to reach the corner pushes them down too, so neither covers the other's words.
    */
   function placeToasts(): void {
     const frame = root.getBoundingClientRect();
@@ -71,6 +75,8 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     const shown = (root.dataset.mode === 'explore' || root.dataset.mode === 'menu') && r.width > 0;
     let top = shown && r.right > toastLeft ? r.bottom - frame.top + 0.5 * rem : 0;
     if (shown && !gauge.hidden) top = Math.max(top, gauge.getBoundingClientRect().bottom - frame.top + 0.5 * rem);
+    // measured without the entrance animation, which scales it
+    if (!banner.hidden && frame.width / 2 + banner.offsetWidth / 2 > toastLeft - frame.left) top = Math.max(top, banner.offsetTop + banner.offsetHeight + 0.5 * rem);
     document.documentElement.style.setProperty('--toast-top', `${Math.round(top)}px`);
   }
 
@@ -188,14 +194,16 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   let hintArmed = false;
 
   /* ---------------- banner for the big moments ---------------- */
-  const banner = h('div', { class: 'hud-banner', attrs: { hidden: true, role: 'status', 'data-test': 'hud-banner' } });
   let bannerTimer = 0;
   const queue: { eyebrow: string; title: string; text?: string; tone: string; arrival?: Arrival }[] = [];
   const welcome = buildArrival();
   function nextBanner(): void {
     const b = queue.shift();
     welcome.hide();
-    if (!b || b.arrival) banner.hidden = true;
+    if (!b || b.arrival) {
+      banner.hidden = true;
+      placeToasts();
+    }
     if (!b) {
       bannerTimer = 0;
       shell.hud.classList.remove('has-banner');
@@ -216,6 +224,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     banner.style.animation = 'none';
     void banner.offsetWidth;
     banner.style.animation = '';
+    placeToasts();
     bannerTimer = window.setTimeout(nextBanner, 3200);
   }
   function showBanner(eyebrow: string, title: string, tone: string, text?: string): void {

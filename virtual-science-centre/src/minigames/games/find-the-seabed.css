@@ -1,0 +1,12 @@
+/* Find the seabed: the winch is as tall as the screen, so where the window is wider than it is tall the dock stands at the side of it */
+@media (min-aspect-ratio: 5/4) {
+  .mg[data-game='find-the-seabed'] > .mg-dock { left: calc(0.8rem + var(--safe-l)); bottom: calc(1rem + var(--safe-b)); transform: none; width: min(21rem, 36vw); grid-template-columns: minmax(0, 1fr); animation-name: mg-flash-in; }
+  .mg[data-game='find-the-seabed'] .mg-tiles { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
+  .mg[data-game='find-the-seabed'] .mg-ctls { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .mg[data-game='find-the-seabed'] .mg-release { grid-column: 1 / -1; order: 1; }
+}
+@media (min-aspect-ratio: 5/4) and (max-height: 480px) {
+  .mg[data-game='find-the-seabed'] > .mg-dock { bottom: calc(0.4rem + var(--safe-b)); width: min(17rem, 36vw); gap: 0.4rem; }
+  .mg[data-game='find-the-seabed'] .mg-tiles { gap: 0.3rem; }
+  .mg[data-game='find-the-seabed'] .mg-ctls { gap: 0.35rem; }
+}

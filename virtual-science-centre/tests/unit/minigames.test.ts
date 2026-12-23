@@ -2,16 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { MINIGAMES } from '../../src/game/data';
 import { MINI_SIMS } from '../../src/minigames';
 import { loadStations } from '../../src/stations/registry';
-import { CHALLENGE as BODY } from '../../src/world/body/layout';
 import { LAYOUT } from '../../src/world/campus/layout';
-import { CHALLENGE as FAIR } from '../../src/world/fair/layout';
-import { CHALLENGE as TCM } from '../../src/world/tcm/layout';
+
+/** a challenge post stands wherever a layout exports a spot (or a list of spots) that carries a mini-game's id */
+const LAYOUTS = import.meta.glob<Record<string, unknown>>('../../src/world/*/layout.ts', { eager: true });
+const games = new Set(MINIGAMES.map((g) => g.id));
+function posts(value: unknown, depth = 0): string[] {
+  if (!value || typeof value !== 'object' || depth > 2) return [];
+  const spot = value as { id?: unknown; x?: unknown; z?: unknown };
+  if (typeof spot.id === 'string' && typeof spot.x === 'number' && typeof spot.z === 'number') return games.has(spot.id) ? [spot.id] : [];
+  return Object.values(value).flatMap((v) => posts(v, depth + 1));
+}
 
 describe('every mini-game', () => {
   it('has its play code and one challenge post', () => {
     const ids = MINIGAMES.map((g) => g.id).sort();
-    expect(Object.keys(MINI_SIMS).sort()).toEqual(ids);
-    expect([LAYOUT.challenge.id, BODY.id, FAIR.id, TCM.id].sort()).toEqual(ids);
+    // a game on a page has its code in src/pages instead
+    expect([...Object.keys(MINI_SIMS), ...MINIGAMES.filter((g) => g.page).map((g) => g.id)].sort()).toEqual(ids);
+    const standing = [...posts(LAYOUT), ...Object.entries(LAYOUTS).filter(([path]) => !path.includes('/campus/')).flatMap(([, layout]) => posts(layout))];
+    expect(standing.sort()).toEqual(ids);
   });
 
   it('opens with a station that exists', () => {

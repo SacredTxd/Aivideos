@@ -19,6 +19,7 @@ import { DiveControl, stopAbove, stopAt, stopBelow, type OceanCabinRig } from '.
 import { buildDock } from './dock';
 import { FLOOD } from './floodlight';
 import { ANCHORS, AREA, CABIN, CABIN_STATIONS, ENTRANCE, HATCH, PIER, QUAY, SCIENTIST, SUB, inCabin } from './layout';
+import { buildMiniSub } from './mini-sub';
 import { placeSome, withoutAnchor } from './place';
 import { buildSea } from './sea';
 import { buildSub } from './sub';
@@ -73,13 +74,16 @@ export function buildOceanHall(h: HallCtx): Zone {
   const placed = [placeSome(LAND_STATIONS, ANCHORS, h, landDetail, colliders), placeSome(PIER_STATIONS, ANCHORS, h, pierDetail, colliders), placeSome(CABIN_STATIONS, ANCHORS, h, cabin, colliders)];
   for (const id of withoutAnchor(ANCHORS)) console.warn(`The exhibit ${id} has no anchor in the layout of ocean, so it was not built`);
 
+  // the small submarine of the deep dive, and what the two games at the dock are played on
+  const extras = buildMiniSub(h, pierDetail, colliders);
+
   addBatches(land, shellDock);
   addBatches(sea, shellDock);
   addBatches(cabinShell, shellCabin);
   addBatches(landDetail, dockDetail);
   addBatches(pierDetail, dockDetail);
   addBatches(cabin, cabinGroup);
-  dockDetail.add(placed[0].object, placed[1].object);
+  dockDetail.add(placed[0].object, placed[1].object, extras.object);
   cabinGroup.add(placed[2].object, sub.object);
 
   const seaScene = buildSea();
@@ -92,7 +96,7 @@ export function buildOceanHall(h: HallCtx): Zone {
 
   /* ---- the dive ---- */
   const dive = new DiveControl();
-  const rigs: Record<string, unknown> = {};
+  const rigs: Record<string, unknown> = { ...extras.rigs };
   const shots: Record<string, CameraShot> = {};
   for (const p of placed) {
     Object.assign(rigs, p.rigs);
@@ -210,7 +214,8 @@ export function buildOceanHall(h: HallCtx): Zone {
         look: { skin: 3, hair: 5, hairColour: 0, headwear: 0, glasses: 1, outfit: 0, topColour: 1, bottomColour: 0, adult: true, extras: ['lanyard'] },
       },
     ],
-    interactables: [helmDown, helmUp, helmLamp, ...swim.interactables],
+    interactables: [helmDown, helmUp, helmLamp, ...swim.interactables, ...extras.interactables],
+    minigames: extras.minigames,
     atmosphere() {
       if (dive.seaAir) return seaAir();
       if (swim.under) return swim.atmosphere();
@@ -222,6 +227,7 @@ export function buildOceanHall(h: HallCtx): Zone {
     attach(next: Host) {
       host = next;
       swim.attach(next);
+      extras.attach(next);
     },
     update(dt: number, t: number, view: ViewInfo) {
       const p = host ? host.player.position : view.player;
@@ -302,6 +308,7 @@ export function buildOceanHall(h: HallCtx): Zone {
       helmLamp.prompt = dive.lamp ? 'Switch the floodlights off' : 'Switch the floodlights on';
 
       for (const part of placed) part.update(dt, t, view);
+      extras.update(t, view);
     },
     setQuality(q) {
       for (const part of placed) part.setQuality(q);
@@ -310,6 +317,7 @@ export function buildOceanHall(h: HallCtx): Zone {
     dispose() {
       motor?.stop();
       for (const part of placed) part.dispose();
+      extras.dispose();
       sub.dispose();
       seaScene.dispose();
       swim.dispose();

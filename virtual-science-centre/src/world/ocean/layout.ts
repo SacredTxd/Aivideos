@@ -70,6 +70,20 @@ export const inCabin = (x: number, z: number): boolean => x > CABIN.minX && x < 
 /** the hall's character */
 export const SCIENTIST = { id: 'ocean-scientist', name: 'Dr Kavitha', role: 'Marine scientist', x: -50.4, z: 5.4, yaw: Math.PI / 2 };
 
+/**
+ * The small submarine of the deep dive (mini-sub.ts): the middle of its hull, over the water north of the pier, its
+ * bow to the east. It hangs from a davit whose head is `head` above that.
+ */
+export const MINI_SUB = { x: -60.6, y: 0.55, z: -3.7, head: 3.9 };
+/** the sounding winch of Find the seabed, on the pier's south edge, and the glass tank of Hold the depth, at the south end of the platform. Both face north. */
+export const SOUNDING: Anchor = { x: -69.4, y: DECK, z: 3.15, yaw: Math.PI };
+export const TANK: Anchor = { x: -85.4, y: DECK, z: 9.35, yaw: Math.PI };
+/** the challenge posts of the two games, each beside what it is played on (on the deck, at the height DECK) */
+export const CHALLENGES = [
+  { id: 'find-the-seabed', x: -67.4, z: 3.1, yaw: Math.PI },
+  { id: 'hold-the-depth', x: -87.3, z: 9.2, yaw: Math.PI },
+] as const;
+
 const WEST = -Math.PI / 2;
 const EAST = Math.PI / 2;
 
