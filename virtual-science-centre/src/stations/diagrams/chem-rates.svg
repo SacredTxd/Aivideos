@@ -25,6 +25,6 @@
   <g fill="#14213a">
     <text x="12" y="222">0.50 g ÷ 100 g/mol = 0.0050 mol CaCO₃ → 0.0050 mol CO₂</text>
     <text x="12" y="238">0.0050 mol × 24 dm³/mol = 0.12 dm³ = 120 cm³ at r.t.p.</text>
-    <text x="12" y="254" fill="#5b6478">Model curves: V = 120 × (1 − e^(−kt)), with k doubled for powder.</text>
+    <text x="12" y="254" fill="#5b6478">These are model curves: the right shape, but not measured data.</text>
   </g>
 </svg>

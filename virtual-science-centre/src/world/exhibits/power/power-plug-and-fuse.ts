@@ -413,7 +413,7 @@ export function build(kit: ExhibitKit): Exhibit<PlugRig> {
     object,
     rig,
     // square on to the board; the game slides the picture up so that the target sits in the middle of the space the panel leaves free
-    shot: { position: [0, 2.05, 4.55], target: [0, 1.8, FACE], fov: 46 },
+    shot: { position: [0, 2.07, 4.65], target: [0, 1.9, FACE], fov: 47 },
     dispose() {
       plates.dispose();
       movers.geometry.dispose();

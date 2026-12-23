@@ -356,7 +356,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (!running || !last) return [];
       rig.table.updateWorldMatrix(true, false);
       const w = rig.table.matrixWorld;
-      return [{ id: 'carbon-air', position: at.set(0.76, 0.9, 0.03).applyMatrix4(w), text: `Air ${signed(last.change.air)}`, sub: 'this model year' }];
+      return [{ id: 'carbon-air', position: at.set(0.62, 0.98, 0.03).applyMatrix4(w), text: `Air ${signed(last.change.air)}`, sub: 'this model year' }];
     },
     stop() {
       running = false;

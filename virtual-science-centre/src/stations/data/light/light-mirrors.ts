@@ -14,7 +14,7 @@ export const station: Station = {
   position: ringOf(ANCHORS['light-mirrors']),
   syllabus: [{ subject: 'Physics', code: 'K323', topic: 12, note: 'Light: the law of reflection and the image in a plane mirror' }],
   sim: 'light-mirrors',
-  tryIt: 'Turn the two mirrors on their turntables. Send the laser beam round the wall onto target 1, then onto target 2, and read the two angles at each mirror.',
+  tryIt: 'Turn the two mirrors on their turntables. Send the laser beam round the wall onto target 1, then onto target 2, and read the two angles at each mirror. Safety: never look along a laser beam or its reflection, and never point one at anyone’s eyes.',
   explain: [
     'The normal is a line drawn at right angles to the mirror at the point where the ray strikes it. The angle of incidence is the angle between the incident ray and the normal. The angle of reflection is the angle between the reflected ray and the normal.',
     'The law of reflection: the angle of incidence is equal to the angle of reflection. The incident ray, the reflected ray and the normal all lie in the same plane.',

@@ -222,7 +222,7 @@ export class PlatingModel {
     else if (this.cathode === 'key') this.say(`${a} A. The key is the cathode: ${HALF_EQUATIONS.cathode}. Copper plates on the key. At the copper anode: ${HALF_EQUATIONS.anode}.`, `${a} A: copper is plating on the key.`);
     else {
       this.triedWrong = true;
-      this.say(`${a} A flows, but the key is joined to the positive terminal: it is the anode, and no copper plates on it. The object to be plated must be the cathode.`, 'No copper on the key: it must be the cathode.');
+      this.say(`${a} A flows, but the key is joined to the positive terminal: it is the anode, so no copper plates on it. Copper is deposited on the strip, the cathode, instead (this model does not weigh it). The object to be plated must be the cathode.`, 'No copper on the key: it must be the cathode.');
     }
     return true;
   }
@@ -320,8 +320,8 @@ export class PlatingModel {
       this.stages.push({ n, current: this.setting, minutes: this.minutes, read: { key: null, strip: null } });
       if (this.stages.length > 12) this.stages.shift();
       this.say(`${how} Run ${n}: ${a} A for ${this.minutes} min. The solution is still blue. Weigh the key and the copper strip to see what has changed.`, `Run ${n}: ${a} A for ${this.minutes} min. Now weigh the key and the strip.`);
-    } else if (wrong) this.say(`${how} The key is still grey: no copper plated on it while it was the anode. Swap the leads so that the key is the cathode.`, 'The key is still grey. Make it the cathode.');
-    else if (!flowed) this.say(`${how} No current flowed, so nothing changed.`, 'No current flowed: nothing changed.');
+    } else if (wrong) this.say(`${how} The key is still grey: the copper went to the strip, which was the cathode (this model does not weigh it). Swap the leads so that the key is the cathode.`, 'The key is still grey. Make it the cathode.');
+    else if (!flowed) this.say(`${how} No current flowed, so no copper was deposited by electrolysis.`, 'No current: no electrolysis.');
     else this.say(how, how);
   }
 }

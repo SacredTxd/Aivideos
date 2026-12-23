@@ -47,7 +47,7 @@ export const station: Station = {
     { subject: 'Chemistry', code: 'K324', topic: 1, note: 'Experimental chemistry: the burette, the pipette and measuring volumes' },
   ],
   sim: 'chem-titration',
-  tryIt: 'Turn the tap of the burette to run sodium hydroxide into the acid, swirl the flask, and stop at the first pale pink that stays. Read the burette at the bottom of the meniscus. Do a rough titration first, then accurate ones, until two titres agree within 0.10 cm³.',
+  tryIt: 'Goggles on. Turn the tap of the burette to run sodium hydroxide into the acid, swirl the flask, and stop at the first pale pink that stays. Read the burette at the bottom of the meniscus. Do a rough titration first, then accurate ones, until two titres agree within 0.10 cm³.',
   explain: [
     `A titration finds the volume of one solution that exactly reacts with a known volume of another. Here sodium hydroxide of known concentration is run from a burette into 25.0 cm³ of hydrochloric acid until the acid is just neutralised: ${EQUATION.symbols}.`,
     'An indicator shows the end-point. Phenolphthalein is colourless in the acid and pink in alkali, so the first pale pink that stays after swirling marks the end-point. Near the end-point one drop of alkali is enough to change its colour.',

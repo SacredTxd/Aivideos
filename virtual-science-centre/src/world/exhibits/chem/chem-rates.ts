@@ -579,7 +579,7 @@ export function build(kit: ExhibitKit): Exhibit<RatesRig> {
   return {
     object,
     rig,
-    shot: { position: [0, 1.86, 3.1], target: [0, 1.62, -0.8], fov: 30.5 },
+    shot: { position: [0, 1.9, 3.1], target: [0, 1.72, -0.8], fov: 35 },
     dispose() {
       effects(false);
       glassGeo.dispose();

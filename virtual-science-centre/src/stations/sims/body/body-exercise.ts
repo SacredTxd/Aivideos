@@ -166,7 +166,7 @@ export function createSim(ctx: SimContext): StationSim {
       case 4:
         return 'Rest. The pulse and the breathing stay high while extra oxygen removes the lactic acid: the oxygen debt.';
       default:
-        return `Recovery took ${EXERCISE.gentleRecovery} min after gentle exercise and ${EXERCISE.sprintRecovery} min after the sprint: there was lactic acid to remove.`;
+        return `Recovery took ${EXERCISE.gentleRecovery} min after gentle exercise and ${EXERCISE.sprintRecovery} min after the sprint: the pulse had further to fall, and there was lactic acid to remove.`;
     }
   };
 

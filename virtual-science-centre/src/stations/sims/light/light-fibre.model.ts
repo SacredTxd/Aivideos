@@ -16,7 +16,7 @@
 // metres, with the middle of the lit end face at the origin.
 //
 // A model: the fibre is a flat strip of bare glass in air, 10 cm wide, with one ray in it. A real fibre is
-// thinner than a hair and has a cladding of less dense glass round its core, so it carries light round much
+// about as thin as a hair and has a cladding of less dense glass round its core, so it carries light round much
 // tighter bends than this one does. Reflection at the two end faces is left out.
 import { RAD, criticalAngle, reflectance, refraction, tenth, type Vec } from './light-refraction.model';
 

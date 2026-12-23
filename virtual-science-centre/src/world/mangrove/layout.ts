@@ -75,8 +75,8 @@ const EAST = Math.PI / 2;
 export const ANCHORS: Record<string, Anchor> = {
   /** 1. west edge of the food web bay. Faces east: the student looks west, over the board, at the mud and the sea. */
   'mangrove-food-web': { x: -92.7, y: 0, z: -44.5, yaw: EAST },
-  /** 2. in the shelter, at its east side. Faces west. */
-  'mangrove-carbon': { x: -96.9, y: 0, z: -60, yaw: WEST },
+  /** 2. in the shelter, at its east side, just clear of the middle post. Faces west. */
+  'mangrove-carbon': { x: -97.18, y: 0, z: -60, yaw: WEST },
   /** 3. east edge of the roots bay. Faces west: the student looks east, over the bench, into the prop roots. */
   'mangrove-roots': { x: -94.9, y: 0, z: -73, yaw: WEST },
   /** 4. in the works' shed, at the quay wall, south place. Faces west. */

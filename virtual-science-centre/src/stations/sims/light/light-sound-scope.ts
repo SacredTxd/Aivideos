@@ -61,7 +61,7 @@ export function createSim(ctx: SimContext): StationSim {
   const plucked = (how: Plucked): void => {
     if (how === 'none' || !model.note) return;
     hush();
-    voice = ctx.voice('triangle', model.note.frequency);
+    voice = ctx.voice('sine', model.note.frequency);
     const high = heightOf(model.note.pull).toFixed(1);
     if (model.compare && model.found) {
       const c = model.compare;

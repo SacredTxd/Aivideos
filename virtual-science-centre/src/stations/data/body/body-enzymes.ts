@@ -41,7 +41,7 @@ export const station: Station = {
   explain: [
     'Bread is mostly starch. Your saliva contains the enzyme amylase, which digests starch to maltose. Maltose is a sugar, which is why bread starts to taste sweet as you chew it.',
     'Enzymes are proteins that function as biological catalysts: they speed up chemical reactions and are not used up, so one enzyme molecule can act again and again. Each enzyme has an active site, and the shape of its substrate is complementary to it, as a key fits a lock. Starch fits the active site of amylase and forms an enzyme-substrate complex; the products then leave. A protein molecule does not fit, so amylase cannot digest it: enzymes are specific.',
-    'Temperature changes the rate. In the cold, the enzyme and substrate molecules move slowly and collide less often, so the reaction is slow: the enzyme is inactive, but it is not damaged and works again when it is warmed. The rate is highest at the optimum temperature, about 37 °C for this amylase. Above the optimum the enzyme is denatured: the shape of its active site changes, the substrate no longer fits, and cooling does not change it back.',
+    'Temperature changes the rate. In the cold, the enzyme and substrate molecules move slowly and collide less often, so the reaction is slow: the enzyme is less active, but it is not damaged and works again when it is warmed. The rate is highest at the optimum temperature, about 37 °C for this amylase. Above the optimum the enzyme is denatured: the shape of its active site changes, the substrate no longer fits, and cooling does not change it back.',
     'Other enzymes finish the work further along the gut. Maltase digests maltose to glucose. Proteases digest proteins to polypeptides and then to amino acids. Lipase digests fats to fatty acids and glycerol. (The times on this bench are model values, and its clock is speeded up.)',
   ],
   diagram: 'body-enzymes.svg',
@@ -60,7 +60,7 @@ export const station: Station = {
       options: [
         'At 5 °C the amylase was denatured, but warming repaired its active site',
         'At 80 °C the amylase was used up, because enzymes are used up faster when they are hot',
-        'At 5 °C the amylase was only inactive; at 80 °C it was denatured, and the shape of its active site had changed for good',
+        'At 5 °C the amylase was only less active; at 80 °C it was denatured, and the shape of its active site had changed for good',
         'At 80 °C the starch was destroyed, so there was nothing left for the amylase to digest',
       ],
       answer: 2,

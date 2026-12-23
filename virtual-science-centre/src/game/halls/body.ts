@@ -73,7 +73,7 @@ export const quests: Quest[] = [
     ],
     reminder: ['Both are on the west side of the hall: the amylase bench is just inside the mouth of the pink gut tunnel, and the exercise machine is in the gym corner near the door.'],
     thanks: [
-      'So the cold amylase was only inactive, and it worked again once it was warmed. The heated amylase was denatured, and it never worked again.',
+      'So the cold amylase was only less active, and it worked again once it was warmed. The heated amylase was denatured, and it never worked again.',
       'And after the sprint the pulse and the breathing stayed fast, to supply the extra oxygen that removes the lactic acid: the oxygen debt. Thank you!',
     ],
   },

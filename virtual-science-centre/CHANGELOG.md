@@ -84,3 +84,8 @@ The offline single file is about 1 MB (first-load limit in the brief: 8 MB). Fra
 - No test on a real school laptop, iPad or phone.
 - The station's wording and numbers follow the draft in section 17 of the brief and wait for the owner's check.
 - Class login, leaderboards, mini-games and the three halls.
+- Light and sound hall: the spectrum bench, its last station (carry a blackened thermometer past the red and a fluorescent card past the violet, then hang seven objects on the parts of the electromagnetic spectrum they use). Power station: the electromagnet, its last station. Every station of all ten parts is now built: 72 in all.
+- Quests and badges that take in every station of the Light and sound hall and the Power station. Wall plates of a hall now share a texture that grows as they are added, so none is left blank.
+- Fourth independent science review, of the sixteen stations added since the third: no marked answer was wrong; three errors fixed (a hint said that a radiotherapy machine does not use X-rays, though many do; the plating bench with its leads reversed did not say that the copper goes to the strip, and said that nothing happens to steel in copper(II) sulfate with no current) and about twenty smaller points of wording and safety, among them goggles on every wet bench and a warning about looking along a laser.
+- Several benches are framed so that the title no longer covers their boards, and the carbon table no longer stands in a post.
+- README rewritten for the whole museum.

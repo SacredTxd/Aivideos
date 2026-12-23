@@ -318,8 +318,8 @@ export function build(kit: ExhibitKit): Exhibit<WallRig> {
     voltmeter: tag(VOLTMETER.x, VOLTMETER.y + METER.h / 2 + 0.1),
     flowDown: tag(RIGHT + 0.11, 2.5),
     flowUp: tag(RIGHT + 0.21, 2.0),
-    conventional: tag(RIGHT + 0.16, 2.54),
-    electrons: tag(RIGHT + 0.16, 1.7),
+    conventional: tag(RIGHT + 0.3, 2.54),
+    electrons: tag(RIGHT + 0.3, 1.7),
   };
 
   const M = new THREE.Matrix4();
@@ -368,8 +368,10 @@ export function build(kit: ExhibitKit): Exhibit<WallRig> {
     // the plug, and its two leads from the ammeter's terminals
     const zPlug = zPart + p.plug.lift * 0.09;
     box(15, p.plug.x, p.plug.y, zPlug, 0.17, 0.1, 0.07);
-    lead(16, AMMETER.x - 0.12, AMMETER.y + METER.h / 2 + 0.05, p.plug.x - 0.05, p.plug.y - 0.05, FACE + 0.085);
-    lead(17, AMMETER.x + 0.12, AMMETER.y + METER.h / 2 + 0.05, p.plug.x + 0.05, p.plug.y - 0.05, FACE + 0.085);
+    // the red lead goes on the side the current comes in: the left along the top and the branch, the right on the way back
+    const side = Math.abs(p.plug.y - LOW) < 0.05 ? -1 : 1;
+    lead(16, AMMETER.x - 0.12, AMMETER.y + METER.h / 2 + 0.05, p.plug.x - 0.05 * side, p.plug.y - 0.05, FACE + 0.085);
+    lead(17, AMMETER.x + 0.12, AMMETER.y + METER.h / 2 + 0.05, p.plug.x + 0.05 * side, p.plug.y - 0.05, FACE + 0.085);
     plugGrip.position.set(p.plug.x, p.plug.y, zPlug);
     // the voltmeter's clips and leads
     const zClip = FACE + 0.085 + p.probe.lift * 0.06;
@@ -438,7 +440,7 @@ export function build(kit: ExhibitKit): Exhibit<WallRig> {
     rig,
     // square on to the board. The game slides the picture up so that the target sits in the middle of the
     // space the panel leaves free; it is a little above the board's middle, to keep the top row clear of the question.
-    shot: { position: [0, 2.1, 4.25], target: [0, 1.96, FACE], fov: 46 },
+    shot: { position: [0, 2.12, 4.4], target: [0, 2.06, FACE], fov: 47 },
     dispose() {
       plates.dispose();
       movers.geometry.dispose();

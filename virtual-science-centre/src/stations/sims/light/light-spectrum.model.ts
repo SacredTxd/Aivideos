@@ -37,21 +37,21 @@ export interface Part {
   inText: string;
   /** a wavelength typical of the part, in m: used to check the order of the chart, and not shown */
   typical: number;
-  /** ionising radiation can damage living cells and tissue */
-  ionising: boolean;
+  /** too much of it can damage living cells and tissue (X-rays and gamma rays are ionising radiation) */
+  damaging: boolean;
   /** what the chart prints under the name once its use is hung */
   use: string;
 }
 
 /** The seven parts, in the order of the chart from left to right. */
 export const PARTS: readonly Part[] = [
-  { id: 'radio', name: 'Radio waves', inText: 'radio waves', typical: 3.0, ionising: false, use: 'radio and television broadcasts' },
-  { id: 'microwave', name: 'Microwaves', inText: 'microwaves', typical: 0.12, ionising: false, use: 'ovens, satellite TV, mobile phones' },
-  { id: 'infrared', name: 'Infrared', inText: 'infrared', typical: 1.0e-5, ionising: false, use: 'remote controls, intruder alarms' },
-  { id: 'visible', name: 'Visible light', inText: 'visible light', typical: 5.0e-7, ionising: false, use: 'optical fibres, endoscopes' },
-  { id: 'ultraviolet', name: 'Ultraviolet', inText: 'ultraviolet', typical: 1.0e-7, ionising: true, use: 'sunbeds, sterilising' },
-  { id: 'xray', name: 'X-rays', inText: 'X-rays', typical: 1.0e-10, ionising: true, use: 'pictures of bones, security scans' },
-  { id: 'gamma', name: 'Gamma rays', inText: 'gamma rays', typical: 1.0e-12, ionising: true, use: 'treating cancer' },
+  { id: 'radio', name: 'Radio waves', inText: 'radio waves', typical: 3.0, damaging: false, use: 'radio and TV broadcasts' },
+  { id: 'microwave', name: 'Microwaves', inText: 'microwaves', typical: 0.12, damaging: false, use: 'ovens, satellite TV, phones' },
+  { id: 'infrared', name: 'Infrared', inText: 'infrared', typical: 1.0e-5, damaging: false, use: 'remotes, intruder alarms' },
+  { id: 'visible', name: 'Visible light', inText: 'visible light', typical: 5.0e-7, damaging: false, use: 'optical fibres, endoscopes' },
+  { id: 'ultraviolet', name: 'Ultraviolet', inText: 'ultraviolet', typical: 1.0e-7, damaging: true, use: 'sunbeds, sterilising' },
+  { id: 'xray', name: 'X-rays', inText: 'X-rays', typical: 1.0e-10, damaging: true, use: 'bone pictures, bag scans' },
+  { id: 'gamma', name: 'Gamma rays', inText: 'gamma rays', typical: 1.0e-12, damaging: true, use: 'treating cancer' },
 ];
 
 /**
@@ -70,6 +70,8 @@ export const COLOURS = ['red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'v
 export interface Thing {
   id: string;
   name: string;
+  /** how the object is named inside a sentence, with its article apart */
+  inText: string;
   /** the part of the spectrum it uses */
   part: PartId;
   /** said when it is hung on the right part... */
@@ -83,6 +85,7 @@ export const THINGS: readonly Thing[] = [
   {
     id: 'remote',
     name: 'Remote control',
+    inText: 'remote control',
     part: 'infrared',
     right: 'A remote control sends its signal to the television as infrared. Intruder alarms and ear thermometers detect infrared too.',
     clue: 'It sends a signal you cannot see, and the sensor that picks it up detects radiation from just past the red end of the band of colours.',
@@ -90,6 +93,7 @@ export const THINGS: readonly Thing[] = [
   {
     id: 'xray',
     name: 'X-ray picture',
+    inText: 'X-ray picture',
     part: 'xray',
     right: 'X-rays pass through flesh more easily than through bone, so they make a picture of the bones. They are also used to scan bags at security checks.',
     clue: 'The name of the picture tells you which waves passed through the hand.',
@@ -97,6 +101,7 @@ export const THINGS: readonly Thing[] = [
   {
     id: 'radio',
     name: 'Radio set',
+    inText: 'radio set',
     part: 'radio',
     right: 'Radio waves carry radio and television broadcasts to the aerial of a set like this one.',
     clue: 'Its aerial picks up broadcasts, which are carried by the waves with the longest wavelengths of all.',
@@ -104,6 +109,7 @@ export const THINGS: readonly Thing[] = [
   {
     id: 'sunbed',
     name: 'Sunbed lamp',
+    inText: 'sunbed lamp',
     part: 'ultraviolet',
     right: 'A sunbed lamp gives out ultraviolet, which tans the skin. Ultraviolet is also used for sterilising.',
     clue: 'It tans the skin with radiation from just past the violet end of the band of colours.',
@@ -111,13 +117,15 @@ export const THINGS: readonly Thing[] = [
   {
     id: 'radiotherapy',
     name: 'Radiotherapy machine',
+    inText: 'radiotherapy machine',
     part: 'gamma',
-    right: 'In radiotherapy, gamma rays are aimed at a tumour to kill the cancer cells.',
-    clue: 'It kills cancer cells with the waves of the highest frequency of all.',
+    right: 'In radiotherapy, gamma rays are aimed at a tumour to kill the cancer cells. Many hospital machines use X-rays instead.',
+    clue: 'This one kills cancer cells with the waves of the highest frequency of all.',
   },
   {
     id: 'oven',
     name: 'Microwave oven',
+    inText: 'microwave oven',
     part: 'microwave',
     right: 'Microwaves heat the food in a microwave oven. They also carry satellite television and mobile phone calls.',
     clue: 'Its name tells you which waves heat the food.',
@@ -125,6 +133,7 @@ export const THINGS: readonly Thing[] = [
   {
     id: 'endoscope',
     name: 'Endoscope',
+    inText: 'endoscope',
     part: 'visible',
     right: 'The optical fibres of an endoscope carry visible light into the body and bring the picture back out, so a doctor can see inside.',
     clue: 'A doctor looks into it with the eye: its optical fibres carry light that can be seen.',

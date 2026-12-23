@@ -167,7 +167,7 @@ describe('the amylase bench', () => {
     const [first, second] = station.checks;
     expect(first.kind === 'number' && first.answer).toBe(timesAsFast(12, 3));
     expect(timesAsFast(12, 3)).toBe(4);
-    expect(second.kind === 'mcq' && second.options[second.answer]).toContain('only inactive');
+    expect(second.kind === 'mcq' && second.options[second.answer]).toContain('only less active');
     expect(station.explain.join(' ')).toContain('amylase, which digests starch to maltose');
   });
 });

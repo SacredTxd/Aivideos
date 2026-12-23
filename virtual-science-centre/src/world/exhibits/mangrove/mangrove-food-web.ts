@@ -403,7 +403,7 @@ export function build(kit: ExhibitKit): Exhibit<WebRig> {
       },
       setBar,
     },
-    shot: { position: [0, 1.72, 3.25], target: [0, 1.6, B.z], fov: 50 },
+    shot: { position: [0, 1.72, 3.4], target: [0, 1.66, B.z], fov: 52 },
     dispose() {
       ghosts.dispose();
       freeMesh(shafts);

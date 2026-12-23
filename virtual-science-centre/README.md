@@ -1,8 +1,8 @@
 # Virtual science centre
 
-A 3D science centre that students explore in the browser as a character: an outdoor campus with a herb garden and a playground, and later the plane, rocket and deep sea halls. Stations happen in the world (you push the crate on the seesaw yourself), followed by a short explanation and one or two exam-style checks. Quests, a passport of stamps, XP and badges tie it together.
+A 3D science museum that students explore in the browser as a character. A campus with a herb garden and a playground opens onto nine more parts, all one connected place with no portals or loading doors. At 72 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Quests, a passport of stamps, XP, badges, a mini-game and class leaderboards tie it together.
 
-The plan this follows is the build brief (a Claude Doc, "Virtual science centre: Claude Code build brief"). The look is stylised realism; the reference pages are in `previews/`.
+The plan this follows is the build brief (a Claude Doc, "Virtual science centre: Claude Code build brief"), extended with the owner's later decisions: hands-on exhibits rather than sliders, one connected museum, and six more parts. The look is stylised realism; the reference pages are in `previews/`. `SCIENCE-CHECK.md` lists what the owner should look at when signing off the science.
 
 ## Run it
 
@@ -17,9 +17,22 @@ npm run build        # hosted build in dist/
 npm run build:single # one offline file in dist-single/index.html
 ```
 
-## What is in the first slice
+## What is in it
 
-One corner of the campus in the stylised realism look: the entrance building and forecourt, the herb garden, the playground and the three hall gateways (closed, "Opening soon"). You walk a character you can design, talk to Kai the guide and Mr Rahim the gardener, and take three quests. The seesaw station runs end to end: step into the ring, push the 300 N crate along the beam until it balances the 150 N crate, read why, answer two checks, and earn a passport stamp and XP. Progress is saved in the browser. The three halls come next.
+| Part | Stations | What the student finds |
+| --- | --- | --- |
+| Campus | 7 | forecourt with the hand generator, herb garden and pond, playground with the seesaw, swing and hot bench |
+| Aviation hangar | 9 | a jet to board; stations along the cabin and on the hangar floor |
+| Launch pad | 7 | a rocket, a gantry with a lift, the crew capsule and a viewing deck |
+| Deep sea dock | 12 | a pier, a dive to the reef and a submarine that goes down to the vent field |
+| Power station | 7 | the turbine hall and a switchyard: static, circuits, the plug, magnets, the motor, the transformer, radiation |
+| Light and sound hall | 7 | a dark laser room, a gallery with a prism, and a sound gallery |
+| Body hall | 8 | organs, the gut, exercise, dialysis, the reflex arc, and a genes gallery |
+| Chemistry works | 7 | wet benches, a Periodic Table floor and a fractionating column to ride up |
+| Fun fair | 3 | a roller coaster and a drop tower to ride and watch, and three hands-on stalls |
+| Mangrove boardwalk and water works | 5 | the food web, osmosis, water treatment, distillation and the carbon cycle |
+
+Every station can also be worked with buttons and keys alone. The game runs on a phone with an on-screen thumb stick.
 
 ## Sign-in, saves and leaderboards
 
@@ -46,10 +59,11 @@ To put the service on your own Cloudflare account, follow `api/README.md`.
 | Folder | What it holds |
 | --- | --- |
 | `src/core` | renderer and post-processing, input, quality presets, textures and geometry helpers, shared types |
-| `src/world/campus` | the campus: `layout.ts` (where everything sits), `base.ts` (sky, ground, building, gateways, trees), `garden.ts`, `playground.ts`, put together in `scene.ts`; `greybox.ts` is the plain-blocks version tests can fall back on |
+| `src/world` | the museum: `museum.ts` puts the parts together, `sight.ts` decides which are drawn, `far.ts` and `shadows.ts` keep the frame cheap, and `campus`, `plane`, `rocket`, `ocean`, `power`, `light`, `body`, `chem`, `fair` and `mangrove` hold one part each. `layout.ts` in each says where everything stands |
+| `src/world/exhibits` | the exhibits, one file for each station |
 | `src/player` | third-person controller with capsule collision, and the character: one rigged body with swappable hair, headwear, glasses and outfits (`avatar/`) |
-| `src/stations` | station content (`data/`), the formulas (`physics.ts`), the simulations (`sims/`), the rings |
-| `src/game` | quests, XP, levels and badges: values in `data.ts`, rules in the other files |
+| `src/stations` | station content (`data/`), the simulations and their formulas (`sims/`, with the working in `*.model.ts`), the diagrams, and the grab, turn and tap toolkit (`hands.ts`) |
+| `src/game` | quests, XP, levels and badges: values in `data.ts`, each hall's characters, quests and badges in `halls/` |
 | `src/progress` | saved progress (browser storage, no personal data): one slot for a guest, one for each signed-in player |
 | `src/account` | sign-in as the game sees it: the two ways to reach the service, and keeping progress in step with it |
 | `src/minigames` | mini-games (the table of games and medals is in `src/game/data.ts`) |
@@ -57,21 +71,24 @@ To put the service on your own Cloudflare account, follow `api/README.md`.
 | `api` | the sign-in service: `src/core.ts` (all the logic), storage for Cloudflare D1 and for tests, the Worker and a local server, `schema.sql` |
 | `src/app/game.ts` | the game loop and its modes (explore, dialogue, station, mini-game, menu) |
 | `src/ui` | the interface: `shell.ts` (layers, panels, toasts), the HUD, dialogue, station panels, passport, settings, map |
-| `tests` | `unit` (Vitest) and `e2e` (Playwright) |
+| `tests` | `unit` (Vitest, with a file for each station in `unit/stations`) and `e2e` (Playwright) |
 | `previews` | the look test and the stylised realism previews (standalone pages) |
 
 ## Changing content
 
-- Station wording, numbers and checks: `src/stations/data`. The owner signs off the science, so ask before changing it.
-- Quest lines, XP values, level titles and badges: `src/game/data.ts`.
-- Positions of everything on the campus: `src/world/campus/layout.ts`.
+- Station wording, numbers and checks: `src/stations/data/<hall>/<id>.ts`. The owner signs off the science, so ask before changing it. Every number shown must also be worked in that station's unit test.
+- Adding a station: give it a data file, a model, a simulation, an exhibit, a diagram and a test under the same id, and an anchor in its hall's `layout.ts`. It registers itself.
+- Characters' lines, quests and badges of a hall: `src/game/halls/<hall>.ts`. XP values, level titles and the campus quests: `src/game/data.ts`.
 
 ## Helper scripts
 
-- `node tools/shot.mjs <url> <out.png>`: one screenshot of the running game.
-- `node dev/flow-shots.mjs`: plays the slice once and saves a screenshot at each stage in `shots/flow/`.
-- `node dev/measure.mjs`: draw calls and triangles from eight viewpoints at each quality preset.
-- `node dev/panels-check.mjs`, `node dev/sound-check.mjs`: checks for the panels and the sounds.
+Start `npm run dev` first; each script's opening comment gives its options.
+
+- `node dev/station-shot.mjs`: works a station by its buttons and photographs each step.
+- `node dev/diagram-audit.mjs`: finds diagram labels that run off the picture or into each other.
+- `node dev/frame-cost.mjs`: draw calls and triangles around the museum, by part. `node dev/measure.mjs`: the same from fixed viewpoints at each quality preset.
+- `node dev/world-shots.mjs`: screenshots from places round the museum. `node tools/shot.mjs <url> <out.png>`: one screenshot.
+- `node dev/phone-audit.mjs`, `node dev/touch-check.mjs`, `node dev/panels-check.mjs`, `node dev/account-check.mjs`, `node dev/sound-check.mjs`, `node dev/minigame-check.mjs`: checks of the interface.
 - `dev/avatar.html`: a line-up of characters and poses (open it through the dev server).
 
 These use the Chromium that Playwright installs. In a headless container it renders in software, so frame rates there mean nothing; draw calls and triangle counts are exact.

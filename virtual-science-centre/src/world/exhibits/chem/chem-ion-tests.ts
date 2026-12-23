@@ -441,7 +441,7 @@ export function build(kit: ExhibitKit): Exhibit<IonRig> {
     object,
     rig,
     // the game slides the picture up so that the target sits in the middle of the screen the panel leaves free
-    shot: { position: [0, 1.9, 2.6], target: [0, 1.706, -0.9], fov: 40 },
+    shot: { position: [0, 2.16, 2.55], target: [0, 1.75, -0.9], fov: 42 },
     dispose() {
       freeFx();
       tubeGeo.dispose();

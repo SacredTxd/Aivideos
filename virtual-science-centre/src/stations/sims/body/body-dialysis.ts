@@ -30,7 +30,7 @@ const LOOK: Record<Kind, string> = {
 };
 const best = Math.round(percentRemoved(BLOOD.urea, bloodBack('B', 'opposite').urea));
 const FOUND: Record<Verdict, string> = {
-  harmful: 'Not safe. Urea diffused out of the blood, but so did glucose and mineral salts that the body needs.',
+  harmful: 'Not safe. Urea diffused out of the blood, but so did glucose and mineral salts that the body needs. In a real machine water would also enter the blood by osmosis: this model leaves water out.',
   'no-urea': 'No use. The fluid holds as much urea as the blood, so there is no concentration gradient and no net movement of urea.',
   half: 'Safe: no glucose is lost. But only half the urea has gone. Flowing the same way, blood and fluid end with the same concentration of urea.',
   best: `Safe, and ${best} % of the urea has gone. Flowing the opposite way, the blood meets fresher fluid all along the tubing, so the concentration gradient is kept.`,

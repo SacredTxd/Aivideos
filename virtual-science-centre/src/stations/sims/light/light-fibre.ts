@@ -3,7 +3,7 @@
 // Part one: the student swings the laser ray box round the protractor ring (drag it, or use the buttons). Its
 // ray goes into the semicircular block through the curved face, along a radius, and meets the flat face from
 // inside the glass. The refracted ray bends away from the normal and fades as the angle of incidence grows;
-// the student presses a brass key when it just runs along the surface (the critical angle), then swings on
+// the student presses a brass key when it is about to vanish along the surface (the critical angle), then swings on
 // to watch all the light being reflected.
 //
 // Part two: the student takes the free end of a thick model fibre and carries it round to a receiver. The
@@ -82,13 +82,13 @@ export function createSim(ctx: SimContext): StationSim {
     const face = model.face;
     if (got === 'found') {
       ctx.sound('right');
-      say(`About ${model.i}°: the critical angle. The board works it out: sin c = 1 ÷ n = 1 ÷ ${GLASS.toFixed(2)} = ${sineOfCritical(GLASS).toFixed(3)}, so c = ${CRITICAL.toFixed(1)}°.`);
+      say(`You marked ${model.i}°. At ${Math.floor(CRITICAL)}° there is still a refracted ray and at ${Math.ceil(CRITICAL)}° there is none, so the critical angle is between them. The board works it out: sin c = 1 ÷ n = 1 ÷ ${GLASS.toFixed(2)} = ${sineOfCritical(GLASS).toFixed(3)}, so c = ${CRITICAL.toFixed(1)}°.`);
     } else if (got === 'again') {
       ctx.sound('click');
       say(`The critical angle is already on the board: ${CRITICAL.toFixed(1)}°.`);
     } else if (got === 'below') {
       ctx.sound('click');
-      say(`Not yet: at ${model.i}° the refracted ray still leaves the glass, at ${face.r!.toFixed(1)}° from the normal. Make the angle of incidence bigger until it runs along the flat face.`);
+      say(`Not yet: at ${model.i}° the refracted ray still leaves the glass, at ${face.r!.toFixed(1)}° from the normal. Make the angle of incidence bigger until it is almost along the flat face and about to vanish.`);
     } else {
       ctx.sound('click');
       say(`Too far: at ${model.i}° there is no refracted ray left. Come back until it just appears, skimming the flat face.`);
@@ -261,7 +261,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (saidFor > 0 && said) return said;
       if (model.critical === null) {
         if (model.face.r === null) return 'There is no refracted ray now: all the light is reflected inside the glass. Swing the ray box back until the refracted ray just appears, skimming the flat face, and press the brass key there.';
-        return 'Drag the ray box round the ring, or use the buttons. The ray goes into the glass and meets the flat face from inside. Watch the refracted ray bend away from the normal: when it just runs along the flat face, press the brass key.';
+        return 'Drag the ray box round the ring, or use the buttons. The ray goes into the glass and meets the flat face from inside. Watch the refracted ray bend away from the normal: when it is almost along the flat face and about to vanish, press the brass key.';
       }
       if (!model.beyond) return `Now make the angle of incidence bigger still, ${BLOCK.beyond}° or more. Where does the light go?`;
       if (!model.dock) return 'Past the critical angle all the light is reflected: total internal reflection. A fibre uses it. Take the free end of the model fibre and carry it round to a receiver.';

@@ -129,7 +129,7 @@ export function createSim(ctx: SimContext): StationSim {
         const over = rig.sourceUnder(dish[g]);
         if (over === g) startPour(g);
         else if (over >= 0) {
-          model.message = `That is not its tube: ${GASES[GAS_ORDER[g]].start} goes with the ${GASES[GAS_ORDER[g]].tube}.`.replace('a spatula of ', '').replace('a beaker of ', '');
+          model.message = `That is not its tube: use the ${GASES[GAS_ORDER[g]].start} at the ${GASES[GAS_ORDER[g]].name.toLowerCase()} tube.`.replace('a spatula of ', '').replace('a beaker of ', '');
           model.notice = true;
         }
       },

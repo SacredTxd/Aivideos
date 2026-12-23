@@ -24,12 +24,14 @@ export class Plates {
   private x = 0;
   private y = 0;
   private row = 0;
+  /** how tall the texture is now: it grows when a hall has more plates than fit */
+  private tall: number;
   private pos: number[] = [];
   private nor: number[] = [];
   private uvs: number[] = [];
 
   constructor(readonly name: string, private size = 2048) {
-    this.canvas.width = this.canvas.height = size;
+    this.canvas.width = this.canvas.height = this.tall = size;
     this.c = this.canvas.getContext('2d')!;
   }
 
@@ -46,7 +48,7 @@ export class Plates {
       this.y += this.row + 2;
       this.row = 0;
     }
-    if (this.y + h > this.size) {
+    if (this.y + h > this.tall && !this.grow(this.y + h)) {
       console.warn(`The plate texture of ${this.name} is full; a plate was left blank`);
       return;
     }
@@ -61,8 +63,9 @@ export class Plates {
     const e = 1;
     const u0 = (this.x + e) / this.size;
     const u1 = (this.x + w - e) / this.size;
-    const v0 = 1 - (this.y + h - e) / this.size;
-    const v1 = 1 - (this.y + e) / this.size;
+    // up the texture in pixels for now: the plates' final v is worked out in build(), when its height is known
+    const v0 = this.y + h - e;
+    const v1 = this.y + e;
     this.x += w + 2;
     this.row = Math.max(this.row, h);
 
@@ -82,8 +85,22 @@ export class Plates {
     g.dispose();
   }
 
+  /** Make the texture taller, keeping what is painted on it. False when it is as tall as it may be. */
+  private grow(needed: number): boolean {
+    const tall = Math.ceil(needed / 512) * 512;
+    if (tall > 4096) return false;
+    const painted = document.createElement('canvas');
+    painted.width = this.size;
+    painted.height = this.tall;
+    painted.getContext('2d')!.drawImage(this.canvas, 0, 0);
+    this.canvas.height = this.tall = tall;
+    this.c.drawImage(painted, 0, 0);
+    return true;
+  }
+
   build(): THREE.Mesh | null {
     if (!this.pos.length) return null;
+    for (let i = 1; i < this.uvs.length; i += 2) this.uvs[i] = 1 - this.uvs[i] / this.tall;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));

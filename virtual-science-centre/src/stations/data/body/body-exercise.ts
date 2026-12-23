@@ -48,7 +48,7 @@ export const station: Station = {
     'Your muscles get the energy they need from respiration. In aerobic respiration, glucose reacts with oxygen and a large amount of energy is released: glucose + oxygen → carbon dioxide + water. In symbols: C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O.',
     'When you exercise, your muscles need more energy, so they respire faster. Your heart beats faster and you breathe faster and deeper. More oxygen and glucose reach the muscles, and more carbon dioxide is carried away.',
     'In a sprint the muscles need energy faster than aerobic respiration alone can release it, so they respire anaerobically as well: glucose → lactic acid. Anaerobic respiration releases only a small amount of energy from each glucose molecule. Lactic acid builds up in the muscles and causes fatigue and muscle pain.',
-    'After hard exercise you go on breathing fast, and your heart goes on beating fast, even though you have stopped. The extra oxygen is used to remove the lactic acid. The amount of oxygen needed to do this is called the oxygen debt. Recovery takes longer after a sprint because there is lactic acid to remove. (The pulse rates, breathing rates and times on this machine are model values, and its clock is speeded up.)',
+    'After hard exercise you go on breathing fast, and your heart goes on beating fast, even though you have stopped. The extra oxygen is used to remove the lactic acid. The amount of oxygen needed to do this is called the oxygen debt. Recovery takes longer after a sprint because the pulse has further to fall and there is lactic acid to remove. (The pulse rates, breathing rates and times on this machine are model values, and its clock is speeded up.)',
   ],
   diagram: 'body-exercise.svg',
   checks: [
@@ -71,7 +71,7 @@ export const station: Station = {
       ],
       answer: 1,
       feedback:
-        'In the sprint her muscles also respired anaerobically, and lactic acid built up. After she stops, fast breathing and a fast heartbeat go on bringing extra oxygen to the muscles. This oxygen is used to remove the lactic acid: it is the oxygen debt.',
+        'In the sprint her muscles also respired anaerobically, and lactic acid built up. After she stops, fast breathing and a fast heartbeat go on supplying extra oxygen to her body. It is used to remove the lactic acid, and the amount needed is the oxygen debt.',
     },
   ],
 };

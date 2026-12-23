@@ -15,7 +15,7 @@ export const station: Station = {
   position: ringOf(ANCHORS['light-refraction']),
   syllabus: [{ subject: 'Physics', code: 'K323', topic: 12, note: 'Light: refraction, and refractive index as sin i ÷ sin r and as c ÷ v' }],
   sim: 'light-refraction',
-  tryIt: 'Swing the ray box round the ring and note the angles at the 30°, 45° and 60° marks. Then lift the glass block off, put the tank of unknown liquid on, note a reading and name the liquid.',
+  tryIt: 'Swing the ray box round the ring and note the angles at the 30°, 45° and 60° marks. Then lift the glass block off, put the tank of unknown liquid on, note a reading and name the liquid. Safety: never look along a laser beam or its reflection, and never point one at anyone’s eyes.',
   explain: [
     'Light travels more slowly in glass than in air. When a ray enters the glass at an angle it changes direction at the surface: this is refraction. Glass is optically denser than air, so the ray bends towards the normal, and the angle of refraction r is smaller than the angle of incidence i. A ray that strikes the surface along the normal (i = 0°) slows down but goes straight on.',
     'On the bench i = 30° gave r = 19.5°, 45° gave 28.1° and 60° gave 35.3°. The two angles are not in proportion, but sin i ÷ sin r came to 1.50 every time. This constant is the refractive index of the glass: n = sin i ÷ sin r, for light going from air into the medium.',

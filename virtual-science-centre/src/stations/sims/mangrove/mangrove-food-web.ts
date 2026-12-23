@@ -254,7 +254,8 @@ export function createSim(ctx: SimContext): StationSim {
       rig.root.updateWorldMatrix(true, false);
       return TAGGED.map((o) => ({
         id: `web-${o}`,
-        position: tagAt.get(o)!.set(B.at[o][0] - 0.02, B.at[o][1] + B.ph / 2 + 0.03, B.z).applyMatrix4(rig.root.matrixWorld),
+        // the top row's tags stand to the left of their plaques, clear of the title banner; the others above theirs
+        position: (o === 'kingfisher' || o === 'heron' ? tagAt.get(o)!.set(B.at[o][0] - B.pw / 2 - (o === 'heron' ? 0.27 : 0.17), B.at[o][1] + 0.12, B.z) : tagAt.get(o)!.set(B.at[o][0] - 0.02, B.at[o][1] + B.ph / 2 + 0.03, B.z)).applyMatrix4(rig.root.matrixWorld),
         text: happened(o),
         sub: o === 'tree' ? 'mangrove leaves' : '',
       }));

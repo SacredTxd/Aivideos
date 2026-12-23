@@ -47,7 +47,7 @@
   <text x="46" y="134" fill="#14213a" font-size="10">rate of reaction</text>
   <text x="169.5" y="144" text-anchor="middle" fill="#b5382d" font-weight="700">optimum temperature</text>
   <text x="84" y="188" text-anchor="middle" fill="#14213a" font-size="10">slow in the cold:</text>
-  <text x="84" y="199" text-anchor="middle" fill="#14213a" font-size="10">enzyme inactive</text>
+  <text x="84" y="199" text-anchor="middle" fill="#14213a" font-size="10">enzyme less active</text>
   <text x="286" y="172" text-anchor="middle" fill="#14213a" font-size="10">enzyme denatured:</text>
   <text x="286" y="183" text-anchor="middle" fill="#14213a" font-size="10">active site changes shape</text>
   <text x="286" y="194" text-anchor="middle" fill="#14213a" font-size="10">(a model curve)</text>

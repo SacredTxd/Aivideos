@@ -228,7 +228,7 @@ export function build(kit: ExhibitKit): Exhibit<SpectrumRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `700 ${h * 0.5}px ${BODY}`;
-    c.fillText('Lamp and prism', w / 2, h * 0.54);
+    c.fillText('Lamp and prism', w / 2, h * 0.54, w * 0.92);
   }, { rx: -Math.PI / 2, px: 320 });
 
   /* ---- the picture: the chart, the screen with its band of colours, and the name tags ---- */
@@ -323,9 +323,9 @@ export function build(kit: ExhibitKit): Exhibit<SpectrumRig> {
     // from radio waves to gamma rays the frequency increases and the wavelength decreases
     arrow(top + 26, ARROWS.frequency, 'frequency increases', '#ffd166');
     arrow(top + 70, ARROWS.wavelength, 'wavelength increases', '#8fd3ff');
-    // the ionising parts
-    const first = PARTS.findIndex((p) => p.ionising);
-    const last = PARTS.length - 1 - [...PARTS].reverse().findIndex((p) => p.ionising);
+    // the parts that can harm
+    const first = PARTS.findIndex((p) => p.damaging);
+    const last = PARTS.length - 1 - [...PARTS].reverse().findIndex((p) => p.damaging);
     const ia = left + first * cell + 14;
     const ib = left + (last + 1) * cell - 14;
     c.strokeStyle = '#ff9e80';
@@ -339,7 +339,7 @@ export function build(kit: ExhibitKit): Exhibit<SpectrumRig> {
     c.font = `700 23px ${BODY}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    const note = 'ionising: can damage living cells';
+    const note = 'too much can damage living cells';
     const wide = c.measureText(note).width + 24;
     c.fillStyle = '#1d2430';
     c.fillRect((ia + ib) / 2 - wide / 2, top + 94, wide, 28);
@@ -363,7 +363,7 @@ export function build(kit: ExhibitKit): Exhibit<SpectrumRig> {
       c.fillText(part.name, x + cell / 2, top + 166);
       c.font = `600 19px ${BODY}`;
       c.fillStyle = hung[p] ? '#bfe8c8' : 'rgba(255,255,255,0.45)';
-      c.fillText(hung[p] ? part.use : 'which object uses these?', x + cell / 2, top + 203);
+      c.fillText(hung[p] ? part.use : 'which object uses these?', x + cell / 2, top + 203, cell - 20);
     });
     c.restore();
     tex.needsUpdate = true;
@@ -422,6 +422,9 @@ export function build(kit: ExhibitKit): Exhibit<SpectrumRig> {
     ball(0.018, 0, 0.105, 0, 0x101114),
     tint(thread, 0xd3302a),
   ]);
+  // the thread is a metre long until the station sets it: the grip is only as tall as the thermometer
+  thermometer.grip.scale.y = 0.31;
+  thermometer.lift = 0.145;
   // the fluorescent card on its stand: its face is coloured by the station
   const face = place(new THREE.PlaneGeometry(0.12, 0.15), 0, 0.15, 0.0045);
   const faceCount = face.attributes.position.count;

@@ -2,7 +2,8 @@
 // without dragging):
 //   node dev/station-shot.mjs <station-id> [outDir] [q] [WxH] [script]
 // script: what to press in the "Try it" step, e.g. "fast:4,stop:1" presses the control with id `fast`, runs
-// the world for 4 seconds, then presses `stop` and runs for 1 second. A bare number just waits.
+// the world for 4 seconds, then presses `stop` and runs for 1 second. A bare number just waits. A step shorter
+// than 0.1 s, or one marked with ! ("pour:2!"), takes no picture, for pressing many controls in a row.
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 
@@ -63,8 +64,12 @@ for (const part of script) {
     const ok = await page.evaluate((what) => { const c = window.__vsc.game.run?.sim?.controls().find((x) => x.id === what); if (!c || c.disabled) return false; c.run(); return true; }, what);
     if (!ok) console.log(`control "${what}" is missing or off`);
   }
-  await run(Number(secs));
-  await shot(`3-do-${++n}${what ? '-' + what : ''}`);
+  const quiet = secs.endsWith('!');
+  await run(Number(quiet ? secs.slice(0, -1) : secs));
+  n++;
+  // one of a row: no picture of it
+  if (quiet || Number(secs) < 0.1) continue;
+  await shot(`3-do-${n}${what ? '-' + what : ''}`);
   console.log(`after ${part}:`, JSON.stringify(await state()));
 }
 if ((await state())?.solved) {

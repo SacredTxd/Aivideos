@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="ls-t ls-d" font-family="inherit" font-size="11">
+  <title id="ls-t">The seven parts of the electromagnetic spectrum in order</title>
+  <desc id="ls-d">A chart of seven boxes from left to right: radio waves, microwaves, infrared, visible light, ultraviolet, X-rays and gamma rays, each with a use. An arrow above the boxes points right: frequency increases. A second arrow points left: wavelength increases. Lines join the visible light box to a band of colours below it, red at the left and violet at the right. Past the red end a thermometer reads highest, where infrared arrives. Past the violet end a fluorescent card glows, where ultraviolet arrives. All seven travel at 3.0 times 10 to the power 8 metres per second in a vacuum.</desc>
+  <defs>
+    <marker id="ls-f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5451b"/></marker>
+    <marker id="ls-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+    <linearGradient id="ls-b"><stop offset="0" stop-color="#d32f2f"/><stop offset="0.18" stop-color="#f57c00"/><stop offset="0.34" stop-color="#fbc02d"/><stop offset="0.52" stop-color="#388e3c"/><stop offset="0.7" stop-color="#1976d2"/><stop offset="0.86" stop-color="#303f9f"/><stop offset="1" stop-color="#7b1fa2"/></linearGradient>
+  </defs>
+
+  <path d="M8 24H350" stroke="#b5451b" stroke-width="2" marker-end="url(#ls-f)"/>
+  <text x="180" y="17" text-anchor="middle" fill="#b5451b" font-weight="700" font-size="12">frequency increases</text>
+  <path d="M352 48H10" stroke="#0b6f8c" stroke-width="2" marker-end="url(#ls-w)"/>
+  <text x="180" y="41" text-anchor="middle" fill="#0b6f8c" font-weight="700" font-size="12">wavelength increases</text>
+
+  <!-- the seven parts -->
+  <g stroke="#14213a" stroke-width="1.1">
+    <rect x="5" y="58" width="50" height="62" fill="#e8edf5"/><rect x="55" y="58" width="50" height="62" fill="#f7f4ea"/><rect x="105" y="58" width="50" height="62" fill="#e8edf5"/>
+    <rect x="155" y="58" width="50" height="62" fill="#fffef8"/><rect x="205" y="58" width="50" height="62" fill="#e8edf5"/><rect x="255" y="58" width="50" height="62" fill="#f7f4ea"/><rect x="305" y="58" width="50" height="62" fill="#e8edf5"/>
+  </g>
+  <rect x="157" y="60" width="46" height="6" fill="url(#ls-b)"/>
+  <g fill="#14213a" text-anchor="middle" font-size="9" font-weight="700">
+    <text x="30" y="76">radio</text><text x="30" y="86">waves</text>
+    <text x="80" y="81">microwaves</text>
+    <text x="130" y="81">infrared</text>
+    <text x="180" y="76">visible</text><text x="180" y="86">light</text>
+    <text x="230" y="81">ultraviolet</text>
+    <text x="280" y="81">X-rays</text>
+    <text x="330" y="76">gamma</text><text x="330" y="86">rays</text>
+  </g>
+  <g fill="#5b6577" text-anchor="middle" font-size="8.5">
+    <text x="30" y="102">radio and</text><text x="30" y="112">TV</text>
+    <text x="80" y="102">ovens,</text><text x="80" y="112">phones</text>
+    <text x="130" y="102">remote</text><text x="130" y="112">controls</text>
+    <text x="180" y="102">optical</text><text x="180" y="112">fibres</text>
+    <text x="230" y="102">sunbeds,</text><text x="230" y="112">sterilising</text>
+    <text x="280" y="102">pictures</text><text x="280" y="112">of bones</text>
+    <text x="330" y="102">treating</text><text x="330" y="112">cancer</text>
+  </g>
+
+  <!-- visible light opened out into the band on the screen -->
+  <path d="M155 120L112 142M205 120L248 142" fill="none" stroke="#5b6577" stroke-width="1" stroke-dasharray="3 3"/>
+  <rect x="40" y="142" width="280" height="40" fill="#2a2f3a"/>
+  <rect x="112" y="142" width="136" height="40" fill="url(#ls-b)"/>
+  <!-- the thermometer, just past the red -->
+  <rect x="92" y="132" width="6" height="46" rx="3" fill="#ffffff" stroke="#14213a" stroke-width="1"/>
+  <path d="M95 142V176" stroke="#c0392b" stroke-width="2"/>
+  <circle cx="95" cy="178" r="6" fill="#111"/>
+  <!-- the card, just past the violet -->
+  <rect x="258" y="146" width="22" height="32" fill="#8dffa8" stroke="#eafff0" stroke-width="1.5"/>
+  <g font-size="10.5" text-anchor="middle">
+    <text x="82" y="198" fill="#b5451b" font-weight="700">infrared</text>
+    <text x="82" y="211" fill="#14213a">highest reading</text>
+    <text x="180" y="198" fill="#14213a" font-weight="700">visible light</text>
+    <text x="180" y="211" fill="#14213a">red to violet</text>
+    <text x="276" y="198" fill="#7b1fa2" font-weight="700">ultraviolet</text>
+    <text x="276" y="211" fill="#14213a">the card glows</text>
+  </g>
+
+  <line x1="10" y1="221" x2="350" y2="221" stroke="#c9ced8" stroke-width="1"/>
+  <text x="180" y="237" text-anchor="middle" fill="#14213a">All travel at 3.0 × 10⁸ m/s in a vacuum.</text>
+  <text x="180" y="252" text-anchor="middle" fill="#14213a">v = f × λ: the higher the frequency, the shorter the wavelength.</text>
+</svg>

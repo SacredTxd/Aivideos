@@ -21,7 +21,7 @@ const SPEED = 3;
 const one = (v: number): string => v.toFixed(1);
 const KETTLE = one(KETTLE_AMPS);
 const SUM = `I = P ÷ V = ${PLUG.kettleWatts} ÷ ${PLUG.volts} = ${KETTLE} A`;
-const SWITCH_OFF = 'Switch off at the socket first. A plug is never opened or rewired while it is connected to the mains.';
+const SWITCH_OFF = 'Switch off at the socket first. A real plug must also be pulled out of the socket before it is opened.';
 /** short names for the buttons, which have to fit in two rows */
 const CAP: Record<Wire, string> = { live: 'Brown', neutral: 'Blue', earth: 'Green-yellow' };
 
@@ -396,7 +396,7 @@ export function createSim(ctx: SimContext): StationSim {
       return [
         { label: 'Current in the live wire', value: flow },
         { label: 'Fuse', value: state, tone: model.fuseDone && fuse === RIGHT_FUSE && !model.blown ? ('ok' as const) : undefined },
-        { label: 'Kettle’s metal case', value: model.caseLive ? `${model.caseVolts} V: live` : model.fault ? '0 V: safe to touch' : '0 V' },
+        { label: 'Kettle’s metal case', value: model.caseLive ? `${model.caseVolts} V: live` : model.faultToEarth ? 'A large current flows to earth' : model.blown === 'fault' ? '0 V: cut off from the live wire' : '0 V' },
       ];
     },
     controls() {

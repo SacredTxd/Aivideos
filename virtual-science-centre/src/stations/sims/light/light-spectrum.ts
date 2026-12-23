@@ -66,7 +66,7 @@ export function createSim(ctx: SimContext): StationSim {
       say(THINGS[thing].right, 12);
     } else if (result === 'wrong') {
       ctx.sound('wrong');
-      say(`Not there: a ${THINGS[thing].name.toLowerCase()} does not use ${PARTS[part].inText}. ${THINGS[thing].clue}`, 14);
+      say(`Not there: this ${THINGS[thing].inText} does not use ${PARTS[part].inText}. ${THINGS[thing].clue}`, 14);
     }
   };
 
@@ -277,7 +277,7 @@ export function createSim(ctx: SimContext): StationSim {
         return 'Take hold of the thermometer and carry it slowly along the band of colours, from the violet towards the red. Watch its reading rise. Then carry it on, past the end of the red.';
       }
       if (!model.ultraviolet) return 'Now take the fluorescent card. Carry it along the band and on past the violet end, and watch the card.';
-      if (model.held !== null) return `You are holding the ${THINGS[model.held].name.toLowerCase()}. Which part of the spectrum does it use? Hang it on the hook under that part.`;
+      if (model.held !== null) return `You are holding the ${THINGS[model.held].inText}. Which part of the spectrum does it use? Hang it on the hook under that part.`;
       return 'Now lift each object from the shelf and hang it on the hook under the part of the spectrum that it uses.';
     },
     readout(): SimReadout[] {
@@ -326,7 +326,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (!running) return [];
       const world = rig.root.matrixWorld;
       const out: SimLabel[] = [
-        { id: 'thermometer', position: tags.thermometer.set(rig.screen.x0 + model.thermometer, rig.screen.y + 0.31, rig.planes.thermometer).applyMatrix4(world), text: `${model.reading.toFixed(1)} °C`, sub: 'thermometer' },
+        { id: 'thermometer', position: tags.thermometer.set(rig.screen.x0 + model.thermometer, rig.screen.y + 0.14, rig.planes.thermometer).applyMatrix4(world), text: `${model.reading.toFixed(1)} °C`, sub: 'thermometer' },
         { id: 'card', position: tags.card.set(rig.screen.x0 + model.card, rig.screen.y - 0.19, rig.planes.card + 0.06).applyMatrix4(world), text: model.glow >= GLOW.enough ? 'glowing' : 'not glowing', sub: 'fluorescent card' },
       ];
       const held = dragging ?? model.held;

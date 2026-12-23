@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="ls-t ls-d" font-family="inherit" font-size="13">
   <title id="ls-t">Loudness and amplitude, pitch and frequency on an oscilloscope</title>
-  <desc id="ls-d">Four oscilloscope traces, each a displacement–time graph. Top row: a soft note and a loud note of the same pitch. Both have two and a half waves on the screen, with a period of 4.0 milliseconds, but the loud note has the larger amplitude. Bottom row: a low note and a high note of the same loudness. Both have the same amplitude, but the high note has five waves on the screen, with a period of 2.0 milliseconds, twice the frequency of the low note. Frequency is one divided by period.</desc>
+  <desc id="ls-d">Four oscilloscope traces, each like a displacement–time graph. Top row: a soft note and a loud note of the same pitch. Both have two and a half waves on the screen, with a period of 4.0 milliseconds, but the loud note has the larger amplitude. Bottom row: a low note and a high note of the same loudness. Both have the same amplitude, but the high note has five waves on the screen, with a period of 2.0 milliseconds, twice the frequency of the low note. Frequency is one divided by period.</desc>
 
   <text x="8" y="16" fill="#14213a" font-weight="700">Louder: larger amplitude, same period</text>
   <!-- four screens, each 160 wide (10 divisions of 16) and 80 high -->

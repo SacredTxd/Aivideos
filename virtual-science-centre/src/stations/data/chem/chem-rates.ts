@@ -54,7 +54,7 @@ export const station: Station = {
     { subject: 'Chemistry', code: 'K324', topic: 4, note: 'Chemical calculations: moles, the molar gas volume and the limiting reactant' },
   ],
   sim: 'chem-rates',
-  tryIt: 'Pour 50 cm³ of acid into the flask, then tip in 0.50 g of marble: the bung goes in, the clock starts and the gas syringe fills. Run it again with one thing changed (powder, the stronger acid, or the flask in the 45 °C water bath) and compare the curves. Last, predict the final volume for 0.25 g of marble and test it.',
+  tryIt: 'Goggles on. Pour 50 cm³ of acid into the flask, then tip in 0.50 g of marble: the bung goes in, the clock starts and the gas syringe fills. Run it again with one thing changed (powder, the stronger acid, or the flask in the 45 °C water bath) and compare the curves. Last, predict the final volume for 0.25 g of marble and test it.',
   explain: [
     `Marble is calcium carbonate. It reacts with dilute hydrochloric acid and gives off carbon dioxide: ${EQUATION.symbols}. The gas pushes out the plunger of the gas syringe, so a graph of the volume of gas against time shows how fast the reaction goes. The gradient of the curve shows the rate: it is steepest at the start and zero when the reaction is over.`,
     'Particles react only when they collide. Powder has a smaller particle size than large chips, so a larger surface area is exposed to the acid and collisions are more frequent. Acid of a higher concentration has more particles in the same volume, so collisions are more frequent too.',

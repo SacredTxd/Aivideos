@@ -531,7 +531,7 @@ export function build(kit: ExhibitKit): Exhibit<RadRig> {
     object,
     rig,
     // square on to the bench; the game slides the picture up so that the target sits in the middle of the space the panel leaves free
-    shot: { position: [0, 1.7, 3.5], target: [0, 1.64, BOARD_Z], fov: 46 },
+    shot: { position: [0, 1.72, 3.6], target: [0, 1.75, BOARD_Z], fov: 47 },
     dispose() {
       movers.geometry.dispose();
       plates.dispose();
