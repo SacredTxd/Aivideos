@@ -1,6 +1,6 @@
 // Interface sounds, made in the browser with a few oscillators: no sample files and nothing fetched.
 // Sound stays off until the student first clicks, taps or presses a key, as browsers require.
-export type SoundName = 'click' | 'open' | 'close' | 'talk' | 'xp' | 'quest' | 'badge' | 'stamp' | 'right' | 'wrong' | 'find' | 'pop' | 'ping' | 'bell' | 'hiss' | 'thud' | 'splash' | 'tick' | 'whoosh';
+export type SoundName = 'click' | 'open' | 'close' | 'talk' | 'xp' | 'quest' | 'badge' | 'stamp' | 'right' | 'wrong' | 'find' | 'pop' | 'ping' | 'bell' | 'hiss' | 'thud' | 'splash' | 'tick' | 'whoosh' | 'arrive';
 
 type AudioCtor = typeof AudioContext;
 
@@ -169,6 +169,15 @@ const SOUNDS: Record<SoundName, () => void> = {
   },
   tick: () => tone(1900, 0, 0.025, 0.14, 'square'),
   whoosh: () => thud(0, 0.24, 0.2, 900),
+  // into a new part of the museum: a rising chord as the name comes up, and a bright bell as its tick is drawn
+  arrive: () => {
+    thud(0, 0.5, 0.12, 1400);
+    tone(C5 / 4, 0, 1.4, 0.3, 'triangle');
+    [C5 / 2, G5 / 2, C5, E5, G5].forEach((f, i) => mallet(f, 0.08 + i * 0.1, 0.24));
+    bell(C6, 1.05, 0.24);
+    bell(E6, 1.15, 0.18);
+    bell(G6, 1.25, 0.12);
+  },
 };
 
 /** A sound that goes on until it is stopped, for an exhibit that hums, rings or roars: set its loudness (0..1) and pitch as it runs. */

@@ -122,7 +122,7 @@ describe('sign-in with a hosted service', () => {
     for (const { path, body } of svc.sent) {
       expect(API_PATHS).toContain(path);
       for (const k of Object.keys(body)) expect(REQUEST_FIELDS[path]).toContain(k);
-      if (body.save) expect(Object.keys(body.save as object).sort()).toEqual(['badges', 'look', 'quests', 'scores', 'stamps', 'v', 'xp']);
+      if (body.save) expect(Object.keys(body.save as object).sort()).toEqual(['badges', 'halls', 'look', 'quests', 'scores', 'stamps', 'v', 'xp']);
     }
   });
 

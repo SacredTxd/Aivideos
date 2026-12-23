@@ -56,6 +56,8 @@ export function buildLabShell(far: Batches, near: Batches): THREE.BufferGeometry
 
   /* ---- the roof, in strips that leave two slots for the sun ---- */
   const strips = [x0, ...L.skylights.flat(), x1];
+  // (the camera stays under it: it would otherwise rise through the roof and see only the roof)
+  colliders.push(boxCollider(mx, L.height + 0.125, mz, x1 - x0, 0.25, z1 - z0));
   for (let i = 0; i < strips.length; i += 2) far.paint.box(strips[i + 1] - strips[i], 0.25, z1 - z0, (strips[i] + strips[i + 1]) / 2, L.height + 0.125, mz, 0xf6f7f4);
   for (const [a, b] of L.skylights) {
     far.paint.box(b - a, 0.25, L.skylightZ[0] - z0, (a + b) / 2, L.height + 0.125, (L.skylightZ[0] + z0) / 2, 0xf6f7f4);

@@ -11,6 +11,7 @@ export interface Save {
   badges: string[];
   stamps: Record<string, { firstTry: number }>;
   quests: Record<string, { status: string; step: number; got: string[] }>;
+  halls: string[];
 }
 
 export async function open(page: Page): Promise<string[]> {

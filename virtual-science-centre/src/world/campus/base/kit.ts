@@ -103,6 +103,11 @@ export class Batch {
     return this.pos.length / 9;
   }
 
+  /** how many vertices have been added so far: where the next piece will start */
+  get vertices(): number {
+    return this.pos.length / 3;
+  }
+
   build(): THREE.Mesh | null {
     if (!this.pos.length) return null;
     const g = new THREE.BufferGeometry();

@@ -2,7 +2,7 @@
 // open front, and two tiled roofs with swept-up ridges and a strip of glass between them. It is built into the
 // campus's own batches, so it adds no draw calls to the lawn it stands on.
 import * as THREE from 'three';
-import { boxCollider, cylinderCollider, place } from '../../core/geo';
+import { boxCollider, cylinderCollider, merge, place } from '../../core/geo';
 import type { Batch } from '../campus/base/kit';
 import { COURT, GARDEN_GATE, HALL, STAGE } from './layout';
 
@@ -32,6 +32,8 @@ const GOLD = 0xd9ab45;
 const BAMBOO = 0x7f9a4c;
 
 const H = HALL;
+/** the lines of the front's columns, along z */
+const bays = [H.minZ + 0.1, H.door.from, H.door.to, H.maxZ - 0.1];
 /** how far the roofs reach past the end walls */
 const VERGE = 0.55;
 
@@ -122,7 +124,9 @@ function ridge(k: Fabric, x: number, y: number): void {
 }
 
 /** An end wall's gable, following both slopes of a roof. */
-function gable(k: Fabric, r: (typeof H.roofs)[number], z: number, x0: number, x1: number): void {
+function gable(r: (typeof H.roofs)[number], z: number): THREE.BufferGeometry {
+  const x0 = Math.max(H.minX - H.wall / 2, r.back);
+  const x1 = Math.min(H.maxX, r.front);
   const N = 6;
   const line: [number, number][] = [];
   for (let i = 0; i <= N; i++) line.push([r.back + ((r.ridge - r.back) * i) / N, slope(r.y, r.back_y, 1 - i / N) - 0.12]);
@@ -140,7 +144,7 @@ function gable(k: Fabric, r: (typeof H.roofs)[number], z: number, x0: number, x1
   shape.lineTo(x1, H.height);
   const g = new THREE.ExtrudeGeometry(shape, { depth: H.wall, bevelEnabled: false });
   g.translate(0, 0, z - H.wall / 2);
-  k.stone.add(g, PLASTER);
+  return g;
 }
 
 /** A lattice panel in the front, z from a to b: solid below, a grid of bars above; or, with `solid` off, only the grid. */
@@ -218,35 +222,20 @@ export function buildMedicineHall(k: Fabric): void {
   wall(H.minX, midZ, H.wall, H.maxZ - H.minZ + H.wall);
   wall((H.minX + H.maxX) / 2, H.minZ, long, H.wall);
   wall((H.minX + H.maxX) / 2, H.maxZ, long, H.wall);
-  for (const r of H.roofs) {
-    const x0 = Math.max(H.minX - H.wall / 2, r.back);
-    const x1 = Math.min(H.maxX, r.front);
-    for (const z of [H.minZ, H.maxZ]) gable(k, r, z, x0, x1);
-  }
 
   /* ---- the front: columns, lattice panels either side, the way in between with its doors folded back ---- */
-  const bays = [H.minZ + 0.1, H.door.from, H.door.to, H.maxZ - 0.1];
   for (const x of [H.maxX, H.porch])
     for (const z of bays) {
       k.stone.cyl(0.2, 0.24, 0.2, x, 0.02, z, 0x9d988c, 10);
       k.timber.cyl(0.13, 0.135, x === H.porch ? 2.9 : 3.2, x, 0.2, z, LACQUER, 12);
       k.colliders.push(cylinderCollider(x, z, 0.2, 3.3));
     }
-  for (const x of [H.maxX, H.porch]) {
-    k.timber.box(0.16, 0.26, H.maxZ - H.minZ, x, 3.12, midZ, BEAM, 0, 'turn');
-    if (x === H.porch) k.timber.box(0.1, 0.08, H.maxZ - H.minZ, x, 2.72, midZ, BEAM, 0, 'turn');
-  }
-  // tie beams across the porch, and little brackets under the front beam
-  for (const z of bays) k.timber.box(H.porch - H.maxX, 0.16, 0.12, (H.porch + H.maxX) / 2, 2.9, z, BEAM);
-  for (const z of bays) for (const s of [-1, 1]) k.timber.beam([H.porch, 2.62, z + s * 0.12], [H.porch, 2.98, z + s * 0.48], 0.07, GOLD);
   for (const [a, b] of [[bays[0], bays[1]], [bays[2], bays[3]]] as const) {
     const m = (a + b) / 2;
     lattice(k, H.maxX, a + 0.14, m, 2.55);
     lattice(k, H.maxX, m, b - 0.14, 2.55);
     k.colliders.push(boxCollider(H.maxX, 1.4, m, 0.14, 2.8, b - a));
   }
-  // a band of lattice over the whole front, under the beam
-  for (let i = 0; i < 3; i++) lattice(k, H.maxX, bays[i] + 0.14, bays[i + 1] - 0.14, 2.97, 2.6, false);
   // the two pairs of doors, folded back into the hall
   for (const [z, s] of [[H.door.from + 0.16, 1], [H.door.to - 0.16, -1]] as const) {
     const xf = new THREE.Matrix4().makeRotationY(s * (Math.PI / 2 - 0.12)).setPosition(H.maxX - 0.42, 0, z);
@@ -256,6 +245,46 @@ export function buildMedicineHall(k: Fabric): void {
     k.timber.xf = before;
     k.colliders.push(boxCollider(H.maxX - 0.42, 1.3, z, 0.8, 2.6, 0.1));
   }
+
+  /* ---- the court: the class leader's low stage, bamboo along its edges, and a stone lion's plinth for a bonsai each side of the porch ---- */
+  k.timber.box(STAGE.w, STAGE.y, STAGE.d, STAGE.x, STAGE.y / 2, STAGE.z, 0xa8754a);
+  k.timber.box(STAGE.w + 0.06, 0.04, STAGE.d + 0.06, STAGE.x, STAGE.y - 0.02, STAGE.z, 0x7c5232);
+  k.colliders.push(boxCollider(STAGE.x, STAGE.y / 2, STAGE.z, STAGE.w, STAGE.y, STAGE.d));
+  // the music: an old portable radio on a stool beside the stage
+  k.timber.cyl(0.17, 0.17, 0.04, -21.6, 0.44, 27.6, 0x8a5b36, 14);
+  for (const a of [0.4, 2.5, 4.6]) k.timber.beam([-21.6 + Math.cos(a) * 0.1, 0.45, 27.6 + Math.sin(a) * 0.1], [-21.6 + Math.cos(a) * 0.17, 0, 27.6 + Math.sin(a) * 0.17], 0.035, 0x6d4527);
+  k.paint.box(0.16, 0.24, 0.44, -21.6, 0.6, 27.6, 0xb8bcc2, 0.2);
+  for (const s of [-1, 1]) k.paint.add(place(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 14), -21.51 + s * 0.026, 0.6, 27.6 + s * 0.13, 0, 0.2, Math.PI / 2), 0x23272c);
+  k.steel.beam([-21.63, 0.72, 27.45], [-21.63, 1.12, 27.36], 0.012, 0xc6cbd1);
+  k.colliders.push(cylinderCollider(-21.6, 27.6, 0.25, 0.9));
+
+  bamboo(k, -16.6, COURT.maxZ + 0.02, 0.9, false, 11);
+  bamboo(k, -18.4, COURT.maxZ + 0.02, 1.8, false, 23);
+  bamboo(k, COURT.maxX + 0.05, 31.9, 3.0, true, 37);
+  bamboo(k, -21.3, COURT.minZ + 0.3, 1.6, false, 41);
+}
+
+/**
+ * Everything overhead: both roofs with their gables and frames, the strip of glass, and the top of the front (its
+ * beams, the band of lattice and the lanterns). It is lifted out of the picture while the student is under it, so it
+ * must be the last thing added to every batch: see world/lid.ts.
+ */
+export function buildMedicineRoof(k: Fabric): void {
+  const midZ = (H.minZ + H.maxZ) / 2;
+
+  /* ---- the gables of the end walls ---- */
+  for (const r of H.roofs) for (const z of [H.minZ, H.maxZ]) k.stone.add(gable(r, z), PLASTER);
+
+  /* ---- the top of the front ---- */
+  for (const x of [H.maxX, H.porch]) {
+    k.timber.box(0.16, 0.26, H.maxZ - H.minZ, x, 3.12, midZ, BEAM, 0, 'turn');
+    if (x === H.porch) k.timber.box(0.1, 0.08, H.maxZ - H.minZ, x, 2.72, midZ, BEAM, 0, 'turn');
+  }
+  // tie beams across the porch, and little brackets under the front beam
+  for (const z of bays) k.timber.box(H.porch - H.maxX, 0.16, 0.12, (H.porch + H.maxX) / 2, 2.9, z, BEAM);
+  for (const z of bays) for (const s of [-1, 1]) k.timber.beam([H.porch, 2.62, z + s * 0.12], [H.porch, 2.98, z + s * 0.48], 0.07, GOLD);
+  // a band of lattice over the whole front, under the beam
+  for (let i = 0; i < 3; i++) lattice(k, H.maxX, bays[i] + 0.14, bays[i + 1] - 0.14, 2.97, 2.6, false);
 
   /* ---- the roofs, with a strip of glass between them ---- */
   for (const r of H.roofs) {
@@ -290,21 +319,23 @@ export function buildMedicineHall(k: Fabric): void {
     k.paint.beam([H.porch + 0.02, 2.48, z], [H.porch + 0.02, 2.7, z], 0.014, 0x3a2a1c);
     k.paint.beam([H.porch + 0.02, 2.12, z], [H.porch + 0.02, 1.9, z], 0.03, GOLD);
   }
+}
 
-  /* ---- the court: the class leader's low stage, bamboo along its edges, and a stone lion's plinth for a bonsai each side of the porch ---- */
-  k.timber.box(STAGE.w, STAGE.y, STAGE.d, STAGE.x, STAGE.y / 2, STAGE.z, 0xa8754a);
-  k.timber.box(STAGE.w + 0.06, 0.04, STAGE.d + 0.06, STAGE.x, STAGE.y - 0.02, STAGE.z, 0x7c5232);
-  k.colliders.push(boxCollider(STAGE.x, STAGE.y / 2, STAGE.z, STAGE.w, STAGE.y, STAGE.d));
-  // the music: an old portable radio on a stool beside the stage
-  k.timber.cyl(0.17, 0.17, 0.04, -21.6, 0.44, 27.6, 0x8a5b36, 14);
-  for (const a of [0.4, 2.5, 4.6]) k.timber.beam([-21.6 + Math.cos(a) * 0.1, 0.45, 27.6 + Math.sin(a) * 0.1], [-21.6 + Math.cos(a) * 0.17, 0, 27.6 + Math.sin(a) * 0.17], 0.035, 0x6d4527);
-  k.paint.box(0.16, 0.24, 0.44, -21.6, 0.6, 27.6, 0xb8bcc2, 0.2);
-  for (const s of [-1, 1]) k.paint.add(place(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 14), -21.51 + s * 0.026, 0.6, 27.6 + s * 0.13, 0, 0.2, Math.PI / 2), 0x23272c);
-  k.steel.beam([-21.63, 0.72, 27.45], [-21.63, 1.12, 27.36], 0.012, 0xc6cbd1);
-  k.colliders.push(cylinderCollider(-21.6, 27.6, 0.25, 0.9));
-
-  bamboo(k, -16.6, COURT.maxZ + 0.02, 0.9, false, 11);
-  bamboo(k, -18.4, COURT.maxZ + 0.02, 1.8, false, 23);
-  bamboo(k, COURT.maxX + 0.05, 31.9, 3.0, true, 37);
-  bamboo(k, -21.3, COURT.minZ + 0.3, 1.6, false, 41);
+/** The roofs' plain outline, to cast their shadow while they are out of the picture: the light in the hall stays the same. */
+export function roofShade(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const long = H.maxZ - H.minZ + 2 * VERGE;
+  const N = 6;
+  for (const r of H.roofs) {
+    for (const [eave, y] of [[r.front, r.front_y], [r.back, r.back_y]] as const) {
+      const at = (i: number): [number, number] => [r.ridge + ((eave - r.ridge) * i) / N, slope(r.y, y, i / N) - 0.05];
+      for (let i = 0; i < N; i++) {
+        const [ax, ay] = at(i);
+        const [bx, by] = at(i + 1);
+        parts.push(place(new THREE.BoxGeometry(Math.hypot(bx - ax, by - ay), 0.08, long), (ax + bx) / 2, (ay + by) / 2, (H.minZ + H.maxZ) / 2, 0, 0, Math.atan2(by - ay, bx - ax)));
+      }
+    }
+    for (const z of [H.minZ, H.maxZ]) parts.push(gable(r, z));
+  }
+  return merge(parts);
 }

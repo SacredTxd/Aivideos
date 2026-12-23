@@ -12,6 +12,19 @@ import { passage, skin } from './shapes';
 /** samples for each stretch between two points of the path */
 const PER = 5;
 
+/** The triangles of a skin whose middle is higher than `y`. */
+function overhead(g: THREE.BufferGeometry, y: number): THREE.BufferGeometry {
+  const p = (g.index ? g.toNonIndexed() : g).attributes.position;
+  const kept: number[] = [];
+  for (let i = 0; i < p.count; i += 3) {
+    if ((p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3 < y) continue;
+    for (let j = i; j < i + 3; j++) kept.push(p.getX(j), p.getY(j), p.getZ(j));
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(kept, 3));
+  return out;
+}
+
 export function buildGut(model: Batch, inn: Batches, signs: Plates, colliders: THREE.BufferGeometry[]): void {
   const n = GUT.path.length - 1;
   const P = passage([...GUT.path], n * PER, 10, 0.22);
@@ -48,6 +61,9 @@ export function buildGut(model: Batch, inn: Batches, signs: Plates, colliders: T
       colliders.push(boxCollider((a.x + b.x) / 2, 1.5, (a.z + b.z) / 2, len + 0.14, 3, 0.24, Math.atan2(-(b.z - a.z), b.x - a.x)));
     }
   }
+
+  // and the arch overhead, well above anyone's head: it keeps the camera in the passage with the student
+  colliders.push(overhead(skin(P.inner, { closed: false, out: false }), 2.3));
 
   /* the mouth: a row of teeth round the lips and a tongue to walk in on */
   const lips = P.inner[0];

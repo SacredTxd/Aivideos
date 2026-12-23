@@ -39,6 +39,7 @@
 
 /* ---------- menu ---------- */
 .vsc-menu { display: flex; flex-direction: column; gap: 0.6rem; }
+.vsc-menu-version { margin-top: 0.9rem; text-align: center; font-size: 0.85rem; }
 .vsc-menu .vsc-btn { justify-content: flex-start; width: 100%; min-height: 3.1rem; padding-inline: 1.1rem; font-size: 1.05rem; }
 
 /* ---------- how to play ---------- */

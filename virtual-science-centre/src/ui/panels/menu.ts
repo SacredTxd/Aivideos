@@ -8,6 +8,7 @@ import './account.css';
 import { helpPanel } from './help';
 import './panels.css';
 import { ICON, button } from './parts';
+import { VERSION } from '../../version';
 
 export function register(shell: UiShell, { account }: UiDeps): void {
   shell.register('help', helpPanel());
@@ -50,6 +51,7 @@ export function register(shell: UiShell, { account }: UiDeps): void {
               })
             : button('Sign in with a class code', { icon: ACCT_ICON.signin, test: 'menu-signin', on: to('account') }),
         ),
+        h('p', { class: 'vsc-menu-version vsc-muted vsc-num', attrs: { 'data-test': 'menu-version' }, text: `Version ${VERSION}` }),
       );
     },
   });

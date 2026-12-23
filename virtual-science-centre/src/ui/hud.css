@@ -3,9 +3,9 @@
 .vsc-hud { --edge: 0.8rem; }
 .vsc-hud > * { position: absolute; }
 /* a chat or a station has its own interface: the exploring pieces step back */
-.vsc-hud[data-mode='dialogue'] > :is(.hud-quests, .hud-prompt, .hud-hint, .hud-jump, .hud-top),
-.vsc-hud[data-mode='station'] > :is(.hud-quests, .hud-prompt, .hud-hint, .hud-jump, .hud-top, .hud-banner) { opacity: 0; visibility: hidden; pointer-events: none; }
-.vsc-hud > :is(.hud-quests, .hud-top, .hud-prompt, .hud-jump) { transition: opacity 0.25s, visibility 0.25s; }
+.vsc-hud[data-mode='dialogue'] > :is(.hud-quests, .hud-action, .hud-hint, .hud-jump, .hud-top, .hud-arrive),
+.vsc-hud[data-mode='station'] > :is(.hud-quests, .hud-action, .hud-hint, .hud-jump, .hud-top, .hud-banner, .hud-arrive) { opacity: 0; visibility: hidden; pointer-events: none; }
+.vsc-hud > :is(.hud-quests, .hud-top, .hud-action, .hud-jump) { transition: opacity 0.25s, visibility 0.25s; }
 
 .hud-eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
 
@@ -32,14 +32,25 @@
 .hud-btn:hover, .hud-level:hover, .hud-jump:hover { background: rgba(16, 26, 46, 0.8); }
 :where(.hud-btn, .hud-level, .hud-prompt, .hud-jump):focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
-/* interact prompt */
-.hud-prompt { left: 50%; bottom: calc(5.2rem + var(--safe-b)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; width: max-content; max-width: calc(100% - 2rem - var(--safe-l) - var(--safe-r)); text-align: left; padding: 0.45rem 1.15rem 0.45rem 0.7rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: 1.05rem; cursor: pointer; box-shadow: 0 0.2rem 0 var(--ink), var(--shadow); animation: hud-rise 0.2s ease-out; }
+/* interact prompt, with the station's name over it */
+.vsc-hud > .hud-action { left: 50%; bottom: calc(5.2rem + var(--safe-b)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.6rem; width: max-content; max-width: calc(100% - 2rem - var(--safe-l) - var(--safe-r)); pointer-events: none; }
+.hud-prompt { pointer-events: auto; display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; max-width: 100%; text-align: left; padding: 0.45rem 1.15rem 0.45rem 0.7rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: 1.05rem; cursor: pointer; box-shadow: 0 0.2rem 0 var(--ink), var(--shadow); animation: hud-rise 0.2s ease-out; }
+.vsc-paused .hud-prompt { pointer-events: none; }
+/* the name is a caption, not a second button: no outline, no pill and no shadow, only light letters on a band that
+   fades away at both ends, under a thin line in the colour of the station's ring */
+.hud-station { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.05rem; max-width: min(34rem, 100%); padding: 0.5rem 3.2rem 0.65rem; text-align: center; color: #fff; background: linear-gradient(90deg, transparent, rgba(7, 62, 82, 0.9) 18%, rgba(7, 62, 82, 0.9) 82%, transparent); animation: hud-rise 0.28s ease-out; }
+.hud-station::before { content: ''; position: absolute; inset: 0 8% auto; height: 2px; background: linear-gradient(90deg, transparent, #5fe0fa 25%, #5fe0fa 75%, transparent); }
+.hud-station-line { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #9fe6f7; }
+.hud-station-name { font-family: var(--display); font-weight: 800; font-size: 1.3rem; line-height: 1.18; text-wrap: balance; }
+.hud-station.is-done::before { background: linear-gradient(90deg, transparent, #6fe0a8 25%, #6fe0a8 75%, transparent); }
+.hud-station.is-done .hud-station-line { color: #8ff0c0; }
 .hud-prompt .vsc-kbd { min-width: 1.9rem; height: 1.9rem; border-width: 2px; border-radius: 0.45rem; font-size: 0.95rem; background: var(--gold); border-color: var(--ink); }
 .hud-prompt[data-kind='station'] .vsc-kbd { background: var(--cyan-soft); }
 .hud-prompt-icon { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--gold); }
 .hud-prompt[data-kind='station'] .hud-prompt-icon { background: var(--cyan-soft); }
-.hud-prompt:active { transform: translateX(-50%) translateY(0.14rem); box-shadow: 0 0.06rem 0 var(--ink), var(--shadow); }
-.is-touch .hud-prompt { min-height: 3.6rem; padding: 0.5rem 1.4rem 0.5rem 0.6rem; font-size: 1.1rem; bottom: calc(6.4rem + var(--safe-b)); }
+.hud-prompt:active { transform: translateY(0.14rem); box-shadow: 0 0.06rem 0 var(--ink), var(--shadow); }
+.is-touch .hud-prompt { min-height: 3.6rem; padding: 0.5rem 1.4rem 0.5rem 0.6rem; font-size: 1.1rem; }
+.vsc-hud.is-touch > .hud-action { bottom: calc(6.4rem + var(--safe-b)); }
 
 /* touch rise and sink buttons: only while swimming, where the jump button was and just above it */
 .hud-swim { display: none; position: absolute; right: calc(1.4rem + var(--safe-r)); place-items: center; width: 4rem; height: 4rem; border: 2px solid rgba(255, 253, 246, 0.55); border-radius: 50%; color: var(--on-glass); cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -67,7 +78,7 @@
 .hud-banner.is-done, .hud-banner.is-level { border-color: #6fe0a8; }
 .hud-banner.is-done .hud-banner-eyebrow, .hud-banner.is-level .hud-banner-eyebrow { color: #8ff0c0; }
 
-@keyframes hud-rise { from { opacity: 0; transform: translateX(-50%) translateY(0.5rem); } }
+@keyframes hud-rise { from { opacity: 0; transform: translateY(0.5rem); } }
 @keyframes hud-banner { 0% { opacity: 0; transform: translateX(-50%) scale(0.94); } 9% { opacity: 1; transform: translateX(-50%) scale(1); } 86% { opacity: 1; } 100% { opacity: 0; } }
 
 /* tablets and phones: labels drop off the buttons */
@@ -86,6 +97,8 @@
   .is-touch .hud-hint > span { white-space: normal; text-align: center; }
   .vsc-hud.has-banner > .hud-quests { opacity: 0; }
   .hud-banner { max-width: 100%; padding-inline: 1.2rem; }
+  .hud-station { padding-inline: 1.6rem; }
+  .hud-station-name { font-size: 1.15rem; }
 }
 /* very narrow phones: the level chip gives up its width before the buttons do */
 @media (max-width: 380px) {
@@ -112,14 +125,17 @@
   .hud-quest + .hud-quest { padding-top: 0.3rem; }
   .hud-quest + .hud-quest .hud-quest-step { display: none; }
   .vsc-hud.has-banner > .hud-quests { opacity: 0; }
-  .hud-prompt, .is-touch .hud-prompt { bottom: calc(0.8rem + var(--safe-b)); min-height: 3rem; }
+  .vsc-hud > .hud-action, .vsc-hud.is-touch > .hud-action { bottom: calc(0.8rem + var(--safe-b)); gap: 0.4rem; }
+  .is-touch .hud-prompt { min-height: 3rem; }
+  .hud-station { padding: 0.25rem 2.6rem 0.35rem; }
+  .hud-station-name { font-size: 1.1rem; }
   .hud-jump { right: calc(1rem + var(--safe-r)); bottom: calc(1rem + var(--safe-b)); width: 3.6rem; height: 3.6rem; }
   .hud-swim { right: calc(1rem + var(--safe-r)); width: 3.6rem; height: 3.6rem; }
   .hud-swim-down { bottom: calc(1rem + var(--safe-b)); }
   .hud-swim-up { bottom: calc(5.1rem + var(--safe-b)); }
   /* the first-time hint keeps to one line along the bottom, and the prompt sits above it while both show */
   .hud-hint, .is-touch .hud-hint { bottom: calc(0.5rem + var(--safe-b)); padding: 0.3rem 0.9rem; font-size: 0.82rem; flex-wrap: nowrap; max-width: calc(100% - 11rem); }
-  .hud-hint:not([hidden]):not(.is-gone) ~ .hud-prompt { bottom: calc(3rem + var(--safe-b)); }
+  .vsc-hud > .hud-hint:not([hidden]):not(.is-gone) ~ .hud-action { bottom: calc(3rem + var(--safe-b)); }
   .is-touch .hud-hint { flex-direction: row; left: 50%; }
   .is-touch .hud-hint > span { white-space: nowrap; }
   .hud-banner { top: calc(3.6rem + var(--safe-t)); padding-block: 0.35rem 0.45rem; }

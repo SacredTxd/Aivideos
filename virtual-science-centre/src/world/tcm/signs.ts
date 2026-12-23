@@ -65,8 +65,11 @@ export function drawFigure(c: CanvasRenderingContext2D, p: BodyPose, x: number, 
   }
 }
 
+/** the name board is the first of the signs: these are its vertices, left out while the roof is off */
+export const NAME_BOARD = 6;
+
 export function buildSigns(plates: Plates): void {
-  /* ---- the name board over the way in ---- */
+  /* ---- the name board over the way in (first: see NAME_BOARD) ---- */
   const midZ = (HALL.door.from + HALL.door.to) / 2;
   plates.add(
     2.7,

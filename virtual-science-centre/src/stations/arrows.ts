@@ -28,6 +28,8 @@ export class ForceArrow {
     this.tip = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 14).translate(0, 0.5, 0), this.material);
     this.object.add(this.shaft, this.tip);
     this.object.traverse((o) => (o.renderOrder = 6));
+    // nothing to show until it is given a length: at its raw size it would fill the picture
+    this.object.visible = false;
   }
 
   /** from: the tail, in the space of the arrow's parent. direction need not be a unit vector. A length near zero hides it. */

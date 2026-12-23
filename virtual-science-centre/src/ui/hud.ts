@@ -1,11 +1,13 @@
 // The always-on layer while exploring: quest tracker, level and XP, the passport, map and menu buttons,
-// the interact prompt, a first-time controls hint, and the banners and toasts that announce rewards.
-import type { Mode, Prompt } from '../app/game';
+// the interact prompt with the station's name over it, a first-time controls hint, the welcome to each part of the
+// museum, and the banners and toasts that announce rewards.
+import type { Arrival, Mode, Prompt } from '../app/game';
 import { QUESTS } from '../game/data';
 import { activeQuests, currentStep, questStatus } from '../game/quests';
 import type { Reward } from '../game/rules';
 import { levelFor } from '../game/xp';
 import type { SaveData } from '../progress/store';
+import { buildArrival } from './arrival';
 import { fill, h, icon, isTouch } from './dom';
 import './hud.css';
 import './panels/account.css';
@@ -125,8 +127,22 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   const promptText = h('span', { class: 'hud-prompt-text' });
   const prompt = h('button', { class: 'hud-prompt', attrs: { type: 'button', hidden: true, 'data-test': 'prompt' }, on: { click: () => game.interact() } }, touch ? promptIcon : h('span', { class: 'vsc-kbd', text: 'E' }), promptText);
 
+  // at a station its name stands over the button, as a caption and not as something to press
+  const stationLine = h('span', { class: 'hud-station-line' });
+  const stationName = h('strong', { class: 'hud-station-name' });
+  const stationCard = h('div', { class: 'hud-station', attrs: { hidden: true, id: 'hud-station', 'data-test': 'hud-station' } }, stationLine, stationName);
+  const action = h('div', { class: 'hud-action' }, stationCard, prompt);
+
   function drawPrompt(p: Prompt | null): void {
     prompt.hidden = !p;
+    const s = p?.station;
+    stationCard.hidden = !s;
+    if (s) {
+      fill(stationLine, s.done ? icon(ICON.tick, 15) : null, `Station ${s.number}${s.done ? ' complete' : ''}`);
+      stationName.textContent = s.title;
+      stationCard.classList.toggle('is-done', s.done);
+      prompt.setAttribute('aria-describedby', 'hud-station');
+    } else prompt.removeAttribute('aria-describedby');
     if (!p) return;
     promptText.textContent = p.text;
     prompt.dataset.kind = p.kind;
@@ -173,20 +189,28 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   /* ---------------- banner for the big moments ---------------- */
   const banner = h('div', { class: 'hud-banner', attrs: { hidden: true, role: 'status', 'data-test': 'hud-banner' } });
   let bannerTimer = 0;
-  const queue: { eyebrow: string; title: string; text?: string; tone: string }[] = [];
+  const queue: { eyebrow: string; title: string; text?: string; tone: string; arrival?: Arrival }[] = [];
+  const welcome = buildArrival();
   function nextBanner(): void {
     const b = queue.shift();
+    welcome.hide();
+    if (!b || b.arrival) banner.hidden = true;
     if (!b) {
-      banner.hidden = true;
       bannerTimer = 0;
       shell.hud.classList.remove('has-banner');
+      return;
+    }
+    // name tags step back while a banner has the middle of the screen
+    shell.hud.classList.add('has-banner');
+    if (b.arrival) {
+      const seconds = welcome.show(b.arrival, game.reducedMotion);
+      shell.sound(b.arrival.first ? 'arrive' : 'find');
+      bannerTimer = window.setTimeout(nextBanner, seconds * 1000);
       return;
     }
     banner.className = `hud-banner is-${b.tone}`;
     fill(banner, h('span', { class: 'hud-banner-eyebrow', text: b.eyebrow }), h('strong', { class: 'vsc-display', text: b.title }), b.text ? h('span', { class: 'hud-banner-text', text: b.text }) : null);
     banner.hidden = false;
-    // name tags step back while a banner has the middle of the screen
-    shell.hud.classList.add('has-banner');
     // restart the entrance animation
     banner.style.animation = 'none';
     void banner.offsetWidth;
@@ -241,7 +265,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   }
 
   /* ---------------- wiring ---------------- */
-  root.append(tracker, top, hint, banner, prompt);
+  root.append(welcome.el, tracker, top, hint, banner, action);
   if (jump) root.append(jump);
   root.append(...swimKeys);
 
@@ -268,6 +292,10 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     drawLevel(s);
   });
   game.events.on('rewards', announce);
+  game.events.on('arrive', (a) => {
+    queue.push({ eyebrow: '', title: a.name, tone: 'arrive', arrival: a });
+    if (!bannerTimer) nextBanner();
+  });
   game.events.on('note', (n) => {
     shell.toast({ tone: 'note', title: n.title, text: n.text, seconds: 3 });
     shell.sound('find');

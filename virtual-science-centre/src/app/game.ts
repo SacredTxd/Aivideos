@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Emitter } from '../core/events';
 import type { Input } from '../core/input';
-import { damp, lerpAngle } from '../core/math';
+import { clamp, damp, lerpAngle } from '../core/math';
 import { QUALITY } from '../core/quality';
 import type { Engine, FrameInfo } from '../core/renderer';
 import type { CameraShot, Ctx, HallId, Host, Interactable, NpcSpot, Quality, QualityName, World } from '../core/types';
@@ -69,6 +69,21 @@ export interface Prompt {
   id: string;
   kind: Interactable['kind'];
   text: string;
+  /** for a station: its number, name and whether it is done, to show beside the prompt */
+  station?: { number: number; title: string; done: boolean };
+}
+
+/** The student has walked into a part of the museum. */
+export interface Arrival {
+  id: string;
+  name: string;
+  /** true the first time this student has ever been there; false when they come back */
+  first: boolean;
+  /** how many stations it has */
+  stations: number;
+  /** every part with a way in, in order, and those this student has been to */
+  places: string[];
+  seen: string[];
 }
 
 export interface PerfInfo extends FrameInfo {
@@ -106,6 +121,8 @@ export interface GameEvents extends Record<string, unknown> {
   perf: PerfInfo;
   /** a short note to show, e.g. the name of a herb */
   note: { title: string; text: string };
+  /** the student has come into a part of the museum from another one */
+  arrive: Arrival;
   /** a figure the hall wants kept on screen, e.g. the depth, or null when there is none */
   gauge: { label: string; value: string } | null;
   /** true when the student starts to swim, false when they are back on land: the interface shows the rise and sink buttons */
@@ -136,6 +153,9 @@ interface Npc {
   /** holds the character and the marker */
   group: THREE.Group;
 }
+
+/** the second line of the tag over the way into a part the student has been to */
+const VISITED = 'Visited';
 
 function markerTexture(glyph: string, colour: string): THREE.CanvasTexture {
   const c = document.createElement('canvas');
@@ -185,6 +205,8 @@ export class Game {
   private interactables: Interactable[] = [];
   private nearest: Interactable | null = null;
   private visited = new Set<string>();
+  /** the last part of the museum the student was welcomed to */
+  private lastPlace = '';
   private pendingRewards: Reward[] = [];
   private markerTex = { offer: markerTexture('!', '#f5b800'), collect: markerTexture('?', '#3ddc84') };
   private fpsAcc = 0;
@@ -264,7 +286,7 @@ export class Game {
     // the way into each hall: walking there counts for the grand tour
     for (const g of hall.visits) {
       this.interactables.push({ id: g.id, kind: 'visit', position: g.position, radius: 5, prompt: g.name, auto: true, onInteract: () => this.visit(g.id, g.name) });
-      this.anchors.push({ id: g.id, kind: 'hall', title: g.name, position: g.position.clone().setY(3.4), range: 26, visible: () => true });
+      this.anchors.push({ id: g.id, kind: 'hall', title: g.name, sub: store.data.halls.includes(g.id) ? VISITED : undefined, position: g.position.clone().setY(3.4), range: 26, visible: () => true });
     }
     // lifts, hatches and other things the halls let the student use
     this.interactables.push(...hall.interactables);
@@ -391,6 +413,7 @@ export class Game {
       if (it) it.prompt = this.found.has(h.id) ? `Look at the ${h.name.toLowerCase()}` : 'Take a close look';
     }
     this.visited.clear();
+    for (const a of this.anchors) if (a.kind === 'hall') a.sub = save.halls.includes(a.id) ? VISITED : undefined;
     this.refreshMarkers();
     this.refreshGames();
     this.events.emit('save', save);
@@ -514,10 +537,19 @@ export class Game {
   }
 
   private visit(id: string, name: string): void {
+    const save = this.d.store.data;
+    // welcomed on coming from somewhere else, not on the way out again
+    if (this.lastPlace !== id) {
+      this.lastPlace = id;
+      const first = !save.halls.includes(id);
+      if (first) save.halls.push(id);
+      const tag = this.anchors.find((a) => a.kind === 'hall' && a.id === id);
+      if (tag) tag.sub = VISITED;
+      this.events.emit('arrive', { id, name, first, stations: this.stations.filter((s) => s.hall === id).length, places: this.d.hall.visits.map((v) => v.id), seen: [...save.halls] });
+    }
     if (this.visited.has(id)) return;
     this.visited.add(id);
-    this.events.emit('note', { title: name, text: 'Step into a glowing ring to try an experiment.' });
-    this.give(report(this.d.store.data, { kind: 'visit', id }));
+    this.give(report(save, { kind: 'visit', id }));
   }
 
   /* ------------------------------------------------------------------ talking */
@@ -885,8 +917,10 @@ export class Game {
         up = Math.max(up, 0.1 + this.camera.position.distanceTo(n.marker.position) * perPx * this.tagClearance * showing + 0.27);
       }
       n.marker.position.y = n.spot.position.y + n.avatar.height + up + (this.reducedMotion ? 0 : Math.sin(this.time * 2.4) * 0.05);
-      // no marker over someone who is already talking to you, nor over anyone while a mini-game is being played
-      (n.marker.material as THREE.SpriteMaterial).opacity = speaking || this.mode === 'minigame' ? 0 : 1;
+      // no marker over someone who is already talking to you, nor over anyone while a mini-game is being played;
+      // and one that hangs right in front of the camera would fill the picture, so it thins out
+      const close = clamp((this.camera.position.distanceTo(n.marker.position) - 2) / 1.2, 0, 1);
+      (n.marker.material as THREE.SpriteMaterial).opacity = speaking || this.mode === 'minigame' ? 0 : close;
     }
 
     if (this.run?.phase === 'try') {
@@ -924,12 +958,13 @@ export class Game {
     if (best !== this.nearest || (best && best.prompt !== this.lastPrompt)) {
       this.nearest = best;
       this.lastPrompt = best?.prompt ?? '';
-      this.events.emit('prompt', best ? { id: best.id, kind: best.kind, text: best.prompt } : null);
+      const s = best?.kind === 'station' ? this.stations.find((x) => x.id === best.id) : undefined;
+      this.events.emit('prompt', best ? { id: best.id, kind: best.kind, text: best.prompt, station: s && { number: s.number, title: s.title, done: !!this.d.store.data.stamps[s.id] } } : null);
     }
 
     // a game with the student's own character in its picture has the scene to itself: no rings shine through it
-    for (const s of this.stations) this.rings.get(s.id)?.update(this.time, this.reducedMotion, me ? Infinity : Math.hypot(s.position[0] - pos.x, s.position[2] - pos.z));
-    hall.update(dt, this.time, { camera: this.camera, player: pos });
+    for (const s of this.stations) this.rings.get(s.id)?.update(this.time, this.reducedMotion, me ? Infinity : Math.hypot(s.position[0] - pos.x, s.position[2] - pos.z), Math.hypot(s.position[0] - this.camera.position.x, s.position[2] - this.camera.position.z));
+    hall.update(dt, this.time, { camera: this.camera, player: pos, fixed: this.player.inShot });
     const g = hall.gauge();
     const key = g ? `${g.label}|${g.value}` : '';
     if (key !== this.lastGauge) {

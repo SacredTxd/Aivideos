@@ -137,6 +137,7 @@ export function buildWorld(ctx: Ctx): World {
 
   /* ---- the campus ---- */
   const base = buildBase(ctx, scene, mats);
+  h.tcmRoof = base.tcmRoof;
   const garden = buildGarden(ctx);
   const playground = buildPlayground(ctx);
   const outdoor = buildCampusExhibits(h);

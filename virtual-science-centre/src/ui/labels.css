@@ -10,5 +10,8 @@
 /* the way into a hall: the hall's own colour (--part is set in labels.ts), as on its signs and in the passport */
 .vsc-tag.is-hall { padding: 0.28rem 0.85rem 0.34rem; background: color-mix(in srgb, var(--part, #101a2e) 90%, transparent); box-shadow: 0 0.16rem 0 var(--part-dark, rgba(0, 0, 0, 0.4)); }
 .vsc-tag.is-hall strong { font-family: var(--display); font-weight: 800; font-size: 1.05rem; }
+/* a part already visited: a gold tick, as in its welcome (see arrival.ts) */
+.vsc-tag.is-hall span { color: #ffd766; }
+.vsc-tag.is-hall span::before { content: '✓'; margin-right: 0.3em; font-weight: 800; }
 .vsc-tag.is-station { background: rgba(7, 78, 100, 0.85); white-space: normal; text-wrap: balance; flex-direction: column-reverse; }
 .vsc-tag.is-station span { color: #9fe6f7; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.68rem; }

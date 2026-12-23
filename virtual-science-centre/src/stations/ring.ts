@@ -7,8 +7,12 @@ export interface StationRing {
   setComplete(done: boolean): void;
   /** hide the ring and beam while its own station is running */
   setActive(active: boolean): void;
-  /** distance: metres from the student. Far rings show only their beam; very far ones are not drawn at all. */
-  update(t: number, reducedMotion: boolean, distance?: number): void;
+  /**
+   * distance: metres from the student. Far rings show only their beam; very far ones are not drawn at all.
+   * eye: metres from the camera. The beam goes out as the student or the camera comes into it, so that it never
+   * veils the exhibit.
+   */
+  update(t: number, reducedMotion: boolean, distance?: number, eye?: number): void;
   dispose(): void;
 }
 
@@ -93,7 +97,7 @@ export function createRing(position: readonly [number, number, number]): Station
       active = on;
       object.visible = !on;
     },
-    update(t, reducedMotion, distance = 0) {
+    update(t, reducedMotion, distance = 0, eye = Infinity) {
       // 76 rings would be some 300 draw calls: from afar only the beam is worth drawing, and from very far nothing
       object.visible = !active && distance < 75;
       if (!object.visible) return;
@@ -106,7 +110,9 @@ export function createRing(position: readonly [number, number, number]): Station
       ringMat.opacity = (0.6 + k * 0.3) * fade;
       tickMat.opacity = 0.95 * fade;
       glowMat.uniforms.k.value = k * fade;
-      beamMat.uniforms.k.value = complete ? 0.5 : k;
+      const clear = THREE.MathUtils.clamp((Math.min(distance, eye) - 1) / 2.5, 0, 1);
+      beam.visible = clear > 0;
+      beamMat.uniforms.k.value = (complete ? 0.5 : k) * clear;
       const s = complete || reducedMotion ? 1 : 1 + w * 0.05;
       ring.scale.set(s, 1, s);
     },

@@ -15,12 +15,16 @@ import type { Materials } from './base/materials';
 import { buildPlants, frondGeometry, tuftGeometry } from './base/plants';
 import { SignAtlas, drawBand, drawFinger, drawLettering, drawMap, type Patch } from './base/signs';
 import { buildSky, type Sky } from './base/sky';
-import { buildMedicineHall } from '../tcm/building';
+import { Lid } from '../lid';
+import { buildMedicineHall, buildMedicineRoof, roofShade } from '../tcm/building';
+import { HALL as TCM } from '../tcm/layout';
 
 export interface CampusBase extends WorldPart {
   sky: Sky;
   /** 'far' drops the grass, flowers and butterflies: what the campus looks like from inside a hall's grounds */
   setLod(lod: 'full' | 'far'): void;
+  /** the roof of the Chinese medicine hall, which the hall takes off while the student is under it */
+  tcmRoof: Lid;
 }
 
 /** Builds the base into its own group and sets the scene's sky, fog and lights. */
@@ -90,11 +94,20 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   buildBoard(k, board);
   // the Chinese medicine hall stands on the campus's own lawn, so its building is drawn with the campus
   buildMedicineHall(k);
+  // its roof goes in last of all, so that it can be left out of the drawing on its own
+  const roofed = [k.stone, k.timber, k.paint, k.glass].map((batch) => ({ batch, from: batch.vertices }));
+  buildMedicineRoof(k);
 
+  const roof: { mesh: THREE.Mesh; from: number }[] = [];
   for (const b of [k.slabs, k.pavers, k.stone, k.timber, k.steel, k.paint, k.glass, k.signs, k.leaf, k.bark, k.water]) {
     const mesh = b.build();
     if (mesh) object.add(mesh);
+    const part = roofed.find((r) => r.batch === b);
+    if (mesh && part) roof.push({ mesh, from: part.from });
   }
+  const over = new THREE.Box3(new THREE.Vector3(TCM.roofs[1].back, 2, TCM.minZ - 1), new THREE.Vector3(TCM.roofs[0].front, 6, TCM.maxZ + 1));
+  const tcmRoof = new Lid('tcm-roof', roof, over, roofShade(), ctx.reducedMotion);
+  object.add(tcmRoof.object);
 
   /* ---- instanced plants ---- */
   const card = new THREE.PlaneGeometry(1, 1);
@@ -124,6 +137,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   return {
     object,
     sky,
+    tcmRoof,
     setLod(lod) {
       grass.visible = flowers.visible = lod === 'full';
       life.mesh.visible = lod === 'full';
@@ -138,6 +152,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
     },
     setQuality(q: Quality) {
       sky.setQuality(q);
+      tcmRoof.setShadows(q.shadows);
       grass.count = Math.floor(grass.userData.full * q.density);
       flowers.count = Math.floor(flowers.userData.full * (0.4 + 0.6 * q.density));
       cards.count = Math.floor(cards.userData.full * (0.55 + 0.45 * q.density));

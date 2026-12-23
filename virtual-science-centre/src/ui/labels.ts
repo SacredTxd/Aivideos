@@ -1,5 +1,6 @@
 // Name tags pinned to places in the world: the characters, things once found, the ways into the halls, the
 // stations and the mini-game posts. Each tag is HTML, moved every frame to where its place falls on screen.
+import { declutter } from './declutter';
 import { h } from './dom';
 import './labels.css';
 import { PARTS, partAt, partOf, tintOf } from './places';
@@ -19,23 +20,32 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     // a hall's tag is in the hall's colour, as on its signs and in the passport
     if (anchor.kind === 'hall') tintOf(el, partOf(anchor.id));
     layer.append(el);
-    return { anchor, el, name, sub, text: anchor.sub ?? '', through: anchor.id };
+    // x to hidden: its box on the screen, for declutter(); `clear` eases from 0 (left out) to 1
+    return { anchor, el, name, sub, text: anchor.sub ?? '', through: anchor.id, x: 0, y: 0, w: 0, h: 0, far: 0, hidden: false, clear: 1 };
   });
 
   const at = { x: 0, y: 0 };
+  const shown: typeof tags = [];
+  // the station whose name stands with the prompt at the foot of the screen (see hud.ts)
+  let prompted = '';
+  game.events.on('prompt', (p) => (prompted = p?.kind === 'station' ? p.id : ''));
   game.events.on('frame', () => {
     const exploring = game.mode === 'explore';
     const p = game.player.position;
+    shown.length = 0;
     for (const t of tags) {
       const a = t.anchor;
       const d = Math.hypot(a.position.x - p.x, a.position.z - p.z);
-      // a station's tag steps aside once the player is close enough for the prompt to take over
-      const tooClose = a.kind === 'station' && d < 2.2;
+      // a station's tag steps aside when the prompt takes over, which then shows the name
+      const tooClose = a.kind === 'station' && a.id === prompted;
       const show = exploring && d < a.range && !tooClose && a.visible() && game.toScreen(a.position, at);
       if (t.el.hidden === show) {
         t.el.hidden = !show;
-        // tell the game how tall a character's tag is, so quest markers float above it
-        if (show && a.kind === 'npc') game.tagClearance = t.el.offsetHeight + 4;
+        if (show) {
+          t.w = 0;
+          t.clear = 1;
+          t.hidden = false;
+        }
       }
       if (!show) continue;
       if (a.kind === 'hall') {
@@ -45,16 +55,36 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
           t.through = through;
           t.name.textContent = through === a.id ? a.title : partOf(through).name;
           tintOf(t.el, partOf(through));
+          t.w = 0;
         }
       }
-      if ((a.sub ?? '') !== t.text) {
-        t.text = a.sub ?? '';
+      // (what a tag says of a hall is not said of the campus)
+      const sub = a.kind === 'hall' && t.through !== a.id ? '' : (a.sub ?? '');
+      if (sub !== t.text) {
+        t.text = sub;
         t.sub.textContent = t.text;
         t.sub.hidden = !t.text;
+        t.w = 0;
       }
+      // measured only when it comes up or its words change
+      if (!t.w) {
+        t.w = t.el.offsetWidth;
+        t.h = t.el.offsetHeight;
+        // tell the game how tall a character's tag is, so quest markers float above it
+        if (a.kind === 'npc') game.tagClearance = t.h + 4;
+      }
+      t.x = at.x;
+      t.y = at.y;
+      t.far = d;
+      shown.push(t);
+    }
+    declutter(shown);
+    for (const t of shown) {
+      t.clear += ((t.hidden ? 0 : 1) - t.clear) * 0.2;
       // fade in over the outer quarter of the range
-      t.el.style.opacity = String(Math.min(1, ((a.range - d) / (a.range * 0.25)) * 1.0));
-      t.el.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(-50%, -100%)`;
+      const { range } = t.anchor;
+      t.el.style.opacity = (Math.min(1, (range - t.far) / (range * 0.25)) * (t.clear < 0.02 ? 0 : t.clear)).toFixed(3);
+      t.el.style.transform = `translate(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px) translate(-50%, -100%)`;
     }
   });
 }

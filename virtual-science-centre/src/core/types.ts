@@ -34,6 +34,8 @@ export interface ViewInfo {
   camera: THREE.PerspectiveCamera;
   /** the player's feet, in world space */
   player: THREE.Vector3;
+  /** true while the camera is held in a fixed view (a station's, a class's), not following the player */
+  fixed?: boolean;
 }
 
 /** A doorway in a wall, as the two ends of its opening on the map. */

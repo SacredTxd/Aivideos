@@ -5,11 +5,14 @@ import { boxCollider } from '../core/geo';
 import type { Anchor, Area, CameraShot, Ctx, Exhibit, HallId, Quality, ViewInfo } from '../core/types';
 import { Batch } from './campus/base/kit';
 import type { Materials } from './campus/base/materials';
+import type { Lid } from './lid';
 
 /** What a hall builder is handed: the shared services and the museum's one set of materials. */
 export interface HallCtx {
   ctx: Ctx;
   mats: Materials;
+  /** the roof of the Chinese medicine hall, which is drawn with the campus */
+  tcmRoof?: Lid;
 }
 
 /**

@@ -78,7 +78,7 @@ export function register(shell: UiShell, { game, account }: UiDeps): void {
         h(
           'p',
           { class: 'vsc-acct-note', attrs: { 'data-test': 'teach-stored' } },
-          'What is kept for each player: the class code, a nickname made up by the centre, a scrambled copy of the PIN, progress (stamps, quests, XP, badges and the character’s look), mini-game scores and the time of the last save. No names, email addresses or anything else about a student.',
+          'What is kept for each player: the class code, a nickname made up by the centre, a scrambled copy of the PIN, progress (stamps, quests, XP, badges, places visited and the character’s look), mini-game scores and the time of the last save. No names, email addresses or anything else about a student.',
         );
       const where = (): string =>
         account.state.mode === 'device'

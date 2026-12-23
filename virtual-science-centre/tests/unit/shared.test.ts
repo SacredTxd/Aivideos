@@ -65,8 +65,10 @@ describe('progress that follows a sign-in', () => {
   const some = (over: Partial<CloudSave>): CloudSave => sanitiseCloud({ ...emptyCloudSave(), ...over });
 
   it('keeps only what it recognises, and works out XP and badges itself', () => {
-    const s = sanitiseCloud({ v: 1, name: 'someone', xp: 5000, badges: ['made-up', 'Bad Id'], stamps: { 'campus-seesaw': { firstTry: 2, note: 'hello' }, 'BAD ID': { firstTry: 1 } }, quests: { herbs: { status: 'done', step: 1, got: ['mint', 7] } }, scores: { 'balance-rush': 45.9, other: -3 }, settings: { volume: 1 }, look: { skin: 1 } });
-    expect(Object.keys(s).sort()).toEqual(['badges', 'look', 'quests', 'scores', 'stamps', 'v', 'xp']);
+    const s = sanitiseCloud({ v: 1, name: 'someone', xp: 5000, badges: ['made-up', 'Bad Id'], halls: ['tcm', 'tcm', 'Bad Id', 7], stamps: { 'campus-seesaw': { firstTry: 2, note: 'hello' }, 'BAD ID': { firstTry: 1 } }, quests: { herbs: { status: 'done', step: 1, got: ['mint', 7] } }, scores: { 'balance-rush': 45.9, other: -3 }, settings: { volume: 1 }, look: { skin: 1 } });
+    expect(Object.keys(s).sort()).toEqual(['badges', 'halls', 'look', 'quests', 'scores', 'stamps', 'v', 'xp']);
+    // (places visited are ids like any other: anything else in the list is dropped)
+    expect(s.halls).toEqual(['tcm']);
     expect(s.stamps).toEqual({ 'campus-seesaw': { firstTry: 2 } });
     expect(s.quests).toEqual({ herbs: { status: 'done', step: 1, got: ['mint'] } });
     expect(s.scores).toEqual({ 'balance-rush': 45 });
@@ -96,8 +98,8 @@ describe('progress that follows a sign-in', () => {
   });
 
   it('combines two copies so that nothing earned on either is lost', () => {
-    const a = some({ stamps: { one: { firstTry: 1 }, two: { firstTry: 0 } }, quests: { tour: { status: 'active', step: 1, got: ['plane'] }, herbs: { status: 'done', step: 1, got: [] } }, scores: { 'balance-rush': 30 }, badges: ['x'] });
-    const b = some({ stamps: { one: { firstTry: 2 }, three: { firstTry: 1 } }, quests: { tour: { status: 'active', step: 1, got: ['rocket'] }, herbs: { status: 'active', step: 0, got: ['mint'] }, balance: { status: 'active', step: 2, got: [] } }, scores: { 'balance-rush': 75 }, badges: ['y'] });
+    const a = some({ stamps: { one: { firstTry: 1 }, two: { firstTry: 0 } }, quests: { tour: { status: 'active', step: 1, got: ['plane'] }, herbs: { status: 'done', step: 1, got: [] } }, scores: { 'balance-rush': 30 }, badges: ['x'], halls: ['plane', 'tcm'] });
+    const b = some({ stamps: { one: { firstTry: 2 }, three: { firstTry: 1 } }, quests: { tour: { status: 'active', step: 1, got: ['rocket'] }, herbs: { status: 'active', step: 0, got: ['mint'] }, balance: { status: 'active', step: 2, got: [] } }, scores: { 'balance-rush': 75 }, badges: ['y'], halls: ['tcm', 'body'] });
     const m = mergeSaves(a, b);
     expect(m.stamps).toEqual({ one: { firstTry: 2 }, two: { firstTry: 0 }, three: { firstTry: 1 } });
     expect(m.quests.tour).toEqual({ status: 'active', step: 1, got: ['plane', 'rocket'] });
@@ -105,6 +107,7 @@ describe('progress that follows a sign-in', () => {
     expect(m.quests.balance.step).toBe(2);
     expect(m.scores).toEqual({ 'balance-rush': 75 });
     expect(m.badges).toEqual(expect.arrayContaining(['x', 'y']));
+    expect([...m.halls].sort()).toEqual(['body', 'plane', 'tcm']);
     expect(m.xp).toBe(computeXp(m));
     // the order does not matter, and doing it twice changes nothing
     expect(sameSave(mergeSaves(b, a), m)).toBe(true);

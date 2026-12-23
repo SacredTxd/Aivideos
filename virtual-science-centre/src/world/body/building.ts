@@ -82,7 +82,8 @@ export function buildBuilding(out: Batches, inn: Batches, signs: Plates, collide
   wall(D.from - H.minX + T / 2, H.height, T, (H.minX - T / 2 + D.from) / 2, H.height / 2, H.maxZ);
   wall(H.maxX + T / 2 - D.to, H.height, T, (H.maxX + T / 2 + D.to) / 2, H.height / 2, H.maxZ);
   wall(D.to - D.from, H.height - D.height, T, (D.from + D.to) / 2, (H.height + D.height) / 2, H.maxZ);
-  // the roof, with a low kerb round it
+  // the roof, with a low kerb round it (the camera stays under it, on the upper floor too)
+  colliders.push(boxCollider(cx, H.height + 0.2, cz, lenX + T, 0.4, lenZ + T));
   out.paint.box(lenX + T + 0.6, 0.4, lenZ + T + 0.6, cx, H.height + 0.2, cz, 0xe3ded6);
   // a stone course along the foot of the walls outside
   for (const x of [H.minX - T / 2 - 0.04, H.maxX + T / 2 + 0.04]) out.stone.box(0.08, 0.7, lenZ + T, x, 0.35, cz, PLINTH);

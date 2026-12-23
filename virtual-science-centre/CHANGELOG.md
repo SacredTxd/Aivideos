@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## Version 2 (2.0.0, 23 December 2026)
+
+- Chinese medicine hall: the roof fades away as soon as the student steps in between the columns of the porch, with the name board, the lanterns and the front beams, so that the inside can be seen from the camera outside. It comes back when they walk out, and in a station's own view, where the camera is under it (`src/world/lid.ts`, `src/world/tcm/roof.ts`). It costs nothing while it is on, and its shadow stays, so the light in the hall does not change.
+- A station's name no longer disappears when the student reaches it: it stands over the "Start the station" button as a caption, with the station's number, and a tick once it is complete.
+- Coming into a part of the museum: its name goes up across the screen in the part's own colour, letter by letter, with a gold tick that is drawn in, a chord, and how many of the ten parts have been found. Coming back gives a shorter welcome. The parts visited are kept with the progress (`halls`), and the tag over the way into a visited part says so.
+- Name tags that would lie over one another: only the nearest is shown (`src/ui/declutter.ts`).
+- The beam over a station's ring goes out when the student or the camera is in it, so it no longer veils the exhibit. A quest marker right in front of the camera thins out.
+- The camera stays under the roof of the Chemistry works' laboratory and of the Body hall's upper floor, and inside the walk-through gut, where it used to rise through and hide the student.
+- Tuina station: a blue shape no longer covers the opening card (an arrow drawn before it had been given a size).
+- The menu says which version is running.
+
+## Version 1 (1.0.0, 23 December 2026)
+
 - One connected museum: the three gateways are gone and the campus opens straight onto the grounds of the Aviation hangar, the Launch pad and the Deep sea dock. One world (`src/world/museum.ts`), one collision mesh, no portals or scene swaps; each hall hides its inside when it is out of sight.
 - Stations register themselves by file: data in `src/stations/data/<hall>/`, simulation in `src/stations/sims/<hall>/`, exhibit in `src/world/exhibits/<hall>/`, each exhibit standing at an anchor in its hall's layout.
 - Hands-on toolkit (`src/stations/hands.ts`): grab, drag, turn a crank or wheel, tap; shared force arrows; exhibit sounds and continuous tones.

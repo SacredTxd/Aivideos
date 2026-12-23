@@ -1,6 +1,6 @@
 // The Chinese medicine hall: a separate building beside the herb garden, with a court where the exercise class
 // (Baduanjin, 八段锦) meets. The building and the paving are drawn with the campus they stand on; this part adds
-// what is painted (the signs), what is inside, and the class.
+// what is painted (the signs), what is inside, and the class. It also takes the roof off while the student is under it.
 import * as THREE from 'three';
 import { boxCollider, place } from '../../core/geo';
 import type { Atmosphere, Quality, ViewInfo, Zone } from '../../core/types';
@@ -10,7 +10,8 @@ import { addBatches, makeBatches, placeExhibits, Plates, type HallCtx } from '..
 import { buildClass, CLASS_RIG } from './class';
 import { buildInterior } from './interior';
 import { ANCHORS, AREA, BOARD, CHALLENGE, ENTRANCE, HALL, LEADER, NAME, PHYSICIAN, STAGE } from './layout';
-import { buildSigns } from './signs';
+import { underRoof } from './roof';
+import { buildSigns, NAME_BOARD } from './signs';
 
 /** this many metres out from the middle of the open front, the inside of the hall is drawn as one mesh */
 const GLIMPSE = 5.5;
@@ -45,13 +46,13 @@ export function buildTcmHall(h: HallCtx): Zone {
   // three exhibits stand indoors, and the tilting board out in the court
   const outside = (id: string): boolean => id === 'tcm-baduanjin';
   const placed = placeExhibits('tcm', ANCHORS, h, inn, colliders, (id) => !outside(id));
-  const open = placeExhibits('tcm', ANCHORS, h, court, colliders, outside);
+  const outdoors = placeExhibits('tcm', ANCHORS, h, court, colliders, outside);
   const mesh = signs.build();
   if (mesh) shell.add(mesh);
   addBatches(court, interior);
   addBatches(inn, indoor);
   indoor.add(placed.object);
-  interior.add(open.object);
+  interior.add(outdoors.object);
   // from out in the court, the inside of the hall is one baked mesh behind the lattice
   const glimpse = new FarShell(indoor, 'tcm-indoor');
   /** the small things on the exhibits that cannot be baked (labels, beads, herbs): too small to see from out there */
@@ -85,6 +86,10 @@ export function buildTcmHall(h: HallCtx): Zone {
   let shadows = h.ctx.quality.shadows;
   let low = h.ctx.quality.name === 'low';
   let far = low ? 15 : 24;
+  const roof = h.tcmRoof;
+  let off = false;
+  // with the roof off, the walls hide nothing from a camera that looks down over them
+  const solid = { minX: HALL.minX, maxX: HALL.maxX, minZ: HALL.minZ, maxZ: HALL.maxZ, height: HALL.height as number, doors: [{ ax: HALL.maxX, az: HALL.minZ, bx: HALL.maxX, bz: HALL.maxZ }] };
   const air: Partial<Atmosphere> = {};
 
   return {
@@ -100,12 +105,12 @@ export function buildTcmHall(h: HallCtx): Zone {
     // walls, hedges and the garden fence stand between this part and the insides of the others
     othersWithin: 5,
     // three walls are closed; the whole front, behind its lattice, can be seen through
-    solids: [{ minX: HALL.minX, maxX: HALL.maxX, minZ: HALL.minZ, maxZ: HALL.maxZ, height: HALL.height, doors: [{ ax: HALL.maxX, az: HALL.minZ, bx: HALL.maxX, bz: HALL.maxZ }] }],
+    solids: [solid],
     // from indoors only the hall itself, the trees and the garden's outlines matter
     campus: (view) => (indoors(view.player) ? 'far' : 'lean'),
     entrance: ENTRANCE,
-    rigs: { ...placed.rigs, ...open.rigs, [CLASS_RIG]: klass },
-    shots: { ...placed.shots, ...open.shots },
+    rigs: { ...placed.rigs, ...outdoors.rigs, [CLASS_RIG]: klass },
+    shots: { ...placed.shots, ...outdoors.shots },
     npcs: [
       {
         id: PHYSICIAN.id,
@@ -142,10 +147,15 @@ export function buildTcmHall(h: HallCtx): Zone {
       return air;
     },
     update(dt: number, t: number, view: ViewInfo) {
+      off = underRoof(view.player, view.camera.position, off, !!view.fixed);
+      roof?.update(off, dt);
+      const open = !!roof?.open;
+      mesh?.geometry.setDrawRange(open ? NAME_BOARD : 0, Infinity);
+      solid.height = open ? 0 : HALL.height;
       if (!interior.visible) return;
       const eye = view.camera.position;
       const away = Math.hypot(view.player.x - front.x, view.player.z - front.z);
-      const within = indoors(view.player) || indoors(eye);
+      const within = open || indoors(view.player) || indoors(eye);
       indoor.visible = (within || (eye.x > HALL.maxX && away < far)) && inPicture(view.camera);
       if (indoor.visible) placed.update(dt, t, view);
       if (indoor.visible) {
@@ -156,7 +166,7 @@ export function buildTcmHall(h: HallCtx): Zone {
         glimpse.set(outThere, t);
         if (outThere) showSmall(false);
       }
-      open.update(dt, t, view);
+      outdoors.update(dt, t, view);
       klass.update(dt, view);
     },
     setQuality(q: Quality) {
@@ -166,13 +176,13 @@ export function buildTcmHall(h: HallCtx): Zone {
       showSmall(true);
       glimpse.reset();
       placed.setQuality(q);
-      open.setQuality(q);
+      outdoors.setQuality(q);
       klass.setQuality(q);
     },
     dispose() {
       glimpse.dispose();
       placed.dispose();
-      open.dispose();
+      outdoors.dispose();
       klass.dispose();
     },
   };
