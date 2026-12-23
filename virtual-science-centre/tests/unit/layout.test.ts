@@ -13,8 +13,8 @@ type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
 const overlap = (a: Rect, b: Rect): boolean => a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ;
 
 describe('the museum layout', () => {
-  it('lists the campus and ten parts, each once, in the order the stations and the game data use', () => {
-    expect(ids).toEqual(['plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm']);
+  it('lists the campus and fifteen parts, each once, in the order the stations and the game data use', () => {
+    expect(ids).toEqual(['plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm', 'main', 'gate', 'aqua', 'hotel', 'camp']);
     expect(StationSchema.shape.hall.options).toEqual(['campus', ...ids]);
     expect(HALL_DATA).toHaveLength(ids.length);
     // the registry sorts by part in the same order
@@ -35,14 +35,17 @@ describe('the museum layout', () => {
 
   it('keeps every ground clear of the campus, the paved ways north and every other ground', () => {
     const N = L.north;
+    // (the main building's front is on the campus's own edge, and the way in from the gate runs up to it)
     const others: [string, Rect][] = [['campus', L.bounds], ['concourse', N.concourse], ['avenue', N.avenue], ...N.paths.map((r, i): [string, Rect] => [`path ${i}`, r])];
     // one hall stands on the campus's own lawn: clear of everything that is laid out there
-    const onLawn: [string, Rect][] = [['garden', L.garden], ['promenade', L.promenade], ['main path', L.mainPath], ['court path', L.courtPath], ['playground', L.playground]];
+    const onLawn: [string, Rect][] = [['garden', L.garden], ['promenade', L.promenade], ['main path', L.mainPath], ['court path', L.courtPath], ['way in', L.southWalk], ['playground', L.playground]];
     L.halls.forEach((a, i) => {
       const from: string = a.from;
       for (const [name, r] of from === 'lawn' ? [...others.slice(1), ...onLawn] : others) expect(overlap(a.area, r), `${a.id} and the ${name}`).toBe(false);
       for (const b of L.halls.slice(i + 1)) expect(overlap(a.area, b.area), `${a.id} and ${b.id}`).toBe(false);
     });
+    // the way in crosses the lawn clear of everything else that is laid out there
+    for (const [name, r] of [['garden', L.garden], ['playground', L.playground], ['court path', L.courtPath]] as [string, Rect][]) expect(overlap(L.southWalk, r), name).toBe(false);
     // the building stands clear of the concourse behind it
     expect(L.building.front - L.building.depth).toBeGreaterThan(N.concourse.maxZ);
   });
@@ -71,6 +74,10 @@ describe('the museum layout', () => {
       } else if (from === 'campus') {
         const B = L.bounds;
         expect(g.x >= B.minX - 1 && g.x <= B.maxX + 1 && g.z >= B.minZ - 1 && g.z <= B.maxZ + 1, g.id).toBe(true);
+      } else if (ids.includes(from)) {
+        // a part that lies behind another one: their openings face each other across the thickness of the two walls
+        const b = L.halls.find((h) => h.id === from)!.area;
+        expect(g.x >= b.minX - 1 && g.x <= b.maxX + 1 && g.z >= b.minZ - 1 && g.z <= b.maxZ + 1, g.id).toBe(true);
       } else if (from === 'concourse') {
         const C = N.concourse;
         if (side === 's') {
@@ -87,6 +94,21 @@ describe('the museum layout', () => {
         expect(g.x, g.id).toBeCloseTo((A.minX + A.maxX) / 2, 5);
       }
     }
+  });
+
+  it('starts the student on the arrival plaza, facing the gate, with a paved way on to the main path', () => {
+    const gate = L.halls.find((h) => h.id === 'gate')!;
+    const S = L.spawn;
+    expect(S.x > gate.area.minX && S.x < gate.area.maxX && S.z > gate.area.minZ && S.z < gate.area.maxZ).toBe(true);
+    // facing it to within a quarter of a turn (0 = south, a quarter turn = east)
+    const to = Math.atan2(gate.x - S.x, gate.z - S.z);
+    expect(Math.abs(Math.atan2(Math.sin(to - S.yaw), Math.cos(to - S.yaw)))).toBeLessThan(0.4);
+    const W = L.southWalk;
+    expect(W.minX).toBe(L.mainPath.maxX);
+    expect(W.maxX).toBe(gate.area.minX);
+    expect(gate.z - gate.gap / 2).toBeCloseTo(W.minZ, 5);
+    expect(gate.z + gate.gap / 2).toBeGreaterThan(W.maxZ);
+    expect(W.maxZ).toBeLessThan(L.mainPath.maxZ + 3);
   });
 
   it('opens the north hedge where the two paths run, clear of the entrance building', () => {

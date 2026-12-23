@@ -1,11 +1,15 @@
-// Sky, sun and haze: a shader dome with drifting clouds, one shadow-casting sun, a soft fill and distant hills.
+// Sky, sun and haze: a shader dome with drifting clouds, one shadow-casting light (the Sun by day, the Moon by night),
+// a soft fill, distant hills, and the stars in their places. The time of day moves all of it (see world/daylight.ts).
 import * as THREE from 'three';
 import { fbm } from '../../../core/textures';
 import type { Atmosphere, Ctx, Quality } from '../../../core/types';
+import { daylight, makeDaylight, skyTurn, type Daylight } from '../../daylight';
+import { setNight } from '../../night';
+import { buildStars } from '../../stars';
 import type { Materials } from './materials';
 
-/** Direction towards the sun: late morning, from the south-east. */
-export const SUN_DIR = new THREE.Vector3(0.5, 0.78, 0.4).normalize();
+/** the time the picture of the surroundings for reflections is taken: late morning */
+const MORNING = 11 * 60;
 
 /** Light and air outdoors on the campus. Halls change parts of it while the student is inside. */
 export const OUTDOORS: Atmosphere = {
@@ -19,6 +23,7 @@ export const OUTDOORS: Atmosphere = {
   sky: true,
   background: new THREE.Color().setRGB(0.62, 0.74, 0.9).getHex(),
   lamps: [],
+  env: 1,
 };
 
 /** Half the width of the square of ground the sun's shadow map covers; it follows the student. */
@@ -30,6 +35,10 @@ export interface Sky {
   follow(at: THREE.Vector3): void;
   /** set the light and air; the world calls this every frame with a blend */
   apply(a: Atmosphere): void;
+  /** set the time of day, in minutes since midnight */
+  setTime(minutes: number): void;
+  /** the light as it is now */
+  readonly light: Daylight;
 }
 
 export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, mats: Materials): Sky {
@@ -38,14 +47,16 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
   const fog = new THREE.FogExp2(OUTDOORS.fog, OUTDOORS.fogDensity);
   scene.fog = fog;
 
+  const light = daylight(MORNING, makeDaylight());
+  const uniforms = { sunDir: { value: light.sun }, moonDir: { value: light.moon }, night: { value: 0 }, dusk: { value: 0 }, noise: { value: mats.cloudNoise }, time: ctx.time };
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
-    uniforms: { sunDir: { value: SUN_DIR }, noise: { value: mats.cloudNoise }, time: ctx.time },
+    uniforms,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `
-      uniform vec3 sunDir; uniform sampler2D noise; uniform float time; varying vec3 vDir;
+      uniform vec3 sunDir; uniform vec3 moonDir; uniform float night; uniform float dusk; uniform sampler2D noise; uniform float time; varying vec3 vDir;
       float cloud(vec2 uv){ return texture2D(noise, uv).r * 0.62 + texture2D(noise, uv * 2.7 + 0.31).r * 0.38; }
       void main(){
         vec3 d = normalize(vDir);
@@ -63,6 +74,32 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
         c = mix(c, vec3(0.76, 0.85, 0.96), exp(-h * 10.0) * 0.72);
         c += vec3(1.0, 0.93, 0.78) * (pow(s, 70.0) * 0.35 + pow(s, 1600.0) * 22.0) * (1.0 - dens * 0.7);
         c = mix(c, vec3(0.6, 0.68, 0.72), smoothstep(0.0, -0.06, d.y));
+        if (dusk > 0.0) {
+          // sunset: the sky deepens, and the low sky glows on the side where the Sun is
+          float side = pow(max(dot(normalize(d.xz + 1e-5), normalize(sunDir.xz + 1e-5)) * 0.5 + 0.5, 0.0), 1.6);
+          vec3 glow = mix(vec3(0.62, 0.46, 0.58), vec3(1.25, 0.52, 0.2), side);
+          vec3 low = mix(vec3(0.16, 0.24, 0.5), glow, exp(-h * mix(5.0, 2.6, side)));
+          low = mix(low, mix(vec3(0.42, 0.33, 0.45), vec3(1.3, 0.62, 0.42), side * lit), dens * 0.7);
+          low += vec3(1.0, 0.7, 0.4) * (pow(s, 70.0) * 0.35 + pow(s, 1600.0) * 14.0) * (1.0 - dens * 0.6);
+          c = mix(c, low, dusk * 0.92);
+        }
+        if (night > 0.0) {
+          vec3 dark = mix(vec3(0.030, 0.048, 0.105), vec3(0.006, 0.011, 0.036), pow(h, 0.5));
+          float m = dot(d, moonDir);
+          dark += vec3(0.5, 0.62, 0.9) * (pow(max(m, 0.0), 24.0) * 0.05 + pow(max(m, 0.0), 260.0) * 0.12);
+          float veil = dens * 0.55;
+          dark = mix(dark, vec3(0.035, 0.048, 0.085) * (0.6 + lit) + vec3(0.3, 0.36, 0.5) * pow(max(m, 0.0), 12.0) * 0.18, veil);
+          // the full Moon: a pale disc with its darker seas
+          float edge = smoothstep(0.99968, 0.99974, m);
+          if (edge > 0.0) {
+            vec3 a = normalize(cross(vec3(0.0, 0.0, 1.0), moonDir));
+            vec3 b = cross(moonDir, a);
+            vec2 q = vec2(dot(d, a), dot(d, b)) * 11.0;
+            float seas = smoothstep(0.42, 0.62, texture2D(noise, q + vec2(0.13, 0.71)).r);
+            dark = mix(dark, vec3(1.5, 1.45, 1.32) * mix(1.0, 0.62, seas), edge * (1.0 - veil * 0.8));
+          }
+          c = mix(c, dark, night);
+        }
         gl_FragColor = vec4(c, 1.0);
       }`,
   });
@@ -72,6 +109,9 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
   sky.renderOrder = -10;
   parent.add(sky);
 
+  const stars = buildStars();
+  parent.add(stars.object);
+
   // distant hills, washed out by the haze
   const hg = new THREE.CylinderGeometry(470, 470, 1, 160, 1, true);
   const hp = hg.attributes.position;
@@ -80,14 +120,16 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
     const a = Math.atan2(hp.getZ(i), hp.getX(i)) / (Math.PI * 2) + 0.5;
     hp.setY(i, hp.getY(i) > 0 ? 7 + hn[Math.floor(a * 255.99)] * 44 : -6);
   }
-  const hills = new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(0.5, 0.62, 0.74), side: THREE.BackSide, fog: false }));
+  const hillMat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(0.5, 0.62, 0.74), side: THREE.BackSide, fog: false });
+  const HILLS = [new THREE.Color().setRGB(0.5, 0.62, 0.74), new THREE.Color().setRGB(0.42, 0.33, 0.4), new THREE.Color().setRGB(0.013, 0.02, 0.042)];
+  const hills = new THREE.Mesh(hg, hillMat);
   hills.name = 'hills';
   hills.renderOrder = -9;
   parent.add(hills);
 
   const sun = new THREE.DirectionalLight(0xfff0d8, OUTDOORS.sun);
   const target = new THREE.Vector3(0, 0, 6);
-  sun.position.copy(target).addScaledVector(SUN_DIR, 120);
+  sun.position.copy(target).addScaledVector(light.lit, 120);
   sun.target.position.copy(target);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -SHADOW_HALF, right: SHADOW_HALF, top: SHADOW_HALF, bottom: -SHADOW_HALF, near: 30, far: 220 });
@@ -107,12 +149,29 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
   });
 
   // the shadow map moves with the student in whole texels, so shadow edges do not crawl
-  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), SUN_DIR).normalize();
-  const up = new THREE.Vector3().crossVectors(SUN_DIR, right).normalize();
+  const right = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  const face = () => {
+    right.set(0, 1, 0).cross(light.lit).normalize();
+    up.crossVectors(light.lit, right).normalize();
+  };
+  face();
   let shadows = true;
 
   return {
+    light,
+    setTime(minutes) {
+      daylight(minutes, light);
+      face();
+      uniforms.night.value = light.night;
+      uniforms.dusk.value = light.dusk;
+      sun.color.copy(light.tint);
+      hillMat.color.copy(HILLS[0]).lerp(HILLS[1], light.dusk).lerp(HILLS[2], light.night);
+      stars.set(skyTurn(minutes), light.night);
+      setNight(light.night);
+    },
     setQuality(q: Quality) {
+      stars.setSize(ctx.renderer.getPixelRatio() * (q.name === 'low' ? 0.8 : 1));
       shadows = q.shadows;
       sun.castShadow = q.shadows;
       if (sun.shadow.mapSize.x !== q.shadowSize) {
@@ -128,7 +187,7 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
       const y = at.dot(up);
       target.copy(at).addScaledVector(right, Math.round(x / texel) * texel - x).addScaledVector(up, Math.round(y / texel) * texel - y);
       sun.target.position.copy(target);
-      sun.position.copy(target).addScaledVector(SUN_DIR, 120);
+      sun.position.copy(target).addScaledVector(light.lit, 120);
       sun.target.updateMatrixWorld();
     },
     apply(a: Atmosphere) {
@@ -141,6 +200,8 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
       fill.color.setHex(a.fillSky);
       fill.groundColor.setHex(a.fillGround);
       sky.visible = hills.visible = a.sky;
+      stars.object.visible = a.sky && light.night > 0.02;
+      scene.environmentIntensity = a.env;
       lamps.forEach((l, i) => {
         const d = a.lamps[i];
         if (!d) {

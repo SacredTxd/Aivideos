@@ -16,7 +16,7 @@ const DARK = 0x262a30;
 const KERB = 0x8f8b85;
 const BORDER = 0xb7b3ac;
 /** the parts that are entered from the concourse or the avenue, not from the campus itself */
-export const NORTH_PARTS = L.halls.filter((g) => g.from !== 'campus' && g.from !== 'lawn');
+export const NORTH_PARTS = L.halls.filter((g) => g.from === 'concourse' || g.from === 'avenue');
 type Part = (typeof NORTH_PARTS)[number];
 
 /** How wide the way through a part's opening is: the opening itself, or the avenue where that is narrower. */

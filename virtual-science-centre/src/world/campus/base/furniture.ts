@@ -1,4 +1,5 @@
 // Street furniture: lamp posts, benches, finger signposts and bins.
+import * as THREE from 'three';
 import { boxCollider, cylinderCollider } from '../../../core/geo';
 import { LAYOUT } from '../layout';
 import type { Kit } from './kit';
@@ -14,7 +15,8 @@ export function lamp(k: Kit, x: number, z: number, yaw: number): void {
   k.steel.cyl(0.045, 0.06, 4.3, x, 0.3, z, DARK, 8);
   k.steel.beam([x, 4.55, z], [x + sin * 0.85, 4.72, z + cos * 0.85], 0.05, DARK);
   k.steel.box(0.2, 0.07, 0.56, x + sin * 0.95, 4.7, z + cos * 0.95, DARK, yaw);
-  k.paint.box(0.15, 0.02, 0.44, x + sin * 0.95, 4.66, z + cos * 0.95, 0xf2efe6, yaw);
+  k.lamp.box(0.15, 0.02, 0.44, x + sin * 0.95, 4.66, z + cos * 0.95, 0xf2efe6, yaw);
+  k.posts.push(new THREE.Vector3(x + sin * 0.95, 4.4, z + cos * 0.95));
   k.colliders.push(cylinderCollider(x, z, 0.1, 3));
 }
 
@@ -87,7 +89,10 @@ export function buildFurniture(k: Kit, labels: Record<string, Patch>): void {
   for (const x of [-31, -19.5, 31]) lamp(k, x, -1.45, 0);
   lamp(k, 2.6, 9.3, -Math.PI / 2);
   lamp(k, -2.6, 20.9, Math.PI / 2);
-  lamp(k, 2.6, 29.6, -Math.PI / 2);
+  lamp(k, 2.6, 26.2, -Math.PI / 2);
+  // the way in from the gate
+  const W = LAYOUT.southWalk;
+  for (const x of [11, 22, 33]) lamp(k, x, W.minZ - 0.35, 0);
 
   // benches face the promenade from its south side, and one sits under the big tree
   for (const x of [-23, -10, 31.5]) bench(k, x, 4.0, Math.PI);
@@ -100,6 +105,7 @@ export function buildFurniture(k: Kit, labels: Record<string, Patch>): void {
   signpost(k, -2.75, 3.75, [
     { patch: labels.plane, dir: Math.PI / 2 },
     { patch: labels.ocean, dir: -Math.PI / 2 },
+    { patch: labels.aqua, dir: -Math.PI / 2 },
     { patch: labels.rocket, dir: 0 },
     { patch: labels.garden, dir: -0.9 },
     { patch: labels.tcm, dir: -0.4 },
@@ -110,7 +116,16 @@ export function buildFurniture(k: Kit, labels: Record<string, Patch>): void {
     { patch: labels.tcm, dir: -0.5 },
     { patch: labels.playground, dir: Math.PI / 2 },
     { patch: labels.rocket, dir: 0 },
-    { patch: labels.entrance, dir: Math.PI },
+    { patch: labels.main, dir: Math.PI },
+    { patch: labels.gate, dir: 0 },
+  ]);
+  // where the way in from the gate meets the main path
+  signpost(k, 2.75, 29.7, [
+    { patch: labels.main, dir: Math.PI },
+    { patch: labels.rocket, dir: 0 },
+    { patch: labels.gate, dir: Math.PI / 2 },
+    { patch: labels.hotel, dir: Math.PI / 2 },
+    { patch: labels.camp, dir: Math.PI / 2 },
   ]);
   // where the path to the Chinese medicine hall leaves the main path
   signpost(k, -2.7, 24.1, [{ patch: labels.tcm, dir: -Math.PI / 2 }]);

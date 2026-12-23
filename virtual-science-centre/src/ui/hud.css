@@ -162,3 +162,6 @@
   .hud-top > .hud-gauge { top: calc(100% + 0.4rem); flex-direction: row; align-items: baseline; gap: 0.45rem; min-width: 0; max-width: none; padding-block: 0.25rem; }
   .hud-gauge-value { font-size: 1.05rem; }
 }
+
+/* a station that opens at another time of day */
+.hud-prompt.is-closed { background: #2b3350; color: #d7e0f7; border-color: #d7e0f7; }

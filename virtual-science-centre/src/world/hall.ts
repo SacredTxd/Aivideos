@@ -1,7 +1,7 @@
 // Tools every hall is built with: batches that share the museum's materials, printed plates on one texture,
 // boundary walls, and the placing of exhibits at their anchors.
 import * as THREE from 'three';
-import { boxCollider } from '../core/geo';
+import { boxCollider, cylinderCollider } from '../core/geo';
 import type { Anchor, Area, CameraShot, Ctx, Exhibit, HallId, Quality, ViewInfo } from '../core/types';
 import { Batch } from './campus/base/kit';
 import type { Materials } from './campus/base/materials';
@@ -128,6 +128,8 @@ export interface Batches {
   glass: Batch;
   slabs: Batch;
   pavers: Batch;
+  /** lamp glass and anything else that is plain by day and shines at night; casts no shadow */
+  lamp: Batch;
   plates: Plates;
 }
 
@@ -142,16 +144,30 @@ export function makeBatches(mats: Materials, name: string, o: { cast?: boolean }
     glass: new Batch(`${name}-glass`, mats.glass, { cast: false }),
     slabs: new Batch(`${name}-slabs`, mats.slabs, { cast: false, uvScale: 2.4 }),
     pavers: new Batch(`${name}-pavers`, mats.pavers, { cast: false, uvScale: 1.92 }),
+    lamp: new Batch(`${name}-lamp`, mats.lamp, { cast: false }),
     plates: new Plates(`${name}-plates`),
   };
 }
 
 /** Merge each batch into its mesh and add the meshes to a group. Call once, after everything has been added. */
 export function addBatches(b: Batches, into: THREE.Object3D): void {
-  for (const batch of [b.slabs, b.pavers, b.stone, b.timber, b.steel, b.paint, b.glass, b.plates]) {
+  for (const batch of [b.slabs, b.pavers, b.stone, b.timber, b.steel, b.paint, b.glass, b.lamp, b.plates]) {
     const mesh = batch.build();
     if (mesh) into.add(mesh);
   }
+}
+
+/** A lamp-post like those on the campus, for a part's open ground. It leans the way `yaw` faces, and its light is added to `posts` (see Zone.posts). */
+export function lampPost(b: Batches, colliders: THREE.BufferGeometry[], posts: THREE.Vector3[], x: number, z: number, yaw: number, y = 0): void {
+  const dark = 0x262a30;
+  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
+  b.steel.cyl(0.09, 0.11, 0.35, x, y, z, dark, 10);
+  b.steel.cyl(0.045, 0.06, 4.3, x, y + 0.3, z, dark, 8);
+  b.steel.beam([x, y + 4.55, z], [x + sin * 0.85, y + 4.72, z + cos * 0.85], 0.05, dark);
+  b.steel.box(0.2, 0.07, 0.56, x + sin * 0.95, y + 4.7, z + cos * 0.95, dark, yaw);
+  b.lamp.box(0.15, 0.02, 0.44, x + sin * 0.95, y + 4.66, z + cos * 0.95, 0xf2efe6, yaw);
+  colliders.push(cylinderCollider(x, z, 0.1, 3));
+  posts.push(new THREE.Vector3(x + sin * 0.95, y + 4.4, z + cos * 0.95));
 }
 
 /**
@@ -216,7 +232,7 @@ export function placeExhibits(hall: HallId, anchors: Record<string, Anchor>, h: 
   const built: Exhibit[] = [];
   /** by exhibit: the moving parts whose shadows are switched off while the student is far away */
   const unlit = new Map<Exhibit, THREE.Object3D[]>();
-  const all = [batches.stone, batches.timber, batches.steel, batches.paint, batches.glass, batches.slabs, batches.pavers, batches.plates];
+  const all = [batches.stone, batches.timber, batches.steel, batches.paint, batches.glass, batches.slabs, batches.pavers, batches.lamp, batches.plates];
   for (const [path, mod] of Object.entries(MODULES)) {
     const match = /^\.\/exhibits\/([a-z]+)\/([a-z0-9-]+)\.ts$/.exec(path);
     if (!match || match[1] !== hall || !mod.build) continue;

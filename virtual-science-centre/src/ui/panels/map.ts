@@ -31,13 +31,18 @@ type Side = 'n' | 'e' | 's' | 'w';
 
 /**
  * The opening each hall is entered by, and the paving that runs through it a few metres into the hall. A hall
- * next to the campus is reached through the campus hedge; the others open onto the north concourse or the avenue.
- * One stands on the campus's own lawn, at the end of a path.
+ * next to the campus is reached through the campus hedge; others open onto the north concourse or the avenue, or
+ * lie behind another hall. One stands on the campus's own lawn, at the end of a path.
  */
 const WAYS = L.halls.map((g) => {
   const a = g.area;
-  if (g.from === 'lawn') return { id: g.id as string, x: g.x as number, z: g.z as number, direct: true, outside: '', paving: L.courtPath as Rect };
+  if (g.from === 'lawn') return { id: g.id as string, x: g.x as number, z: g.z as number, direct: true, outside: '', paving: L.courtPath as Rect, next: 'campus' };
   const direct = g.from === 'campus';
+  // the main building stands on the forecourt's edge, and the way in from the gate has a path of its own
+  if (g.id === 'main') return { id: g.id as string, x: g.x as number, z: g.z as number, direct, outside: '', paving: { minX: g.x - 1.7, maxX: g.x + 1.7, minZ: a.minZ, maxZ: a.maxZ + 0.4 }, next: 'campus' };
+  if (g.id === 'gate') return { id: g.id as string, x: g.x as number, z: g.z as number, direct, outside: '', paving: { ...L.southWalk, maxX: a.minX + 6 }, next: 'campus' };
+  // the part of the museum outside the opening, where it is one
+  const next: string = direct ? 'campus' : L.halls.some((p) => p.id === g.from) ? g.from : '';
   const half = g.from === 'avenue' ? (L.north.avenue.maxX - L.north.avenue.minX) / 2 : 2;
   const paving: Rect =
     g.side === 'w'
@@ -47,14 +52,14 @@ const WAYS = L.halls.map((g) => {
         : g.side === 'n'
           ? { minX: g.x - half, maxX: g.x + half, minZ: direct ? L.mainPath.maxZ : a.minZ - 1, maxZ: a.minZ + 6 }
           : { minX: g.x - half, maxX: g.x + half, minZ: a.maxZ - 6, maxZ: a.maxZ + 1 };
-  return { id: g.id as string, x: g.x as number, z: g.z as number, direct, outside: g.from === 'avenue' ? 'Avenue' : 'North concourse', paving };
+  return { id: g.id as string, x: g.x as number, z: g.z as number, direct, outside: next ? '' : g.from === 'avenue' ? 'Avenue' : 'North concourse', paving, next };
 });
 /** the paved ways north of the campus: the two paths through the hedge, the concourse and the avenue */
 const NORTH: Rect[] = [...L.north.paths, L.north.concourse, L.north.avenue];
 /** the grounds that lie on the campus itself */
 const ON_LAWN: Rect[] = L.halls.filter((g) => g.from === 'lawn').map((g) => g.area);
 const onLawn = (x: number, z: number): boolean => ON_LAWN.some((r) => inside(r, x, z));
-const PATHS: Rect[] = [L.promenade, L.mainPath, LINK, ...NORTH, ...WAYS.map((w) => w.paving)];
+const PATHS: Rect[] = [L.promenade, L.mainPath, L.southWalk, LINK, ...NORTH, ...WAYS.map((w) => w.paving)];
 
 /** Where the student is, in words. */
 export function placeName(x: number, z: number): string {
@@ -245,7 +250,6 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         const markers: HTMLElement[] = [];
         if (close && chosen.id === 'campus') {
           markers.push(
-            label(B.x, B.front - B.depth / 2, 'Entrance building'),
             label(L.plaza.minX + 6, L.plaza.minZ + 3, 'Forecourt'),
             // the two area names sit on the grass strip just north of each area, clear of the markers inside
             label((L.garden.minX + L.garden.maxX) / 2, L.garden.minZ - 1.5, 'Herb garden'),
@@ -259,12 +263,13 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
           for (const w of WAYS) {
             const hall = parts.find((p) => p.id === w.id);
             if (!hall) continue;
-            beyond ||= !w.direct;
+            beyond ||= !w.next;
             if (!inside(view, w.x, w.z)) continue;
             const own = ON_LAWN.includes(hall.area) ? hall.area : null;
-            if (chosen.id === 'campus') markers.push(own ? wayButton(hall, (own.minX + own.maxX) / 2, (own.minZ + own.maxZ) / 2 + 1) : wayButton(hall, w.x, w.z));
+            // (the main building is named on the building itself)
+            if (chosen.id === w.next) markers.push(own ? wayButton(hall, (own.minX + own.maxX) / 2, (own.minZ + own.maxZ) / 2 + 1) : w.id === 'main' ? wayButton(hall, w.x, (hall.area.minZ + hall.area.maxZ) / 2) : wayButton(hall, w.x, w.z));
             // a hall on the concourse or the avenue has no single neighbour: its way out turns the map to the whole museum
-            else if (chosen.id === hall.id) markers.push(w.direct ? wayButton(parts[0], w.x, w.z) : wayButton(parts[0], w.x, w.z, w.outside));
+            else if (chosen.id === hall.id) markers.push(w.next ? wayButton(parts.find((p) => p.id === w.next) ?? parts[0], w.x, w.z) : wayButton(parts[0], w.x, w.z, w.outside));
           }
           // from the campus, the two north openings lead on to every hall that is not next to it
           if (chosen.id === 'campus' && beyond) for (const o of L.north.openings) if (on(o.x, o.z)) markers.push(wayButton(parts[0], o.x, o.z, 'More halls'));

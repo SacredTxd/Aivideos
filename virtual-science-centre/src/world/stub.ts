@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { boxCollider, place } from '../core/geo';
 import type { Anchor, Area, Zone, ZoneId } from '../core/types';
-import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from './hall';
+import { addBatches, boundary, makeBatches, placeExhibits, type Batches, type HallCtx } from './hall';
 
 export interface StubSpec {
   id: ZoneId;
@@ -16,6 +16,10 @@ export interface StubSpec {
   /** where the path arrives, a few steps inside the opening */
   entrance: { x: number; z: number };
   anchors: Record<string, Anchor>;
+  /** how far off it is still drawn; a flat yard is lost behind the hedges long before the usual distance */
+  shellWithin?: number;
+  /** anything else to stand on it */
+  more?(b: Batches, colliders: THREE.BufferGeometry[]): void;
   /** slabs: a paved yard. grass: the lawn as it is. deck: a timber floor of its own, for ground west of the quay where there is no land. */
   yard: 'slabs' | 'grass' | 'deck';
 }
@@ -35,8 +39,20 @@ export function stubZone(h: HallCtx, spec: StubSpec): Zone {
   const cx = (A.minX + A.maxX) / 2;
   const cz = (A.minZ + A.maxZ) / 2;
 
-  // nothing here stands up, so nothing casts a shadow
-  const out = makeBatches(h.mats, `${spec.id}-shell`, { cast: false });
+  // a bare yard has nothing that stands up, so nothing casts a shadow
+  const out = makeBatches(h.mats, `${spec.id}-shell`, { cast: !!spec.more });
+  spec.more?.(out, colliders);
+  // the paving through the opening, as far as the ground next to it
+  const G = spec.gap;
+  const deep = 1.25;
+  const alongX = G.side === 'n' || G.side === 's';
+  if (!spec.more) {
+    const step = new THREE.PlaneGeometry(alongX ? G.to - G.from : deep, alongX ? deep : G.to - G.from);
+    step.rotateX(-Math.PI / 2);
+    const mid = (G.from + G.to) / 2;
+    const off = G.side === 'n' ? A.minZ - deep / 2 : G.side === 's' ? A.maxZ + deep / 2 : G.side === 'w' ? A.minX - deep / 2 : A.maxX + deep / 2;
+    out.slabs.add(place(step, alongX ? mid : off, 0.013, alongX ? off : mid), 0xb7b3ac);
+  }
   if (spec.yard !== 'grass') {
     const yard = new THREE.PlaneGeometry(w, d);
     yard.rotateX(-Math.PI / 2);
@@ -62,8 +78,7 @@ export function stubZone(h: HallCtx, spec: StubSpec): Zone {
     interior,
     colliders,
     inside: [A],
-    // a flat yard is lost behind the hedges long before the default distance
-    shellWithin: 60,
+    shellWithin: spec.shellWithin ?? 60,
     campus: 'full',
     entrance: spec.entrance,
     rigs: placed.rigs,

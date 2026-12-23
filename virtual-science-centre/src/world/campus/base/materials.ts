@@ -2,6 +2,7 @@
 // colours, so many differently coloured pieces can share one material and one draw call.
 import * as THREE from 'three';
 import { clamp, rng, smooth, TAU } from '../../../core/math';
+import { glowAtNight } from '../../night';
 import { canvasTex, fbm, fieldTex, normalTex } from '../../../core/textures';
 import type { Ctx } from '../../../core/types';
 import { cutoutTex, foliageMaterial } from './kit';
@@ -286,6 +287,10 @@ export function makeMaterials(ctx: Ctx) {
     }
   });
   const glass = std({ color: 0xffffff, vertexColors: true, roughness: 0.06, metalness: 0.88, envMapIntensity: 1.05, emissive: 0xffffff, emissiveMap: rooms, emissiveIntensity: 0.22 });
+  glowAtNight(glass, 0.22, 0.55);
+
+  /* ---- lamp glass: plain by day, lit at night ---- */
+  const lamp = glowAtNight(std({ color: 0xf2efe6, vertexColors: true, roughness: 0.4, emissive: 0xffd08a }), 0, 3.2);
 
   /* ---- water: one tile is 3 m; the ripples drift in update() ---- */
   const ripple = fbm(256, 81, { oct: 4, fx: 7, fy: 7, gain: 0.55 });
@@ -295,7 +300,7 @@ export function makeMaterials(ctx: Ctx) {
   /* ---- clouds: tileable noise the sky shader reads ---- */
   const cloudNoise = fieldTex(fbm(256, 91, { oct: 5, fx: 4, fy: 4, gain: 0.55 }), 256, (v) => [v * 255, v * 255, v * 255], { data: true });
 
-  return { terrain, slabs, pavers, stone, paint, steel, timber, bark, leafSolid, cards, grass, fronds, frondDepth, flowers, glass, water, waterNormal, cloudNoise };
+  return { terrain, slabs, pavers, stone, paint, steel, timber, bark, leafSolid, cards, grass, fronds, frondDepth, flowers, glass, lamp, water, waterNormal, cloudNoise };
 }
 
 export type Materials = ReturnType<typeof makeMaterials>;

@@ -4,10 +4,13 @@
 import * as THREE from 'three';
 import { damp } from '../core/math';
 import type { Area, Atmosphere, CameraShot, Ctx, HallId, Host, Lamp, Quality, SeesawRig, ViewInfo, World, WorldPart, Zone } from '../core/types';
+import { buildOceanarium } from './aqua';
 import { buildBodyHall } from './body';
+import { buildCamp } from './camp';
 import { buildBase } from './campus/base';
 import { makeMaterials } from './campus/base/materials';
 import { OUTDOORS } from './campus/base/sky';
+import { byTheClock } from './daylight';
 import { buildCampusExhibits } from './campus/exhibits';
 import { buildGarden } from './campus/garden';
 import { LAYOUT } from './campus/layout';
@@ -15,9 +18,13 @@ import { buildPlayground } from './campus/playground';
 import { buildChemHall } from './chem';
 import { buildCollision } from './collision';
 import { buildFairHall } from './fair';
+import { buildGatePlaza } from './gate';
 import type { HallCtx } from './hall';
+import { buildHotel } from './hotel';
 import { buildLightHall } from './light';
+import { buildMainHall } from './main';
 import { buildMangroveHall } from './mangrove';
+import { LampPosts } from './night';
 import { buildOceanHall } from './ocean';
 import { buildPlaneHall } from './plane';
 import { buildPowerHall } from './power';
@@ -28,7 +35,7 @@ import { NearShadows } from './shadows';
 import { outOfSight, type Extent } from './sight';
 
 /** Every hall and outdoor part joined to the campus, in the order of `LAYOUT.halls`. A new part is one more line here. */
-const PARTS: ((h: HallCtx) => Zone)[] = [buildPlaneHall, buildRocketHall, buildOceanHall, buildBodyHall, buildChemHall, buildLightHall, buildPowerHall, buildFairHall, buildMangroveHall, buildTcmHall];
+const PARTS: ((h: HallCtx) => Zone)[] = [buildPlaneHall, buildRocketHall, buildOceanHall, buildBodyHall, buildChemHall, buildLightHall, buildPowerHall, buildFairHall, buildMangroveHall, buildTcmHall, buildMainHall, buildGatePlaza, buildOceanarium, buildHotel, buildCamp];
 /** how far from a part's ground its shell is still drawn, unless the part says otherwise */
 const SHELL_WITHIN = 150;
 
@@ -118,6 +125,7 @@ class Air {
     n.exposure += (target.exposure - n.exposure) * k;
     n.sun += (target.sun - n.sun) * k;
     n.fill += (target.fill - n.fill) * k;
+    n.env += (target.env - n.env) * k;
     n.sky = target.sky;
     // lamps keep their slots: a lamp that is no longer wanted fades out where it stands
     for (let i = 0; i < 3; i++) {
@@ -226,6 +234,7 @@ export function buildWorld(ctx: Ctx): World {
 
   const air = new Air();
   const target: Atmosphere = { ...OUTDOORS };
+  const posts = new LampPosts([...base.posts, ...zones.flatMap((z) => z.posts ?? [])]);
   const v = (x: number, z: number) => new THREE.Vector3(x, 0, z);
   const seesawShot: CameraShot = { position: new THREE.Vector3(...L.seesawShot.position), target: new THREE.Vector3(...L.seesawShot.target), fov: L.seesawShot.fov };
   const rigs: Record<string, unknown> = { 'campus-seesaw': playground.seesaw satisfies SeesawRig, ...outdoor.rigs };
@@ -249,6 +258,8 @@ export function buildWorld(ctx: Ctx): World {
     finds: [...L.herbs.map((f) => ({ id: f.id, name: f.name, position: v(f.x, f.z) })), ...zones.flatMap((z) => z.finds ?? [])],
     visits: zones.map((z) => ({ id: z.id, name: z.name, position: v(z.entrance.x, z.entrance.z) })),
     interactables: zones.flatMap((z) => z.interactables ?? []),
+    bed: zones.find((z) => z.bed)?.bed ?? null,
+    setTime: (minutes) => base.sky.setTime(minutes),
     dynamic,
     layer: (hall) => layers.get(hall) ?? dynamic,
     minigames: [{ id: L.challenge.id, position: v(L.challenge.x, L.challenge.z) }, ...zones.flatMap((z) => z.minigames ?? [])],
@@ -303,7 +314,8 @@ export function buildWorld(ctx: Ctx): World {
       }
 
       // light and air
-      Object.assign(target, OUTDOORS, cur?.atmosphere?.(view) ?? null);
+      byTheClock(base.sky.light, cur?.atmosphere?.(view) ?? null, target);
+      if (!target.lamps.length) target.lamps = posts.near(p, base.sky.light.night, []);
       const now = air.step(target, dt);
       base.sky.apply(now);
       base.sky.follow(p);

@@ -138,7 +138,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     const s = p?.station;
     stationCard.hidden = !s;
     if (s) {
-      fill(stationLine, s.done ? icon(ICON.tick, 15) : null, `Station ${s.number}${s.done ? ' complete' : ''}`);
+      fill(stationLine, s.done ? icon(ICON.tick, 15) : s.closed ? icon(ICON.moon, 15) : null, `Station ${s.number}${s.done ? ' complete' : ''}`);
       stationName.textContent = s.title;
       stationCard.classList.toggle('is-done', s.done);
       prompt.setAttribute('aria-describedby', 'hud-station');
@@ -146,6 +146,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     if (!p) return;
     promptText.textContent = p.text;
     prompt.dataset.kind = p.kind;
+    prompt.classList.toggle('is-closed', !!s?.closed);
     if (touch) fill(promptIcon, icon(PROMPT_ICON[p.kind], 24));
   }
 
@@ -178,7 +179,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     { class: 'hud-hint vsc-glass', attrs: { 'data-test': 'hud-hint' } },
     ...(touch
       ? [h('span', { text: 'Left thumb to walk' }), h('span', { text: 'Drag to look around' }), h('span', { text: 'Tap the ground to walk there' })]
-      : [h('span', {}, key('W'), key('A'), key('S'), key('D'), ' walk'), h('span', {}, key('Shift'), ' run'), h('span', { text: 'Drag to look around' }), h('span', {}, key('E'), ' interact')]),
+      : [h('span', {}, key('W'), key('A'), key('S'), key('D'), ' walk'), h('span', {}, key('Shift'), ' run'), h('span', {}, key('Space'), ' jump'), h('span', {}, 'Drag, or ', key('Q'), key('R'), ' to look around'), h('span', {}, key('E'), ' interact')]),
   );
   const fresh = store.data.xp === 0 && !Object.keys(store.data.quests).length;
   hint.hidden = !fresh;

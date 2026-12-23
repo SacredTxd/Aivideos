@@ -5,14 +5,18 @@ import type { Input } from '../core/input';
 import { fill, h, icon } from './dom';
 import { play, type SoundName } from './sound';
 
-export type PanelId = 'start' | 'menu' | 'passport' | 'settings' | 'map' | 'designer' | 'help' | 'account' | 'boards' | 'teacher';
+export type PanelId = 'start' | 'menu' | 'passport' | 'settings' | 'map' | 'designer' | 'help' | 'account' | 'boards' | 'teacher' | 'clock' | 'page';
 
 export interface Panel {
-  title: string;
+  readonly title: string;
   /** wider frame, for the passport and the map */
-  wide?: boolean;
+  readonly wide?: boolean;
   /** no title bar or close button; the panel draws everything itself and must offer its own way out (start screen) */
   bare?: boolean;
+  /** a step that cannot be skipped: no close button, and Esc does nothing. The panel must offer its own way on */
+  readonly locked?: boolean;
+  /** the whole screen, edge to edge, for an activity with a picture of its own */
+  readonly full?: boolean;
   /** leave the 3D view visible and sharp behind the panel (character designer) */
   seeThrough?: boolean;
   /** Draw the panel's content. Called each time it opens. May return a function to run when it closes. */
@@ -60,6 +64,19 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
   let cleanup: void | (() => void);
   let lastFocus: HTMLElement | null = null;
 
+  // Space jumps and the letter keys walk, but a button that has just been clicked holds the focus and would take
+  // Space for itself. So after a click (never after a key press) the focus goes back to the 3D view.
+  let pointed = false;
+  const view = (): HTMLElement | null => document.getElementById('view');
+  addEventListener('pointerdown', () => (pointed = true), true);
+  addEventListener('keydown', () => (pointed = false), true);
+  root.addEventListener('click', () => {
+    if (pointed && !current && game.mode === 'explore' && root.contains(document.activeElement)) view()?.focus({ preventScroll: true });
+  });
+
+  /** a panel that Esc does not close: the start screen, and a step that cannot be skipped */
+  const stuck = (id: PanelId): boolean => !!panels.get(id)?.bare || !!panels.get(id)?.locked;
+
   function close(): void {
     if (!current) return;
     cleanup?.();
@@ -69,7 +86,7 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
     fill(modal);
     root.classList.remove('vsc-paused');
     game.pause(false);
-    (lastFocus ?? document.getElementById('view'))?.focus({ preventScroll: true });
+    (pointed || !lastFocus?.isConnected ? view() : lastFocus)?.focus({ preventScroll: true });
     listeners.forEach((fn) => fn(null));
   }
 
@@ -87,11 +104,11 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
     const body = h('div', { class: 'vsc-panel-body' });
     const frame = h(
       'section',
-      { class: `vsc-panel${panel.wide ? ' is-wide' : ''}${panel.bare ? ' is-bare' : ''}`, attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': panel.title, tabindex: -1, 'data-panel': id } },
-      !panel.bare && h('header', { class: 'vsc-panel-head' }, h('h2', { text: panel.title }), h('button', { class: 'vsc-icon-btn', attrs: { 'aria-label': 'Close', 'data-test': 'panel-close' }, on: { click: close } }, icon(CLOSE))),
+      { class: `vsc-panel${panel.wide ? ' is-wide' : ''}${panel.bare ? ' is-bare' : ''}${panel.full ? ' is-full' : ''}`, attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': panel.title, tabindex: -1, 'data-panel': id } },
+      !panel.bare && !panel.locked && h('header', { class: 'vsc-panel-head' }, h('h2', { text: panel.title }), h('button', { class: 'vsc-icon-btn', attrs: { 'aria-label': 'Close', 'data-test': 'panel-close' }, on: { click: close } }, icon(CLOSE))),
       body,
     );
-    modal.className = `vsc-layer vsc-modal${panel.seeThrough ? ' is-clear' : ''}${panel.bare ? ' is-title' : ''}`;
+    modal.className = `vsc-layer vsc-modal${panel.seeThrough ? ' is-clear' : ''}${panel.bare ? ' is-title' : ''}${panel.full ? ' is-whole' : ''}`;
     fill(modal, frame);
     modal.hidden = false;
     root.classList.add('vsc-paused');
@@ -118,7 +135,7 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
   });
   // Esc closes a panel even while a text field has the focus
   modal.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && current && !panels.get(current)?.bare) {
+    if (e.key === 'Escape' && current && !stuck(current)) {
       e.stopPropagation();
       close();
     }
@@ -154,7 +171,7 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
 
   input.on('menu', () => {
     if (current) {
-      if (!panels.get(current)?.bare) close();
+      if (!stuck(current)) close();
     } else if (game.mode === 'explore') open('menu');
     else game.toggleMenu(); // leaves a chat or a station
   });

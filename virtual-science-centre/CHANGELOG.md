@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Jumping: the space bar always jumps. It used to press the last button clicked (the map, the menu) again instead.
+- The view turns all the way round and right up to the sky, by dragging or with Q and R, and the camera goes further back, so that the whole rocket can be seen.
+- Everybody makes their character the first time they go in. The designer is no longer on the start screen or in the menu.
+- Day and night (`src/game/clock.ts`, `src/world/daylight.ts`): a clock runs at a minute a second while the student walks about. The Sun, the full Moon and 1198 real stars move across the sky as they do over Singapore on 23 December; it gets dark at 7 pm, and lamp-posts and windows light up. A station can open at night only (`hours: 'night'`). The clock's panel lets the afternoon pass.
+- Bedtime: a hall can offer beds (`host.sleep()`). A student who is still up at midnight falls asleep where they stand and wakes up late in the hotel.
+- New ground: the Arrival plaza, where a visit now begins, the main building as a hall of its own, the Oceanarium, the Infinity Hotel and the Stargazers' camp, each an open yard until it is built.
+- Pages (`src/pages`): what cannot be handled in the 3D world, such as a chart or a two-dimensional activity, opens over it from one file. A mini-game can be played on one.
+- A character can come running to the student with something to say (`host.fetch`).
+
 ## Version 2 (2.0.0, 23 December 2026)
 
 - Chinese medicine hall: the roof fades away as soon as the student steps in between the columns of the porch, with the name board, the lanterns and the front beams, so that the inside can be seen from the camera outside. It comes back when they walk out, and in a station's own view, where the camera is under it (`src/world/lid.ts`, `src/world/tcm/roof.ts`). It costs nothing while it is on, and its shadow stays, so the light in the hall does not change.

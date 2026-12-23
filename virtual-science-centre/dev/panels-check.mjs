@@ -26,7 +26,7 @@ await page.keyboard.press('Escape');
 ok('Esc does not dismiss the start screen', (await panel()) === 'start');
 const order = [];
 for (let i = 0; i < 6; i++) { order.push(await focusName()); await page.keyboard.press('Tab'); }
-ok('Tab cycles the five start buttons and stays inside', order.join(',') === 'start-go,start-signin,start-designer,start-settings,start-teacher,start-go' && (await focusInside()), order.join(','));
+ok('Tab cycles the four start buttons and stays inside', order.join(',') === 'start-go,start-signin,start-settings,start-teacher,start-go,start-signin' && (await focusInside()), order.join(','));
 
 // --- settings from the start screen come back to it
 await page.locator('[data-test=start-settings]').click();
@@ -66,8 +66,10 @@ await page.keyboard.press('Escape');
 await page.waitForTimeout(200);
 ok('closing settings returns to the start screen', (await panel()) === 'start');
 
-// --- designer from the start screen
-await page.locator('[data-test=start-designer]').click();
+// --- the first time in, everybody makes their character
+await page.locator('[data-test=start-go]').click();
+await page.keyboard.press('Escape');
+ok('Esc does not skip the character', (await panel()) === 'designer');
 ok('designer opens and takes the camera', (await panel()) === 'designer' && (await page.evaluate(() => window.__vsc.game.player.inShot)));
 const facing0 = await page.evaluate(() => window.__vsc.game.player.facing);
 await page.locator('[data-test=look-topColour-2]').click();
@@ -82,14 +84,12 @@ const before = await page.evaluate(() => window.__vsc.game.player.facing);
 await page.locator('[data-test=look-done]').click();
 await page.waitForTimeout(200);
 const after = await page.evaluate(() => ({ facing: window.__vsc.game.player.facing, inShot: window.__vsc.game.player.inShot }));
-ok('Done gives the camera back, turns the character back and returns to the start screen', !after.inShot && after.facing !== before && (await panel()) === 'start', JSON.stringify(after));
+ok('Go in gives the camera back, turns the character back and starts the game', !after.inShot && after.facing !== before && (await panel()) === null && (await mode()) === 'explore', JSON.stringify(after));
 
-// --- into the world
-await page.locator('[data-test=start-go]').click();
-ok('Start exploring closes the panel and resumes', (await panel()) === null && (await mode()) === 'explore');
+// --- the menu
 await page.keyboard.press('Escape');
 ok('Esc opens the menu', (await panel()) === 'menu' && (await focusName()) === 'menu-resume');
-for (const [test, id] of [['menu-passport', 'passport'], ['menu-map', 'map'], ['menu-designer', 'designer'], ['menu-settings', 'settings'], ['menu-help', 'help']]) {
+for (const [test, id] of [['menu-passport', 'passport'], ['menu-map', 'map'], ['menu-settings', 'settings'], ['menu-help', 'help']]) {
   if ((await panel()) !== 'menu') { await page.keyboard.press('Escape'); await page.waitForTimeout(100); if ((await panel()) !== 'menu') await page.keyboard.press('Escape'); }
   await page.locator(`[data-test=${test}]`).click();
   const got = await panel();
@@ -105,7 +105,7 @@ ok('the open passport redraws when progress is saved', (await page.locator('[dat
 await page.keyboard.press('Escape');
 await page.keyboard.press('KeyM');
 ok('M opens the map with the station ticked', (await panel()) === 'map' && (await page.locator('[data-test=map-station-campus-seesaw]').getAttribute('class')).includes('is-done'));
-ok('the map says where the student is', /forecourt/.test(await page.locator('[data-test=map-where]').textContent()), await page.locator('[data-test=map-where]').textContent());
+ok('the map says where the student is', /Arrival plaza/.test(await page.locator('[data-test=map-where]').textContent()), await page.locator('[data-test=map-where]').textContent());
 await page.keyboard.press('Escape');
 
 // --- performance readout

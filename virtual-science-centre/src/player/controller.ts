@@ -13,6 +13,18 @@ const WALK_SPEED = 3.2;
 const RUN_SPEED = 5.6;
 const JUMP_SPEED = 6.4;
 const LOOK_HEIGHT = 1.45;
+/** how far the view tilts, in radians: down on the student from above, and up at the sky */
+const PITCH_DOWN = 1.4;
+const PITCH_UP = -1.45;
+/**
+ * Looking up, the camera itself goes no lower than this angle below the head (it would be in the ground). From there
+ * on it stays where it is and only turns up, so the top of the rocket and the stars overhead come into view.
+ */
+const LOWEST = -0.2;
+/** the camera keeps at least this far above the ground the student stands on */
+const CAMERA_CLEAR = 0.25;
+/** how fast Q and R turn the view, in radians a second */
+const TURN_SPEED = 1.9;
 
 export interface LookSettings {
   sensitivity: number;
@@ -73,6 +85,7 @@ export class Player {
   private readonly tmp = new THREE.Vector3();
   private readonly tmp2 = new THREE.Vector3();
   private readonly head = new THREE.Vector3();
+  private readonly aim = new THREE.Vector3();
   private readonly ray = new THREE.Ray();
   private readonly followPos = new THREE.Vector3();
 
@@ -137,10 +150,9 @@ export class Player {
     // --- camera angles
     const k = 0.0045 * this.look.sensitivity;
     if (!this.inShot) {
-      this.camYaw -= input.lookX * k;
-      // a swimmer can also look up at the surface from below
-      this.camPitch = clamp(this.camPitch + input.lookY * k * (this.look.invert ? -1 : 1), this.swim ? -1.1 : -0.25, 1.25);
-      this.camDist = clamp(this.camDist * (1 + input.zoom * 0.1), 2.2, 9);
+      this.camYaw -= input.lookX * k + input.turn * TURN_SPEED * dt;
+      this.camPitch = clamp(this.camPitch + input.lookY * k * (this.look.invert ? -1 : 1), this.swim ? -1.1 : PITCH_UP, PITCH_DOWN);
+      this.camDist = clamp(this.camDist * (1 + input.zoom * 0.1), 2.2, 14);
     }
 
     if (this.swim && !this.kinematic) {
@@ -320,15 +332,16 @@ export class Player {
       this.wasWater = null;
     }
     const water = this.wasWater;
-    if (!this.swim && this.camPitch < -0.25) this.camPitch += (-0.25 - this.camPitch) * damp(6, dt);
     const head = this.head.set(this.position.x, this.position.y + LOOK_HEIGHT + (water ? (water.middle - LOOK_HEIGHT) * this.swimCam : 0), this.position.z);
-    const cp = Math.cos(this.camPitch);
-    const dir = this.tmp.set(Math.sin(this.camYaw) * cp, Math.sin(this.camPitch), Math.cos(this.camYaw) * cp);
+    const low = this.swim ? this.camPitch : Math.max(LOWEST, this.camPitch);
+    const cp = Math.cos(low);
+    const dir = this.tmp.set(Math.sin(this.camYaw) * cp, Math.sin(low), Math.cos(this.camYaw) * cp);
     // shorten the boom if the collision mesh is in the way
     this.ray.origin.copy(head);
     this.ray.direction.copy(dir);
     const hit = this.bvh.raycastFirst(this.ray, THREE.DoubleSide);
-    const free = hit && hit.distance < this.camDist + 0.3 ? Math.max(0.6, hit.distance - 0.3) : this.camDist;
+    let free = hit && hit.distance < this.camDist + 0.3 ? Math.max(0.6, hit.distance - 0.3) : this.camDist;
+    if (!this.swim && low < 0) free = Math.min(free, (LOOK_HEIGHT - CAMERA_CLEAR) / -Math.sin(low));
     this.boom = free < this.boom ? free : this.boom + (free - this.boom) * damp(4, dt);
     this.followPos.copy(head).addScaledVector(dir, this.boom);
     if (water) {
@@ -336,7 +349,13 @@ export class Player {
       water.confineCamera(this.followPos);
       this.followPos.y = y + (this.followPos.y - y) * this.swimCam;
     }
-    if (!this.swim && this.followPos.y < this.position.y + 0.25) this.followPos.y = this.position.y + 0.25;
+    if (!this.swim && this.followPos.y < this.position.y + CAMERA_CLEAR) this.followPos.y = this.position.y + CAMERA_CLEAR;
+    // the camera looks at the head; past its lowest place it turns up from there instead
+    const aim = this.aim.copy(head);
+    if (low > this.camPitch) {
+      const c = Math.cos(this.camPitch);
+      aim.set(-Math.sin(this.camYaw) * c, -Math.sin(this.camPitch), -Math.cos(this.camYaw) * c).multiplyScalar(this.boom).add(this.followPos);
+    }
 
     const rate = this.look.reducedMotion ? 6 : 1.4;
     this.shotMix = clamp(this.shotMix + (this.shotOn ? dt : -dt) * rate, 0, 1);
@@ -344,7 +363,7 @@ export class Player {
     if (this.shot && this.shotMix > 0) {
       const s = smooth(0, 1, this.shotMix);
       cam.position.lerpVectors(this.followPos, this.shot.position, s);
-      cam.lookAt(this.tmp.lerpVectors(head, this.shot.target, s));
+      cam.lookAt(this.tmp.lerpVectors(aim, this.shot.target, s));
       const fov = this.baseFov + ((this.shot.fov ?? this.baseFov) - this.baseFov) * s;
       if (Math.abs(cam.fov - fov) > 0.01) {
         cam.fov = fov;
@@ -352,7 +371,7 @@ export class Player {
       }
     } else {
       cam.position.copy(this.followPos);
-      cam.lookAt(head);
+      cam.lookAt(aim);
       if (cam.fov !== this.baseFov) {
         cam.fov = this.baseFov;
         cam.updateProjectionMatrix();

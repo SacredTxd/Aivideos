@@ -98,6 +98,7 @@ export function buildPowerHall(h: HallCtx): Zone {
     glass: new Routed(inn.glass, out.glass),
     slabs: new Routed(inn.slabs, out.slabs),
     pavers: new Routed(inn.pavers, out.pavers),
+    lamp: new Routed(inn.lamp, out.lamp),
     plates: new RoutedPlates(inn.plates, out.plates),
   };
   const placed = placeExhibits('power', ANCHORS, h, routed, colliders);

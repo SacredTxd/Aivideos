@@ -20,7 +20,7 @@ test('a welcome with a tick the first time, a shorter one on coming back, and th
   await expect(welcome).toBeVisible();
   await expect(welcome).toHaveClass(/is-first/);
   await expect(welcome).toContainText('Chinese medicine hall');
-  await expect(welcome).toContainText('1 of 10 places found');
+  await expect(welcome).toContainText('1 of 15 places found');
   await expect(welcome.locator('.arr-tick')).toBeVisible();
   expect((await save(page)).halls).toEqual(['tcm']);
   await expect(welcome).toBeHidden({ timeout: 20_000 });
@@ -33,7 +33,7 @@ test('a welcome with a tick the first time, a shorter one on coming back, and th
   // to another part and back: known by now, so the welcome is the short one
   await place(page, 0, 42.5, 0);
   await expect(welcome).toHaveClass(/is-first/);
-  await expect(welcome).toContainText('2 of 10 places found');
+  await expect(welcome).toContainText('2 of 15 places found');
   await place(page, -13.6, 25.7, -Math.PI / 2);
   await expect(welcome).toHaveClass(/is-again/, { timeout: 20_000 });
   await expect(welcome).toContainText('Back at the');

@@ -123,7 +123,7 @@ export interface CameraShot {
   fov?: number;
 }
 
-export type HallId = 'campus' | 'plane' | 'rocket' | 'ocean' | 'body' | 'chem' | 'light' | 'power' | 'fair' | 'mangrove' | 'tcm';
+export type HallId = 'campus' | 'plane' | 'rocket' | 'ocean' | 'body' | 'chem' | 'light' | 'power' | 'fair' | 'mangrove' | 'tcm' | 'main' | 'gate' | 'aqua' | 'hotel' | 'camp';
 export type ZoneId = Exclude<HallId, 'campus'>;
 
 /** A box on the map, in metres. The heights are optional, for places with more than one floor. */
@@ -175,6 +175,8 @@ export interface Atmosphere {
   background: number;
   /** up to three lamps */
   lamps: Lamp[];
+  /** strength of the reflections of the sky and of the light it sheds all round: 1 by day, close to nothing on a dark night */
+  env: number;
 }
 
 /**
@@ -198,6 +200,18 @@ export interface SwimWater {
   confine(position: THREE.Vector3, tilt: number): void;
   /** keep the camera in the water */
   confineCamera(position: THREE.Vector3): void;
+}
+
+/** Somebody comes to the student instead of waiting to be spoken to (see `Host.fetch`). */
+export interface Errand {
+  /** id of the character, whose place is in one of the museum's parts */
+  npc: string;
+  /** the way from their place to near the student, as (x, z) in metres, clear of walls; the last few metres to the student are added */
+  path: [number, number][];
+  /** what they say, one line at a time */
+  lines: string[];
+  /** called when they have finished talking */
+  done?(): void;
 }
 
 /** What the halls may ask of the game: the student, the camera and short notes. */
@@ -242,6 +256,19 @@ export interface Host {
   wear(bone: 'head' | 'chest', object: THREE.Object3D): void;
   /** a short note at the top of the screen */
   note(title: string, text: string): void;
+  /** the time in the centre: minutes since midnight, whether the night stations are open, and whether the hotel's beds are */
+  clock(): { day: number; minutes: number; night: boolean; bedtime: boolean };
+  /**
+   * Open something of the interface: a page of `src/pages` by its file name (a chart to press on, a reading, a
+   * full-screen activity), or a panel by its id ('designer', 'boards', 'map', 'clock').
+   */
+  open(page: string): void;
+  /** Go to bed: the screen darkens and it is the next morning. Only once the hotel's beds are open (`clock().bedtime`): before that it says so and returns false. */
+  sleep(): boolean;
+  /** put the student back at the start of the centre, where they first came in */
+  respawn(): void;
+  /** Someone runs up to the student, says something and goes back to their place. */
+  fetch(errand: Errand): void;
   /** true once a station has its stamp */
   stamped(stationId: string): boolean;
   /**
@@ -311,6 +338,8 @@ export interface Zone {
   campus: 'full' | 'lean' | 'far' | 'hidden' | ((view: ViewInfo) => 'full' | 'lean' | 'far' | 'hidden');
   /** the insides of the other parts are drawn only within this many metres while the student is here (left out: as far as each part says) */
   othersWithin?: number;
+  /** the hotel: where a student who stays out past midnight wakes up */
+  bed?: { x: number; z: number; yaw: number };
   /** where the path from the campus arrives; the grand tour quest sends the student here */
   entrance: { x: number; z: number };
   /** by station id: what each station's simulation drives, and its camera shot in world space */
@@ -318,6 +347,8 @@ export interface Zone {
   shots: Record<string, CameraShot>;
   npcs: NpcSpot[];
   finds?: FindSpot[];
+  /** lamp-posts on the part's open ground, each where its light hangs: at night the three nearest the student light the ground */
+  posts?: THREE.Vector3[];
   /** the challenge post of each mini-game played in this part; ids match MINIGAMES */
   minigames?: { id: string; position: THREE.Vector3 }[];
   /** things to use that are not stations: a lift, a hatch, a launch lever */
@@ -357,6 +388,10 @@ export interface World {
   spawn: { x: number; z: number; yaw: number };
   /** tone-mapping exposure; follows the atmosphere of where the student is */
   exposure: number;
+  /** set the time of day, in minutes since midnight: the sky, the light and the lamps follow */
+  setTime?(minutes: number): void;
+  /** where a student who stays out too late wakes up, if this world has a hotel */
+  bed?: { x: number; z: number; yaw: number } | null;
   bloom: { strength: number; threshold: number };
   zones: Zone[];
   /** the hall the student is in, or null on the campus */

@@ -6,8 +6,9 @@ import type { Input } from '../core/input';
 import { clamp, damp, lerpAngle } from '../core/math';
 import { QUALITY } from '../core/quality';
 import type { Engine, FrameInfo } from '../core/renderer';
-import type { CameraShot, Ctx, HallId, Host, Interactable, NpcSpot, Quality, QualityName, World } from '../core/types';
+import type { CameraShot, Ctx, Errand, HallId, Host, Interactable, NpcSpot, Quality, QualityName, World } from '../core/types';
 import type { MeshBVH } from 'three-mesh-bvh';
+import { BEDTIME, Clock, EARLY, LAST_CALL, LATE } from '../game/clock';
 import { MINIGAMES, QUESTS, type MiniGame } from '../game/data';
 import { currentStep, questStatus } from '../game/quests';
 import { completeStation, recordScore, report, talk, type Reward } from '../game/rules';
@@ -22,6 +23,7 @@ import { createRing, type StationRing } from '../stations/ring';
 import { SIMS } from '../stations/sims';
 import type { SimContext, StationSim } from '../stations/sims/types';
 import { markCheck, type Station } from '../stations/types';
+import { Runner } from './runner';
 
 export type Mode = 'explore' | 'dialogue' | 'station' | 'minigame' | 'menu';
 export type StationPhase = 'question' | 'try' | 'explain' | 'check' | 'stamp';
@@ -70,7 +72,7 @@ export interface Prompt {
   kind: Interactable['kind'];
   text: string;
   /** for a station: its number, name and whether it is done, to show beside the prompt */
-  station?: { number: number; title: string; done: boolean };
+  station?: { number: number; title: string; done: boolean; closed: boolean };
 }
 
 /** The student has walked into a part of the museum. */
@@ -114,7 +116,7 @@ export interface GameEvents extends Record<string, unknown> {
   station: StationRun | null;
   /** sent every frame while a mini-game is being played, and at each change of phase */
   minigame: MiniRun | null;
-  /** the player used something in the world that opens part of the interface: 'boards' = the leaderboard screen */
+  /** the player used something in the world that opens part of the interface: a panel by its id, or a page of src/pages by its file name */
   use: string;
   save: SaveData;
   quality: Quality;
@@ -123,6 +125,12 @@ export interface GameEvents extends Record<string, unknown> {
   note: { title: string; text: string };
   /** the student has come into a part of the museum from another one */
   arrive: Arrival;
+  /** the clock has moved on by a minute, or the night stations have opened or closed */
+  clock: Clock;
+  /** the screen goes dark behind these words, or clears again (null) */
+  dark: { title: string; text: string } | null;
+  /** the student is being taken somewhere: whatever is open on the screen closes */
+  taken: null;
   /** a figure the hall wants kept on screen, e.g. the depth, or null when there is none */
   gauge: { label: string; value: string } | null;
   /** true when the student starts to swim, false when they are back on land: the interface shows the rise and sink buttons */
@@ -143,6 +151,8 @@ export interface GameDeps {
   avatars: AvatarModule;
   stations: Station[];
   ctx: Ctx;
+  /** the time on the clock to start at, in minutes since midnight (tests and screenshots) */
+  startAt?: number;
 }
 
 interface Npc {
@@ -152,10 +162,18 @@ interface Npc {
   marker: THREE.Sprite;
   /** holds the character and the marker */
   group: THREE.Group;
+  /** the tag over their head, which goes with them */
+  tag: LabelAnchor;
+  /** set while they are away from their place on an errand */
+  runner: Runner | null;
 }
 
 /** the second line of the tag over the way into a part the student has been to */
 const VISITED = 'Visited';
+/** in place of the start button at a night station by day */
+const OPENS = 'Opens at 7 pm';
+/** how long the dark takes to come, how long it stays, in seconds */
+const DARK = { come: 1, stay: 2.4 };
 
 function markerTexture(glyph: string, colour: string): THREE.CanvasTexture {
   const c = document.createElement('canvas');
@@ -225,10 +243,20 @@ export class Game {
   /** a hall is holding the student still for a ride */
   private held = false;
   private lastGauge = '';
+  readonly clock: Clock;
+  /** the last whole minute told to the interface */
+  private lastMinute = -1;
+  private wasNight = false;
+  /** what the student has already been reminded of today */
+  private reminded = { bed: false, last: false };
+  /** the screen is dark: what happens meanwhile, once it is */
+  private dark: { t: number; then: (() => void) | null } | null = null;
 
   constructor(private d: GameDeps) {
     const { hall, store, avatars } = d;
     this.quality = d.ctx.quality;
+    this.clock = new Clock(d.startAt);
+    hall.setTime?.(this.clock.minutes);
     this.player = new Player(hall.collision, this.camera);
     this.player.teleport(hall.spawn.x, hall.spawn.z, hall.spawn.yaw);
 
@@ -248,9 +276,11 @@ export class Game {
       const group = new THREE.Group();
       group.add(avatar.object, marker);
       hall.layer(spot.hall ?? 'campus').add(group);
-      this.npcs.push({ spot, avatar, yaw: spot.yaw, marker, group });
-      this.interactables.push({ id: spot.id, kind: 'talk', position: spot.position, radius: 2.6, prompt: `Talk to ${spot.name}`, onInteract: () => this.talk(spot.id) });
-      this.anchors.push({ id: spot.id, kind: 'npc', hall: spot.hall ?? 'campus', title: spot.name, sub: spot.role, position: spot.position.clone().setY(spot.position.y + avatar.height + 0.1), range: 9, visible: () => this.shown(spot.hall ?? 'campus') });
+      const tag: LabelAnchor = { id: spot.id, kind: 'npc', hall: spot.hall ?? 'campus', title: spot.name, sub: spot.role, position: spot.position.clone().setY(spot.position.y + avatar.height + 0.1), range: 9, visible: () => this.shown(spot.hall ?? 'campus') };
+      this.anchors.push(tag);
+      const npc: Npc = { spot, avatar, yaw: spot.yaw, marker, group, tag, runner: null };
+      this.npcs.push(npc);
+      this.interactables.push({ id: spot.id, kind: 'talk', position: spot.position, radius: 2.6, prompt: `Talk to ${spot.name}`, enabled: () => !npc.runner, onInteract: () => this.talk(spot.id) });
     });
 
     // station rings
@@ -264,10 +294,10 @@ export class Game {
         kind: 'station',
         position: new THREE.Vector3(...s.position),
         radius: 2,
-        prompt: store.data.stamps[s.id] ? 'Do the station again' : 'Start the station',
+        prompt: this.stationPrompt(s),
         onInteract: () => this.beginStation(s.id),
       });
-      this.anchors.push({ id: s.id, kind: 'station', hall: s.hall, title: s.title, sub: store.data.stamps[s.id] ? 'Station complete' : 'Station', position: new THREE.Vector3(s.position[0], s.position[1] + 2.1, s.position[2]), range: 11, visible: () => this.shown(s.hall) });
+      this.anchors.push({ id: s.id, kind: 'station', hall: s.hall, title: s.title, sub: this.stationSub(s), position: new THREE.Vector3(s.position[0], s.position[1] + 2.1, s.position[2]), range: 11, visible: () => this.shown(s.hall) });
     }
 
     // herbs to find and gateways to visit
@@ -294,7 +324,7 @@ export class Game {
     // mini-games: a challenge post beside each experiment, open once its station is stamped
     for (const m of hall.minigames) {
       const def = MINIGAMES.find((g) => g.id === m.id);
-      if (!def || !MINI_SIMS[m.id]) continue;
+      if (!def || !(MINI_SIMS[m.id] || def.page)) continue;
       this.interactables.push({ id: `game:${m.id}`, kind: 'game', position: m.position, radius: 2, prompt: `Play ${def.title}`, onInteract: () => this.beginMini(m.id) });
       this.anchors.push({ id: `game:${m.id}`, kind: 'game', title: def.title, sub: '', position: m.position.clone().setY(2.3), range: 11, visible: () => true });
     }
@@ -303,10 +333,11 @@ export class Game {
       this.anchors.push({ id: 'leaderboard', kind: 'board', title: 'Leaderboard', position: hall.leaderboard.clone().setY(2.7), range: 12, visible: () => true });
     }
     this.refreshGames();
+    this.refreshHours();
 
     hall.attach(this.host());
     d.input.on('interact', () => this.interact());
-    d.input.on('jump', () => this.mode === 'explore' && this.player.jump());
+    d.input.on('jump', () => this.mode === 'explore' && !this.dark && this.player.jump());
     this.applySettings();
     this.refreshMarkers();
   }
@@ -320,6 +351,30 @@ export class Game {
   private shown(hall: HallId): boolean {
     const layer = this.d.hall.layer(hall);
     return layer.visible && (layer.parent?.visible ?? true);
+  }
+
+  /** What the button at a station says. */
+  private stationPrompt(s: Station): string {
+    if (!this.clock.open(s.hours)) return OPENS;
+    return this.d.store.data.stamps[s.id] ? 'Do the station again' : 'Start the station';
+  }
+  private stationSub(s: Station): string {
+    if (!this.clock.open(s.hours)) return OPENS;
+    return this.d.store.data.stamps[s.id] ? 'Station complete' : 'Station';
+  }
+  /** A station's ring, button and tag, after its stamp or the time of day has changed. */
+  private refreshStation(s: Station): void {
+    const ring = this.rings.get(s.id);
+    ring?.setComplete(!!this.d.store.data.stamps[s.id]);
+    ring?.setOpen(this.clock.open(s.hours));
+    const it = this.interactables.find((x) => x.id === s.id);
+    if (it) it.prompt = this.stationPrompt(s);
+    const tag = this.anchors.find((a) => a.id === s.id);
+    if (tag) tag.sub = this.stationSub(s);
+  }
+  /** The night stations open in the evening and close in the morning. */
+  private refreshHours(): void {
+    for (const s of this.stations) if (s.hours) this.refreshStation(s);
   }
 
   /** What the halls may ask of the game. */
@@ -344,6 +399,11 @@ export class Game {
         }
       },
       note: (title, text) => this.events.emit('note', { title, text }),
+      clock: () => ({ day: this.clock.day, minutes: this.clock.minutes, night: this.clock.night, bedtime: this.clock.bedtime }),
+      open: (page) => this.events.emit('use', page),
+      sleep: () => this.sleep(),
+      respawn: () => this.respawn(),
+      fetch: (errand) => this.fetch(errand),
       stamped: (id) => !!this.d.store.data.stamps[id],
       did: (id) => this.give(report(this.d.store.data, { kind: 'visit', id })),
       sound: (name) => this.events.emit('sound', name),
@@ -399,14 +459,7 @@ export class Game {
     const { store, hall } = this.d;
     const save = store.data;
     this.avatar.setLook(save.look ?? DEFAULT_LOOK);
-    for (const s of this.stations) {
-      const done = !!save.stamps[s.id];
-      this.rings.get(s.id)?.setComplete(done);
-      const it = this.interactables.find((x) => x.id === s.id);
-      if (it) it.prompt = done ? 'Do the station again' : 'Start the station';
-      const tag = this.anchors.find((a) => a.id === s.id);
-      if (tag) tag.sub = done ? 'Station complete' : 'Station';
-    }
+    for (const s of this.stations) this.refreshStation(s);
     this.readFound();
     for (const h of hall.finds) {
       const it = this.interactables.find((x) => x.id === h.id);
@@ -517,7 +570,7 @@ export class Game {
   /* ------------------------------------------------------------------ interacting */
 
   interact(): void {
-    if (this.mode === 'explore' && this.nearest && !this.nearest.auto) this.nearest.onInteract();
+    if (this.mode === 'explore' && !this.dark && this.nearest && !this.nearest.auto) this.nearest.onInteract();
   }
 
   private give(rewards: Reward[]): void {
@@ -558,10 +611,15 @@ export class Game {
     if (this.mode !== 'explore') return;
     const r = talk(this.d.store.data, characterId);
     this.pendingRewards = r.rewards;
-    this.dialogue = { characterId, name: r.name, role: r.role, lines: r.lines, index: 0 };
     this.d.store.save();
+    this.say({ characterId, name: r.name, role: r.role, lines: r.lines, index: 0 });
+  }
+
+  /** Open a chat with somebody. */
+  private say(chat: DialogueState): void {
+    this.dialogue = chat;
     this.setMode('dialogue');
-    this.chatWith = this.npcs.find((n) => n.spot.id === characterId) ?? null;
+    this.chatWith = this.npcs.find((n) => n.spot.id === chat.characterId) ?? null;
     const shot = this.chatWith && this.chatShot(this.chatWith);
     if (shot) this.player.setShot(shot);
     this.events.emit('dialogue', this.dialogue);
@@ -605,6 +663,7 @@ export class Game {
   endDialogue(): void {
     if (!this.dialogue) return;
     this.dialogue = null;
+    const errand = this.chatWith?.runner;
     this.chatWith = null;
     this.player.setShot(null);
     this.events.emit('dialogue', null);
@@ -612,6 +671,10 @@ export class Game {
     const r = this.pendingRewards;
     this.pendingRewards = [];
     this.give(r);
+    if (errand?.state === 'talk') {
+      errand.leave();
+      errand.errand.done?.();
+    }
   }
 
   /** '!' when a character has a quest to give, '?' when one can be handed in. */
@@ -634,7 +697,9 @@ export class Game {
 
   beginStation(id: string): void {
     const station = this.d.stations.find((s) => s.id === id);
-    if (!station || this.mode !== 'explore') return;
+    if (!station || this.mode !== 'explore' || this.dark) return;
+    // a night station by day: the clock's panel says when it opens, and lets the afternoon pass
+    if (!this.clock.open(station.hours)) return void this.events.emit('use', 'clock');
     const make = SIMS[station.sim];
     const sim = make ? make(this.simContext(station)) : null;
     this.run = { station, phase: 'question', sim, checkIndex: 0, attempts: station.checks.map(() => 0), right: station.checks.map(() => false), rewards: [], repeat: !!this.d.store.data.stamps[id] };
@@ -703,11 +768,7 @@ export class Game {
     const firstTry = r.attempts.filter((a) => a === 1).length;
     const rewards = completeStation(this.d.store.data, r.station.id, firstTry);
     this.d.store.save();
-    this.rings.get(r.station.id)?.setComplete(true);
-    const it = this.interactables.find((x) => x.id === r.station.id);
-    if (it) it.prompt = 'Do the station again';
-    const tag = this.anchors.find((a) => a.id === r.station.id);
-    if (tag) tag.sub = 'Station complete';
+    this.refreshStation(r.station);
     this.refreshMarkers();
     this.refreshGames();
     this.run = { ...r, phase: 'stamp', rewards };
@@ -734,12 +795,13 @@ export class Game {
     const game = MINIGAMES.find((g) => g.id === id);
     const make = MINI_SIMS[id];
     const spot = this.d.hall.minigames.find((m) => m.id === id);
-    if (!game || !make || !spot || this.mode !== 'explore') return;
+    if (!game || !(make || game.page) || !spot || this.mode !== 'explore' || this.dark) return;
     const station = this.d.stations.find((s) => s.id === game.requires);
     if (!station || (!game.open && !this.d.store.data.stamps[game.requires])) {
       this.events.emit('note', { title: game.title, text: station ? 'Get the stamp at the station beside it first.' : 'This game is not open yet.' });
       return;
     }
+    if (game.page) return void this.events.emit('use', game.page);
     const sim = make(this.simContext(station), seed);
     this.mini = { game, phase: 'intro', sim, score: 0, before: this.d.store.data.scores[id] ?? 0, rewards: [] };
     this.setMode('minigame');
@@ -776,6 +838,19 @@ export class Game {
     m.sim.start(how);
     this.mini = { ...m, phase: 'play', how };
     this.events.emit('minigame', this.mini);
+  }
+
+  /** The score of a game played on a page of its own (see MiniGame.page): kept, and rewarded, like any other. */
+  scorePage(id: string, score: number): { best: number; rewards: Reward[] } {
+    const { store } = this.d;
+    const rewards = recordScore(store.data, id, score);
+    if (score > 0) rewards.push(...report(store.data, { kind: 'visit', id: `mini-${id}` }));
+    this.give(rewards);
+    return { best: store.data.scores[id] ?? 0, rewards };
+  }
+  /** Something done on a page that a quest may be waiting for (see Host.did). */
+  didOnPage(id: string): void {
+    this.give(report(this.d.store.data, { kind: 'visit', id }));
   }
 
   private finishMini(): void {
@@ -816,6 +891,119 @@ export class Game {
     this.setMode('explore');
   }
 
+  /* ------------------------------------------------------------------ night and morning */
+
+  /** The clock runs while the student walks about. It stands still in the water, on a ride and while someone is fetching them. */
+  private tellTime(dt: number): void {
+    const { hall } = this.d;
+    const c = this.clock;
+    const free = this.mode === 'explore' && !this.dark && !this.held && !this.player.seat && !this.player.swim && !this.npcs.some((n) => n.runner && n.runner.state !== 'back');
+    if (free) c.tick(dt);
+    hall.setTime?.(c.minutes);
+    const minute = Math.floor(c.minutes);
+    if (c.night !== this.wasNight) {
+      this.wasNight = c.night;
+      this.refreshHours();
+      if (c.night) this.events.emit('note', { title: 'Evening', text: 'The night stations at the camp are open until midnight.' });
+    }
+    if (minute !== this.lastMinute) {
+      this.lastMinute = minute;
+      this.events.emit('clock', c);
+    }
+    if (!free) return;
+    if (c.minutes >= BEDTIME && !this.reminded.bed && hall.bed) {
+      this.reminded.bed = true;
+      this.events.emit('note', { title: '8 pm', text: 'The beds at the hotel are made. Be in one before midnight.' });
+    }
+    if (c.minutes >= LAST_CALL && !this.reminded.last && hall.bed) {
+      this.reminded.last = true;
+      this.events.emit('note', { title: '11 pm', text: 'One hour left before midnight. Time to walk to the hotel and find a bed.' });
+      this.events.emit('sound', 'bell');
+    }
+    if (c.over && this.player.grounded) this.nodOff();
+  }
+
+  /** Let the afternoon pass (from the clock's panel). */
+  waitForEvening(): void {
+    this.clock.toEvening();
+  }
+
+  private fade(title: string, text: string, then: () => void): void {
+    if (this.dark) return;
+    this.dark = { t: 0, then };
+    this.player.frozen = true;
+    this.player.walkTo(null);
+    this.events.emit('dark', { title, text });
+  }
+  private wake(at: number): void {
+    this.clock.wake(at);
+    this.reminded = { bed: false, last: false };
+    const b = this.d.hall.bed ?? this.d.hall.spawn;
+    this.player.teleport(b.x, b.z, b.yaw);
+  }
+
+  /** To bed. False, with a word about when, before the beds are open. */
+  private sleep(): boolean {
+    if (!this.clock.bedtime) {
+      this.events.emit('note', { title: 'Not yet', text: 'The beds are for the night. They are made up from 8 pm.' });
+      return false;
+    }
+    this.fade('Good night', `Day ${this.clock.day} at the science centre`, () => {
+      this.wake(EARLY);
+      this.give(report(this.d.store.data, { kind: 'visit', id: 'slept' }));
+    });
+    return true;
+  }
+  /** Midnight, and not in bed: they are found asleep on their feet and carried to the hotel. */
+  private nodOff(): void {
+    this.fade('You fell asleep on your feet', 'Someone from the hotel found you just after midnight and carried you in. You slept late.', () => this.wake(LATE));
+  }
+
+  /** Back to where everybody first comes in. */
+  respawn(): void {
+    this.events.emit('taken', null);
+    if (this.run) this.leaveStation();
+    if (this.mini) this.leaveMini();
+    if (this.dialogue) this.endDialogue();
+    this.held = false;
+    this.player.seat = null;
+    this.player.kinematic = false;
+    this.player.setShot(null);
+    if (this.mode === 'explore') this.player.frozen = !!this.dark;
+    const { x, z, yaw } = this.d.hall.spawn;
+    this.player.teleport(x, z, yaw);
+  }
+
+  private readonly down = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+  /** The height of the ground at a spot, looking down from just above a given height. */
+  private floorAt(x: number, z: number, y: number): number {
+    const bvh = (this.d.hall.collision.geometry as THREE.BufferGeometry & { boundsTree?: MeshBVH }).boundsTree;
+    this.down.origin.set(x, y + 1, z);
+    const hit = bvh?.raycastFirst(this.down, THREE.DoubleSide);
+    return hit && hit.distance < 3 ? hit.point.y : y;
+  }
+
+  /** Somebody comes to the student (see Host.fetch). */
+  fetch(errand: Errand): void {
+    const n = this.npcs.find((x) => x.spot.id === errand.npc);
+    if (!n || n.runner) return;
+    n.runner = new Runner(errand, n.spot.position, n.spot.yaw, (x, z, y) => this.floorAt(x, z, y));
+  }
+  private runErrand(n: Npc, dt: number): void {
+    const r = n.runner!;
+    r.step(dt, this.player.position);
+    n.yaw = r.yaw;
+    n.tag.position.copy(n.spot.position).setY(n.spot.position.y + n.avatar.height + 0.1);
+    n.marker.position.x = n.spot.position.x;
+    n.marker.position.z = n.spot.position.z;
+    n.avatar.object.position.copy(n.spot.position);
+    if (r.state === 'wait' && this.mode === 'explore' && !this.dark && this.player.grounded) {
+      r.state = 'talk';
+      this.pendingRewards = [];
+      this.say({ characterId: n.spot.id, name: n.spot.name, role: n.spot.role, lines: r.errand.lines, index: 0 });
+    } else if (r.state === 'home') n.runner = null;
+  }
+
   /* ------------------------------------------------------------------ the frame */
 
   /** Advance the game by dt seconds (already capped by the caller). */
@@ -824,8 +1012,23 @@ export class Game {
     this.time += dt;
     ctx.time.value = this.time;
     const frame = input.frame();
+    if (this.dark) {
+      const k = this.dark;
+      k.t += dt;
+      if (k.t >= DARK.come && k.then) {
+        const then = k.then;
+        k.then = null;
+        then();
+      }
+      if (k.t >= DARK.come + DARK.stay) {
+        this.dark = null;
+        this.events.emit('dark', null);
+        this.player.frozen = this.mode !== 'explore' || this.held;
+      }
+    }
+    this.tellTime(dt);
 
-    if (this.mode === 'explore' && frame.tap) {
+    if (this.mode === 'explore' && !this.dark && frame.tap) {
       const r = this.d.canvas.getBoundingClientRect();
       const p = this.player.groundAt(((frame.tap.x - r.left) / r.width) * 2 - 1, -((frame.tap.y - r.top) / r.height) * 2 + 1);
       if (p) this.player.walkTo(p);
@@ -897,6 +1100,7 @@ export class Game {
     const npcReach = this.quality.name === 'low' ? 20 : 70;
     this.npcSphere.radius = this.quality.shadows ? 3 : 1.3;
     for (const n of this.npcs) {
+      if (n.runner) this.runErrand(n, dt);
       const dx = pos.x - n.spot.position.x;
       const dz = pos.z - n.spot.position.z;
       this.npcSphere.center.copy(n.spot.position).setY(n.spot.position.y + 0.9);
@@ -905,10 +1109,11 @@ export class Game {
       // someone busy with a movement stops only for a player who has come right up to them, and never during a mini-game
       const pose = this.dialogue?.characterId !== n.spot.id && (this.mode === 'minigame' || dx * dx + dz * dz > 9) ? (n.spot.pose?.() ?? null) : null;
       const near = !pose && dx * dx + dz * dz < 25;
-      n.yaw = lerpAngle(n.yaw, near ? Math.atan2(dx, dz) : n.spot.yaw, damp(4, dt));
+      const striding = n.runner?.speed ?? 0;
+      if (!n.runner || n.runner.state === 'talk') n.yaw = lerpAngle(n.yaw, near ? Math.atan2(dx, dz) : n.spot.yaw, damp(4, dt));
       n.avatar.object.rotation.y = n.yaw;
       const speaking = this.dialogue?.characterId === n.spot.id;
-      n.avatar.update(dt, { speed: 0, grounded: true, talking: speaking, waving: near && !speaking && n.marker.visible && this.mode === 'explore', pose, distant: dx * dx + dz * dz > 26 * 26 });
+      n.avatar.update(dt, { speed: striding, grounded: true, talking: speaking, waving: !striding && near && !speaking && n.marker.visible && this.mode === 'explore', pose, distant: dx * dx + dz * dz > 26 * 26 });
       // the marker sits above the head, or above the name tag when one is showing
       let up = 0.45;
       if (this.tagClearance && this.mode === 'explore') {
@@ -939,7 +1144,7 @@ export class Game {
     // nearest thing to interact with
     let best: Interactable | null = null;
     let bestD = Infinity;
-    if (this.mode === 'explore')
+    if (this.mode === 'explore' && !this.dark)
       for (const it of this.interactables) {
         if (it.enabled && !it.enabled()) continue;
         // things on another floor are out of reach
@@ -959,7 +1164,7 @@ export class Game {
       this.nearest = best;
       this.lastPrompt = best?.prompt ?? '';
       const s = best?.kind === 'station' ? this.stations.find((x) => x.id === best.id) : undefined;
-      this.events.emit('prompt', best ? { id: best.id, kind: best.kind, text: best.prompt, station: s && { number: s.number, title: s.title, done: !!this.d.store.data.stamps[s.id] } } : null);
+      this.events.emit('prompt', best ? { id: best.id, kind: best.kind, text: best.prompt, station: s && { number: s.number, title: s.title, done: !!this.d.store.data.stamps[s.id], closed: !this.clock.open(s.hours) } } : null);
     }
 
     // a game with the student's own character in its picture has the scene to itself: no rings shine through it

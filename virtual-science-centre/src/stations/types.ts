@@ -22,7 +22,7 @@ export const CheckSchema = z.discriminatedUnion('kind', [
 export const StationSchema = z
   .object({
     id: z.string().regex(/^[a-z]+(-[a-z0-9]+)+$/),
-    hall: z.enum(['campus', 'plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm']),
+    hall: z.enum(['campus', 'plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm', 'main', 'gate', 'aqua', 'hotel', 'camp']),
     /** the station's number in its hall, as in the build brief; sets the order in the passport */
     number: z.number().int().min(1),
     /** the why question */
@@ -39,6 +39,8 @@ export const StationSchema = z
       )
       .min(1),
     enrichment: z.boolean().optional(),
+    /** open only by day or only by night; open all the time if left out (src/game/clock.ts has the hours) */
+    hours: z.enum(['day', 'night']).optional(),
     /** key of a simulation module in src/stations/sims */
     sim: z.string().min(1),
     /** one line telling the student what to do in the world */

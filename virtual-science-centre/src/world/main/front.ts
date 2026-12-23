@@ -1,17 +1,17 @@
-// The entrance building's front (glass, stone wings, a dark band with the name, a timber canopy and a dome)
-// and the map totem on the forecourt.
+// The main building's outside: glass, stone wings, a dark band with the name, a timber canopy and a dome.
 import * as THREE from 'three';
-import { boxCollider, cylinderCollider, place } from '../../../core/geo';
-import { LAYOUT } from '../layout';
-import type { Kit } from './kit';
-import { signQuad, type Patch } from './signs';
+import { boxCollider, cylinderCollider, place } from '../../core/geo';
+import { rng } from '../../core/math';
+import { drawLettering } from '../campus/base/signs';
+import { LAYOUT } from '../campus/layout';
+import type { Batches } from '../hall';
 
 const CHARCOAL = 0x30353c;
 const DARK_STEEL = 0x262a30;
 const GALV = 0xaab1b7;
 const TEAK = 0xb07d49;
 
-export function buildBuilding(k: Kit, sign: { lettering: Patch; mapNorth: Patch; mapSouth: Patch }): void {
+export function buildFront(k: Batches, colliders: THREE.BufferGeometry[]): void {
   const { x: bx, front: F, width, depth, height } = LAYOUT.building;
   const x0 = bx - width / 2;
   const x1 = bx + width / 2;
@@ -19,7 +19,7 @@ export function buildBuilding(k: Kit, sign: { lettering: Patch; mapNorth: Patch;
   const gx0 = bx - 8.5;
   const gx1 = bx + 8.5;
   const bandY = 7.4;
-  const R = k.rnd;
+  const R = rng(20261222);
 
   /* ---- wings: stone panels over a darker core, so the joints read as shadow lines ---- */
   for (const s of [-1, 1]) {
@@ -59,7 +59,7 @@ export function buildBuilding(k: Kit, sign: { lettering: Patch; mapNorth: Patch;
   /* ---- dark band along the top, with the name ---- */
   k.paint.box(width + 0.7, height - bandY, depth + 0.7, bx, (bandY + height) / 2, (back + F) / 2, CHARCOAL);
   for (const y of [bandY + 0.03, height - 0.03]) k.steel.box(width + 0.74, 0.06, 0.04, bx, y, F + 0.36, GALV);
-  signQuad(k.signs, sign.lettering, 11.2, 0.875, bx, (bandY + height) / 2, F + 0.365, 0);
+  k.plates.add(11.2, 0.875, [bx, (bandY + height) / 2, F + 0.365], drawLettering, { px: 180 });
 
   /* ---- canopy: timber slats in a steel frame on four slim columns ---- */
   const cy = 4.62;
@@ -72,7 +72,7 @@ export function buildBuilding(k: Kit, sign: { lettering: Patch; mapNorth: Patch;
   for (const x of [-5.8, -1.95, 1.95, 5.8]) {
     k.steel.cyl(0.065, 0.065, cy, bx + x, 0, F + cd - 0.2, DARK_STEEL, 10);
     k.steel.cyl(0.12, 0.14, 0.05, bx + x, 0, F + cd - 0.2, DARK_STEEL, 10);
-    k.colliders.push(cylinderCollider(bx + x, F + cd - 0.2, 0.12, cy));
+    colliders.push(cylinderCollider(bx + x, F + cd - 0.2, 0.12, cy));
   }
 
   /* ---- roof: a small observatory dome and plant screens ---- */
@@ -84,14 +84,5 @@ export function buildBuilding(k: Kit, sign: { lettering: Patch; mapNorth: Patch;
   k.paint.add(place(new THREE.BoxGeometry(0.75, 0.06, 2.6), dx, height + 0.8 + 2.2, dz + 1.05, 0.55, 0, 0), 0x3a4048);
   k.paint.box(5, 1.1, 3, bx - 9.5, height + 0.55, F - 7, 0x8c9096);
 
-  k.colliders.push(boxCollider(bx, height / 2, (back + F) / 2, width, height, depth));
-
-  /* ---- map totem ---- */
-  const { x: tx, z: tz } = LAYOUT.totem;
-  k.stone.box(1.5, 0.1, 0.44, tx, 0.05, tz, 0x8f8b85);
-  k.paint.box(1.25, 2.4, 0.2, tx, 1.3, tz, 0x23303c);
-  k.paint.box(1.25, 0.07, 0.2, tx, 2.535, tz, 0xe2a91a);
-  signQuad(k.signs, sign.mapSouth, 1.06, 1.49, tx, 1.52, tz - 0.102, Math.PI);
-  signQuad(k.signs, sign.mapNorth, 1.06, 1.49, tx, 1.52, tz + 0.102, 0);
-  k.colliders.push(boxCollider(tx, 1.2, tz, 1.4, 2.4, 0.3));
+  colliders.push(boxCollider(bx, height / 2, (back + F) / 2, width, height, depth));
 }

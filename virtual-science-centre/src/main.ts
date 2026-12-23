@@ -23,7 +23,7 @@ async function boot(saved: unknown): Promise<void> {
   // for testing only: ?q=low|medium|high  ?world=grey  ?avatar=stub  ?ui=basic  ?pose=x,z,yaw,camYaw,camPitch,camDist
   // ?manual=1 (the test steps the game itself)  ?fresh=1 (ignore saved progress)  ?skip=1 (no start screen)
   // ?account=fake (sign-in that lives in memory, with a made-up class TEST42)  ?intro=1 (show the start screen even with ?manual)
-  // ?teacher=1 (open the teacher page first)
+  // ?teacher=1 (open the teacher page first)  ?time=20.5 (start at half past eight in the evening)
   // ?api=http://127.0.0.1:8787 (a sign-in service on this computer; ignored unless the page itself is served from this computer)
   const qs = new URLSearchParams(location.search);
   const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -61,7 +61,9 @@ async function boot(saved: unknown): Promise<void> {
 
   const hall = world.buildWorld(ctx);
   const input = new Input(canvas, document.getElementById('stick'));
-  const game = new Game({ canvas, engine, input, store, hall, avatars, stations: loadStations(), ctx });
+  const hour = Number(qs.get('time') || NaN);
+  const startAt = hour >= 0 && hour < 24 ? hour * 60 : undefined;
+  const game = new Game({ canvas, engine, input, store, hall, avatars, stations: loadStations(), ctx, startAt });
   game.setQuality(first);
 
   // sign-in: the service's address is fixed when the site is built (VITE_API_URL). A page served from this

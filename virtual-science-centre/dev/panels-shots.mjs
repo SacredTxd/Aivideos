@@ -329,11 +329,10 @@ async function shoot(name, size) {
     await page.locator('[data-test=set-reset-cancel]').click();
     await page.locator('[data-test=panel-close]').click();
     await shot('start-returning');
-    await page.locator('[data-test=start-designer]').click();
+    await page.locator('[data-test=start-go]').click();
     await page.waitForTimeout(2500);
     await shot('designer');
     await page.locator('[data-test=look-done]').click();
-    await page.locator('[data-test=start-go]').click();
     await page.waitForTimeout(1500);
     await page.keyboard.press('Escape');
     await panelShot('menu');

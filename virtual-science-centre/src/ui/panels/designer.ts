@@ -1,5 +1,6 @@
 // Character designer: pick skin, hair, headwear, glasses, outfit and colours, and see each change at once on the
 // student's own character. The camera steps round to the front and the character can be turned by dragging.
+// Every student makes their character once, before they first go in; after that the mirror in the main building opens it.
 import * as THREE from 'three';
 import type { CameraShot } from '../../core/types';
 import { DEFAULT_LOOK, type Look, type LookOption } from '../../player/avatarTypes';
@@ -37,7 +38,12 @@ export function register(shell: UiShell, { game, store, avatars }: UiDeps): void
   shell.register('designer', {
     title: 'Design your character',
     seeThrough: true,
+    // the first time there is no way round it: the only way out is the button at its foot
+    get locked() {
+      return !store.data.look;
+    },
     render(body) {
+      const first = !store.data.look;
       let look = tidy(store.data.look ?? DEFAULT_LOOK);
       const player = game.player;
       const groups = h('div', { class: 'vsc-look-groups' });
@@ -83,13 +89,22 @@ export function register(shell: UiShell, { game, store, avatars }: UiDeps): void
         apply(next);
       };
 
+      // the choice is kept even when nothing was changed, so the question is asked once only
+      const done = (): void => {
+        game.setLook(look);
+        shell.close();
+      };
+
       body.append(
         h(
           'div',
           { class: 'vsc-look' },
+          first
+            ? h('div', { class: 'vsc-look-first', attrs: { 'data-test': 'look-first' } }, h('span', { class: 'vsc-eyebrow', text: 'Before you go in' }), h('h2', { class: 'vsc-display', text: 'Make your character' }), h('p', { class: 'vsc-muted', text: 'This is you in the science centre. You can change it later at the mirror in the main building.' }))
+            : null,
           h('p', { class: 'vsc-muted vsc-look-hint', text: 'Drag the view to turn your character round.' }),
           groups,
-          h('div', { class: 'vsc-panel-foot vsc-look-foot' }, button('Surprise me', { icon: ICON.shuffle, test: 'look-surprise', on: surprise }), button('Done', { kind: 'primary', icon: ICON.tick, test: 'look-done', autofocus: true, on: () => shell.close() })),
+          h('div', { class: 'vsc-panel-foot vsc-look-foot' }, button('Surprise me', { icon: ICON.shuffle, test: 'look-surprise', on: surprise }), button(first ? 'Go in' : 'Done', { kind: 'primary', icon: ICON.tick, test: 'look-done', autofocus: true, on: done })),
         ),
       );
 

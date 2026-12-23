@@ -1,5 +1,6 @@
 // Keyboard, mouse and touch, folded into one small state the player controller reads each frame.
-// Laptop: W A S D or arrows to move, Shift to run, Space to jump, drag to look, wheel to zoom, click the ground to walk there.
+// Laptop: W A S D or arrows to move, Shift to run, Space to jump, drag to look (or Q and R to turn), wheel to zoom,
+// click the ground to walk there.
 // Touch: left thumb joystick, drag elsewhere to look, pinch to zoom, tap the ground to walk there.
 // Swimming adds Space to rise and C to sink; on touch the interface shows a button for each (see setRise).
 import { clamp } from './math';
@@ -15,6 +16,8 @@ export interface InputFrame {
   /** look movement since the last frame, in CSS pixels */
   lookX: number;
   lookY: number;
+  /** the view turned with the keys: Q (-1, left) or R (1, right), for as long as the key is held */
+  turn: number;
   /** zoom steps since the last frame (positive = further away) */
   zoom: number;
   /** a tap or click on the scene since the last frame, in canvas client coordinates */
@@ -93,6 +96,7 @@ export class Input {
       run: on && (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(this.stick.x, this.stick.y) > 0.92),
       lookX: this.lookX,
       lookY: this.lookY,
+      turn: on ? (k.has('KeyR') ? 1 : 0) - (k.has('KeyQ') ? 1 : 0) : 0,
       zoom: this.zoom,
       tap: on ? this.tap : null,
       rise: on ? clamp((k.has('Space') ? 1 : 0) - (k.has('KeyC') ? 1 : 0) + this.lift, -1, 1) : 0,
@@ -105,14 +109,15 @@ export class Input {
   private onKeyDown = (e: KeyboardEvent): void => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const el = document.activeElement as HTMLElement | null;
-    const typing = !!el && /INPUT|TEXTAREA|SELECT/.test(el.tagName);
+    const typing = !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
     if (typing) return;
     // these keys work even while a panel is open, so a panel can be closed from the keyboard
     if (e.code === 'Escape') { this.emit('menu'); return; }
     if (e.code === 'F3') { e.preventDefault(); this.emit('perf'); return; }
     if (e.code === 'Tab') { e.preventDefault(); this.emit('passport'); return; }
     if (!this.enabled) return;
-    const onButton = !!el && /BUTTON|SUMMARY|A/.test(el.tagName);
+    // a button reached with the keyboard keeps Space and Enter for itself; one that was clicked gives them back (see createShell)
+    const onButton = !!el && /^(BUTTON|SUMMARY|A)$/.test(el.tagName);
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && !(onButton && e.code === 'Space')) e.preventDefault();
     if (e.repeat) return;
     this.keys.add(e.code);

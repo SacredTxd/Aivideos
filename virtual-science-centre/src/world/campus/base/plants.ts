@@ -49,6 +49,9 @@ export function hedge(k: Kit, x0: number, z0: number, x1: number, z1: number, h 
   if (collide) k.colliders.push(boxCollider(cx, 1, cz, alongX ? len : w, 2, alongX ? w : len));
 }
 
+/** the opening the students come in by, in the campus's south-east corner */
+const IN = { minZ: 30.4, maxZ: 34 };
+
 function hedges(k: Kit): void {
   const e = 0.6; // hedge centre line, just outside the walkable edge
   const bd = L.building;
@@ -63,20 +66,25 @@ function hedges(k: Kit): void {
   for (const s of [-1, 1]) {
     const x = s * (B.maxX + e);
     hedge(k, x, B.minZ - e, x, -2.65);
-    hedge(k, x, 4.65, x, B.maxZ + e);
+    if (s < 0) hedge(k, x, 4.65, x, B.maxZ + e);
+    else hedge(k, x, 4.65, x, IN.minZ - 0.1);
     for (const z of [-2.65, 4.65]) hedge(k, s * 36.6, z, x + s * 0.5, z, 1.38, 1.0, true);
   }
   // south
   hedge(k, B.minX - e, B.maxZ + e, -3.65, B.maxZ + e);
   hedge(k, 3.65, B.maxZ + e, B.maxX + e, B.maxZ + e);
-  for (const s of [-1, 1]) hedge(k, s * 3.65, 32.6, s * 3.65, B.maxZ + e + 0.5, 1.38, 1.0, true);
+  for (const s of [-1, 1]) hedge(k, s * 3.65, s < 0 ? 32.6 : 33.9, s * 3.65, B.maxZ + e + 0.5, 1.38, 1.0, true);
 
   // tall unseen walls keep the player inside
   const wall = (x: number, z: number, w: number, d: number) => k.colliders.push(boxCollider(x, 2, z, w, 4, d));
   // (open where the paths run on to the halls; each hall closes its own ground)
   for (const x of [B.minX - 0.5, B.maxX + 0.5]) {
     wall(x, (B.minZ - 1 - 2.65) / 2, 1, -2.65 - (B.minZ - 1));
-    wall(x, (4.65 + B.maxZ + 1) / 2, 1, B.maxZ + 1 - 4.65);
+    if (x < 0) wall(x, (4.65 + B.maxZ + 1) / 2, 1, B.maxZ + 1 - 4.65);
+    else {
+      wall(x, (4.65 + IN.minZ) / 2, 1, IN.minZ - 4.65);
+      wall(x, (IN.maxZ + B.maxZ + 1) / 2, 1, B.maxZ + 1 - IN.maxZ);
+    }
   }
   for (const s of [-1, 1]) wall(s * (3.65 + B.maxX + 1) / 2, B.maxZ + 0.5, B.maxX + 1 - 3.65, 1);
   // north: from each corner to the opening, and from the opening to the building
@@ -370,7 +378,7 @@ function lawn(x: number, z: number): boolean {
   if (Math.abs(x) < L.mainPath.maxX + 0.15 && z > 0) return false;
   // the two paths north to the concourse (which is the hall check's business, like the avenue)
   if (L.north.paths.some((r) => inRect(r, x, z, 0.15))) return false;
-  if (inRect(L.courtPath, x, z, 0.15)) return false;
+  if (inRect(L.courtPath, x, z, 0.15) || inRect(L.southWalk, x, z, 0.15)) return false;
   // the promenade runs on through the hedge to the hangar and the dock
   if (z > L.promenade.minZ - 0.15 && z < L.promenade.maxZ + 0.15 && Math.abs(x) < 39.5) return false;
   if (x > L.garden.maxX - 0.2 && x < L.playground.minX + 0.2 && Math.abs(z - L.linkZ) < 1.35) return false;
@@ -433,7 +441,7 @@ export function buildPlants(k: Kit): void {
   hedges(k);
 
   // rain trees shade the lawns; none stands over the garden or the playground
-  for (const [x, z, s] of [[-31, -10.5, 1], [31.5, -10, 1.05], [-33.4, 14, 0.9], [34, 29.5, 1], [-11, 31, 0.9], [11.5, 31, 0.92], [34.5, -14, 0.8]] as const) rainTree(k, x, z, s);
+  for (const [x, z, s] of [[-31, -10.5, 1], [31.5, -10, 1.05], [-33.4, 14, 0.9], [33.5, 27.4, 1], [-11, 31, 0.9], [14.5, 28, 0.92], [34.5, -14, 0.8]] as const) rainTree(k, x, z, s);
 
   // palms line the main path and frame the entrance and the side gateways
   // (they lean in over the path, so their crowns stay clear of the garden and the playground)

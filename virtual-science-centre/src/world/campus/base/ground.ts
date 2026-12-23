@@ -9,13 +9,14 @@ import type { Materials } from './materials';
 const L = LAYOUT;
 /**
  * Flat land: the campus with the building's footprint and the dock apron to the west, the ground of the hangar
- * and of the launch pad, then the north concourse with the first row of halls and the avenue, and the fun fair.
+ * with the arrival plaza, the hotel and the camp south of it, the oceanarium's strip of quay, the launch pad, then the north concourse with the first row of halls and the avenue, and the fun fair.
  * Each reaches past the walls that close it by more than a cell of the terrain sheet (8 m round the halls, where
  * the sheet is coarse), so that the rise beyond starts out of reach and never creeps over a hall's paving.
  */
 const FLATS = [
   { minX: -57, maxX: 40, minZ: -33, maxZ: 36 },
-  { minX: 38, maxX: 121, minZ: -33, maxZ: 41 },
+  { minX: 38, maxX: 121, minZ: -33, maxZ: 113 },
+  { minX: -57, maxX: -30, minZ: 34, maxZ: 104 },
   { minX: -44, maxX: 44, minZ: 34, maxZ: 113 },
   { minX: -57, maxX: 121, minZ: -113, maxZ: -31 },
   { minX: -28, maxX: 80, minZ: -185, maxZ: -105 },
@@ -25,7 +26,7 @@ export const QUAY_X: number = L.quayX;
 export const SEA_Y = -0.9;
 /** the quay runs straight between these; beyond them the shore falls away to the west */
 const QUAY_NORTH = -107;
-const QUAY_SOUTH = 44;
+const QUAY_SOUTH = 104;
 /** the paved ways north of the campus */
 const WAYS = [L.north.concourse, L.north.avenue, ...L.north.paths];
 /** True on the ground of a hall or on the paved ways to it (with a margin in metres): no campus grass or trees grow there. */
@@ -113,6 +114,9 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   flat(k.pavers, mp.minX, mp.maxX, mp.minZ, 35.3, 0.015, 0xffffff);
   flat(k.pavers, L.garden.maxX, mp.minX, L.linkZ - 1.2, L.linkZ + 1.2, 0.015, 0xf4efe6);
   flat(k.pavers, mp.maxX, L.playground.minX, L.linkZ - 1.2, L.linkZ + 1.2, 0.015, 0xf4efe6);
+  // the way in from the gate
+  const sw = L.southWalk;
+  flat(k.pavers, sw.minX, 39.3, sw.minZ, sw.maxZ, 0.015, 0xf4efe6);
   // the path to the Chinese medicine hall (its court is paved with the hall)
   const cp = L.courtPath;
   flat(k.pavers, cp.minX, cp.maxX, cp.minZ, cp.maxZ, 0.015, 0xf4efe6);
@@ -134,8 +138,10 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   kerbX(mp.maxX, 39.3, pr.maxZ);
   for (const s of [-1, 1]) {
     kerbZ(pr.maxZ, L.linkZ - 1.2, s * mp.maxX);
-    if (s > 0) kerbZ(L.linkZ + 1.2, 35.3, mp.maxX);
-    else {
+    if (s > 0) {
+      kerbZ(L.linkZ + 1.2, sw.minZ, mp.maxX);
+      kerbZ(sw.maxZ, 35.3, mp.maxX);
+    } else {
       kerbZ(L.linkZ + 1.2, cp.minZ, mp.minX);
       kerbZ(cp.maxZ, 35.3, mp.minX);
     }
@@ -144,6 +150,7 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   }
 
   for (const z of [cp.minZ, cp.maxZ]) kerbX(cp.minX, cp.maxX, z);
+  for (const z of [sw.minZ, sw.maxZ]) kerbX(sw.minX, 38.2, z);
 
   /* ---- reflecting pool on the plaza, with a small armillary sphere ---- */
   const pw = POOL.maxX - POOL.minX;
@@ -170,7 +177,7 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
 
   /* ---- the quay wall and the sea to the west; the dock itself belongs to the Deep sea dock hall ---- */
   // (it stands a kerb's height proud along the dock; north of the dock it is flush, where the concourse meets the mangrove deck)
-  k.stone.box(0.7, 3.8, 89, QUAY_X - 0.1, -1.65, 12.5, 0x9c978d);
+  k.stone.box(0.7, 3.8, 136, QUAY_X - 0.1, -1.65, 36, 0x9c978d);
   k.stone.box(0.7, 3.55, 76, QUAY_X - 0.1, -1.78, -70, 0x9c978d);
   const sea = new THREE.PlaneGeometry(470, 900, 1, 1);
   sea.rotateX(-Math.PI / 2);

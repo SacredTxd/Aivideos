@@ -33,7 +33,7 @@ export function register(shell: UiShell, { store, account }: UiDeps): void {
       queueMicrotask(() => shell.open('start'));
     }
   });
-  const go = (id: 'designer' | 'settings' | 'account' | 'teacher') => {
+  const go = (id: 'settings' | 'account' | 'teacher') => {
     comeBack = true;
     signedInBefore = !!account.state.player;
     shell.open(id);
@@ -114,7 +114,6 @@ export function register(shell: UiShell, { store, account }: UiDeps): void {
               h(
                 'div',
                 { class: 'vsc-start-more' },
-                button('Design your character', { icon: ICON.person, test: 'start-designer', on: () => go('designer') }),
                 button('Settings', { icon: ICON.sliders, test: 'start-settings', on: () => go('settings') }),
                 player ? button('Sign out', { icon: ACCT_ICON.signout, test: 'start-signout', on: () => void account.signOut() }) : null,
               ),

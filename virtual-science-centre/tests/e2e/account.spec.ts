@@ -74,6 +74,9 @@ async function signIn(page: Page, classCode: string, nickname: string, pin: stri
 async function play(page: Page): Promise<void> {
   const go = page.locator('[data-test=start-go]');
   if (await go.isVisible().catch(() => false)) await go.click();
+  // the first time, everybody makes their character before they go in
+  const made = page.locator('[data-test=look-done]');
+  if (await made.isVisible().catch(() => false)) await made.click();
   await step(page, 0.3);
   expect(await mode(page)).toBe('explore');
 }

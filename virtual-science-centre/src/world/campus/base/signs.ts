@@ -28,6 +28,11 @@ export const HALL_COLOURS: Record<string, { main: string; dark: string; light: s
   fair: { main: '#9b2fa5', dark: '#5c1763', light: '#f0cdf3' },
   mangrove: { main: '#636b1a', dark: '#3a400c', light: '#e3e8b8' },
   tcm: { main: '#7d4a2a', dark: '#472614', light: '#ecd9c4' },
+  main: { main: '#3446a8', dark: '#1b2768', light: '#d3d9f7' },
+  gate: { main: '#146b5a', dark: '#093f34', light: '#c4e9df' },
+  aqua: { main: '#00687d', dark: '#003c49', light: '#bfe7ee' },
+  hotel: { main: '#6f4b8b', dark: '#412858', light: '#e4d6ef' },
+  camp: { main: '#2b2f6b', dark: '#14163c', light: '#cfd2ee' },
 };
 
 export class SignAtlas {
@@ -235,12 +240,11 @@ export function drawMap(southUp: boolean) {
     rect(ext, '#dfe6cf');
     rect({ ...ext, maxX: L.quayX }, '#bcd6e6');
     rect(B, '#b9d3a0');
-    const paths = [L.promenade, L.mainPath, ...L.north.paths, L.north.concourse, L.north.avenue];
+    const paths = [L.promenade, L.mainPath, L.southWalk, ...L.north.paths, L.north.concourse, L.north.avenue];
     for (const r of paths) rect(r, '#e2cfae');
     rect(L.plaza, '#d9d3c5');
     rect(L.garden, '#7fae62');
     rect(L.playground, '#d98f6c');
-    rect({ minX: L.building.x - L.building.width / 2, maxX: L.building.x + L.building.width / 2, minZ: L.building.front - L.building.depth, maxZ: L.building.front }, '#55606e');
     // every hall and outdoor part in its colour, with its number from the key
     c.font = `800 ${h * 0.036}px ${FONT}`;
     L.halls.forEach((g, i) => {
@@ -257,12 +261,12 @@ export function drawMap(southUp: boolean) {
     c.lineWidth = 2.5;
     c.stroke();
 
-    // key: two columns, numbered like the plan
+    // key: three columns, numbered like the plan
     const keyTop = top + mh + h * 0.04;
-    const rows = Math.ceil(L.halls.length / 2);
+    const rows = Math.ceil(L.halls.length / 3);
     c.textAlign = 'left';
     L.halls.forEach((g, i) => {
-      const x = w * (i < rows ? 0.045 : 0.525);
+      const x = w * (0.03 + 0.325 * Math.floor(i / rows));
       const y = keyTop + (i % rows) * h * 0.047;
       c.fillStyle = HALL_COLOURS[g.id].main;
       c.beginPath();
@@ -274,7 +278,7 @@ export function drawMap(southUp: boolean) {
       c.fillText(String(i + 1), x + h * 0.017, y + 1);
       c.fillStyle = '#14213a';
       c.textAlign = 'left';
-      fitText(c, g.short, 700, h * 0.029, w * 0.37, BODY);
+      fitText(c, g.short, 700, h * 0.027, w * 0.235, BODY);
       c.fillText(g.short, x + h * 0.045, y + 1);
     });
   };

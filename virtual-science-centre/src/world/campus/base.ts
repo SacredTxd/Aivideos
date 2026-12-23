@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { rng } from '../../core/math';
 import type { Ctx, Quality, WorldPart } from '../../core/types';
 import { BOARD_PICTURE, buildBoard, drawBoard } from './base/board';
-import { buildBuilding } from './base/building';
+import { buildTotem } from './base/totem';
 import { buildFurniture } from './base/furniture';
 import { buildGround, makeHeight } from './base/ground';
 import { Batch, instanced, makeNoise, type Kit } from './base/kit';
@@ -13,7 +13,7 @@ import { buildLife } from './base/life';
 import { NORTH_PARTS, buildNorth } from './base/north';
 import type { Materials } from './base/materials';
 import { buildPlants, frondGeometry, tuftGeometry } from './base/plants';
-import { SignAtlas, drawBand, drawFinger, drawLettering, drawMap, type Patch } from './base/signs';
+import { SignAtlas, drawBand, drawFinger, drawMap, type Patch } from './base/signs';
 import { buildSky, type Sky } from './base/sky';
 import { Lid } from '../lid';
 import { buildMedicineHall, buildMedicineRoof, roofShade } from '../tcm/building';
@@ -25,6 +25,8 @@ export interface CampusBase extends WorldPart {
   setLod(lod: 'full' | 'far'): void;
   /** the roof of the Chinese medicine hall, which the hall takes off while the student is under it */
   tcmRoof: Lid;
+  /** where each lamp-post's light hangs */
+  posts: THREE.Vector3[];
 }
 
 /** Builds the base into its own group and sets the scene's sky, fog and lights. */
@@ -36,7 +38,6 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
 
   /* ---- signs: one texture for all of them ---- */
   const atlas = new SignAtlas();
-  const lettering = atlas.patch(0, 0, 2048, 160, drawLettering);
   const mapNorth = atlas.patch(0, 870, 512, 720, drawMap(false));
   const mapSouth = atlas.patch(516, 870, 512, 720, drawMap(true));
   const labels: Record<string, Patch> = {};
@@ -46,12 +47,15 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
     ['rocket', 'Launch pad'],
     ['garden', 'Herb garden'],
     ['playground', 'Playground'],
-    ['entrance', 'Entrance'],
+    ['main', 'Main building'],
   ];
   names.forEach(([key, text], i) => (labels[key] = atlas.patch(1040 + (i % 2) * 500, 870 + Math.floor(i / 2) * 100, 496, 93, drawFinger(text))));
   // the way north: finger labels and the name band of each gateway, in the free band under the building's lettering
   const more: [string, string][] = [['campus', 'Campus'], ['concourse', 'North concourse'], ...NORTH_PARTS.map((g): [string, string] => [g.id, g.short]), ['tcm', 'Chinese medicine']];
   more.forEach(([key, text], i) => (labels[key] = atlas.patch(10 + (i % 4) * 508, 500 + Math.floor(i / 4) * 100, 496, 93, drawFinger(text))));
+  // the places south of the promenade, in the band along the top
+  const south: [string, string][] = [['gate', 'Arrival plaza'], ['aqua', 'Oceanarium'], ['hotel', 'Hotel'], ['camp', 'Night camp']];
+  south.forEach(([key, text], i) => (labels[key] = atlas.patch(10 + i * 508, 10, 496, 93, drawFinger(text))));
   const bands: Record<string, Patch> = {};
   NORTH_PARTS.forEach((g, i) => (bands[g.id] = atlas.patch(10 + (i % 2) * 1012, 172 + Math.floor(i / 2) * 104, 1000, 84, drawBand(g.id, g.name))));
   // the leaderboard screen's picture, in the free space under the finger labels
@@ -75,6 +79,8 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
     slabs: new Batch('slabs', mats.slabs, { cast: false, uvScale: 2.4 }),
     pavers: new Batch('pavers', mats.pavers, { cast: false, uvScale: 1.92 }),
     water: new Batch('water', mats.water, { cast: false, receive: false, uvScale: 3 }),
+    lamp: new Batch('lamps', mats.lamp, { cast: false }),
+    posts: [],
     cards: [],
     fronds: [],
     grass: [],
@@ -87,7 +93,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   scene.add(skyGroup);
   const sky = buildSky(ctx, scene, skyGroup, mats);
   buildGround(k, mats, object);
-  buildBuilding(k, { lettering, mapNorth, mapSouth });
+  buildTotem(k, { mapNorth, mapSouth });
   buildPlants(k);
   buildFurniture(k, labels);
   buildNorth(k, labels, bands);
@@ -99,7 +105,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   buildMedicineRoof(k);
 
   const roof: { mesh: THREE.Mesh; from: number }[] = [];
-  for (const b of [k.slabs, k.pavers, k.stone, k.timber, k.steel, k.paint, k.glass, k.signs, k.leaf, k.bark, k.water]) {
+  for (const b of [k.slabs, k.pavers, k.stone, k.timber, k.steel, k.paint, k.glass, k.signs, k.leaf, k.bark, k.water, k.lamp]) {
     const mesh = b.build();
     if (mesh) object.add(mesh);
     const part = roofed.find((r) => r.batch === b);
@@ -138,6 +144,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
     object,
     sky,
     tcmRoof,
+    posts: k.posts,
     setLod(lod) {
       grass.visible = flowers.visible = lod === 'full';
       life.mesh.visible = lod === 'full';

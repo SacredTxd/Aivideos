@@ -276,6 +276,10 @@ export interface Kit {
   slabs: Batch;
   pavers: Batch;
   water: Batch;
+  /** lamp glass: plain by day, lit at night */
+  lamp: Batch;
+  /** where each lamp-post's light hangs (see LampPosts in world/night.ts) */
+  posts: THREE.Vector3[];
   cards: Inst[];
   fronds: Inst[];
   grass: Inst[];

@@ -3,6 +3,8 @@ import * as dialogue from './dialogue';
 import * as hud from './hud';
 import * as labels from './labels';
 import * as minigame from './minigame';
+import * as night from './night';
+import * as pages from './pages';
 import * as account from './panels/account';
 import * as boards from './panels/boards';
 import * as designer from './panels/designer';
@@ -33,16 +35,11 @@ export function mountUi(deps: UiDeps): void {
   store.subscribe(apply);
   apply();
 
-  for (const part of [hud, dialogue, station, minigame, labels, perf]) part.mount(shell, deps);
-  for (const panel of [start, menu, passport, settings, map, designer, account, boards, teacher]) panel.register(shell, deps);
+  for (const part of [hud, night, dialogue, station, minigame, labels, perf]) part.mount(shell, deps);
+  for (const panel of [start, menu, passport, settings, map, designer, account, boards, teacher, pages]) panel.register(shell, deps);
 
   // short sounds asked for by a hall or an experiment
   game.events.on('sound', (name) => shell.sound(name as SoundName));
-
-  // things in the world that open a panel, e.g. the leaderboard screen on the forecourt
-  game.events.on('use', (what) => {
-    if (what === 'boards') shell.open('boards');
-  });
 
   // the service can end a sign-in (the teacher reset the PIN or removed the player, or it ran out): say so
   let signedIn = !!deps.account.state.player;
@@ -50,6 +47,12 @@ export function mountUi(deps: UiDeps): void {
     if (signedIn && !s.player && s.ended) shell.toast({ title: 'Signed out of your class', text: 'Sign in again to keep saving to your class. Nothing you did here is lost.', tone: 'note', seconds: 9 });
     signedIn = !!s.player;
   });
+
+  // whoever has no character yet makes one before they go in, whichever way they came: as a guest or signed in
+  if (!deps.skipIntro)
+    shell.onChange((current) => {
+      if (current === null) queueMicrotask(() => !shell.current && !store.data.look && game.mode === 'explore' && shell.open('designer'));
+    });
 
   if (deps.teacherFirst) {
     shell.open('teacher');

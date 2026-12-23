@@ -56,8 +56,8 @@ export function buildOceanHall(h: HallCtx): Zone {
   const dockDetail = group('ocean-dock-detail', interior);
   const cabinGroup = group('ocean-cabin', interior);
 
-  // the hall's edge: open only where the path comes in from the campus, and along the quay only at the ramp
-  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [{ side: 'e', from: -2.65, to: 4.65 }])];
+  // the hall's edge: open where the path comes in from the campus and where the quay runs on to the oceanarium, and along the quay only at the ramp
+  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [{ side: 'e', from: -2.65, to: 4.65 }, { side: 's', from: -54.2, to: -48.2 }])];
 
   const land = makeBatches(h.mats, 'ocean-land');
   const sea = makeBatches(h.mats, 'ocean-pier');

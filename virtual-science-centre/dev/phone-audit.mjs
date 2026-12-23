@@ -196,8 +196,7 @@ for (const size of sizes.split(',')) {
     await page.evaluate(() => document.querySelector('.vsc-panel-body')?.scrollTo(0, 99999));
     await shot('settings-end', 300);
     await tap('panel-close');
-    await tap('hud-menu');
-    await tap('menu-designer');
+    await page.evaluate(() => window.__vsc.game.events.emit('use', 'designer'));
     await step(1.5);
     await shot('designer', 1300);
     await tap('look-done');

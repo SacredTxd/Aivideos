@@ -124,6 +124,7 @@ export function buildPlaneHall(h: HallCtx): Zone {
     glass: new Routed(inn.glass, bay.glass),
     slabs: new Routed(inn.slabs, bay.slabs),
     pavers: new Routed(inn.pavers, bay.pavers),
+    lamp: new Routed(inn.lamp, bay.lamp),
     plates: new RoutedPlates(inn.plates, bay.plates),
   };
   const placed = placeExhibits('plane', ANCHORS, h, routed, colliders);

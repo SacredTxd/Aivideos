@@ -5,6 +5,8 @@ import * as THREE from 'three';
 export interface StationRing {
   object: THREE.Group;
   setComplete(done: boolean): void;
+  /** a station that opens at another time of day has a dim ring and no beam until then */
+  setOpen(open: boolean): void;
   /** hide the ring and beam while its own station is running */
   setActive(active: boolean): void;
   /**
@@ -82,6 +84,7 @@ export function createRing(position: readonly [number, number, number]): Station
   object.add(glow, ring, tick, beam);
   let complete = false;
   let active = false;
+  let open = true;
 
   return {
     object,
@@ -92,6 +95,9 @@ export function createRing(position: readonly [number, number, number]): Station
       glowMat.uniforms.col.value.copy(c);
       beamMat.uniforms.col.value.copy(c);
       tick.visible = done;
+    },
+    setOpen(on) {
+      open = on;
     },
     setActive(on) {
       active = on;
@@ -107,13 +113,14 @@ export function createRing(position: readonly [number, number, number]): Station
       // about one cycle every 1.2 s; half that speed with reduced motion
       const w = Math.sin((t * Math.PI * 2) / (reducedMotion ? 2.4 : 1.2)) * 0.5 + 0.5;
       const k = complete ? 0.7 + w * 0.15 : 0.75 + w * 0.5;
-      ringMat.opacity = (0.6 + k * 0.3) * fade;
-      tickMat.opacity = 0.95 * fade;
+      ringMat.opacity = (open ? 0.6 + k * 0.3 : 0.22) * fade;
+      tickMat.opacity = (open ? 0.95 : 0.4) * fade;
       glowMat.uniforms.k.value = k * fade;
+      glow.visible &&= open;
       const clear = THREE.MathUtils.clamp((Math.min(distance, eye) - 1) / 2.5, 0, 1);
-      beam.visible = clear > 0;
+      beam.visible = open && clear > 0;
       beamMat.uniforms.k.value = (complete ? 0.5 : k) * clear;
-      const s = complete || reducedMotion ? 1 : 1 + w * 0.05;
+      const s = complete || reducedMotion || !open ? 1 : 1 + w * 0.05;
       ring.scale.set(s, 1, s);
     },
     dispose() {

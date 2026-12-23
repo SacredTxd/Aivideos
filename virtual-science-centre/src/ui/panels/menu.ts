@@ -35,7 +35,6 @@ export function register(shell: UiShell, { account }: UiDeps): void {
           button('Passport', { icon: ICON.passport, test: 'menu-passport', hint: keys ? 'Tab' : undefined, on: to('passport') }),
           button('Map', { icon: ICON.map, test: 'menu-map', hint: keys ? 'M' : undefined, on: to('map') }),
           button('Leaderboards', { icon: ACCT_ICON.podium, test: 'menu-boards', on: to('boards') }),
-          button('Design your character', { icon: ICON.person, test: 'menu-designer', on: to('designer') }),
           button('Settings', { icon: ICON.sliders, test: 'menu-settings', on: to('settings') }),
           button('How to play', { icon: ICON.help, test: 'menu-help', on: to('help') }),
           player

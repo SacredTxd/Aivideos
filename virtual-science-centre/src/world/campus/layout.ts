@@ -5,9 +5,9 @@ import type { Anchor } from '../../core/types';
 export const LAYOUT = {
   /** walkable area; a hedge or wall closes every side */
   bounds: { minX: -38, maxX: 38, minZ: -19, maxZ: 34 },
-  /** the player starts on the forecourt a few steps out of the entrance, facing south */
-  spawn: { x: 0, z: -11.5, yaw: 0 },
-  /** entrance building: the front wall is at z = front, with the doors in the middle */
+  /** the player starts at the tram stop on the arrival plaza, facing the gate */
+  spawn: { x: 58, z: 48, yaw: -2.2 },
+  /** main building: the front wall is at z = front, with the doors in the middle; a second pair of doors opens at the back onto the concourse */
   building: { x: 0, front: -19, width: 30, depth: 12, height: 9 },
   /** paved forecourt */
   plaza: { minX: -13, maxX: 13, minZ: -19, maxZ: -1 },
@@ -17,6 +17,8 @@ export const LAYOUT = {
   promenade: { minX: -36, maxX: 36, minZ: -1, maxZ: 3 },
   /** main path south to the launch pad, 4 m wide */
   mainPath: { minX: -2, maxX: 2, minZ: 3, maxZ: 31 },
+  /** the way in: from the gate at the campus's south-east corner, along the south hedge to the main path */
+  southWalk: { minX: 2, maxX: 39.2, minZ: 30.4, maxZ: 33.4 },
   /** herb garden and playground, either side of the main path, with a short link path each at z = 15 */
   garden: { minX: -28, maxX: -5, minZ: 6, maxZ: 24 },
   playground: { minX: 5, maxX: 28, minZ: 6, maxZ: 24 },
@@ -34,7 +36,7 @@ export const LAYOUT = {
   /** the swing and the two benches of the hot bench station (the exhibits stand at their anchors below; the plain campus uses these) */
   swing: { x: 23.4, z: 18.6 },
   hotBench: { x: 8.1, z: 8.6 },
-  /** the land ends at the quay, a straight line from z = -107 to z = 44; the sea lies west of it */
+  /** the land ends at the quay, a straight line from z = -107 to z = 100; the sea lies west of it */
   quayX: -57,
   /**
    * The way north. Two more openings in the campus hedge, 7.3 m wide, either side of the entrance building,
@@ -57,12 +59,12 @@ export const LAYOUT = {
    * The halls and outdoor parts. x and z are the middle of the opening each is entered by, `gap` metres wide, and
    * `side` is the side of its own ground that the opening is in; yaw faces whoever walks in. `from` is what
    * lies outside the opening: the campus (a gap in its hedge, between z = -2.65 and 4.65 to the east and west
-   * and between x = -3.65 and 3.65 to the south), the north concourse or the avenue. `area` is the level ground
+   * and between x = -3.65 and 3.65 to the south), the north concourse, the avenue, or another part by its id. `area` is the level ground
    * the part stands on. A part `from` the lawn stands inside the campus itself, with no hedge or wall round it: a
    * path of its own leads to it from the main path. West of the quay line there is no land: the dock and the mangrove build their own floors.
    */
   halls: [
-    { id: 'plane', name: 'Aviation hangar', short: 'Aviation hangar', from: 'campus', side: 'w', gap: 7.3, x: 38.6, z: 1, yaw: -Math.PI / 2, area: { minX: 39.2, maxX: 113, minZ: -31, maxZ: 33 } },
+    { id: 'plane', name: 'Aviation hangar', short: 'Aviation hangar', from: 'campus', side: 'w', gap: 7.3, x: 38.6, z: 1, yaw: -Math.PI / 2, area: { minX: 39.2, maxX: 113, minZ: -31, maxZ: 29.4 } },
     { id: 'rocket', name: 'Launch pad', short: 'Launch pad', from: 'campus', side: 'n', gap: 7.3, x: 0, z: 34.6, yaw: Math.PI, area: { minX: -36, maxX: 36, minZ: 35.2, maxZ: 105 } },
     { id: 'ocean', name: 'Deep sea dock', short: 'Deep sea dock', from: 'campus', side: 'e', gap: 7.3, x: -38.6, z: 1, yaw: Math.PI / 2, area: { minX: -113, maxX: -39.2, minZ: -31, maxZ: 33 } },
     // the first row north of the concourse, west to east
@@ -76,6 +78,14 @@ export const LAYOUT = {
     { id: 'mangrove', name: 'Mangrove boardwalk and water works', short: 'Mangrove boardwalk', from: 'concourse', side: 'e', gap: 6, x: -57.3, z: -35.5, yaw: Math.PI / 2, area: { minX: -113, maxX: -57.6, minZ: -105, maxZ: -32.2 } },
     // on the campus's south-west lawn, beside the herb garden: the hall at its west end and the exercise court in front of it
     { id: 'tcm', name: 'Chinese medicine hall', short: 'Chinese medicine', from: 'lawn', side: 'e', gap: 2.4, x: -12, z: 25.7, yaw: Math.PI / 2, area: { minX: -37.6, maxX: -12.4, minZ: 24.3, maxZ: 33.8 } },
+    // the main building between the forecourt and the concourse
+    { id: 'main', name: 'Main building', short: 'Main building', from: 'campus', side: 's', gap: 3.4, x: 0, z: -19.4, yaw: 0, area: { minX: -15, maxX: 15, minZ: -31, maxZ: -19.4 } },
+    // south of the hangar and east of the launch pad: the plaza where visitors arrive, with the hotel and the camp beside it
+    { id: 'gate', name: 'Arrival plaza', short: 'Arrival plaza', from: 'campus', side: 'w', gap: 3.6, x: 38.6, z: 32.2, yaw: -Math.PI / 2, area: { minX: 39.2, maxX: 78, minZ: 30.4, maxZ: 64 } },
+    // on the coast south of the dock, entered from its quay
+    { id: 'aqua', name: 'Oceanarium', short: 'Oceanarium', from: 'ocean', side: 'n', gap: 6, x: -51.2, z: 33.6, yaw: Math.PI, area: { minX: -92, maxX: -38, minZ: 34.2, maxZ: 96 } },
+    { id: 'hotel', name: 'Infinity Hotel', short: 'Infinity Hotel', from: 'gate', side: 'w', gap: 6, x: 78.6, z: 47, yaw: -Math.PI / 2, area: { minX: 79.2, maxX: 113, minZ: 31, maxZ: 64 } },
+    { id: 'camp', name: 'Stargazers\' camp', short: 'Stargazers\' camp', from: 'gate', side: 'n', gap: 6, x: 69, z: 64.6, yaw: Math.PI, area: { minX: 39.2, maxX: 113, minZ: 65.2, maxZ: 105 } },
   ],
   /** the path to the Chinese medicine hall's court, along the herb garden's south fence */
   courtPath: { minX: -12.4, maxX: -2, minZ: 24.5, maxZ: 26.9 },

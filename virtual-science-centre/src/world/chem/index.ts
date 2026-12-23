@@ -38,6 +38,7 @@ function makeSet(mats: Materials, name: string, cast: boolean, plates: number): 
     glass: new Batch(`${name}-glass`, mats.glass, { cast: false }),
     slabs: new Batch(`${name}-slabs`, mats.slabs, { cast: false, uvScale: 2.4 }),
     pavers: new Batch(`${name}-pavers`, mats.pavers, { cast: false, uvScale: 1.92 }),
+    lamp: new Batch(`${name}-lamp`, mats.lamp, { cast: false }),
     plates: new Plates(`${name}-plates`, plates),
   };
 }
@@ -112,7 +113,7 @@ export function buildChemHall(h: HallCtx): Zone {
   };
   const inside = buildLabInside(sets.lab, detail);
   colliders.push(...inside.colliders);
-  const route = (key: 'stone' | 'timber' | 'steel' | 'paint' | 'glass' | 'slabs' | 'pavers') => new Routed({ court: sets.court[key], lab: sets.lab[key], yard: sets.yard[key] });
+  const route = (key: 'stone' | 'timber' | 'steel' | 'paint' | 'glass' | 'slabs' | 'pavers' | 'lamp') => new Routed({ court: sets.court[key], lab: sets.lab[key], yard: sets.yard[key] });
   const routed: Batches = {
     stone: route('stone'),
     timber: route('timber'),
@@ -121,6 +122,7 @@ export function buildChemHall(h: HallCtx): Zone {
     glass: route('glass'),
     slabs: route('slabs'),
     pavers: route('pavers'),
+    lamp: route('lamp'),
     plates: new RoutedPlates({ court: sets.court.plates, lab: sets.lab.plates, yard: sets.yard.plates }),
   };
   const placed = placeExhibits('chem', ANCHORS, h, routed, colliders);

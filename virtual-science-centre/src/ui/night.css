@@ -1,0 +1,20 @@
+.hud-clock { display: inline-flex; align-items: center; gap: 0.4rem; min-height: var(--tap); padding: 0 0.75rem; border: 0; font-weight: 700; font-size: 0.95rem; white-space: nowrap; cursor: pointer; }
+.hud-clock:hover { background: rgba(12, 20, 38, 0.86); }
+.hud-clock-face { display: grid; color: #ffd34d; }
+.hud-clock.is-night .hud-clock-face { color: #bcd0ff; }
+
+.vsc-clock { display: grid; gap: 1rem; justify-items: start; }
+.vsc-clock-now { display: flex; align-items: center; gap: 0.7rem; }
+.vsc-clock-now strong { font-size: 2.2rem; }
+.vsc-clock-now svg { color: var(--gold-ink); }
+.vsc-clock-day { list-style: none; margin: 0; padding: 0; width: 100%; }
+.vsc-clock-day li { display: grid; grid-template-columns: 4rem 1fr; gap: 0.6rem; padding: 0.55rem 0.6rem; border-top: 1px solid var(--line); }
+.vsc-clock-day li:first-child { border-top: 0; }
+.vsc-clock-day li.is-now { background: #ffefb8; border-radius: var(--radius-s); border-top-color: transparent; }
+
+.vsc-dark { position: absolute; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 0.6rem; padding: 2rem; text-align: center; background: #04060d; color: #f6f1e4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.9s ease, visibility 0s 0.9s; }
+.vsc-dark.is-on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.9s ease; }
+.vsc-dark strong { font-size: clamp(1.6rem, 5vw, 2.6rem); }
+.vsc-dark span { max-width: 30rem; color: #c9d3ea; }
+.vsc-calm .vsc-dark { transition-duration: 0.01s; }
+@media (max-width: 760px) { .hud-clock { padding: 0 0.55rem; font-size: 0.85rem; } }

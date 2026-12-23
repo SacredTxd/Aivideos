@@ -1,9 +1,14 @@
 // Quest, XP and badge values. The owner can tune every number and line here without touching the code.
 // Characters' lines carry no science beyond what the stations say (section 18 of the brief).
+import * as aqua from './halls/aqua';
 import * as body from './halls/body';
+import * as camp from './halls/camp';
 import * as chem from './halls/chem';
 import * as fair from './halls/fair';
+import * as gate from './halls/gate';
+import * as hotel from './halls/hotel';
 import * as light from './halls/light';
+import * as main from './halls/main';
 import * as mangrove from './halls/mangrove';
 import * as ocean from './halls/ocean';
 import * as plane from './halls/plane';
@@ -27,6 +32,10 @@ export const LEVELS: { xp: number; title: string }[] = [
   { xp: 100, title: 'Investigator' },
   { xp: 200, title: 'Junior scientist' },
   { xp: 350, title: 'Senior scientist' },
+  { xp: 600, title: 'Lead scientist' },
+  { xp: 1000, title: 'Principal scientist' },
+  { xp: 1600, title: 'Professor' },
+  { xp: 2400, title: 'Chief scientist' },
 ];
 
 export interface Character {
@@ -41,20 +50,20 @@ export interface Character {
  * Each hall adds its own character, quests and badges in `src/game/halls/<hall>.ts`. Those files, like this
  * one, are also loaded by the sign-in service, so they import nothing but types.
  */
-const HALLS = [plane, rocket, ocean, body, chem, light, power, fair, mangrove, tcm];
 /** what each hall and outdoor part adds, in the order of the layout's halls */
-export const HALL_DATA: { characters: Character[]; quests: Quest[]; badges: Badge[]; visits?: string[] }[] = HALLS;
+export const HALL_DATA: { characters: Character[]; quests: Quest[]; badges: Badge[]; visits?: string[]; minigames?: MiniGame[] }[] = [plane, rocket, ocean, body, chem, light, power, fair, mangrove, tcm, main, gate, aqua, hotel, camp];
 
 /**
  * Things other than halls that a 'visit' step may name: a ride finished, a dive made, something found on the
- * reef. A hall reports each with `host.did(id)` and lists the ids as `visits` in its file here.
+ * reef. A hall reports each with `host.did(id)` and lists the ids as `visits` in its file here. A night in the
+ * hotel is reported as 'slept', and a game of `minigames` as `mini-` and its id.
  */
-export const VISITS: string[] = HALL_DATA.flatMap((h) => h.visits ?? []);
+export const VISITS: string[] = ['slept', ...HALL_DATA.flatMap((h) => h.visits ?? [])];
 
 export const CHARACTERS: Character[] = [
   { id: 'guide', name: 'Kai', role: 'Centre guide', idle: ['Every hall has experiments to try. Step into a glowing ring to start one.', 'Your passport shows what you have found.'] },
   { id: 'gardener', name: 'Mr Rahim', role: 'Gardener', idle: ['The herb garden is at its best after the morning rain.', 'The garden has three experiments now: the indicator bench, the scent tubes and the food chain board at the pond.'] },
-  ...HALLS.flatMap((h) => h.characters),
+  ...HALL_DATA.flatMap((h) => h.characters),
 ];
 
 export type StepKind = 'talk' | 'station' | 'find' | 'visit';
@@ -161,12 +170,26 @@ export const QUESTS: Quest[] = [
       { text: 'Go back to Kai at the forecourt', kind: 'talk', targets: ['guide'] },
     ],
     offer: [
-      'Have you been through the gaps in the hedge on either side of the entrance building yet?',
+      'Have you walked right through the main building and out at the back yet?',
       'A long concourse runs along the north side. The Body hall, the Chemistry works, the Light and sound hall and the Power station open onto it, and the Mangrove boardwalk is at its west end.',
       'The avenue beside the Light and sound hall leads on to the Fun fair. Walk to all six, then come and tell me.',
     ],
-    reminder: ['Go through the gap in the hedge on either side of the entrance building and you are on the concourse. The Fun fair is at the far end of the avenue, and the Mangrove boardwalk is at the west end of the concourse.'],
-    thanks: ['That is everything north of the hedge walked. One part is much nearer home: the Chinese medicine hall, on the lawn beside the herb garden. Your map shows every part of the museum, and your passport keeps count of the experiments you have done.'],
+    reminder: ['Walk through the main building, or through the gap in the hedge on either side of it, and you are on the concourse. The Fun fair is at the far end of the avenue, and the Mangrove boardwalk is at the west end of the concourse.'],
+    thanks: ['That is everything north of the hedge walked. One part is much nearer home: the Chinese medicine hall, on the lawn beside the herb garden. When you have had a look at it, ask me about the south side.'],
+  },
+  {
+    id: 'south',
+    giver: 'guide',
+    title: 'Round the south side',
+    summary: 'Three parts of the museum lie south of the promenade, beyond the plaza and the dock.',
+    requires: 'north',
+    steps: [
+      { text: 'Walk to the Oceanarium, the hotel and the camp', kind: 'visit', targets: ['aqua', 'hotel', 'camp'] },
+      { text: 'Go back to Kai at the forecourt', kind: 'talk', targets: ['guide'] },
+    ],
+    offer: ['There are three more parts to walk to, and two of them are at their best after dark.', 'The Oceanarium is along the quay, south of the Deep sea dock. The hotel and the camp are both next to the plaza where you came in.'],
+    reminder: ['Follow the quay south from the Deep sea dock for the Oceanarium. The hotel is on the east side of the Arrival plaza and the camp is south of it.'],
+    thanks: ['Now you really have walked the whole museum. Your map shows every part of it, and your passport keeps count of the experiments you have done.'],
   },
   {
     id: 'herbs',
@@ -218,7 +241,7 @@ export const QUESTS: Quest[] = [
     reminder: ['The pond is at the west end of the garden. Step into the glowing ring in front of the food chain board.'],
     thanks: ['So taking one organism out changes the numbers of the others. I shall leave my tadpoles where they are.', 'Thank you for all your help in the garden!'],
   },
-  ...HALLS.flatMap((h) => h.quests),
+  ...HALL_DATA.flatMap((h) => h.quests),
 ];
 
 export interface Badge {
@@ -238,7 +261,7 @@ export const BADGES: Badge[] = [
   { id: 'green-fingers', title: 'Green fingers', text: 'Find every herb in the garden.' },
   { id: 'playground-physicist', title: 'Playground physicist', text: 'Complete the three experiments in the playground.', stations: ['campus-seesaw', 'campus-swing', 'campus-hot-bench'] },
   { id: 'garden-laboratory', title: 'Garden laboratory', text: 'Complete the three experiments in the herb garden.', stations: ['campus-butterfly-pea', 'campus-pandan', 'campus-pond'] },
-  ...HALLS.flatMap((h) => h.badges),
+  ...HALL_DATA.flatMap((h) => h.badges),
 ];
 
 export type Medal = 'bronze' | 'silver' | 'gold';
@@ -260,6 +283,8 @@ export interface MiniGame {
   open?: boolean;
   /** can be played in front of the camera: what the start card promises about it */
   camera?: { promise: string; byHand: string };
+  /** played on a page of its own, a file of `src/pages`: the challenge post opens it, and the page reports the score */
+  page?: string;
   /** length of a game in seconds, or null for a game with a set number of rounds and no clock */
   seconds: number | null;
   /** the number of rounds, in a game with no clock */
@@ -364,5 +389,6 @@ export const MINIGAMES: MiniGame[] = [
     medals: { bronze: 200, silver: 400, gold: 600 },
     maxScore: 800,
   },
+  ...HALL_DATA.flatMap((h) => h.minigames ?? []),
 ];
 

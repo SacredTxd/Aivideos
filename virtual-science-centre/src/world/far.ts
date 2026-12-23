@@ -84,6 +84,8 @@ export function bakeable(o: THREE.Object3D, toneOf: (t: THREE.Texture) => Tone |
   if (Array.isArray(mat) || !mat.isMeshStandardMaterial || custom(mat)) return null;
   if (mat.transparent || mat.alphaTest > 0 || mat.wireframe || mat.alphaMap || mat.displacementMap || !mat.depthWrite) return null;
   if ((mat as unknown as THREE.MeshPhysicalMaterial).transmission > 0) return null;
+  // a lamp that comes on at night keeps its own surface (lit windows are let go, like any faint glow)
+  if (mat.userData.glows && !mat.emissiveMap) return null;
   // a surface that glows of itself would go dark (a faint glow behind glass is let go)
   if (mat.emissiveIntensity * Math.max(mat.emissive.r, mat.emissive.g, mat.emissive.b) > 0.3) return null;
   const g = m.geometry;
