@@ -6,6 +6,7 @@ import type { Reward } from '../game/rules';
 import type { MiniControl } from '../minigames/types';
 import { cameraOffered } from '../pose/camera';
 import type { SimLabel } from '../stations/sims/types';
+import { spread } from './declutter';
 import { fill, h, icon, isTouch } from './dom';
 import { ICON } from './icons';
 import './minigame.css';
@@ -352,16 +353,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
         tagEls.delete(id);
       }
     // on a narrow screen two crates near the pivot bring their tags together: each then moves aside just enough to stay clear
-    const mine = tagEls.get('mine');
-    const fixed = tagEls.get('fixed');
-    if (mine?.on && fixed?.on) {
-      const over = (mine.w + fixed.w) / 2 + 4 - Math.abs(mine.x - fixed.x);
-      if (over > 0) {
-        const side = mine.x < fixed.x ? -1 : 1;
-        mine.x += (side * over) / 2;
-        fixed.x -= (side * over) / 2;
-      }
-    }
+    if (tagEls.size) spread([...tagEls.values()].filter((t) => t.on), root.clientWidth);
     for (const t of tagEls.values()) if (t.on) t.el.style.transform = `translate(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px) translate(-50%, -100%)`;
   }
 

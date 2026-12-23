@@ -31,11 +31,12 @@ export const StationSchema = z
     syllabus: z
       .array(
         z.object({
-          subject: z.enum(['Physics', 'Chemistry', 'Biology']),
-          code: z.enum(['K323', 'K324', 'K325']),
-          topic: z.number().int().min(1),
+          subject: z.enum(['Physics', 'Chemistry', 'Biology', 'Mathematics']),
+          /** the science syllabus and its topic: left out only for Mathematics, which is here as enrichment */
+          code: z.enum(['K323', 'K324', 'K325']).optional(),
+          topic: z.number().int().min(1).optional(),
           note: z.string().optional(),
-        }),
+        }).refine((x) => (x.subject === 'Mathematics' ? !x.code && !x.topic && !!x.note : !!x.code && !!x.topic), { message: 'a science entry names its syllabus and topic; a Mathematics entry has a note instead' }),
       )
       .min(1),
     enrichment: z.boolean().optional(),

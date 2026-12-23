@@ -32,3 +32,43 @@ export function declutter<T extends TagBox>(tags: T[]): void {
     t.hidden = tags.some((o, j) => j < i && !o.hidden && overlap(o, t) > most);
   });
 }
+
+/** A tag that must stay on screen whatever is near it: only its place may change. */
+export type Place = Pick<TagBox, 'x' | 'y' | 'w' | 'h'>;
+
+/** the space left between two tags that were moved apart */
+const GAP = 4;
+
+/**
+ * Tags over an exhibit all matter, so none is left out: two that meet are moved apart by the shorter way, sideways
+ * (each gives half) or upwards (the higher one gives way), and none hangs over the sides of the screen.
+ */
+export function spread(tags: Place[], width: number): void {
+  const inside = (t: Place): void => {
+    const half = t.w / 2 + GAP;
+    if (t.w + 2 * GAP <= width) t.x = Math.min(width - half, Math.max(half, t.x));
+  };
+  tags.forEach(inside);
+  // moving two apart may push one of them into a third, so it goes round a few times
+  for (let pass = 0; pass < 6; pass++) {
+    let moved = false;
+    for (let i = 0; i < tags.length; i++)
+      for (let j = i + 1; j < tags.length; j++) {
+        const a = tags[i];
+        const b = tags[j];
+        const w = (a.w + b.w) / 2 + GAP - Math.abs(a.x - b.x);
+        const h = Math.min(a.y, b.y) - Math.max(a.y - a.h, b.y - b.h) + GAP;
+        // (a hair of tolerance, so that two just moved apart are not moved again)
+        if (w <= 0.01 || h <= 0.01 || h <= GAP * 0.5 || w <= GAP * 0.5) continue;
+        moved = true;
+        if (w < h) {
+          const side = a.x <= b.x ? -1 : 1;
+          a.x += (side * w) / 2;
+          b.x -= (side * w) / 2;
+          inside(a);
+          inside(b);
+        } else (a.y <= b.y ? a : b).y -= h;
+      }
+    if (!moved) return;
+  }
+}

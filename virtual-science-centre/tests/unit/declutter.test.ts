@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { declutter, type TagBox } from '../../src/ui/declutter';
+import { declutter, spread, type Place, type TagBox } from '../../src/ui/declutter';
 
 const tag = (x: number, y: number, far: number, hidden = false): TagBox => ({ x, y, w: 200, h: 60, far, hidden });
 
@@ -38,5 +38,40 @@ describe('name tags that overlap', () => {
     const clear = tag(298, 300, 2, true);
     declutter([near, clear]);
     expect(clear.hidden).toBe(false);
+  });
+});
+
+describe('tags over an exhibit', () => {
+  const at = (x: number, y: number, w = 100, h = 40): Place => ({ x, y, w, h });
+  const apart = (a: Place, b: Place): boolean => Math.abs(a.x - b.x) >= (a.w + b.w) / 2 - 0.01 || a.y <= b.y - b.h + 0.01 || b.y <= a.y - a.h + 0.01;
+
+  it('moves two that meet at their sides apart sideways, half each', () => {
+    const [a, b] = [at(200, 100), at(290, 100)];
+    spread([a, b], 1000);
+    expect([a.x, b.x]).toEqual([193, 297]);
+    expect([a.y, b.y]).toEqual([100, 100]);
+  });
+
+  it('lifts the higher one where two lie over one another', () => {
+    const [low, high] = [at(200, 100), at(205, 85)];
+    spread([low, high], 1000);
+    expect(low.y).toBe(100);
+    expect(high.y).toBe(56);
+    expect(apart(low, high)).toBe(true);
+  });
+
+  it('leaves tags alone that do not meet, and keeps every tag between the sides of the screen', () => {
+    const list = [at(100, 100), at(300, 100), at(300, 200)];
+    spread(list, 1000);
+    expect(list.map((t) => [t.x, t.y])).toEqual([[100, 100], [300, 100], [300, 200]]);
+    const edge = [at(20, 100), at(390, 100)];
+    spread(edge, 400);
+    expect(edge.map((t) => t.x)).toEqual([54, 346]);
+  });
+
+  it('sorts out a cluster of four', () => {
+    const list = [at(200, 100), at(230, 95), at(180, 120), at(260, 130)];
+    spread(list, 1000);
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) expect(apart(list[i], list[j])).toBe(true);
   });
 });

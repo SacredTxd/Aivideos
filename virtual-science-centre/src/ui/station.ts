@@ -6,6 +6,7 @@ import type { Reward } from '../game/rules';
 import type { SimLabel } from '../stations/sims/types';
 import { optionOrder } from '../stations/order';
 import type { Check, Station } from '../stations/types';
+import { spread, type Place } from './declutter';
 import { fill, h, icon } from './dom';
 import { ICON } from './icons';
 import { partOf, tintOf } from './places';
@@ -68,7 +69,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   /** wrong options already tried, for each check */
   let tried: Set<number>[] = [];
   let lastNote: { index: number; text: string } | null = null;
-  let tagEls = new Map<string, { el: HTMLElement; text: HTMLElement; sub: HTMLElement; w: number; h: number }>();
+  let tagEls = new Map<string, { el: HTMLElement; text: HTMLElement; sub: HTMLElement; x: number; y: number; w: number; h: number }>();
   // pieces of the try view that change while the student works
   let tiles: { value: HTMLElement; label: HTMLElement; box: HTMLElement; text: string; name: string; tone: string }[] = [];
   let controls: { button: HTMLButtonElement; id: string; label: string }[] = [];
@@ -206,6 +207,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     // where the question sits, so a tag that would slide under it stops just below it instead
     const frame = list.length ? root.getBoundingClientRect() : null;
     const cap = frame ? caption.getBoundingClientRect() : null;
+    const shown: Place[] = [];
     for (const l of list) {
       seen.add(l.id);
       let t = tagEls.get(l.id);
@@ -214,7 +216,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
         const sub = h('span');
         const el = h('div', { class: `st-tag is-${l.id}` }, text, sub);
         tags.append(el);
-        tagEls.set(l.id, (t = { el, text, sub, w: 0, h: 0 }));
+        tagEls.set(l.id, (t = { el, text, sub, x: 0, y: 0, w: 0, h: 0 }));
       }
       if (t.text.textContent !== l.text || t.sub.textContent !== (l.sub ?? '')) {
         t.text.textContent = l.text;
@@ -234,8 +236,12 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
         const under = at.x + t.w / 2 > cap.left - frame.left && at.x - t.w / 2 < cap.right - frame.left;
         if (under && y - t.h < floor) y = floor + t.h;
       }
-      t.el.style.transform = `translate(${at.x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+      t.x = at.x;
+      t.y = y;
+      shown.push(t);
     }
+    if (frame) spread(shown, frame.width);
+    for (const t of tagEls.values()) if (!t.el.hidden) t.el.style.transform = `translate(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px) translate(-50%, -100%)`;
     for (const [id, t] of tagEls)
       if (!seen.has(id)) {
         t.el.remove();
@@ -249,7 +255,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     const art = diagram(s.diagram);
     const figure = art ? h('figure', { class: 'st-figure' }) : null;
     if (figure && art) figure.innerHTML = art; // our own drawing, bundled with the app
-    const syl = s.syllabus.map((x) => `${x.subject} ${x.code}, topic ${x.topic}${x.note ? `: ${x.note}` : ''}`).join('; ');
+    const syl = s.syllabus.map((x) => `${x.subject}${x.code ? ` ${x.code}, topic ${x.topic}` : ''}${x.note ? `: ${x.note}` : ''}`).join('; ');
     fill(
       side,
       h(
