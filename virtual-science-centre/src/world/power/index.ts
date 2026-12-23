@@ -18,10 +18,12 @@ import * as THREE from 'three';
 import { merge } from '../../core/geo';
 import type { Atmosphere, Quality, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
+import { hallChallengePost } from '../campus/playground/challenge';
 import { addBatches, boundary, makeBatches, placeExhibits, Plates, type Batches, type HallCtx } from '../hall';
 import { buildOutside } from './building';
+import { buildDesk } from './desk';
 import { buildInside, rotorGeometry } from './inside';
-import { ANCHORS, AREA, ENGINEER, ENTRANCE, GAP, HALL, NAME, TURBINE } from './layout';
+import { ANCHORS, AREA, CHALLENGE, ENGINEER, ENTRANCE, GAP, HALL, NAME, TURBINE } from './layout';
 
 /** Is the exhibit now being built (the batch has been moved to its anchor) out in the yard? */
 const outdoors = (xf: THREE.Matrix4 | null): boolean => !!xf && xf.elements[14] > HALL.maxZ;
@@ -90,6 +92,9 @@ export function buildPowerHall(h: HallCtx): Zone {
   const out = makeBatches(h.mats, 'power-yard', { cast: false });
   const inside = buildInside(inn);
   colliders.push(...inside.colliders);
+  const desk = buildDesk(inn, colliders);
+  indoor.add(desk.object);
+  hallChallengePost(inn.paint, colliders, CHALLENGE);
   const routed: Batches = {
     stone: new Routed(inn.stone, out.stone),
     timber: new Routed(inn.timber, out.timber),
@@ -162,8 +167,9 @@ export function buildPowerHall(h: HallCtx): Zone {
       return indoors(view.camera.position) ? 'far' : 'full';
     },
     entrance: ENTRANCE,
-    rigs: placed.rigs,
+    rigs: { ...placed.rigs, [CHALLENGE.id]: desk.rig },
     shots: placed.shots,
+    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
     npcs: [
       {
         id: ENGINEER.id,
@@ -219,6 +225,7 @@ export function buildPowerHall(h: HallCtx): Zone {
     },
     dispose() {
       placed.dispose();
+      desk.dispose();
       lit.dispose();
       polished.dispose();
       lamps.geometry.dispose();

@@ -1,6 +1,6 @@
 // The Launch pad's character, quests and badges. This file is also loaded by the sign-in service, so it
 // imports nothing but types: write station ids out as plain strings.
-import type { Badge, Character, Quest } from '../data';
+import type { Badge, Character, MiniGame, Quest } from '../data';
 
 export const characters: Character[] = [
   {
@@ -97,6 +97,24 @@ export const quests: Quest[] = [
       'And the tile that is a poor thermal conductor kept the cabin wall cool. You have worked every exhibit on this pad. Welcome to the crew!',
     ],
   },
+  {
+    id: 'rocket-moon',
+    giver: 'rocket-engineer',
+    title: 'Down gently',
+    summary: 'The crew have a model lander to practise with, and Ms Farah wants to see you land it.',
+    requires: 'rocket-home',
+    badge: 'rocket-soft-landing',
+    steps: [
+      { text: 'Land the lander in the Moon yard, at the foot of the deck’s south ramp', kind: 'visit', targets: ['mini-moon-landing'] },
+      { text: 'Go back to Ms Farah on the viewing deck', kind: 'talk', targets: ['rocket-engineer'] },
+    ],
+    offer: [
+      'Going up is one thing. Coming down is another, and the crew practise it here.',
+      'Go down the south ramp of this deck. The Moon yard is in front of you, with a lander and a red thrust lever. Bring it down at 2 m/s or less.',
+    ],
+    reminder: ['The Moon yard is at the foot of the deck’s south ramp: grey ground in front of a black sky. Stand by the stopwatch to start.'],
+    thanks: ['A safe landing. The crew will be pleased to have you on board.'],
+  },
 ];
 
 export const badges: Badge[] = [
@@ -105,5 +123,33 @@ export const badges: Badge[] = [
     title: 'Launch crew',
     text: 'Complete all seven experiments on the Launch pad.',
     stations: ['rocket-lift-off', 'rocket-exhaust', 'rocket-fuel-tanks', 'rocket-weigh-yourself', 'rocket-heat-shield', 'rocket-space-radio', 'rocket-solar-panels'],
+  },
+  { id: 'rocket-soft-landing', title: 'Soft landing', text: 'Land safely in the Moon yard, for Ms Farah.' },
+];
+
+/** the game in the Moon yard reports a safe landing as this visit */
+export const visits: string[] = ['mini-moon-landing'];
+
+export const minigames: MiniGame[] = [
+  {
+    id: 'moon-landing',
+    title: 'Moon landing',
+    blurb: 'Bring a lander down on the Moon, softly and with fuel to spare.',
+    rules: [
+      'The lander has a mass of 2000 kg. On the Moon it weighs 2000 kg × 1.6 N/kg = 3200 N. The mass of the fuel it burns is left out.',
+      'The lever sets the thrust of the engine. With thrust below 3200 N the lander falls faster and faster. With thrust above 3200 N it slows down. At exactly 3200 N its speed stays the same.',
+      'Three landings, from 40 m, 60 m and 80 m. Touch down at 2 m/s or less. A crash scores nothing.',
+      'The softer you land and the more fuel you have left, the more points you win: up to 300, 300 and 400.',
+    ],
+    requires: 'rocket-weigh-yourself',
+    seconds: null,
+    rounds: 3,
+    round: 'Landing',
+    length: 'Three landings',
+    ending: 'the third landing is over',
+    how: { touch: 'Slide the red lever up and down, or use the buttons.', keys: 'Slide the red lever, or use the up and down arrow keys. Space starts each descent.' },
+    noScore: 'Touch down at 2 m/s or less to score.',
+    medals: { bronze: 400, silver: 700, gold: 880 },
+    maxScore: 1000,
   },
 ];

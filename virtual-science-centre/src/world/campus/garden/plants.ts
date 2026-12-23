@@ -6,16 +6,17 @@ import { canvasTex } from '../../../core/textures';
 
 /* ------------------------------------------------------------------ the leaf atlas */
 
-/** Cells of the atlas, 4 across and 2 up. */
-export const CELL = { blade: 0, lance: 1, sprig: 2, pinnate: 3, peaFlower: 4, broad: 5, heart: 6, flower: 7 } as const;
+/** Cells of the atlas, 4 across and 3 up. */
+export const CELL = { blade: 0, lance: 1, sprig: 2, pinnate: 3, peaFlower: 4, broad: 5, heart: 6, flower: 7, fan: 8, basil: 9, comb: 10, spike: 11 } as const;
+const ROWS = 3;
 
 export function leafAtlas(): THREE.CanvasTexture {
   const S = 256;
-  const tex = canvasTex(S * 4, S * 2, (c) => {
+  const tex = canvasTex(S * 4, S * ROWS, (c) => {
     // each cell is drawn in its own space: x from -0.5 to 0.5 across, y from 0 (leaf base) to 1 (tip)
     const cell = (i: number, draw: () => void) => {
       c.save();
-      c.setTransform(S, 0, 0, -S, ((i % 4) + 0.5) * S, (2 - Math.floor(i / 4)) * S);
+      c.setTransform(S, 0, 0, -S, ((i % 4) + 0.5) * S, (ROWS - Math.floor(i / 4)) * S);
       c.beginPath();
       c.rect(-0.5, 0, 1, 1);
       c.clip();
@@ -228,6 +229,116 @@ export function leafAtlas(): THREE.CanvasTexture {
       c.fillStyle = 'rgb(255,214,120)';
       c.fill();
     });
+
+    // 8: a coriander leaf: a flat fan cut into three lobes, each cut again into rounded teeth
+    cell(CELL.fan, () => {
+      line(0, 0, 0, 0.4, 0.03, 'rgb(206,228,186)');
+      const lobe = (x: number, y: number, angle: number, len: number) => {
+        c.save();
+        c.translate(x, y);
+        c.rotate(angle);
+        c.fillStyle = 'rgb(228,246,218)';
+        for (const [a, k] of [[-0.62, 0.78], [0.62, 0.78], [0, 1]] as const) {
+          c.save();
+          c.rotate(a);
+          c.beginPath();
+          c.moveTo(-0.018, 0);
+          c.lineTo(-len * 0.3, len * k * 0.66);
+          // three rounded teeth at the end of each part
+          c.arc(-len * 0.2, len * k * 0.84, len * 0.13, Math.PI * 0.95, 0, true);
+          c.arc(0, len * k * 0.92, len * 0.13, Math.PI * 0.9, Math.PI * 0.1, true);
+          c.arc(len * 0.2, len * k * 0.84, len * 0.13, Math.PI, 0, true);
+          c.lineTo(len * 0.3, len * k * 0.66);
+          c.lineTo(0.018, 0);
+          c.closePath();
+          c.fill();
+          line(0, 0, 0, len * k * 0.86, 0.011, 'rgba(120,164,112,0.65)');
+          c.restore();
+        }
+        c.restore();
+      };
+      lobe(0, 0.36, -1.12, 0.42);
+      lobe(0, 0.36, 1.12, 0.42);
+      lobe(0, 0.4, 0, 0.55);
+    });
+
+    // 9: the top of a basil stem seen from above: smooth, cupped, pointed leaves in crossed pairs
+    cell(CELL.basil, () => {
+      const one = (angle: number, len: number, wid: number, fill: string, mid: string) => {
+        c.save();
+        c.translate(0, 0.5);
+        c.rotate(angle);
+        c.beginPath();
+        c.moveTo(0, 0.01);
+        c.bezierCurveTo(wid * 0.95, len * 0.12, wid * 1.2, len * 0.62, 0, len);
+        c.bezierCurveTo(-wid * 1.2, len * 0.62, -wid * 0.95, len * 0.12, 0, 0.01);
+        c.closePath();
+        c.fillStyle = fill;
+        c.fill();
+        // the leaf bulges between its veins, so one half catches the light
+        c.save();
+        c.clip();
+        c.fillStyle = 'rgba(96,140,84,0.16)';
+        c.fillRect(-0.5, 0, 0.5, 1);
+        c.restore();
+        line(0, 0.02, 0, len * 0.94, 0.014, mid);
+        for (let i = 1; i <= 4; i++) {
+          const y = (len * i) / 5.6;
+          line(0, y, wid * 0.62, y + len * 0.16, 0.008, 'rgba(96,138,88,0.5)');
+          line(0, y, -wid * 0.62, y + len * 0.16, 0.008, 'rgba(96,138,88,0.5)');
+        }
+        c.restore();
+      };
+      for (const a of [Math.PI / 2, -Math.PI / 2]) one(a, 0.48, 0.24, 'rgb(212,234,200)', 'rgba(246,255,230,0.85)');
+      for (const a of [0, Math.PI]) one(a, 0.46, 0.23, 'rgb(228,246,214)', 'rgba(246,255,230,0.85)');
+      for (let k = 0; k < 4; k++) one(Math.PI / 4 + (k * Math.PI) / 2, 0.2, 0.12, 'rgb(246,255,230)', 'rgba(255,255,240,0.8)');
+    });
+
+    // 10: a curry leaf: many small pointed leaflets in two rows along one stalk
+    cell(CELL.comb, () => {
+      line(0, 0, 0, 0.9, 0.016, 'rgb(176,150,120)');
+      const leaflet = (y: number, angle: number, len: number) => {
+        c.save();
+        c.translate(0, y);
+        c.rotate(angle);
+        c.beginPath();
+        c.moveTo(0, 0.012);
+        c.quadraticCurveTo(len * 0.27, len * 0.36, 0, len);
+        c.quadraticCurveTo(-len * 0.27, len * 0.36, 0, 0.012);
+        c.closePath();
+        c.fillStyle = 'rgb(224,242,212)';
+        c.fill();
+        line(0, 0.02, 0, len * 0.9, 0.007, 'rgba(120,160,110,0.7)');
+        c.restore();
+      };
+      for (let i = 0; i < 9; i++) {
+        const y = 0.1 + i * 0.09;
+        const len = 0.42 * (0.62 + 0.38 * Math.sin((Math.PI * (i + 1.4)) / 10));
+        leaflet(y, -1.12, len);
+        leaflet(y + 0.02, 1.12, len);
+      }
+      leaflet(0.86, -0.5, 0.17);
+      leaflet(0.87, 0.35, 0.16);
+    });
+
+    // 11: a flower spike: small lipped flowers in rings up a square stem, white so the leaf colour can tint it
+    cell(CELL.spike, () => {
+      line(0, 0, 0, 0.98, 0.05, 'rgb(150,120,140)');
+      for (let i = 0; i < 7; i++) {
+        const y = 0.12 + i * 0.125;
+        const k = 1 - i * 0.085;
+        for (const sg of [-1, 1]) {
+          c.beginPath();
+          c.ellipse(sg * 0.15 * k, y + 0.02, 0.15 * k, 0.05 * k, sg * 0.5, 0, Math.PI * 2);
+          c.fillStyle = i % 2 ? 'rgb(255,255,255)' : 'rgb(226,220,232)';
+          c.fill();
+        }
+        c.beginPath();
+        c.ellipse(0, y + 0.03, 0.1 * k, 0.055 * k, 0, 0, Math.PI * 2);
+        c.fillStyle = 'rgb(196,180,204)';
+        c.fill();
+      }
+    });
   });
   tex.anisotropy = 4;
   return tex;
@@ -363,7 +474,7 @@ export class LeafBatch {
         }
         ch.p.push(x, y, z);
         ch.n.push(ax, ay, az);
-        ch.uv.push((cx + 0.02 + u * 0.96) / 4, (cy + 0.02 + v * 0.96) / 2);
+        ch.uv.push((cx + 0.02 + u * 0.96) / 4, (cy + 0.02 + v * 0.96) / ROWS);
         ch.c.push(col.r * shade, col.g * shade, col.b * shade);
       }
     }

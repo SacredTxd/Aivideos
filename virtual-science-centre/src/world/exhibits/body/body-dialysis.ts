@@ -1,4 +1,4 @@
-// The dialysis machine in the clinic bay. From the left along the bench: a model arm on a rest with two ports,
+// The dialysis machine beside the kidney window. From the left along the bench: a model arm on a rest with two ports,
 // the red line (blood to the machine) and the blue line (blood back to the arm) waiting on their pegs, a roller
 // pump with a hand wheel, a lever that sets which way the dialysis fluid flows, a clear tank with the coiled
 // tubing in it, a holder for one bottle of dialysis fluid and a rack of three bottles.

@@ -261,7 +261,7 @@ export function buildMedicineHall(k: Fabric): void {
   bamboo(k, -16.6, COURT.maxZ + 0.02, 0.9, false, 11);
   bamboo(k, -18.4, COURT.maxZ + 0.02, 1.8, false, 23);
   bamboo(k, COURT.maxX + 0.05, 31.9, 3.0, true, 37);
-  bamboo(k, -21.3, COURT.minZ + 0.3, 1.6, false, 41);
+  bamboo(k, -16.75, COURT.minZ + 0.3, 1.0, false, 41);
 }
 
 /**

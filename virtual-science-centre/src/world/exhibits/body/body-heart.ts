@@ -1,8 +1,8 @@
-// The hand pumps at the foot of the giant heart: a board with a working model of the double circulation and
+// The hand pumps in the right ventricle of the walk-in heart: a board with a working model of the double circulation and
 // a rubber bulb on a post at either side of it. One bulb squeezes the two atria, the other the two ventricles.
 // Beads of blood stand in the chambers, the lungs and the body, and move on when the simulation says so;
-// four valves open and shut. The heart on the board is drawn as seen from the front, like the giant heart
-// behind it: its right side is on the visitor's left.
+// four valves open and shut. The heart on the board is drawn as seen from the front: its right side is
+// on the visitor's left, as in the walk-in heart round it.
 // Built around its own origin: the visitor stands on the +z side.
 import * as THREE from 'three';
 import { boxCollider } from '../../../core/geo';

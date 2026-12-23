@@ -19,7 +19,7 @@ import { StationSchema } from '../../../src/stations/types';
 import { ANCHORS } from '../../../src/world/body/layout';
 
 describe('the ruler drop and the reflex arc', () => {
-  it('keeps to the station schema and stands in the nerve bay', () => {
+  it('keeps to the station schema and stands by the knee', () => {
     expect(() => StationSchema.parse(station)).not.toThrow();
     expect(station.hall).toBe('body');
     expect(station.number).toBe(6);
@@ -27,8 +27,8 @@ describe('the ruler drop and the reflex arc', () => {
     const a = ANCHORS['body-reflex'];
     expect(station.position[0]).toBeCloseTo(a.x + Math.sin(a.yaw) * 2.6, 5);
     expect(station.position[2]).toBeCloseTo(a.z + Math.cos(a.yaw) * 2.6, 5);
-    // it faces west, so the visitor stands 2.6 m to its west
-    expect(station.position[0]).toBeCloseTo(-24.8, 5);
+    // where the body lies the visitor stands beside its knee
+    expect(station.position[0]).toBeCloseTo(-51.6, 5);
   });
 
   it('distance fallen = ½ × g × t × t, with g = 10 m/s²', () => {

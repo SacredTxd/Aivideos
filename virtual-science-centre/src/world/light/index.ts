@@ -19,9 +19,11 @@
 import * as THREE from 'three';
 import type { Atmosphere, Lamp, Quality, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
+import { hallChallengePost } from '../campus/playground/challenge';
 import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { buildOutside } from './building';
-import { ANCHORS, AREA, ENTRANCE, GAP, HALL, KEEPER, NAME, ROOMS } from './layout';
+import { ANCHORS, AREA, CHALLENGE, ENTRANCE, GAP, HALL, KEEPER, NAME, ROOMS } from './layout';
+import { buildMaze } from './maze';
 import { buildInside } from './rooms';
 
 type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -70,6 +72,8 @@ export function buildLightHall(h: HallCtx): Zone {
   };
   const inn = makeBatches(h.mats, 'light', { cast: false });
   colliders.push(...buildInside(inn, extras, detail).colliders);
+  const maze = buildMaze(inn, extras.glow);
+  hallChallengePost(inn.paint, colliders, CHALLENGE);
   const placed = placeExhibits('light', ANCHORS, h, inn, colliders);
   addBatches(inn, indoor);
   for (const batch of [extras.glow, extras.mirror, extras.clear, extras.beams]) {
@@ -78,7 +82,7 @@ export function buildLightHall(h: HallCtx): Zone {
     if (batch === extras.beams || batch === extras.clear) mesh.renderOrder = 3;
     indoor.add(mesh);
   }
-  indoor.add(placed.object);
+  indoor.add(placed.object, maze.object);
 
   /* ---- what is drawn when ---- */
   const frustum = new THREE.Frustum();
@@ -114,8 +118,9 @@ export function buildLightHall(h: HallCtx): Zone {
       return indoors(view.camera.position) ? 'far' : 'full';
     },
     entrance: ENTRANCE,
-    rigs: placed.rigs,
+    rigs: { ...placed.rigs, [CHALLENGE.id]: maze.rig },
     shots: placed.shots,
+    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
     npcs: [
       {
         id: KEEPER.id,
@@ -189,6 +194,7 @@ export function buildLightHall(h: HallCtx): Zone {
     },
     dispose() {
       placed.dispose();
+      maze.dispose();
       glowMat.dispose();
       mirrorMat.dispose();
       clearMat.dispose();

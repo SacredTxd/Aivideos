@@ -84,6 +84,13 @@ export const GANTRY = {
 export const ENGINEER = { x: 23.4, y: DECK.height, z: 65.6, yaw: -2.3 };
 
 /**
+ * The Moon yard, where "Moon landing" is played: the landing spot in the middle of its plinth (7 m by 4.8 m), against
+ * the south bank, facing north towards the foot of the deck's south ramp; and the post beside it.
+ */
+export const MOON = { x: 20.4, z: 92.2, yaw: Math.PI } as const;
+export const CHALLENGE = { id: 'moon-landing', x: 24.6, z: 88.6, yaw: Math.PI } as const;
+
+/**
  * The three bays of the Weigh yourself exhibit, in the exhibit's own space. Each bay has its world's
  * gravitational field strength g, in N/kg (the figures the build brief gives), and a pad on the floor where
  * the student feels it.

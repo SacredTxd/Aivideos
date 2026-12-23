@@ -164,7 +164,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
       const marks = questMarks(save, people.map((n) => n.id));
       const found = thingsFound(save);
       const finds = spots('herb').filter((a) => found.has(a.id) || a.visible());
-      const isHerb = (id: string): boolean => L.herbs.some((b) => b.id === id);
+      const isHerb = (id: string): boolean => L.herbs.some((b) => b.id === id) || L.kitchen.some((b) => b.id === id);
       const here = (): Part => {
         const p = partAt(game.player.position.x, game.player.position.z);
         return parts.includes(p) ? p : parts[0];

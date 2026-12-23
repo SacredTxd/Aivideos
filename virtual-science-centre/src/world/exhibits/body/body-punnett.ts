@@ -1,4 +1,4 @@
-// The Punnett board on the mezzanine of the genes gallery: an upright board with a 2 x 2 grid, loose allele
+// The Punnett board beside the cell nucleus: an upright board with a 2 x 2 grid, loose allele
 // tokens for two parent pea plants, a hand-cranked drum that draws gametes at random, and a stepped tray in
 // which the seedlings it plants stand. The tokens differ in size and colour as well as in the letter: T is a
 // large purple disc and t a small yellow one.

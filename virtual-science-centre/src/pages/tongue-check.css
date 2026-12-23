@@ -1,0 +1,149 @@
+/* The tongue reader (src/pages/tongue-check.ts): the picture book, the matching game and the camera mirror. */
+.tc { display: flex; flex-direction: column; gap: 0.7rem; height: min(39rem, calc(var(--app-h, 100dvh) - 8.4rem)); min-height: 0; }
+.tc-tabs { flex: none; align-self: center; }
+.tc-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.6rem; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.tc-main > * { flex: none; }
+.tc h3 { font-family: var(--display); font-size: 1.2rem; font-weight: 800; }
+.tc ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.25rem; }
+.tc-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.tc-lead { max-width: 62ch; }
+.tc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.tc-chips > .vsc-btn { margin-left: auto; }
+.tc-chips .vsc-chip { cursor: pointer; min-height: 2.4rem; padding-inline: 1rem; font-weight: 700; font-size: 1rem; border: 2px solid var(--line); background: var(--paper); color: var(--ink); }
+.tc-chips .vsc-chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.tc-chips .vsc-chip:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.tc-note { padding: 0.6rem 0.85rem; border-radius: var(--radius-s); background: var(--paper-2); font-size: 0.95rem; display: grid; gap: 0.4rem; }
+.tc-note.is-warn { background: var(--warn-soft); }
+.tc-ask { margin-top: auto; padding-top: 0.2rem; text-align: center; font-weight: 700; }
+
+/* ---- four pictures in a row ---- */
+.tc-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem; }
+.tc-cards canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tc-page { margin: 0; display: flex; flex-direction: column; border-radius: var(--radius); overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.tc-page canvas { height: auto; aspect-ratio: 100 / 98; object-position: 50% 62%; }
+.tc-page figcaption { display: grid; gap: 0.15rem; padding: 0.5rem 0.65rem 0.6rem; font-size: 0.94rem; line-height: 1.3; }
+.tc-page b { font-size: 1.05rem; }
+.tc-reads { color: #7d3a14; font-weight: 600; }
+
+/* ---- the game ---- */
+.tc-main.is-match { overflow-y: auto; }
+.tc-bar { display: flex; align-items: baseline; gap: 0.3rem 1rem; }
+.tc-score { margin-left: auto; font-size: 1.05rem; }
+.tc-score b { font-family: var(--display); font-size: 1.35rem; }
+.tc-main > .tc-cards.is-game { flex: 1 1 0; min-height: 6.5rem; }
+.tc-card { position: relative; min-height: 0; padding: 0; border: 3px solid transparent; border-radius: var(--radius); background: none; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: var(--shadow-s); }
+.tc-card canvas { pointer-events: none; }
+.tc-card:not(.is-held) { transition: transform 0.22s ease-out; }
+.tc-card.is-held { z-index: 5; cursor: grabbing; opacity: 0.94; box-shadow: var(--shadow); }
+.tc-card[aria-pressed='true'] { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.4), var(--shadow); }
+.tc-card:focus-visible, .tc-tray:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.tc-card.is-done { cursor: default; border-color: var(--ok); }
+.tc-card.is-no { animation: tc-no 0.4s; }
+@keyframes tc-no { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.tc-tag { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 0.3rem; padding: 0.3rem 0.35rem; background: var(--ok); color: #fff; font-weight: 700; font-size: 0.95rem; line-height: 1.15; text-align: center; }
+.tc-tag svg { flex: none; }
+.tc-do { text-align: center; color: var(--ink-2); font-size: 0.95rem; }
+.tc-trays { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem; }
+.tc-tray { position: relative; display: grid; place-content: center; justify-items: center; min-height: 3.7rem; padding: 0.35rem 0.4rem; border: 2px dashed var(--ink-2); border-radius: var(--radius); background: var(--paper-2); font-weight: 700; font-size: 1.02rem; line-height: 1.2; text-align: center; cursor: pointer; transition: background 0.12s, border-color 0.12s, transform 0.12s; }
+.tc-tray.is-over { border-style: solid; border-color: var(--gold); background: #fff3c9; transform: scale(1.04); }
+.is-picking .tc-tray:not(.is-done) { border-color: var(--gold); border-style: solid; }
+.tc-tray.is-done { border-style: solid; border-color: transparent; background: var(--ok-soft); color: var(--ok); cursor: default; }
+.tc-tray small { font-size: 0.95rem; }
+.tc-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.6rem; }
+.tc-say { flex: 1; font-size: 1.02rem; line-height: 1.35; }
+.tc-say.is-right { color: var(--ok); }
+.tc-say.is-wrong { color: var(--warn); }
+.tc-foot .vsc-btn { flex: none; }
+
+.tc-start { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 1.6rem; align-items: center; margin-block: auto; }
+.tc-start > div:last-child { display: grid; gap: 0.8rem; }
+.tc-pair { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tc-pair canvas { width: 108%; border-radius: var(--radius); box-shadow: var(--shadow-s); transform: rotate(-5deg); }
+.tc-pair canvas:nth-child(2) { transform: translateY(8%) rotate(2deg); }
+.tc-pair canvas:nth-child(3) { transform: rotate(7deg); }
+.tc-end { display: grid; justify-items: center; gap: 0.7rem; text-align: center; margin-block: auto; max-width: 40rem; align-self: center; }
+.tc-total { font-size: 1.2rem; }
+.tc-total b { font-family: var(--display); font-size: 3rem; line-height: 1; }
+.tc-end .tc-note { text-align: left; }
+
+/* ---- the mirror ---- */
+.tc-main > .tc-mirror { flex: 1 0 auto; display: grid; align-content: center; }
+.tc-notice { display: grid; gap: 0.75rem; max-width: 40rem; margin-inline: auto; }
+.tc-wait { text-align: center; font-size: 1.1rem; }
+.tc-look { display: grid; grid-template-columns: auto minmax(0, 17rem); justify-content: center; align-items: center; gap: 1.4rem; }
+.tc-frame { position: relative; width: min(27rem, calc(var(--app-h, 100dvh) - 14.5rem)); aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; background: #0c1626; }
+.tc-live, .tc-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tc-overlay text { fill: #fff; font: 700 4.4px var(--body); paint-order: stroke; stroke: rgba(8, 16, 30, 0.6); stroke-width: 0.8px; }
+.tc-line { fill: none; stroke: #fff; stroke-width: 0.9; stroke-dasharray: 2.2 1.6; }
+.tc-line.is-ok { stroke: #63e29b; stroke-dasharray: none; stroke-width: 1.3; }
+.tc-count { position: absolute; inset: 0; display: grid; place-content: center; font: 800 6rem var(--display); color: #fff; text-shadow: 0 0 1rem rgba(0, 0, 0, 0.7); pointer-events: none; }
+.tc-side { display: grid; gap: 0.7rem; }
+.tc-check { display: flex; justify-content: space-between; gap: 0.8rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
+.tc-check b { text-align: right; color: var(--warn); }
+.tc-check b.is-ok { color: var(--ok); }
+.tc-help { min-height: 4.2em; }
+.tc-result { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 1.3rem; align-items: start; outline: none; }
+.tc-left { display: grid; gap: 0.7rem; }
+.tc-pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.tc-pics figure { margin: 0; display: grid; gap: 0.3rem; align-content: start; }
+.tc-pics canvas { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-s); background: #0c1626; }
+.tc-pics figcaption, .tc-off { font-size: 0.94rem; line-height: 1.25; color: var(--ink-2); }
+.tc-words { display: grid; gap: 0.6rem; }
+.tc-says h4 { margin: 0; font-size: 1.02rem; font-weight: 700; }
+.tc-says p { font-size: 0.98rem; line-height: 1.35; }
+
+/* a phone held upright */
+@media (max-width: 640px) {
+  .tc { height: calc(var(--app-h, 100dvh) - 7.6rem); }
+  .tc-cards { gap: 0.45rem; }
+  .is-learn .tc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tc-page canvas { aspect-ratio: 100 / 86; object-position: 50% 78%; }
+  .tc-page figcaption { font-size: 0.95rem; padding: 0.4rem 0.5rem 0.5rem; }
+  .tc-main > .tc-cards.is-game { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+  .tc-trays { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+  .tc-tray { min-height: 3rem; font-size: 1rem; }
+  .tc-foot { flex-direction: column; align-items: stretch; gap: 0.5rem; min-height: 7.4rem; justify-content: flex-start; }
+  .tc-say { flex: none; }
+  .tc-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tc-start { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .tc-pair { width: 70%; justify-self: center; }
+  .tc-look { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+  .tc-frame { width: min(100%, calc(var(--app-h, 100dvh) - 27rem)); justify-self: center; }
+  .tc-help { min-height: 2.8em; }
+  .tc-result { grid-template-columns: minmax(0, 1fr); }
+}
+/* a phone on its side: little height, so the pictures shrink and the words sit beside them */
+@media (max-height: 480px) {
+  .tc { height: calc(var(--app-h, 100dvh) - 5.4rem); gap: 0.4rem; }
+  .tc-main { gap: 0.4rem; }
+  .tc-tabs > button { min-height: 2.2rem; }
+  .tc-page { flex-direction: row; }
+  .tc-page canvas { width: 42%; aspect-ratio: auto; object-position: 50% 60%; }
+  .is-learn .tc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tc-main > .tc-cards.is-game { min-height: 5.6rem; }
+  .tc-card canvas { object-fit: cover; object-position: 50% 70%; }
+  .tc-do { display: none; }
+  .tc-tray { min-height: 2.75rem; }
+  .tc-foot { min-height: 2.9rem; }
+  .tc-say { font-size: 0.98rem; }
+  .tc-frame { width: calc(var(--app-h, 100dvh) - 10.9rem); }
+  .tc-overlay text { font-size: 6.7px; }
+  .tc-look { grid-template-columns: auto minmax(0, 24rem); }
+  .tc-side { gap: 0.35rem; }
+  .tc-check { padding-bottom: 0.15rem; }
+  .tc-help { min-height: 2.8em; }
+  .tc-notice { gap: 0.35rem; max-width: none; line-height: 1.35; }
+  .tc-notice ul { gap: 0; }
+  .tc-pair canvas { width: 100%; }
+  .tc-start { gap: 1rem; margin-block: 0; }
+  .tc-start > div:last-child { gap: 0.3rem; }
+  .tc-start ul { gap: 0.1rem; font-size: 0.97rem; line-height: 1.3; }
+  .tc-lead, .tc-end > :first-child { display: none; }
+  .tc-end { gap: 0.3rem; margin-block: 0; }
+  .tc-total b { font-size: 2rem; }
+  .tc-end .tc-note { padding: 0.4rem 0.7rem; line-height: 1.3; }
+  .tc-page figcaption { align-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-card, .tc-card:not(.is-held), .tc-tray { transition: none; animation: none; }
+}

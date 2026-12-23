@@ -9,7 +9,8 @@ import { FarShell } from '../far';
 import { addBatches, makeBatches, placeExhibits, Plates, type HallCtx } from '../hall';
 import { buildClass, CLASS_RIG } from './class';
 import { buildInterior } from './interior';
-import { ANCHORS, AREA, BOARD, CHALLENGE, ENTRANCE, HALL, LEADER, NAME, PHYSICIAN, STAGE } from './layout';
+import { ANCHORS, AREA, BOARD, CHALLENGE, ENTRANCE, HALL, LEADER, NAME, PHYSICIAN, STAGE, TONGUE_POST } from './layout';
+import { thingsToRead } from './reading';
 import { underRoof } from './roof';
 import { buildSigns, NAME_BOARD } from './signs';
 
@@ -36,15 +37,16 @@ export function buildTcmHall(h: HallCtx): Zone {
   const inn = makeBatches(h.mats, 'tcm', { cast: false });
   buildInterior(inn, colliders);
 
-  /* ---- the picture board's stand, and the challenge post ---- */
+  /* ---- the picture board's stand, and the challenge posts ---- */
   const m = new THREE.Matrix4().makeRotationY(BOARD.yaw).setPosition(BOARD.x, 0, BOARD.z);
   court.paint.add(place(new THREE.BoxGeometry(BOARD.w + 0.1, BOARD.h + 0.1, 0.05), 0, 1.55, 0).applyMatrix4(m), 0x5b3423);
   for (const s of [-1, 1]) court.paint.add(place(new THREE.BoxGeometry(0.08, 2.4, 0.08), s * (BOARD.w / 2 + 0.06), 1.2, -0.02).applyMatrix4(m), 0x5b3423);
   colliders.push(boxCollider(BOARD.x, 1.2, BOARD.z, BOARD.w + 0.2, 2.4, 0.12, BOARD.yaw));
   hallChallengePost(court.paint, colliders, CHALLENGE);
+  hallChallengePost(court.paint, colliders, TONGUE_POST);
 
-  // three exhibits stand indoors, and the tilting board out in the court
-  const outside = (id: string): boolean => id === 'tcm-baduanjin';
+  // four exhibits stand indoors, and the tilting board and the moxa bench out in the court
+  const outside = (id: string): boolean => id === 'tcm-baduanjin' || id === 'tcm-moxibustion';
   const placed = placeExhibits('tcm', ANCHORS, h, inn, colliders, (id) => !outside(id));
   const outdoors = placeExhibits('tcm', ANCHORS, h, court, colliders, outside);
   const mesh = signs.build();
@@ -78,6 +80,7 @@ export function buildTcmHall(h: HallCtx): Zone {
     return frustum.setFromProjectionMatrix(matrix.copy(camera.matrixWorld).invert().premultiply(camera.projectionMatrix)).intersectsBox(contents);
   };
   const klass = buildClass();
+  const reading = thingsToRead();
   interior.add(klass.object);
 
   /* ---- what is drawn when ---- */
@@ -103,7 +106,10 @@ export function buildTcmHall(h: HallCtx): Zone {
     colliders,
     inside: [AREA],
     // walls, hedges and the garden fence stand between this part and the insides of the others
-    othersWithin: 5,
+    // (from indoors nothing of them shows over the walls, not even with the roof off)
+    get othersWithin() {
+      return off ? 1 : 5;
+    },
     // three walls are closed; the whole front, behind its lattice, can be seen through
     solids: [solid],
     // from indoors only the hall itself, the trees and the garden's outlines matter
@@ -130,7 +136,11 @@ export function buildTcmHall(h: HallCtx): Zone {
         pose: () => klass.leaderPose(),
       },
     ],
-    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
+    interactables: reading.interactables,
+    attach: reading.attach,
+    minigames: [CHALLENGE, TONGUE_POST].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
+    // at night the paper lamps over the moxa bench light the court
+    posts: [new THREE.Vector3(ANCHORS['tcm-moxibustion'].x, 4.2, ANCHORS['tcm-moxibustion'].z + 1.2)],
     atmosphere(view: ViewInfo) {
       const p = view.player;
       if (!indoors(p)) return null;

@@ -182,7 +182,7 @@ export function buildWorld(ctx: Ctx): World {
     rigs: { 'campus-seesaw': seesaw },
     shots: { 'campus-seesaw': { position: new THREE.Vector3(...L.seesawShot.position), target: new THREE.Vector3(...L.seesawShot.target), fov: L.seesawShot.fov } },
     npcs: L.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, position: v(n.x, n.z), yaw: n.yaw })),
-    finds: L.herbs.map((h) => ({ id: h.id, name: h.name, position: v(h.x, h.z) })),
+    finds: [...L.herbs, ...L.kitchen].map((h) => ({ id: h.id, name: h.name, position: v(h.x, h.z) })),
     visits: L.halls.filter((g) => g.from === 'campus').map((g) => ({ id: g.id, name: g.name, position: v(g.x * 0.95, g.z > 20 ? g.z - 2 : g.z) })),
     interactables: [],
     dynamic,

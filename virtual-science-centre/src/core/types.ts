@@ -271,6 +271,8 @@ export interface Host {
   fetch(errand: Errand): void;
   /** true once a station has its stamp */
   stamped(stationId: string): boolean;
+  /** the ids of the badges the student has earned */
+  badges(): readonly string[];
   /**
    * Tell the game the student has done something that is not a station, such as finishing a ride. A quest
    * step of kind 'visit' that names this id then counts it. Safe to call every time it happens.

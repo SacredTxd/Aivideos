@@ -54,9 +54,14 @@ export const ANCHORS: Record<string, Anchor> = {
   // 2, against the south wall
   'tcm-acupuncture': { x: -31.4, y: 0, z: 32.0, yaw: Math.PI },
   // 3, the counter in front of the wall of drawers, at the front of the hall
-  'tcm-herbs': { x: -28.1, y: 0, z: 26.6, yaw: 0 },
+  'tcm-herbs': { x: -28.1, y: 0, z: 26.6, yaw: 0, ring: [0, 2] },
   // 4, out in the court, by the hedge
   'tcm-baduanjin': { x: -14.7, y: 0, z: 32.9, yaw: Math.PI },
+  // 5, the pulse table against the south wall, beside the physician. Its ring lies close to it, and the herb
+  // counter's ring across the room close to the counter, so that the two are 2.4 m apart
+  'tcm-pulse': { x: -28.35, y: 0, z: 32.36, yaw: Math.PI, ring: [0, 1.36] },
+  // 6, the moxa bench, out in the court because of its smoke, with its back to the garden's fence
+  'tcm-moxibustion': { x: -21.6, y: 0, z: 25.35, yaw: 0, ring: [0, 1.3] },
 };
 
 /** The two people of the part: the physician just inside the door, and the leader of the exercise class on the low stage. */
@@ -84,6 +89,14 @@ export const CLASS = {
 
 /** The challenge post of the exercise class: at the north edge of the court, by the end of the path. */
 export const CHALLENGE = { id: 'baduanjin', x: -15.6, z: 25.3, yaw: -Math.PI / 2 } as const;
+
+/** The post of the tongue reader: on the porch, in the bay on the physician's side. */
+export const TONGUE_POST = { id: 'tongue-check', x: -24.1, z: 32.1, yaw: Math.PI / 2 } as const;
+
+/** What can be read indoors: the open drawers, the acupuncture chart on the north wall, and the scroll on the west wall. */
+export const DRAWERS_AT = { x: -30.1, z: 25.9 } as const;
+export const CHART = { x: -32.2, y: 1.78, w: 1.72, h: 1.92 } as const;
+export const SCROLL = { x: -36.9, z: 32.0 } as const;
 
 /** The board beside the stage with pictures of the eight movements. */
 export const BOARD = { x: -21.3, z: 33.2, w: 2.5, h: 1.5, yaw: Math.PI / 2 + 0.95 } as const;

@@ -1,17 +1,19 @@
-// The acupuncture station. First an examination on the bronze figure: the student lays the brass strip on the
-// limb, takes the long needle by its handle, drags its tip over the wax to the point, lets go, and presses the
-// needle in. Water and a bell say it is right; a wrong needle dents the wax and the hint says which way to move.
-// Then the fair test: they pull three levers, the beads fall into their trays, and they slide the two jaws of the
-// brass bracket along its rail onto the two columns to compare. Buttons and keys do the same.
+// The acupuncture station. First an examination on the bronze figure: the student presses the part of the body on
+// the figure, lays the brass strip on the limb, and presses the spot itself: the long needle goes there and in.
+// Water and a bell say it is right. A wrong needle dents the wax, and an arrow and the hint say how far off it is
+// and which way to go. Then the fair test: they pull three levers, the beads fall into their trays, and they slide
+// the two jaws of the brass bracket along its rail onto the two columns to compare. For anyone who cannot point,
+// buttons choose the part of the body and try three marked spots (A, B, C), and do the same as the hand elsewhere.
 // The model (tcm-acupuncture.model.ts) holds the rules; this file reads the hand and moves the exhibit.
 import * as THREE from 'three';
 import { glowTex } from '../../../core/textures';
 import type { AcupunctureRig } from '../../../world/exhibits/tcm/tcm-acupuncture';
 import { Views, localView } from '../../../world/fair/views';
-import { EXAM, TRIAL, type PointId } from '../../data/tcm/tcm-acupuncture';
+import { EXAM, TRIAL, type PartId, type PointId } from '../../data/tcm/tcm-acupuncture';
+import { ForceArrow } from '../../arrows';
 import { Hands, alongLine, onPlane } from '../../hands';
 import type { SimContext, SimControl, SimLabel, SimReadout, StationSim } from '../types';
-import { ExamModel, MEANING, TrialModel, rate, type Pair } from './tcm-acupuncture.model';
+import { ExamModel, MEANING, TrialModel, inCun, judge, offBy, partAt, rate, wrongPart, type Look, type Pair } from './tcm-acupuncture.model';
 
 const CUN = EXAM.cun;
 /** how far the needle goes in, in metres */
@@ -23,7 +25,6 @@ const SHORT: Record<Pair, string> = {
   'none-real': 'That is the whole package. Move one jaw to leave out attention and expecting',
   'sham-real': 'This is what real needles in the right places add',
 };
-const RESTS = 'The needle rests on the wax. Tap it to press it in, or drag it again.';
 const percent = (n: number): string => `${Number(rate(n).toFixed(1))}%`;
 
 export function createSim(ctx: SimContext): StationSim {
@@ -32,9 +33,12 @@ export function createSim(ctx: SimContext): StationSim {
   const trial = new TrialModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
   const close = (id: PointId) => ({ shot: localView(rig.root, rig.points[id].view), halfWidth: 0.108 });
-  const views = new Views<'all' | PointId | 'board'>(
+  // on a phone held sideways only a low strip is left above the panel: the figure is shown smaller there, down to its shins
+  const low = () => localView(rig.root, { ...rig.figureView, target: [rig.figureView.target[0], 1.25, rig.figureView.target[2]], fov: 62 });
+  const figure = (): 'figure' | 'figureLow' => (window.innerHeight < 480 ? 'figureLow' : 'figure');
+  const views = new Views<'all' | 'figure' | 'figureLow' | PointId | 'board'>(
     ctx.camera,
-    { all: { shot: ctx.shot, halfWidth: 1.55 }, hegu: close('hegu'), neiguan: close('neiguan'), zusanli: close('zusanli'), board: { shot: localView(rig.root, rig.boardView), halfWidth: 0.88 } },
+    { all: { shot: ctx.shot, halfWidth: 1.55 }, figure: { shot: localView(rig.root, rig.figureView), halfWidth: 0.6 }, figureLow: { shot: low(), halfWidth: 0.6 }, hegu: close('hegu'), neiguan: close('neiguan'), zusanli: close('zusanli'), board: { shot: localView(rig.root, rig.boardView), halfWidth: 0.88 } },
     'all',
   );
   const inverse = new THREE.Matrix4();
@@ -65,15 +69,16 @@ export function createSim(ctx: SimContext): StationSim {
     const q = rig.points[k];
     return out.copy(q.right).multiplyScalar(0.62).addScaledVector(q.up, -0.5).addScaledVector(q.toEye, 0.62).normalize();
   };
-  let state: 'stand' | 'held' | 'placed' | 'going-in' | 'in' = 'stand';
+  let state: 'stand' | 'held' | 'flying' | 'going-in' | 'in' = 'stand';
   const tip = spot().needleRest.clone();
   const tipGoal = tip.clone();
   const way = wayOf('hegu');
   const wayGoal = way.clone();
   let depth = 0;
-  let onWax = false;
-  /** where the tip was on the screen, measured from the finger, when the needle was taken up */
-  const grabbed = new THREE.Vector2();
+  /** where the pointer is on the screen (-1 to 1) while it presses on the limb */
+  const aim = new THREE.Vector2();
+  /** the last wrong needle: where it dented the wax, and how far that is from the point */
+  let wrong: { at: THREE.Vector3; cun: number } | null = null;
   let stripHeld = false;
   const stripAt = spot().stripRest.clone();
   const stripGoal = stripAt.clone();
@@ -89,7 +94,10 @@ export function createSim(ctx: SimContext): StationSim {
   };
 
   const atExam = (): boolean => running && shown < EXAM.points.length && !flowing && views.view !== 'board';
-  const canMove = (): boolean => atExam() && moving >= 1 && (state === 'stand' || state === 'placed');
+  /** looking at the whole figure, to find the part of the body */
+  const atFigure = (): boolean => atExam() && !exam.chosen;
+  const atLimb = (): boolean => atExam() && exam.chosen && moving >= 1;
+  const ready = (): boolean => atLimb() && state === 'stand';
 
   /** The place on the wax under a point of the screen, in the exhibit's own space, or null. */
   const waxAt = (x: number, y: number): THREE.Vector3 | null => {
@@ -99,91 +107,89 @@ export function createSim(ctx: SimContext): StationSim {
     const h = caster.intersectObject(rig.skin, false)[0];
     return h ? rig.root.worldToLocal(h.point) : null;
   };
-  const onScreen = (p: THREE.Vector3): THREE.Vector3 => {
-    ctx.camera.updateMatrixWorld();
-    return toWorld(p, tmp).project(ctx.camera);
-  };
   /** where the pointer is on the screen (-1 to 1), from its ray */
   const pointer = (ray: THREE.Ray): THREE.Vector3 => hit.copy(ray.direction).add(ray.origin).project(ctx.camera);
 
-  const putTip = (x: number, y: number) => {
-    const wax = waxAt(x, y);
-    onWax = wax !== null;
-    if (wax) tipGoal.copy(wax);
-    else {
-      // off the limb: in the air, level with it
-      const q = spot();
-      const p = onPlane(toLocal(caster.ray), tmp.set(...q.view.target).addScaledVector(q.toEye, 0.03), q.toEye, hit);
-      if (p) tipGoal.copy(p);
+  /* ---- the part of the body: press it on the figure ---- */
+  const choose = (look: Look) => {
+    if (!atFigure()) return;
+    const point = exam.point;
+    if (!exam.choose(look)) {
+      const words = wrongPart(point, look);
+      say(words, words.slice(0, words.indexOf('.')));
+      ctx.sound('tick');
+      return;
     }
-    tip.copy(tipGoal);
+    say('');
+    ctx.sound('click');
+    rig.clearDents();
+    rig.setLimb(id());
+    views.look(id());
+    if (!shown) return;
+    // the stand comes along with the needle and the strip
+    moving = 0;
+    const q = spot();
+    tipGoal.copy(q.needleRest);
+    wayOf(id(), wayGoal);
+    stripAt.copy(q.stripRest);
+    stripGoal.copy(q.stripRest);
   };
   hands.add({
-    object: rig.grips.needle,
-    enabled: canMove,
+    object: rig.grips.figure,
+    enabled: atFigure,
     onGrab(ray) {
-      const p = pointer(ray);
-      const [x, y] = [p.x, p.y];
-      const t = onScreen(tip);
-      grabbed.set(t.x - x, t.y - y);
-    },
-    onDrag(ray) {
-      if (!canMove() && state !== 'held') return;
-      state = 'held';
-      const p = pointer(ray);
-      putTip(p.x + grabbed.x, p.y + grabbed.y);
-    },
-    onRelease() {
-      if (state !== 'held') return;
-      if (onWax) {
-        state = 'placed';
-        say(RESTS, 'Tap the needle to press it in, or drag it again');
-        ctx.sound('tick');
-      } else {
-        say('The needle was not on the wax. Drag it by its handle until its tip is on the place.', 'Drag the needle until its tip is on the wax');
-        toStand();
-      }
-    },
-    onTap() {
-      if (state === 'placed') press();
-      else say('Drag the needle by its handle: its tip slides over the wax.');
+      const p = onPlane(toLocal(ray), rig.grips.figure.position, new THREE.Vector3(0, 0, 1), hit);
+      if (!p) return;
+      const at = rig.onFigure(p);
+      choose(partAt(at.x, at.y));
     },
   });
-  const toStand = () => {
-    state = 'stand';
-    tipGoal.copy(spot().needleRest);
-  };
-  /** A step with a button or an arrow key, along the limb or across it. The first one takes the needle to the landmark. */
-  const nudge = (right: number, up: number) => {
-    if (!canMove()) return;
-    const q = spot();
-    if (state === 'stand') {
-      const s = onScreen(q.from);
-      putTip(s.x, s.y);
-      if (shown === 0) say('The needle is on the bone itself. Move it to the thumb side.');
-      else say(`The needle is level with ${id() === 'neiguan' ? 'the wrist crease' : 'the knee-eye'}. Each press moves it half a cun.`, `Each press moves the needle half a cun ${id() === 'neiguan' ? 'up the arm' : 'down the leg'} or across`);
-    } else {
-      const s = onScreen(new THREE.Vector3().copy(tipGoal).addScaledVector(q.across, right * Math.sign(q.across.dot(q.right)) * CUN * 0.5).addScaledVector(q.along, up * Math.sign(q.along.dot(q.up)) * CUN * 0.5));
-      const before = tipGoal.clone();
-      putTip(s.x, s.y);
-      if (!onWax) {
-        tipGoal.copy(before);
-        tip.copy(before);
-        onWax = true;
-      }
-      say(RESTS, 'Press it in, or move it again');
+
+  /* ---- the spot: press it on the limb, and the needle goes there and in ---- */
+  const aimAt = (p: THREE.Vector3): void => {
+    if (!ready()) return;
+    const point = exam.point;
+    const v = judge(point, rig.measure(point.id, p));
+    if (!v.right && v.far) {
+      say(`That is another part of the body. Look ${point.where[0].toLowerCase()}${point.where.slice(1)}.`, 'That is another part of the body');
+      ctx.sound('tick');
+      return;
     }
-    if (onWax) state = 'placed';
+    say('');
+    wrong = null;
+    tipGoal.copy(p);
+    state = 'flying';
     ctx.sound('tick');
   };
-  const press = () => {
-    if (!atExam() || state !== 'placed') return;
-    state = 'going-in';
-    ctx.sound('click');
-  };
+  hands.add({
+    object: rig.grips.limb,
+    enabled: () => atLimb() && (state === 'stand' || state === 'held'),
+    onGrab(ray) {
+      const p = pointer(ray);
+      aim.set(p.x, p.y);
+    },
+    onDrag(ray) {
+      if (state !== 'stand' && state !== 'held') return;
+      const p = pointer(ray);
+      aim.set(p.x, p.y);
+      // the needle comes along over the wax, so that the place can be put right before letting go
+      state = 'held';
+      const wax = waxAt(aim.x, aim.y);
+      if (wax) tipGoal.copy(wax);
+    },
+    onRelease() {
+      if (state !== 'stand' && state !== 'held') return;
+      state = 'stand';
+      const wax = atLimb() ? waxAt(aim.x, aim.y) : null;
+      if (wax) return aimAt(wax);
+      tipGoal.copy(spot().needleRest);
+      say('Press on the figure itself. The needle goes in at the place you press.', 'Press on the figure itself');
+    },
+  });
   const pressed = () => {
     const point = exam.point;
-    const v = exam.push(rig.measure(point.id, tipGoal));
+    const at = rig.measure(point.id, tipGoal);
+    const v = exam.push(at);
     if (v?.right) {
       state = 'in';
       say(`Right: ${point.name}. Water runs out and the bell rings.`);
@@ -194,27 +200,38 @@ export function createSim(ctx: SimContext): StationSim {
       ctx.sound('splash');
       return;
     }
-    state = 'placed';
+    wrong = { at: tipGoal.clone(), cun: offBy(point, at) };
     rig.dent(tipGoal);
+    state = 'stand';
+    tipGoal.copy(spot().needleRest);
     ctx.sound('thud');
     if (!v || v.right) return;
     const measure = exam.toMeasure ? ' The brass strip will help you to measure.' : '';
-    if (v.far) say(`No water: that is another part of the body. Look ${point.where[0].toLowerCase()}${point.where.slice(1)}.`, 'No water: that is another part of the body');
-    else say(`No water: the wax is only dented. Move ${v.advice}.${measure}`, `No water. Move ${v.advice}`);
+    say(`No water: the wax is only dented. The point is ${v.advice}.${measure}`, `No water. Try ${v.advice}`);
+  };
+  /** the places of the three marked spots on the skin, for anyone who cannot point */
+  const marks = Object.fromEntries(
+    EXAM.points.map((p) => [p.id, p.spots.map((s) => rig.placeAt(p.id, s))]),
+  ) as Record<PointId, THREE.Vector3[]>;
+  const mark = () => {
+    if (!ready()) return;
+    exam.marked = true;
+    say(`One of the three spots is ${exam.point.name}. ${exam.toMeasure ? 'Lay the strip, then try the spot you think is right.' : 'Try the one you think is right.'}`, 'Try the spot you think is right: A, B or C');
+    ctx.sound('click');
   };
 
   /* ---- the strip ---- */
   const layStrip = () => {
-    if (!atExam() || !exam.lay()) return;
+    if (!ready() || !exam.lay()) return;
     stripHeld = false;
     rig.layStrip(id());
     ctx.sound('click');
-    if (id() === 'neiguan') say('The strip lies along the arm with its 0 on the wrist crease. Now drag the needle level with the 2, between the two tendons.', 'Drag the needle level with the 2, between the tendons');
-    else say('The strip lies down the front edge of the shin bone with its 0 level with the knee-eye. Now drag the needle level with the 3, one finger-breadth outside the strip.', 'Drag the needle level with the 3, one finger-breadth outside the strip');
+    if (id() === 'neiguan') say('The strip lies along the arm with its 0 on the wrist crease. Now press the spot level with the 2, between the two tendons.', 'Press the spot level with the 2, between the two tendons');
+    else say('The strip lies down the front edge of the shin bone with its 0 level with the knee-eye. Now press the spot level with the 3, one finger-breadth outside the shin\'s edge.', 'Press the spot level with the 3, one finger-breadth outside the shin\'s edge');
   };
   hands.add({
     object: rig.grips.strip,
-    enabled: () => atExam() && moving >= 1 && exam.toMeasure && state !== 'held',
+    enabled: () => ready() && exam.toMeasure,
     onGrab(ray) {
       const q = spot();
       const p = onPlane(toLocal(ray), stripAt, q.toEye, hit);
@@ -249,22 +266,18 @@ export function createSim(ctx: SimContext): StationSim {
   const next = () => {
     flowing = null;
     depth = 0;
+    wrong = null;
     say('');
     shown++;
+    state = 'stand';
     if (shown >= EXAM.points.length) {
       views.look('board');
-      state = 'stand';
       return;
     }
-    moving = 0;
+    // the needle goes back to its stand while the whole figure is looked at
+    tipGoal.copy(rig.points[EXAM.points[shown - 1].id].needleRest);
     rig.clearDents();
-    const q = spot();
-    views.look(id());
-    state = 'stand';
-    tipGoal.copy(q.needleRest);
-    wayOf(id(), wayGoal);
-    stripAt.copy(q.stripRest);
-    stripGoal.copy(q.stripRest);
+    views.look(figure());
   };
 
   /* ---------------------------------------------------------------- part B: the fair test */
@@ -358,24 +371,55 @@ export function createSim(ctx: SimContext): StationSim {
   ring.renderOrder = 7;
   ring.visible = false;
   ctx.world.dynamic.add(ring);
+  /** the three marked spots, and the arrow from a wrong needle towards the point */
+  const dots = [0, 1, 2].map(() => {
+    const d = new THREE.Sprite(ring.material);
+    d.renderOrder = 7;
+    d.visible = false;
+    ctx.world.dynamic.add(d);
+    return d;
+  });
+  const arrow = new ForceArrow(0x0b5f78, 0.0013);
+  ctx.world.dynamic.add(arrow.object);
+  const toDynamic = (p: THREE.Vector3, out: THREE.Vector3): THREE.Vector3 => ctx.world.dynamic.worldToLocal(toWorld(p, out));
   const showRing = () => {
     let at: THREE.Vector3 | null = null;
     let size = 0.034;
-    if (atExam() && moving >= 1) {
+    if (atLimb()) {
       const q = spot();
       if (stripHeld) at = q.from;
-      else if (exam.toMeasure && state === 'stand') {
+      else if (state === 'held') at = tip;
+      else if (state === 'stand' && exam.toMeasure && !exam.misses && !exam.marked) {
         at = rig.grips.strip.position;
         size = 0.05;
-      } else if (state === 'stand') at = rig.grips.needle.position;
+      }
       // after three wrong tries the place itself is shown
-      else if (exam.misses >= 3 && (state === 'held' || state === 'placed')) at = q.spot;
-      else if (state === 'placed') at = rig.grips.needle.position;
+      else if (exam.misses >= 3 && state === 'stand') at = q.spot;
     }
     ring.visible = at !== null;
-    if (!at) return;
-    ctx.world.dynamic.worldToLocal(toWorld(at, ring.position));
-    ring.scale.setScalar(size * (quick ? 1 : 1 + Math.sin(clock * 5) * 0.1));
+    if (at) {
+      toDynamic(at, ring.position);
+      ring.scale.setScalar(size * (quick ? 1 : 1 + Math.sin(clock * 5) * 0.1));
+    }
+    const spots = atLimb() && exam.marked;
+    dots.forEach((d, i) => {
+      d.visible = spots;
+      if (!spots) return;
+      toDynamic(marks[id()][i], d.position);
+      d.scale.setScalar(0.016);
+    });
+    if (wrong && atLimb() && state === 'stand') {
+      const q = spot();
+      const to = tmp.copy(q.spot).sub(wrong.at);
+      to.addScaledVector(q.toEye, -to.dot(q.toEye));
+      const d = to.clone();
+      const len = THREE.MathUtils.clamp(d.length() * 0.6, 0.012, 0.05);
+      d.normalize();
+      // the arrow is in the exhibit's space: turn it with the exhibit
+      const from = toDynamic(new THREE.Vector3().copy(wrong.at).addScaledVector(q.toEye, 0.004).addScaledVector(d, 0.004), new THREE.Vector3());
+      const end = toDynamic(new THREE.Vector3().copy(wrong.at).addScaledVector(q.toEye, 0.004).addScaledVector(d, 0.004 + len), new THREE.Vector3());
+      arrow.set(from, end.sub(from), len);
+    } else arrow.object.visible = false;
   };
 
   /* ---------------------------------------------------------------- the words */
@@ -383,8 +427,9 @@ export function createSim(ctx: SimContext): StationSim {
     if (shown < EXAM.points.length) {
       if (flowing) return 'Right! Water runs out and the bell rings';
       if (brief) return brief;
+      if (!exam.chosen) return `Press the part of the figure where ${exam.point.name} is`;
       if (exam.toMeasure) return `Drag the brass strip onto the limb, with its 0 ${exam.point.zeroAt}`;
-      return 'Drag the needle to the place by its handle, let go, then tap it to press it in';
+      return 'Press the spot: the needle goes in where you press';
     }
     if (!trial.allDown) {
       const left = TRIAL.groups.filter((_, k) => trial.clock[k] === null).map((g) => g.board);
@@ -398,31 +443,24 @@ export function createSim(ctx: SimContext): StationSim {
 
   const onKey = (e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-    const a = arrows[e.code];
     const digit = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].indexOf(e.code);
-    if (a && shown < EXAM.points.length) nudge(...a);
-    else if (e.code === 'KeyN' && shown < EXAM.points.length) act();
-    else if (digit >= 0) {
-      const c = controls()[digit];
-      if (c && !c.disabled) c.run();
-    } else return;
+    const c = digit < 0 ? undefined : controls()[digit];
+    if (!c) return;
+    if (!c.disabled) c.run();
     e.preventDefault();
-  };
-  const act = () => {
-    if (state === 'placed') press();
-    else if (exam.toMeasure) layStrip();
   };
   function controls(): SimControl[] {
     if (shown < EXAM.points.length) {
-      const off = !canMove();
-      const lay = exam.toMeasure && state !== 'placed';
+      // the first three choose the part of the body on the whole figure, and then one of the marked spots on it
+      const parts: [string, PartId][] = [['Hand', 'hand'], ['Forearm', 'forearm'], ['Lower leg', 'leg']];
+      const ids = ['one', 'two', 'three'];
+      const near = exam.chosen || flowing !== null;
       return [
-        { id: 'one', label: 'Left', disabled: off, run: () => nudge(-1, 0) },
-        { id: 'two', label: 'Right', disabled: off, run: () => nudge(1, 0) },
-        { id: 'three', label: 'Up', disabled: off, run: () => nudge(0, 1) },
-        { id: 'four', label: 'Down', disabled: off, run: () => nudge(0, -1) },
-        { id: 'five', label: lay ? 'Lay the strip' : 'Press it in', disabled: off || (!lay && state !== 'placed'), run: act },
+        ...ids.map((k, i): SimControl => near
+          ? { id: k, label: `Try ${'ABC'[i]}`, disabled: !ready() || !exam.marked, run: () => aimAt(marks[id()][i]) }
+          : { id: k, label: parts[i][0], disabled: !atFigure(), run: () => choose(parts[i][1]) }),
+        { id: 'four', label: 'Lay the strip', disabled: !ready() || !exam.toMeasure, run: layStrip },
+        { id: 'five', label: 'Mark three spots', disabled: !ready() || exam.marked, run: mark },
       ];
     }
     const lever = (k: number, i: string): SimControl => ({ id: i, label: `Pull: ${TRIAL.groups[k].short.toLowerCase()}`, disabled: trial.clock[k] !== null, run: () => pull(k) });
@@ -438,15 +476,20 @@ export function createSim(ctx: SimContext): StationSim {
   const drawn = TRIAL.groups.map(() => -1);
   const drawExam = (dt: number) => {
     const k = quick ? 1 : 1 - Math.exp(-dt * 7);
+    tip.lerp(tipGoal, state === 'held' ? Math.min(1, k * 3) : k);
+    if (state === 'flying' && tip.distanceTo(tipGoal) < 0.0012) {
+      tip.copy(tipGoal);
+      state = 'going-in';
+      ctx.sound('click');
+    }
     if (state === 'going-in') {
       depth = Math.min(DEPTH, depth + dt * (quick ? 0.2 : 0.045));
       if (depth >= DEPTH) pressed();
-    } else if (state === 'placed' && depth > 0) depth = Math.max(0, depth - dt * 0.06);
-    if (state !== 'held') tip.lerp(tipGoal, k);
+    } else if (state === 'stand' && depth > 0) depth = Math.max(0, depth - dt * 0.06);
     way.lerp(wayGoal, k).normalize();
     rig.setNeedle(tmp.copy(tip).addScaledVector(way, -depth), way);
     if (!stripHeld) stripAt.lerp(stripGoal, k);
-    if (!exam.measured && !flowing && shown < EXAM.points.length) rig.holdStrip(id(), stripAt);
+    if (exam.chosen && !exam.measured && !flowing && shown < EXAM.points.length) rig.holdStrip(id(), stripAt);
     if (moving < 1) {
       moving = Math.min(1, moving + dt * (quick ? 20 : 1.1));
       rig.setStand(EXAM.points[Math.max(0, shown - 1)].id, id(), THREE.MathUtils.smootherstep(moving, 0, 1));
@@ -503,7 +546,7 @@ export function createSim(ctx: SimContext): StationSim {
     rig.setJaws(jawX.left, jawY.left, jawX.right, jawY.right, joined);
   };
 
-  const tags = Array.from({ length: 4 }, () => new THREE.Vector3());
+  const tags = Array.from({ length: 8 }, () => new THREE.Vector3());
 
   return {
     get shot() {
@@ -513,8 +556,9 @@ export function createSim(ctx: SimContext): StationSim {
       running = true;
       rig.busy = true;
       clock = 0;
-      views.look('hegu');
+      views.look(figure());
       rig.setStand(null, 'hegu', 1);
+      rig.holdStrip('hegu', stripAt);
       TRIAL.groups.forEach((_, k) => rig.setBeads(k, trial.beads[k], null));
       hands.start();
       addEventListener('keydown', onKey);
@@ -526,6 +570,7 @@ export function createSim(ctx: SimContext): StationSim {
         drawTrial(dt);
         showRing();
       }
+      if (views.view === 'figure' || views.view === 'figureLow') views.look(figure());
       views.update(dt, quick);
       hands.update(dt);
     },
@@ -539,7 +584,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (shown < EXAM.points.length) {
         const p = EXAM.points[shown];
         return [
-          { label: `Point ${shown + 1} of 3`, value: `${p.name} ${p.zh}` },
+          { label: `Point ${shown + 1} of 3`, value: `${p.name} ${p.zh} (${p.code})` },
           { label: 'Where it is', value: p.where },
           { label: 'Next', value: task(), tone: flowing ? 'ok' : 'plain' },
         ];
@@ -561,7 +606,14 @@ export function createSim(ctx: SimContext): StationSim {
       if (!running) return [];
       const out: SimLabel[] = [];
       // the landmark, until the needle or the strip is there
-      if (atExam() && moving >= 1 && !stripHeld && (shown ? exam.toMeasure && state === 'stand' : state === 'stand')) out.push({ id: 'landmark', position: toWorld(spot().tag, tags[3]), text: EXAM.points[shown].landmark });
+      if (ready() && !stripHeld && !wrong && !exam.marked && (exam.toMeasure || !shown)) out.push({ id: 'landmark', position: toWorld(spot().tag, tags[3]), text: EXAM.points[shown].landmark });
+      if (atLimb() && exam.marked) marks[id()].forEach((m, i) => out.push({ id: `spot${i}`, position: toWorld(tmp.copy(m).addScaledVector(spot().up, -0.024), tags[4 + i]), text: 'ABC'[i] }));
+      // how far off the last needle was, on the side away from the point
+      if (wrong && ready()) {
+        const q = spot();
+        const d = tags[3].copy(q.spot).sub(wrong.at).normalize();
+        out.push({ id: 'off', position: toWorld(tmp.copy(wrong.at).addScaledVector(d, -0.022), tags[3]), text: `${inCun(wrong.cun)} this way` });
+      }
       if (views.view === 'board') {
         TRIAL.groups.forEach((_, k) => {
           if (trial.clock[k] === null) return;
@@ -583,6 +635,8 @@ export function createSim(ctx: SimContext): StationSim {
       water.stop();
       rattle.stop();
       ring.removeFromParent();
+      dots.forEach((d) => d.removeFromParent());
+      arrow.dispose();
       ring.material.dispose();
       ringMap.dispose();
       TRIAL.groups.forEach((_, k) => {

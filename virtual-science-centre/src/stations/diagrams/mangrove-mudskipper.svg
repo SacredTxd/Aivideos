@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-labelledby="mm-t mm-d" font-family="inherit" font-size="12">
+  <title id="mm-t">How a mudskipper is adapted to life on land</title>
+  <desc id="mm-d">A mudskipper seen from the side on the mud. Labels: eyes on top of the head, arm-like front fins that push the body forward, a closed gill chamber that holds water, and wet skin that oxygen diffuses through. Beside it, its burrow goes down into the mud and up again to an egg chamber with a pocket of air, and a parent carries air down. Below, three boxes. Structure: front fins, eyes on top, gill chambers. Behaviour: rolls in puddles, carries air to its eggs. Body process: takes in oxygen through wet skin and the lining of the mouth.</desc>
+  <defs>
+    <marker id="mm-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1565c0"/></marker>
+  </defs>
+  <rect x="8" y="8" width="344" height="180" rx="6" fill="#eaf4f8"/>
+  <path d="M8 118H352V182a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="#6b563d"/>
+  <!-- the fish -->
+  <path d="M20 108q-10-8-8-22q10 4 18 12q30-14 78-18q34-6 58 6q14 8 12 18q-4 10-24 12h-84q-34 0-50-8z" fill="#8f8160" stroke="#3a3427" stroke-width="1.6"/>
+  <path d="M34 103q50-8 96-6l44 1" stroke="#2b2620" stroke-width="5" fill="none"/>
+  <path d="M96 81l10-20q12 6 18 17z" fill="#c9d4da" stroke="#23262e" stroke-width="1.4"/>
+  <path d="M44 93q10-14 34-9l-2 0z" fill="#b7c6cf" stroke="#23262e" stroke-width="1.2"/>
+  <circle cx="156" cy="74" r="8" fill="#b7a873" stroke="#3a3427" stroke-width="1.6"/><circle cx="158" cy="73" r="4.200" fill="#0b0b0b"/>
+  <path d="M128 90q-9 10 1 22q9-3 10-11q0-8-11-11z" fill="#6fc0ea" stroke="#3a3427" stroke-width="1.6"/>
+  <path d="M118 104l-9 12l-14 6q8 5 20 3l12-15z" fill="#7d7052" stroke="#3a3427" stroke-width="1.6"/>
+  <!-- oxygen through the skin -->
+  <g stroke="#1565c0" stroke-width="2.2" fill="none" marker-end="url(#mm-b)"><path d="M62 58V82"/><path d="M80 54V79"/></g>
+  <text x="16" y="38" fill="#14213a" font-size="11">oxygen diffuses</text>
+  <text x="16" y="50" fill="#14213a" font-size="11">in through wet skin</text>
+  <g stroke="#5b6577" stroke-width="1.1" fill="none"><path d="M158 64V46"/><path d="M139 92L186 66"/><path d="M106 124L112 138"/></g>
+  <text x="128" y="41" fill="#14213a" font-size="11">eyes on top</text>
+  <text x="188" y="61" fill="#14213a" font-size="11">gill chamber</text>
+  <text x="188" y="74" fill="#14213a" font-size="11">holds water</text>
+  <text x="60" y="150" fill="#ffffff" font-size="11">front fins push back</text>
+  <text x="60" y="163" fill="#ffffff" font-size="11">and the body goes forward</text>
+  <!-- the burrow -->
+  <path d="M236 118V146q0 26 28 26h20q22 0 26-18" stroke="#58a9cf" stroke-width="15" fill="none"/>
+  <ellipse cx="312" cy="146" rx="24" ry="19" fill="#58a9cf"/>
+  <path d="M288.600 143a24 19 0 0 1 46.800 0z" fill="#f2fbff"/>
+  <g fill="#f2c14e"><circle cx="295" cy="137" r="2.500"/><circle cx="301" cy="132" r="2.500"/><circle cx="308" cy="130" r="2.500"/><circle cx="316" cy="130" r="2.500"/><circle cx="323" cy="132" r="2.500"/><circle cx="329" cy="137" r="2.500"/></g>
+  <path d="M236 92V140" stroke="#1565c0" stroke-width="2.2" fill="none" marker-end="url(#mm-b)"/>
+  <text x="246" y="104" fill="#14213a" font-size="11">mouthfuls of air</text>
+  <text x="295" y="184" fill="#ffffff" font-size="11">eggs in air</text>
+  <!-- the three kinds -->
+  <g fill="#ffffff" stroke="#c9d3e0" stroke-width="1.2"><rect x="8" y="196" width="112" height="96" rx="6"/><rect x="124" y="196" width="112" height="96" rx="6"/><rect x="240" y="196" width="112" height="96" rx="6"/></g>
+  <g fill="#14213a" font-weight="700" font-size="12"><text x="16" y="213">Structure</text><text x="132" y="213">Behaviour</text><text x="248" y="213">Body process</text></g>
+  <g fill="#5b6577" font-size="11"><text x="16" y="227">a part of its body</text><text x="132" y="227">something it does</text><text x="248" y="227">inside its body</text></g>
+  <g fill="#14213a" font-size="11"><text x="16" y="246">front fins</text><text x="16" y="262">eyes on top</text><text x="16" y="278">gill chambers</text><text x="132" y="246">rolls in puddles</text><text x="132" y="262">carries air to</text><text x="132" y="275">its eggs</text><text x="248" y="246">takes in oxygen</text><text x="248" y="259">through wet skin</text><text x="248" y="272">and the lining of</text><text x="248" y="285">the mouth</text></g>
+</svg>

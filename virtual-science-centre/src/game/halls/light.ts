@@ -1,6 +1,6 @@
 // The Light and sound hall's character, quests and badges. This file is also loaded by the sign-in service, so
 // it imports nothing but types: write station ids out as plain strings.
-import type { Badge, Character, Quest } from '../data';
+import type { Badge, Character, MiniGame, Quest } from '../data';
 
 export const characters: Character[] = [
   {
@@ -92,12 +92,47 @@ export const quests: Quest[] = [
       { text: 'Go back to Mr Daniel near the door of the gallery of light', kind: 'talk', targets: ['light-keeper'] },
     ],
     offer: [
-      'Two benches are left, and then you will have seen all my hall has to show.',
+      'Two more benches are waiting for you.',
       'The spectrum bench is in this gallery, against the same wall as the door. Carry the thermometer and the card along the colours, and do not stop where the colours stop.',
       'The other one is on the back wall of the sound gallery: a string to pluck and an oscilloscope that draws its note. There is a mystery trace on the screen to match.',
     ],
     reminder: ['The spectrum bench is in the gallery of light, against the wall with the door in it. The oscilloscope is on the back wall of the sound gallery, through the wide arch.'],
-    thanks: ['Infrared past the red, ultraviolet past the violet: there is more in the light than we can see.', 'And a higher note has a shorter period on the screen, while a louder one is taller. You have done every bench in the hall. Thank you!'],
+    thanks: ['Infrared past the red, ultraviolet past the violet: there is more in the light than we can see.', 'And a higher note has a shorter period on the screen, while a louder one is taller. Thank you! I have three newer benches as well, when you are ready for them.'],
+  },
+  {
+    id: 'light-three-more',
+    giver: 'light-keeper',
+    title: 'Split it, slow it, tune it',
+    summary: 'Three newer benches: a glass prism, a tank of ripples and a string to tune.',
+    requires: 'light-seen-and-heard',
+    steps: [
+      { text: 'Catch the colours at the prism bench beside the door of the gallery of light, and measure the waves in the ripple tank on its far wall', kind: 'station', targets: ['light-prism', 'light-ripple'] },
+      { text: 'Tune the string to the fork at the bench against the right-hand wall of the sound gallery', kind: 'station', targets: ['light-string'] },
+      { text: 'Go back to Mr Daniel near the door of the gallery of light', kind: 'talk', targets: ['light-keeper'] },
+    ],
+    offer: [
+      'Two of my newer benches are in this room, and one is in the sound gallery.',
+      'The prism bench is against the same wall as the door, on the other side of the door from the spectrum bench. Turn the glass and catch what comes out of it.',
+      'The ripple tank is on the far wall, between the dark doorway and the wide arch. Turn its crank, lay a glass plate in the water and see what the waves do.',
+      'Then go through the arch. Across from the long spring there is a string to tune. Listen carefully while you do it.',
+    ],
+    reminder: ['The prism bench is beside the door of this gallery. The ripple tank is on the far wall, between the dark doorway and the arch. The string is against the right-hand wall of the sound gallery, across from the long spring.'],
+    thanks: ['So all those colours were in the white light from the start.', 'And you have a string in tune with my fork, and waves measured in deep water and in shallow. You have done every bench in the hall. Thank you!'],
+  },
+  {
+    id: 'light-round-the-walls',
+    giver: 'light-keeper',
+    title: 'Round the walls',
+    summary: 'Mr Daniel has built a wall of mirrors in the laser room, with a beam to guide through it.',
+    requires: 'light-seen-and-heard',
+    badge: 'light-beam-guide',
+    steps: [
+      { text: 'Solve a room of the beam maze on the back of the screen wall in the laser room', kind: 'visit', targets: ['mini-beam-maze'] },
+      { text: 'Go back to Mr Daniel near the door of the gallery of light', kind: 'talk', targets: ['light-keeper'] },
+    ],
+    offer: ['I have made something new for the laser room: a board of mirrors on the back of the screen wall.', 'Press a mirror and it turns. Guide the beam past the walls to the ring. The stopwatch at the end of the screen wall starts it.'],
+    reminder: ['The board hangs on the back of the screen wall. Go into the laser room and turn round. The stopwatch stands beside it.'],
+    thanks: ['Every mirror in its place. You have a steady hand and a good eye.'],
   },
 ];
 
@@ -105,7 +140,35 @@ export const badges: Badge[] = [
   {
     id: 'light-master',
     title: 'Light and sound master',
-    text: 'Complete all seven stations in the Light and sound hall.',
-    stations: ['light-mirrors', 'light-refraction', 'light-fibre', 'light-lens', 'light-waves', 'light-sound-scope', 'light-spectrum'],
+    text: 'Complete all ten stations in the Light and sound hall.',
+    stations: ['light-mirrors', 'light-refraction', 'light-fibre', 'light-lens', 'light-waves', 'light-sound-scope', 'light-spectrum', 'light-prism', 'light-string', 'light-ripple'],
+  },
+  { id: 'light-beam-guide', title: 'Beam guide', text: 'Guide the beam to the ring in the laser room, for Mr Daniel.' },
+];
+
+/** the game on the mirror wall reports a solved room as this visit */
+export const visits: string[] = ['mini-beam-maze'];
+
+export const minigames: MiniGame[] = [
+  {
+    id: 'beam-maze',
+    title: 'Beam maze',
+    blurb: 'Turn the mirrors and guide the beam past the walls to the ring.',
+    rules: [
+      'Press a mirror to turn it one step, 22.5° clockwise. The beam moves at once.',
+      'At every mirror the angle of reflection equals the angle of incidence. Both are measured from the normal, the dashed line at right angles to the mirror.',
+      'Guide the beam to the ring. Each of the five rooms needs all of its mirrors.',
+      'A room is worth 200 points, less 3 for every second you take, and never less than 50.',
+    ],
+    requires: 'light-mirrors',
+    seconds: null,
+    rounds: 5,
+    round: 'Room',
+    length: 'Five rooms',
+    ending: 'the fifth room is solved',
+    how: { touch: 'Tap a mirror on the wall, or its button.', keys: 'Click a mirror, or press its number: 1 to 5.' },
+    noScore: 'Solve a room to score.',
+    medals: { bronze: 450, silver: 650, gold: 820 },
+    maxScore: 1000,
   },
 ];

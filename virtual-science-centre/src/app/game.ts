@@ -308,7 +308,7 @@ export class Game {
         kind: 'find',
         position: h.position,
         radius: 2.3,
-        prompt: this.found.has(h.id) ? `Look at the ${h.name.toLowerCase()}` : 'Take a close look',
+        prompt: this.found.has(h.id) ? `Look again: ${h.name}` : 'Take a close look',
         onInteract: () => this.find(h.id, h.name),
       });
       this.anchors.push({ id: h.id, kind: 'herb', title: h.name, position: h.position.clone().setY(h.position.y + 1.35), range: 10, visible: () => this.found.has(h.id) });
@@ -405,6 +405,7 @@ export class Game {
       respawn: () => this.respawn(),
       fetch: (errand) => this.fetch(errand),
       stamped: (id) => !!this.d.store.data.stamps[id],
+      badges: () => this.d.store.data.badges,
       did: (id) => this.give(report(this.d.store.data, { kind: 'visit', id })),
       sound: (name) => this.events.emit('sound', name),
       voice,
@@ -463,7 +464,7 @@ export class Game {
     this.readFound();
     for (const h of hall.finds) {
       const it = this.interactables.find((x) => x.id === h.id);
-      if (it) it.prompt = this.found.has(h.id) ? `Look at the ${h.name.toLowerCase()}` : 'Take a close look';
+      if (it) it.prompt = this.found.has(h.id) ? `Look again: ${h.name}` : 'Take a close look';
     }
     this.visited.clear();
     for (const a of this.anchors) if (a.kind === 'hall') a.sub = save.halls.includes(a.id) ? VISITED : undefined;
@@ -584,7 +585,7 @@ export class Game {
     const rewards = report(this.d.store.data, { kind: 'find', id });
     this.found.add(id);
     const it = this.interactables.find((x) => x.id === id);
-    if (it) it.prompt = `Look at the ${name.toLowerCase()}`;
+    if (it) it.prompt = `Look again: ${name}`;
     this.events.emit('note', { title: name, text: rewards.length ? 'Found for the herb hunt.' : 'Growing in the herb garden.' });
     this.give(rewards);
   }

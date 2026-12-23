@@ -12,6 +12,7 @@ import { BODY, FONT } from '../../campus/base/signs';
 import { Ghosts, makeScreen, partMaterial } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
 import { Loose, type Piece } from '../../mangrove/loose';
+import { fitSize, nameplate } from '../../mangrove/signs';
 
 /** Where things are on the bench, in the exhibit's own space (metres). */
 export const BENCH = {
@@ -195,28 +196,18 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
       c.fillStyle = '#1f2a1c';
       c.textAlign = 'center';
       c.textBaseline = 'bottom';
-      c.font = `700 ${Math.round(h * 0.46)}px ${BODY}`;
-      // 0 to 140 mm along 0.14 m of the plate, from 0.01 m in
+      // 0 to 140 mm along 0.14 m of the plate, from 0.01 m in; the figures stand 20 mm apart and are kept clear of each other
+      fitSize(c, ['100'], { size: h * 0.46, max: (w * 0.017) / 0.16, weight: 700 });
       for (let mm = 0; mm <= 140; mm += 5) {
         const x = (w * (0.01 + mm / 1000)) / 0.16;
-        c.fillRect(x - 1, 0, 2, h * (mm % 10 ? 0.22 : 0.4));
-        if (mm % 20 === 0) c.fillText(String(mm), x, h);
+        c.fillRect(x - 1.5, 0, 3, h * (mm % 10 ? 0.24 : 0.44));
+        if (mm % 20 === 0) c.fillText(String(mm), x, h * 0.97);
       }
     },
-    { rx: -1.05, px: 1500 },
+    { rx: -1.05, px: 2600 },
   );
   // the names on the beakers and on the bench front
-  kit.plates.add(1.7, 0.16, [0, T - 0.17, -0.098], (c, w, h) => {
-    c.fillStyle = '#f4efdf';
-    c.textBaseline = 'middle';
-    c.textAlign = 'left';
-    c.font = `800 ${Math.round(h * 0.5)}px ${FONT}`;
-    c.fillText('OSMOSIS: POTATO STRIPS IN THREE LIQUIDS', w * 0.015, h * 0.5);
-    c.textAlign = 'right';
-    c.font = `600 ${Math.round(h * 0.34)}px ${BODY}`;
-    c.fillStyle = '#ffd66b';
-    c.fillText('40 minutes pass in 6 seconds', w * 0.985, h * 0.52);
-  });
+  kit.plates.add(1.7, 0.16, [0, T - 0.17, -0.098], (c, w, h) => nameplate(c, w, h, 'OSMOSIS: POTATO STRIPS IN THREE LIQUIDS', '40 minutes pass in 6 seconds'), { px: 560 });
   // an arrow plate above each beaker: which way did the water molecules move, overall?
   for (const b of BEAKERS)
     kit.plates.add(
@@ -303,8 +294,8 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
   for (const b of BEAKERS) dials[b] = ghosts.make(0.2, 0.15, 0.04, object, B.beakers[b], B.dialY, B.panelZ + 0.01);
 
   /* ---- the screen ---- */
-  const screen = makeScreen(1200, 350, 1.2, 0.35);
-  screen.mesh.position.set(0.11, 1.47, B.panelZ - 0.006);
+  const screen = makeScreen(1230, 350, 1.23, 0.35);
+  screen.mesh.position.set(0.095, 1.47, B.panelZ - 0.006);
   object.add(screen.mesh);
   const draw = (view: ScreenView) => {
     const { c, w, h } = screen;
@@ -312,15 +303,15 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
     c.fillRect(0, 0, w, h);
     c.textBaseline = 'middle';
     BEAKERS.forEach((b, i) => {
-      // each picture sits above its beaker: the screen is 1.2 m wide and starts 0.49 m left of the middle
-      const mid = ((B.beakers[b] - 0.11 + 0.6) / 1.2) * w;
+      // each picture sits above its beaker: the screen is 1.23 m wide and starts 0.52 m left of the middle
+      const mid = ((B.beakers[b] + 0.52) / 1.23) * w;
       const x = mid - 126;
       c.fillStyle = NAME_TINT[b];
       c.fillRect(x, 8, 252, 46);
       c.fillStyle = '#ffffff';
       c.textAlign = 'center';
       c.font = `800 27px ${FONT}`;
-      c.fillText(`In ${i === 0 ? 'distilled water' : i === 1 ? 'sugar solution' : 'seawater'}`, mid, 32, 244);
+      c.fillText(`In ${i === 0 ? 'distilled water' : i === 1 ? 'sugar solution' : 'seawater'}`, mid, 32, 232);
       const v = view.cells[b];
       if (!v.present) {
         c.fillStyle = '#1c332a';
@@ -335,17 +326,17 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
       cells(c, x + 40, 62, 172, 226, v);
       c.fillStyle = '#10201a';
       c.font = `700 28px ${BODY}`;
-      c.fillText(v.caption, mid, 317, 246);
+      c.fillText(v.caption, mid, 317, 236);
     });
     // the table of results
-    const x0 = 818;
+    const x0 = 848;
     c.fillStyle = '#f4efdf';
     c.fillRect(x0, 8, w - x0 - 8, h - 16);
     c.fillStyle = '#1f2a1c';
     c.textAlign = 'left';
     c.font = `800 26px ${FONT}`;
     c.fillText('RESULTS (model values)', x0 + 12, 31, 350);
-    const col = [x0 + 12, x0 + 132, x0 + 232, x0 + 312];
+    const col = [x0 + 12, x0 + 122, x0 + 226, x0 + 302];
     // what the columns are: the last one is the change in mass, not in length
     c.fillStyle = '#5b6577';
     c.font = `700 18px ${BODY}`;
@@ -356,11 +347,11 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
     c.font = `700 25px ${BODY}`;
     const line = (y: number, name: string, colour: string, l: string, m: string, ch: string) => {
       c.fillStyle = colour;
-      c.fillText(name, col[0], y, 116);
+      c.fillText(name, col[0], y, 106);
       c.fillStyle = '#1f2a1c';
-      c.fillText(l, col[1], y, 96);
-      c.fillText(m, col[2], y, 76);
-      c.fillText(ch, col[3], y, 56);
+      c.fillText(l, col[1], y, 92);
+      c.fillText(m, col[2], y, 74);
+      c.fillText(ch, col[3], y, 62);
     };
     line(98, 'Start', '#5b6577', view.start.length, view.start.mass, '');
     BEAKERS.forEach((b, i) => {

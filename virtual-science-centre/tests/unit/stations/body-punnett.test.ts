@@ -19,14 +19,14 @@ import { StationSchema } from '../../../src/stations/types';
 import { ANCHORS } from '../../../src/world/body/layout';
 
 describe('the Punnett board', () => {
-  it('keeps to the station schema and stands on the mezzanine', () => {
+  it('keeps to the station schema and stands in the garden beside the body', () => {
     expect(() => StationSchema.parse(station)).not.toThrow();
     expect(station.hall).toBe('body');
     expect(station.number).toBe(8);
     expect(station.syllabus[0]).toMatchObject({ subject: 'Biology', topic: 14 });
     const a = ANCHORS['body-punnett'];
     expect(station.position[0]).toBeCloseTo(a.x + Math.sin(a.yaw) * 2.6, 5);
-    expect(station.position[1]).toBeCloseTo(4.2, 5);
+    expect(station.position[1]).toBeCloseTo(0, 5);
     expect(station.position[2]).toBeCloseTo(a.z + Math.cos(a.yaw) * 2.6, 5);
   });
 

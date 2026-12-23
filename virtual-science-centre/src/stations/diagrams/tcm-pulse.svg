@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 262" role="img" aria-labelledby="pul-t pul-d" font-family="inherit" font-size="12">
+  <title id="pul-t">How a heartbeat reaches three fingers, and two pulse rates</title>
+  <desc id="pul-d">Top: the left ventricle contracts and sends a wave of pressure along an elastic artery. Where the wave is, the artery bulges. At the wrist the artery lies between the skin and a bone, and three fingers on the skin feel the bulge pass. Below: five seconds of the pulse at rest, 36 beats in 30 s, which is 72 beats per minute, and five seconds after running up the stairs, 33 beats in 15 s, which is 132 beats per minute. The beats after the stairs are closer together and taller.</desc>
+  <defs>
+    <marker id="pul-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+  </defs>
+
+  <!-- the arm: skin above and below, a bone under the artery at the wrist -->
+  <path d="M96 58Q180 50 246 58Q300 63 356 60V130H96Z" fill="#edc3a0" stroke="#9a5a40" stroke-width="1.4"/>
+  <path d="M224 108Q226 98 238 100L342 98Q356 98 356 110V122H232Q222 120 224 108Z" fill="#fbf4e2" stroke="#8a7a60" stroke-width="1.4"/>
+  <text x="292" y="115" text-anchor="middle" fill="#14213a">bone</text>
+
+  <!-- the artery, with its bulge -->
+  <path d="M60 74H150C164 74 166 66 180 66C194 66 196 74 210 74H356V90H210C196 90 194 98 180 98C166 98 164 90 150 90H60Z" fill="#e2604f" stroke="#7d1f1a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M196 82H222" stroke="#ffffff" stroke-width="2.4" fill="none"/>
+  <path d="M222 77L231 82L222 87z" fill="#ffffff"/>
+
+  <!-- the heart -->
+  <path d="M44 64C38 50 14 52 12 74C10 96 34 116 50 124C66 114 78 96 72 76C68 62 50 54 44 64Z" fill="#c23a2b" stroke="#7d1f1a" stroke-width="1.6"/>
+  <path d="M46 78Q62 78 62 90Q60 104 50 112Q40 100 40 88Q40 80 46 78Z" fill="#f0a08c" stroke="#7d1f1a" stroke-width="1.2"/>
+  <g stroke="#0b6f8c" stroke-width="2.6" fill="none"><path d="M24 92H37" marker-end="url(#pul-a)"/><path d="M76 104L64 99" marker-end="url(#pul-a)"/></g>
+
+  <!-- three fingers -->
+  <g fill="#d9a06a" stroke="#14213a" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M246 24V50Q246 60 256 60Q266 60 266 50V24Z"/><path d="M272 22V52Q272 62 282 62Q292 62 292 52V22Z"/><path d="M298 24V52Q298 62 308 62Q318 62 318 52V24Z"/>
+  </g>
+  <g fill="#14213a" text-anchor="middle"><text x="256" y="17">chi</text><text x="282" y="15">guan</text><text x="308" y="17">cun</text></g>
+  <text x="352" y="48" text-anchor="end" fill="#14213a">skin</text>
+  <g fill="#14213a"><text x="6" y="16" font-weight="700" font-size="13">The left ventricle contracts</text><text x="100" y="34">A wave of pressure runs</text><text x="100" y="48">along the elastic artery</text></g>
+
+  <path d="M8 142H352" stroke="#c9c2b2" stroke-width="1.2"/>
+
+  <!-- five seconds of each pulse, to one scale -->
+  <g fill="none" stroke-width="2" stroke-linejoin="round"><path d="M18.0 195.9L18.5 195.5L19.0 194.0L19.5 189.8L20.0 182.3L20.5 173.8L21.0 170.0L21.5 170.8L22.0 173.2L23.5 184.6L24.0 187.9L24.5 190.5L25.0 192.2L25.5 192.9L26.5 192.0L28.0 188.5L28.5 188.2L29.5 189.6L31.0 193.7L32.0 195.3L42.5 196.0L43.5 195.5L44.0 194.0L44.5 189.8L45.0 182.3L45.5 173.8L46.0 170.0L46.5 170.8L47.0 173.2L48.5 184.6L49.0 187.9L49.5 190.5L50.0 192.2L50.5 192.9L51.5 192.0L53.0 188.5L53.5 188.2L54.5 189.6L56.0 193.7L57.0 195.3L67.5 196.0L68.5 195.5L69.0 194.0L69.5 189.8L70.0 182.3L70.5 173.8L71.0 170.0L71.5 170.8L72.0 173.2L73.5 184.6L74.0 187.9L74.5 190.5L75.0 192.2L75.5 192.9L76.5 192.0L78.0 188.5L78.5 188.2L79.5 189.6L81.0 193.7L82.0 195.3L92.5 196.0L93.5 195.5L94.0 194.0L94.5 189.8L95.0 182.3L95.5 173.8L96.0 170.0L96.5 170.8L97.0 173.2L98.5 184.6L99.0 187.9L99.5 190.5L100.0 192.2L100.5 192.9L101.5 192.0L103.0 188.5L103.5 188.2L104.5 189.6L106.0 193.7L107.0 195.3L117.5 196.0L118.5 195.5L119.0 194.0L119.5 189.8L120.0 182.3L120.5 173.8L121.0 170.0L121.5 170.8L122.0 173.2L123.5 184.6L124.0 187.9L124.5 190.5L125.0 192.2L125.5 192.9L126.5 192.0L128.0 188.5L128.5 188.2L129.5 189.6L131.0 193.7L132.0 195.3L142.5 196.0L143.5 195.5L144.0 194.0L144.5 189.8L145.0 182.3L145.5 173.8L146.0 170.0L146.5 170.8L147.0 173.2L148.5 184.6L149.0 187.9L149.5 190.5L150.0 192.2L150.5 192.9L151.5 192.0L153.0 188.5L153.5 188.2L154.5 189.6L156.0 193.7L157.0 195.3L167.5 196.0L168.0 195.9" stroke="#0b6f8c"/><path d="M18.0 249.9L18.5 247.8L19.0 234.9L19.5 215.4L20.0 216.1L20.5 224.1L21.0 234.2L21.5 241.9L22.0 245.5L22.5 245.1L23.5 239.5L24.0 239.7L25.0 246.3L25.5 248.7L26.0 249.6L31.5 250.0L32.0 248.9L32.5 240.0L33.0 219.3L33.5 214.8L34.0 221.5L34.5 231.5L35.0 240.2L35.5 245.0L36.0 245.5L37.0 240.0L37.5 239.3L38.0 241.7L38.5 245.4L39.0 248.2L39.5 249.5L45.0 250.0L45.5 249.5L46.0 243.9L46.5 224.9L47.0 214.1L47.5 219.2L48.5 238.1L49.0 244.1L49.5 245.8L50.0 243.9L50.5 240.7L51.0 239.2L51.5 240.8L52.5 247.6L53.0 249.2L54.5 250.0L58.5 250.0L59.0 249.8L59.5 246.6L60.0 231.0L60.5 214.2L61.0 217.2L61.5 226.0L62.0 235.8L62.5 242.9L63.0 245.7L63.5 244.7L64.0 241.6L64.5 239.3L65.0 240.1L66.0 246.9L66.5 248.9L67.5 250.0L72.5 250.0L73.0 248.2L73.5 236.8L74.0 216.5L74.5 215.6L75.0 223.3L75.5 233.3L76.0 241.4L76.5 245.4L77.0 245.3L78.0 239.7L78.5 239.6L79.0 242.4L79.5 246.0L80.0 248.5L80.5 249.6L86.0 250.0L86.5 249.1L87.0 241.5L87.5 221.0L88.0 214.5L88.5 220.7L89.0 230.6L89.5 239.5L90.0 244.7L90.5 245.6L91.0 243.4L91.5 240.2L92.0 239.2L92.5 241.4L93.0 245.1L93.5 248.0L94.0 249.4L99.5 250.0L100.0 249.6L100.5 244.9L101.0 226.9L101.5 214.0L102.0 218.5L103.0 237.4L103.5 243.7L104.0 245.8L104.5 244.2L105.0 241.0L105.5 239.2L106.0 240.6L107.0 247.3L107.5 249.1L108.5 250.0L113.0 250.0L113.5 249.8L114.0 247.2L114.5 233.0L115.0 214.6L115.5 216.6L116.0 225.1L116.5 235.0L117.0 242.4L117.5 245.6L118.0 244.9L119.0 239.4L119.5 239.9L120.5 246.6L121.0 248.8L122.0 249.9L127.0 250.0L127.5 248.6L128.0 238.5L128.5 217.8L129.0 215.2L129.5 222.4L130.0 232.4L130.5 240.8L131.0 245.2L131.5 245.4L132.5 239.8L133.0 239.4L133.5 242.1L134.0 245.7L134.5 248.3L135.0 249.5L140.5 250.0L141.0 249.3L141.5 242.8L142.0 222.9L142.5 214.3L143.0 219.9L144.0 238.9L144.5 244.4L145.0 245.7L145.5 243.6L146.0 240.5L146.5 239.2L147.0 241.1L148.0 247.8L148.5 249.3L154.0 250.0L154.5 249.7L155.0 245.8L155.5 229.0L156.0 214.0L156.5 217.8L157.5 236.6L158.0 243.3L158.5 245.7L159.0 244.4L159.5 241.3L160.0 239.2L160.5 240.3L161.5 247.1L162.0 249.0L163.0 250.0L167.5 250.0L168.0 249.9" stroke="#c23a2b"/></g>
+  <g stroke="#8a8f99" stroke-width="1"><path d="M18 197H168M18 251H168"/></g>
+  <g fill="#14213a"><text x="18" y="160" font-weight="700">At rest, 5 s</text><text x="18" y="211" font-weight="700">After the stairs, 5 s</text>
+    <text x="180" y="170">36 beats in 30 s</text><text x="180" y="188" font-weight="700">36 × 2 = 72 beats per minute</text>
+    <text x="180" y="224">33 beats in 15 s</text><text x="180" y="242" font-weight="700">33 × 4 = 132 beats per minute</text></g>
+</svg>

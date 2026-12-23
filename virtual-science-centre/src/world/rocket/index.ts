@@ -18,10 +18,12 @@ import { fromAnchor } from '../../core/anchor';
 import { boxCollider, collisionOnly, cylinderCollider, place } from '../../core/geo';
 import type { Host, Lamp, ViewInfo, Zone } from '../../core/types';
 import { HALL_COLOURS } from '../campus/base/signs';
+import { hallChallengePost } from '../campus/playground/challenge';
 import { addBatches, boundary, makeBatches, placeExhibits, type Batches, type HallCtx } from '../hall';
 import { buildBowl, CONCRETE, CONCRETE_DARK } from './bowl';
 import { buildGantry, railing } from './gantry';
-import { ANCHORS, AREA, BAY_PAD, BAYS, BOWL, DECK, ENGINEER, ENTRANCE, GANTRY, ROCKET, SCREEN, TUNNEL } from './layout';
+import { ANCHORS, AREA, BAY_PAD, BAYS, BOWL, CHALLENGE, DECK, ENGINEER, ENTRANCE, GANTRY, ROCKET, SCREEN, TUNNEL } from './layout';
+import { buildMoonYard } from './moon';
 import { ramp } from './shapes';
 import { buildPad, buildVehicle, capsuleColliders } from './vehicle';
 
@@ -92,9 +94,10 @@ function buildStore(b: Batches, colliders: THREE.BufferGeometry[]): void {
   b.steel.cyl(0.09, 0.09, ROCKET.baseY - ROCKET.tableThick, -5.2, 0, 85.9, ACCENT, 10);
 }
 
+const MASTS = [[12.2, 92.6], [-9.8, 70.2], [8.5, 66]] as const;
 /** Floodlight masts round the pad: low enough to stay hidden behind the bank. */
 function buildMasts(b: Batches, colliders: THREE.BufferGeometry[]): void {
-  for (const [x, z] of [[12.2, 92.6], [-9.8, 70.2], [8.5, 66]] as const) {
+  for (const [x, z] of MASTS) {
     b.steel.cyl(0.09, 0.14, 5, x, 0, z, 0x8d949c, 10);
     b.stone.cyl(0.4, 0.45, 0.3, x, 0, z, CONCRETE_DARK, 10);
     const a = Math.atan2(ROCKET.x - x, ROCKET.z - z);
@@ -129,11 +132,14 @@ export function buildRocketHall(h: HallCtx): Zone {
   buildDeck(inn, colliders);
   buildStore(inn, colliders);
   buildMasts(inn, colliders);
+  const moon = buildMoonYard(inn, colliders);
+  interior.add(moon.object);
+  hallChallengePost(inn.paint, colliders, CHALLENGE);
   const placed = placeExhibits('rocket', ANCHORS, h, inn, colliders);
   addBatches(inn, interior);
   interior.add(placed.object);
   // the Lift-off station launches the hall's own rocket
-  const rigs: Record<string, unknown> = { ...placed.rigs };
+  const rigs: Record<string, unknown> = { ...placed.rigs, [CHALLENGE.id]: moon.rig };
   if (rigs['rocket-lift-off']) rigs['rocket-lift-off'] = { ...(rigs['rocket-lift-off'] as object), launcher: vehicle.launcher };
 
   /* ---- the gravity pads in front of the Weigh yourself bays: the student jumps as they would on that world ---- */
@@ -166,6 +172,9 @@ export function buildRocketHall(h: HallCtx): Zone {
     entrance: ENTRANCE,
     rigs,
     shots: placed.shots,
+    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
+    // the floodlight masts, which light the ground after dark, and the lamp over the Moon yard
+    posts: [...MASTS.map(([x, z]) => new THREE.Vector3(x, 5, z)), moon.lamp],
     npcs: [
       {
         id: 'rocket-engineer',
@@ -217,6 +226,7 @@ export function buildRocketHall(h: HallCtx): Zone {
       placed.dispose();
       vehicle.dispose();
       gantry.dispose();
+      moon.dispose();
     },
   };
 }

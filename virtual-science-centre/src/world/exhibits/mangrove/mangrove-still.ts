@@ -13,6 +13,7 @@ import { BODY, FONT } from '../../campus/base/signs';
 import { Ghosts, makeScreen, partMaterial } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
 import { Loose, type Piece } from '../../mangrove/loose';
+import { namesAlong } from '../../mangrove/signs';
 
 /** the bench top, the raised board the set stands on, and the line everything stands on */
 const T = 0.8;
@@ -162,21 +163,19 @@ export function build(kit: ExhibitKit): Exhibit<StillRig> {
 
   /* ---- printed plates ---- */
   kit.plates.add(2.72, 0.12, [0, (S + T) / 2 - 0.006, Z + 0.252], (c, w, h) => {
-    c.fillStyle = '#f4efdf';
-    c.textBaseline = 'middle';
-    c.textAlign = 'center';
-    c.font = `800 ${Math.round(h * 0.46)}px ${FONT}`;
-    const y = h * 0.52;
     const at = (x: number) => (w * (x + 1.36)) / 2.72;
-    c.fillText('Gas tap', at(G.x), y, w * 0.07);
-    c.fillText('Flask of seawater', at(FX + 0.02), y, w * 0.14);
-    c.fillText('To the sink', at(R.hoses.out.fixed[0] - 0.1), y, w * 0.085);
-    c.fillText('Cold tap', at(R.hoses.in.fixed[0] - 0.06), y, w * 0.07);
-    c.fillText('Distillate', at(B.x + 0.02), y, w * 0.07);
-    c.fillText('Salt probe', at(R.probe.x - 0.045), y, w * 0.07);
-    c.fillText('Warm plate', at((R.plate.sea + R.plate.distillate) / 2), y, w * 0.075);
-    c.fillText('Seawater', at(R.droppers.sea[0]), y, w * 0.055);
-  });
+    const names: [string, number][] = [
+      ['Gas tap', at(G.x)],
+      ['Flask of seawater', at(FX + 0.02)],
+      ['To the sink', at(R.hoses.out.fixed[0] - 0.1)],
+      ['Cold tap', at(R.hoses.in.fixed[0] - 0.06)],
+      ['Distillate', at(B.x + 0.02)],
+      ['Salt probe', at(R.probe.x - 0.045)],
+      ['Warm plate', at((R.plate.sea + R.plate.distillate) / 2)],
+      ['Seawater', at(R.droppers.sea[0])],
+    ];
+    namesAlong(c, w, h * 0.52, names, { size: h * 0.46, colour: '#f4efdf', title: true, gap: 0.45 });
+  }, { px: 560 });
   kit.plates.add(
     0.84,
     0.26,

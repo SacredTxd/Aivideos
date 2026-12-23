@@ -12,6 +12,7 @@ import { BODY, FONT } from '../../campus/base/signs';
 import { Ghosts, makeScreen, partMaterial } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
 import { Loose, type Piece } from '../../mangrove/loose';
+import { namesAlong } from '../../mangrove/signs';
 
 /** Where things are on the bench, in the exhibit's own space (metres). */
 export const RIG = {
@@ -105,19 +106,9 @@ export function build(kit: ExhibitKit): Exhibit<FilterRig> {
 
   /* ---- printed plates ---- */
   kit.plates.add(2.76, 0.13, [0, T - 0.12, -0.228], (c, w, h) => {
-    c.fillStyle = '#f4efdf';
-    c.textBaseline = 'middle';
-    c.font = `800 ${Math.round(h * 0.5)}px ${FONT}`;
-    const y = h * 0.52;
-    c.textAlign = 'center';
     const at = (x: number) => (w * (x + 1.38)) / 2.76;
-    for (const l of LAYERS) c.fillText(LAYER_NAME[l], at(R.tubs[l]), y);
-    c.fillText('Filter column', at(C.x), y);
-    c.fillText('Muddy water', at(R.jugs.muddy), y, w * 0.11);
-    c.fillText('Salty water', at(R.jugs.salty), y, w * 0.11);
-    c.fillText('Chlorine', at(R.dropper), y, w * 0.085);
-    c.fillText('Salt probe', at(R.probe), y, w * 0.085);
-  });
+    namesAlong(c, w, h * 0.52, [...LAYERS.map((l): [string, number] => [LAYER_NAME[l], at(R.tubs[l])]), ['Filter column', at(C.x)], ['Muddy water', at(R.jugs.muddy)], ['Salty water', at(R.jugs.salty)], ['Chlorine', at(R.dropper)], ['Salt probe', at(R.probe)]], { size: h * 0.5, colour: '#f4efdf', title: true });
+  }, { px: 560 });
   kit.plates.add(
     0.94,
     0.56,

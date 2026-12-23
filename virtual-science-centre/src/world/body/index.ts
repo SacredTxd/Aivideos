@@ -1,88 +1,194 @@
-// The Body hall: one bright gallery of giant organs to walk into, with the genes gallery at its north end.
+// The Body hall: a giant child who lies reading on the ground north of the concourse, to walk into.
 //
-// How it is drawn without anything popping:
-//   shell     the building (walls, roof, floor), the forecourt and the name over the door. Drawn while the
-//             student is within 90 m of the grounds; the campus looks across the concourse at it.
-//   interior  the organs, the gut, the DNA ramp, the mezzanine, the exhibits and the nurse. The world draws
-//             it while the student is in the grounds or within 34 m of them. The building has no windows:
-//             from outside, the hall's own part of the interior (`indoor`) is drawn only while the doorway
-//             is on screen, and never from behind the building.
-//   campus    its garden, playground, exhibits and flowers are thinned out while the camera is indoors: the
-//             doorway looks south, out across the concourse. With the doorway off the screen none of the
-//             campus is drawn at all.
+// There are two ways in. At the mouth the way forks in the throat: down the oesophagus to the stomach, the
+// intestines and the way out at the far end, or down the windpipe to the lungs, and from the left lung along a vein
+// into the heart. A round door in the left flank leads straight into the heart. The genes gallery stands beside the
+// body as a cell nucleus, and three stations stand outside where the arm, the kidney and the knee are.
+//
+// How it is built:
+//   rooms.ts    every passage and chamber on plain numbers; carve.ts makes the walls, floors and colliders from them
+//   skin.ts     the giant from outside; the skin of the back, the head and the legs is a lid (world/lid.ts) that is
+//               off while the student is inside, so that the camera looks down into the organs (open.ts says when)
+//   details.ts  what makes each room its organ; signs.ts the signs; play.ts what moves and can be worked
+//   nucleus.ts  the genes gallery; garden.ts the ground, the path right round the body, and the planting
+//
+// What is drawn when:
+//   shell       the skin, the garden and the nucleus: drawn from as far as the campus can see them
+//   interior    the stations outside and the nurse; and `organs`, everything under the skin, only while the lid is off
 import * as THREE from 'three';
-import { merge } from '../../core/geo';
-import type { Atmosphere, Quality, ViewInfo, Zone } from '../../core/types';
-import { Batch } from '../campus/base/kit';
-import { addBatches, boundary, makeBatches, placeExhibits, Plates, type HallCtx } from '../hall';
-import { buildBuilding } from './building';
-import { buildGenes } from './genes';
-import { buildGut } from './gut';
+import type { Atmosphere, Host, Quality, ViewInfo, Zone } from '../../core/types';
 import { hallChallengePost } from '../campus/playground/challenge';
-import { ANCHORS, AREA, CHALLENGE, ENTRANCE, GAP, HALL, HEART, HELIX, NAME, NURSE } from './layout';
-import { buildOrgans } from './organs';
+import { makeGreen } from '../gate/green';
+import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
+import { Lid } from '../lid';
+import { carve } from './carve';
+import { airSacs, BIG_BUNCH, buildCar, capillaryNet, dress, POOL, villi, villus } from './details';
+import { buildGarden, buildWindows } from './garden';
+import { ANCHORS, AREA, CHALLENGE, ENTRANCE, GAP, east, MIDDLE, NAME, north, NUCLEUS, NURSE } from './layout';
+import { castFirst, Mesher } from './mesher';
+import { buildNucleus } from './nucleus';
+import { opened, within } from './open';
+import { Epiglottis, HEART_AT, HeartBeat, Places } from './play';
+import { INSIDE, OUTSIDE, standSigns } from './signs';
+import { buildSkin } from './skin';
+
+/** the stations that stand inside the body; the others stand on the ground round it */
+export const INDOORS = ['body-heart', 'body-lungs', 'body-enzymes', 'body-villi', 'body-air-sacs'];
+/** the name under which the beating heart is among the hall's rigs */
+export const HEART_RIG = 'body-heart-beat';
+const SHADOWS_WITHIN = 55;
+/** a mesh of fewer points than this casts no shadow outside: it would be a draw call for nothing */
+const WORTH_A_SHADOW = 6000;
+/** the stations outside cast shadows while the student is this near one of them */
+const BENCH_SHADOWS = 20;
 
 export function buildBodyHall(h: HallCtx): Zone {
-  const A = AREA;
   const object = new THREE.Group();
   object.name = 'body';
   const shell = new THREE.Group();
   shell.name = 'body-shell';
   const interior = new THREE.Group();
   interior.name = 'body-interior';
-  // everything of the interior that is the hall's own (the world adds the student, the nurse and the rings beside it)
-  const indoor = new THREE.Group();
-  indoor.name = 'body-indoor';
+  const organs = new THREE.Group();
+  organs.name = 'body-organs';
   object.add(shell, interior);
-  interior.add(indoor);
-  const colliders: THREE.BufferGeometry[] = [...boundary(A, [GAP])];
+  interior.add(organs);
+  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [GAP])];
+  const posts: THREE.Vector3[] = [];
 
-  // two materials of the hall's own: the smooth, clean colours of the models, and ceiling panels that glow
-  const smooth = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, envMapIntensity: 0.5 });
-  const lit = new THREE.MeshBasicMaterial({ color: 0xfffaf2, toneMapped: false });
+  // the hall's own materials: soft wet walls inside, and skin and cloth outside (seen from both sides through the doors)
+  const pores = h.mats.stone.normalMap;
+  const flesh = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0, envMapIntensity: 0.55, normalMap: pores, normalScale: new THREE.Vector2(0.35, 0.35) });
+  const skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, metalness: 0, envMapIntensity: 0.5, normalMap: pores, normalScale: new THREE.Vector2(0.22, 0.22), side: THREE.DoubleSide });
 
+  /* ---- the ground, the garden, the giant from outside, and the nucleus ---- */
   const out = makeBatches(h.mats, 'body-shell');
-  const inn = makeBatches(h.mats, 'body', { cast: false });
-  const signs = new Plates('body-signs');
-  const model = new Batch('body-models', smooth, { cast: false, uvScale: 2 });
-
-  const building = buildBuilding(out, inn, signs, colliders);
-  buildOrgans(model, inn, signs, colliders);
-  buildGut(model, inn, signs, colliders);
-  buildGenes(model, inn, signs, colliders);
-  hallChallengePost(inn.paint, colliders, CHALLENGE);
-  const placed = placeExhibits('body', ANCHORS, h, inn, colliders);
-
+  const green = makeGreen(h, out, 'body', colliders, posts, 20270101);
+  for (const mesh of buildGarden(h, out, green, colliders, posts)) shell.add(mesh);
+  const giant = buildSkin();
+  colliders.push(...giant.colliders);
+  // the nucleus in the far corner, on its own so that it is drawn only when it is in the picture
+  const model = new Mesher();
+  buildNucleus(model, out, colliders);
+  buildWindows(model);
+  standSigns(OUTSIDE, out.paint, out.steel, out.plates, colliders);
+  hallChallengePost(out.paint, colliders, CHALLENGE);
+  const body = giant.mesh.build('body-skin', skin, 1.6);
+  castFirst(body, giant.fineFrom);
+  const nucleus = model.build('body-nucleus', skin, 1.6);
+  shell.add(body, nucleus);
   addBatches(out, shell);
-  addBatches(inn, indoor);
-  for (const mesh of [model.build(), signs.build()]) if (mesh) indoor.add(mesh);
-  const lamps = new THREE.Mesh(merge(building.glow), lit);
-  lamps.name = 'body-lamps';
-  indoor.add(lamps, placed.object);
+  green.into(shell);
+  /** what casts a shadow outside: not while the student is under the skin, where only the organs' own shadows are seen */
+  const casters: THREE.Object3D[] = [];
+  const benchCasters: THREE.Object3D[] = [];
+  const cast = (group: THREE.Object3D, list: THREE.Object3D[]): void =>
+    group.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.castShadow) return;
+      const g = mesh.geometry;
+      if (((g.index ?? g.attributes.position).count) * ((o as THREE.InstancedMesh).count ?? 1) < WORTH_A_SHADOW) mesh.castShadow = false;
+      else list.push(o);
+    });
+  cast(shell, casters);
 
-  /* ---- what is drawn when ---- */
-  const H = HALL;
-  const frustum = new THREE.Frustum();
-  const m = new THREE.Matrix4();
-  const door = new THREE.Box3(new THREE.Vector3(H.door.from, 0, H.maxZ - 0.4), new THREE.Vector3(H.door.to, H.door.height, H.maxZ + 0.4));
-  /** Is this point inside the building's walls? */
-  const indoors = (p: THREE.Vector3): boolean => p.x > H.minX && p.x < H.maxX && p.z > H.minZ && p.z < H.maxZ - 0.2;
-  /** the doorway with a margin all round it, so that what lies beyond is drawn just before the doorway comes on screen */
-  const doorway = door.clone().expandByScalar(1.5);
-  const onScreen = (cam: THREE.PerspectiveCamera, box: THREE.Box3): boolean => {
-    cam.updateMatrixWorld();
-    frustum.setFromProjectionMatrix(m.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix));
-    return frustum.intersectsBox(box);
+  /* ---- under the skin ---- */
+  const inn = makeBatches(h.mats, 'body');
+  const rooms = carve();
+  dress(rooms);
+  colliders.push(...rooms.colliders);
+  standSigns(INSIDE, inn.paint, inn.steel, inn.plates, null);
+  const indoors = placeExhibits('body', ANCHORS, h, inn, colliders, (id) => INDOORS.includes(id));
+  addBatches(inn, organs);
+  // in two halves, the chest and the belly, so that the half behind the camera is not drawn. What lies flat casts no shadow
+  const chest = (_x: number, _y: number, z: number): boolean => z > north(79.6);
+  const flat = rooms.flat.split(chest);
+  const halves = rooms.still.split(chest).map((half, i) => {
+    const casting = half.vertices;
+    half.append(flat[i]);
+    const mesh = half.build(i ? 'body-belly' : 'body-chest', flesh, 1.4);
+    castFirst(mesh, casting);
+    return mesh;
+  });
+  const heart = rooms.heart.build('body-heart-walls', flesh, 1.4);
+  const centre = new THREE.Vector3(east(HEART_AT.b), 0, north(HEART_AT.v));
+  heart.geometry.translate(-centre.x, 0, -centre.z);
+  heart.position.copy(centre);
+  heart.castShadow = true;
+
+  const sacs = airSacs();
+  const net = capillaryNet();
+  const sacSkin = new THREE.MeshStandardMaterial({ map: net, roughness: 0.4, envMapIntensity: 0.7 });
+  const [m, q, e, s] = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Euler(), new THREE.Vector3()];
+  /** the air sacs of the small bunches, and simpler ones for the low setting */
+  const [bigSac, sac, plainSac] = [new THREE.SphereGeometry(1, 13, 9), new THREE.SphereGeometry(1, 8, 6), new THREE.SphereGeometry(1, 6, 4)];
+  const alveoli = [sacs.slice(0, BIG_BUNCH), sacs.slice(BIG_BUNCH)].map((some, big) => {
+    const mesh = new THREE.InstancedMesh(big ? sac : bigSac, sacSkin, some.length);
+    mesh.name = big ? 'body-alveoli-small' : 'body-alveoli';
+    some.forEach((a, i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(...a.at), q.setFromEuler(e.set(i * 1.3, i * 2.1, 0)), s.setScalar(a.r))));
+    mesh.castShadow = !big;
+    return mesh;
+  });
+  // the villi in three stretches, for the same reason as the halves above
+  const finger = new THREE.MeshStandardMaterial({ color: 0xf2a78f, roughness: 0.5, envMapIntensity: 0.6 });
+  const fingers = villi(rooms.lining);
+  const one = villus();
+  const at = (f: THREE.Matrix4): number => (f.elements[14] > north(90) ? 0 : f.elements[12] < east(0.5) ? 1 : 2);
+  const carpet = [0, 1, 2].map((k) => {
+    const some = fingers.filter((f) => at(f) === k);
+    const mesh = new THREE.InstancedMesh(one, finger, some.length);
+    mesh.name = 'body-villi-carpet';
+    some.forEach((f, i) => mesh.setMatrixAt(i, f));
+    return { mesh, all: some.length };
+  });
+  for (const mesh of [...alveoli, ...carpet.map((c) => c.mesh)]) {
+    mesh.computeBoundingSphere();
+    mesh.receiveShadow = true;
+  }
+
+  const juice = new THREE.MeshStandardMaterial({ color: 0xd9c24a, transparent: true, opacity: 0.72, roughness: 0.12, envMapIntensity: 1.2 });
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), juice);
+  pool.name = 'body-gastric-juice';
+  pool.position.set(east(POOL.b), POOL.y, north(POOL.v));
+  pool.scale.set(POOL.rb, 1, POOL.rv);
+  const car = buildCar(flesh);
+  const epiglottis = new Epiglottis(flesh);
+  organs.add(...halves, heart, ...alveoli, ...carpet.map((c) => c.mesh), pool, car, epiglottis.object, indoors.object);
+
+  /* ---- the stations outside ---- */
+  const yard = makeBatches(h.mats, 'body-yard');
+  const outdoors = placeExhibits('body', ANCHORS, h, yard, colliders, (id) => !INDOORS.includes(id));
+  const outside = Object.keys(outdoors.shots).map((id) => ANCHORS[id]);
+  const benches = new THREE.Group();
+  addBatches(yard, benches);
+  cast(benches, benchCasters);
+  const yardStations = new THREE.Group();
+  yardStations.add(benches, outdoors.object);
+  interior.add(yardStations);
+
+  /* ---- the lid ---- */
+  // no roof stands over the organs while it is off, so the sun shines in: the outline that would cast the roof's shadow is nothing
+  const none = new THREE.BufferGeometry();
+  none.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
+  const lid = new Lid('body-lid', [{ mesh: body, from: giant.lidFrom }], new THREE.Box3(new THREE.Vector3(east(-14), 0, north(103)), new THREE.Vector3(east(14), 14, north(43))), none, h.ctx.reducedMotion);
+  shell.add(lid.object);
+  let off = false;
+  // the closed back hides what is behind it; with the skin off, nothing does
+  const SOLID_HIGH = 4.4;
+  const solid = { minX: MIDDLE - 10.6, maxX: MIDDLE + 10.6, minZ: north(96), maxZ: north(59.5), height: SOLID_HIGH, doors: [] };
+
+  const beat = new HeartBeat(heart, h.ctx.reducedMotion);
+  const places = new Places(MIDDLE);
+  let host: Host | null = null;
+  /** the low setting: fewer villi, simpler air sacs, and from inside the body nothing of the stations and the nucleus outside it */
+  let low = false;
+  const thin = (quality: Quality): void => {
+    low = quality.density < 0.5;
+    for (const c of carpet) c.mesh.count = Math.floor(c.all * (low ? 0.25 : 0.7));
+    alveoli[0].geometry = low ? sac : bigSac;
+    alveoli[1].geometry = low ? plainSac : sac;
   };
-  /** Can the camera see the doorway from in front of the building? */
-  const wayInOnScreen = (cam: THREE.PerspectiveCamera): boolean => cam.position.z >= H.maxZ && onScreen(cam, door);
-
-  let shadows = h.ctx.quality.shadows;
-  // at low quality the big models are too dear to draw through the doorway from the far side of the concourse:
-  // they come on once the student is this near the door
-  const DOOR_REACH_LOW = 16;
-  let doorReach = h.ctx.quality.name === 'low' ? DOOR_REACH_LOW : Infinity;
-  const doorX = (H.door.from + H.door.to) / 2;
+  thin(h.ctx.quality);
   const air: Partial<Atmosphere> = {};
 
   return {
@@ -90,21 +196,17 @@ export function buildBodyHall(h: HallCtx): Zone {
     name: NAME,
     object,
     shell,
-    shellWithin: 90,
+    shellWithin: 110,
     interior,
     colliders,
-    inside: [A],
-    // windowless: one doorway, in the south wall
-    solids: [{ minX: HALL.minX, maxX: HALL.maxX, minZ: HALL.minZ, maxZ: HALL.maxZ, height: HALL.height, doors: [{ ax: HALL.door.from, az: HALL.maxZ, bx: HALL.door.to, bz: HALL.maxZ }] }],
-    campus(view: ViewInfo) {
-      // indoors the doorway is the only sight line to the campus: while it is off the screen none of the
-      // campus is drawn, nor the other buildings beyond it
-      if (!indoors(view.camera.position)) return 'full';
-      return onScreen(view.camera, doorway) ? 'far' : 'hidden';
-    },
+    inside: [AREA],
+    othersWithin: 8,
+    solids: [solid],
+    campus: (view: ViewInfo) => (within(view.player) ? 'far' : 'lean'),
     entrance: ENTRANCE,
-    rigs: placed.rigs,
-    shots: placed.shots,
+    rigs: { ...indoors.rigs, ...outdoors.rigs, [HEART_RIG]: beat },
+    shots: { ...indoors.shots, ...outdoors.shots },
+    posts,
     npcs: [
       {
         id: NURSE.id,
@@ -116,46 +218,57 @@ export function buildBodyHall(h: HallCtx): Zone {
       },
     ],
     minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
+    interactables: [epiglottis.interactable],
+    attach(to: Host) {
+      host = beat.host = to;
+      epiglottis.attach(to);
+    },
     atmosphere(view: ViewInfo) {
+      if (!host?.clock().night || !within(view.player)) return null;
+      // after dark lamps hang over the student's part of the body
       const p = view.player;
-      if (!indoors(p)) return null;
-      air.fog = 0xf3ebe8;
-      air.background = 0xece2e2;
-      air.fogDensity = 0.0016;
-      // with no shadows the sun would shine straight through the roof, so it is turned down instead
-      air.sun = shadows ? 1.7 : 0.55;
-      air.fill = shadows ? 0.82 : 0.95;
-      air.fillSky = 0xfff7f3;
-      air.fillGround = 0xd2c6c2;
-      air.exposure = 0.96;
-      // one lamp stays over the student; one hangs before the heart and one over the genes gallery
       air.lamps = [
-        { position: [p.x, Math.min(H.height - 1.2, p.y + 6.5), p.z], colour: 0xfff4ea, intensity: 20, distance: 26 },
-        { position: [HEART.x, 8.8, HEART.face + 6], colour: 0xfff4ea, intensity: 46, distance: 44 },
-        { position: [HELIX.x, 9, HELIX.z + 2], colour: 0xfff4ea, intensity: 46, distance: 44 },
+        { position: [p.x, p.y + 5.5, p.z + 1.5], colour: 0xffe9d6, intensity: 34, distance: 26 },
+        { position: [p.x - 7, p.y + 5, p.z - 7], colour: 0xffd9c2, intensity: 20, distance: 22 },
+        { position: [p.x + 7, p.y + 5, p.z - 7], colour: 0xffd9c2, intensity: 20, distance: 22 },
       ];
       return air;
     },
     update(dt: number, t: number, view: ViewInfo) {
-      if (interior.visible) {
-        const nearDoor = Math.hypot(view.player.x - doorX, view.player.z - H.maxZ) < doorReach;
-        indoor.visible = indoors(view.camera.position) || indoors(view.player) || (nearDoor && wayInOnScreen(view.camera));
-      }
-      // the exhibits' moving parts (beads, balloons, blocks) are too small to make out through the doorway
-      // from the concourse, so they are drawn only once the student is at the door or inside
+      off = opened(view.player, view.camera.position, off, !!view.fixed);
+      lid.update(off, dt);
+      solid.height = lid.open ? 0 : SOLID_HIGH;
+      organs.visible = lid.open;
+      yardStations.visible = nucleus.visible = !(low && within(view.player));
+      // the sun's shadow map reaches 47 m round the student: from further off, nothing here is in it
       const p = view.player;
-      placed.object.visible = p.x > H.minX && p.x < H.maxX && p.z > H.minZ && p.z < H.maxZ + 4;
-      if (indoor.visible && interior.visible && placed.object.visible) placed.update(dt, t, view);
+      const away = Math.hypot(Math.max(AREA.minX - p.x, 0, p.x - AREA.maxX), Math.max(AREA.minZ - p.z, 0, p.z - AREA.maxZ));
+      for (const o of casters) o.castShadow = !lid.open && away < SHADOWS_WITHIN;
+      const atBench = !lid.open && outside.some((a) => Math.hypot(p.x - a.x, p.z - a.z) < BENCH_SHADOWS);
+      for (const o of benchCasters) o.castShadow = atBench;
+      nucleus.castShadow = !lid.open && Math.hypot(p.x - NUCLEUS.x, p.z - NUCLEUS.z) < SHADOWS_WITHIN;
+      if (!interior.visible) {
+        beat.quiet();
+        return;
+      }
+      outdoors.update(dt, t, view);
+      beat.update(dt, view.player);
+      epiglottis.update(dt);
+      if (host) places.update(view, (id) => host!.did(id));
+      if (organs.visible) indoors.update(dt, t, view);
     },
-    setQuality(q: Quality) {
-      shadows = q.shadows;
-      doorReach = q.name === 'low' ? DOOR_REACH_LOW : Infinity;
-      placed.setQuality(q);
+    setQuality(quality: Quality) {
+      lid.setShadows(quality.shadows);
+      thin(quality);
+      green.setQuality(quality);
+      indoors.setQuality(quality);
+      outdoors.setQuality(quality);
     },
     dispose() {
-      placed.dispose();
-      smooth.dispose();
-      lit.dispose();
+      beat.quiet();
+      indoors.dispose();
+      outdoors.dispose();
+      for (const x of [flesh, skin, finger, sacSkin, net, juice, none, bigSac, sac, plainSac]) x.dispose();
     },
   };
 }

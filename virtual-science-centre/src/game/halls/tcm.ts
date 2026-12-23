@@ -1,6 +1,6 @@
 // The Chinese medicine hall's characters, quests and badges. This file is also loaded by the sign-in service, so it
 // imports nothing but types: write station ids out as plain strings.
-import type { Badge, Character, Quest } from '../data';
+import type { Badge, Character, MiniGame, Quest } from '../data';
 
 export const characters: Character[] = [
   {
@@ -20,8 +20,37 @@ export const characters: Character[] = [
   },
 ];
 
-/** joining the exercise class: the mini-game reports it as `mini-` and its id */
-export const visits: string[] = ['mini-baduanjin'];
+/**
+ * Joining the exercise class, and matching the drawn tongues: a mini-game reports itself as `mini-` and its id. The
+ * last three are reported by the pages of the drawers, the chart and the scroll, once enough of them has been read.
+ */
+export const visits: string[] = ['mini-baduanjin', 'mini-tongue-check', 'tcm-saw-drawers', 'tcm-saw-chart', 'tcm-saw-scroll'];
+
+/** the tongue reader, a page of its own (src/pages/tongue-check.ts): points only for matching drawn tongues */
+export const minigames: MiniGame[] = [
+  {
+    id: 'tongue-check',
+    title: 'Tongue reader',
+    blurb: 'Match drawn tongues to the names that Chinese medicine gives them.',
+    rules: [
+      'Six rounds, each with four drawn tongues and four names. Drag each tongue to its name.',
+      '10 points at the first try, 5 at the second and 2 at the third.',
+      'A round without a mistake earns up to 10 more for speed.',
+    ],
+    requires: 'tcm-pulse',
+    open: true,
+    page: 'tongue-check',
+    seconds: null,
+    rounds: 6,
+    round: 'Round',
+    length: 'six rounds',
+    ending: 'all six rounds are done',
+    how: { touch: 'Drag a tongue to its name, or tap a tongue and then a name.', keys: 'Drag a tongue to its name, or choose both with Tab and Enter.' },
+    noScore: 'Match a tongue to score.',
+    medals: { bronze: 140, silver: 200, gold: 250 },
+    maxScore: 300,
+  },
+];
 
 export const quests: Quest[] = [
   {
@@ -67,6 +96,63 @@ export const quests: Quest[] = [
     ],
   },
   {
+    id: 'tcm-look-and-feel',
+    giver: 'tcm-physician',
+    title: 'Look, then feel',
+    summary: 'Physician Koh examines with the eyes and the fingertips. Match the drawn tongues, then find a pulse and count it.',
+    requires: 'tcm-pot-of-tea',
+    steps: [
+      { text: 'Match the drawn tongues to their names at the post on the porch', kind: 'visit', targets: ['mini-tongue-check'] },
+      { text: 'Find and count the pulse at the pulse table, by the south wall', kind: 'station', targets: ['tcm-pulse'] },
+      { text: 'Go back to Physician Koh inside the Chinese medicine hall', kind: 'talk', targets: ['tcm-physician'] },
+    ],
+    offer: [
+      'When someone comes to me, I look first, and I put my fingers on the wrist later. Would you like to try both?',
+      'The post on the porch opens my book of drawn tongues. See if you can match all of them to their names.',
+      'Then come to the pulse table, just behind me. Bring a steady hand, and count every beat.',
+    ],
+    reminder: ['The tongue reader is at the post on the porch, on the south side. The pulse table stands by the wall behind me.'],
+    thanks: ['Seventy-two at rest, and a hundred and thirty-two after the stairs. Your fingers found the right place.', 'And remember that two physicians may read the same tongue or the same pulse differently. That is why I count, and why I ask questions too. Thank you!'],
+  },
+  {
+    id: 'tcm-moxa-smoke',
+    giver: 'tcm-physician',
+    title: 'Why the bench is outside',
+    summary: 'The moxa bench stands out in the court. Make a stick there by hand, and find how far it must stay from the skin.',
+    requires: 'tcm-pot-of-tea',
+    badge: 'tcm-steady-hands',
+    steps: [
+      { text: 'Make a moxa stick and test it at the bench in the court', kind: 'station', targets: ['tcm-moxibustion'] },
+      { text: 'Tell Physician Koh what the foil did', kind: 'talk', targets: ['tcm-physician'] },
+    ],
+    offer: [
+      'Do you smell something like burnt leaves? That is moxa. I keep the bench out in the court, because of the smoke.',
+      'You can make a stick there yourself, from the dried leaf to the last bit of glue. The skin at the end is a model, with a thermometer on it.',
+      'This is only for the museum. With real people it is work for trained hands.',
+    ],
+    reminder: ['The moxa bench is out in the court, on the north side, beside the garden gate.'],
+    thanks: ['So the foil stopped the infrared radiation, and the skin cooled at once. Now you know what does most of the warming.', 'And four centimetres was warm, while two was far too hot. A small distance makes a great difference. Thank you!'],
+  },
+  {
+    id: 'tcm-read-the-walls',
+    giver: 'tcm-physician',
+    title: 'Read the walls',
+    summary: 'The drawers, the chart and the scroll in the hall all open up for anyone who stops to look. Read all three.',
+    requires: 'tcm-pot-of-tea',
+    badge: 'tcm-well-read',
+    steps: [
+      { text: 'Slide open five drawers, press five points on the chart, and read all four parts of the scroll', kind: 'visit', targets: ['tcm-saw-drawers', 'tcm-saw-chart', 'tcm-saw-scroll'] },
+      { text: 'Go back to Physician Koh inside the Chinese medicine hall', kind: 'talk', targets: ['tcm-physician'] },
+    ],
+    offer: [
+      'People walk past my walls every day and never stop. Will you be the one who stops?',
+      'Three of the drawers are standing open at the end of the wall. The chart hangs beside them, and the scroll with four characters is on the west wall, past my table.',
+      'You will find old ideas there, tested ones, and a few very odd ones. Each page tells you which is which.',
+    ],
+    reminder: ['The open drawers and the chart are on the north wall. The scroll with four characters is on the west wall, at the back.'],
+    thanks: ['All three! Now you know more about my walls than most of my visitors.', 'And you saw how the pages keep tradition and tests apart. Do the same with everything you read. Thank you!'],
+  },
+  {
     id: 'tcm-morning-class',
     giver: 'tcm-leader',
     title: 'Join the class',
@@ -88,11 +174,13 @@ export const quests: Quest[] = [
 ];
 
 export const badges: Badge[] = [
+  { id: 'tcm-steady-hands', title: 'Steady hands', text: 'Make a moxa stick and find the distance that keeps the skin safe.' },
+  { id: 'tcm-well-read', title: 'Well read', text: 'Read the drawers, the chart and the scroll in the Chinese medicine hall.' },
   { id: 'tcm-classmate', title: 'Classmate', text: 'Follow the eight movements with Mdm Lau\'s class.' },
   {
     id: 'tcm-four-arts',
     title: 'Four arts',
-    text: 'Complete all four stations in the Chinese medicine hall.',
+    text: 'Complete the stations on tuina, acupuncture, herbs and Baduanjin.',
     stations: ['tcm-tuina', 'tcm-acupuncture', 'tcm-herbs', 'tcm-baduanjin'],
   },
 ];

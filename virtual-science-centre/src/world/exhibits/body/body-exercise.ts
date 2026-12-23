@@ -1,4 +1,4 @@
-// The exercise machine in the gym corner: a hand-crank machine (an arm ergometer) on a bench. On the left stand
+// The exercise machine beside the left arm of the giant: a hand-crank machine (an arm ergometer) on a bench. On the left stand
 // a pulse light, which flashes once for every beat of the model pulse, a wrist sensor on its pad and a green
 // counter key. On the right is the crank, turned by hand. The board behind is the machine's monitor, one painted
 // picture: the pulse rate, the breathing rate, a gauge of lactic acid in the muscles, the pace of the crank and

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 276" role="img" aria-labelledby="ripple-t ripple-d" font-family="inherit" font-size="12.5">
+  <title id="ripple-t">Water waves going from deep into shallow water, seen from above</title>
+  <desc id="ripple-d">Above: straight crests travel from left to right. In deep water they are far apart. Past the edge of the shallow part they are closer together: the wavelength is shorter. Below: the edge is slanted. The crests turn as they cross it. The direction of the waves makes an angle i with the normal in deep water and a smaller angle r in shallow water, so the waves turn towards the normal.</desc>
+  <rect x="14" y="30" width="176" height="56" fill="#bcd9ee"/><rect x="190" y="30" width="176" height="56" fill="#dcf1ea"/>
+  <path d="M180 30V86M150 30V86M120 30V86M90 30V86M60 30V86M30 30V86" stroke="#1f5fae" stroke-width="3"/>
+  <path d="M202 30V86M220 30V86M238 30V86M256 30V86M274 30V86M292 30V86M310 30V86M328 30V86M346 30V86" stroke="#1f5fae" stroke-width="3"/>
+  <rect x="14" y="30" width="352" height="56" fill="none" stroke="#14213a" stroke-width="1.6"/><path d="M190 24V92" stroke="#1f7a5c" stroke-width="2" stroke-dasharray="5 3"/>
+  <path d="M90 93V103M120 93V103M90 98H120" stroke="#c0241b" stroke-width="1.8" fill="none"/>
+  <path d="M256 93V103M274 93V103M256 98H274" stroke="#c0241b" stroke-width="1.8" fill="none"/>
+  <path d="M14 138H238.7L141.3 254H14Z" fill="#bcd9ee"/><path d="M238.7 138H366V254H141.3Z" fill="#dcf1ea"/>
+  <path d="M40 138V254M70 138V254M100 138V254M130 138V254M160 138V231.8M160 231.8L153.1 253.9M190 138V196M190 196L171.9 254M220 138V160.2M220 160.2L190.8 253.8M245.8 138.1L209.7 253.9M264.6 138.1L228.5 253.9M283.4 138.2L247.4 254M302.4 138L266.2 254M321.2 138.1L285.1 253.8M340 138.1L303.9 253.9M358.9 138.1L322.8 253.9M366 175.9L341.6 254M366 236.3L360.5 253.8" stroke="#1f5fae" stroke-width="3"/>
+  <rect x="14" y="138" width="352" height="116" fill="none" stroke="#14213a" stroke-width="1.6"/><path d="M238.7 138L141.3 254" stroke="#1f7a5c" stroke-width="2" stroke-dasharray="5 3"/>
+  <path d="M142.5 156.1L243.6 241" stroke="#14213a" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <path d="M104 196L178 196" stroke="#d97706" stroke-width="2.8"/><path d="M189 196L178 201L178 191Z" fill="#d97706"/>
+  <path d="M190 196L267.3 220.1" stroke="#c0241b" stroke-width="2.8"/><path d="M277.8 223.4L265.8 224.9L268.8 215.3Z" fill="#c0241b"/>
+  <rect x="139" y="174" width="20" height="15" rx="4" fill="#fff" opacity=".9"/><text x="149" y="185" text-anchor="middle" fill="#14213a" font-weight="700" font-style="italic">i</text>
+  <rect x="229" y="216" width="20" height="15" rx="4" fill="#fff" opacity=".9"/><text x="239" y="227" text-anchor="middle" fill="#14213a" font-weight="700" font-style="italic">r</text>
+  <text x="100" y="20" text-anchor="middle" fill="#14213a" font-weight="700">deep: faster</text>
+  <text x="280" y="20" text-anchor="middle" fill="#14213a" font-weight="700">shallow: slower</text>
+  <text x="105" y="118" text-anchor="middle" fill="#c0241b">longer wavelength</text>
+  <text x="265" y="118" text-anchor="middle" fill="#c0241b">shorter wavelength</text>
+  <text x="190" y="270" text-anchor="middle" fill="#14213a">At an angle, the waves turn towards the normal (dashed).</text>
+</svg>

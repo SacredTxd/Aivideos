@@ -5,8 +5,10 @@
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place } from '../../core/geo';
 import { BODY, FONT, HALL_COLOURS } from '../campus/base/signs';
-import type { Batches } from '../hall';
-import { AREA, BEDS, DECKS, SHED, TANK, type Rect } from './layout';
+import { hallChallengePost } from '../campus/playground/challenge';
+import { lampPost, type Batches } from '../hall';
+import { ANCHORS, AREA, BEDS, CHALLENGE, DECKS, FLOODS, SHED, TANK, type Rect } from './layout';
+import { line } from './signs';
 
 export interface WalkSets {
   far: Batches;
@@ -51,6 +53,9 @@ const NO_RAIL: Run[] = [
   { side: 'e', at: DECKS.bayRoots.maxX, from: -74.85, to: -71.15 },
   { side: 'w', at: DECKS.shelter.minX, from: DECKS.shelter.minZ, to: DECKS.shelter.maxZ },
   { side: 'e', at: DECKS.shelter.maxX, from: -61.85, to: -58.15 },
+  { side: 'w', at: DECKS.bayAir.minX, from: -74.85, to: -71.15 },
+  { side: 'n', at: DECKS.baySalt.minZ, from: -93.85, to: -90.15 },
+  { side: 'e', at: DECKS.bayMud.maxX, from: -53.6, to: -49.9 },
 ];
 
 const cut = (free: [number, number][], lo: number, hi: number): [number, number][] =>
@@ -151,7 +156,8 @@ function rail(s: Batches, colliders: THREE.BufferGeometry[], run: Run): void {
 function sign(s: Batches, x: number, z: number, ry: number, w: number, h: number, top: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void): void {
   const cs = Math.cos(ry);
   const sn = Math.sin(ry);
-  for (const k of [-1, 1]) s.timber.box(0.07, top, 0.07, x + cs * k * (w / 2 - 0.08), top / 2, z - sn * k * (w / 2 - 0.08), C.rail, ry);
+  // the legs stand behind the board, clear of its face
+  for (const k of [-1, 1]) s.timber.box(0.07, top, 0.07, x + cs * k * (w / 2 - 0.08) - sn * 0.055, top / 2, z - sn * k * (w / 2 - 0.08) - cs * 0.055, C.rail, ry);
   s.timber.box(w + 0.1, h + 0.1, 0.05, x, top - h / 2, z, C.under, ry);
   s.plates.add(w, h, [x + sn * 0.03, top - h / 2, z + cs * 0.03], draw, { ry, px: 300 });
 }
@@ -174,14 +180,8 @@ const label = (title: string, sub: string, n?: string) => (c: CanvasRenderingCon
     c.fillText(n, w * 0.13, h * 0.58);
     x = w * 0.25;
   }
-  c.textAlign = 'left';
-  c.textBaseline = 'middle';
-  c.fillStyle = '#23301a';
-  c.font = `800 ${Math.round(h * 0.25)}px ${FONT}`;
-  c.fillText(title, x, h * 0.44);
-  c.fillStyle = '#4a5a3a';
-  c.font = `500 ${Math.round(h * 0.16)}px ${BODY}`;
-  c.fillText(sub, x, h * 0.76);
+  line(c, title, x, h * 0.44, { size: h * 0.27, max: w * 0.95 - x, title: true, colour: '#23301a' });
+  line(c, sub, x, h * 0.76, { size: h * 0.18, max: w * 0.95 - x, weight: 500, colour: '#4a5a3a' });
 };
 
 /** The works' shed: a roof on posts with a wall along the quay, the clear water tank and the chlorine drum. */
@@ -192,8 +192,8 @@ function shed(b: WalkSets, colliders: THREE.BufferGeometry[]): void {
   const len = S.maxZ - S.minZ;
   const wide = S.maxX - S.minX;
   // the wall along the quay, with a band in the part's colour
-  far.paint.box(0.2, S.ridge, len, S.maxX + 0.02, S.ridge / 2, cz, C.wall);
-  far.paint.box(0.24, 0.42, len + 0.04, S.maxX + 0.02, 0.21, cz, C.roofDark);
+  far.stone.box(0.2, S.ridge, len, S.maxX + 0.02, S.ridge / 2, cz, C.wall);
+  far.stone.box(0.24, 0.42, len + 0.04, S.maxX + 0.02, 0.21, cz, C.roofDark);
   colliders.push(boxCollider(S.maxX + 0.02, 2, cz, 0.3, 4, len));
   // the roof: one slope, high at the wall
   const tilt = Math.atan2(S.ridge - S.eaves, wide);
@@ -210,7 +210,7 @@ function shed(b: WalkSets, colliders: THREE.BufferGeometry[]): void {
   // lamps under the roof over each exhibit
   for (const z of [-44.6, -50.6]) {
     near.steel.box(0.5, 0.05, 1.3, -61.4, 3.42, z, C.dark);
-    near.paint.box(0.42, 0.03, 1.2, -61.4, 3.385, z, 0xfff4d6);
+    far.lamp.box(0.42, 0.03, 1.2, -61.4, 3.385, z, 0xfff4d6);
   }
   // the part's name, on the south end of the wall, facing whoever comes in
   const col = HALL_COLOURS.mangrove;
@@ -268,7 +268,7 @@ function works(b: WalkSets): void {
   far.stone.add(place(rim, T.x, 0.65, T.z), C.concrete);
   const water = new THREE.CircleGeometry(T.r - 0.28, 28);
   water.rotateX(-Math.PI / 2);
-  far.paint.add(place(water, T.x, 0.36, T.z), C.murk);
+  near.paint.add(place(water, T.x, 0.36, T.z), C.murk);
   near.steel.box(T.r * 2 + 0.3, 0.1, 0.3, T.x, 0.78, T.z, C.steel, 0.5);
   near.steel.cyl(0.12, 0.12, 0.5, T.x, 0.45, T.z, C.steel, 8);
   // the filter beds: two concrete basins of sand
@@ -279,7 +279,7 @@ function works(b: WalkSets): void {
   for (const i of [0, 1]) {
     const x = B.minX + bw / 2 + i * (bw + 0.3);
     far.stone.box(bw, 2.3, bd, x, -0.6, bz, C.concrete);
-    flat(far.paint, { minX: x - bw / 2 + 0.2, maxX: x + bw / 2 - 0.2, minZ: B.minZ + 0.2, maxZ: B.maxZ - 0.2 }, 0.562, i ? C.sand : 0xcbb98c);
+    flat(near.paint, { minX: x - bw / 2 + 0.2, maxX: x + bw / 2 - 0.2, minZ: B.minZ + 0.2, maxZ: B.maxZ - 0.2 }, 0.562, i ? C.sand : 0xcbb98c);
     near.steel.box(0.08, 0.08, bd - 0.3, x, 0.66, bz, C.steel);
   }
   // pipes: in from the creek, tank to beds, beds to the clear water tank in the shed
@@ -325,8 +325,18 @@ function shelter(b: WalkSets, colliders: THREE.BufferGeometry[]): void {
   far.timber.box(0.08, 1.12, d, R.minX + 0.08, 0.56, cz, C.rail, 0, 'turn');
   far.timber.box(0.08, 0.75, d, R.minX + 0.08, eaves - 0.38, cz, C.rail, 0, 'turn');
   near.timber.box(0.3, 0.05, d - 0.4, R.minX + 0.24, 1.14, cz, C.railTop, 0, 'turn');
-  // benches along the north and south rails' inner side
-  for (const z of [R.minZ + 2.0, R.maxZ - 2.4]) {
+  // a lamp hangs from the ridge
+  near.steel.cyl(0.012, 0.012, 0.25, cx, ridge - 0.28, cz, C.dark, 5);
+  near.steel.cyl(0.05, 0.17, 0.1, cx, ridge - 0.38, cz, C.dark, 12);
+  near.lamp.cyl(0.13, 0.13, 0.02, cx, ridge - 0.4, cz, 0xfff4d6, 12);
+  // floodlights on arms under the seaward eaves, turned down to the bank
+  for (const [x, y, z] of FLOODS) {
+    near.steel.box(1.15, 0.04, 0.04, x + 0.5, y + 0.12, z, C.dark);
+    near.steel.box(0.16, 0.1, 0.34, x, y + 0.07, z, C.dark);
+    near.lamp.box(0.13, 0.03, 0.3, x, y + 0.01, z, 0xfff4d6);
+  }
+  // two benches along the hide wall
+  for (const z of [R.minZ + 5.0, R.maxZ - 2.2]) {
     near.timber.box(0.45, 0.06, 1.8, R.minX + 1.1, 0.45, z, C.plankA, 0, 'turn');
     for (const dz of [-0.75, 0.75]) near.timber.box(0.4, 0.42, 0.07, R.minX + 1.1, 0.21, z + dz, C.under);
     colliders.push(boxCollider(R.minX + 1.1, 0.25, z, 0.5, 0.5, 1.85));
@@ -351,7 +361,19 @@ function lookout(b: WalkSets, colliders: THREE.BufferGeometry[]): void {
   sign(near, R.minX + 2.4, R.minZ + 0.22, 0, 1.5, 0.46, 1.4, label('Lookout', 'the open sea lies west'));
 }
 
-/** A board on the arrival deck with a plan of the boardwalk, drawn from the decks themselves. */
+/** What the plan calls each station: the numbers are those over their rings. */
+const PLAN: [id: string, n: number, name: string][] = [
+  ['mangrove-food-web', 1, 'Food web board'],
+  ['mangrove-carbon', 2, 'Carbon table'],
+  ['mangrove-roots', 3, 'Osmosis bench'],
+  ['mangrove-filter', 4, 'Filter column'],
+  ['mangrove-still', 5, 'Distillation set'],
+  ['mangrove-breathing-roots', 6, 'Breathing roots'],
+  ['mangrove-salt', 7, 'Salt and leaves'],
+  ['mangrove-mudskipper', 8, 'Mudskipper bench'],
+];
+
+/** A board on the arrival deck with a plan of the boardwalk, drawn from the decks themselves, and a list of what is where. */
 function plan(b: WalkSets): void {
   const A = AREA;
   const col = HALL_COLOURS.mangrove;
@@ -359,46 +381,69 @@ function plan(b: WalkSets): void {
     c.fillStyle = '#eef0dc';
     c.fillRect(0, 0, w, h);
     c.fillStyle = col.dark;
-    c.fillRect(0, 0, w, h * 0.16);
-    c.fillStyle = '#f6f1e4';
-    c.font = `700 ${Math.round(h * 0.09)}px ${FONT}`;
-    c.textAlign = 'left';
-    c.textBaseline = 'middle';
-    c.fillText('MANGROVE BOARDWALK', w * 0.04, h * 0.085);
+    c.fillRect(0, 0, w, h * 0.14);
+    line(c, 'MANGROVE BOARDWALK', w * 0.03, h * 0.075, { size: h * 0.09, max: w * 0.94, title: true, weight: 700, colour: '#f6f1e4' });
     // the board faces north, so the plan is drawn as the reader sees the ground: south at the top, east on the left
-    const k = Math.min((w * 0.9) / (A.maxX - A.minX), (h * 0.78) / (A.maxZ - A.minZ));
-    const px = (x: number) => w * 0.05 + (A.maxX - x) * k;
-    const pz = (z: number) => h * 0.19 + (A.maxZ - z) * k;
+    const k = (h * 0.82) / (A.maxZ - A.minZ);
+    const px = (x: number) => w * 0.03 + (A.maxX - x) * k;
+    const pz = (z: number) => h * 0.16 + (A.maxZ - z) * k;
     c.fillStyle = '#bcd6c8';
     c.fillRect(px(A.maxX), pz(A.maxZ), (A.maxX - A.minX) * k, (A.maxZ - A.minZ) * k);
     c.fillStyle = '#8a7a5c';
     for (const r of Object.values(DECKS)) c.fillRect(px(r.maxX), pz(r.maxZ), (r.maxX - r.minX) * k, (r.maxZ - r.minZ) * k);
-    c.font = `600 ${Math.round(h * 0.052)}px ${BODY}`;
-    c.fillStyle = '#23301a';
-    const name = (text: string, r: Rect, dx = 0, dz = 0) => c.fillText(text, px((r.minX + r.maxX) / 2) + dx, pz((r.minZ + r.maxZ) / 2) + dz);
-    c.textAlign = 'left';
-    name('Water works', DECKS.works, -h * 0.02, h * 0.2);
-    name('Shelter', DECKS.shelter, h * 0.08, 0);
-    name('Lookout', DECKS.lookout, -h * 0.33, 0);
+    const dot = (x: number, y: number, r: number, text: string, colour: string) => {
+      c.fillStyle = colour;
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+      c.fill();
+      line(c, text, x, y + r * 0.06, { size: r * 1.35, max: r * 1.7, weight: 800, align: 'center', colour: '#ffffff' });
+    };
+    const r = h * 0.034;
+    for (const [id, n] of PLAN) dot(px(ANCHORS[id].x), pz(ANCHORS[id].z), r, String(n), col.main);
+    dot(px(CHALLENGE.x), pz(CHALLENGE.z), r, 'S', '#1c6f8c');
     c.fillStyle = '#c0392b';
     c.beginPath();
-    c.arc(px(-63.4), pz(-34), h * 0.022, 0, Math.PI * 2);
+    c.arc(px(-63.4), pz(-34), r * 0.8, 0, Math.PI * 2);
     c.fill();
-    c.fillText('You are here', px(-63.4) + h * 0.04, pz(-34) + h * 0.03);
+    // the list beside it
+    const x = px(A.minX) + w * 0.035;
+    const room = w * 0.97 - x;
+    const rows: [string, string, string][] = [['', '#c0392b', 'You are here'], ...PLAN.map(([, n, name]): [string, string, string] => [String(n), col.main, name]), ['S', '#1c6f8c', 'Mangrove spotter, in the shelter']];
+    const step = (h * 0.82) / rows.length;
+    rows.forEach(([mark, colour, name], i) => {
+      const y = h * 0.16 + step * (i + 0.5);
+      dot(x + r, y, mark ? r : r * 0.8, mark, colour);
+      line(c, name, x + r * 2.7, y, { size: h * 0.058, max: room - r * 2.7, colour: '#23301a' });
+    });
   });
 }
 
-export function buildWalk(b: WalkSets, colliders: THREE.BufferGeometry[]): void {
+/** Lamp-posts along the rails: at night the three nearest the student light the deck. */
+const LAMPS: [x: number, z: number, yaw: number][] = [
+  [-72.6, -38.1, Math.PI / 4],
+  [-79.5, -36.65, 0],
+  [-88.6, -39.6, Math.PI / 2],
+  [-86.35, -48.6, -Math.PI / 2],
+  [-95.6, -54.65, 0],
+  [-101.1, -67.2, Math.PI / 2],
+  [-98.85, -77.4, -Math.PI / 2],
+  [-104.4, -87, -Math.PI / 2],
+];
+
+export function buildWalk(b: WalkSets, colliders: THREE.BufferGeometry[], posts: THREE.Vector3[]): void {
   const { far, near } = b;
   const D = DECKS;
   deck(far, colliders, D.apron, 'x');
   deck(far, colliders, D.walk1, 'x');
   deck(far, colliders, D.walk2, 'z');
   deck(far, colliders, D.bayWeb, 'z');
+  deck(far, colliders, D.bayMud, 'z');
   deck(far, colliders, D.walk3, 'x');
+  deck(far, colliders, D.baySalt, 'x');
   deck(far, colliders, D.shelter, 'z');
   deck(far, colliders, D.walk4, 'z');
   deck(far, colliders, D.bayRoots, 'z');
+  deck(far, colliders, D.bayAir, 'z');
   deck(far, colliders, D.walk5, 'x');
   deck(far, colliders, D.lookout, 'z');
   // the works' floor is concrete, on concrete piles
@@ -415,4 +460,10 @@ export function buildWalk(b: WalkSets, colliders: THREE.BufferGeometry[]): void 
   shelter(b, colliders);
   lookout(b, colliders);
   plan(b);
+  for (const [x, z, yaw] of LAMPS) lampPost(far, colliders, posts, x, z, yaw);
+  // the shelter's lamp, and the outer two floodlights of the hide, which light the bank
+  const roof = DECKS.shelter;
+  posts.push(new THREE.Vector3((roof.minX + roof.maxX) / 2, 3.1, (roof.minZ + roof.maxZ) / 2));
+  for (const i of [0, 2]) posts.push(new THREE.Vector3(...FLOODS[i]));
+  hallChallengePost(near.paint, colliders, CHALLENGE);
 }

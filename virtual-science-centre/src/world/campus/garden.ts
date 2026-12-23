@@ -1,5 +1,5 @@
-// Herb garden, west of the main path: five raised beds with the herbs of the herb hunt, a brick path and court,
-// stepping stones, a pergola, a potting corner and a raised pond. The three garden stations (the indicator
+// Herb garden, west of the main path: five raised beds with the herbs of the herb hunt, a row of pots with
+// kitchen herbs (garden/kitchen.ts), a brick path and court, stepping stones, a pergola, a potting corner and a raised pond. The three garden stations (the indicator
 // bench, the scent tubes and the food chain board by the pond) stand on its gravel. Everything stays inside
 // LAYOUT.garden. The sun, the sky and the grass outside belong to the base part.
 import * as THREE from 'three';
@@ -9,6 +9,7 @@ import { fbm, fieldTex, normalTex } from '../../core/textures';
 import type { Ctx, Quality, WorldPart } from '../../core/types';
 import { swayMaterial } from '../wind';
 import { compostBin, fenceRun, gateLeaf, gateway, newParts, pergola, pot, pottingBench, raisedBed, signFaces, steppingStone, trellis, waterButt, wateringCan, wheelbarrow } from './garden/furniture';
+import { kitchenHerbs } from './garden/kitchen';
 import { bar, groundDisc, groundRect, kitFor, moved, solid, weather } from './garden/kit';
 import { buildPond } from './garden/pond';
 import { LeafBatch, bananaLeaves, butterflyPea, flowerBorder, ginger, laksa, leafMaterial, lemongrass, mint, pandan, potHerb, roofClimber, type BedArea } from './garden/plants';
@@ -125,7 +126,8 @@ export function buildGarden(ctx: Ctx): WorldPart {
   const board = gateway(parts, fx1, gateA, gateB, 1, -1, r);
   gateLeaf(parts, fx1 - 0.02, gateA + 0.08, 1.62, Math.PI - 0.22, r);
   gateLeaf(parts, fx1 - 0.02, gateB - 0.08, 1.62, Math.PI + 0.22, r);
-  object.add(signFaces('Herb garden', board, '#2f4a3a', '#f2ead2'));
+  // the gate's sign, with the labels of the pots of kitchen herbs along the south side (they use random numbers of their own)
+  object.add(signFaces('Herb garden', board, '#2f4a3a', '#f2ead2', kitchenHerbs(parts, plants)));
 
   /* ---------- the five herb beds ---------- */
   const bedAt = (id: string) => LAYOUT.herbs.find((h) => h.id === id)!;
@@ -265,6 +267,15 @@ export function buildGarden(ctx: Ctx): WorldPart {
   const climberMesh = new THREE.Mesh(climberLeaves.geometry, swayMaterial(leafMaterial(ctx), ctx, { amount: 0, from: 0.3, to: 1.2, flutter: 0.012 }));
   for (const m of [plantMesh, climberMesh]) {
     m.castShadow = m.receiveShadow = true;
+    // half of the leaves are enough for the shadow: they lie in order of rank, so these are spread over every plant
+    const g = m.geometry;
+    const some = Math.round(g.index!.count / 6) * 3;
+    let shown = Infinity;
+    m.onBeforeShadow = () => {
+      shown = g.drawRange.count;
+      g.setDrawRange(0, Math.min(some, shown));
+    };
+    m.onAfterShadow = () => g.setDrawRange(0, shown);
     object.add(m);
   }
 

@@ -10,6 +10,7 @@ import { LINKS, NAMES, ORGANISMS, type Organism } from '../../../stations/sims/m
 import { BODY, FONT } from '../../campus/base/signs';
 import { Ghosts, freeMesh, partMaterial, partsMesh } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
+import { nameplate } from '../../mangrove/signs';
 
 /** Where things are on the board, in the exhibit's own space (metres). The ropes hang in the plane z = `z`. */
 export const BOARD = {
@@ -236,17 +237,7 @@ export function build(kit: ExhibitKit): Exhibit<WebRig> {
     3.1,
     0.15,
     [0, 0.7, back + 0.002],
-    (c, w, h) => {
-      c.fillStyle = '#f4efdf';
-      c.textBaseline = 'middle';
-      c.textAlign = 'left';
-      c.font = `800 ${Math.round(h * 0.6)}px ${FONT}`;
-      c.fillText('A MANGROVE FOOD WEB (simplified)', w * 0.012, h * 0.5);
-      c.textAlign = 'right';
-      c.font = `600 ${Math.round(h * 0.46)}px ${BODY}`;
-      c.fillStyle = '#ffd66b';
-      c.fillText('Each arrow: from the organism eaten to the organism that eats it', w * 0.99, h * 0.52);
-    },
+    (c, w, h) => nameplate(c, w, h, 'A MANGROVE FOOD WEB (simplified)', 'Each arrow: from the organism eaten to the organism that eats it'),
     { px: 420 },
   );
   kit.plates.add(

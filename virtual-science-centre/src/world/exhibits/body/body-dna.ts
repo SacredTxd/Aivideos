@@ -1,4 +1,4 @@
-// The base-pairing bench beside the giant double helix: a stretch of DNA laid out straight. The top strand
+// The base-pairing bench beside the cell nucleus with its double helix: a stretch of DNA laid out straight. The top strand
 // is whole: ten nucleotides, each a phosphate group, a sugar and a base. Under each base is a gap. A rack
 // below holds nucleotide blocks of the four kinds; the student lifts them into the gaps to build the second
 // strand. The bases are shaped so that only partners fit: A and G are long with a notch, T and C short with

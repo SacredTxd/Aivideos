@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EXAM, TRIAL, station } from '../../../src/stations/data/tcm/tcm-acupuncture';
 import { G } from '../../../src/stations/physics';
-import { ExamModel, LEAD, MEANING, TRAY_ROWS, TrialModel, differenceOf, inCun, judge, outcomes, rate } from '../../../src/stations/sims/tcm/tcm-acupuncture.model';
+import { ExamModel, LEAD, MEANING, TRAY_ROWS, TrialModel, differenceOf, inCun, judge, offBy, outcomes, partAt, rate, wrongPart } from '../../../src/stations/sims/tcm/tcm-acupuncture.model';
 import { StationSchema } from '../../../src/stations/types';
 import { ANCHORS } from '../../../src/world/tcm/layout';
 
@@ -134,6 +134,70 @@ describe('the examination', () => {
     expect(judge(zusanli, { along: 1, across: 0 })).toMatchObject({ advice: 'about 2 cun down the leg, towards the foot, and 1 cun outwards, away from the shin bone' });
     expect(judge(hegu, { along: 0, across: 0 })).toMatchObject({ advice: 'about ½ cun towards the thumb' });
     expect(judge(zusanli, { along: -9, across: 0 })).toMatchObject({ right: false, far: true });
+  });
+
+  it('says how far off a needle is, in a straight line', () => {
+    expect(offBy(neiguan, { along: 2, across: 0 })).toBe(0);
+    expect(offBy(neiguan, { along: 5, across: 4 })).toBeCloseTo(5, 12);
+    expect(offBy(zusanli, { along: 1, across: 0.8 })).toBeCloseTo(2, 12);
+    // near enough across the leg: only the distance along it is left to tell
+    expect(offBy(zusanli, { along: 1, across: 0.5 })).toBeCloseTo(2, 12);
+  });
+
+  it('gives each point its standard number and the part of the body it is on', () => {
+    expect(EXAM.points.map((p) => p.code)).toEqual(['LI4', 'PC6', 'ST36']);
+    expect(EXAM.points.map((p) => p.part)).toEqual(['hand', 'forearm', 'leg']);
+  });
+
+  it('knows the parts of the figure as it faces the visitor', () => {
+    // wrists 0.33 m out and 0.82 m up, fingertips about 0.17 m lower; elbows 0.27 m out and 1.08 m up; knees 0.46 m up
+    expect(partAt(-0.35, 0.75)).toBe('hand');
+    expect(partAt(0.35, 0.75)).toBe('palm');
+    expect(partAt(0.3, 0.95)).toBe('forearm');
+    expect(partAt(-0.3, 0.95)).toBe('back of the forearm');
+    // both legs have the point
+    expect(partAt(-0.09, 0.36)).toBe('leg');
+    expect(partAt(0.09, 0.36)).toBe('leg');
+    for (const [x, y] of [[0, 1.5], [0, 1.1], [0.1, 0.7], [0, 0.02], [0.4, 0.3]]) expect(partAt(x, y)).toBe('other');
+    // the three points themselves lie on their parts: the hand bone, 2 cun above the wrist, 3 cun below the knee
+    expect(partAt(-0.33, 0.819 - 0.053)).toBe(hegu.part);
+    expect(partAt(0.33 - 0.01, 0.819 + 2 * EXAM.cun)).toBe(neiguan.part);
+    expect(partAt(-0.1, 0.425 - 3 * EXAM.cun)).toBe(zusanli.part);
+  });
+
+  it('says what the wrong part is, and why the other hand or arm will not do', () => {
+    expect(wrongPart(hegu, 'palm')).toContain('is on the back of the hand');
+    expect(hegu.where).toContain('On the back of the hand');
+    expect(wrongPart(neiguan, 'back of the forearm')).toContain('is on the inside of the forearm');
+    expect(neiguan.where).toContain('On the inside of the forearm');
+    expect(wrongPart(zusanli, 'forearm')).toBe('That is the forearm. Read again where Zusanli is.');
+    expect(wrongPart(hegu, 'other')).toBe('That is another part of the body. Read again where Hegu is.');
+  });
+
+  it('marks three spots for those who cannot point: one right, two slips', () => {
+    for (const p of EXAM.points) {
+      expect(p.spots).toHaveLength(3);
+      expect(p.spots.filter((s) => judge(p, s).right)).toHaveLength(1);
+      // the slips are near misses, so there is something to work out
+      for (const s of p.spots) expect(judge(p, s)).not.toMatchObject({ far: true });
+      // no two spots so close that a finger or an eye would mix them up
+      p.spots.forEach((s, i) => p.spots.slice(i + 1).forEach((o) => expect(Math.hypot(s.along - o.along, s.across - o.across)).toBeGreaterThan(0.65)));
+    }
+    // the right one is not always the same letter
+    expect(EXAM.points.map((p) => 'ABC'[p.spots.findIndex((s) => judge(p, s).right)])).toEqual(['B', 'C', 'A']);
+  });
+
+  it('looks for the part of the body first, afresh for each point', () => {
+    const m = new ExamModel();
+    expect(m.chosen).toBe(false);
+    expect(m.choose('leg')).toBe(false);
+    expect(m.choose('palm')).toBe(false);
+    expect(m.choose('hand')).toBe(true);
+    expect(m.choose('hand')).toBe(false);
+    m.marked = true;
+    m.push(hegu);
+    expect([m.chosen, m.marked]).toEqual([false, false]);
+    expect(m.choose('forearm')).toBe(true);
   });
 
   it('goes through the points in order, and asks for the strip only where there is something to measure', () => {

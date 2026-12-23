@@ -1,0 +1,72 @@
+/* The herb pages: a cabinet of drawers or a kitchen shelf on the left, and the card of the open herb on the right. */
+.th { display: flex; flex-direction: column; gap: 0.8rem; height: min(41rem, calc(var(--app-h, 100dvh) - 8.4rem)); min-height: 0; }
+.th-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; }
+.th-count { font-size: 0.95rem; }
+.th-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 1rem; }
+
+/* the cabinet: lacquered wood with a rail between the drawers */
+.th-shelf { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius); touch-action: pan-y; }
+.th-shelf.is-cabinet { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(6.3rem, 1fr); gap: 0.45rem; padding: 0.6rem 0.6rem 4.2rem; background: linear-gradient(180deg, #4a2415, #35170d); box-shadow: inset 0 0 0 0.25rem #5d2f1b, inset 0 0.5rem 1.2rem rgba(0, 0, 0, 0.5); }
+.th-drawer { --pull: 0; position: relative; padding: 0; border: 0; border-radius: 0.3rem; background: #1c0d07; cursor: pointer; overflow: visible; perspective: 30rem; }
+.th-drawer[aria-pressed='true'] { --pull: 1; z-index: 2; }
+.th-drawer.is-held { z-index: 3; }
+.th-well { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; box-shadow: inset 0 0.5rem 0.8rem rgba(0, 0, 0, 0.75); background: #3a2012; }
+.th-well canvas { display: block; width: 100%; height: 72%; object-fit: cover; opacity: calc(0.55 + var(--pull) * 0.45); }
+.th-front { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 0.3rem; padding: 0.3rem 0.2rem; border-radius: 0.3rem; transform: translateY(calc(var(--pull) * 58%)) scale(calc(1 + var(--pull) * 0.05)); transition: transform 0.32s cubic-bezier(0.3, 0.9, 0.4, 1), box-shadow 0.3s; background: repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.05) 0 0.12rem, transparent 0.12rem 0.5rem), linear-gradient(180deg, #a9633a, #83431f 70%, #6d3417); box-shadow: inset 0 0.08rem 0 rgba(255, 220, 180, 0.35), inset 0 0 0 0.09rem rgba(60, 24, 8, 0.6), 0 calc(0.1rem + var(--pull) * 0.5rem) calc(0.2rem + var(--pull) * 0.9rem) rgba(0, 0, 0, 0.55); }
+.is-held .th-front { transition: none; }
+.th-drawer:hover .th-front { background-color: #8b4a24; filter: brightness(1.07); }
+.th-label { display: grid; justify-items: center; width: calc(100% - 0.4rem); padding: 0.15rem 0 0.2rem; border-radius: 0.15rem; background: #f5ead0; min-width: 0; text-align: center; color: #2b1a10; line-height: 1.12; box-shadow: 0 0 0 0.06rem #8a6a3c; }
+.th-label b { font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: 1.12rem; }
+.th-label span { font-size: max(0.875rem, 14px); font-weight: 600; letter-spacing: -0.01em; }
+.th-pull { width: 1.05rem; height: 1.05rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9a8, #c4902e 55%, #7b5312); box-shadow: 0 0.1rem 0.2rem rgba(0, 0, 0, 0.5); }
+.th-drawer.was-open .th-pull { background: radial-gradient(circle at 35% 30%, #fff, #cfd6da 55%, #7c868c); }
+.th-drawer:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; z-index: 4; }
+
+/* the kitchen shelf */
+.th-shelf.is-kitchen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(7.4rem, 1fr); gap: 0.5rem; padding: 0.6rem; background: linear-gradient(180deg, #dfe9d8, #c9d8c2); }
+.th-pot { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 0.15rem; padding: 0.35rem 0.2rem 0.3rem; border: 2px solid transparent; border-radius: 0.7rem; background: var(--paper); cursor: pointer; font-weight: 700; font-size: 0.95rem; line-height: 1.15; min-height: 0; }
+.th-pot canvas { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.th-pot:hover { background: #fff; }
+.th-pot[aria-pressed='true'] { border-color: var(--ink); background: #fff; }
+.th-pot:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+/* the card */
+.th-card { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 0.4rem; display: flex; flex-direction: column; gap: 0.65rem; outline: none; touch-action: pan-y; }
+.th-card > * { flex: none; }
+.th-card:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 0.5rem; }
+.th-pic-box { border-radius: var(--radius); overflow: hidden; background: var(--paper-2); height: 10.5rem; }
+.th-pic-box.is-drawer { background: linear-gradient(180deg, #4a2918, #63391f); box-shadow: inset 0 0 0 0.3rem #83431f, inset 0 0.6rem 1.1rem 0.2rem rgba(0, 0, 0, 0.55); }
+.th-pic { display: block; width: 100%; height: 100%; object-fit: cover; }
+.is-drawer .th-pic { padding: 0.3rem; border-radius: var(--radius); }
+.th-pic-box:not(.is-drawer) .th-pic { object-fit: contain; padding: 0.3rem 0; }
+.th-name { font-size: 1.45rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; }
+.th-zh { font-family: 'Noto Serif SC', serif; font-weight: 700; }
+.th-latin { color: var(--ink-2); margin-top: -0.4rem; }
+.th-fact h4 { margin: 0 0 0.1rem; font-size: max(0.9rem, 14px); font-weight: 700; color: var(--ink-2); }
+.th-fact { padding-left: 0.75rem; border-left: 0.22rem solid var(--line); }
+.th-fact.is-tradition { border-color: #b0722c; }
+.th-fact.is-science { border-color: var(--cyan); }
+.th-fact.is-care { border-color: var(--warn); }
+.th-fact.is-care h4 { color: var(--warn); }
+.th-advice { padding: 0.55rem 0.8rem; border-radius: var(--radius-s); background: var(--warn-soft); font-weight: 700; }
+.th-source { font-size: max(0.875rem, 14px); color: var(--ink-2); }
+
+/* a phone held upright: the cabinet above, the card below, each with its own scroll */
+@media (max-width: 640px) {
+  .th { height: calc(var(--app-h, 100dvh) - 8.6rem); gap: 0.6rem; }
+  .th-top .vsc-seg { flex: 1; }
+  .th-top .vsc-seg > button { flex: 1; padding-inline: 0.4rem; }
+  .th-count { flex: 1 1 100%; font-size: 0.93rem; margin: -0.2rem 0 -0.2rem; }
+  .th-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 0.7rem; }
+  .th-shelf.is-cabinet, .th-shelf.is-kitchen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .th-shelf.is-cabinet { grid-auto-rows: 5.9rem; }
+  .th-shelf.is-kitchen { grid-auto-rows: 6.6rem; }
+  .th-pic-box { height: 7rem; }
+}
+/* a phone on its side: little height, so the picture shrinks and the drawers are lower */
+@media (max-height: 480px) {
+  .th { height: calc(var(--app-h, 100dvh) - 6.1rem); gap: 0.45rem; }
+  .th-shelf.is-cabinet { grid-auto-rows: 5.4rem; }
+  .th-shelf.is-kitchen { grid-auto-rows: 6rem; }
+  .th-pic-box { height: 6.4rem; }
+}

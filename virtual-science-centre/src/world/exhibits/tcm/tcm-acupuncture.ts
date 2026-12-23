@@ -1,5 +1,5 @@
 // The bronze figure and the fair test. On the left a bronze figure about as tall as a person stands on a plinth
-// with a basin, its skin under a thin layer of yellow wax; beside it goes a small stand with a long brass needle,
+// with a basin, its skin under a thin layer of yellow wax. Beside it goes a small stand with a long brass needle,
 // a flexible brass strip marked in cun and a bell. On the right is a board with a hopper of 200 beads, a lever and
 // two glass trays for each of three groups of patients, and a brass bracket on a rail to set on two columns.
 //
@@ -631,10 +631,18 @@ export interface AcupunctureRig {
   /** the waxed skin, for finding where a pointer meets it */
   skin: THREE.Mesh;
   points: Record<PointId, PointSpot>;
+  /** the whole figure, to find the part of the body on */
+  figureView: { position: V3; target: V3; fov: number };
   boardView: { position: V3; target: V3; fov: number };
-  grips: { needle: THREE.Object3D; strip: THREE.Object3D; levers: THREE.Object3D[]; jaws: { left: THREE.Object3D; right: THREE.Object3D } };
+  /** `figure` lies over the whole figure and `limb` over the part looked at (see `setLimb`) */
+  grips: { figure: THREE.Object3D; limb: THREE.Object3D; strip: THREE.Object3D; levers: THREE.Object3D[]; jaws: { left: THREE.Object3D; right: THREE.Object3D } };
   /** A place on the skin in cun from a point's landmark. */
   measure(id: PointId, at: THREE.Vector3): Place;
+  /** A place in the exhibit's space as the figure's own measures: metres from the middle of its feet. */
+  onFigure(at: THREE.Vector3): { x: number; y: number };
+  setLimb(id: PointId): void;
+  /** The other way round: where on the skin a place in cun is. */
+  placeAt(id: PointId, at: Place): THREE.Vector3;
   /** The needle: where its tip is and which way its handle points. */
   setNeedle(tip: THREE.Vector3, towards: THREE.Vector3): void;
   /** the strip laid on the limb for a point, or held straight with its 0 at a place */
@@ -1147,7 +1155,9 @@ export function build(kit: ExhibitKit): Exhibit<AcupunctureRig> {
     object.add(g);
     return g;
   };
-  const needleGrip = box(0.03, 0.03, 0.03);
+  const figureGrip = box(1.06, 1.84, 0.02);
+  figureGrip.position.set(FIGURE.x, FIGURE.y + 0.86, FIGURE.z);
+  const limbGrip = box(0.4, 0.4, 0.004);
   const stripGrip = box(0.022, (EXAM.strip + 0.7) * CUN, 0.01);
   const leverGrips = TRIAL.groups.map((_, k) => {
     const g = box(0.24, 0.2, 0.1);
@@ -1185,8 +1195,9 @@ export function build(kit: ExhibitKit): Exhibit<AcupunctureRig> {
     root: object,
     skin,
     points,
+    figureView: { position: [FIGURE.x, 1.62, 3.92], target: [FIGURE.x, 1.36, FIGURE.z], fov: 46 },
     boardView: { position: [T.x, 1.54, 3.2], target: [T.x, 1.394, T.z], fov: 46 },
-    grips: { needle: needleGrip, strip: stripGrip, levers: leverGrips, jaws: jawGrips },
+    grips: { figure: figureGrip, limb: limbGrip, strip: stripGrip, levers: leverGrips, jaws: jawGrips },
     busy: false,
     measure(id, p) {
       const q = points[id];
@@ -1195,9 +1206,19 @@ export function build(kit: ExhibitKit): Exhibit<AcupunctureRig> {
       const away = Math.abs(w3.copy(q.across).cross(q.along).dot(v3));
       return { along: v3.dot(q.along) / CUN, across: away > 0.05 ? 9 : v3.dot(q.across) / CUN };
     },
+    onFigure: (p) => ({ x: p.x - FIGURE.x, y: p.y - FIGURE.y }),
+    setLimb(id) {
+      limbGrip.position.set(...points[id].view.target);
+    },
+    placeAt(id, at) {
+      const q = points[id];
+      const out = new THREE.Vector3().copy(q.from).addScaledVector(q.along, at.along * CUN).addScaledVector(q.across, at.across * CUN);
+      out.set(out.x - FIGURE.x, out.y - FIGURE.y, out.z - FIGURE.z);
+      const face = q.across.clone().cross(q.along).normalize();
+      return toRoom(settle(solids[id], out, face.z < 0 ? face.negate() : face));
+    },
     setNeedle(tip, towards) {
       mv.matrix(needle, m4.compose(tip, q4.setFromUnitVectors(Y, towards), one.set(1, 1, 1)));
-      needleGrip.position.copy(tip).addScaledVector(towards, 0.076);
     },
     layStrip(id) {
       const src = laid[id];
@@ -1386,7 +1407,7 @@ export function build(kit: ExhibitKit): Exhibit<AcupunctureRig> {
       beadStuff.dispose();
       beads.dispose();
       unseen.dispose();
-      for (const g of [needleGrip, stripGrip, ...leverGrips, jawGrips.left, jawGrips.right]) g.geometry.dispose();
+      for (const g of [figureGrip, limbGrip, stripGrip, ...leverGrips, jawGrips.left, jawGrips.right]) g.geometry.dispose();
     },
   };
 }

@@ -31,7 +31,7 @@ describe('quest data', () => {
   it('points only at things that exist', () => {
     const stations = new Set(loadStations().map((s) => s.id));
     const people = new Set(CHARACTERS.map((c) => c.id));
-    const herbs = new Set<string>(LAYOUT.herbs.map((h) => h.id));
+    const herbs = new Set<string>([...LAYOUT.herbs, ...LAYOUT.kitchen].map((h) => h.id));
     const gates = new Set<string>(LAYOUT.halls.map((g) => g.id));
     // a 'visit' step names a hall, or something a hall reports with host.did (a ride, a dive, a find on the reef)
     const pool = { station: stations, talk: people, find: herbs, visit: new Set([...gates, ...VISITS]) };

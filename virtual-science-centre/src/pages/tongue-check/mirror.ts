@@ -1,0 +1,285 @@
+// The camera mirror of the tongue reader: a notice, a live picture with an outline for the tongue and a box for a
+// corner of white paper, a still that is read on this page (model.ts), and careful words. Entirely optional. Nothing
+// is stored, scored or sent. Every view ends with the same line: whom to ask.
+import { fill, h } from '../../ui/dom';
+import type { PageApi } from '../types';
+import { MirrorCamera, TROUBLE, cameraOffered, type Trouble } from './camera';
+import { drawTongue } from './draw';
+import { OUTLINE, PAPER, SIZE, halfWidth, readPaper, readTongue, sureness, toLinear, toSrgb, type Fault, type Guess, type Paper, type Pixels, type Reading } from './model';
+import { ASK, NAMES, type Feature, type Look } from './names';
+
+/** the live picture is square; on it lie the zone of the tongue and the box for the paper, as parts of its side */
+const STAGE = 480;
+const ZONE = { x: 0.2, y: 0.17, w: 0.5, h: 0.625 } as const;
+const BOX = { x: 0.765, y: 0.5, w: 0.15, h: 0.15 } as const;
+
+const FAULTS: Record<Fault, { short: string; help: string }> = {
+  dark: { short: 'Too dark', help: 'There is too little light. Face a window or a lamp.' },
+  missing: { short: 'No white paper yet', help: 'Hold a corner of plain white paper so that it fills the small box.' },
+  tongue: { short: 'No tongue yet', help: 'Come closer, put your tongue out and fill the outline with it.' },
+};
+
+export function mirror(root: HTMLElement, api: PageApi, toGame: () => void): () => void {
+  let camera: MirrorCamera | null = null;
+  let frame = 0;
+  let count: ReturnType<typeof setTimeout> | undefined;
+  let gone = false;
+
+  const off = () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(count);
+    camera?.close();
+    camera = null;
+  };
+  const show = (...parts: (Node | string | null)[]) => {
+    fill(root, h('div', { class: 'tc-mirror' }, ...parts), h('p', { class: 'tc-ask', text: ASK }));
+    root.scrollTop = 0;
+  };
+  const button = (text: string, click: () => void, main = false) => h('button', { class: `vsc-btn${main ? ' is-primary' : ''}`, text, attrs: { type: 'button' }, on: { click } });
+
+  /* ---------------- before the camera ---------------- */
+  const notice = (message?: string) => {
+    off();
+    show(
+      h(
+        'div',
+        { class: 'tc-notice' },
+        h('h3', { text: 'A mirror that measures colour' }),
+        message ? h('p', { class: 'tc-note is-warn', text: message, attrs: { role: 'status' } }) : null,
+        h('p', { text: 'This part is optional. It compares the colour of your own tongue with the drawings, and it shows how much a lamp can change a colour.' }),
+        h(
+          'ul',
+          {},
+          h('li', { text: 'The picture stays on this device. It is not saved and not sent anywhere.' }),
+          h('li', { text: 'It gives no points, and nobody else sees a result.' }),
+          h('li', { text: 'It is a game with colours, not a medical test.' }),
+        ),
+        h('p', { text: 'You need daylight or a good lamp, and a corner of plain white paper.' }),
+        h('div', { class: 'tc-row' }, button('Turn the camera on', () => void begin(), true), button('Back to the game', toGame)),
+      ),
+    );
+    if (!cameraOffered()) root.querySelector<HTMLButtonElement>('.is-primary')!.disabled = true;
+  };
+
+  /* ---------------- the live picture ---------------- */
+  const begin = async () => {
+    off();
+    const cam = new MirrorCamera();
+    camera = cam;
+    show(h('p', { class: 'tc-wait', text: 'Your browser now asks whether this page may use the camera.', attrs: { role: 'status' } }));
+    const trouble: Trouble | null = await cam.open();
+    if (gone || camera !== cam) return cam.close();
+    if (trouble) return notice(TROUBLE[trouble]);
+    live(cam);
+  };
+
+  const live = (cam: MirrorCamera) => {
+    const canvas = h('canvas', { class: 'tc-live', attrs: { width: STAGE, height: STAGE, role: 'img', 'aria-label': 'The picture of your camera, as a mirror' } });
+    const paint = canvas.getContext('2d', { willReadFrequently: true })!;
+    const paperSays = h('b');
+    const tongueSays = h('b');
+    const help = h('p', { class: 'tc-help', attrs: { role: 'status', 'aria-live': 'polite' } });
+    const number = h('span', { class: 'tc-count', attrs: { 'aria-live': 'assertive' } });
+    const take = button('Take the picture', () => start(), true);
+    take.disabled = true;
+    const guide = overlay();
+    show(
+      h(
+        'div',
+        { class: 'tc-look' },
+        h('div', { class: 'tc-frame' }, canvas, guide.svg, number),
+        h(
+          'div',
+          { class: 'tc-side' },
+          h('p', { class: 'tc-check' }, h('span', { text: 'White paper' }), paperSays),
+          h('p', { class: 'tc-check' }, h('span', { text: 'Tongue' }), tongueSays),
+          help,
+          h('div', { class: 'tc-row' }, take, button('Turn the camera off', () => notice())),
+        ),
+      ),
+    );
+    let next = 0;
+    let counting = false;
+    const look = (): { paper: Paper; got: Reading | { fault: Fault }; zone: Pixels } => {
+      const paper = readPaper(cut(canvas, BOX, 24, 24));
+      const zone = cut(canvas, ZONE, SIZE.w, SIZE.h);
+      return { paper, got: readTongue(zone, paper), zone };
+    };
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      if (!cam.ready) return;
+      cam.drawTo(paint);
+      if (now < next || counting) return;
+      next = now + 350;
+      const { paper, got } = look();
+      const fault = 'fault' in got ? got.fault : null;
+      const papers = !paper.fault && fault !== 'missing';
+      mark(paperSays, papers, paper.fault || !papers ? FAULTS[paper.fault ?? 'missing'].short : paper.bleached ? 'Found, but very bright' : 'Found');
+      mark(tongueSays, papers && !fault, !papers ? 'Paper first' : fault ? FAULTS[fault].short : 'Found');
+      guide.set(papers, papers && !fault);
+      const text = fault ? FAULTS[fault].help : paper.bleached ? 'The paper is so bright that its colour is lost. Tilt it, or turn away from the lamp a little.' : 'Hold still, and take the picture.';
+      if (help.textContent !== text) help.textContent = text;
+      take.disabled = !!fault;
+    };
+    frame = requestAnimationFrame(tick);
+
+    const start = () => {
+      if (counting) return;
+      counting = true;
+      take.disabled = true;
+      let left = 3;
+      const beat = () => {
+        if (left === 0) {
+          number.textContent = '';
+          if (cam.ready) cam.drawTo(paint);
+          const { paper, got, zone } = look();
+          if ('fault' in got) {
+            counting = false;
+            help.textContent = FAULTS[got.fault].help;
+            next = performance.now() + 2500;
+            return;
+          }
+          api.sound('pop');
+          // the still is all that is needed: the camera goes off at once
+          off();
+          result(got, zone, paper);
+          return;
+        }
+        number.textContent = String(left--);
+        api.sound('tick');
+        count = setTimeout(beat, 800);
+      };
+      beat();
+    };
+  };
+
+  /* ---------------- the words ---------------- */
+  const result = (got: Reading, zone: Pixels, paper: Paper) => {
+    const colour = sureness(got.body.sure);
+    const coat = sureness(got.coat.sure);
+    const like: Look = { body: got.body.best, coat: got.coat.best, shape: got.cracks === 'yes' ? 'cracks' : got.marks === 'yes' ? 'marks' : 'plain' };
+    const drawn = h('canvas', { attrs: { width: 240, height: 300, 'aria-hidden': 'true' } });
+    drawTongue(drawn, like, { seed: 4 });
+    const pictures = h(
+      'div',
+      { class: 'tc-pics' },
+      h('figure', {}, still(zone, null), h('figcaption', { text: 'As the camera saw it' })),
+      h('figure', {}, still(zone, paper), h('figcaption', { text: 'With the lamp\u2019s colour taken out' })),
+      h('figure', {}, drawn, h('figcaption', { text: 'The nearest drawing' })),
+    );
+    const row = (title: string, ...lines: (string | null)[]) => h('div', { class: 'tc-says' }, h('h4', { text: title }), ...lines.filter((l): l is string => !!l).map((l) => h('p', { text: l })));
+    const shapes =
+      got.marks !== 'yes' && got.cracks !== 'yes'
+        ? 'No clear tooth marks or cracks. The mirror cannot tell whether a tongue is swollen.'
+        : [got.marks === 'yes' ? 'The edges look wavy, like tooth marks. A tongue that presses against the teeth keeps their marks for a while.' : null, got.cracks === 'yes' ? 'There are dark lines beside the middle groove. They may be cracks, which many healthy people have, or only shadows.' : null].filter(Boolean).join(' ');
+    show(
+      h(
+        'div',
+        { class: 'tc-result', attrs: { tabindex: -1 } },
+        h('div', { class: 'tc-left' }, pictures, h('p', { class: 'tc-off', text: 'The camera is off. These pictures are gone when you leave this page.' }), h('div', { class: 'tc-row' }, button('Look again', () => void begin(), true), button('Back to the game', toGame))),
+        h(
+          'div',
+          { class: 'tc-words' },
+          row('Colour', words(got.body, colour), got.body.best === 'purple' ? 'A dim or bluish light makes any tongue look purple, so this says little.' : got.bleached ? 'The paper was very bright, so the colour is rough.' : null),
+          row('Coat', words(got.coat, coat), 'What you last ate or drank changes the coat.'),
+          row('Edges and top', shapes),
+          h(
+            'div',
+            { class: 'tc-note' },
+            h('p', {}, h('b', { text: 'This is not a diagnosis. ' }), 'Light, sweets and coffee change the colour, and physicians who look at the same tongue often disagree.'),
+            h('p', { text: 'Doctors look at tongues too. A very pale one can go with anaemia, which a blood test shows. A white patch that does not wipe off is something to show a dentist or a doctor.' }),
+          ),
+        ),
+      ),
+    );
+    root.querySelector<HTMLElement>('.tc-result')?.focus({ preventScroll: true });
+  };
+
+  const words = <T extends Feature>(g: Guess<T>, sure: ReturnType<typeof sureness>): string => {
+    if (sure === 'cannot tell') return `Between the classes, so the mirror cannot tell. “${NAMES[g.best].name}” and “${NAMES[g.next].name}” come nearest.`;
+    const also = sure === 'not very sure' ? ` “${NAMES[g.next].name}” is close too.` : '';
+    return `Most like “${NAMES[g.best].name}” (${sure}).${also} Tradition reads it as ${NAMES[g.best].reads}.`;
+  };
+
+  /* ---------------- the camera never runs unseen ---------------- */
+  const hidden = () => {
+    if (document.visibilityState === 'hidden' && camera) notice('The camera went off because this page was hidden.');
+  };
+  document.addEventListener('visibilitychange', hidden);
+  addEventListener('pagehide', off);
+  notice();
+  return () => {
+    gone = true;
+    off();
+    document.removeEventListener('visibilitychange', hidden);
+    removeEventListener('pagehide', off);
+    root.replaceChildren();
+  };
+}
+
+const mark = (el: HTMLElement, ok: boolean, text: string): void => {
+  if (el.textContent !== text) el.textContent = text;
+  el.className = ok ? 'is-ok' : '';
+};
+
+/** A part of the live picture, made smaller, as pixels. */
+function cut(from: HTMLCanvasElement, part: { x: number; y: number; w: number; h: number }, w: number, h2: number): Pixels {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h2;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(from, part.x * from.width, part.y * from.height, part.w * from.width, part.h * from.height, 0, 0, w, h2);
+  return g.getImageData(0, 0, w, h2);
+}
+
+/** The still, as it came or with the colour of the light divided out. */
+function still(zone: Pixels, paper: Paper | null): HTMLCanvasElement {
+  const c = h('canvas', { attrs: { width: zone.width, height: zone.height, 'aria-hidden': 'true' } });
+  const image = c.getContext('2d')!.createImageData(zone.width, zone.height);
+  const gain = paper ? paper.light.map((l) => PAPER / Math.max(l, 1e-4)) : [1, 1, 1];
+  for (let i = 0; i < zone.data.length; i += 4) {
+    for (let k = 0; k < 3; k++) image.data[i + k] = paper ? toSrgb(Math.min(1, toLinear(zone.data[i + k]) * gain[k])) : zone.data[i + k];
+    image.data[i + 3] = 255;
+  }
+  c.getContext('2d')!.putImageData(image, 0, 0);
+  return c;
+}
+
+/** The outline and the box, over the live picture. */
+function overlay(): { svg: SVGSVGElement; set(paper: boolean, tongue: boolean): void } {
+  const ns = 'http://www.w3.org/2000/svg';
+  const make = (name: string, attrs: Record<string, string>, text?: string): SVGElement => {
+    const el = document.createElementNS(ns, name);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if (text) el.textContent = text;
+    return el;
+  };
+  const svg = make('svg', { viewBox: '0 0 100 100', class: 'tc-overlay', 'aria-hidden': 'true' }) as SVGSVGElement;
+  const pts: string[] = [];
+  const point = (v: number, side: number) => pts.push(`${((ZONE.x + ZONE.w * (0.5 + side * halfWidth(v))) * 100).toFixed(2)} ${((ZONE.y + ZONE.h * v) * 100).toFixed(2)}`);
+  const n = 40;
+  // more points towards the tip, where the outline turns
+  const at = (i: number) => OUTLINE.top + (OUTLINE.tip - OUTLINE.top) * (1 - (1 - i / n) ** 2);
+  for (let i = 0; i <= n; i++) point(at(i), -1);
+  for (let i = n; i >= 0; i--) point(at(i), 1);
+  const d = `M${pts.join('L')}Z`;
+  const box = { x: BOX.x * 100, y: BOX.y * 100, w: BOX.w * 100, h: BOX.h * 100 };
+  const shade = make('path', { d: `M0 0H100V100H0Z${d}M${box.x} ${box.y}h${box.w}v${box.h}h${-box.w}Z`, fill: 'rgba(8,16,30,0.42)', 'fill-rule': 'evenodd' });
+  const tongue = make('path', { d, class: 'tc-line' });
+  const paper = make('rect', { x: String(box.x), y: String(box.y), width: String(box.w), height: String(box.h), rx: '1.2', class: 'tc-line' });
+  svg.append(
+    shade,
+    tongue,
+    paper,
+    make('text', { x: String((ZONE.x + ZONE.w / 2) * 100), y: String(ZONE.y * 100 - 2.5), 'text-anchor': 'middle' }, 'tongue'),
+    make('text', { x: String(box.x + box.w / 2), y: String(box.y - 2.5), 'text-anchor': 'middle' }, 'paper'),
+  );
+  return {
+    svg,
+    set(p, t) {
+      paper.classList.toggle('is-ok', p);
+      tongue.classList.toggle('is-ok', t);
+    },
+  };
+}

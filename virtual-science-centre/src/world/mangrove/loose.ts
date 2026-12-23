@@ -93,6 +93,11 @@ export class Loose {
     this.nor.needsUpdate = true;
   }
 
+  /** Draw only the first n parts: for parts that are out of sight at first, which are then listed last. */
+  first(n: number): void {
+    this.mesh.geometry.setDrawRange(0, this.from[Math.min(n, this.from.length - 1)]);
+  }
+
   /** Frees the mesh's geometry. The material belongs to whoever made it. */
   dispose(): void {
     this.mesh.removeFromParent();

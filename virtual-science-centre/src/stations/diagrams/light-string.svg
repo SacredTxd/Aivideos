@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 250" role="img" aria-labelledby="string-t string-d" font-family="inherit" font-size="12.5">
+  <title id="string-t">A stretched string moving in one loop</title>
+  <desc id="string-d">A string runs from a fixed bridge over a sliding bridge, over a pulley and down to a hanger with discs. Between the bridges it swings up and down in one loop, with a node at each bridge and an antinode in the middle. The distance between the bridges is the length L. The weight of the discs is the tension T. Below, three things that change the note: more tension makes it higher, a thicker string makes it lower, and a shorter string makes it higher.</desc>
+  <path d="M44 74L52 71.3L60 68.7L68 66.1L76 63.6L84 61.2L92 59L100 57L108 55.2L116 53.7L124 52.4L132 51.3L140 50.6L148 50.2L156 50L164 50.2L172 50.6L180 51.3L188 52.4L196 53.7L204 55.2L212 57L220 59L228 61.2L236 63.6L244 66.1L252 68.7L260 71.3L268 74" fill="none" stroke="#1f6fe0" stroke-width="2.2"/>
+  <path d="M44 74L52 76.7L60 79.3L68 81.9L76 84.4L84 86.8L92 89L100 91L108 92.8L116 94.3L124 95.6L132 96.7L140 97.4L148 97.8L156 98L164 97.8L172 97.4L180 96.7L188 95.6L196 94.3L204 92.8L212 91L220 89L228 86.8L236 84.4L244 81.9L252 79.3L260 76.7L268 74" fill="none" stroke="#1f6fe0" stroke-width="2.2" stroke-dasharray="6 4"/>
+  <path d="M26 88L44 74M268 74H314a10 10 0 0 1 10 10V112" fill="none" stroke="#14213a" stroke-width="2"/>
+  <circle cx="314" cy="84" r="9" fill="#e3e8ee" stroke="#14213a" stroke-width="1.6"/><circle cx="314" cy="84" r="1.8" fill="#14213a"/>
+  <path d="M44 74L36 106H52ZM268 74L260 106H276Z" fill="#8d5f33" stroke="#14213a" stroke-width="1.2"/>
+  <rect x="16" y="106" width="284" height="12" fill="#d9b98c" stroke="#14213a" stroke-width="1.2"/>
+  <path d="M324 112V146" stroke="#14213a" stroke-width="2"/>
+  <rect x="308" y="124" width="32" height="10" fill="#5b6675"/><rect x="308" y="136" width="32" height="10" fill="#5b6675"/>
+  <path d="M352 118V152" stroke="#c0241b" stroke-width="2.6"/><path d="M352 160l-5.5-11h11z" fill="#c0241b"/>
+  <path d="M51 136H261" stroke="#14213a" stroke-width="1.4"/><path d="M44 136l9-4v8zM268 136l-9-4v8z" fill="#14213a"/>
+  <path d="M44 122V142M268 122V142" stroke="#5b6675" stroke-width="1"/>
+  <text x="156.0" y="153" text-anchor="middle" fill="#14213a">length L</text>
+  <text x="44" y="62" text-anchor="middle" fill="#14213a">node</text>
+  <text x="268" y="62" text-anchor="middle" fill="#14213a">node</text>
+  <text x="156.0" y="42" text-anchor="middle" fill="#14213a">antinode</text>
+  <text x="372" y="112" text-anchor="end" fill="#c0241b" font-weight="700">pull T</text>
+  <text x="190" y="22" text-anchor="middle" fill="#14213a" font-weight="700">f = (1 ÷ 2L) √(T ÷ μ)</text>
+  <g fill="#14213a"><text x="68" y="196" text-anchor="middle">tighter string</text><text x="190" y="196" text-anchor="middle">thicker string</text><text x="312" y="196" text-anchor="middle">shorter string</text></g>
+  <g stroke-width="2.6"><path d="M68 226V212" stroke="#1f8a4c"/><path d="M190 206V220" stroke="#c0241b"/><path d="M312 226V212" stroke="#1f8a4c"/></g>
+  <path d="M68 204l-5 10h10zM312 204l-5 10h10z" fill="#1f8a4c"/><path d="M190 228l-5-10h10z" fill="#c0241b"/>
+  <g font-weight="700" text-anchor="middle"><text x="68" y="243" fill="#1f7a44">higher note</text><text x="190" y="243" fill="#c0241b">lower note</text><text x="312" y="243" fill="#1f7a44">higher note</text></g>
+</svg>

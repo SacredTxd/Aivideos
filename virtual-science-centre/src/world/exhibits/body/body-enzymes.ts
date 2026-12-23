@@ -1,4 +1,4 @@
-// The amylase bench inside the mouth of the gut. On the left, three water baths (ice, body temperature, hot)
+// The amylase bench at the start of the small intestine. On the left, three water baths (ice, body temperature, hot)
 // each hold a tube of starch solution; a red plunger adds the amylase, and a dropper is carried from a tube to
 // the spotting tile on the board behind, where every well holds iodine solution. On the right is a lock-and-key
 // model: two big enzyme shapes on the board (amylase, and amylase that has been heated) and two pieces on a

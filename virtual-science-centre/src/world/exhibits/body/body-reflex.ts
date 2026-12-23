@@ -1,4 +1,4 @@
-// The nerve bay of the Body hall: on the left a metre rule hangs from a release clip above a model hand,
+// The nerve bay beside the right knee of the giant: on the left a metre rule hangs from a release clip above a model hand,
 // and a card turns the distance the rule falls into a time. On the right a board shows an arm, the spinal
 // cord cut across and the brain, with the three places of a reflex arc left empty: the three model neurones
 // and a model hot object lie loose on the tray below, to be lifted into place.

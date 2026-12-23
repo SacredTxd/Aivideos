@@ -1,7 +1,7 @@
 // Built things for the herb garden and the playground fence: beds, fences, gates, pergola, benches and tools.
 // Each function adds geometry to the timber and solid lists (see kit.ts) and its collision shapes.
 import * as THREE from 'three';
-import { boxCollider, cylinderCollider, roundedBox } from '../../../core/geo';
+import { boxCollider, cylinderCollider, merge, roundedBox } from '../../../core/geo';
 import { rng } from '../../../core/math';
 import { canvasTex } from '../../../core/textures';
 import { bar, board, moved, post, solid } from './kit';
@@ -128,11 +128,23 @@ export function gateway(parts: Parts, x: number, zA: number, zB: number, out: nu
   return { x: sx, y, z: sz, w: w - 0.06, h: h - 0.06 };
 }
 
+/** A small printed plant label: what it says, and where the middle of its face is (it is drawn facing +z before that). */
+export interface PlantLabel {
+  text: string;
+  at: THREE.Matrix4;
+}
+export const LABEL = { w: 0.3, h: 0.1 } as const;
+
 /** Two painted faces for a name board that stands in a plane of constant x. One mesh, no shadow. */
-export function signFaces(text: string, where: { x: number; y: number; z: number; w: number; h: number }, paint: string, ink: string): THREE.Mesh {
+export function signFaces(text: string, where: { x: number; y: number; z: number; w: number; h: number }, paint: string, ink: string, labels: PlantLabel[] = []): THREE.Mesh {
   const W = 1024;
   const H = Math.round((W * where.h) / where.w);
-  const map = canvasTex(W, H, (c) => {
+  // small labels share the board's picture, four to a row under it, so that they cost no draw call of their own
+  const LW = W / 4;
+  const LH = Math.round(LW * LABEL.h / LABEL.w);
+  const rows = Math.ceil(labels.length / 4);
+  const all = H + rows * LH;
+  const map = canvasTex(W, all, (c) => {
     c.fillStyle = paint;
     c.fillRect(0, 0, W, H);
     // brush marks and a thin border
@@ -151,27 +163,35 @@ export function signFaces(text: string, where: { x: number; y: number; z: number
     c.textBaseline = 'middle';
     c.font = `800 ${Math.round(H * 0.56)}px "Bricolage Grotesque", "Atkinson Hyperlegible Next", system-ui, sans-serif`;
     c.fillText(text, W / 2, H / 2 + H * 0.03, W - 90);
+    labels.forEach((l, i) => {
+      const x = (i % 4) * LW;
+      const y = H + Math.floor(i / 4) * LH;
+      c.fillStyle = '#2b3036';
+      c.fillRect(x, y, LW, LH);
+      c.fillStyle = '#f4f1e6';
+      c.font = `700 ${Math.round(LH * 0.46)}px "Atkinson Hyperlegible Next", system-ui, sans-serif`;
+      c.fillText(l.text, x + LW / 2, y + LH * 0.53, LW - 26);
+    });
   });
   const faces: THREE.BufferGeometry[] = [];
   for (const s of [-1, 1]) {
     const g = new THREE.PlaneGeometry(where.w, where.h);
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - ((1 - uv.getY(i)) * H) / all);
     g.rotateY((s * Math.PI) / 2);
     g.translate(where.x + s * 0.0215, where.y, where.z);
     faces.push(g);
   }
-  const geo = faces[0];
-  // two quads in one geometry
-  const merged = new THREE.BufferGeometry();
-  for (const name of ['position', 'normal', 'uv'] as const) {
-    const a = faces[0].attributes[name];
-    const b = faces[1].attributes[name];
-    const arr = new Float32Array(a.array.length + b.array.length);
-    arr.set(a.array as Float32Array, 0);
-    arr.set(b.array as Float32Array, a.array.length);
-    merged.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize));
-  }
-  const ia = Array.from(geo.index!.array);
-  merged.setIndex([...ia, ...ia.map((i) => i + 4)]);
+  labels.forEach((l, i) => {
+    const g = new THREE.PlaneGeometry(LABEL.w, LABEL.h);
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    const top = H + Math.floor(i / 4) * LH;
+    for (let k = 0; k < uv.count; k++) uv.setXY(k, ((i % 4) + 0.01 + uv.getX(k) * 0.98) / 4, 1 - (top + (1 - uv.getY(k)) * LH) / all);
+    g.applyMatrix4(l.at);
+    faces.push(g);
+  });
+  // every face in one geometry
+  const merged = merge(faces);
   faces.forEach((f) => f.dispose());
   const mesh = new THREE.Mesh(merged, new THREE.MeshStandardMaterial({ map, roughness: 0.7 }));
   mesh.receiveShadow = true;

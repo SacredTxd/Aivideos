@@ -41,6 +41,9 @@ export const LAB = { minX: 99, maxX: 107.6, minZ: -100.6, maxZ: -93, wall: 0.5, 
 /** the control desk, facing west towards the turbine */
 export const DESK = { x: 105.2, z: -88.5 } as const;
 
+/** the post where "Keep the lights on" is played: beside the levers in front of the control desk */
+export const CHALLENGE = { id: 'lights-on', x: 103, z: -85.3, yaw: -Math.PI / 2 } as const;
+
 /** the chimney outside the west wall */
 export const CHIMNEY = { x: 72.9, z: -96.5, height: 38, base: 1.9, top: 1.2 } as const;
 
@@ -71,6 +74,12 @@ export const ANCHORS: Record<string, Anchor> = {
   'power-transformer': { x: 103, y: 0, z: -56.5, yaw: 0, ring: [0, 2.9] },
   /** 7: in the shielded corner (inside it: x 99.5 to 107.6, z -100.6 to -93.5, walls 3 m high; open on the south side from x 99.5 to 104.6). */
   'power-radiation': { x: 103.6, y: 0, z: -99.2, yaw: 0 },
+  /** 8: in the north-east corner of the switchyard, facing west, open to the sky. The tail pole swings 2.8 m round the tower, the board stands on its north side and the rack of blades on its south side. */
+  'power-wind-turbine': { x: 109.4, y: 0, z: -61.4, yaw: -Math.PI / 2, ring: [0, 4.4] },
+  /** 9: against the north wall behind the turbine, just west of the shielded corner. */
+  'power-half-life': { x: 94.6, y: 0, z: -99.3, yaw: 0 },
+  /** 10: against the west wall north of the circuit wall, between two steel columns. */
+  'power-greenhouse': { x: 77.7, y: 0, z: -87, yaw: Math.PI / 2 },
 };
 
 /** the engineer stands just inside the door, east of the way through, facing whoever comes in */

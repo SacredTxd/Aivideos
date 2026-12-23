@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="mpen-t mpen-d" font-family="inherit" font-size="13">
+  <title id="mpen-t">One complete swing of a pendulum, and the periods for three lengths of string</title>
+  <desc id="mpen-d">A ball hangs from a clamp on a string. The length l is measured from the clamp to the middle of the ball. One complete swing is from one end, position 1, through the middle to the other end, position 2, and back to position 1. A table gives the period: 1.99 s for a string of 1.00 m, 2.98 s for 2.25 m and 3.97 s for 4.00 m.</desc>
+  <defs>
+    <marker id="mpen-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+    <marker id="mpen-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6577"/></marker>
+  </defs>
+
+  <!-- the clamp -->
+  <path d="M70 22H150" stroke="#3c4a5a" stroke-width="7" stroke-linecap="round"/>
+  <path d="M104 26H116L112 34H108Z" fill="#3c4a5a"/>
+  <text x="156" y="27" fill="#14213a">clamp</text>
+
+  <!-- the string at rest and at both ends: 150 units long, drawn wider than 10 degrees so that it is clear -->
+  <path d="M110 34V184" stroke="#8d9499" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <path d="M110 34L62.3 176.2" stroke="#8d9499" stroke-width="2"/>
+  <path d="M110 34L157.7 176.2" stroke="#8d9499" stroke-width="2" stroke-dasharray="5 4"/>
+  <circle cx="110" cy="184" r="13" fill="#e2742f" fill-opacity="0.28" stroke="#14213a" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="157.7" cy="176.2" r="13" fill="#e2742f" fill-opacity="0.45" stroke="#14213a" stroke-width="1.2"/>
+  <circle cx="62.3" cy="176.2" r="13" fill="#e2742f" stroke="#14213a" stroke-width="1.4"/>
+  <text x="62.3" y="181" text-anchor="middle" fill="#ffffff" font-weight="700">1</text>
+  <text x="157.7" y="181" text-anchor="middle" fill="#14213a" font-weight="700">2</text>
+
+  <!-- there and back -->
+  <path d="M66 206Q110 219 154 206" fill="none" stroke="#0b6f8c" stroke-width="2" marker-end="url(#mpen-a)"/>
+  <path d="M154 219Q110 232 66 219" fill="none" stroke="#0b6f8c" stroke-width="2" marker-end="url(#mpen-a)"/>
+  <text x="110" y="250" text-anchor="middle" fill="#14213a">one swing: 1 to 2 and back to 1</text>
+
+  <!-- the length, beside the string at the left -->
+  <path d="M95.8 29.2L48.1 171.4" stroke="#5b6577" stroke-width="1.3" marker-start="url(#mpen-b)" marker-end="url(#mpen-b)"/>
+  <text x="56" y="94" text-anchor="end" fill="#14213a" font-weight="700">l</text>
+  <text x="6" y="112" fill="#5b6577" font-size="11">to the middle</text>
+  <text x="6" y="125" fill="#5b6577" font-size="11">of the ball</text>
+
+  <!-- the table -->
+  <rect x="206" y="58" width="146" height="126" rx="8" fill="#f1f4f8" stroke="#c3ccd8"/>
+  <text x="246" y="80" text-anchor="middle" fill="#5b6577" font-size="12">length</text>
+  <text x="314" y="80" text-anchor="middle" fill="#5b6577" font-size="12">period</text>
+  <path d="M214 88H344" stroke="#c3ccd8"/>
+  <text x="246" y="112" text-anchor="middle" fill="#14213a">1.00 m</text>
+  <text x="314" y="112" text-anchor="middle" fill="#14213a" font-weight="700">1.99 s</text>
+  <text x="246" y="142" text-anchor="middle" fill="#14213a">2.25 m</text>
+  <text x="314" y="142" text-anchor="middle" fill="#14213a" font-weight="700">2.98 s</text>
+  <text x="246" y="172" text-anchor="middle" fill="#14213a">4.00 m</text>
+  <text x="314" y="172" text-anchor="middle" fill="#14213a" font-weight="700">3.97 s</text>
+  <text x="279" y="204" text-anchor="middle" fill="#14213a" font-size="12">The same for a ball of</text>
+  <text x="279" y="220" text-anchor="middle" fill="#14213a" font-size="12">5 kg, 10 kg or 20 kg</text>
+</svg>

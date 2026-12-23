@@ -63,6 +63,10 @@ export const PRISM = {
   y: 1.25,
 } as const;
 
+/** The mirror wall of the game "Beam maze": the middle of its board, on the dark side of the screen wall, and the post beside it. */
+export const MAZE = { x: 40.7, y: 1.86 } as const;
+export const CHALLENGE = { id: 'beam-maze', x: 43.7, z: -70.45, yaw: Math.PI } as const;
+
 /** Who looks after the lasers: just inside the door, on the left. */
 export const KEEPER = { id: 'light-keeper', name: 'Mr Daniel', role: 'Laser technician', x: 45.3, z: -51.6, yaw: 0.72 } as const;
 
@@ -72,9 +76,10 @@ export const KEEPER = { id: 'light-keeper', name: 'Mr Daniel', role: 'Laser tech
  *
  * Laser room (dark): light-mirrors against the west wall, light-refraction against the north wall,
  * light-fibre against the east wall. Gallery of light (bright): light-lens against the west wall,
- * light-spectrum against the south wall beside the band of colours from the prism. Sound gallery (bright):
- * light-waves along the west wall (the wave machine is 4.6 m long), light-sound-scope against the north wall
- * under the oscilloscope screen.
+ * light-spectrum against the south wall beside the band of colours from the prism, light-prism at the west end of
+ * the south wall, light-ripple against the north wall. Sound gallery (bright): light-waves along the west wall
+ * (the wave machine is 4.6 m long), light-sound-scope against the north wall under the oscilloscope screen,
+ * light-string against the east wall.
  */
 export const ANCHORS: Record<string, Anchor> = {
   'light-mirrors': { x: 37.75, y: 0, z: -79, yaw: Math.PI / 2 },
@@ -84,4 +89,10 @@ export const ANCHORS: Record<string, Anchor> = {
   'light-waves': { x: 50.45, y: 0, z: -76.5, yaw: Math.PI / 2, ring: [0, 2.9] },
   'light-sound-scope': { x: 55.5, y: 0, z: -86.55, yaw: 0 },
   'light-spectrum': { x: 57.3, y: 0, z: -48.5, yaw: Math.PI },
+  /** gallery of light: against the south wall, west of the door */
+  'light-prism': { x: 41, y: 0, z: -48.4, yaw: Math.PI },
+  /** gallery of light: against the north wall, west of the arch */
+  'light-ripple': { x: 47.2, y: 0, z: -65.0, yaw: 0 },
+  /** sound gallery: against the east wall, facing west */
+  'light-string': { x: 60.6, y: 0, z: -76, yaw: -Math.PI / 2 },
 };

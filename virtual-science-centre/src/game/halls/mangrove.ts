@@ -1,6 +1,6 @@
 // The Mangrove boardwalk and water works' character, quests and badges. This file is also loaded by the
 // sign-in service, so it imports nothing but types: write station ids out as plain strings.
-import type { Badge, Character, Quest } from '../data';
+import type { Badge, Character, MiniGame, Quest } from '../data';
 
 export const characters: Character[] = [
   {
@@ -11,9 +11,13 @@ export const characters: Character[] = [
       'Keep to the boardwalk, please. The mud is softer than it looks, and the crabs were here first.',
       'There is a shelter half way along the boardwalk and a lookout at the far end. The water works is the open shed just north of here.',
       'Look for the heron by the pool. It stands still for a long time, and then it takes one slow step.',
+      'See the round pools in the mud? Each one is a mudskipper’s front door. Stand back and keep still, and somebody may come up.',
     ],
   },
 ];
+
+/** the spotting game reports a finished round as `mini-` and its id */
+export const visits: string[] = ['mini-mangrove-spotter'];
 
 export const quests: Quest[] = [
   {
@@ -83,6 +87,48 @@ export const quests: Quest[] = [
       'And the distillate had no salt in it at all, though it took a good deal of heating to get it. Thank you for finding out!',
     ],
   },
+  {
+    id: 'mangrove-watch',
+    giver: 'mangrove-ranger',
+    title: 'Quiet in the hide',
+    summary: 'The shelter has a hide that looks out over a mud bank. Ranger Nora would like pictures of the animals that live there.',
+    requires: 'mangrove-web',
+    badge: 'mangrove-watcher',
+    steps: [
+      { text: 'Play a round of Mangrove spotter at the post in the shelter', kind: 'visit', targets: ['mini-mangrove-spotter'] },
+      { text: 'Go back to Ranger Nora at the start of the boardwalk', kind: 'talk', targets: ['mangrove-ranger'] },
+    ],
+    offer: [
+      'Do you like looking for animals? The west wall of the shelter is a hide. It has a long slot to look through, and behind it is a bank of mud that nobody walks on.',
+      'I am making an album of everyone who lives there. There is a camera at the post by the slot. It gives you the name of an animal, and you find it and take its picture.',
+      'Some of them are small, and some only show themselves for a moment. Come and tell me who you saw.',
+    ],
+    reminder: ['The camera is at the post in the shelter, half way along the boardwalk, beside the long slot in the west wall.'],
+    thanks: ['Lovely, these can go straight into the album. Some visitors walk past that bank every week and never see a soul.', 'Go back whenever you like. They are never in quite the same place twice.'],
+  },
+  {
+    id: 'mangrove-adaptations',
+    giver: 'mangrove-ranger',
+    title: 'Living in salt and mud',
+    summary: 'The mud has almost no air in it, the water is salty and the tide comes and goes. Find out how two trees and a fish manage.',
+    requires: 'mangrove-watch',
+    steps: [
+      { text: 'After the shelter, plant the four kinds of root in the mud tank and see which one can breathe', kind: 'station', targets: ['mangrove-breathing-roots'] },
+      { text: 'Beside the shelter, find out what two trees do about the salt', kind: 'station', targets: ['mangrove-salt'] },
+      { text: 'On the way to the food web board, work the big model mudskipper', kind: 'station', targets: ['mangrove-mudskipper'] },
+      { text: 'Go back to Ranger Nora at the start of the boardwalk', kind: 'talk', targets: ['mangrove-ranger'] },
+    ],
+    offer: [
+      'You have seen who lives here. Now the harder question: how do they live here? This is not an easy place.',
+      'I have three benches about it. One is in a bay across from the osmosis bench, with roots in a tank of mud. One is beside the shelter, over the creek, with leaves and seedlings.',
+      'The third has a mudskipper the size of your arm. It is a model, so you may handle it. Try all three and tell me what you find.',
+    ],
+    reminder: [
+      'The tank of mud is in the bay on the left after the shelter, across the boardwalk from the osmosis bench.',
+      'The salt bench is in the bay just before the shelter, over the creek. The big mudskipper is in the bay on the right as the boardwalk goes north.',
+    ],
+    thanks: ['So roots can stand up out of the mud to reach the air, and one tree keeps most of the salt out while another lets some in and pushes it out again.', 'And the mudskipper carries its own water about with it. I never get tired of that. Thank you!'],
+  },
 ];
 
 export const badges: Badge[] = [
@@ -91,5 +137,39 @@ export const badges: Badge[] = [
     title: 'Mangrove explorer',
     text: 'Complete the food web board, the carbon table, the osmosis bench, the filter column and the distillation set at the Mangrove boardwalk and water works.',
     stations: ['mangrove-food-web', 'mangrove-carbon', 'mangrove-roots', 'mangrove-filter', 'mangrove-still'],
+  },
+  {
+    id: 'mangrove-watcher',
+    title: 'Mangrove watcher',
+    text: 'Photograph the animals of the mud bank from the hide, and take the pictures to Ranger Nora.',
+  },
+  {
+    id: 'mangrove-adapted',
+    title: 'Adapted to the mud',
+    text: 'Complete the breathing roots, the salt bench and the mudskipper bench at the Mangrove boardwalk.',
+    stations: ['mangrove-breathing-roots', 'mangrove-salt', 'mangrove-mudskipper'],
+  },
+];
+
+export const minigames: MiniGame[] = [
+  {
+    id: 'mangrove-spotter',
+    title: 'Mangrove spotter',
+    blurb: 'Find the animals of the mud bank and take their pictures. You have 75 seconds.',
+    rules: [
+      'The card names an animal and says where to look. Find it on the bank and take its picture.',
+      'Every animal is worth 10 to 25 points, more for the small ones and the ones that hide. You get up to 5 more for having it in the middle, and up to 10 more for being quick.',
+      'A picture of the wrong animal costs 3 points. Some animals only come out for a moment, so keep watching.',
+    ],
+    requires: 'mangrove-food-web',
+    open: true,
+    seconds: 75,
+    round: 'Card',
+    length: '75 seconds',
+    ending: 'time is up',
+    how: { touch: 'Drag to look around. Tap an animal to photograph it, or get it in the ring and press the button.', keys: 'Drag, or use the arrow keys, to look around. Click an animal, or get it in the ring and press Space. Z zooms.' },
+    noScore: 'Photograph the animal on the card to score.',
+    medals: { bronze: 60, silver: 120, gold: 190 },
+    maxScore: 900,
   },
 ];

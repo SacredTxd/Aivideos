@@ -1,10 +1,13 @@
-// What stands inside the Chinese medicine hall, apart from the three exhibits: the wall of drawers, the
-// physician's table with its cushion for taking the pulse, scrolls on the walls, a bench for those who wait, and shelves.
+// What stands inside the Chinese medicine hall, apart from the exhibits: the wall of drawers (three of them stand
+// open), the acupuncture chart, the physician's table with its cushion for taking the pulse, scrolls on the walls, a
+// bench for those who wait, and shelves.
 import * as THREE from 'three';
 import { boxCollider, place, roundedBox } from '../../core/geo';
+import { paintView, VIEWS } from '../../pages/tcm/figure';
+import { paintHerb } from '../../pages/tcm/pictures';
 import { BODY } from '../campus/base/signs';
 import type { Batches } from '../hall';
-import { ANCHORS, HALL } from './layout';
+import { ANCHORS, CHART, HALL, SCROLL } from './layout';
 import { ZH } from './signs';
 
 const WOOD = 0x7a4327;
@@ -16,6 +19,55 @@ const BLUE = 0x2f5487;
 
 /** Herbs on the drawers, as a dispensary labels them. Chinese names only: they are the fabric of the room, not a lesson. */
 const DRAWERS = ['菊花', '枸杞', '甘草', '当归', '黄芪', '陈皮', '薄荷', '人参', '红枣', '生姜', '桂枝', '白芍', '茯苓', '川芎', '金银花', '连翘', '麦冬', '百合', '莲子', '山药', '丹参', '决明子', '桔梗', '杏仁', '荷叶', '桑叶', '玉竹', '砂仁', '丁香', '乌梅', '杜仲', '党参', '白术', '半夏', '柴胡', '黄芩'];
+
+/** The drawers left open, with what lies in them: column and row from the top left. */
+const OPEN = [
+  { col: 0, row: 3, herb: 'goji', name: '枸杞' },
+  { col: 1, row: 4, herb: 'chrysanthemum', name: '菊花' },
+  { col: 2, row: 3, herb: 'chenpi', name: '陈皮' },
+];
+
+/** The front of one drawer, w by h pixels, with its paper label. */
+function drawerFront(c: CanvasRenderingContext2D, x: number, y: number, dw: number, dh: number, name: string, tone: number): void {
+  const g = c.createLinearGradient(0, y, 0, y + dh);
+  g.addColorStop(0, `rgb(${150 + tone}, ${88 + tone}, ${54 + tone})`);
+  g.addColorStop(1, `rgb(${122 + tone}, ${68 + tone}, ${40 + tone})`);
+  c.fillStyle = g;
+  c.fillRect(x + dw * 0.03, y + dh * 0.04, dw * 0.94, dh * 0.92);
+  c.fillStyle = 'rgba(255, 225, 180, 0.22)';
+  c.fillRect(x + dw * 0.03, y + dh * 0.04, dw * 0.94, dh * 0.03);
+  c.fillStyle = '#f2e7cd';
+  c.fillRect(x + dw * 0.13, y + dh * 0.13, dw * 0.74, dh * 0.4);
+  c.fillStyle = '#2a1a12';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.font = `700 ${dh * (name.length > 2 ? 0.25 : 0.31)}px ${ZH}`;
+  c.fillText(name, x + dw / 2, y + dh * 0.34);
+}
+
+/** The chart on the wall: the figure from the front and the back with its channels, as the chart page shows it. */
+function chartPaper(c: CanvasRenderingContext2D, w: number, h: number): void {
+  c.fillStyle = '#f3e8cd';
+  c.fillRect(0, 0, w, h);
+  c.strokeStyle = '#8b2f22';
+  c.lineWidth = w * 0.006;
+  c.strokeRect(w * 0.022, w * 0.022, w * 0.956, h - w * 0.044);
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillStyle = '#241a14';
+  c.font = `700 ${w * 0.085}px ${ZH}`;
+  c.fillText('经络图', w / 2, h * 0.075);
+  c.fillStyle = '#5a3a26';
+  c.font = `700 ${w * 0.034}px ${BODY}`;
+  c.fillText('Channels and points of the body', w / 2, h * 0.135);
+  const V = VIEWS.whole;
+  const k = Math.min((w * 0.94) / V.w, (h * 0.82) / V.h);
+  c.save();
+  c.translate((w - V.w * k) / 2, h * 0.165);
+  c.scale(k, k);
+  paintView(c, 'whole');
+  c.restore();
+}
 
 export function buildInterior(b: Batches, colliders: THREE.BufferGeometry[]): void {
   /* ---- the wall of drawers, behind the herb counter ---- */
@@ -45,29 +97,31 @@ export function buildInterior(b: Batches, colliders: THREE.BufferGeometry[]): vo
       c.fillRect(0, 0, w, h);
       for (let r = 0; r < rows; r++)
         for (let i = 0; i < cols; i++) {
-          const x = i * dw;
-          const y = r * dh;
-          const g = c.createLinearGradient(0, y, 0, y + dh);
-          const tone = 6 * Math.sin(i * 5.1 + r * 3.7);
-          g.addColorStop(0, `rgb(${150 + tone}, ${88 + tone}, ${54 + tone})`);
-          g.addColorStop(1, `rgb(${122 + tone}, ${68 + tone}, ${40 + tone})`);
-          c.fillStyle = g;
-          c.fillRect(x + dw * 0.03, y + dh * 0.04, dw * 0.94, dh * 0.92);
-          c.fillStyle = 'rgba(255, 225, 180, 0.22)';
-          c.fillRect(x + dw * 0.03, y + dh * 0.04, dw * 0.94, dh * 0.03);
-          const name = DRAWERS[(r * cols + i * 7 + r) % DRAWERS.length];
-          c.fillStyle = '#f2e7cd';
-          c.fillRect(x + dw * 0.13, y + dh * 0.13, dw * 0.74, dh * 0.4);
-          c.fillStyle = '#2a1a12';
-          c.textAlign = 'center';
-          c.textBaseline = 'middle';
-          c.font = `700 ${dh * (name.length > 2 ? 0.25 : 0.31)}px ${ZH}`;
-          c.fillText(name, x + dw / 2, y + dh * 0.34);
+          if (OPEN.some((o) => o.col === i && o.row === r)) {
+            // the dark place an open drawer has come out of
+            c.fillStyle = '#1c0f08';
+            c.fillRect(i * dw + dw * 0.03, r * dh + dh * 0.04, dw * 0.94, dh * 0.92);
+          } else drawerFront(c, i * dw, r * dh, dw, dh, DRAWERS[(r * cols + i * 7 + r) % DRAWERS.length], 6 * Math.sin(i * 5.1 + r * 3.7));
         }
     },
     { px: 190 },
   );
-  for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++) b.steel.box(0.075, 0.018, 0.03, cx - (W - 0.1) / 2 + ((W - 0.1) / cols) * (i + 0.5), from + (rows - r - 1) * rowH + 0.085, front - 0.02, BRASS);
+  /** the middle of a column, and the lower edge of a row */
+  const colX = (i: number): number => cx - (W - 0.1) / 2 + ((W - 0.1) / cols) * (i + 0.5);
+  const rowY = (r: number): number => from + (rows - r - 1) * rowH;
+  /** how far the open drawers have been pulled */
+  const PULL = 0.27;
+  for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++) b.steel.box(0.075, 0.018, 0.03, colX(i), rowY(r) + 0.085, front - 0.02 + (OPEN.some((o) => o.col === i && o.row === r) ? PULL + 0.025 : 0), BRASS);
+  for (const o of OPEN) {
+    const x = colX(o.col);
+    const y = rowY(o.row) + 0.02;
+    const face = front - 0.035;
+    b.timber.box(cw - 0.03, rowH - 0.02, 0.024, x, y + rowH / 2, face + PULL, WOOD, 0, 'turn');
+    b.plates.add(cw - 0.03, rowH - 0.02, [x, y + rowH / 2, face + PULL + 0.0135], (c, w, h) => drawerFront(c, 0, 0, w, h, o.name, 8), { px: 260 });
+    b.timber.box(cw - 0.05, 0.014, PULL, x, y + 0.035, face + PULL / 2, DARK, 0, 'turn');
+    for (const s of [-1, 1]) b.timber.box(0.014, 0.2, PULL, x + s * (cw / 2 - 0.03), y + 0.13, face + PULL / 2, WOOD);
+    b.plates.add(cw - 0.075, PULL - 0.015, [x, y + 0.185, face + PULL / 2], (c, w, h) => paintHerb(c, o.herb, 0, 0, w, h), { rx: -Math.PI / 2, px: 520 });
+  }
   // jars on top, blue and white, and celadon
   for (let i = 0; i < 9; i++) {
     const x = cx - W / 2 + 0.4 + i * ((W - 0.8) / 8);
@@ -80,7 +134,11 @@ export function buildInterior(b: Batches, colliders: THREE.BufferGeometry[]): vo
     if (i % 3) b.paint.cyl(0.139, 0.139, 0.05, x, y + tall * 0.58, z, BLUE, 12);
   }
   colliders.push(boxCollider(cx, 1.2, z, W, 2.4, D + 0.1));
-  void cw;
+  colliders.push(boxCollider(colX(1), 1.0, front + PULL / 2, cw * 3, 2, PULL));
+
+  /* ---- the acupuncture chart, on the wall between the drawers and the tuina bench ---- */
+  b.plates.add(CHART.w, CHART.h, [CHART.x, CHART.y, back + 0.025], chartPaper, { px: 430 });
+  for (const s of [-1, 1]) b.timber.add(place(new THREE.CylinderGeometry(0.024, 0.024, CHART.w + 0.12, 8), CHART.x, CHART.y + (s * CHART.h) / 2, back + 0.035, 0, 0, Math.PI / 2), DARK);
 
   /* ---- the physician's table, at the back by the west wall ---- */
   const tx = -36.1;
@@ -145,7 +203,7 @@ export function buildInterior(b: Batches, colliders: THREE.BufferGeometry[]): vo
     c.fillRect(0, h * 0.63, w, h * 0.03);
   });
   const words = ['望', '闻', '问', '切'];
-  scroll(32.0, 1.1, 1.75, 2.0, (c, w, h) => {
+  scroll(SCROLL.z, 1.1, 1.75, 2.0, (c, w, h) => {
     c.fillStyle = '#efe6cf';
     c.fillRect(0, 0, w, h);
     c.fillStyle = '#7d2f22';
@@ -160,7 +218,7 @@ export function buildInterior(b: Batches, colliders: THREE.BufferGeometry[]): vo
       c.font = `700 ${w * 0.36}px ${ZH}`;
       c.fillText(t, x, y);
       c.fillStyle = '#5a3a26';
-      c.font = `700 ${w * 0.085}px ${BODY}`;
+      c.font = `700 ${w * 0.07}px ${BODY}`;
       c.fillText(['look', 'listen, smell', 'ask', 'feel the pulse'][i], x, y + h * 0.15);
     });
   });

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 274" role="img" aria-labelledby="wind-t wind-d" font-family="inherit" font-size="12.5">
+  <title id="wind-t">Wind passing through a turbine, and the share of its power that is caught</title>
+  <desc id="wind-d">Seen from the side: wind blows from the left through the circle that the blades sweep. Behind the turbine the air still moves, but more slowly. Below, three bars: the power in the wind is 100 per cent, the most that any turbine can catch is 59 per cent, and this turbine catches 40 per cent.</desc>
+  <path d="M22 52H103" stroke="#1f6fe0" stroke-width="2.6"/><path d="M112 52l-11-5v10z" fill="#1f6fe0"/>
+  <path d="M22 82H103" stroke="#1f6fe0" stroke-width="2.6"/><path d="M112 82l-11-5v10z" fill="#1f6fe0"/>
+  <path d="M22 112H103" stroke="#1f6fe0" stroke-width="2.6"/><path d="M112 112l-11-5v10z" fill="#1f6fe0"/>
+  <path d="M232 52H279" stroke="#7a9cc8" stroke-width="2.6"/><path d="M288 52l-11-5v10z" fill="#7a9cc8"/>
+  <path d="M232 82H279" stroke="#7a9cc8" stroke-width="2.6"/><path d="M288 82l-11-5v10z" fill="#7a9cc8"/>
+  <path d="M232 112H279" stroke="#7a9cc8" stroke-width="2.6"/><path d="M288 112l-11-5v10z" fill="#7a9cc8"/>
+  <ellipse cx="160" cy="82" rx="16" ry="52" fill="#dff1f8" stroke="#14213a" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <path d="M184 88V168" stroke="#5b6675" stroke-width="7"/><rect x="166" y="74" width="42" height="16" rx="7" fill="#c9d0d8" stroke="#14213a" stroke-width="1.4"/><path d="M166 74l-10 8 10 8z" fill="#c0241b"/>
+  <path d="M160 80C154 66 155 44 160 30C164 44 165 66 161 80Z" fill="#fff" stroke="#14213a" stroke-width="1.4"/><path d="M160 84C154 98 155 120 160 134C164 120 165 98 161 84Z" fill="#fff" stroke="#14213a" stroke-width="1.4"/>
+  <path d="M136 168H236" stroke="#5b6675" stroke-width="2"/>
+  <rect x="16" y="186" width="348" height="22" fill="#eef1f5"/><rect x="16" y="186" width="348.0" height="22" fill="#1f6fe0"/>
+  <text x="24" y="201.5" fill="#fff" font-weight="700">power in the wind: 100 %</text>
+  <rect x="16" y="214" width="348" height="22" fill="#eef1f5"/><rect x="16" y="214" width="206.4" height="22" fill="#e0a526"/>
+  <text x="24" y="229.5" fill="#14213a" font-weight="700">most that can be caught: 59 %</text>
+  <rect x="16" y="242" width="348" height="22" fill="#eef1f5"/><rect x="16" y="242" width="139.2" height="22" fill="#1f8a4c"/>
+  <text x="163.2" y="257.5" fill="#14213a" font-weight="700">this turbine: 40 %</text>
+  <text x="66" y="36" text-anchor="middle" fill="#1f5fae" font-weight="700">wind, speed v</text>
+  <text x="302" y="78" fill="#14213a">slower air</text><text x="302" y="94" fill="#14213a">behind</text>
+  <text x="150" y="20" text-anchor="middle" fill="#14213a">area A swept by the blades</text>
+  <text x="372" y="160" text-anchor="end" fill="#14213a" font-weight="700">P = ½ρAv³</text>
+</svg>

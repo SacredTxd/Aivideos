@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-labelledby="hl-t hl-d" font-family="inherit" font-size="12">
+  <title id="hl-t">Decay curves for 200 coins and 200 dice, and the half-lives of carbon-14</title>
+  <desc id="hl-d">Top: a graph of the number left against the number of shakes. The coins fall from 200 to 100 after 1 shake and to 50 after 2 shakes. The dice fall from 200 to 100 after 3.8 shakes and to 50 after 7.6 shakes. Bottom: the carbon-14 left in a sample is 100 percent at the start, 50 percent after 5730 years and 25 percent after 11 460 years.</desc>
+  <text x="180" y="13" text-anchor="middle" fill="#14213a" font-weight="800">The number left halves in every half-life</text>
+  <g stroke="#d9dde3" stroke-width="1"><path d="M46 26.0H334M46 63.5H334M46 101.0H334M46 138.5H334"/></g>
+  <g fill="#4a4f58" text-anchor="end">
+    <text x="40" y="30.0">200</text><text x="40" y="67.5">150</text><text x="40" y="105.0">100</text><text x="40" y="142.5">50</text><text x="40" y="180.0">0</text>
+  </g>
+  <path d="M46 20V176.0H340" fill="none" stroke="#14213a" stroke-width="2"/>
+  <path d="M46 101.0H137.2M70 101.0V176.0M137.2 101.0V176.0M46 138.5H228.4M228.4 138.5V176.0M94 138.5V176.0" fill="none" stroke="#8a2f6b" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M46.0 26.0L58.0 69.9L70.0 101.0L82.0 123.0L94.0 138.5L106.0 149.5L118.0 157.2L130.0 162.7L142.0 166.6L154.0 169.4L166.0 171.3L178.0 172.7L190.0 173.7L202.0 174.3L214.0 174.8L226.0 175.2L238.0 175.4L250.0 175.6L262.0 175.7L274.0 175.8L286.0 175.9L298.0 175.9L310.0 175.9L322.0 175.9L334.0 176.0" fill="none" stroke="#b5480f" stroke-width="3"/>
+  <path d="M46.0 26.0L58.0 39.1L70.0 51.0L82.0 61.9L94.0 71.8L106.0 80.9L118.0 89.2L130.0 96.8L142.0 103.7L154.0 110.0L166.0 115.7L178.0 121.0L190.0 125.8L202.0 130.1L214.0 134.1L226.0 137.8L238.0 141.1L250.0 144.2L262.0 146.9L274.0 149.5L286.0 151.8L298.0 153.9L310.0 155.8L322.0 157.6L334.0 159.2" fill="none" stroke="#0c6a7c" stroke-width="3"/>
+  <g font-weight="700">
+    <text x="146.8" y="95.0" fill="#0c6a7c">dice: half-life 3.8 shakes</text>
+    <text x="112.0" y="167.0" fill="#b5480f">coins: 1 shake</text>
+  </g>
+  <g fill="#14213a" text-anchor="middle">
+    <text x="70" y="191">1</text><text x="94" y="191">2</text><text x="137.2" y="191">3.8</text><text x="228.4" y="191">7.6</text><text x="334" y="191">12</text>
+    <text x="286" y="191">shakes</text>
+  </g>
+  <text x="50" y="30" fill="#4a4f58">number left</text>
+  <g transform="translate(0 208)">
+    <text x="180" y="10" text-anchor="middle" fill="#14213a" font-weight="800">Carbon-14 in remains (half-life 5730 years)</text>
+    <g stroke="#14213a" stroke-width="1.5">
+      <rect x="22" y="22" width="72" height="26" fill="#3c7d4c"/>
+      <rect x="144" y="22" width="72" height="26" fill="#ffffff"/><rect x="144" y="22" width="36" height="26" fill="#3c7d4c"/>
+      <rect x="266" y="22" width="72" height="26" fill="#ffffff"/><rect x="266" y="22" width="18" height="26" fill="#3c7d4c"/>
+    </g>
+    <path d="M98 35H134M220 35H256" stroke="#14213a" stroke-width="2"/><path d="M140 35l-9-5v10zM262 35l-9-5v10z" fill="#14213a"/>
+    <g text-anchor="middle" fill="#14213a">
+      <text x="58" y="64" font-weight="700">100 %</text><text x="180" y="64" font-weight="700">50 %</text><text x="302" y="64" font-weight="700">25 %</text>
+      <text x="58" y="80">at death</text><text x="180" y="80">after 5730 years</text><text x="300" y="80">after 11 460 years</text>
+    </g>
+  </g>
+</svg>

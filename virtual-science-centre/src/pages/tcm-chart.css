@@ -1,0 +1,65 @@
+/* The acupuncture chart: the picture on the left, a search box with a list or a card on the right. */
+.tac { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; height: min(41rem, calc(var(--app-h, 100dvh) - 8.4rem)); min-height: 0; }
+.tac-left { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; min-height: 0; }
+.tac-tabs { align-self: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+.tac-tabs::-webkit-scrollbar { display: none; }
+.tac-tabs > button { flex: none; padding-inline: 0.7rem; }
+/* old paper on a board */
+.tac-chart { flex: 1; min-height: 0; display: grid; place-items: center; border-radius: var(--radius); background: radial-gradient(circle at 50% 40%, #fbf3df, #efe0bf); box-shadow: inset 0 0 0 0.12rem #cdb78a; overflow: hidden; padding: 0.4rem; }
+.tac-sheet { position: relative; }
+.tac-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tac-over { position: absolute; inset: 0; }
+.tac-door { position: absolute; padding: 0; border: 0.11rem dashed rgba(74, 47, 29, 0.34); border-radius: 0.7rem; background: transparent; cursor: zoom-in; }
+.tac-door:hover, .tac-door:focus-visible { border: 0.14rem solid var(--ink); background: rgba(245, 184, 0, 0.16); outline: none; }
+.tac-dot { position: absolute; width: 2.1rem; height: 2.1rem; min-width: 30px; min-height: 30px; margin: 0; padding: 0; transform: translate(-50%, -50%); border: 0; background: none; cursor: pointer; color: var(--ink); }
+.tac-dot i { position: absolute; left: 50%; top: 50%; width: 1.55rem; height: 1.55rem; min-width: 24px; min-height: 24px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9a0, #f5b800 60%, #d79a00); border: 0.16rem solid #3a2210; box-shadow: 0 0.1rem 0.3rem rgba(40, 20, 6, 0.45); transition: transform 0.15s; }
+.tac-dot b { position: absolute; top: 50%; transform: translateY(-50%); padding: 0 0.25rem; border-radius: 0.3rem; background: rgba(255, 252, 242, 0.88); font-size: max(0.9rem, 14px); line-height: 1.35; white-space: nowrap; }
+.tac-dot.is-r b { left: calc(100% - 0.1rem); }
+.tac-dot.is-l b { right: calc(100% - 0.1rem); }
+.tac-dot.is-t b { left: 50%; top: -0.55rem; transform: translate(-50%, -50%); }
+.tac-dot.is-b b { left: 50%; top: calc(100% + 0.55rem); transform: translate(-50%, -50%); }
+.tac-dot:hover i { transform: translate(-50%, -50%) scale(1.15); }
+.tac-dot:hover, .tac-dot:focus-visible { z-index: 2; }
+.tac-dot.was-seen i { background: radial-gradient(circle at 35% 30%, #fff, #cfe6d8 60%, #8fbfa4); }
+.tac-dot[aria-pressed='true'] { z-index: 3; }
+.tac-dot[aria-pressed='true'] i { background: radial-gradient(circle at 35% 30%, #ff9d7a, #d0381c 60%, #96200c); box-shadow: 0 0 0 0.3rem rgba(208, 56, 28, 0.3); transform: translate(-50%, -50%) scale(1.15); }
+.tac-dot[aria-pressed='true'] b { background: var(--ink); color: var(--paper); }
+.tac-dot:focus-visible { outline: none; }
+.tac-dot:focus-visible i { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.tac-caption { position: absolute; transform: translate(-50%, -100%); font-size: max(0.9rem, 14px); font-weight: 700; color: #5a3d26; white-space: nowrap; }
+
+.tac-side { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; min-height: 0; }
+.tac-search { width: 100%; flex: none; font-size: max(1rem, 16px); }
+.tac-side-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0.15rem 0.3rem 0.15rem 0.15rem; }
+.tac-intro { margin-bottom: 0.6rem; }
+.tac-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3rem; margin-bottom: 0.7rem; }
+.tac-item { display: grid; grid-template-columns: 0.55rem 3.2rem minmax(0, 1fr) auto; align-items: center; gap: 0.55rem; min-height: var(--tap); padding: 0.2rem 0.75rem 0.2rem 0.6rem; border: 1px solid var(--line); border-radius: 0.6rem; background: #fff; text-align: left; cursor: pointer; }
+.tac-item:hover { background: var(--paper-2); }
+.tac-item:focus-visible { outline: 3px solid var(--cyan); outline-offset: 1px; }
+.tac-item i, .tac-channel i { width: 0.55rem; height: 1.5rem; border-radius: 0.3rem; }
+.tac-item.was-seen { background: var(--ok-soft); }
+.tac-zh { font-family: 'Noto Serif SC', serif; font-weight: 700; }
+.tac-card { display: flex; flex-direction: column; gap: 0.65rem; }
+.tac-back { align-self: flex-start; }
+.tac .vsc-btn.is-small { font-size: max(0.9rem, 14px); }
+.tac-name { font-size: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; }
+.tac-code { padding: 0.12rem 0.5rem; border-radius: 0.45rem; background: var(--ink); color: var(--paper); font-size: 1.1rem; }
+.tac-channel { display: flex; align-items: center; gap: 0.5rem; color: var(--ink-2); font-weight: 700; margin-top: -0.2rem; }
+.tac-channel i { height: 1rem; }
+.tac-fact { padding-left: 0.75rem; border-left: 0.22rem solid var(--gold); }
+.tac-fact h4 { margin: 0 0 0.1rem; font-size: max(0.9rem, 14px); font-weight: 700; color: var(--ink-2); }
+.tac-fact.is-tradition { border-color: #b0722c; }
+.tac-fact.is-trials { border-color: var(--cyan); }
+.tac-hands { padding: 0.55rem 0.8rem; border-radius: var(--radius-s); background: var(--warn-soft); font-weight: 700; }
+.tac-source { font-size: max(0.875rem, 14px); color: var(--ink-2); }
+
+@media (max-width: 640px) {
+  .tac { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); height: calc(var(--app-h, 100dvh) - 8.6rem); gap: 0.7rem; }
+  .tac-tabs { align-self: stretch; }
+}
+@media (max-height: 480px) {
+  .tac { height: calc(var(--app-h, 100dvh) - 6.1rem); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .tac-left { gap: 0.35rem; }
+  .tac-tabs > button { min-height: 2.1rem; padding-inline: 0.5rem; }
+  .tac-dot i { width: 24px; height: 24px; }
+}

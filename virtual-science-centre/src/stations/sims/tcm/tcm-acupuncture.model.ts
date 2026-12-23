@@ -3,11 +3,12 @@
 // The model, and what it leaves out:
 // - A place on the wax is given in cun from the point's landmark, along the limb and across it. A needle pushed
 //   in close enough to the point (the slack in the data file) is right: far kinder than the real examination.
+// - The figure is divided into a few plain areas (hands, forearms, lower legs), with a margin round each for fingers.
 // - Each group of the fair test has exactly the number of patients helped that the average response rate gives
 //   (30%, 42.5% and 50% of 200). Real trials scatter about their averages; the beads leave that out.
 // - A bead slides out of the hopper for a fixed time, then falls freely down its tray: h = ½gt².
 import { rng } from '../../../core/math';
-import { EXAM, TRIAL, type ExamPoint } from '../../data/tcm/tcm-acupuncture';
+import { EXAM, TRIAL, type ExamPoint, type PartId } from '../../data/tcm/tcm-acupuncture';
 import { G } from '../../physics';
 
 /** Where the needle's tip is, in cun from the point's landmark. */
@@ -37,12 +38,53 @@ export function judge(p: ExamPoint, at: Place): Verdict {
   return { right: false, far, advice: offA && offC ? `about ${a}, and ${c}` : `about ${offA ? a : c}` };
 }
 
-/** Part A: the three points in order, the strip and the wrong tries. */
+/** How far a place is from the point in a straight line, in cun. A direction that is near enough counts as nothing. */
+export function offBy(p: ExamPoint, at: Place): number {
+  const da = p.along - at.along;
+  const dc = p.across - at.across;
+  return Math.hypot(Math.abs(da) > p.slackAlong ? da : 0, Math.abs(dc) > p.slackAcross ? dc : 0);
+}
+
+/** A part of the figure as it faces the visitor: its right hand shows the back, its left arm shows the inside. */
+export type Look = PartId | 'palm' | 'back of the forearm' | 'other';
+
+/**
+ * What is at a place on the bronze figure, in metres from the middle of its feet: x to the visitor's right, y up.
+ * Its wrists are 0.82 m up, its elbows 1.08 m, the hollows of its knees 0.43 m.
+ */
+export function partAt(x: number, y: number): Look {
+  const out = Math.abs(x);
+  if (y >= 0.07 && y < 0.53) return out < 0.24 ? 'leg' : 'other';
+  if (y >= 0.58 && y < 0.835 && out > 0.24 && out < 0.5) return x < 0 ? 'hand' : 'palm';
+  if (y >= 0.835 && y < 1.09 && out > 0.2 && out < 0.46) return x > 0 ? 'forearm' : 'back of the forearm';
+  return 'other';
+}
+
+/** What to say when the part pressed is not the one the point is on. */
+export function wrongPart(p: ExamPoint, look: Look): string {
+  if (look === 'palm' && p.part === 'hand') return `This hand shows its palm. ${p.name} is on the back of the hand, so try the figure's other hand.`;
+  if (look === 'back of the forearm' && p.part === 'forearm') return `This arm shows its back. ${p.name} is on the inside of the forearm, so try the figure's other arm.`;
+  const is: Record<Look, string> = {
+    hand: 'That is the hand',
+    palm: 'That is the hand',
+    forearm: 'That is the forearm',
+    'back of the forearm': 'That is the forearm',
+    leg: 'That is the lower leg',
+    other: 'That is another part of the body',
+  };
+  return `${is[look]}. Read again where ${p.name} is.`;
+}
+
+/** Part A: the three points in order, the part of the body, the strip and the wrong tries. */
 export class ExamModel {
   /** which point is asked for: 3 when all are found */
   index = 0;
   /** wrong tries at the point asked for */
   misses = 0;
+  /** the right part of the body has been picked out, and is looked at from close by */
+  chosen = false;
+  /** the three marked spots are on show */
+  marked = false;
   /** the brass strip lies with its 0 on the landmark */
   measured = false;
   last: Verdict | null = null;
@@ -56,6 +98,13 @@ export class ExamModel {
   /** the point asked for is measured from a landmark, and the strip has not been laid yet */
   get toMeasure(): boolean {
     return !this.done && this.point.zeroAt !== null && !this.measured;
+  }
+
+  /** Pick a part of the figure to look at: true if the point asked for is on it. */
+  choose(look: Look): boolean {
+    if (this.done || this.chosen || look !== this.point.part) return false;
+    this.chosen = true;
+    return true;
   }
 
   /** Lay the strip with its 0 on the landmark. */
@@ -74,6 +123,8 @@ export class ExamModel {
       this.index++;
       this.misses = 0;
       this.measured = false;
+      this.chosen = false;
+      this.marked = false;
     } else this.misses++;
     return v;
   }

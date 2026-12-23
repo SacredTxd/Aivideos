@@ -1,4 +1,4 @@
-// The giant bell-jar breathing model in front of the lungs: two balloon lungs hang inside a clear chest from
+// The giant bell-jar breathing model in the left lung: two balloon lungs hang inside a clear chest from
 // a branched windpipe; a rubber sheet across the bottom stands for the diaphragm and has a red handle to pull
 // it down and push it up; three rib hoops slope down from a backbone to a breastbone bar with a blue handle,
 // and swing up and out when it is lifted. The clear wall of this model is flexible and moves with the ribs.
@@ -55,7 +55,7 @@ export function build(kit: ExhibitKit): Exhibit<LungRig> {
   kit.paint.box(3.0, PLINTH, 1.0, 0, PLINTH / 2, -0.5, 0x8f2747);
   kit.steel.box(3.06, 0.04, 1.06, 0, PLINTH + 0.02, -0.5, 0x2a2f38);
   kit.colliders.push(boxCollider(0, 1.3, -0.5, 3.06, 2.6, 1.06));
-  // a plain board behind the model, so that the clear chest is not lost against the giant lungs behind it
+  // a plain board behind the model, so that the clear chest is not lost against the lung behind it
   kit.paint.box(2.96, 2.62 - PLINTH, 0.03, 0, (2.62 + PLINTH) / 2, -0.985, 0x47667a);
   // the stand: four legs and the ring the chest sits on
   for (const a of [45, 135, 225, 315]) {

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 262" role="img" aria-labelledby="mox-t mox-d" font-family="inherit" font-size="12">
+  <title id="mox-t">How energy leaves the glowing tip of a moxa stick, and the skin temperature at four distances</title>
+  <desc id="mox-d">Left: a moxa stick held above the skin. Red arrows for infrared radiation leave the glowing tip in every direction, and some reach the skin. Grey arrows show hot air and smoke rising beside the stick, away from the skin. Right: model skin temperatures of 37.3 °C at 8 cm, 42.9 °C at 4 cm, 46.9 °C at 3 cm and 55.6 °C at 2 cm. The band from 40 to 44 °C is marked warm, and above it is marked too hot. Below: 240 g of leaves gives 24 g of floss, and 240 ÷ 24 = 10, so the grade is 10 to 1.</desc>
+  <defs>
+    <marker id="mox-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8322a"/></marker>
+    <marker id="mox-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5d6b7a"/></marker>
+  </defs>
+
+  <!-- the stick over the skin -->
+  <rect x="70" y="22" width="20" height="94" fill="#f3ead2" stroke="#14213a" stroke-width="1.5"/>
+  <rect x="70" y="42" width="20" height="30" fill="#b3322e" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M70 116H90V122Q80 130 70 122Z" fill="#ff7a2a" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M6 182Q80 172 154 182V206H6Z" fill="#edc3a0" stroke="#9a5a40" stroke-width="1.5"/>
+  <text x="80" y="200" text-anchor="middle" fill="#14213a">skin</text>
+  <g stroke="#c8322a" stroke-width="2.4" fill="none">
+    <path d="M80 133V170" marker-end="url(#mox-r)"/><path d="M73 132L58 168" marker-end="url(#mox-r)"/><path d="M87 132L102 168" marker-end="url(#mox-r)"/>
+    <path d="M66 126L38 142" marker-end="url(#mox-r)"/><path d="M94 126L122 142" marker-end="url(#mox-r)"/>
+  </g>
+  <g stroke="#5d6b7a" stroke-width="2.4" fill="none" stroke-linecap="round">
+    <path d="M60 114Q50 98 60 84Q68 68 56 46" marker-end="url(#mox-g)"/><path d="M100 114Q110 98 100 84Q92 68 104 46" marker-end="url(#mox-g)"/>
+  </g>
+  <g fill="#3f4b59"><text x="4" y="30">hot air</text><text x="4" y="44">and smoke</text><text x="4" y="58">rise</text></g>
+  <g fill="#a3271f" font-weight="700"><text x="108" y="118">infrared</text><text x="108" y="132">radiation</text></g>
+
+  <path d="M170 8V206" stroke="#c9c2b2" stroke-width="1.2"/>
+
+  <!-- the temperatures: 4 units for 1 °C, from 30 °C at y = 176 -->
+  <text x="180" y="16" fill="#14213a" font-weight="700">Skin temperature (model)</text>
+  <rect x="180" y="120" width="172" height="16" fill="#bfe3c8"/>
+  <text x="184" y="132.5" fill="#1d5a35">warm</text>
+  <text x="184" y="114" fill="#a3271f">too hot</text>
+  <g stroke="#14213a" stroke-width="1.2">
+    <rect x="226" y="146.8" width="24" height="29.2" fill="#8fb4d4"/><rect x="258" y="124.4" width="24" height="51.6" fill="#58b277"/><rect x="290" y="108.4" width="24" height="67.6" fill="#e58a6a"/><rect x="322" y="73.6" width="24" height="102.4" fill="#d4452f"/>
+  </g>
+  <g fill="#14213a" text-anchor="middle" font-weight="700"><text x="238" y="142">37.3</text><text x="268" y="114">42.9</text><text x="301" y="102">46.9</text><text x="334" y="68">55.6</text></g>
+  <path d="M180 176H352" stroke="#14213a" stroke-width="1.5"/>
+  <g fill="#14213a" text-anchor="middle"><text x="238" y="190">8 cm</text><text x="270" y="190">4 cm</text><text x="302" y="190">3 cm</text><text x="334" y="190">2 cm</text></g>
+  <g fill="#14213a"><text x="180" y="50">in °C, with the</text><text x="180" y="64">tip this far away.</text><text x="180" y="80" font-size="11.5">Bars start at 30 °C.</text></g>
+
+  <!-- from leaf to floss -->
+  <path d="M6 214H354" stroke="#c9c2b2" stroke-width="1.2"/>
+  <g fill="#14213a"><text x="6" y="232">240 g of leaves → pound and sieve → 24 g of moxa floss</text><text x="6" y="251" font-weight="700">240 ÷ 24 = 10, so the grade is 10:1</text></g>
+</svg>

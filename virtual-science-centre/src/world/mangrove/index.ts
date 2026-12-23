@@ -9,8 +9,9 @@ import * as THREE from 'three';
 import { boxCollider } from '../../core/geo';
 import type { Atmosphere, Host, ViewInfo, Zone } from '../../core/types';
 import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
-import { buildForest } from './forest';
-import { ANCHORS, AREA, ENTRANCE, GAP, NAME, RANGER } from './layout';
+import { buildForest, tideAt } from './forest';
+import { NIGHT } from '../night';
+import { ANCHORS, AREA, CHALLENGE, ENTRANCE, FLOODS, GAP, NAME, RANGER, TIDE } from './layout';
 import { buildLife } from './life';
 import { buildWalk } from './walk';
 
@@ -21,6 +22,44 @@ const AIR: Partial<Atmosphere> = {
   fill: 0.62,
   fillGround: 0x6f7f58,
 };
+
+/** the spotting game after dark: the three floodlights of the hide, and a camera that takes in more light */
+const spotting = (night: number): Partial<Atmosphere> => ({
+  fogDensity: AIR.fogDensity,
+  exposure: 1 + 1.1 * night,
+  lamps: FLOODS.map(([x, y, z]) => ({ position: [x, y, z], colour: 0xfff0d2, intensity: 44 * night, distance: 20 })),
+});
+
+/**
+ * The moving parts of an exhibit change their shape, so nothing works out how large they are and they would be drawn
+ * even behind the student's back. All of them stay on their bench: within 3.2 m of a point just above its middle.
+ * From across the mangrove they are only a few pixels: the function returned draws them only on the benches nearby.
+ */
+function bound(exhibits: THREE.Object3D): (at: THREE.Vector3) => void {
+  exhibits.updateMatrixWorld(true);
+  const list = exhibits.children.map((bench) => {
+    const parts: THREE.Object3D[] = [];
+    bench.traverse((o) => {
+      const m = o as THREE.Mesh & { boundingSphere?: THREE.Sphere | null };
+      if (!m.isMesh || m.frustumCulled) return;
+      const ball = new THREE.Sphere(new THREE.Vector3(0, 1.1, 0), 3.2).applyMatrix4(bench.matrixWorld).applyMatrix4(m.matrixWorld.clone().invert());
+      if (m.boundingSphere !== undefined) m.boundingSphere = ball;
+      else m.geometry.boundingSphere = ball;
+      m.frustumCulled = true;
+      parts.push(m);
+    });
+    return { parts, x: bench.matrixWorld.elements[12], z: bench.matrixWorld.elements[14], on: true };
+  });
+  return (at) => {
+    for (const b of list) {
+      const on = Math.hypot(b.x - at.x, b.z - at.z) < (b.on ? 28 : 25);
+      if (on === b.on) continue;
+      b.on = on;
+      // by layers, since an exhibit may show and hide its parts itself
+      for (const o of b.parts) o.layers.mask = on ? 1 : 0;
+    }
+  };
+}
 
 export function buildMangroveHall(h: HallCtx): Zone {
   const A = AREA;
@@ -40,10 +79,13 @@ export function buildMangroveHall(h: HallCtx): Zone {
   const far = makeBatches(h.mats, 'mangrove');
   // of the small things only the rails cast shadows
   const near = makeBatches(h.mats, 'mangrove-detail', { cast: false });
-  buildWalk({ far, near }, colliders);
+  const posts: THREE.Vector3[] = [];
+  buildWalk({ far, near }, colliders, posts);
   const forest = buildForest(h);
-  const life = buildLife(h, near);
+  const life = buildLife(h, near, forest);
   const placed = placeExhibits('mangrove', ANCHORS, h, near, colliders);
+
+  const nearby = bound(placed.object);
 
   addBatches(far, shell);
   shell.add(forest.far);
@@ -67,10 +109,15 @@ export function buildMangroveHall(h: HallCtx): Zone {
     shellWithin: 60,
     // rails, animals and exhibits only from the west end of the concourse
     showWithin: 26,
+    // the trees, the quay and the works stand between this part and the insides of the others
+    othersWithin: 10,
+    posts,
+    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
     // a few steps in, the campus is far behind the quay and the trees
     campus: () => (deep ? 'far' : 'full'),
     entrance: ENTRANCE,
-    rigs: placed.rigs,
+    // the spotting game works the animals themselves
+    rigs: { ...placed.rigs, 'mangrove-life': life },
     shots: placed.shots,
     npcs: [
       {
@@ -82,7 +129,7 @@ export function buildMangroveHall(h: HallCtx): Zone {
         look: { skin: 3, hair: 2, hairColour: 0, headwear: 1, glasses: 0, outfit: 0, topColour: 4, bottomColour: 2, adult: true, extras: ['lanyard'] },
       },
     ],
-    atmosphere: () => AIR,
+    atmosphere: () => (life.staged() && NIGHT.value > 0.02 ? spotting(NIGHT.value) : AIR),
     attach(next: Host) {
       host = next;
     },
@@ -95,8 +142,12 @@ export function buildMangroveHall(h: HallCtx): Zone {
         host.note('Back on the boardwalk', 'The mud is soft and the tide comes in fast. Keep to the deck.');
       }
       if (interior.visible) {
-        life.update(dt, t, p);
+        // the tide: the water rises and falls, and the animals go by it. In the spotting game it stays low.
+        const level = tideAt(life.staged() ? TIDE.period * 0.12 : h.ctx.reducedMotion ? 0 : t);
+        forest.setTide(level);
+        life.update(dt, t, p, level);
         placed.update(dt, t, view);
+        nearby(p);
       }
     },
     setQuality(q) {
@@ -106,6 +157,7 @@ export function buildMangroveHall(h: HallCtx): Zone {
     },
     dispose() {
       placed.dispose();
+      life.dispose();
     },
   };
 }

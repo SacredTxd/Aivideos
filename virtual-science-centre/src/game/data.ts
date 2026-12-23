@@ -241,6 +241,25 @@ export const QUESTS: Quest[] = [
     reminder: ['The pond is at the west end of the garden. Step into the glowing ring in front of the food chain board.'],
     thanks: ['So taking one organism out changes the numbers of the others. I shall leave my tadpoles where they are.', 'Thank you for all your help in the garden!'],
   },
+  {
+    id: 'herbs-kitchen',
+    giver: 'gardener',
+    title: 'Herb hunt: the kitchen pots',
+    summary: 'Mr Rahim has potted up nine more herbs, the kind that end up in dinner.',
+    requires: 'herbs',
+    badge: 'kitchen-gardener',
+    steps: [
+      { text: 'Look closely at the nine kitchen herbs on the long bench', kind: 'find', targets: ['chilli', 'basil', 'curry-leaf', 'coriander', 'thai-basil', 'ginger', 'spring-onion', 'turmeric', 'rosemary'] },
+      { text: 'Go back to Mr Rahim', kind: 'talk', targets: ['gardener'] },
+    ],
+    offer: [
+      'I have been busy with my flowerpots. There are nine kitchen herbs on the long bench now, along the south fence.',
+      'This time the labels are where they should be! Have a close look at every pot.',
+      'The herb book on the stand beside the bench tells you which part of each plant ends up in the kitchen.',
+    ],
+    reminder: ['The long bench is along the south fence, east of the lemongrass bed. There are nine pots, so do not miss one at the ends.'],
+    thanks: ['All nine! Leaves, stems, fruit and rhizomes: a whole kitchen in one row.', 'If you would like to see herbs of another kind, ask at the wall of drawers in the Chinese medicine hall.'],
+  },
   ...HALL_DATA.flatMap((h) => h.quests),
 ];
 
@@ -258,7 +277,8 @@ export const BADGES: Badge[] = [
   { id: 'first-stamp', title: 'First stamp', text: 'Complete your first station.', minStamps: 1 },
   { id: 'pathfinder', title: 'Pathfinder', text: 'Walk to the three halls nearest the forecourt.' },
   { id: 'explorer', title: 'Explorer', text: 'Walk to every part of the museum.' },
-  { id: 'green-fingers', title: 'Green fingers', text: 'Find every herb in the garden.' },
+  { id: 'green-fingers', title: 'Green fingers', text: 'Find the five herbs in the garden beds.' },
+  { id: 'kitchen-gardener', title: 'Kitchen gardener', text: 'Look closely at all nine kitchen herbs in the garden.' },
   { id: 'playground-physicist', title: 'Playground physicist', text: 'Complete the three experiments in the playground.', stations: ['campus-seesaw', 'campus-swing', 'campus-hot-bench'] },
   { id: 'garden-laboratory', title: 'Garden laboratory', text: 'Complete the three experiments in the herb garden.', stations: ['campus-butterfly-pea', 'campus-pandan', 'campus-pond'] },
   ...HALL_DATA.flatMap((h) => h.badges),

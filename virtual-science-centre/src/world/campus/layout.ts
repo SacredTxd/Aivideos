@@ -6,7 +6,7 @@ export const LAYOUT = {
   /** walkable area; a hedge or wall closes every side */
   bounds: { minX: -38, maxX: 38, minZ: -19, maxZ: 34 },
   /** the player starts at the tram stop on the arrival plaza, facing the gate */
-  spawn: { x: 58, z: 48, yaw: -2.2 },
+  spawn: { x: 57.6, z: 52.4, yaw: -2.05 },
   /** main building: the front wall is at z = front, with the doors in the middle; a second pair of doors opens at the back onto the concourse */
   building: { x: 0, front: -19, width: 30, depth: 12, height: 9 },
   /** paved forecourt */
@@ -31,6 +31,8 @@ export const LAYOUT = {
   seesawRing: { x: 10.4, z: 14.6 },
   /** the challenge post for the Balance rush mini-game, east of the beam and clear of the station camera's view */
   challenge: { id: 'balance-rush', x: 19.8, z: 15.2 },
+  /** the challenge post of the run round the campus, on the forecourt between the pool and the promenade */
+  dash: { id: 'island-dash', x: -7.4, z: -4.1, yaw: 0.9 },
   /** the class leaderboard screen on the forecourt, west of the totem, facing the entrance */
   leaderboard: { x: -3.6, z: -8.2, yaw: Math.PI - 0.45 },
   /** the swing and the two benches of the hot bench station (the exhibits stand at their anchors below; the plain campus uses these) */
@@ -101,6 +103,20 @@ export const LAYOUT = {
     { id: 'mint', name: 'Mint', x: -10, z: 19 },
     { id: 'laksa-leaf', name: 'Laksa leaf', x: -17.5, z: 14 },
   ],
+  /** the nine pots of kitchen herbs on their bench along the garden's south side, for the second herb hunt */
+  kitchen: [
+    { id: 'chilli', name: 'Chilli', x: -15.0, z: 22.35 },
+    { id: 'basil', name: 'Basil', x: -14.28, z: 22.35 },
+    { id: 'curry-leaf', name: 'Curry leaf', x: -13.56, z: 22.35 },
+    { id: 'coriander', name: 'Coriander', x: -12.84, z: 22.35 },
+    { id: 'thai-basil', name: 'Thai basil', x: -12.12, z: 22.35 },
+    { id: 'ginger', name: 'Ginger', x: -11.4, z: 22.35 },
+    { id: 'spring-onion', name: 'Spring onion', x: -10.68, z: 22.35 },
+    { id: 'turmeric', name: 'Turmeric', x: -9.96, z: 22.35 },
+    { id: 'rosemary', name: 'Rosemary', x: -9.24, z: 22.35 },
+  ],
+  /** the stand with the herb book, between the lemongrass and that bench: with a yaw of 0 it would face north */
+  herbBook: { x: -15.3, z: 20.9, yaw: -1.1 },
 } as const;
 
 

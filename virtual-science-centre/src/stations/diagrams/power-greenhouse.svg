@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-labelledby="gh-t gh-d" font-family="inherit" font-size="12">
+  <title id="gh-t">The energy balance of the ground with and without greenhouse gases</title>
+  <desc id="gh-d">Left: with no greenhouse gases, sunlight reaches the ground and all the infrared from the ground goes out to space. Energy in equals energy out and the ground is at minus 18 degrees Celsius. Right: with greenhouse gases the same sunlight reaches the ground, the gases take in much of the infrared, and part of it comes back down. Energy in equals energy out again, with the ground at 15 degrees Celsius.</desc>
+  <defs>
+    <marker id="gh-s" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b57a00"/></marker>
+    <marker id="gh-r" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c4361c"/></marker>
+  </defs>
+  <g font-weight="800" text-anchor="middle" fill="#14213a">
+    <text x="88" y="14">No greenhouse gases</text>
+    <text x="272" y="14">With greenhouse gases</text>
+  </g>
+  <rect x="6" y="22" width="164" height="190" rx="6" fill="#dbeaf6"/>
+  <rect x="190" y="22" width="164" height="190" rx="6" fill="#dbeaf6"/>
+  <path d="M6 28a6 6 0 0 1 6-6h152a6 6 0 0 1 6 6v24H6z" fill="#14213a"/>
+  <path d="M190 28a6 6 0 0 1 6-6h152a6 6 0 0 1 6 6v24H190z" fill="#14213a"/>
+  <text x="162" y="42" text-anchor="end" fill="#ffffff">space</text>
+  <text x="346" y="42" text-anchor="end" fill="#ffffff">space</text>
+  <path d="M6 186q82-14 164 0v20a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#cfdbe4"/>
+  <path d="M190 186q82-14 164 0v20a6 6 0 0 1-6 6H196a6 6 0 0 1-6-6z" fill="#6f9a58"/>
+  <!-- sunlight -->
+  <g fill="none" stroke="#b57a00" stroke-width="5">
+    <path d="M22 34L48 172" marker-end="url(#gh-s)"/>
+    <path d="M206 34L232 172" marker-end="url(#gh-s)"/>
+  </g>
+  <g fill="#7a5200" font-weight="700"><text x="44" y="104">sunlight</text></g>
+  <!-- infrared -->
+  <g fill="none" stroke="#c4361c">
+    <path d="M118 176V36" stroke-width="5" marker-end="url(#gh-r)"/>
+    <path d="M272 176V128" stroke-width="7.5" marker-end="url(#gh-r)"/>
+    <path d="M258 88V36" stroke-width="3" marker-end="url(#gh-r)"/>
+    <path d="M306 176V36" stroke-width="2.2" marker-end="url(#gh-r)"/>
+    <path d="M334 116V166" stroke-width="3" marker-end="url(#gh-r)"/>
+  </g>
+  <text x="124" y="126" fill="#8f2412" font-weight="700">infra-</text>
+  <text x="124" y="140" fill="#8f2412" font-weight="700">red</text>
+  <!-- molecules -->
+  <g stroke="#14213a" stroke-width="2">
+    <g id="gh-m"><path d="M232 104h36"/><circle cx="232" cy="104" r="6.5" fill="#c8281e" stroke="none"/><circle cx="250" cy="104" r="7.5" fill="#2b2f36" stroke="none"/><circle cx="268" cy="104" r="6.5" fill="#c8281e" stroke="none"/></g>
+    <use href="#gh-m" x="72"/>
+  </g>
+  <g fill="#14213a" text-anchor="middle" font-weight="700">
+    <text x="88" y="204">−18 °C</text>
+    <text x="272" y="204">15 °C</text>
+  </g>
+  <g fill="#14213a" text-anchor="middle">
+    <text x="88" y="232">in 240 J, out 240 J</text>
+    <text x="88" y="247">each second for each m²</text>
+    <text x="272" y="232">in 240 J, out 240 J</text>
+    <text x="272" y="247">each second for each m²</text>
+  </g>
+  <text x="180" y="272" text-anchor="middle" fill="#14213a">The gases take in much of the infrared and send part of it</text>
+  <text x="180" y="288" text-anchor="middle" fill="#14213a">back down, so the ground is warmer when the two are equal.</text>
+</svg>
