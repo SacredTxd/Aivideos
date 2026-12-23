@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>How China plays mahjong</title>
-<meta name="claude:search" content="A guide to Chinese mahjong: the shared basics, twenty regional rule sets from Sichuan blood battle to Fuzhou sixteen-tile, a full section on Singapore mahjong with its tai scoring, and seven strategic playstyles. Readers filter regions by rule, see an example winning hand drawn in tiles for each, and get Mandarin questions to ask before joining a table. Cinnabar red with ivory tiles. Also: mahjong variants, majiang rules, SG mahjong tai guide.">
+<meta name="claude:search" content="A guide to Chinese mahjong: the shared basics, twenty regional rule sets from Sichuan blood battle to Fuzhou sixteen-tile, a full section on Singapore mahjong with its tai scoring, and seven strategic playstyles. Readers jump to any style from an index, filter regions by rule, see an example winning hand drawn in tiles for each, and get Mandarin questions to ask before joining a table. Cinnabar red with ivory tiles. Also: mahjong variants, majiang rules, SG mahjong tai guide.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Noto+Serif+SC:wght@700;900&display=swap">
 <style>
@@ -9,7 +9,7 @@
 --red:light-dark(#b01e17,#8d1712);--redink:light-dark(#b01e17,#ff8f80);--blue:light-dark(#173f78,#122c54);--pale:light-dark(#fbeeea,#2a1a1a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
+html{scroll-padding-top:62px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Figtree,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Noto Serif SC","Songti SC",Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:clamp(36px,6vw,52px);font-weight:900}h2{font-size:clamp(28px,4vw,38px);font-weight:900}h3{font-size:21px;font-weight:700}
@@ -23,9 +23,19 @@ p{margin:0;max-width:68ch}
 .set{display:inline-flex;gap:3px}
 .t{width:var(--w,33px);height:auto;aspect-ratio:60/88;display:block;flex:none}
 .rack{--w:clamp(46px,5.6vw,72px)}
-nav{background:var(--blue)}nav .in{display:flex;overflow-x:auto;padding:0 max(5vw,16px);max-width:none}
-nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 16px 12px 0;margin-right:10px;min-height:44px}nav a:hover{text-decoration:underline}
-@media(min-width:900px){nav{position:sticky;top:0;z-index:2}}
+nav{background:var(--blue);position:sticky;top:0;z-index:2;display:flex;align-items:stretch;padding-left:max(5vw,16px)}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:11px 12px;min-height:46px}nav a:hover{text-decoration:underline}
+nav .all{background:#fff;color:#173f78;margin:6px 10px 6px 0;padding:4px 14px;min-height:0;border-radius:6px;display:flex;align-items:center}
+.links{display:flex;overflow-x:auto;scrollbar-width:none;padding-right:16px}
+.links a[aria-current]{box-shadow:inset 0 -4px #ff9c8c}
+.idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:26px 36px;margin-top:28px}
+.idx h3{font-size:18px;color:var(--redink);padding-bottom:6px;border-bottom:2px solid var(--redink)}
+.idx a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;line-height:1.25;border-bottom:1px solid var(--rule)}
+.idx a span{color:var(--soft);font-family:"Noto Serif SC","Songti SC",serif;flex:none}.idx a:hover{color:var(--redink);text-decoration:underline}
+.fit{margin-top:12px;font-size:15px}.fit a,.sg dd a{line-height:1.8}.sg dd a{color:#fff}
+.idx .ps{grid-column:1/-1}.ps div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));column-gap:36px}
+@media(max-width:600px){.idx{gap:20px}.idx a span{display:none}.idx h3{border:0;padding:0}.idx .ln,.ps div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.idx a{border:1.5px solid var(--rule);border-radius:6px;padding:6px 12px;font-size:15px}}
+article:target h3,.sg>div:target h3{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
 .suits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:24px 40px;margin-top:28px}
 .suits .set{margin:8px 0 6px;flex-wrap:wrap}
 .calls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:24px 32px;margin-top:36px}
@@ -76,7 +86,12 @@ a{color:var(--redink)}
 <p class="lead">There is no single Chinese mahjong. Nearly every city starts from the same target, four sets and a pair, then changes a handful of rules. Those rules decide whether the table races, gambles, builds or defends, so learn the local rules first and choose your playstyle second. Singapore’s own version has a full section too.</p>
 <div class="rack" id="rack"></div>
 </div></header>
-<nav aria-label="Sections"><div class="in"><a href="#basics">Shared basics</a><a href="#rules">Five deciding rules</a><a href="#regions">Regional games</a><a href="#singapore">Singapore</a><a href="#styles">Playstyles</a><a href="#example">Worked hand</a><a href="#ask">Before you sit</a><a href="#sources">Sources</a></div></nav>
+<nav aria-label="Sections" id="nav"><a class="all" href="#find">All styles</a><div class="links" id="links"><a href="#basics">Basics</a><a href="#rules">Five rules</a><a href="#regions">Regional games</a><a href="#singapore">Singapore</a><a href="#styles">Playstyles</a><a href="#example">Worked hand</a><a href="#ask">Before you sit</a><a href="#sources">Sources</a></div></nav>
+
+<section class="band" id="find"><div class="in">
+<h2>Find a style</h2>
+<p class="lead">Go straight to a game or a way of playing. “All styles” in the bar above brings you back here from anywhere.</p>
+<div class="idx" id="idx"></div></div></section>
 
 <section class="band" id="basics"><div class="in">
 <h2>What every table shares</h2>
@@ -126,7 +141,7 @@ a{color:var(--redink)}
 <div class="two">
 <div><h3>How to play it</h3><p><strong>With an animal or your own flower,</strong> you already have the minimum. Sprint: any complete hand now wins.</p><p style="margin-top:10px"><strong>With no bonus tiles,</strong> stay closed and flexible, and aim for clean ping hu.</p><p style="margin-top:10px"><strong>With pairs of dragons or winds,</strong> be the pressure player. One pong gives you a tai and frees the rest of the hand.</p><p style="margin-top:10px"><strong>Late in the hand,</strong> defend. Discarding the winner costs double, and bao can cost far more.</p></div>
 <div><h3>Table habits that catch visitors out</h3><p>The last 15 tiles are left undrawn, so the wall ends sooner than it looks.</p><p style="margin-top:10px">Flowers and animals are shown at once and replaced from the back of the wall. A flower or season scores only if its number matches your seat.</p><p style="margin-top:10px">At many tables, if you pass on a tile you cannot claim the same one until you have taken your next turn.</p><p style="margin-top:10px"><strong>Ask first:</strong> minimum and maximum tai, price per unit, who pays on a discard, animal and kong payments, and when bao applies.</p></div>
-</div></div></section>
+</div><p class="fit" id="sgfit" style="margin-top:28px"></p></div></section>
 
 <section class="band styles" id="styles"><div class="in">
 <h2>Seven ways to play your hand</h2>
@@ -218,9 +233,17 @@ const D=[['National standard',[
 ['Northeast',[
 ['Harbin','哈尔滨麻将 Hā’ěrbīn','112','Yes','Yes','Treasure tile','declare gate wild','Three suits plus four red dragons. To be ready you must have opened your hand with a call, and hold a 1 or 9, a triplet, a run and at least two suits. A red dragon can satisfy the terminal requirement. Ready players can also win on a hidden treasure tile (宝牌), but only by drawing it.','Tick off the checklist from turn one: call early, protect a terminal, find a triplet. Then declare quickly, because the treasure works only for ready players. Waiting on the middle of a run pays extra.','123m 777p 456s 678s 99p','Terminal, triplet, run and more than one suit: everything ticked.'],
 ['Shenyang','沈阳麻将 Shěnyáng','136','Yes','Yes','None','gate','Another checklist game. You need all three suits, a terminal or honour, an opened hand and a triplet, though a pair of dragons can stand in for the triplet at many tables. All triplets (飘) scores high.','Flushes are often invalid, so do not drift into one suit. Triplets satisfy the rules and score, which makes pairs precious. Single-tile waits earn a small bonus.','123m 555p 678s 345s C+C','Three suits, a terminal and a triplet.']]]];
+const slug=t=>t.toLowerCase().replace(/[^a-z]+/g,'-');
+/* playstyles that suit each game: feeds both the game entries and the playstyle entries */
+const T={sprinter:'The sprinter',builder:'The builder',closed:'The closed hand',pressure:'The pressure player',defender:'The defender',kong:'The kong hunter',reader:'The reader'};
+const TZ={sprinter:'速胡',builder:'做大牌',closed:'门清',pressure:'碰碰',defender:'防守',kong:'赌杠',reader:'看牌'};
+const U={'guobiao-the-competition-game':'closed defender','sichuan-blood-battle':'pressure builder kong','sichuan-blood-river':'sprinter pressure','guiyang-catch-the-chicken':'pressure kong','guangdong-chicken-and-common':'sprinter','guangdong-push-down':'pressure sprinter','hong-kong-old-style':'defender','changsha':'builder','wuhan-red-dragon-wild-kong':'kong','xiangyang-stuck-five-star':'builder','shanghai-knock-mahjong':'builder','hangzhou':'kong','fuzhou-sixteen-tile':'sprinter','beijing':'closed','tianjin':'kong','zhengzhou':'sprinter','shanxi-count-the-pips':'defender','xi-an':'sprinter','harbin':'sprinter pressure','shenyang':'pressure builder','singapore':'sprinter closed pressure defender'};
+const short=x=>x[0].split(/, | catch| red-| stuck| knock| sixteen| count/)[0];
+const games=D.flatMap(d=>d[1]).map(x=>[slug(x[0]),short(x)]).concat([['singapore','Singapore']]);
+const fit=g=>U[g].split(' ').map(k=>`<a href="#style-${k}">${T[k]}</a>`).join(', ');
 const F=[['','All games'],['nochow','No chows'],['self','Self-draw led'],['wild','Has a wild tile'],['suits','Suits only, no honours'],['declare','Must declare ready'],['gate','Strict winning condition'],['on','Play continues after a win']];
 const total=D.flatMap(d=>d[1]).length;
-const show=f=>{let n=0;$('list').innerHTML=D.map(([a,g])=>{const v=g.filter(x=>!f||x[6].split(' ').includes(f));n+=v.length;return v.length?`<div class="area"><h3>${a}</h3><div class="grid">${v.map(x=>`<article><h3>${x[0]}</h3><p class="zh">${x[1]}</p><dl class="facts"><div><dt>Tiles</dt><dd>${x[2]}</dd></div><div><dt>Chow</dt><dd>${x[3]}</dd></div><div><dt>Win on discard</dt><dd>${x[4]}</dd></div><div><dt>Wild</dt><dd>${x[5]}</dd></div></dl><p>${x[7]}</p><p><strong>How to play it.</strong> ${x[8]}</p><div class="hand">${hand(x[9])}</div><p class="cap">${x[10]}</p></article>`).join('')}</div></div>`:''}).join('');
+const show=f=>{let n=0;$('list').innerHTML=D.map(([a,g])=>{const v=g.filter(x=>!f||x[6].split(' ').includes(f));n+=v.length;return v.length?`<div class="area"><h3>${a}</h3><div class="grid">${v.map(x=>`<article id="${slug(x[0])}"><h3>${x[0]}</h3><p class="zh">${x[1]}</p><dl class="facts"><div><dt>Tiles</dt><dd>${x[2]}</dd></div><div><dt>Chow</dt><dd>${x[3]}</dd></div><div><dt>Win on discard</dt><dd>${x[4]}</dd></div><div><dt>Wild</dt><dd>${x[5]}</dd></div></dl><p>${x[7]}</p><p><strong>How to play it.</strong> ${x[8]}</p><div class="hand">${hand(x[9])}</div><p class="cap">${x[10]}</p><p class="fit"><strong>Playstyles that suit it:</strong> ${fit(slug(x[0]))}</p></article>`).join('')}</div></div>`:''}).join('');
 $('n').textContent=f?`Showing ${n} of ${total} games.`:`Showing all ${total} games.`;for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.f==f)};
 $('chips').innerHTML=F.map(([k,t])=>`<button type="button" id="f-${k||'all'}" data-f="${k}">${t}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.f)});show('');
@@ -228,17 +251,18 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('an').innerHTML=[['cat+rat','Cat catches rat','Hold both and every opponent pays you at once, before anyone wins.'],['rooster+centipede','Rooster catches centipede','The second instant-payment pair. Each animal is also worth one tai if you win.']].map(([g,h,t])=>`<div>${set(g)}<h3 style="margin:12px 0 0">${h}</h3><p style="margin-top:4px">${t}</p></div>`).join('');
 $('tai').innerHTML=[['Each animal',1],['Flower or season matching your seat',1],['Dragon triplet',1],['Triplet of your seat wind or the round’s wind',1],['Ping hu with bonus tiles (臭平胡)',1],['Half flush, one suit plus honours',2],['All triplets',2],['Ping hu with no bonus tiles (平胡)',4],['Full flush, one suit only',4],['All honours, or thirteen orphans',5]].map(([t,n])=>`<li>${t}<span style="width:${20+n*16}%">${n==5?'Limit':n+' tai'}</span></li>`).join('');
 $('pay').innerHTML=[1,2,3,4,5].map(n=>{const b=2**n;return`<tr><td>${n} tai</td><td>${2*b}</td><td>${b}</td><td>${2*b}</td></tr>`}).join('');
+$('sgfit').innerHTML='<strong>Playstyles that suit it:</strong> '+fit('singapore');
 $('h1').innerHTML=hand('234m 567m 345p 678*s 22s');$('h2').innerHTML=hand('cat* 123p 555p 789p E+E+E 44p');
 
 $('sg').innerHTML=[
-['The sprinter','速胡 sùhú, quick win','Takes the first valid win, however small, and calls whenever it saves a turn.','Guangdong chicken-and-common, Fuzhou, Zhengzhou','High minimums. In Guobiao, a fast hand worth 5 points is worth nothing.','Get ready yourself. You cannot outbuild someone who ends hands in eight turns.'],
-['The builder','做大牌 zuò dàpái, making big hands','Gives up speed for flushes, all triplets or seven pairs. Wins rarely, but one win can cover several losses.','Changsha, Sichuan, Shanghai’s strict version','Low caps, which cut the reward while leaving the risk.','Watch for one suit missing from their discards, then hold that suit back.'],
-['The closed hand','门清 ménqīng, clean door','Calls nothing, hides everything and keeps every option open. Opponents see only discards.','Beijing, Guobiao, and seven-pair hands anywhere','Harbin, Wuhan and Shenyang, where you must open to win.','Read the order of their discards. Middle tiles thrown early suggest a hand close to ready.'],
-['The pressure player','碰碰 pèngpèng, pong after pong','Calls aggressively to skip turns, hold the initiative and make others nervous. Pairs are fuel.','No-chow games, especially Sichuan and Guiyang','Few tiles left in hand, so little room to defend or change plan.','Stop feeding them. Hold unseen tiles and throw what is already on the table.'],
-['The defender','防守 fángshǒu, guarding','Tries never to throw the winning tile, breaking up a poor hand to discard only familiar ones (熟张).','Guobiao, Hong Kong, Shanxi before declaring','Tianjin and other self-draw games, where there is nothing to defend against.','Do not wait for a mistake. Widen your wait and win by self-draw.'],
-['The kong hunter','赌杠 dǔ gàng, gambling on kongs','Collects fours and wild tiles for immediate payments and extra draws, sometimes ahead of winning.','Sichuan, Guiyang, Wuhan, Tianjin','Adding a tile to an exposed pong can be robbed by a player waiting on it.','Discard live pairs early, before they become a third and fourth tile.'],
+['The sprinter','速胡 sùhú, quick win','Takes the first valid win, however small, and calls whenever it saves a turn.','','High minimums. In Guobiao, a fast hand worth 5 points is worth nothing.','Get ready yourself. You cannot outbuild someone who ends hands in eight turns.'],
+['The builder','做大牌 zuò dàpái, making big hands','Gives up speed for flushes, all triplets or seven pairs. Wins rarely, but one win can cover several losses.','','Low caps, which cut the reward while leaving the risk.','Watch for one suit missing from their discards, then hold that suit back.'],
+['The closed hand','门清 ménqīng, clean door','Calls nothing, hides everything and keeps every option open. Opponents see only discards.','Also seven-pair hands anywhere','Harbin, Wuhan and Shenyang, where you must open to win.','Read the order of their discards. Middle tiles thrown early suggest a hand close to ready.'],
+['The pressure player','碰碰 pèngpèng, pong after pong','Calls aggressively to skip turns, hold the initiative and make others nervous. Pairs are fuel.','','Few tiles left in hand, so little room to defend or change plan.','Stop feeding them. Hold unseen tiles and throw what is already on the table.'],
+['The defender','防守 fángshǒu, guarding','Tries never to throw the winning tile, breaking up a poor hand to discard only familiar ones (熟张).','','Tianjin and other self-draw games, where there is nothing to defend against.','Do not wait for a mistake. Widen your wait and win by self-draw.'],
+['The kong hunter','赌杠 dǔ gàng, gambling on kongs','Collects fours and wild tiles for immediate payments and extra draws, sometimes ahead of winning.','','Adding a tile to an exposed pong can be robbed by a player waiting on it.','Discard live pairs early, before they become a third and fourth tile.'],
 ['The reader','看牌 kàn pái, reading the table','Starts neutral, counts what is visible and picks attack or defence by about the sixth to eighth discard.','Everywhere, and the style worth growing into','Slow decisions, and overthinking a cheap hand.','Vary your discard order so that your hand tells no clear story.']
-].map(([a,z,d,b,w,c])=>`<div><h3>${a}</h3><p class="zh">${z}</p><p>${d}</p><dl><div><dt>Suits</dt><dd>${b}</dd></div><div><dt>Struggles with</dt><dd>${w}</dd></div><div><dt>How to beat it</dt><dd>${c}</dd></div></dl></div>`).join('')+`<div><h3>A warning on “safe” tiles</h3><p style="margin-top:8px">If you learnt Japanese riichi, unlearn one habit. Most Chinese rules have no furiten, so a player may win on a tile they discarded earlier. The safest throw is the tile someone else has just discarded without being called, because nobody has changed their hand since.</p></div>`;
+].map(([a,z,d,b,w,c],i)=>{const k=Object.keys(T)[i],l=games.filter(g=>U[g[0]].split(' ').includes(k)).map(g=>`<a href="#${g[0]}">${g[1]}</a>`).join(', ');return`<div id="style-${k}"><h3>${a}</h3><p class="zh">${z}</p><p>${d}</p><dl><div><dt>Suits</dt><dd>${l}${l&&b?'. ':''}${b}</dd></div><div><dt>Struggles with</dt><dd>${w}</dd></div><div><dt>How to beat it</dt><dd>${c}</dd></div></dl></div>`}).join('')+`<div><h3>A warning about safe tiles</h3><p style="margin-top:8px">If you learnt Japanese riichi, unlearn one habit. Most Chinese rules have no furiten, so a player may win on a tile they discarded earlier. The safest throw is the tile someone else has just discarded without being called, because nobody has changed their hand since.</p></div>`;
 
 $('eh').innerHTML=hand('22346789m 5567p 45s');
 $('plans').innerHTML=[
@@ -251,5 +275,17 @@ $('plans').innerHTML=[
 $('askl').innerHTML=[['能吃吗？','Néng chī ma?','Can we chow?'],['能点炮吗？','Néng diǎnpào ma?','Can you win from a discard?'],['有癞子吗？','Yǒu làizi ma?','Is there a wild tile?'],['几番起胡？','Jǐ fān qǐ hú?','What is the minimum to win?'],['要报听吗？','Yào bàotīng ma?','Must I declare when I am ready?'],['杠怎么算？','Gàng zěnme suàn?','How are kongs paid?'],['可以一炮多响吗？','Kěyǐ yí pào duō xiǎng ma?','Can one discard give several winners?'],['封顶多少？','Fēngdǐng duōshao?','What is the cap?']].map(([z,p,e])=>`<div><p class="zh">${z}</p><i>${p}</i><p><strong>${e}</strong></p></div>`).join('');
 
 $('src').innerHTML=[['Guobiao: overview and payments','https://mahjongo.com/chinese'],['Guobiao: 2006 rulebook','https://mahjong.dk/hubfs/Mahjong%20documents/MCR/MCR_Rulebook_2006.pdf'],['Guobiao: table of patterns','https://mahjongo.com/zh/chinese/fan'],['Guobiao: 1998 trial rules','https://www.bilibili.com/opus/1193442755832971266'],['Sichuan: rules and play','https://zhuanlan.zhihu.com/p/22612168'],['Sichuan: Mahjong International League brief','https://mahjong-mil.org/wp-content/uploads/2024/08/Brief_Introduction_to_Bloody_Mahjong-1.pdf'],['Sichuan: blood battle and void suit','https://mjlab.app/docs/sichuan'],['Guiyang: catch-the-chicken','https://zhuanlan.zhihu.com/p/681755067'],['Guangdong: chicken-and-common','https://baike.baidu.com/item/%E9%B8%A1%E5%B9%B3%E8%83%A1/107367'],['Guangdong: rules overview','https://m.maigoo.com/goomai/171623.html'],['Hong Kong: scoring','https://en.wikipedia.org/wiki/Hong_Kong_mahjong_scoring_rules'],['Changsha: rules','https://zhuanlan.zhihu.com/p/608786329'],['Wuhan: beginner’s guide','https://zhuanlan.zhihu.com/p/537567818'],['Xiangyang: stuck five-star','http://www.0710yx.com/Documents/Game/kawuxing.aspx'],['Shanghai: rules','https://baike.baidu.com/item/%E4%B8%8A%E6%B5%B7%E9%BA%BB%E5%B0%86/1688864'],['Hangzhou: local rules','https://kknews.cc/zh-sg/news/6ovyxov.html'],['Fuzhou: rules','https://zh.wikipedia.org/zh-cn/%E7%A6%8F%E5%B7%9E%E9%BA%BB%E9%9B%80'],['Beijing: rules','https://zh.wikipedia.org/zh-hans/%E5%8C%97%E4%BA%AC%E9%BA%BB%E5%B0%87'],['Tianjin: rules','https://tjmj.sourceforge.net/rules.html'],['Zhengzhou: rules','https://baike.baidu.com/item/%E9%83%91%E5%B7%9E%E9%BA%BB%E5%B0%86/2197129'],['Shanxi: count-the-pips','https://www.dtgames.cn/gonglue/109.html'],['Xi\'an: rules','https://www.dtgames.cn/gonglue/66.html'],['Harbin: rules','https://baike.baidu.com/item/%E5%93%88%E5%B0%94%E6%BB%A8%E9%BA%BB%E5%B0%86/3862992'],['Singapore: scoring guide','https://singaporemahjongclub.com/scoring-guide'],['Singapore: payments and bao','https://github.com/choonang-lab/singapore-mahjong-tutor/blob/main/docs/singapore-mahjong-rules.md'],['Singapore: law on social gambling','https://mothership.sg/2022/07/social-gambling-singapore-legal'],['Singapore: payout table','https://gambiter.com/mahjong/Singaporean_mahjong_scoring_rules.html'],['Singapore: reference sheet','http://www.mahjongpictureguide.com/pdf/Singaporean-Reference.pdf'],['Shenyang: rules','https://jingyan.baidu.com/article/f25ef25414eeea482d1b8267.html']].map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('');
+
+const link=(h,t,z)=>`<a href="#${h}">${t}<span lang="zh">${z}</span></a>`;
+$('idx').innerHTML=`<div class="ps"><h3>Playstyles</h3><div>${Object.keys(T).map(k=>link('style-'+k,T[k],TZ[k])).join('')}</div></div>`+D.map(([a,g])=>`<div><h3>${a}</h3><div class="ln">${g.map(x=>link(slug(x[0]),x[0].split(',')[0],x[1].split(' ')[0])).join('')}</div></div>`).join('')+`<div><h3>Beyond China</h3><div class="ln">${link('singapore','Singapore','新加坡麻将')}</div></div>`;
+/* a filtered-out game comes back when something links to it */
+const go=()=>{const id=location.hash.slice(1);if(!id)return;if(!$(id)&&U[id])show('');$(id)?.scrollIntoView()};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(!$(id)&&U[id])show('')});
+let moved=false;for(const t of['wheel','touchstart','keydown','pointerdown'])addEventListener(t,()=>moved=true,{once:true,passive:true});
+addEventListener('hashchange',go);go();document.fonts?.ready.then(()=>{if(!moved)go()});
+/* mark the current section in the bar */
+const ls=[...$('links').children];
+const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)for(const l of ls){const on=l.hash=='#'+e.target.id;if(on){l.setAttribute('aria-current','true');$('links').scrollTo({left:l.offsetLeft-$('links').offsetLeft-20})}else l.removeAttribute('aria-current')}},{rootMargin:'-35% 0px -60% 0px'});
+document.querySelectorAll('section[id]').forEach(x=>spy.observe(x));
 }
 </script></body></html>
