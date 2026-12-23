@@ -137,7 +137,7 @@ export const minigames: MiniGame[] = [
     blurb: 'Bring a lander down on the Moon, softly and with fuel to spare.',
     rules: [
       'The lander has a mass of 2000 kg. On the Moon it weighs 2000 kg × 1.6 N/kg = 3200 N. The mass of the fuel it burns is left out.',
-      'The lever sets the thrust of the engine. With thrust below 3200 N the lander falls faster and faster. With thrust above 3200 N it slows down. At exactly 3200 N its speed stays the same.',
+      'The lever sets the thrust of the engine. With thrust below 3200 N the lander falls faster and faster. With thrust above 3200 N it slows down, and if you keep that up it starts to climb. At exactly 3200 N its speed stays the same.',
       'Three landings, from 40 m, 60 m and 80 m. Touch down at 2 m/s or less. A crash scores nothing.',
       'The softer you land and the more fuel you have left, the more points you win: up to 300, 300 and 400.',
     ],

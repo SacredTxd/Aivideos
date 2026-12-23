@@ -24,6 +24,10 @@
 - The name over the way into a part is as wide as its words.
 - Lighter to draw: the campus is sent to the graphics card in tiles, so that only what is in view costs anything; the giant and its cell nucleus have coarser copies for far views; and all station rings together are four draw calls.
 - The Oceanarium: a reef tank, a tunnel under sharks and rays, a hall of whales and a night corner of jellies, with a page for each of the seventeen animals and four posters, on shark fin soup, overfishing, coral reefs and plastic. The water keeper's quest goes behind the reef tank to three stations in the life-support room: clear the water (sand, carbon and living filter), hold its pH through the night, and put back the minerals.
+- The Stargazers' camp: eight stations that open after dark. Round the campfire, conduction, convection and radiation and the science of singing together, with Campfire choir; on the star hill, a telescope to swing across the real sky of Singapore, an orrery to crank, a cloud of gas to squeeze into a star, a sheet of space to stretch, a galaxy to hold together with dark matter, and a zodiac that asks what star signs are worth. Name that constellation is played with real stars.
+- The Infinity Hotel's rooms have things to work: a television whose colours the student mixes from red, green and blue, a fridge whose pump is cranked by hand and which warms the kitchen when its door is left open, and a washing machine to dose and to spin.
+- Phones held upright show the hint of a station as well as its buttons.
+- Corrections from the science reviews of the Oceanarium, the Chinese medicine hall, the Light and sound hall and the Power station. The average speed at the end of Island dash leaves out the penalties, and the second prism says so when some of the colours miss it.
 - Pop-up notes move below a wide banner instead of covering its words.
 
 ## Version 2 (2.0.0, 23 December 2026)

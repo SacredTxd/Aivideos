@@ -49,7 +49,7 @@ export const quests: Quest[] = [
       'Try the loose coils on the bench first. Then throw the two big knife switches and see what you can do for the town.',
     ],
     reminder: ['The long table is out in the switchyard, on the east side of the path between the way in and the turbine hall’s big door.'],
-    thanks: ['The town is bright again. Thank you!', 'A high voltage on the line, and far less power lost as heat on the way.'],
+    thanks: ['The town is bright again. Thank you!', 'A high voltage on the line, and far less power wasted in heating the cables on the way.'],
   },
   {
     id: 'power-circuits',
@@ -111,7 +111,7 @@ export const quests: Quest[] = [
     id: 'power-long-view',
     giver: 'power-engineer',
     title: 'Half and half again',
-    summary: 'Two new benches: trays of coins that decay, and a box of air that keeps its heat.',
+    summary: 'Two new benches: trays of coins that decay, and a model of the air that keeps the ground warm.',
     requires: 'power-wind',
     steps: [
       { text: 'Shake the coins and the dice and find their half-lives, at the bench in the middle of the back wall', kind: 'station', targets: ['power-half-life'] },
@@ -124,7 +124,7 @@ export const quests: Quest[] = [
       'The other is on the left-hand wall, past the circuit wall. It shows how gases in the air keep the ground warm. Hang them up one at a time.',
     ],
     reminder: ['The half-life bench is in the middle of the back wall. The greenhouse bench is on the left-hand wall, past the circuit wall.'],
-    thanks: ['Half of what is left, every time. That is what a half-life means.', 'And the ground stays warm because the gases in the air absorb the infrared radiation that it emits. Thank you for testing both.'],
+    thanks: ['Half of what is left, every time. That is what a half-life means.', 'And the ground stays warm because the gases in the air absorb the infrared radiation that it emits and send part of it back down. Thank you for testing both.'],
   },
   {
     id: 'power-one-day',

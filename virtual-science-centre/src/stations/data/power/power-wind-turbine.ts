@@ -18,9 +18,9 @@ export const station: Station = {
   tryIt: 'Bring the head round until it faces the wind. Then turn the hand wheel to find the best angle for three, two and six blades, and read one turbine’s power in both winds.',
   explain: [
     'Moving air has kinetic energy, and a turbine transfers some of it to the generator. The power in the wind is ½ρAv³, where ρ is the density of air, A the area of the circle that the blades sweep and v the wind speed. With blades 2.0 m long A is 12.57 m². In a wind of 8.0 m/s that is ½ × 1.2 × 12.57 × 8.0³ = 3860 W.',
-    'No turbine can catch all of it. If the blades took all the energy, the air behind them would stop and block the air that comes after it. The most that any turbine can catch is 59 %, which is called the Betz limit. Your best rotor caught 40 %, or 1544 W. Good real turbines catch about 35 to 45 %.',
+    'No turbine can catch all of it. If the blades took all the energy, the air behind them would stop and block the air that comes after it. The most that any turbine can catch is 59 %, which is called the Betz limit. Your best rotor caught 40 %, or 1544 W. Good real turbines catch about 40 to 50 %.',
     'Half the wind speed gave only an eighth of the power: 483 W in the wind at 4.0 m/s. Twice the speed brings twice the mass of air each second, and each kilogram has four times the kinetic energy. So engineers look for windy places and build tall towers. Many small turbines turn themselves into the wind with a tail fin, and large ones use motors.',
-    'The average wind speed in Singapore is only about 2 to 3 m/s. At 2.5 m/s this turbine would catch about 47 W, enough for a few LED lamps. That is the main reason why Singapore relies on solar panels rather than wind turbines. (The blade angles and the share that each rotor catches are model values.)',
+    'The average wind speed in Singapore is only about 2 to 3 m/s. At 2.5 m/s this turbine would catch about 47 W, enough for a few LED lamps. That is the main reason why solar panels suit Singapore better than wind turbines. (The blade angles and the share that each rotor catches are model values.)',
   ],
   diagram: 'power-wind-turbine.svg',
   checks: [

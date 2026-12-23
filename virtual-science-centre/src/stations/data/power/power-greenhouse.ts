@@ -12,7 +12,7 @@ export const station: Station = {
   id: 'power-greenhouse',
   hall: 'power',
   number: 10,
-  title: 'What does carbon dioxide do to the Earth’s heat?',
+  title: 'What does carbon dioxide do to the Earth’s temperature?',
   position: ringOf(ANCHORS['power-greenhouse']),
   syllabus: [
     { subject: 'Physics', code: 'K323', topic: 8, note: 'Thermal processes: emission and absorption of infrared radiation, and what makes a temperature rise, fall or stay constant' },

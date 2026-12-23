@@ -12,8 +12,8 @@ describe('greenhouse: the energy balance', () => {
     expect(outgoing(settles(0), 0)).toBeCloseTo(240, 6);
   });
   it('six molecules give about 15 °C and a seventh makes it warmer', () => {
-    expect(settles(6)).toBeGreaterThan(14.5);
-    expect(settles(6)).toBeLessThan(16.5);
+    expect(Math.round(settles(6))).toBe(15);
+    expect(Math.round(settles(7))).toBe(24);
     expect(settles(7)).toBeGreaterThan(settles(6) + 5);
     // of the numbers on the tray only six gives an answer in the wanted range
     for (let n = 0; n <= GH.most; n++) expect(settles(n) >= GH.want[0] && settles(n) <= GH.want[1]).toBe(n === 6);

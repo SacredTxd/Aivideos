@@ -85,6 +85,8 @@ export class DashModel {
   finished = false;
   /** seconds on the way, penalties included */
   time = 0;
+  /** seconds spent running, without the penalties */
+  taken = 0;
   /** metres run, over the ground */
   run = 0;
   /** hurdles that were touched, by gate number */
@@ -104,6 +106,7 @@ export class DashModel {
     if (this.over) return;
     this.timeLeft = Math.max(0, this.timeLeft - dt);
     this.time += dt;
+    this.taken += dt;
     const from = this.last;
     this.last = { x, y, z };
     if (from) {

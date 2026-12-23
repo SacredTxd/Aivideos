@@ -50,6 +50,23 @@ export const quests: Quest[] = [
     thanks: ['The medium one, then. I will remember that other guests may choose differently, and keep all three.', 'Thank you! I hope you sleep well tonight.'],
   },
   {
+    id: 'hotel-room-service',
+    giver: 'hotel-manager',
+    title: 'Room service',
+    summary: 'Guests ask about the television, the warm pantry and the damp towels. Try all three machines for Mr Raj.',
+    steps: [
+      { text: 'Try the television in the lounge, the fridge in the pantry and the washing machine in the laundry', kind: 'station', targets: ['hotel-tv', 'hotel-fridge', 'hotel-washing-machine'] },
+      { text: 'Tell Mr Raj what you found out', kind: 'talk', targets: ['hotel-manager'] },
+    ],
+    offer: [
+      'Three guests rang before breakfast. One wants to know how the television makes yellow. One left the fridge open to cool the pantry, and now it feels warmer. One says that the towels are damp.',
+      'I have no answers for them. The television is in the lounge on the south side. The pantry and the laundry are at the back, past the staircase.',
+      'Could you try all three and tell me what to say?',
+    ],
+    reminder: ['The television is in the lounge on the south side. The fridge is in the pantry and the washing machine is in the laundry, both past the staircase.'],
+    thanks: ['Red and green for yellow, keep the fridge shut, and 1200 for the towels. I will write that on a card for the desk.', 'Thank you. The guests will be pleased.'],
+  },
+  {
     id: 'hotel-first-night',
     giver: 'hotel-manager',
     title: 'The first night',
@@ -65,5 +82,8 @@ export const quests: Quest[] = [
   },
 ];
 
-export const badges: Badge[] = [{ id: 'hotel-sound-sleeper', title: 'Sound sleeper', text: 'Sleep in your own room at the hotel, and say good morning to Mr Raj.' }];
+export const badges: Badge[] = [
+  { id: 'hotel-sound-sleeper', title: 'Sound sleeper', text: 'Sleep in your own room at the hotel, and say good morning to Mr Raj.' },
+  { id: 'hotel-five-stars', title: 'Five stars', text: 'Stamp all five stations of the Infinity Hotel.', stations: ['hotel-hilbert', 'hotel-bed', 'hotel-tv', 'hotel-fridge', 'hotel-washing-machine'] },
+];
 export const minigames: MiniGame[] = [];

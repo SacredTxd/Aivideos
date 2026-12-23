@@ -15,7 +15,7 @@ export const characters: Character[] = [
   },
   {
     id: 'aqua-spotter',
-    name: 'Priya',
+    name: 'Hana',
     role: 'Junior volunteer',
     idle: [
       'I come here every Saturday. The shoal in the ocean tank never does the same thing twice.',
@@ -94,7 +94,7 @@ export const quests: Quest[] = [
       'The place to find out is in the life-support room, in the middle, right after the filter.',
     ],
     reminder: ['The pH bench is in the middle of the life-support room, after the filter column. Step into the glowing ring in front of it.'],
-    thanks: ['So the living things in the tank did it themselves. They give off carbon dioxide all night, and in the dark the algae do not take it in.', 'I will keep the air running at night from now on. Two gauges are green. One is left, and that one is for the corals. Come and ask me.'],
+    thanks: ['So the living things in the tank did it themselves. They give off carbon dioxide day and night, and in the dark the algae do not take it in.', 'I will keep the air running at night from now on. Two gauges are green. One is left, and that one is for the corals. Come and ask me.'],
   },
   {
     id: 'aqua-keeper-minerals',
@@ -140,7 +140,7 @@ export const quests: Quest[] = [
     id: 'aqua-fish-finder',
     giver: 'aqua-spotter',
     title: 'Fish finder',
-    summary: 'Priya keeps a spotting list. Find six animals in the oceanarium and take a closer look at each.',
+    summary: 'Hana keeps a spotting list. Find six animals in the oceanarium and take a closer look at each.',
     badge: 'fish-finder',
     steps: [
       {
@@ -148,10 +148,10 @@ export const quests: Quest[] = [
         kind: 'visit',
         targets: ['aqua-see-clownfish', 'aqua-see-turtle', 'aqua-see-seahorse', 'aqua-see-manta', 'aqua-see-crystal-jelly', 'aqua-see-humpback'],
       },
-      { text: 'Tell Priya in the entrance hall what you found', kind: 'talk', targets: ['aqua-spotter'] },
+      { text: 'Tell Hana in the entrance hall what you found', kind: 'talk', targets: ['aqua-spotter'] },
     ],
     offer: [
-      'Hi, I am Priya. I help out here at weekends, and I keep a spotting list. Want to do today’s list with me?',
+      'Hi, I am Hana. I help out here at weekends, and I keep a spotting list. Want to do today’s list with me?',
       'Six animals: a clown anemonefish, a green turtle, a spotted seahorse, a reef manta ray, a crystal jelly and a humpback whale.',
       'Press the sign beside the glass, or tap the animal itself. Its page tells you what to look for. They are not all in one room, so you will see the whole place on the way.',
     ],
@@ -165,12 +165,12 @@ export const quests: Quest[] = [
     id: 'aqua-posters',
     giver: 'aqua-spotter',
     title: 'What the walls say',
-    summary: 'Four posters in the entrance hall are about the sea, and what people do to it. Priya wants to know what you think.',
+    summary: 'Four posters in the entrance hall are about the sea, and what people do to it. Hana wants to know what you think.',
     requires: 'aqua-fish-finder',
     badge: 'friend-of-the-sea',
     steps: [
       { text: 'Read the four posters in the entrance hall', kind: 'visit', targets: ['aqua-poster-fin', 'aqua-poster-web', 'aqua-poster-threats', 'aqua-poster-class'] },
-      { text: 'Talk to Priya about them', kind: 'talk', targets: ['aqua-spotter'] },
+      { text: 'Talk to Hana about them', kind: 'talk', targets: ['aqua-spotter'] },
     ],
     offer: [
       'You have met the animals now. The posters in this room are about the rest of the story.',

@@ -77,7 +77,7 @@ export const POINTS: ChartPoint[] = [
     use: 'Fevers and a sore elbow.',
   },
   {
-    code: 'LI20', channel: 'LI', zh: '迎香', pinyin: 'Yíngxiāng', name: 'Yingxiang', region: 'head', at: { on: 'front', x: 1.5, y: 6.75 }, label: 'r',
+    code: 'LI20', channel: 'LI', zh: '迎香', pinyin: 'Yíngxiāng', name: 'Yingxiang', region: 'head', at: { on: 'front', x: 1.3, y: 6.75 }, label: 'r',
     where: 'In the fold beside the nose, level with the middle of the nostril\'s edge.',
     use: 'A blocked nose and nosebleeds. The name means welcome fragrance.',
   },
@@ -85,8 +85,8 @@ export const POINTS: ChartPoint[] = [
     code: 'ST25', channel: 'ST', zh: '天枢', pinyin: 'Tiānshū', name: 'Tianshu', region: 'trunk', at: { on: 'front', x: 2, y: 29.6 }, label: 'r',
     where: 'On the belly, 2 cun to the side of the navel.',
     use: 'Constipation and diarrhoea.',
-    trials: 'For irritable bowel syndrome, trials that used points like this one found real needles no better than sham needles.',
-    source: 'Trials: Cochrane review 2012, irritable bowel syndrome',
+    trials: 'The trials disagree. For irritable bowel syndrome, a review in 2012 found real needles no better than sham needles. One in 2026 found them better, but its trials differed a lot from each other. In one large trial on severe constipation, needles with a weak electric current at this and other points helped more patients than sham needles did.',
+    source: 'Trials: Cochrane review 2012 and Gastroenterology 2026, irritable bowel syndrome · Liu and others, Annals of Internal Medicine 2016, constipation',
   },
   {
     code: 'ST36', channel: 'ST', zh: '足三里', pinyin: 'Zúsānlǐ', name: 'Zusanli', region: 'leg', at: { on: 'front', x: 5.25, y: 57.9 }, label: 'r',
@@ -128,6 +128,8 @@ export const POINTS: ChartPoint[] = [
     code: 'KI1', channel: 'KI', zh: '涌泉', pinyin: 'Yǒngquán', name: 'Yongquan', region: 'foot', at: { on: 'sole', x: 0.1, y: 4.9 }, label: 'r',
     where: 'On the sole, a third of the way from the toes to the heel, in the hollow that forms when the toes curl.',
     use: 'Bringing round somebody who has fainted. The name means gushing spring.',
+    trials: 'Not certain, so do not rely on it. If somebody collapses and does not wake up, call 995 for an ambulance.',
+    source: 'Emergency number: Singapore Civil Defence Force',
   },
   {
     code: 'KI3', channel: 'KI', zh: '太溪', pinyin: 'Tàixī', name: 'Taixi', region: 'foot', at: { on: 'inner', x: 1.05, y: 0.35 }, label: 'r',
@@ -196,6 +198,8 @@ export const POINTS: ChartPoint[] = [
     code: 'CV17', channel: 'CV', zh: '膻中', pinyin: 'Dànzhōng', name: 'Danzhong', region: 'trunk', at: { on: 'front', x: 0, y: 18.9 }, label: 'r',
     where: 'On the midline of the chest, level with the fourth space between the ribs.',
     use: 'A tight chest and coughs.',
+    trials: 'Not certain, so do not rely on it. A tight chest or trouble breathing can be an emergency: call 995 for an ambulance.',
+    source: 'Emergency number: Singapore Civil Defence Force',
   },
 ];
 

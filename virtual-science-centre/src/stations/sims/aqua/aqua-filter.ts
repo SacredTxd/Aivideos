@@ -347,7 +347,7 @@ export function createSim(ctx: SimContext): StationSim {
         const names = w.lost.map((m) => MEDIUM_NAME[m].toLowerCase()).join(' and ');
         message = `${names[0].toUpperCase()}${names.slice(1)} washed away: the grains went through the holes in the plate. Shut the valve, put gravel in first and pack again.`;
         ctx.sound('wrong');
-      } else if (w.turned) message = 'The first wash lifted the grains. The heavier sand sank below the lighter carbon.';
+      } else if (w.turned) message = 'The first wash lifted the grains. The denser sand sank below the less dense carbon.';
     }
     if (e.through) ctx.sound('splash');
   };

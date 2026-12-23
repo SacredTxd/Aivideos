@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-labelledby="htv-t htv-d" font-family="Hanken Grotesk, sans-serif" font-size="16">
+  <title id="htv-t">The lamps in a yellow part of the screen, how red, green and blue light mix, and where infrared lies</title>
+  <desc id="htv-d">Enlarged pixels of the yellow sun have their red and green lamps lit and their blue lamps off. Red and green light make yellow, red and blue make magenta, green and blue make cyan, and all three make white. Infrared lies next to red light in the electromagnetic spectrum, at a longer wavelength.</desc>
+  <defs>
+    <clipPath id="htv-cr"><circle cx="478" cy="104" r="62"/></clipPath>
+    <clipPath id="htv-cg"><circle cx="440" cy="168" r="62"/></clipPath>
+    <clipPath id="htv-lens"><circle cx="196" cy="140" r="84"/></clipPath>
+    <linearGradient id="htv-vis"><stop offset="0" stop-color="#e02020"/><stop offset="0.2" stop-color="#f08a1c"/><stop offset="0.35" stop-color="#f2dc2a"/><stop offset="0.52" stop-color="#2fb84a"/><stop offset="0.75" stop-color="#2a6be0"/><stop offset="1" stop-color="#7a3bc8"/></linearGradient>
+  </defs>
+  <rect width="640" height="380" rx="12" fill="#f7f3ea"/>
+  <!-- the screen and the lens -->
+  <text x="20" y="34" font-weight="700" fill="#2a2030">The yellow sun, enlarged</text>
+  <rect x="20" y="102" width="96" height="66" rx="6" fill="#17181f"/>
+  <rect x="26" y="108" width="84" height="54" fill="#0a3a99"/>
+  <circle cx="52" cy="130" r="13" fill="#fff000"/>
+  <path d="M52 117 L176 58 M52 143 L172 220" stroke="#2a2030" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+  <g clip-path="url(#htv-lens)">
+    <rect x="110" y="54" width="172" height="172" fill="#101118"/>
+    <g id="htv-px">
+      <g fill="#ff3322"><rect x="113" y="60" width="13" height="48" rx="3"/><rect x="169" y="60" width="13" height="48" rx="3"/><rect x="225" y="60" width="13" height="48" rx="3"/><rect x="113" y="116" width="13" height="48" rx="3"/><rect x="169" y="116" width="13" height="48" rx="3"/><rect x="225" y="116" width="13" height="48" rx="3"/><rect x="113" y="172" width="13" height="48" rx="3"/><rect x="169" y="172" width="13" height="48" rx="3"/><rect x="225" y="172" width="13" height="48" rx="3"/></g>
+      <g fill="#22d94a"><rect x="131" y="60" width="13" height="48" rx="3"/><rect x="187" y="60" width="13" height="48" rx="3"/><rect x="243" y="60" width="13" height="48" rx="3"/><rect x="131" y="116" width="13" height="48" rx="3"/><rect x="187" y="116" width="13" height="48" rx="3"/><rect x="243" y="116" width="13" height="48" rx="3"/><rect x="131" y="172" width="13" height="48" rx="3"/><rect x="187" y="172" width="13" height="48" rx="3"/><rect x="243" y="172" width="13" height="48" rx="3"/></g>
+      <g fill="#1c2342" stroke="#3b4a86" stroke-width="1"><rect x="149" y="60" width="13" height="48" rx="3"/><rect x="205" y="60" width="13" height="48" rx="3"/><rect x="261" y="60" width="13" height="48" rx="3"/><rect x="149" y="116" width="13" height="48" rx="3"/><rect x="205" y="116" width="13" height="48" rx="3"/><rect x="261" y="116" width="13" height="48" rx="3"/><rect x="149" y="172" width="13" height="48" rx="3"/><rect x="205" y="172" width="13" height="48" rx="3"/><rect x="261" y="172" width="13" height="48" rx="3"/></g>
+    </g>
+  </g>
+  <circle cx="196" cy="140" r="84" fill="none" stroke="#b98a2f" stroke-width="8"/>
+  <text x="196" y="252" text-anchor="middle" fill="#2a2030">red on, green on, blue off</text>
+  <!-- light that adds up -->
+  <text x="378" y="34" font-weight="700" fill="#2a2030">Light adds up</text>
+  <circle cx="478" cy="104" r="62" fill="#ff2a1f"/>
+  <circle cx="440" cy="168" r="62" fill="#22d94a"/>
+  <circle cx="516" cy="168" r="62" fill="#2a55ff"/>
+  <g clip-path="url(#htv-cr)"><circle cx="440" cy="168" r="62" fill="#ffe81f"/><circle cx="516" cy="168" r="62" fill="#ff3cf0"/></g>
+  <g clip-path="url(#htv-cg)"><circle cx="516" cy="168" r="62" fill="#29e6ee"/><g clip-path="url(#htv-cr)"><circle cx="516" cy="168" r="62" fill="#ffffff"/></g></g>
+  <g font-weight="700" fill="#2a2030"><text x="546" y="84">red</text><text x="372" y="222" text-anchor="middle">green</text><text x="590" y="222" text-anchor="middle">blue</text></g>
+  <g fill="#2a2030"><text x="366" y="118" text-anchor="middle">yellow</text><text x="592" y="122" text-anchor="middle">magenta</text><text x="478" y="252" text-anchor="middle">cyan</text></g>
+  <g stroke="#2a2030" stroke-width="1.5"><path d="M392 116 L444 126"/><path d="M558 120 L512 128"/><path d="M478 238 L478 200"/></g>
+  <!-- the spectrum -->
+  <text x="20" y="292" font-weight="700" fill="#2a2030">Beside red light, but unseen</text>
+  <rect x="20" y="304" width="270" height="30" fill="#8c2b2b"/>
+  <rect x="290" y="304" width="200" height="30" fill="url(#htv-vis)"/>
+  <rect x="490" y="304" width="130" height="30" fill="#5b2a78"/>
+  <g fill="#ffffff" font-weight="700" text-anchor="middle"><text x="110" y="325">infrared</text><text x="555" y="325">ultraviolet</text></g>
+  <text x="390" y="325" text-anchor="middle" font-weight="700" fill="#101118">visible light</text>
+  <path d="M214 300 V338" stroke="#ffd34d" stroke-width="4"/>
+  <text x="214" y="358" text-anchor="middle" fill="#2a2030">remote, about 940 nm</text>
+  <text x="620" y="358" text-anchor="end" fill="#2a2030">shorter wavelength →</text>
+</svg>

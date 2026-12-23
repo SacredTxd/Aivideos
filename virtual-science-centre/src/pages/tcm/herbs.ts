@@ -34,7 +34,7 @@ export const HERBS: Herb[] = [
     id: 'ginseng', name: 'Ginseng', zh: '人参', pinyin: 'rén shēn', latin: 'Panax ginseng', part: 'dried root',
     tradition: 'Used to restore qi, the body\'s vital energy in this tradition, in people who are weak or worn out.',
     science: 'Trials have not shown that it improves performance in sport. Results on blood sugar disagree with each other.',
-    care: 'Trouble sleeping is the most common side effect. Studies disagree on whether it changes how the blood thinner warfarin works.',
+    care: 'Trouble sleeping is the most common side effect. Studies disagree on whether it changes how the blood thinner warfarin works. It may lower blood sugar too far in people who take medicine for diabetes. Some experts advise against it for children and for women who are pregnant or breastfeeding.',
     source: 'US National Center for Complementary and Integrative Health (NCCIH), Asian ginseng',
   },
   {
@@ -55,7 +55,7 @@ export const HERBS: Herb[] = [
     id: 'danggui', name: 'Dang gui', zh: '当归', pinyin: 'dāng guī', latin: 'Angelica sinensis', part: 'dried root, sliced',
     tradition: 'The best-known herb for "nourishing the blood", often used for period problems and cooked in soups.',
     science: 'In a trial with 71 women over 24 weeks, it did no better than a dummy capsule against the symptoms of menopause. Good trials of its other uses are few.',
-    care: 'It raises the risk of bleeding with blood thinners such as warfarin.',
+    care: 'It raises the risk of bleeding with blood thinners such as warfarin. Women who are pregnant or breastfeeding should avoid it.',
     source: 'Hirata and others, Fertility and Sterility 1997 · Memorial Sloan Kettering Cancer Center (MSKCC), Dong quai',
   },
   {
@@ -69,7 +69,7 @@ export const HERBS: Herb[] = [
     id: 'liquorice', name: 'Liquorice root', short: 'Liquorice', zh: '甘草', pinyin: 'gān cǎo', latin: 'Glycyrrhiza uralensis', part: 'dried root, sliced',
     tradition: 'Goes into almost half of all recipes, to bring the other herbs into harmony and soften their taste. Also used for coughs and sore throats.',
     science: 'Its sweetness comes from glycyrrhizin, which is many times sweeter than sugar. There is not enough evidence that it treats any illness.',
-    care: 'Eating a lot for weeks can raise blood pressure and lower the potassium in the blood, which can upset the heartbeat.',
+    care: 'Eating a lot for weeks can raise blood pressure and lower the potassium in the blood, which can upset the heartbeat. People with high blood pressure, heart or kidney problems, and pregnant women, should avoid it.',
     source: 'NCCIH, Licorice root · Wang and others, Journal of Ethnopharmacology 2013',
   },
   {
@@ -87,26 +87,28 @@ export const HERBS: Herb[] = [
   {
     id: 'reishi', name: 'Reishi', zh: '灵芝', pinyin: 'líng zhī', latin: 'Ganoderma lucidum', part: 'cap and stalk of a fungus',
     tradition: 'A sign of good fortune and long life in old Chinese stories. Used to calm the mind.',
-    science: 'Not a plant but a fungus that grows on wood. A review of trials found no good evidence that it lowers the risk of heart disease, and too little evidence to use it as a main treatment for cancer.',
-    source: 'Cochrane reviews of 2015 and 2016, Ganoderma lucidum',
+    science: 'Not a plant but a fungus that grows on wood. One review of trials found no good evidence that it lowers blood sugar, blood pressure or cholesterol in people with type 2 diabetes. Another found too little evidence to use it as a main treatment for cancer.',
+    care: 'It can raise the risk of bleeding with blood thinners, and there are reports of liver damage from the powder.',
+    source: 'Cochrane reviews of 2015 and 2016, Ganoderma lucidum · MSKCC, Reishi mushroom',
   },
   {
     id: 'honeysuckle', name: 'Honeysuckle', zh: '金银花', pinyin: 'jīn yín huā', latin: 'Lonicera japonica', part: 'dried flower buds',
     tradition: 'Used to "clear heat" in fevers and sore throats.',
-    science: 'Its name means gold and silver flower, because the flowers open white and turn yellow. The trials with people have been small, so its effects are still uncertain.',
+    science: 'Its Chinese name means gold and silver flower, because the flowers open white and turn yellow. The trials with people have been small, so its effects are still uncertain.',
     source: 'National Parks Board (NParks) Flora and Fauna Web · Frontiers in Pharmacology 2021',
   },
   {
     id: 'qinghao', name: 'Sweet wormwood', zh: '青蒿', pinyin: 'qīng hāo', latin: 'Artemisia annua', part: 'dried stems and leaves',
     tradition: 'In the 4th century Ge Hong wrote down a recipe for fevers: soak a handful in water, wring it out and drink the juice.',
     science: 'That line gave Tu Youyou the idea of extracting it without high heat. Her team found artemisinin, now a key part of the medicines against malaria. She shared the Nobel Prize in 2015.',
-    care: 'The tea does not cure malaria. The World Health Organization advises against it, because the dose is too low.',
+    care: 'The tea is not a cure for malaria. The World Health Organization advises against it, because its dose is often too low to kill all the parasites, and that can also help them to become resistant.',
     source: 'Nobel Prize 2015 · World Health Organization 2019, Non-pharmaceutical forms of Artemisia',
   },
   {
     id: 'cordyceps', name: 'Cordyceps', zh: '冬虫夏草', pinyin: 'dōng chóng xià cǎo', latin: 'Ophiocordyceps sinensis', part: 'the fungus and the caterpillar it grew in',
-    tradition: 'The name means winter worm, summer grass. Used to strengthen the lungs and kidneys.',
+    tradition: 'The Chinese name means winter worm, summer grass. Used to strengthen the lungs and kidneys.',
     science: 'A fungus that grows out of a moth caterpillar in the soil of the high Himalaya and Tibet. There is not enough evidence that it treats any illness. So many are dug up that the species is listed as vulnerable.',
+    care: 'It may add to the effect of blood thinners and of medicines for diabetes.',
     source: 'IUCN Red List 2020 · MSKCC, Cordyceps',
   },
   {
@@ -159,7 +161,7 @@ export const KITCHEN: KitchenHerb[] = [
   {
     id: 'coriander', name: 'Coriander', latin: 'Coriandrum sativum', part: 'leaves, stems, roots and seeds',
     kitchen: 'Scattered over porridge, soups and satay beef.',
-    science: 'To some people it tastes of soap. Part of the reason is in their genes, near a gene for a smell receptor.',
+    science: 'To some people it tastes of soap. A small part of the reason is in their genes, near a gene for a smell receptor.',
     source: 'Eriksson and others, Flavour 2012, with 14 604 people',
   },
   {
@@ -171,7 +173,7 @@ export const KITCHEN: KitchenHerb[] = [
   {
     id: 'ginger', name: 'Ginger', latin: 'Zingiber officinale', part: 'rhizome, a stem that grows underground',
     kitchen: 'Steamed fish, chicken rice and ginger tea.',
-    science: 'Drying or heating changes its hot-tasting gingerol into shogaol. That is why dried ginger tastes different from fresh ginger.',
+    science: 'Drying or heating changes its hot-tasting gingerol into shogaol. That is one reason why dried ginger tastes different from fresh ginger.',
     source: 'Review of gingerols and shogaols, 2018',
   },
   {

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 292" role="img" aria-labelledby="bang-t bang-d" font-family="inherit" font-size="12.5">
+  <title id="bang-t">Space expands, galaxies recede and light is stretched</title>
+  <desc id="bang-d">Left: a small square of space with our galaxy and three others close together, and a short light wave. Right: the same square, larger, today. The galaxies are the same size but farther apart, and the light wave is longer and redder. Below: a graph of speed against distance is a straight line through the origin, with 2100 kilometres per second at 100 million light years, 4100 at 200 and 6200 at 300.</desc>
+  <defs>
+    <marker id="bang-k" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+    <g id="bang-g"><circle r="2.6" fill="#fff0c8"/><path d="M2 -1C7 -4 8 3 3 6M-2 1C-7 4 -8 -3 -3 -6" fill="none" stroke="#cfe0ff" stroke-width="2" stroke-linecap="round"/></g>
+  </defs>
+  <text x="66" y="16" text-anchor="middle" fill="#14213a">long ago</text>
+  <text x="268" y="16" text-anchor="middle" fill="#14213a">today</text>
+  <!-- the sheet, 60 % of its size -->
+  <g transform="translate(12 40)">
+    <rect width="108" height="78" fill="#14213a"/>
+    <path d="M27 0V78M54 0V78M81 0V78M0 19.5H108M0 39H108M0 58.5H108" stroke="#4d6b94" stroke-width="1"/>
+    <use href="#bang-g" x="27" y="26"/><use href="#bang-g" x="54" y="18"/><use href="#bang-g" x="72" y="38"/><use href="#bang-g" x="96" y="14"/>
+    <path d="M6 66q4 -12 8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0" fill="none" stroke="#a884ff" stroke-width="2.2"/>
+  </g>
+  <path d="M130 78H164" stroke="#14213a" stroke-width="2.4" marker-end="url(#bang-k)"/>
+  <!-- today -->
+  <g transform="translate(178 24)">
+    <rect width="180" height="130" fill="#14213a"/>
+    <path d="M45 0V130M90 0V130M135 0V130M0 32.5H180M0 65H180M0 97.5H180" stroke="#4d6b94" stroke-width="1"/>
+    <use href="#bang-g" x="45" y="43.3"/><use href="#bang-g" x="90" y="30"/><use href="#bang-g" x="120" y="63.3"/><use href="#bang-g" x="160" y="23.3"/>
+    <path d="M10 110q6.67 -12 13.33 0t13.33 0t13.33 0t13.33 0t13.33 0t13.33 0t13.33 0t13.33 0t13.33 0t13.33 0t13.33 0t13.33 0" fill="none" stroke="#ff6a4a" stroke-width="2.2"/>
+  </g>
+  <text x="66" y="136" text-anchor="middle" fill="#14213a">light: violet,</text>
+  <text x="66" y="150" text-anchor="middle" fill="#14213a">420 nm</text>
+  <text x="268" y="170" text-anchor="middle" fill="#14213a">the same light: red, 700 nm</text>
+  <path d="M8 180H372" stroke="#c9c2b2" stroke-width="1"/>
+
+  <!-- Hubble's law: x = 150 + 0.55 d, y = 268 - 0.0119 v -->
+  <path d="M150 192V268H352" fill="none" stroke="#14213a" stroke-width="1.8"/>
+  <path d="M150 268L343 191.8" stroke="#c8452a" stroke-width="2.2"/>
+  <g fill="#c8452a"><circle cx="205" cy="243.4" r="4"/><circle cx="260" cy="218.8" r="4"/><circle cx="315" cy="194.2" r="4"/></g>
+  <g fill="#14213a">
+    <text x="205" y="283" text-anchor="middle">100</text><text x="260" y="283" text-anchor="middle">200</text><text x="315" y="283" text-anchor="middle">300</text>
+    <text x="212" y="256">2100 km/s</text><text x="267" y="231">4100 km/s</text><text x="306" y="214">6200 km/s</text>
+    <text x="12" y="204">Hubble’s law:</text>
+    <text x="12" y="220">twice as far,</text>
+    <text x="12" y="236">twice as fast</text>
+    <text x="142" y="204" text-anchor="end">speed</text>
+    <text x="142" y="274" text-anchor="end">distance in million</text>
+    <text x="142" y="287" text-anchor="end">light years</text>
+  </g>
+</svg>

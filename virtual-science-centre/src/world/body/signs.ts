@@ -47,7 +47,7 @@ export const INSIDE: Sign[] = [
   { b: 4.15, v: 49.6, yaw: S, up: 2.45, title: 'Salivary glands', text: 'Make saliva. A duct carries it into the mouth.', colour: FOOD, w: 2.0, h: 0.86 },
   { b: 4.75, v: 55.6, yaw: S, title: 'Oesophagus  ↑', text: 'Pushes food to the stomach by peristalsis.', colour: FOOD, back: { title: 'Oesophagus', text: 'Pushes food to the stomach by peristalsis.' } },
   { b: -4.75, v: 55.6, yaw: S, title: '↑  Windpipe (trachea)', text: 'Carries air to and from the lungs. Rings of cartilage keep it open.', colour: AIR, back: { title: 'Windpipe (trachea)', text: 'Carries air to and from the lungs. Rings of cartilage keep it open.' } },
-  { b: 0, v: 55.75, yaw: S, up: 2.55, title: 'Epiglottis', text: 'Covers the opening of the trachea during swallowing.', colour: NOTE, w: 1.75, h: 0.86 },
+  { b: 0, v: 55.75, yaw: S, up: 2.55, title: 'Epiglottis', text: 'Covers the opening of the trachea during swallowing. In a real body the oesophagus lies behind the trachea, not beside it.', colour: NOTE, w: 1.75, h: 1.2 },
   { b: 11.75, v: 83.25, y: UPPER, up: OVER, yaw: WEST, title: 'Stomach', text: 'Its muscular wall churns food. Gastric juice holds hydrochloric acid and protease.', colour: FOOD, w: 2.6, h: 1.1 },
   { b: -7.95, v: 84.2, y: UPPER, up: 3.25, yaw: E, title: 'Small intestine: duodenum', text: 'Bile and pancreatic juice arrive here. Enzymes finish digesting the food.', colour: FOOD, w: 2.6 },
   { b: -9.6, v: 82.0, y: UPPER, up: 2.6, yaw: E, title: 'Liver', text: 'Makes bile, which emulsifies fats.', colour: FOOD, w: 2.0, h: 0.82, foot: 3.9 },

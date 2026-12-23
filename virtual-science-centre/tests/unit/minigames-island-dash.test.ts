@@ -63,6 +63,9 @@ describe('museum dash: the score', () => {
     expect(clean.touched.length).toBe(0);
     expect(rough.touched.length).toBe(hurdles);
     expect(rough.timeLeft).toBeCloseTo(clean.timeLeft - hurdles * DASH.penalty, 6);
+    // the penalties are not time spent running, so the average speed is the same
+    expect(rough.time).toBeCloseTo(rough.taken + hurdles * DASH.penalty, 6);
+    expect(rough.run / rough.taken).toBeCloseTo(clean.run / clean.taken, 1);
   });
   it('adds 20 for a gate and 5 for every second left', () => {
     const m = race(RUN, true, 1);

@@ -399,7 +399,7 @@ export function createSim(ctx: SimContext): StationSim {
         const guess = model.verdict;
         if (model.shakes === 0) return 'Take hold of the yellow grip on the tray and shake it from side to side.';
         if (model.shakes === 1 && guess) return `Of your five marked coins, ${guess.right === 0 ? 'none' : guess.right} decayed: ${guess.right === 2 || guess.right === 3 ? 'about what luck gives' : 'that is luck, not skill'}. Yet of all 200, close to half went. Shake again.`;
-        if (!model.ready('coins')) return `About half of the coins that were left went, but not exactly half. Shake again: ${HL.need.coins - model.shakes === 1 ? 'one more point' : `${HL.need.coins - model.shakes} more points`} to plot.`;
+        if (!model.ready('coins')) return `About half of the coins that were left went, and seldom exactly half. Shake again: ${HL.need.coins - model.shakes === 1 ? 'one more point' : `${HL.need.coins - model.shakes} more points`} to plot.`;
         return 'About half went at every shake, so the half-life of the coins is one shake. The thick line is the average. Now press the cup of dice: each die has a chance of only 1 in 6.';
       }
       if (!model.coinsDone) return 'Finish the coins first: press their cup to put them back.';

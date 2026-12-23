@@ -211,14 +211,14 @@ export const create: MiniFactory = (ctx) => {
         score: model.score,
         round: Math.min(model.next + 1, GATES.length),
         task: model.finished
-          ? `Average speed = distance ÷ time = ${Math.round(model.run)} m ÷ ${model.time.toFixed(1)} s = ${(model.run / model.time).toFixed(1)} m/s`
+          ? `Average speed = distance ÷ time = ${Math.round(model.run)} m ÷ ${model.taken.toFixed(1)} s = ${(model.run / model.taken).toFixed(1)} m/s`
           : model.over
             ? 'Time is up.'
             : `Next: ${WHERE[model.next]}.`,
         readout: [],
         controls: [],
         labels: model.over ? [] : [{ id: 'gate', position: label.set(g.x, g.kind === 'arch' ? 3.35 : 2.4, g.z), text: last ? 'Finish' : g.kind === 'arch' ? `Gate ${model.next + 1}` : `Gate ${model.next + 1}: jump`, sub: `${Math.round(far)} m` }],
-        flash: model.finished ? { tone: 'right', text: `Finished in ${model.time.toFixed(1)} s. ${model.score} points` } : flash,
+        flash: model.finished ? { tone: 'right', text: `Finished in ${model.time.toFixed(1)} s${model.touched.length ? ', penalties included' : ''}. ${model.score} points` } : flash,
       };
     },
     get over() {

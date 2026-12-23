@@ -26,14 +26,14 @@ async function walk(page: Page, x: number, z: number, near = 0.6): Promise<void>
 /** each leg: a name, the spots to walk through, and the part it must end in (null for the campus and the concourse) */
 const WAY: { name: string; via: [number, number][]; hall: string | null }[] = [
   { name: 'into the hotel', via: [[70, 47], [82, 47], [96, 47]], hall: 'hotel' },
-  { name: 'back to the plaza', via: [[82, 47], [70, 47]], hall: 'gate' },
+  { name: 'back to the plaza', via: [[88, 43.8], [81, 43.8], [78, 47], [70, 47]], hall: 'gate' },
   { name: 'into the camp', via: [[69, 60], [69, 69], [69, 74]], hall: 'camp' },
   { name: 'back to the plaza once more', via: [[69, 69], [69, 58]], hall: 'gate' },
   { name: 'under the arch and out to the campus', via: [[50, 43], [43, 32.6], [34, 32.2]], hall: null },
   { name: 'up to the promenade', via: [[34, 1], [0, 1]], hall: null },
-  { name: 'through the front door of the main building', via: [[0, -8], [3, -16], [3, -22]], hall: 'main' },
-  { name: 'out of its back door to the concourse', via: [[3, -28], [0, -35.5]], hall: null },
-  { name: 'and back through it', via: [[3, -28], [3, -16], [0, 1]], hall: null },
+  { name: 'through the front door of the main building', via: [[5, -3], [5.2, -10], [2, -16], [2, -22]], hall: 'main' },
+  { name: 'out of its back door to the concourse', via: [[2, -28.6], [0, -35.5]], hall: null },
+  { name: 'and back through it', via: [[2, -28.6], [2, -16], [5.2, -10], [5, -3], [0, 1]], hall: null },
   { name: 'to the dock', via: [[-34, 1], [-47, 1]], hall: 'ocean' },
   { name: 'along the quay to the oceanarium', via: [[-51.2, 28], [-51.2, 38], [-51.2, 50]], hall: 'aqua' },
 ];
@@ -107,9 +107,12 @@ test('a dive that goes too deep ends the game, and the visit starts again at the
   await step(page, 0.3);
   await expect(page.locator('[data-test=dive-out]')).toBeAttached();
   await page.keyboard.press('Enter');
+  // out along the seabed, over the edge, and on down
+  await page.keyboard.down('ArrowRight');
   await page.keyboard.down('ArrowDown');
   const again = page.locator('[data-test=dive-again]');
   await expect(again).toBeVisible({ timeout: 200_000 });
+  await page.keyboard.up('ArrowRight');
   await page.keyboard.up('ArrowDown');
   await again.click();
   await step(page, 1);

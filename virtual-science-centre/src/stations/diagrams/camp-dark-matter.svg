@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 292" role="img" aria-labelledby="dark-t dark-d" font-family="inherit" font-size="12.5">
+  <title id="dark-t">The speed of stars in a galaxy, measured and expected, and what the universe is made of</title>
+  <desc id="dark-d">Top: a graph of speed against distance from the middle. The measured speed stays level at 225 kilometres per second out to 100 000 light years. The speed that the visible matter can hold falls to 92. The gap is filled by dark matter. Bottom: a bar with 5 percent ordinary matter, 27 percent dark matter and 68 percent dark energy.</desc>
+  <path d="M75.0 56.5H282.0V117.7L282.0 117.8 L268.2 116.5 L254.4 115.0 L240.6 113.4 L226.8 111.7 L213.0 109.7 L199.2 107.4 L185.4 104.9 L171.6 102.1 L157.8 98.8 L144.0 95.1 L130.2 90.9 L116.4 86.0 L102.6 80.2 L88.8 72.7 L75.0 60.3Z" fill="#7a5bd0" opacity="0.2"/>
+  <path d="M52 20V160H296" fill="none" stroke="#14213a" stroke-width="1.8"/>
+  <path d="M75.0 56.5H282.0" stroke="#0b6f8c" stroke-width="2.6"/>
+  <g fill="#0b6f8c"><circle cx="75.0" cy="56.5" r="4"/><circle cx="98.0" cy="56.5" r="4"/><circle cx="167.0" cy="56.5" r="4"/><circle cx="282.0" cy="56.5" r="4"/></g>
+  <path d="M75.0 60.3 L88.8 72.7 L102.6 80.2 L116.4 86.0 L130.2 90.9 L144.0 95.1 L157.8 98.8 L171.6 102.1 L185.4 104.9 L199.2 107.4 L213.0 109.7 L226.8 111.7 L240.6 113.4 L254.4 115.0 L268.2 116.5 L282.0 117.8" fill="none" stroke="#c8452a" stroke-width="2.4" stroke-dasharray="6 4"/>
+  <g fill="#14213a">
+    <text x="60" y="20">speed of the stars</text>
+    <text x="46" y="60.5" text-anchor="end">225</text><text x="46" y="121.7" text-anchor="end">92</text><text x="46" y="164" text-anchor="end">0</text>
+    <text x="14" y="36">km/s</text>
+    <text x="167.0" y="176" text-anchor="middle">50 000</text><text x="282.0" y="176" text-anchor="middle">100 000 light years</text>
+  </g>
+  <text x="167.0" y="48.5" text-anchor="middle" fill="#0b6f8c">measured</text>
+  <text x="203.8" y="92" text-anchor="middle" fill="#4b2f8f">held by dark matter</text>
+  <text x="183.1" y="138" text-anchor="middle" fill="#c8452a">held by what we see</text>
+  <path d="M8 190H372" stroke="#c9c2b2" stroke-width="1"/>
+
+  <text x="20" y="208" fill="#14213a">What the universe is made of</text>
+  <!-- 340 units are 100 % -->
+  <rect x="20" y="218" width="17" height="26" fill="#0b6f8c"/>
+  <rect x="37" y="218" width="91.8" height="26" fill="#7a5bd0"/>
+  <rect x="128.8" y="218" width="231.2" height="26" fill="#3a4560"/>
+  <path d="M28 244V268H34" fill="none" stroke="#14213a" stroke-width="1.2"/>
+  <text x="38" y="272" fill="#14213a">5 % ordinary matter</text>
+  <text x="83" y="235" text-anchor="middle" fill="#ffffff">27 %</text>
+  <text x="244" y="235" text-anchor="middle" fill="#ffffff">68 % dark energy</text>
+  <text x="50" y="258" fill="#4b2f8f">dark matter</text>
+</svg>

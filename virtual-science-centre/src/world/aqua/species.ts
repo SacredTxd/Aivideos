@@ -34,7 +34,7 @@ export const SPECIES: Species[] = [
   {
     id: 'clownfish', name: 'Clown anemonefish', latin: 'Amphiprion ocellaris', place: 'reef', metres: 0.11,
     size: 'Up to 11 cm long', food: 'Tiny animals and algae that drift past the anemone', breathes: GILLS,
-    status: 'LC', year: 2021,
+    status: 'LC', year: 2022,
     look: 'Find the three white bands. The anemone’s arms sting other fish, but the clownfish lives among them.',
     make: clownfish,
   },
@@ -48,7 +48,7 @@ export const SPECIES: Species[] = [
   {
     id: 'parrotfish', name: 'Daisy parrotfish', latin: 'Chlorurus sordidus', place: 'reef', metres: 0.4,
     size: 'Up to 40 cm long', food: 'Algae that it scrapes off the rock', breathes: GILLS,
-    status: 'LC', year: 2009,
+    status: 'LC', year: 2012,
     look: 'Its teeth are joined into a beak. It swallows bits of rock with the algae and passes them out as sand.',
     make: parrotfish,
   },
@@ -111,7 +111,7 @@ export const SPECIES: Species[] = [
   {
     id: 'manta', name: 'Reef manta ray', latin: 'Mobula alfredi', place: 'ocean', metres: 4.5,
     size: 'Up to 4.5 m from wing tip to wing tip', food: 'Plankton, filtered from the water', breathes: 'With gills. The five pairs of gill slits are on its underside.',
-    status: 'VU', year: 2022,
+    status: 'VU', year: 2019,
     look: 'Look up at its white belly. The dark spots are different on every manta, so scientists use them to tell mantas apart.',
     make: manta,
   },
@@ -131,7 +131,7 @@ export const SPECIES: Species[] = [
   },
   {
     id: 'blue-whale', name: 'Blue whale', latin: 'Balaenoptera musculus', place: 'whales', metres: 27,
-    size: 'About 25 to 30 m long. This one is 27 m', food: 'Krill, up to about 4 tonnes in a day', breathes: 'With lungs, through two blowholes on top of its head.',
+    size: 'About 25 to 30 m long. This one is 27 m', food: 'Krill, about 16 tonnes on a feeding day', breathes: 'With lungs, through two blowholes on top of its head.',
     status: 'EN', year: 2018,
     look: 'It is the largest animal known to have lived. Pace out its length along the line on the floor.',
     make: blueWhale,

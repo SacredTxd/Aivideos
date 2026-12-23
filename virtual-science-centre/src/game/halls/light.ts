@@ -41,7 +41,7 @@ export const quests: Quest[] = [
     requires: 'light-beam',
     steps: [
       {
-        text: 'Find the three pictures on the optical bench in the gallery of light, and make both kinds of wave on the wave machine in the sound gallery',
+        text: 'Find the three images on the optical bench in the gallery of light, and make both kinds of wave on the wave machine in the sound gallery',
         kind: 'station',
         targets: ['light-lens', 'light-waves'],
       },
@@ -49,7 +49,7 @@ export const quests: Quest[] = [
     ],
     offer: [
       'Two more exhibits could do with a careful pair of hands.',
-      'The optical bench is against the left-hand wall of this gallery as you come in. Slide the lit arrow and the screen until the picture is sharp.',
+      'The optical bench is against the left-hand wall of this gallery as you come in. Slide the lit arrow and the screen until the image is sharp.',
       'The wave machine is the long spring in the sound gallery, through the wide arch at the far end. Shake its handle and watch what travels along it.',
       'Come and tell me what you find.',
     ],
@@ -57,7 +57,7 @@ export const quests: Quest[] = [
       'The optical bench is against the left-hand wall of this gallery. The wave machine is along the left wall of the sound gallery, through the wide arch at the far end. Step into the glowing ring in front of each.',
     ],
     thanks: [
-      'A sharp picture only where the rays meet, and a magnifying glass once the object is closer to the lens than F. Well found!',
+      'A sharp image only where the rays meet, and a magnifying glass once the object is closer to the lens than F. Well found!',
       'And the spring: the wave travelled from one end to the other, while each coil only vibrated about its own place.',
     ],
   },

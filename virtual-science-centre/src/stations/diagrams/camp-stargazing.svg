@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 292" role="img" aria-labelledby="sky-t sky-d" font-family="inherit" font-size="12.5">
+  <title id="sky-t">How stars move across the sky of Singapore, and what their colours mean</title>
+  <desc id="sky-d">Top: a half circle over a level horizon with east on the left and west on the right. A star rises in the east, climbs 15 degrees in each hour and sets in the west. Bottom: a scale of star colours from orange-red at 3600 kelvins through the yellowish white Sun at 5800 kelvins to blue-white at 12 000 kelvins.</desc>
+  <defs>
+    <marker id="sky-k" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8452a"/></marker>
+    <linearGradient id="sky-g"><stop offset="0" stop-color="#f0743a"/><stop offset="0.42" stop-color="#fbe6b0"/><stop offset="0.62" stop-color="#eef2fb"/><stop offset="1" stop-color="#7fa6ec"/></linearGradient>
+  </defs>
+  <path d="M50 172A140 140 0 0 1 330 172Z" fill="#1b2a49"/>
+  <path d="M20 172H360" stroke="#14213a" stroke-width="2.4"/>
+  <!-- the sky turned by 15, 30, 45 and 60 degrees from the eastern horizon -->
+  <g stroke="#7fa0cc" stroke-width="1.2" stroke-dasharray="3 3">
+    <path d="M190 172L54.8 135.8M190 172L68.8 102M190 172L91 73M190 172L120 50.8"/>
+  </g>
+  <g fill="#ffe9a8">
+    <circle cx="54.8" cy="135.8" r="4"/><circle cx="68.8" cy="102" r="4"/><circle cx="91" cy="73" r="4"/><circle cx="120" cy="50.8" r="5.5"/>
+  </g>
+  <path d="M150 38A140 140 0 0 1 226 36" fill="none" stroke="#c8452a" stroke-width="2.4" marker-end="url(#sky-k)" transform="translate(0 -12)"/>
+  <g fill="#ffffff">
+    <text x="86" y="158">15°</text><text x="98" y="132">30°</text><text x="116" y="108">45°</text><text x="139" y="88">60°</text>
+  </g>
+  <text x="190" y="150" text-anchor="middle" fill="#ffffff">15° in each hour</text>
+  <circle cx="190" cy="172" r="4" fill="#c8452a"/>
+  <text x="20" y="190" fill="#14213a">East: stars rise</text>
+  <text x="360" y="190" text-anchor="end" fill="#14213a">West: stars set</text>
+  <text x="190" y="190" text-anchor="middle" fill="#14213a">you</text>
+
+  <path d="M8 202H372" stroke="#c9c2b2" stroke-width="1"/>
+  <text x="20" y="220" fill="#14213a">Colour shows the temperature of a star’s surface</text>
+  <rect x="20" y="230" width="340" height="16" rx="8" fill="url(#sky-g)" stroke="#14213a" stroke-width="1"/>
+  <g stroke="#14213a" stroke-width="1.4"><path d="M44 246V254M164 246V254M330 246V254"/></g>
+  <g fill="#14213a" text-anchor="middle">
+    <text x="58" y="268">Betelgeuse</text><text x="58" y="283">3600 K</text>
+    <text x="164" y="268">Sun</text><text x="164" y="283">5800 K</text>
+    <text x="330" y="268">Rigel</text><text x="330" y="283">12 000 K</text>
+  </g>
+</svg>

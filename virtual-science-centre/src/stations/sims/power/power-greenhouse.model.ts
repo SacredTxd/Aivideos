@@ -30,7 +30,7 @@ export const GH = {
   want: [13, 18] as [number, number],
   /** energy in and out count as equal when they differ by less than this (J per second per m2) */
   level: 0.6,
-  zero: 273,
+  zero: 273.15,
 } as const;
 
 /** The share of the ground's infrared that n molecules take in. */

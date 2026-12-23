@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 370" role="img" aria-labelledby="hfr-t hfr-d" font-family="Hanken Grotesk, sans-serif" font-size="16">
+  <title id="hfr-t">The circuit of a fridge and the energy that it moves each second</title>
+  <desc id="hfr-d">The refrigerant goes round from the cold coils inside the fridge to the pump, to the hot coils at the back, and through a narrow tube to the cold coils again. Each second 250 joules go into the cold coils from the inside, the pump does 100 joules of work, and 350 joules leave the hot coils for the kitchen.</desc>
+  <rect width="640" height="370" rx="12" fill="#f7f3ea"/>
+  <!-- the fridge, cut open -->
+  <rect x="60" y="56" width="230" height="250" rx="10" fill="#d9574a"/>
+  <rect x="74" y="70" width="202" height="222" rx="4" fill="#eef5f9"/>
+  <rect x="74" y="172" width="202" height="5" fill="#a9c6d6"/>
+  <text x="175" y="44" text-anchor="middle" font-weight="700" fill="#2a2030">inside the fridge</text>
+  <text x="470" y="44" text-anchor="middle" font-weight="700" fill="#2a2030">kitchen</text>
+  <!-- cold side -->
+  <g fill="none" stroke="#1f74e8" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M300 92 H112 V112 H250 V132 H112 V152 H318 V270 H398"/>
+  </g>
+  <!-- hot side -->
+  <g fill="none" stroke="#d8321f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M462 270 H536 V92 H396 V114 H512 V136 H396 V158 H512 V180 H396"/>
+  </g>
+  <!-- the narrow tube -->
+  <path d="M396 180 H350 V92 H300" fill="none" stroke="#8a5a2a" stroke-width="3"/>
+  <!-- the pump -->
+  <circle cx="430" cy="270" r="32" fill="#4a5266" stroke="#2a2030" stroke-width="2"/>
+  <text x="430" y="275" text-anchor="middle" fill="#ffffff" font-weight="700">pump</text>
+  <!-- which way round -->
+  <g fill="#ffffff" stroke="none">
+    <path d="M190 88 L182 92 L190 96 Z"/><path d="M314 205 L318 213 L322 205 Z"/><path d="M350 266 L358 270 L350 274 Z"/>
+    <path d="M500 266 L508 270 L500 274 Z"/><path d="M532 200 L536 192 L540 200 Z"/><path d="M470 88 L462 92 L470 96 Z"/>
+  </g>
+  <!-- the energy: widths go with the joules -->
+  <g>
+    <path d="M162 262 V206 H150 L175 178 L200 206 H188 V262 Z" fill="#1f74e8"/>
+    <text x="175" y="283" text-anchor="middle" fill="#2a2030"><tspan font-weight="700">250 J</tspan> taken in</text>
+    <path d="M424.8 350 V322 H418 L430 306 L442 322 H435.2 V350 Z" fill="#d99a10"/>
+    <text x="450" y="340" fill="#2a2030"><tspan font-weight="700">100 J</tspan> of work</text>
+    <path d="M556 111.8 H584 V99 L614 130 L584 161 V148.2 H556 Z" fill="#d8321f"/>
+    <text x="622" y="188" text-anchor="end" fill="#2a2030" font-weight="700">350 J</text>
+    <text x="622" y="207" text-anchor="end" fill="#2a2030">given out</text>
+  </g>
+  <!-- names -->
+  <text x="460" y="80" text-anchor="middle" fill="#a8240f" font-weight="700">hot coils: gas to liquid</text>
+  <text x="366" y="222" fill="#7a4c1e" font-weight="700">narrow tube</text>
+  <path d="M362 217 L352 186" stroke="#7a4c1e" stroke-width="1.5"/>
+  <text x="60" y="332" fill="#1a55ac" font-weight="700">cold coils: liquid to gas</text>
+  <path d="M96 318 C 84 260 84 190 106 156" fill="none" stroke="#1a55ac" stroke-width="1.5"/>
+  <text x="60" y="356" fill="#2a2030">each second: 250 J + 100 J = 350 J</text>
+</svg>

@@ -1,0 +1,7 @@
+/* Campfire choir: three tiles in one row, the last one (the bar the mallet is at) narrower. On a phone held upright
+   there is room for the first two only: there the bars themselves are tapped, and the mallet is seen. */
+.mg[data-game='campfire-choir'] .mg-tiles { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 0.8fr); }
+@media (max-width: 820px) and (min-height: 481px) {
+  .mg[data-game='campfire-choir'] .mg-tiles { grid-template-columns: minmax(0, 1fr); }
+  .mg[data-game='campfire-choir'] .mg-tile:nth-child(3) { display: none; }
+}

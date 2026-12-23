@@ -90,7 +90,16 @@ describe('the bench', () => {
       // on the card the same: white
       m.slideTo(6);
       expect(m.look().kind).toBe('white');
+      expect(m.through).toBe(true);
     }
+  });
+  it('knows when some of the widened colours slip past the second prism', () => {
+    const m = new PrismModel();
+    m.put('beside');
+    // the first angle at which the buttons bring colours out: violet misses the second prism
+    m.turnTo(8);
+    expect(m.split).toBe(true);
+    expect(m.through).toBe(false);
   });
   it('a single colour is bent again by the second prism, and stays one colour', () => {
     const m = new PrismModel();

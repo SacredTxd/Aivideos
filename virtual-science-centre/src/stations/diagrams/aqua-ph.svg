@@ -12,7 +12,7 @@
   <g id="aqp-weed" fill="none" stroke="#3f9a4a" stroke-width="3.500" stroke-linecap="round"><path d="M30 114C26 100 34 96 30 84M40 114C44 102 36 96 41 80M50 114C47 104 54 100 51 88"/><path d="M206 114C202 100 210 96 206 84M216 114C220 102 212 96 217 80M226 114C223 104 230 100 227 88"/></g>
   <g fill="#f2a531"><path d="M118 92C126 82 142 82 150 92C142 102 126 102 118 92zM152 92L163 84V100z"/><path d="M294 92C302 82 318 82 326 92C318 102 302 102 294 92zM328 92L339 84V100z"/></g>
   <g fill="#14213a"><circle cx="126" cy="90" r="1.800"/><circle cx="302" cy="90" r="1.800"/></g>
-  <g fill="none" stroke="#ff9d3c" stroke-width="2.600" marker-end="url(#aqp-a)"><path d="M134 80V54"/><path d="M41 76V54"/><path d="M310 80V54"/></g>
+  <g fill="none" stroke="#ff9d3c" stroke-width="2.600" marker-end="url(#aqp-a)"><path d="M134 80V54"/><path d="M41 76V54"/><path d="M208 78V54"/><path d="M310 80V54"/></g>
   <path d="M240 54L224 78" fill="none" stroke="#1f7a3a" stroke-width="5" marker-end="url(#aqp-g)"/>
   <g font-weight="700"><text x="92" y="17" text-anchor="middle" fill="#14213a">night: respiration only</text><text x="198" y="42" fill="#14213a">day</text><text x="24" y="45" fill="#ffd0a0">CO₂</text><text x="122" y="45" fill="#ffd0a0">CO₂</text><text x="298" y="45" fill="#a34508">CO₂</text><text x="236" y="45" fill="#1f6b3a">CO₂</text></g>
   <text x="268" y="129" text-anchor="middle" fill="#14213a" font-size="11">algae take in more CO₂</text>

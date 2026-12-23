@@ -95,4 +95,4 @@ export const TANK_HEALTH = { id: 'aqua-tank-health', x: -45.2, y: 2.4, z: 75.32,
 
 /** the part's two characters: the water keeper beside the reef tank's end window, and a volunteer at the poster wall */
 export const KEEPER = { id: 'aqua-keeper', name: 'Encik Farid', role: 'Aquarist', x: -48.4, z: 55.6, yaw: Math.PI + 0.5 } as const;
-export const SPOTTER = { id: 'aqua-spotter', name: 'Priya', role: 'Junior volunteer', x: -60.6, z: 50.9, yaw: Math.PI / 2 + 0.6 } as const;
+export const SPOTTER = { id: 'aqua-spotter', name: 'Hana', role: 'Junior volunteer', x: -60.6, z: 50.9, yaw: Math.PI / 2 + 0.6 } as const;

@@ -372,7 +372,7 @@ export function buildRooms(k: Kit, signs: Plates, posters: Plates): void {
   signs.add(4.2, 0.5, [-64.36, 4.6, T.startZ], way('Tunnel to the whale hall', 'up'), { ry: Math.PI / 2, px: 220 });
   signs.add(3.8, 0.5, [-56.52, 3.62, 81.5], way('Jellyfish in the dark', 'up'), { ry: -Math.PI / 2, px: 220 });
   signs.add(2.9, 2, [-60.4, 2.4, 89.28], board('Too big for any tank', ['No whales are kept in this centre. At the end of the tunnel a window looks out into the open sea, where they are free to come and go.']), { ry: Math.PI, px: 300 });
-  signs.add(3, 1.9, [-40.52, 2.2, 82.4], board('What makes a jellyfish glow?', ['Most jellyfish here make no light. They are clear, and our lamps shine through them.', 'The crystal jelly is different. When it is disturbed, a chemical reaction in its rim gives out light. This is called bioluminescence.'], { paper: '#04141f' }), { ry: -Math.PI / 2, px: 330 });
+  signs.add(3, 1.9, [-40.52, 2.2, 82.4], board('What makes a jellyfish glow?', ['The moon jellies here make no light. They are clear, and our lamps shine through them.', 'The crystal jelly is different. When it is disturbed, a chemical reaction in its rim gives out light. This is called bioluminescence.'], { paper: '#04141f' }), { ry: -Math.PI / 2, px: 330 });
 
   /* rails and signs */
   rail(k, -57.55, 58.4, 74.2, 0);

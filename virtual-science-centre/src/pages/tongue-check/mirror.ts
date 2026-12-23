@@ -186,7 +186,7 @@ export function mirror(root: HTMLElement, api: PageApi, toGame: () => void): () 
           h(
             'div',
             { class: 'tc-note' },
-            h('p', {}, h('b', { text: 'This is not a diagnosis. ' }), 'Light, sweets and coffee change the colour, and physicians who look at the same tongue often disagree.'),
+            h('p', {}, h('b', { text: 'This is not a diagnosis. ' }), 'The mirror gives the nearest name in a picture book, not a finding about your health. Light, sweets and coffee change the colour, and physicians who look at the same tongue often disagree.'),
             h('p', { text: 'Doctors look at tongues too. A very pale one can go with anaemia, which a blood test shows. A white patch that does not wipe off is something to show a dentist or a doctor.' }),
           ),
         ),
@@ -198,7 +198,7 @@ export function mirror(root: HTMLElement, api: PageApi, toGame: () => void): () 
   const words = <T extends Feature>(g: Guess<T>, sure: ReturnType<typeof sureness>): string => {
     if (sure === 'cannot tell') return `Between the classes, so the mirror cannot tell. “${NAMES[g.best].name}” and “${NAMES[g.next].name}” come nearest.`;
     const also = sure === 'not very sure' ? ` “${NAMES[g.next].name}” is close too.` : '';
-    return `Most like “${NAMES[g.best].name}” (${sure}).${also} Tradition reads it as ${NAMES[g.best].reads}.`;
+    return `Most like “${NAMES[g.best].name}” (${sure}).${also} In the books of the tradition that name stands for ${NAMES[g.best].reads}.`;
   };
 
   /* ---------------- the camera never runs unseen ---------------- */

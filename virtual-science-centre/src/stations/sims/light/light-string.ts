@@ -275,7 +275,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (tuned > HOLD && !model.matched) {
         model.matched = true;
         ctx.sound(model.solved ? 'right' : 'ping');
-        say('The beats have stopped: the string and the fork sound the same note, 320 Hz.');
+        say(`The beats have all but stopped: the string (${hz(f)}) and the fork (320 Hz) sound the same note.`);
       }
       const flashes: number[] = [];
       if (swings && model.strobe) for (let k = 0; k < SEEN; k++) flashes.push(atFlash(t, model.strobe, f, k));

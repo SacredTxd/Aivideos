@@ -1,0 +1,61 @@
+/* Name that constellation (src/pages/star-names.ts): a chart of the sky beside, or on a tall screen above, its tools. */
+.sn { display: flex; flex-direction: column; gap: 0.6rem; height: min(40rem, calc(var(--app-h, 100dvh) - 8.4rem)); min-height: 0; }
+.sn-bar { flex: none; display: flex; align-items: baseline; gap: 1rem; }
+.sn-score { margin-left: auto; font-size: 1.05rem; }
+.sn-score b { font-family: var(--display); font-size: 1.35rem; }
+.sn-play, .sn-start { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem); gap: 1rem; }
+.sn-chart { display: block; width: 100%; height: 100%; min-height: 0; border-radius: var(--radius); background: #0b1530; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sn-chart[tabindex] { cursor: crosshair; }
+.sn-chart:focus-visible, .sn-name:focus-visible, .sn-words select:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.sn-holder { min-height: 0; min-width: 0; }
+.sn-side { display: flex; flex-direction: column; gap: 0.8rem; min-height: 0; overflow-y: auto; padding: 0.2rem; }
+.sn-side ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; }
+.sn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.sn-ask { font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
+.sn-tools { display: grid; gap: 0.5rem; }
+.sn-sketch { width: 100%; max-width: 12rem; aspect-ratio: 1; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line); justify-self: center; }
+.sn-name { display: grid; gap: 0.05rem; padding: 0.5rem 0.8rem; border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-align: left; font-size: 1rem; line-height: 1.25; cursor: pointer; }
+.sn-name span { font-size: 0.95rem; color: var(--ink-2); }
+.sn-name:hover:not(:disabled) { border-color: var(--ink); }
+.sn-name:disabled { cursor: default; color: var(--ink); }
+.sn-name.is-right { border-color: var(--ok); background: var(--ok-soft); }
+.sn-name.is-wrong { border-color: var(--warn); background: var(--warn-soft); }
+.sn-foot { margin-top: auto; display: grid; gap: 0.6rem; justify-items: start; }
+.sn-say { font-size: 1.02rem; line-height: 1.35; min-height: 2.7em; }
+.sn-say.is-right { color: var(--ok); }
+.sn-say.is-wrong { color: var(--warn); }
+.sn-words { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-weight: 700; }
+.sn-words select { min-height: 2.75rem; padding: 0.3rem 0.6rem; border: 2px solid var(--line); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); font: 700 1rem var(--body); }
+.sn-note { max-width: 36rem; padding: 0.7rem 0.9rem; border-radius: var(--radius-s); background: var(--paper-2); }
+.sn-end { display: grid; justify-items: center; gap: 0.7rem; text-align: center; margin-block: auto; }
+.sn-total { font-size: 1.2rem; }
+.sn-total b { font-family: var(--display); font-size: 3rem; line-height: 1; }
+
+/* a phone held upright: the chart on top */
+@media (max-width: 640px) {
+  .sn { height: calc(var(--app-h, 100dvh) - 7.6rem); }
+  /* room for the answer and the button from the start, so that the chart keeps its size */
+  .sn-foot { min-height: 6.6rem; align-content: start; }
+  .sn-play, .sn-start { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 0.6rem; }
+  .sn-side { gap: 0.55rem; overflow-y: visible; }
+  .sn-tools.is-name { grid-template-columns: 1fr 1fr; }
+  .sn-tools.is-name > .vsc-btn { grid-column: 1 / -1; }
+  .sn-tools.is-join { grid-template-columns: 6.5rem 1fr; align-items: center; }
+  .sn-say { min-height: 0; }
+  .sn-start .sn-row, .sn-foot .vsc-btn { margin-bottom: 0.3rem; }
+}
+/* a phone on its side: less air */
+@media (max-height: 480px) {
+  .sn { height: calc(var(--app-h, 100dvh) - 5.7rem); gap: 0.35rem; }
+  /* Start is in sight without scrolling, and so is the next round */
+  .sn-start .sn-row { order: -1; }
+  .sn-tools.is-name > .vsc-btn:disabled { display: none; }
+  .sn-play, .sn-start { grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem); }
+  .sn-side { gap: 0.4rem; }
+  .sn-tools.is-name { grid-template-columns: 1fr 1fr; }
+  .sn-tools.is-name > .vsc-btn { grid-column: 1 / -1; }
+  .sn-name { padding: 0.3rem 0.55rem; }
+  .sn-name span { display: none; }
+  .sn-tools.is-join { grid-template-columns: 6rem 1fr; align-items: center; }
+  .sn-say { font-size: 0.98rem; }
+}

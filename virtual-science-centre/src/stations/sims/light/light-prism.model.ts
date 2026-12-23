@@ -280,6 +280,11 @@ export class PrismModel {
     return list;
   }
 
+  /** with the second prism beside the first: every colour, as drawn, goes in and out of both */
+  get through(): boolean {
+    return this.rays().every((r) => r.path.events.length === 4 && r.path.events[3] === 'out');
+  }
+
   /** how wide the band is on the card, in m, or null when some of the colours miss it */
   private widthOf(rays: readonly Ray[]): number | null {
     const u = rays.map((r) => r.card);

@@ -35,6 +35,16 @@ All 76 stations are built and listed here. Each one's science was checked twice 
 
 **Hand generator (new, not in the brief).** A simple a.c. generator the student cranks: 500 turns, 0.1 T, 0.0064 m², so the peak e.m.f. is 2.0 V for each turn a second; the lamp is fully bright at 3 V. The check says the peak value and the frequency both double at twice the speed.
 
+## Arrival plaza and main building (new in version 3)
+
+**Pendulum.** T = 2π√(l/g) with g = 10 N/kg: 1.99, 2.98 and 3.97 s for strings of 1.00, 2.25 and 4.00 m, so ten swings take 19.9, 29.8 and 39.7 s. The formula is marked as beyond the syllabus. Balls of 5, 10 and 20 kg, all the same size, give the same time. Left out: the size of the ball and the small effect of a 10° swing (under 1% together); the text says "small ball, light string, small swings".
+
+**Sundial.** Set for Singapore: latitude 1.35° N, the shadow moving 15° an hour, the Sun highest at about 1:04 pm on 23 December, because the clocks keep the time of a place farther east.
+
+**Mural, from an atom to the Sun.** Rounded sizes: atom 0.1 nm, DNA 2 nm across, flu virus 100 nm, red blood cell 8 µm, hair 0.07 mm, ant 5 mm, hand 8 cm, student 1.6 m, bus 12 m, Bukit Timah Hill 164 m, Everest 8.85 km, Singapore 50 km from east to west, Earth 13 000 km, Jupiter 140 000 km, Sun 1.4 million km.
+
+**Six portraits, each with a sentence of theirs.** Ibn al-Haytham, Galileo, C. V. Raman, Chien-Shiung Wu, Rosalind Franklin and Tu Youyou. The pictures are drawn, not likenesses. Sources of the quotations: *Doubts Concerning Ptolemy* (translated by Sabra); *The Assayer*, 1623 (translated by Drake, shortened with an ellipsis); Raman's Nobel lecture; a symposium at MIT, 1964; a letter to her father, 1940; UN Women, 2020. They were confirmed from search results, not from the books.
+
 ## Aviation hangar
 
 **Window hole.** Cabin pressure is the larger of 75 kPa and the outside pressure, not a constant 75 kPa. Pane area 0.10 m² is invented; outside pressure at 11 000 m comes out at 22.6 kPa, and the outer pane takes 52 kPa × 0.10 m² = 5200 N. With the hole plugged, the trapped air keeps its pressure, so both panes are loaded when the height changes; the load does not simply move from one pane to the other. The inner pane is shown as a thin cover that is not airtight. Checks are new.
@@ -101,6 +111,12 @@ All 76 stations are built and listed here. Each one's science was checked twice 
 
 **The diver's swim.** The brief sends the diver, like the submarine, down to the vent at 2000 m. A diver cannot go there, so the diver swims only over the sunlit reef under the dock: the sand is about 6 m down under the pier and 18 m at the foot of the reef, with a limit of 20 m, a buoy line and signs that say the deep is for the submarine. The chip on screen reads depth and liquid pressure alone, hρg with 1025 kg/m³ and 10 N/kg (10.0 m reads 102.5 kPa; 18.0 m reads 184.5 kPa), taken at the middle of the body. Every surface under water is lit by the Fading light station's own figures for its depth, so red things look dull at 5 m and dark by 10 to 18 m; the picture is brightened a little as if the eye adapts, and the distance one can see is invented. The swim is far faster than a real diver's (2 m/s; rising at 1.4 m/s), the diver is neutrally buoyant at every depth (upthrust taken as equal to weight), and no safe ascent rate or decompression is modelled: the Diver's air station carries that teaching. The reef's animals are named, with nothing claimed about them.
 
+**The deep dive (new in version 3).** A two-dimensional dive in a small submarine through three zones past nineteen animals.
+- *The hull.* Built for 2000 m, warning from 1850 m, a fish caught in the bent rail at about 2150 m, buckling from 2300 m, implosion at 2600 m: all invented. A real pressure hull gives less warning and tends to buckle suddenly. The cabin gauge shows the pressure of the water alone (hρg). The pressure at 2600 m, 1025 × 10 × 2600 = 26.65 MPa, is said to be how much more the water presses than the air inside.
+- *The caught fish.* p₁V₁ = p₂V₂ at constant temperature, starting at 1000 m; the wall of the swim bladder is taken to give way at three times the volume. In the game this happens near the surface, so that it can be seen; the page says that a real one can burst much deeper (by the page's own rule, a fish caught at 2150 m would burst at about 710 m).
+- *The animals.* Each is shown at one depth inside its recorded range (reef shark 12 m, sunfish 110 m, swordfish 520 m, giant squid 720 m, sperm whale 980 m, viperfish 1130 m, dumbo octopus 1725 m, tripod fish 1930 m and others). They are not drawn to one scale, and the screen's depth scale is squeezed. Temperatures are typical values for a warm sea.
+- *Two games on the dock.* Find the seabed: speed of sound 1500 m/s, depth = speed × time ÷ 2, five made-up depths. Hold the depth: a 10-litre model that displaces 102.5 N of water and hovers with 2.5 kg of water in its tanks; the drag of 30 N for each m/s is invented.
+
 ## Power station
 
 None of this hall is in the brief: the questions, wording, numbers and checks are all new. An independent review of the first three stations found no errors; its points are applied and noted below.
@@ -121,6 +137,12 @@ None of this hall is in the brief: the questions, wording, numbers and checks ar
 
 **Scenery.** The cutaway turbine's plates say "Steam pushes on the blades and turns the shaft" and "The shaft turns the rotor inside the coils". After review the generator's plate reads "The shaft turns a magnet (the rotor) inside fixed coils: an e.m.f. is induced in the coils". A wall diagram runs Boiler, Turbine, Generator, Step-up transformer, Power lines, Step-down transformer, Town, with the key "Yellow: energy transferred electrically".
 
+**Wind turbine (new in version 3).** The student sets the number of blades and their angle and turns the head into the wind by its tail pole. Power in the wind = ½ × 1.2 kg/m³ × 12.57 m² × v³ = 3860 W at 8.0 m/s and 483 W at 4.0 m/s, so half the speed gives an eighth. Best catches, called model values on screen: 38% with 2 blades, 40% with 3, 30% with 6 (40% of 3860 W is 1544 W). The text says no turbine can catch more than 59% (the Betz limit, 16/27) and that good real ones catch about 40 to 50%. How the catch falls off with a wrong angle, or with the head out of the wind, is a rule of the model that the text does not state. Singapore's average wind of 2 to 3 m/s is from the Energy Market Authority.
+
+**Half-life (new).** 200 coins and 200 dice stand for nuclei, and shakes for time. Coins: half are left after each shake. Dice: a sixth go at each shake, so half are left after 3.8 shakes, from (5/6)ⁿ = 0.5. Carbon-14: 5730 years, so 12.5% is left after 17 190 years. The magnetic bar that clears the "decayed" ones is invented.
+
+**Greenhouse effect (new).** One layer of gas over the ground, no clouds, 240 J taken in each second by each square metre: −18 °C with no greenhouse gases, about 15 °C with them. The six gas molecules and the 13% of the infrared that each takes in are a model, and the text says that their number is not a real amount. Real figures shown: carbon dioxide 280 ppm before industry and about 427 ppm in 2025; 2025 was about 1.4 °C warmer than 1850 to 1900.
+
 ## Light and sound hall
 
 None of this hall is in the brief: the questions, wording, numbers and checks are all new. An independent review of the first three stations found no errors; its points are applied and noted below.
@@ -140,6 +162,12 @@ None of this hall is in the brief: the questions, wording, numbers and checks ar
 **Sound scope.** The student plucks a string, soft and hard, slides a marker along the oscilloscope's trace to read the period, slides a bridge to shorten the string and matches a mystery trace. Frequency × length = 200 Hz m at one tension: 250 Hz at 0.80 m, 500 Hz at 0.40 m, and the mystery note 400 Hz (2.5 ms) at 0.50 m. One division is 1.0 ms. The string gives a pure note and is drawn moving far more slowly than it does; a pull of up to 12 cm is more than a real string would take. Speed of sound in air "about 330 m/s". The trace is said to be "like a displacement–time graph": strictly the screen shows the microphone's p.d. against time. Please check that the oscilloscope is still wanted at this level.
 
 **Room displays.** The prism's band of colours is drawn far wider than a real prism gives, with red turned least. Wall plates: "Sound is a longitudinal wave" with compressions and rarefactions marked; "A wave transfers energy without transferring matter"; "Each coil of the spring only vibrates about its own place"; curved mirrors labelled "Curved outwards" and "Curved inwards" (the words convex and concave are not used).
+
+**Prism (new in version 3).** Refractive index from 1.513 (red) to 1.531 (violet), close to a common crown glass; smallest deviation 38.3° and 39.9° in a 60° prism. The colours are drawn six times as spread out as real glass spreads them, and the text says so. The check: sin r = sin 50° ÷ 1.53, so r = 30.0°. A second prism puts the colours together again; the text says only that Newton published tests like these in 1672.
+
+**String (new).** f = (1 ÷ 2L)√(T ÷ μ), which goes beyond the syllabus (syllabus: pitch and frequency). The thin string (0.50 g/m) gives 125 Hz at 0.80 m and 20 N, and 250 Hz at 80 N; the thick one (2.0 g/m) half as much. The match with the 320 Hz tuning fork comes at 62.5 cm and 80 N. The swing of the string is drawn larger than life.
+
+**Ripple tank (new).** 30 cm/s in deep water and 18 cm/s over the plate, near what real ripples do at 13 mm and 3 mm. At 5.0 Hz the wavelengths are 6.0 cm and 3.6 cm; ripples meeting the edge at 40° go on at 23°. Reflections from the walls of the tank are left out, and this is not said on screen.
 
 ## Body hall
 
@@ -177,6 +205,13 @@ None of this part is in the brief: the questions, wording, numbers and checks ar
 
 **Distillation.** The student sets the thermometer level with the side arm, pushes the two hoses onto the condenser (cold water in at the lower end), lights the burner, then tests the distillate and the flask with a salt probe and dries a drop of each. 100 cm³ of seawater at 35 g/dm³ holds 3.5 g of salt; with 20 cm³ left it reads 175 g/dm³. The vapour reads 100 °C; the boiling seawater reads a little above, rising 0.6 °C for each 35 g/dm³ (a model value). With the hoses the wrong way round 40% of the vapour is lost (invented). The bench shuts the gas off at 20 cm³ so that the flask is never boiled dry. Clock speeded up. Boiling chips are mentioned in the text but not drawn. An enrichment line says that Singapore's desalination plants use reverse osmosis.
 
+**Animals and their game (new in version 3).** Mudskippers, tree-climbing and fiddler crabs, otters, a monitor lizard, a kingfisher, a heron, archerfish, a pit viper and a horseshoe crab, all recorded in Singapore's mangroves. The pit viper is drawn purplish brown, one of its usual colours, coiled on a low branch. Where each stands, how often it shows and how many there are is invented. The tide rises 0.2 m in a five-minute cycle; the real one is up to about 3 m in about 12 h 25 min.
+
+**Adaptations: three stations (new, all marked as enrichment, because the syllabus could not be opened to see whether it names adaptations).**
+- *Breathing roots.* The student greases and clears the pores of a root and pushes at a trunk with and without its prop roots. The oxygen figures (17% with open pores, falling to 2%) follow a real experiment of 1955 in which greased roots fell from 15–18% to 2% or less in two days; the pace here is one day in 2.5 s. How far each trunk leans (12°, 8°, 8° and 3°) is invented: only the order is meant.
+- *Salt.* Seawater at 35 g/dm³ of salt is pushed through a root's filter. The sap of the two trees (3.5 and 0.7 g/dm³) is a model; real trees keep out from about 90% to more than 99%. The older idea that trees dump salt into dying leaves is left out, because it is disputed.
+- *Mudskipper.* The parent carries air down to the eggs, 10 cm³ a mouthful at 21% oxygen. The eggs' need of 6.3 cm³ of oxygen an hour is invented, so that three mouthfuls are right. The model is three times life size, and its skin dries within seconds; the real time is much longer.
+
 ## Chemistry works
 
 None of this part is in the brief: the questions, wording, numbers and checks are all new.
@@ -194,6 +229,12 @@ None of this part is in the brief: the questions, wording, numbers and checks ar
 **Alkali metals (the Periodic Table floor).** With tongs the student puts lithium, sodium and potassium into troughs of water with Universal Indicator, sorts electrons onto a board and predicts rubidium. Reaction times of 14, 7 and 4 s are for show. The indicator goes from green to blue to violet; the plate says violet is for a strongly alkaline solution. For potassium the wording is that the hydrogen given off catches fire at once and burns with a lilac flame (not that the metal burns). The explanation adds that the melting points decrease down the group. Electron shells follow 2, 8, 8, 2 for the first 20 elements: the board's refusal for a third shell says "For the first 20 elements, the third shell holds at most 8 electrons", and nothing is said about how many the fourth shell can hold. On the floor, hydrogen's tile stands at the head of the Group 1 column in its own colour, without the alkali metals' edge; the syllabus's own Periodic Table sets hydrogen apart, so say if you want the tile moved. Equation: 2M(s) + 2H₂O(l) → 2MOH(aq) + H₂(g). The options for the rubidium prediction are new.
 
 **Crude oil column.** The student opens the furnace's fuel valve, rides to each level of a fractionating column, draws off samples and matches each to its use. Typical boiling ranges and numbers of carbon atoms, which vary from source to source: petroleum gas below 40 °C (1 to 4); petrol 40 to 75 °C (5 to 10); naphtha 75 to 150 °C (7 to 14); kerosene 150 to 240 °C (11 to 16); diesel 240 to 350 °C (16 to 20); lubricating oil 350 to 400 °C (20 to 35); bitumen above 400 °C (more than 35). Each level's thermometer shows the lower end of its range. Nothing is drawn off until the crude oil reaches 400 °C. Fill times only show how runny each fraction is, and the colours of the samples are invented. Each fraction has one use on the matching board (kerosene: fuel for aircraft engines); the explanation adds that kerosene is also a fuel for heating and cooking. A flask put on the wrong tile is told only that the use belongs to another fraction, never that the fraction "is not used" for it.
+
+**The laboratory's separation benches (new in version 3).** The apparatus is about twice life size, times are speeded up (each explanation says so), and the amounts, flow rates, heating rates and the limits for a clean separation are invented.
+- *Filtration.* 12 g of sand and 6 g of salt; 4 cm³ of solution clings to the sand unless it is rinsed. Salt is taken to dissolve up to 39 g in 100 g of boiling water, so 6 g is saturated at about 15 cm³. Check: 12.0 − 7.5 = 4.5 g, so 37.5%.
+- *Simple distillation.* 100 cm³ of water with 10 g of salt. The bulb must be level with the side arm; held in the liquid it reads 101.75 °C, rising to 103.5 °C. Check: 12 g ÷ 0.100 dm³ = 120 g/dm³.
+- *Fractional distillation.* 40 cm³ of ethanol and 60 cm³ of water. Two sentences are marked as beyond the syllabus or simplified: the liquid collected at 78 °C is in truth about 95% ethanol, and the bench counts it as ethanol. The flask is taken to boil at a fixed 84 °C; a real mixture's boiling point rises as the ethanol leaves.
+- *Separating funnel.* 60 cm³ of water under 40 cm³ of oil (0.92 g/cm³). Checks: 40.5 ÷ 45 = 0.90 g/cm³, which floats; a liquid of 1.3 g/cm³ lies below water.
 
 ## Fun fair
 
@@ -225,6 +266,41 @@ None of this part is in the brief: the building, the stations, the wording, the 
 
 **The exercise class.** See "Morning class" below.
 
+**New in version 3.**
+- *Acupuncture:* the student now presses the spot on the body itself instead of moving a marker with buttons. The trial's figures are unchanged (a 2018 update of the review, with 39 trials and 20 827 patients, gives nearly the same differences). A sentence now says that the acupuncturist knows which needles are real. The two wrong spots beside each right one are invented.
+- *Chart of 24 points:* place, traditional use and, where there is one, what trials found. The figure's proportions and the lines of the channels are drawn by eye. The locations follow the World Health Organization's standard of 2008 as published trials quote it, since the standard itself could not be opened; books disagree on GV26 (middle or upper third of the groove), so the page says only "in the groove". The page says that scientists have not found such channels in the body.
+- *Four ways of examining (the scroll):* looking, listening and smelling, asking, touching, with the odd old ways told as history: tasting urine for sweetness (a book of the year 752) and the stories of Yu Qianlou and King Goujian. The two cups and the test strip are made up, and the page says so.
+- *Pulse:* counts of 72 a minute at rest and 132 after the stairs are invented; the check is 124 − 70 = 54. The traditional three finger places and "28 kinds of pulse" are given as tradition, with the finding that practitioners agree only moderately.
+- *Moxa stick:* the skin's temperature at each distance is a made-up curve fitted to two measurements. It gives 43 °C at 4 cm, but in the study the skin passed 44 °C after about 7 minutes at that distance, so 4 cm is "warm" only for a short time. Textbooks hold the stick 2 to 3 cm away; in the model that is above the 44 °C at which skin is harmed, and the station gives both figures. The Cochrane review of 2023 on breech babies ("probably helps some") is quoted.
+- *Tongue check:* reads a drawn or a camera picture of a tongue on the device itself, with no outside service. What each name stands for is given as what the books of the tradition say; after a camera picture the page says that this is not a diagnosis and not a finding about the student's health, and it names two signs that are emergencies. The limits it uses were tuned on drawings, not on real tongues. It cannot tell a swollen tongue and says so.
+- *Herbs:* 16 Chinese herbs, and 14 kitchen herbs in the garden. Weakly sourced: "Chrysanthemum tea has no caffeine" and "rubbing breaks the oil glands" of basil. Some Latin names are the traditional ones (Wolfiporia cocos, Ganoderma lucidum, Murraya koenigii); newer ones exist. The warning on ma huang is about the United States; Singapore also limits ephedra in Chinese proprietary medicines.
+
+## Oceanarium (new in version 3)
+
+**Animals.** Seventeen in four tanks and a night corner, each with a page: size, food, how it breathes and its conservation status with the year it was published, from the IUCN Red List as search results give it (for example whale shark endangered, scalloped hammerhead critically endangered, green turtle least concern since 2025). The animals in the tanks are shown at chosen sizes, mostly below the greatest recorded. The blue whale's food, about 16 tonnes of krill on a feeding day, is the figure of a 2021 study, about three times the older one.
+
+**Four posters.** Shark fin soup, overfishing, coral reefs and plastic. Figures: about 80 million sharks killed in 2019, 25 million of them of threatened species (Worm and others, *Science*, 2024); 82% of 504 people asked in Singapore said that an alternative would be acceptable at a banquet (WWF-Singapore, 2015); the poster adds that many of the sharks were caught for their meat or by accident; 35.5% of the fish stocks checked are overfished (FAO, 2025); heat stress on about 84% of the world's reef area from 2023 to 2025 (NOAA); 19 to 23 million tonnes of plastic a year into lakes, rivers and seas (UNEP). The soup is described with respect for the custom.
+
+**Filter.** The student fills a column with gravel, sand and carbon and hangs a basket of living bacteria behind it. The ammonia (1.7 mg/dm³, far above a healthy tank), the bacteria's speed and hours passing as seconds are invented; nitrogen is conserved, so it becomes 6.2 mg/dm³ of nitrate. Sand and carbon take out no ammonia here. In many plants the carbon has a vessel of its own.
+
+**pH through a night.** Title changed while building: "Why does the pH of the tank fall at night?", because the water stays above pH 7 and never turns acidic. pH 8.2 in the evening and 7.8 in the morning come from a model of sea water with standard constants; the rates of respiration, photosynthesis and air exchange are chosen to give them, and real tanks swing from under 0.1 to over 0.5. The range to keep, 8.0 to 8.4, is a model value. pH as a power of ten and the part of the carbonate ions are marked as enrichment. "About pH 5 in pure water" is worked out in the model.
+
+**Minerals.** 35 g in each kilogram × 1.025 kg = 35.9 g in 1 dm³, so 71.8 g for 2.0 dm³, tested with a hydrometer. The top-up solution is found to be calcium chloride by the usual ion tests; 0.36 raised to 0.42 g/dm³ in a 2000 dm³ tank takes 120 g, or 3.0 dm³ at 40 g/dm³. The tank, the shortage and the solution are invented, and keepers raise calcium slowly.
+
+**Also invented or simplified.** The whale song is made by the computer. The sea is clearer than Singapore's, and a sign says so. Clearing the tank by filter, pH and minerals (60, 20 and 20%) is a game: in truth the pH and the minerals would not cloud the water.
+
+## Infinity Hotel (new in version 3)
+
+**Hilbert's hotel (mathematics, enrichment).** One guest more: n → n + 1. A coach with no end: n → 2n, and new guest k into room 2k − 1. Coaches without end: guest g of coach c into the room numbered (the c-th odd prime) to the power g, which leaves some rooms empty. The text says that Cantor proved in 1874 that the real numbers cannot be matched with 1, 2, 3 …, and that the story comes from a lecture by Hilbert in the 1920s.
+
+**Three mattresses.** Pressure = force ÷ area for the parts of a 60 kg sleeper on their back (600 N in all). The areas and depths are invented; each bed's forces add up to 600 N. Hard board: 0.12 m², 5000 Pa on average, 8000 Pa under the heels. Medium: 0.30 m², 2000 Pa. Very soft: 0.40 m², 1500 Pa, but the back sags by 8 cm. The limits for a good bed (sag up to 2 cm, no part above 3000 Pa) are invented. These are averages over a body part: real pressure mats read higher peaks. The trial quoted is Kovacs and others, *The Lancet*, 2003 (313 adults with back pain, medium-firm better after 90 days).
+
+## Stargazers' camp (new in version 3)
+
+**Campfire.** Beads fall from a steel rod one by one and never from a wooden one; a paper spiral turns in the rising air; black, white and shiny cards warm by radiation. All temperatures and times are a model (embers 700 °C; steel k = 50 and wood k = 0.3 W/(m °C); cards ending at 52, 43 and 31 °C), and one second on screen is one minute at the fire. Check: 1.0 × 4200 × 72 = 302 400 J.
+
+**Singing.** Speed of sound 340 m/s; a string of 1.32 m at 110 Hz, so half the length gives 220 Hz; an echo from a rock face 85 m away after 0.50 s. Check: 340 × 0.80 ÷ 2 = 136 m. The moving air is drawn 200 times slower than life.
+
 ## Mini-games
 
 They use their station's science and add none, but the rounds are made up, so their numbers want the same check.
@@ -236,6 +312,8 @@ They use their station's science and add none, but the rounds are made up, so th
 **Quick catch (reflex ruler).** Six rulers fall after waits of 1.0 to 3.2 s that differ every time. Distance fallen = ½ × g × t², g = 10 m/s², air resistance left out; points are 100 less the centimetres fallen, so 20 cm (0.20 s) earns 80. A catch under 5 cm (0.10 s) is called a guess and scores nothing, the station's own rule. Fairness: the screen and the mouse or touch add a delay that differs between devices, so scores from a phone and a laptop are not strictly comparable. The station's board tells students that the delay is there.
 
 **Morning class (Baduanjin).** The student follows the eight movements on the court, in the traditional order and under their traditional names; the claims in the old names are never repeated as facts. With a camera, the angles of the arms, head, back and stance are set beside the leader's from the last 1.2 seconds, and the closer they are the more the movement earns, up to 100 points each; what standing still would earn is taken off. By hand, following the leader with the pointer earns up to half. Simplified: each side is done once in 14 seconds, always starting on the left, and the timings and angles are this game's own, not a teacher's. A Baduanjin teacher may want to look at the poses. The rules tell students to go only as far as is comfortable and to stop if anything hurts. The camera's picture stays on the device and is never kept or sent.
+
+**New in version 3.** *Moon landing*: 2000 kg, g = 1.6 N/kg, so 3200 N holds the lander level; the mass of the burnt fuel is left out, and the rules say so. *Beam maze*: mirrors in steps of 22.5°, equal angles from the normal. *Keep the lights on*: every figure in megawatts is invented, and frequency = 50 + 5 × (supply − demand) ÷ demand is a rule of the game. *Museum dash*: average speed = distance ÷ time from the student's own run. *Mangrove spotter*: photographs of animals, no figures. *Campfire choir*: equal temperament from A = 440 Hz, bars whose length goes as 1 ÷ √frequency.
 
 ## Characters
 

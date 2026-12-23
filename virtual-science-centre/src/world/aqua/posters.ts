@@ -42,9 +42,9 @@ export const POSTERS: Poster[] = [
     blocks: [
       { head: 'Texture, not taste', text: 'The fin gives fine threads of a protein called collagen. They add texture and have hardly any taste. The flavour comes from the broth.' },
       { head: 'What finning is', text: 'Finning means cutting the fins off a shark at sea and throwing the rest of the shark back. Without fins it cannot swim, and it dies.' },
-      { head: 'How many sharks?', text: 'Fishing killed about 80 million sharks in 2019. About 25 million of them were from threatened species. These numbers are estimates.' },
+      { head: 'How many sharks?', text: 'Fishing killed about 80 million sharks in 2019. About 25 million of them were from threatened species. Many were caught for their meat or by accident, not only for their fins. These numbers are estimates.' },
       { head: 'Why it matters', text: 'Many sharks are near the top of the food web. They grow slowly and have few young, so their numbers take a long time to recover. When they go, the numbers of the animals below them change too.' },
-      { head: 'What you can choose', text: 'Ask for the same broth with chicken, mushrooms, egg or threads made from beans. In a survey in Singapore in 2015, 82 % of people found an alternative completely acceptable.' },
+      { head: 'What you can choose', text: 'Ask for the same broth with chicken, mushrooms, egg or threads made from beans. In a survey in Singapore in 2015, 82 % of people said that an alternative would be acceptable at a banquet.' },
     ],
     sources: ['Sharks killed: B. Worm and others, Science 383, page 225 (2024). Sharks include some that were only caught by accident.', 'Survey: WWF-Singapore, 504 people, end of 2015.'],
     ink: '#0c2733',
@@ -56,7 +56,7 @@ export const POSTERS: Poster[] = [
     title: 'What is harming the sea?',
     lead: 'Three large problems, and what helps with each.',
     blocks: [
-      { head: 'Overfishing', text: 'Of the fish stocks that were checked, 35.5 % are fished faster than they can grow back.', help: 'Limits on the catch, months without fishing, and places where nobody may fish.' },
+      { head: 'Overfishing', text: 'Of the fish stocks that were checked, 35.5 % are overfished: so many fish were taken that too few are left to give a good catch every year.', help: 'Limits on the catch, months without fishing, and places where nobody may fish.' },
       { head: 'Warmer water', text: 'Corals live with tiny algae that feed them. If the water stays too warm, the corals push the algae out and turn white. This is called bleaching. From 2023 to 2025 the heat reached about 84 % of the world’s coral reef area.', help: 'Burning less coal, oil and gas. Corals can recover if the water cools down soon enough.' },
       { head: 'Plastic', text: 'Each year 19 to 23 million tonnes of plastic waste leak into lakes, rivers and seas. Animals swallow it or get caught in it.', help: 'Using less, using things again, and collecting waste before it reaches the water.' },
     ],

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 292" role="img" aria-labelledby="life-t life-d" font-family="inherit" font-size="12.5">
+  <title id="life-t">The lives of a star like the Sun and of a massive star</title>
+  <desc id="life-d">A cloud of gas and dust leads to two rows. Top row: a star like the Sun, then a red giant, a planetary nebula and a white dwarf. Bottom row: a massive star, then a red supergiant, a supernova and a neutron star or a black hole. An arrow leads from the nebula and the supernova back to new clouds. Sizes are not to scale.</desc>
+  <defs>
+    <marker id="life-k" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+    <marker id="life-g" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f5c"/></marker>
+  </defs>
+  <!-- the cloud -->
+  <path d="M14 142C6 128 18 112 32 116C38 102 60 102 62 118C78 118 80 140 68 146C68 162 46 168 38 156C24 164 10 156 14 142Z" fill="#b9a3cf" stroke="#14213a" stroke-width="1.4"/>
+  <text x="42" y="182" text-anchor="middle" fill="#14213a">cloud of gas</text>
+  <text x="42" y="196" text-anchor="middle" fill="#14213a">and dust</text>
+  <g stroke="#14213a" stroke-width="1.8" marker-end="url(#life-k)" fill="none">
+    <path d="M68 112L92 86"/><path d="M68 160L92 186"/>
+    <path d="M130 72H152"/><path d="M216 72H232"/><path d="M296 72H318"/>
+    <path d="M138 206H150"/><path d="M224 206H234"/><path d="M302 206H318"/>
+  </g>
+
+  <!-- a star like the Sun -->
+  <text x="190" y="16" text-anchor="middle" fill="#14213a">Like the Sun: about 10 billion years</text>
+  <circle cx="112" cy="72" r="13" fill="#ffd66b" stroke="#a86f00" stroke-width="1.4"/>
+  <text x="112" y="112" text-anchor="middle" fill="#14213a">star</text>
+  <circle cx="184" cy="72" r="26" fill="#f0743a" stroke="#8a3514" stroke-width="1.4"/>
+  <text x="184" y="112" text-anchor="middle" fill="#14213a">red giant</text>
+  <circle cx="264" cy="72" r="25" fill="#bfe8dd" stroke="#0b6f5c" stroke-width="5" stroke-opacity="0.55"/>
+  <circle cx="264" cy="72" r="3" fill="#ffffff" stroke="#14213a" stroke-width="1"/>
+  <text x="264" y="112" text-anchor="middle" fill="#14213a">planetary</text>
+  <text x="264" y="126" text-anchor="middle" fill="#14213a">nebula</text>
+  <circle cx="344" cy="72" r="5" fill="#ffffff" stroke="#14213a" stroke-width="1.4"/>
+  <text x="344" y="112" text-anchor="middle" fill="#14213a">white dwarf</text>
+
+  <!-- a massive star -->
+  <circle cx="114" cy="206" r="19" fill="#a9c4f5" stroke="#2b4f9c" stroke-width="1.4"/>
+  <text x="114" y="254" text-anchor="middle" fill="#14213a">massive star</text>
+  <circle cx="188" cy="206" r="32" fill="#e2572f" stroke="#7a2410" stroke-width="1.4"/>
+  <text x="188" y="254" text-anchor="middle" fill="#14213a">supergiant</text>
+  <path d="M268 174L275 195L296 186L285 204L304 213L282 216L288 237L269 223L254 240L254 218L234 218L250 205L238 188L259 194Z" fill="#ffd66b" stroke="#a86f00" stroke-width="1.4"/>
+  <text x="268" y="254" text-anchor="middle" fill="#14213a">supernova</text>
+  <circle cx="344" cy="190" r="4" fill="#dfe8ff" stroke="#14213a" stroke-width="1.4"/>
+  <circle cx="344" cy="220" r="8" fill="#14213a" stroke="#f0a53a" stroke-width="2.4"/>
+  <text x="344" y="178" text-anchor="middle" fill="#14213a">neutron star</text>
+  <text x="344" y="207" text-anchor="middle" fill="#14213a">or</text>
+  <text x="344" y="244" text-anchor="middle" fill="#14213a">black hole</text>
+  <text x="190" y="272" text-anchor="middle" fill="#14213a">20 times the mass: about 10 million years</text>
+
+  <!-- back into new clouds -->
+  <path d="M250 138C200 150 130 146 86 138" fill="none" stroke="#0b6f5c" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#life-g)"/>
+  <text x="226" y="160" text-anchor="middle" fill="#0b6f5c">new elements go into new clouds</text>
+  <text x="190" y="288" text-anchor="middle" fill="#14213a">Sizes are not to scale.</text>
+</svg>

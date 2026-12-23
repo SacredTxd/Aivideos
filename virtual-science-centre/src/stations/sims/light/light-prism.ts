@@ -196,6 +196,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (!model.white) {
         if (model.second !== 'beside') return 'Now carry the second prism from its stand and put it right beside the first one, on the side where the colours come out. It turns the other way round.';
         if (!model.split) return 'Turn the turntable until light goes through both prisms.';
+        if (!model.through) return 'Some of the colours slip past the second prism. Turn the turntable a little, one way or the other, until every colour goes through both prisms.';
         return 'The light comes out of the second prism along a new line. Slide the card towards the broken line to catch it. What colour is it?';
       }
       if (model.second !== 'behind') return 'Next, stand the second prism behind the card. The slot in the card opens and lets one colour through to it.';
@@ -212,7 +213,7 @@ export function createSim(ctx: SimContext): StationSim {
         { label: 'On the white card', value: onIt },
         model.second === 'behind'
           ? { label: 'Through the slot', value: slot ? `${upper(slot)}, and it is still ${slot} after the second prism` : 'No colour: slide the card into the light' }
-          : { label: 'This glass bends', value: t ? `red by ${Math.abs(t.red).toFixed(1)}°, violet by ${Math.abs(t.violet).toFixed(1)}° (drawn ${PRISM.spread} times as spread out)` : 'No light comes straight through at this angle' },
+          : { label: 'The first prism bends', value: t ? `red by ${Math.abs(t.red).toFixed(1)}°, violet by ${Math.abs(t.violet).toFixed(1)}° (drawn ${PRISM.spread} times as spread out)` : 'No light comes straight through at this angle' },
         {
           label: 'Found',
           value: `${model.band ? 'Band of colours caught' : 'Band not caught yet'}, ${model.white ? 'white put together again' : 'white not put together yet'}, ${Math.min(2, model.single.size)} of 2 single colours tried`,

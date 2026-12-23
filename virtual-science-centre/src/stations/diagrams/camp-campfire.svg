@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 256" role="img" aria-labelledby="cfire-t cfire-d" font-family="inherit" font-size="12.5">
+  <title id="cfire-t">Three ways heat leaves a campfire</title>
+  <desc id="cfire-d">A fire burns in the middle. Above it, red arrows point up: hot air expands, becomes less dense and rises. Blue arrows along the ground point towards the fire from both sides: cooler air flows in. This is convection. Wavy red lines go out sideways to a face on the left: infrared radiation. A steel poker lies with one end in the embers on the right. Heat passes along it from the hot end to the handle by conduction.</desc>
+  <defs>
+    <marker id="cfire-r" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8452a"/></marker>
+    <marker id="cfire-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6fb5"/></marker>
+    <marker id="cfire-k" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+  </defs>
+
+  <!-- ground -->
+  <path d="M6 214H374" stroke="#8a7a62" stroke-width="2"/>
+
+  <!-- convection -->
+  <text x="190" y="14" text-anchor="middle" font-weight="700" fill="#c8452a">Convection</text>
+  <text x="190" y="29" text-anchor="middle" fill="#14213a">hot air is less dense and rises</text>
+  <g fill="none" stroke="#c8452a" stroke-width="2.6" marker-end="url(#cfire-r)">
+    <path d="M176 112C172 92 180 74 174 42"/><path d="M192 104V40"/><path d="M208 112C212 92 204 74 210 42"/>
+  </g>
+  <g fill="none" stroke="#1f6fb5" stroke-width="2.6" marker-end="url(#cfire-b)">
+    <path d="M70 203H142"/><path d="M322 203H250"/>
+  </g>
+  <text x="190" y="234" text-anchor="middle" fill="#1f6fb5">cooler, denser air flows in along the ground</text>
+
+  <!-- fire -->
+  <path d="M192 118C202 136 226 150 224 178C223 200 210 208 192 208C174 208 161 200 160 178C159 158 176 150 178 136C184 142 190 134 192 118Z" fill="#f08a2c"/>
+  <path d="M193 152C199 164 211 170 210 188C209 201 202 207 192 207C182 207 175 201 175 188C175 174 189 170 193 152Z" fill="#ffd45c"/>
+  <path d="M156 212L226 200M158 200L228 212" stroke="#5a3d28" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- radiation to a face -->
+  <text x="78" y="62" text-anchor="middle" font-weight="700" fill="#c8452a">Radiation</text>
+  <text x="78" y="77" text-anchor="middle" fill="#14213a">infrared, needs</text>
+  <text x="78" y="91" text-anchor="middle" fill="#14213a">no medium</text>
+  <g fill="none" stroke="#c8452a" stroke-width="2" marker-end="url(#cfire-r)">
+    <path d="M154 142q-5 -8 -10 0t-10 0t-10 0t-10 0t-10 0t-10 0L80 142"/>
+    <path d="M152 164q-5 -8 -10 0t-10 0t-10 0t-10 0t-10 0t-10 0L80 164"/>
+  </g>
+  <path d="M34 128C52 122 66 132 66 146L73 157L66 160C67 168 65 173 57 173L54 186H34C24 176 20 162 22 150C23 140 26 132 34 128Z" fill="#d9a577" stroke="#14213a" stroke-width="1.4"/>
+  <circle cx="57" cy="148" r="2" fill="#14213a"/>
+  <path d="M34 128C52 122 62 128 64 136C50 134 42 140 40 152C34 152 28 158 26 166C18 150 22 134 34 128Z" fill="#2a1c14"/>
+
+  <!-- conduction along the poker -->
+  <path d="M222 196L352 150" stroke="#7b858e" stroke-width="8" stroke-linecap="round"/>
+  <path d="M222 196L250 186" stroke="#d8452a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M330 158L352 150" stroke="#7a2f1c" stroke-width="10" stroke-linecap="round"/>
+  <path d="M258 170L314 150" fill="none" stroke="#14213a" stroke-width="2.4" marker-end="url(#cfire-k)"/>
+  <text x="300" y="92" text-anchor="middle" font-weight="700" fill="#14213a">Conduction</text>
+  <text x="300" y="107" text-anchor="middle" fill="#14213a">vibrating particles and</text>
+  <text x="300" y="121" text-anchor="middle" fill="#14213a">free electrons pass heat</text>
+  <text x="300" y="135" text-anchor="middle" fill="#14213a">along the metal</text>
+</svg>

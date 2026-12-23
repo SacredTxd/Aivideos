@@ -51,7 +51,7 @@ export const GROUPS = [
     id: 'body',
     tab: 'Colour',
     list: BODIES,
-    note: 'Blood in many tiny vessels gives a tongue its colour. A very pale tongue can go with anaemia, but only a blood test can tell. In one study of 729 tongues the usual colours lay so close together that they are hard to tell apart by eye. The drawings here use stronger colours than life.',
+    note: 'Blood in many tiny vessels gives a tongue its colour. A very pale tongue can go with anaemia, but only a blood test can tell. In one study of 729 tongues the average colours of the classes differed only a little. A blue tongue in somebody who is short of breath is an emergency: call 995. The drawings here use stronger colours than life.',
   },
   {
     id: 'coat',
@@ -63,7 +63,7 @@ export const GROUPS = [
     id: 'shape',
     tab: 'Shape',
     list: SHAPES,
-    note: 'A tongue that presses against the teeth keeps their marks for a while. Many healthy people have cracks in their tongue. The word “spleen” in Chinese medicine stands for a set of functions, such as digestion, and not only for the organ.',
+    note: 'A tongue that presses against the teeth keeps their marks for a while. Many healthy people have cracks in their tongue. A tongue that swells up suddenly can be an allergic reaction, which is an emergency: call 995. The word “spleen” in Chinese medicine stands for a set of functions, such as digestion, and not only for the organ.',
   },
 ] as const;
 
