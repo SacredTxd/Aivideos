@@ -1,4 +1,4 @@
-// The Punnett board on the mezzanine of the genes gallery (Body hall, station 8): Mendel's pea plants.
+// The Punnett board beside the cell nucleus (Body hall, station 8): Mendel's pea plants.
 import { ringOf } from '../../../core/anchor';
 import { ANCHORS } from '../../../world/body/layout';
 import type { Station } from '../../types';

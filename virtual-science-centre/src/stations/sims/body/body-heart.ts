@@ -1,4 +1,4 @@
-// The heart station: the student presses the two rubber bulbs on the bench at the foot of the giant heart
+// The heart station: the student presses the two rubber bulbs on the bench in the right ventricle of the walk-in heart
 // (press one down with the mouse or a finger, or tap it). One bulb squeezes the two atria, the other the two
 // ventricles. On the board the valves open and shut and the beads of blood move on through the chambers and
 // round the two loops, turning red in the lungs and blue again in the body. The task is to take the marked

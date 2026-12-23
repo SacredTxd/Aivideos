@@ -1,4 +1,4 @@
-// Body hall, station 4: the hand-crank exercise machine in the gym corner.
+// Body hall, station 4: the hand-crank exercise machine beside the left arm of the giant.
 import { ringOf } from '../../../core/anchor';
 import { ANCHORS } from '../../../world/body/layout';
 import type { Station } from '../../types';

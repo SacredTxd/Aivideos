@@ -113,7 +113,7 @@ export const quests: Quest[] = [
     summary: 'The mud has almost no air in it, the water is salty and the tide comes and goes. Find out how two trees and a fish manage.',
     requires: 'mangrove-watch',
     steps: [
-      { text: 'After the shelter, plant the four kinds of root in the mud tank and see which one can breathe', kind: 'station', targets: ['mangrove-breathing-roots'] },
+      { text: 'After the shelter, plant the four kinds of root in the mud tank and see which of them get oxygen', kind: 'station', targets: ['mangrove-breathing-roots'] },
       { text: 'Beside the shelter, find out what two trees do about the salt', kind: 'station', targets: ['mangrove-salt'] },
       { text: 'On the way to the food web board, work the big model mudskipper', kind: 'station', targets: ['mangrove-mudskipper'] },
       { text: 'Go back to Ranger Nora at the start of the boardwalk', kind: 'talk', targets: ['mangrove-ranger'] },

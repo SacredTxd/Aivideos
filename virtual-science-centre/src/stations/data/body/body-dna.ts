@@ -1,4 +1,4 @@
-// The base-pairing bench on the giant double helix (Body hall, genes gallery, station 7).
+// The base-pairing bench beside the cell nucleus with its giant double helix (Body hall, station 7).
 import { ringOf } from '../../../core/anchor';
 import { ANCHORS } from '../../../world/body/layout';
 import type { Station } from '../../types';

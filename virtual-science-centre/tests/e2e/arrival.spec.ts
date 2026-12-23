@@ -3,14 +3,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { open, place, save, step } from './helpers';
 
-/** Is the hall's roof drawn? (0 while it is left out of the merged meshes it belongs to) */
+/** Is the hall's roof drawn? Its pieces are the last part of the campus's stone, and are hidden together. */
 const roofOn = (page: Page): Promise<boolean> =>
   page.evaluate(() => {
-    let on = true;
-    (window as any).__vsc.hall.scene.getObjectByName('base').traverse((o: any) => {
-      if (o.name === 'stone' && Number.isFinite(o.geometry.drawRange.count)) on = false;
-    });
-    return on;
+    const stone = (window as any).__vsc.hall.scene.getObjectByName('base').getObjectByName('stone');
+    return stone.userData.tail.length > 0 && stone.userData.tail.every((id: number) => stone.getVisibleAt(id));
   });
 
 test('a welcome with a tick the first time, a shorter one on coming back, and the visit is remembered', async ({ page }) => {

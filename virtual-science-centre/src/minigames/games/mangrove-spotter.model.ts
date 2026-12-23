@@ -18,12 +18,12 @@ export const CARDS: Card[] = [
   { kind: 'monitor', name: 'Malayan water monitor', hint: 'It walks on the mud and swims.', points: 10 },
   { kind: 'heron', name: 'grey heron', hint: 'It stands in shallow water.', points: 10 },
   { kind: 'otter', name: 'smooth-coated otter', hint: 'The family swims past together.', points: 10 },
-  { kind: 'kingfisher', name: 'collared kingfisher', hint: 'It watches the water from a bare branch.', points: 15 },
+  { kind: 'kingfisher', name: 'collared kingfisher', hint: 'It watches the mud and the water from a bare branch.', points: 15 },
   { kind: 'skipper', name: 'giant mudskipper', hint: 'It comes out of a pool of water in the mud.', points: 15 },
   { kind: 'horseshoe', name: 'mangrove horseshoe crab', hint: 'It creeps along the edge of the mud.', points: 15 },
   { kind: 'archer', name: 'banded archerfish', hint: 'It swims at the surface, near a leaf with a fly on it.', points: 20 },
   { kind: 'climber', name: 'tree-climbing crab', hint: 'It clings to a trunk, a little above the water.', points: 20 },
-  { kind: 'fiddler', name: 'orange fiddler crab', hint: 'It waves its one large claw on open mud.', points: 20 },
+  { kind: 'fiddler', name: 'orange fiddler crab', hint: 'The male waves his one large claw on open mud.', points: 20 },
   { kind: 'viper', name: 'mangrove pit viper', hint: 'It lies coiled on a low branch and hardly moves.', points: 25 },
 ];
 export const cardOf = (kind: Beast): Card => CARDS.find((c) => c.kind === kind)!;

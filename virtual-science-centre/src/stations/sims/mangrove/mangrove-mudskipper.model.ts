@@ -28,7 +28,7 @@ export const CARDS: readonly Card[] = [
   { id: 'eyes', name: 'Eyes on top', kind: 'structure', says: 'High eyes look out over the mud and the water. The fish pulls them down into their sockets to wet them.', why: 'The place of the eyes is part of how its body is built, so this is a structure.' },
   { id: 'gills', name: 'Closed gill chambers', kind: 'structure', says: 'The cover shuts tightly. The water it holds inside keeps the gills wet on land.', why: 'The gill chamber and its cover are parts of its body, so this is a structure.' },
   { id: 'roll', name: 'Rolls in puddles', kind: 'behaviour', says: 'It rolls over in a puddle, and its drying skin is wet again.', why: 'Rolling is something the fish does, so this is a behaviour.' },
-  { id: 'skin', name: 'Oxygen through skin', kind: 'process', says: 'Oxygen dissolves in the water on the skin and diffuses into the blood just below.', why: 'Gas exchange goes on inside its body all the time, so this is a body process.' },
+  { id: 'skin', name: 'Oxygen through skin', kind: 'process', says: 'Oxygen dissolves in the water on the skin and diffuses into the blood just below.', why: 'Taking in oxygen by diffusion is a process of its body, not a part of it or something it does, so this is a body process.' },
   { id: 'air', name: 'Carries air to its eggs', kind: 'behaviour', says: 'A parent takes a mouthful of air, swims down and lets it go in the egg chamber.', why: 'Carrying air is something the fish does, so this is a behaviour.' },
 ];
 export const cardOf = (id: Find): Card => CARDS.find((c) => c.id === id)!;

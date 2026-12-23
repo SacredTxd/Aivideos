@@ -1,4 +1,4 @@
-// The amylase bench inside the mouth of the giant gut (Body hall, station 3).
+// The amylase bench at the start of the small intestine (Body hall, station 3).
 import { ringOf } from '../../../core/anchor';
 import { ANCHORS } from '../../../world/body/layout';
 import type { Station } from '../../types';

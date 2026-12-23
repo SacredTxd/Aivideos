@@ -1,4 +1,4 @@
-// The bell-jar breathing model in front of the giant lungs (Body hall, station 2).
+// The bell-jar breathing model in the left lung (Body hall, station 2).
 import { ringOf } from '../../../core/anchor';
 import { ANCHORS } from '../../../world/body/layout';
 import type { Station } from '../../types';

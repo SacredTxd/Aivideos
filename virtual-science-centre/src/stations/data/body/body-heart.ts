@@ -1,4 +1,4 @@
-// The hand pumps at the foot of the giant heart (Body hall, station 1).
+// The hand pumps in the right ventricle of the walk-in heart (Body hall, station 1).
 import { ringOf } from '../../../core/anchor';
 import { ANCHORS } from '../../../world/body/layout';
 import type { Station } from '../../types';

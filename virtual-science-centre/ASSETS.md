@@ -11,4 +11,6 @@ Every model, texture, sound and typeface that was not made in this project is li
 | MediaPipe Pose Landmarker (lite) model, downloaded and checked by `tools/pose-files.mjs` when the game is built | as above | storage.googleapis.com/mediapipe-models | Apache License 2.0 |
 | Star positions, brightness, colours, names and constellation lines (`src/world/stars.data.ts`, cut down by `tools/stars.py`) | the night sky | npm `d3-celestial` 0.7.35, by Olaf Frohn | BSD 3-Clause |
 
+The licence texts are in `public/third-party-licences.txt`, which every build puts beside `index.html`.
+
 Everything else (models, textures, sky, characters, music, sounds) is generated in code.

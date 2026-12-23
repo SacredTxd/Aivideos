@@ -6,7 +6,7 @@ import { clamp, lerp, rng, TAU } from '../core/math';
 import { fill, h, icon } from '../ui/dom';
 import { BODY } from '../world/campus/base/signs';
 import { curve, dot, light, rattailFish, round, shade, type C2 } from './deep-dive/animals';
-import { gasTimes, inMPa, totalPressure, WHY, WhyModel } from './deep-dive/model';
+import { gasTimes, totalPressure, WHY, WhyModel } from './deep-dive/model';
 import type { Page } from './types';
 
 /** "1.98", "51.1", "103.5" */
@@ -126,13 +126,15 @@ export const page: Page = {
     /* ---------------------------------------------------------------- the words */
 
     const from = totalPressure(WHY.from);
+    // (two decimals, as on the dive's gauge, would leave the two sides visibly unequal near the surface)
+    const fourFigures = (pa: number): string => `${(pa / 1e6).toPrecision(4)} MPa`;
     let said = '';
     function tell(): void {
       const d = model.depth;
       depth.textContent = `${d < 0.05 ? 0 : d < 10 ? d.toFixed(1) : Math.round(d)} m`;
-      pressure.textContent = inMPa(model.pressure);
+      pressure.textContent = fourFigures(model.pressure);
       space.textContent = model.at === 1 ? '1 (at 1000 m)' : `${times(model.volume)} times`;
-      fill(sum, h('b', {}, 'p', h('sub', { text: '1' }), 'V', h('sub', { text: '1' }), ' = p', h('sub', { text: '2' }), 'V', h('sub', { text: '2' })), h('span', { text: `${inMPa(from)} × 1 = ${inMPa(model.pressure)} × ${times(model.volume)}` }));
+      fill(sum, h('b', {}, 'p', h('sub', { text: '1' }), 'V', h('sub', { text: '1' }), ' = p', h('sub', { text: '2' }), 'V', h('sub', { text: '2' })), h('span', { text: `${fourFigures(from)} × 1 = ${fourFigures(model.pressure)} × ${times(model.volume)}` }));
       const text = model.burst
         ? model.at < 0.02
           ? `At the surface the gas would take ${times(gasTimes(WHY.from, 0))} times the space it had at 1000 m. The dashed line shows how large that is.`

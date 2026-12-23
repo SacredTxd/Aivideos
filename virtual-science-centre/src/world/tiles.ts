@@ -88,7 +88,7 @@ export function tiled(mesh: THREE.Mesh, cell = 24, tail = Infinity): Tiled {
   out.quaternion.copy(mesh.quaternion);
   out.scale.copy(mesh.scale);
   // (every tile stands where its corners say, so the mesh's points can be read as those of one plain mesh: see far.ts)
-  out.userData = { ...mesh.userData, tiled: true };
+  out.userData = { ...mesh.userData, tiled: true, tail: last };
   out.computeBoundingBox();
   out.computeBoundingSphere();
   return { mesh: out, tail: last };

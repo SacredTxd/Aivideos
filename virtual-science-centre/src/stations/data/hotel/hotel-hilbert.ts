@@ -20,11 +20,11 @@ export const station: Station = {
   syllabus: [{ subject: 'Mathematics', note: 'Infinite sets: beyond the school syllabus' }],
   enrichment: true,
   sim: 'hotel-hilbert',
-  tryIt: 'This corridor has a room for every whole number, and every room is taken. A guest is waiting in the lobby. Drag guest 1 to the next door and everyone moves on with them. Then ring the bell on the console.',
+  tryIt: 'This corridor has rooms 1, 2, 3 … without end, and every room is taken. A guest is waiting in the lobby. Drag guest 1 to the next door and everyone moves on with them. Then ring the bell on the console.',
   explain: [
     'This hotel has rooms 1, 2, 3 and so on without end, so there is no last room. When the guest in room n moves to room n + 1, everyone has a room to go to and room 1 is free. When everyone moves from room n to room n + 5, rooms 1 to 5 are free for five more guests.',
     'Moving on by a fixed number frees only that many rooms, so it never empties a line without an end. Doubling does. The guest in room n goes to room 2n, so the guest in room 7 goes to room 14. Now the old guests fill the even rooms and every odd room is free. New guest number k gets room 2k − 1.',
-    'Two sets have the same size if you can match them one to one with nothing left over. The numbers 1, 2, 3 … match the even numbers 2, 4, 6 …, each with its double, so there are as many even numbers as whole numbers. Only an infinite set can be matched with a part of itself like this. In a hotel with 100 rooms, the guest in room 100 would have nowhere to go. No real hotel can be infinite. This corridor only looks endless, because each stretch is built 0.88 times the size of the one before.',
+    'Two sets have the same size if you can match them one to one with nothing left over. The numbers 1, 2, 3 … match the even numbers 2, 4, 6 …, each with its double, so there are as many even numbers as counting numbers 1, 2, 3 …. Only an infinite set can be matched with a part of itself like this. In a hotel with 100 rooms, the guest in room 100 would have nowhere to go. No real hotel can be infinite. This corridor only looks endless, because each stretch is built 0.88 times the size of the one before.',
     'Even endlessly many endless coaches fit. After the doubling, coach 1 fills rooms 3, 9, 27 … (the powers of 3), coach 2 rooms 5, 25, 125 … (the powers of 5), coach 3 the powers of 7, and so on through the prime numbers. No two guests are sent to the same room. But some infinite sets are bigger. In 1874 Georg Cantor proved that the real numbers, which are all the points on a number line, cannot be matched one to one with 1, 2, 3 …, so they would not fit in this hotel. The story of the hotel comes from a lecture by David Hilbert in the 1920s.',
   ],
   diagram: 'hotel-hilbert.svg',
@@ -39,15 +39,15 @@ export const station: Station = {
     },
     {
       kind: 'mcq',
-      prompt: 'Mathematicians say that there are as many even numbers 2, 4, 6 … as whole numbers 1, 2, 3 …. What do they mean?',
+      prompt: 'Mathematicians say that there are as many even numbers 2, 4, 6 … as counting numbers 1, 2, 3 …. What do they mean?',
       options: [
-        'Each whole number can be matched with its double, and nothing is left over on either side',
+        'Each counting number can be matched with its double, and nothing is left over on either side',
         'Both lists stop at the same largest number',
-        'Any two lists that never end have the same size',
+        'Any two infinite sets have the same size',
         'Half of an infinite set is always half as large',
       ],
       answer: 0,
-      feedback: 'Same size means a one-to-one match: 1 with 2, 2 with 4, 3 with 6 and so on. Neither list has a largest number. Never ending is not enough either, because the real numbers cannot be matched with 1, 2, 3 ….',
+      feedback: 'Same size means a one-to-one match: 1 with 2, 2 with 4, 3 with 6 and so on. Neither list has a largest number. Being infinite is not enough either, because the real numbers cannot be matched with 1, 2, 3 ….',
     },
   ],
 };

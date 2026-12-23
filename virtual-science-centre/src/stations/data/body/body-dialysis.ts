@@ -1,4 +1,4 @@
-// Body hall, station 5: the dialysis machine in the clinic bay.
+// Body hall, station 5: the dialysis machine outside the kidney window.
 import { ringOf } from '../../../core/anchor';
 import { ANCHORS } from '../../../world/body/layout';
 import type { Station } from '../../types';

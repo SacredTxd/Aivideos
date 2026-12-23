@@ -1,0 +1,25 @@
+/* The four posters of the oceanarium, as a page (src/pages/aqua-posters.ts). */
+.ap { display: grid; gap: 0.9rem; }
+.ap :is(h3, h4, p) { margin: 0; }
+.ap-tabs { justify-self: center; flex-wrap: wrap; justify-content: center; border-radius: 1.3rem; }
+.ap-sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0.9rem 1.4rem; align-items: start; padding: 1.1rem 1.2rem; border-radius: var(--radius); }
+.ap-sheet.is-web { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.ap-sheet > header { grid-column: 1 / -1; display: grid; gap: 0.3rem; }
+.ap-sheet h3 { font-family: var(--display); font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
+.ap-sheet header p { font-weight: 700; font-size: 1.05rem; max-width: 60ch; }
+.ap-art { margin: 0; position: sticky; top: 0; }
+.ap-art canvas { display: block; width: 100%; border-radius: var(--radius); }
+.ap-text { display: grid; gap: 0.75rem; }
+.ap-text h4 { font-family: var(--display); font-size: 1.15rem; font-weight: 800; }
+.ap-text section { display: grid; gap: 0.15rem; }
+.ap-text p { line-height: 1.42; }
+.ap-text .ap-help { margin-top: 0.2rem; font-weight: 700; }
+.ap-src { grid-column: 1 / -1; margin: 0; padding: 0.6rem 0 0; border-top: 1px solid currentColor; list-style: none; font-size: 0.95rem; opacity: 0.88; display: grid; gap: 0.15rem; }
+.ap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .ap-sheet, .ap-sheet.is-web { grid-template-columns: minmax(0, 1fr); padding: 0.9rem; }
+  .ap-art { position: static; }
+}
+@media (max-height: 480px) {
+  .ap-sheet h3 { font-size: 1.35rem; }
+}

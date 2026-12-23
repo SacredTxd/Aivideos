@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-labelledby="aqf-t aqf-d" font-family="inherit" font-size="12">
+  <title id="aqf-t">The sand filter and the living filter of an aquarium</title>
+  <desc id="aqf-d">On the left, a filter column. Cloudy water from the tank enters at the top and flows down through activated carbon, then sand, then gravel, which lies on a plate with holes. The water that leaves is clear but still contains ammonia. It flows to the living filter on the right, a column with plastic wheels on which bacteria live. Air bubbles in at the bottom. The bacteria turn ammonia, NH3, into nitrite ions, NO2 minus, and then into nitrate ions, NO3 minus. The water goes back to the tank.</desc>
+  <defs>
+    <marker id="aqf-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1565c0"/></marker>
+    <marker id="aqf-k" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+    <marker id="aqf-l" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4"><circle cx="5" cy="5" r="4" fill="#5b6577"/></marker>
+  </defs>
+  <!-- the filter column -->
+  <rect x="22" y="52" width="66" height="34" fill="#a39c5c"/>
+  <rect x="22" y="86" width="66" height="26" fill="#33383e"/>
+  <rect x="22" y="112" width="66" height="42" fill="#dcc48c"/>
+  <rect x="22" y="154" width="66" height="28" fill="#a8a69d"/>
+  <g fill="#77766f"><circle cx="33" cy="175" r="6"/><circle cx="48" cy="174" r="6.500"/><circle cx="63" cy="175" r="6"/><circle cx="78" cy="174" r="6.500"/><circle cx="29" cy="162" r="3.500"/><circle cx="39" cy="161" r="3"/><circle cx="49" cy="162" r="3.500"/><circle cx="59" cy="161" r="3"/><circle cx="69" cy="162" r="3.500"/><circle cx="80" cy="161" r="3"/></g>
+  <path d="M22 38V184L50 200V212M88 38V184L60 200V212" fill="none" stroke="#14213a" stroke-width="2"/>
+  <path d="M22 184H88" stroke="#14213a" stroke-width="2.500" stroke-dasharray="5 4"/>
+  <!-- the living filter -->
+  <rect x="214" y="58" width="66" height="126" fill="#d6eef7"/>
+  <g fill="none" stroke="#8a6a3c" stroke-width="3.500"><circle cx="228" cy="78" r="6"/><circle cx="247" cy="74" r="6"/><circle cx="266" cy="80" r="6"/><circle cx="236" cy="97" r="6"/><circle cx="257" cy="99" r="6"/><circle cx="227" cy="117" r="6"/><circle cx="246" cy="120" r="6"/><circle cx="267" cy="117" r="6"/><circle cx="235" cy="140" r="6"/><circle cx="258" cy="140" r="6"/></g>
+  <g fill="#ffffff" stroke="#4a90b8" stroke-width="1"><circle cx="240" cy="166" r="3"/><circle cx="250" cy="156" r="2.500"/><circle cx="262" cy="165" r="3"/><circle cx="246" cy="108" r="2.500"/><circle cx="270" cy="100" r="2.500"/><circle cx="238" cy="86" r="2.500"/><circle cx="256" cy="64" r="3"/><circle cx="270" cy="152" r="2.500"/></g>
+  <path d="M214 38V184L242 200V212M280 38V184L252 200V212" fill="none" stroke="#14213a" stroke-width="2"/>
+  <!-- the way of the water -->
+  <g fill="none" stroke="#1565c0" stroke-width="2.400" marker-end="url(#aqf-a)">
+    <path d="M55 18V47"/>
+    <path d="M55 214V226H200V26H247V52"/>
+    <path d="M247 214V226H318"/>
+  </g>
+  <path d="M322 176H284" fill="none" stroke="#14213a" stroke-width="2" marker-end="url(#aqf-k)"/>
+  <!-- words -->
+  <g fill="#14213a">
+    <text x="62" y="20" font-weight="700">cloudy tank water</text>
+    <text x="326" y="173" font-weight="700">air</text>
+    <text x="256" y="20" font-weight="700">living filter</text>
+    <text x="326" y="230">to the</text><text x="326" y="243">tank</text>
+  </g>
+  <g fill="none" stroke="#5b6577" stroke-width="1" marker-end="url(#aqf-l)"><path d="M104 98H78"/><path d="M104 132H78"/><path d="M104 168H78"/><path d="M104 188L86 184.500"/><path d="M298 98H262"/></g>
+  <g fill="#14213a" font-size="11.500">
+    <text x="108" y="95" font-weight="700">carbon</text><text x="108" y="107" font-size="10.500">adsorbs colour</text>
+    <text x="108" y="129" font-weight="700">sand</text><text x="108" y="141" font-size="10.500">catches the bits</text>
+    <text x="108" y="165" font-weight="700">gravel</text><text x="108" y="177" font-size="10.500">holds the sand up</text>
+    <text x="108" y="193" font-size="10.500">plate with holes</text>
+    <text x="301" y="95" font-size="10.500">bacteria on</text><text x="301" y="107" font-size="10.500">the wheels</text>
+    <text x="60" y="242" font-weight="700" font-size="11">clear, but ammonia is still in it</text>
+  </g>
+  <rect x="10" y="254" width="340" height="38" rx="5" fill="#eef6f3" stroke="#b9cfc6"/>
+  <g fill="#14213a" font-weight="700"><text x="22" y="270">ammonia, NH₃</text><text x="146" y="270">nitrite, NO₂⁻</text><text x="262" y="270">nitrate, NO₃⁻</text></g>
+  <g fill="none" stroke="#14213a" stroke-width="1.800" marker-end="url(#aqf-k)"><path d="M108 266H140"/><path d="M226 266H256"/></g>
+  <g fill="#b3261e" font-size="10.500"><text x="22" y="285">toxic</text><text x="146" y="285">harmful</text></g><text x="262" y="285" fill="#1f6b3a" font-size="10.500">far less harmful</text>
+</svg>

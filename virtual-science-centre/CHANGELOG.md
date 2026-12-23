@@ -23,6 +23,7 @@
 - Herb garden: nine pots of kitchen herbs, from basil to butterfly pea, and a herb book that opens at them.
 - The name over the way into a part is as wide as its words.
 - Lighter to draw: the campus is sent to the graphics card in tiles, so that only what is in view costs anything; the giant and its cell nucleus have coarser copies for far views; and all station rings together are four draw calls.
+- The Oceanarium: a reef tank, a tunnel under sharks and rays, a hall of whales and a night corner of jellies, with a page for each of the seventeen animals and four posters, on shark fin soup, overfishing, coral reefs and plastic. The water keeper's quest goes behind the reef tank to three stations in the life-support room: clear the water (sand, carbon and living filter), hold its pH through the night, and put back the minerals.
 - Pop-up notes move below a wide banner instead of covering its words.
 
 ## Version 2 (2.0.0, 23 December 2026)

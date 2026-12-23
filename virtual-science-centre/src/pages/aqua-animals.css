@@ -1,0 +1,48 @@
+/* Look closer: one animal of the oceanarium (src/pages/aqua-animals.ts). */
+.aa { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 0.9rem 1.3rem; align-items: start; }
+.aa-left, .aa-right { display: grid; gap: 0.7rem; min-width: 0; }
+.aa-view { position: relative; border-radius: var(--radius); overflow: hidden; background: #0d5874; touch-action: pan-y; cursor: grab; }
+.aa-view:active { cursor: grabbing; }
+.aa-view:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.aa-view canvas { display: block; width: 100%; aspect-ratio: 16 / 9.4; }
+.aa-turn { position: absolute; inset: auto 0.5rem 0.5rem; display: flex; justify-content: space-between; align-items: end; pointer-events: none; }
+.aa-turn button { pointer-events: auto; display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; background: rgba(6, 26, 40, 0.62); color: #fff; cursor: pointer; }
+.aa-turn button:focus-visible { outline: 3px solid var(--gold); }
+.aa-turn span { padding: 0.2rem 0.7rem; border-radius: 999px; background: rgba(6, 26, 40, 0.62); color: #fff; font-size: 0.95rem; }
+.aa-size { margin: 0; padding: 0.55rem 0.75rem 0.6rem; border-radius: var(--radius); background: var(--paper-2); }
+.aa-size canvas { display: block; width: 100%; height: 6.4rem; }
+.aa-size figcaption { font-size: 0.95rem; color: var(--ink-2); }
+.aa :is(h3, h4, p) { margin: 0; }
+.aa h3:focus { outline: none; }
+.aa h3 { font-family: var(--display); font-size: 1.65rem; font-weight: 800; line-height: 1.1; }
+.aa-latin { font-style: italic; color: var(--ink-2); font-size: 1.05rem; }
+.aa-facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.45rem 0.9rem; }
+.aa-facts dt { font-weight: 700; color: #075a72; }
+.aa-facts dd { margin: 0; }
+.aa-look { padding: 0.65rem 0.85rem; border-left: 0.35rem solid var(--gold); border-radius: var(--radius-s); background: #fff3c9; color: var(--ink); }
+.aa-look b { display: block; }
+.aa-status { display: grid; gap: 0.35rem; }
+.aa-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.2rem; list-style: none; margin: 0; padding: 0; }
+.aa-scale li { display: grid; place-items: center; min-height: 2.1rem; padding: 0.15rem 0.2rem; border-radius: var(--radius-s); background: var(--paper-2); color: var(--ink-2); font-weight: 700; text-align: center; }
+.aa-scale li[aria-current] { font-weight: 800; color: #fff; box-shadow: 0 0 0 2px var(--ink); }
+.aa-scale .is-LC[aria-current] { background: #15805a; }
+.aa-scale .is-NT[aria-current] { background: #5d7d1c; }
+.aa-scale .is-VU[aria-current] { background: #96650a; }
+.aa-scale .is-EN[aria-current] { background: #b3501f; }
+.aa-scale .is-CR[aria-current] { background: #b02a2a; }
+.aa-status small { font-size: 0.95rem; color: var(--ink-2); }
+.aa-list { grid-column: 1 / -1; display: grid; gap: 0.5rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
+.aa-list h4 { font-family: var(--display); font-size: 1.1rem; font-weight: 800; }
+.aa-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.aa-chips .vsc-chip { min-height: 2.4rem; border: 2px solid transparent; font-size: 0.95rem; color: var(--ink); }
+.aa-chips button.vsc-chip { cursor: pointer; background: var(--cyan-soft); color: #075a72; }
+.aa-chips button.vsc-chip[aria-current] { border-color: #075a72; }
+.aa-chips span.vsc-chip { border: 2px dashed var(--line); background: none; font-weight: 500; color: var(--ink-2); }
+@media (pointer: coarse) { .aa-chips button.vsc-chip { min-height: var(--tap); } }
+@media (max-width: 760px) and (orientation: portrait) {
+  .aa { grid-template-columns: minmax(0, 1fr); }
+  .aa-size canvas { height: 5.6rem; }
+}
+@media (max-height: 480px) {
+  .aa h3 { font-size: 1.35rem; }
+}

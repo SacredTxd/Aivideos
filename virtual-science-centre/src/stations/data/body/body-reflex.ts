@@ -1,4 +1,4 @@
-// The nerve bay by the door of the Body hall (station 6): a ruler drop to time a voluntary action, and a reflex arc to build.
+// The nerve bay beside the right knee of the giant (Body hall, station 6): a ruler drop to time a voluntary action, and a reflex arc to build.
 import { ringOf } from '../../../core/anchor';
 import { ANCHORS } from '../../../world/body/layout';
 import type { Station } from '../../types';
