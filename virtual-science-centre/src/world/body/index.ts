@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import type { Atmosphere, Host, Quality, ViewInfo, Zone } from '../../core/types';
 import { hallChallengePost } from '../campus/playground/challenge';
+import { coarse } from '../coarse';
 import { makeGreen } from '../gate/green';
 import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { Lid } from '../lid';
@@ -39,6 +40,17 @@ export const HEART_RIG = 'body-heart-beat';
 const SHADOWS_WITHIN = 55;
 /** a mesh of fewer points than this casts no shadow outside: it would be a draw call for nothing */
 const WORTH_A_SHADOW = 6000;
+/** the skin and the nucleus are drawn from coarser copies, made on cubes of `cell` metres, when the student is `from` metres away from the giant */
+const FROM_AFAR = {
+  low: [
+    { from: 9, cell: 0.6 },
+    { from: 38, cell: 1 },
+  ],
+  other: [{ from: 50, cell: 0.42 }],
+};
+/** …but the eyes keep all their small parts, and the front of the face its shape */
+const EYE = { within: 1.5, cell: 0.06 };
+const FACE = { front: 48, cell: 0.5 };
 /** the stations outside cast shadows while the student is this near one of them */
 const BENCH_SHADOWS = 20;
 
@@ -77,6 +89,24 @@ export function buildBodyHall(h: HallCtx): Zone {
   castFirst(body, giant.fineFrom);
   const nucleus = model.build('body-nucleus', skin, 1.6);
   shell.add(body, nucleus);
+  // from far off, coarser copies of both: they are the most triangles of the whole view, and made only when first wanted
+  const plainSkin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, metalness: 0, envMapIntensity: 0.5, side: THREE.DoubleSide });
+  const copies = new Map<number, THREE.Mesh[]>();
+  const copy = (cell: number): THREE.Mesh[] => {
+    let some = copies.get(cell);
+    if (!some) {
+      const eye = (x: number, y: number, z: number): boolean => giant.eyes.some((e) => Math.hypot(x - e[0], y - e[1], z - e[2]) < EYE.within);
+      some = [body, nucleus].map((m) => {
+        const cubes = (x: number, y: number, z: number): number => (eye(x, y, z) ? EYE.cell : z > north(FACE.front) ? Math.min(cell, FACE.cell) : cell);
+        const mesh = new THREE.Mesh(coarse(m.geometry, cubes), plainSkin);
+        mesh.name = `${m.name}-far`;
+        shell.add(mesh);
+        return mesh;
+      });
+      copies.set(cell, some);
+    }
+    return some;
+  };
   addBatches(out, shell);
   green.into(shell);
   /** what casts a shadow outside: not while the student is under the skin, where only the organs' own shadows are seen */
@@ -239,11 +269,20 @@ export function buildBodyHall(h: HallCtx): Zone {
       lid.update(off, dt);
       solid.height = lid.open ? 0 : SOLID_HIGH;
       organs.visible = lid.open;
-      yardStations.visible = nucleus.visible = !(low && within(view.player));
+      const bare = low && within(view.player);
+      yardStations.visible = !bare;
       // the sun's shadow map reaches 47 m round the student: from further off, nothing here is in it
       const p = view.player;
       const away = Math.hypot(Math.max(AREA.minX - p.x, 0, p.x - AREA.maxX), Math.max(AREA.minZ - p.z, 0, p.z - AREA.maxZ));
       for (const o of casters) o.castShadow = !lid.open && away < SHADOWS_WITHIN;
+      const fromIt = Math.hypot(Math.max(Math.abs(p.x - MIDDLE) - solid.maxX + MIDDLE, 0), Math.max(solid.minZ - p.z, 0, p.z - north(43)));
+      let level: { from: number; cell: number } | null = null;
+      if (!lid.open) for (const l of FROM_AFAR[low ? 'low' : 'other']) if (fromIt > l.from) level = l;
+      if (level) copy(level.cell);
+      for (const [cell, some] of copies) for (const m of some) m.visible = cell === level?.cell;
+      const afar = !!level;
+      body.visible = !afar;
+      nucleus.visible = !afar && !bare;
       const atBench = !lid.open && outside.some((a) => Math.hypot(p.x - a.x, p.z - a.z) < BENCH_SHADOWS);
       for (const o of benchCasters) o.castShadow = atBench;
       nucleus.castShadow = !lid.open && Math.hypot(p.x - NUCLEUS.x, p.z - NUCLEUS.z) < SHADOWS_WITHIN;
@@ -268,7 +307,7 @@ export function buildBodyHall(h: HallCtx): Zone {
       beat.quiet();
       indoors.dispose();
       outdoors.dispose();
-      for (const x of [flesh, skin, finger, sacSkin, net, juice, none, bigSac, sac, plainSac]) x.dispose();
+      for (const x of [flesh, skin, plainSkin, finger, sacSkin, net, juice, none, bigSac, sac, plainSac]) x.dispose();
     },
   };
 }

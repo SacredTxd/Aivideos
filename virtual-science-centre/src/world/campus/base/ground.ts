@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { boxCollider, place } from '../../../core/geo';
 import { lerp, smooth } from '../../../core/math';
 import { LAYOUT } from '../layout';
+import { tiled } from '../../tiles';
 import type { Kit } from './kit';
 import type { Materials } from './materials';
 
@@ -87,7 +88,9 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   const terrain = new THREE.Mesh(tg, mats.terrain);
   terrain.name = 'terrain';
   terrain.receiveShadow = true;
-  parent.add(terrain);
+  // (in tiles, so that the hills behind the camera are not sent to the graphics card)
+  parent.add(tiled(terrain, 48).mesh);
+  tg.dispose();
   // the walkable ground is one flat slab under the campus, every hall on land, the concourse, the avenue and the
   // fun fair. It stops at the quay: the dock and the mangrove build their own floors over the water.
   k.colliders.push(boxCollider(29.3, -0.5, -36, 173.4, 1, 290));

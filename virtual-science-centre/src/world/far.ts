@@ -9,6 +9,7 @@
 // is replaced by its mean colour. Anything with a picture on it (name plates, painted signs), anything that
 // glows, sways, moves or lets light through stays as it is and is drawn beside the baked mesh.
 import * as THREE from 'three';
+import { tiled } from './tiles';
 
 /** A layer no camera draws: where the batches wait while the baked mesh stands in for them. */
 const UNSEEN = 31;
@@ -211,7 +212,7 @@ interface Source {
 /** The far view of one shell. `set(true)` each frame the part is far off and drawn, `set(false)` otherwise. */
 export class FarShell {
   private sources: Source[] | null = null;
-  private stand: THREE.Mesh[] = [];
+  private stand: THREE.BatchedMesh[] = [];
   private far = false;
   private done = false;
   private since = 0;
@@ -278,7 +279,7 @@ export class FarShell {
   private clear(): void {
     for (const m of this.stand) {
       m.removeFromParent();
-      m.geometry.dispose();
+      m.dispose();
     }
     this.stand = [];
   }
@@ -297,7 +298,10 @@ export class FarShell {
       list.push({ mesh: s.mesh, tone: s.tone });
     }
     for (const [side, pieces] of bySide) {
-      const mesh = new THREE.Mesh(bake(pieces, this.shell), materialFor(side));
+      // one draw call still, but only for the tiles of it that are in view
+      const whole = new THREE.Mesh(bake(pieces, this.shell), materialFor(side));
+      const { mesh } = tiled(whole);
+      whole.geometry.dispose();
       mesh.name = `${this.name}-far-shell`;
       mesh.userData.farShell = true;
       mesh.visible = this.far;

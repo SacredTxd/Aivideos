@@ -19,7 +19,7 @@ import type { Avatar, AvatarModule, Look, NpcLook } from '../player/avatarTypes'
 import { DEFAULT_LOOK } from '../player/avatarTypes';
 import { Player } from '../player/controller';
 import type { ProgressStore, SaveData } from '../progress/store';
-import { createRing, type StationRing } from '../stations/ring';
+import { StationRings } from '../stations/ring';
 import { SIMS } from '../stations/sims';
 import type { SimContext, StationSim } from '../stations/sims/types';
 import { markCheck, type Station } from '../stations/types';
@@ -219,7 +219,7 @@ export class Game {
   private inView = new THREE.Frustum();
   private viewMatrix = new THREE.Matrix4();
   private npcSphere = new THREE.Sphere(new THREE.Vector3(), 3);
-  private rings = new Map<string, StationRing>();
+  private rings: StationRings;
   private interactables: Interactable[] = [];
   private nearest: Interactable | null = null;
   private visited = new Set<string>();
@@ -284,11 +284,10 @@ export class Game {
     });
 
     // station rings
+    this.rings = new StationRings(this.stations);
+    hall.dynamic.add(this.rings.object);
     for (const s of this.stations) {
-      const ring = createRing(s.position);
-      ring.setComplete(!!store.data.stamps[s.id]);
-      hall.layer(s.hall).add(ring.object);
-      this.rings.set(s.id, ring);
+      this.rings.get(s.id)?.setComplete(!!store.data.stamps[s.id]);
       this.interactables.push({
         id: s.id,
         kind: 'station',
@@ -1197,7 +1196,12 @@ export class Game {
     }
 
     // a game with the student's own character in its picture has the scene to itself: no rings shine through it
-    for (const s of this.stations) this.rings.get(s.id)?.update(this.time, this.reducedMotion, me ? Infinity : Math.hypot(s.position[0] - pos.x, s.position[2] - pos.z), Math.hypot(s.position[0] - this.camera.position.x, s.position[2] - this.camera.position.z));
+    const eye = this.camera.position;
+    this.rings.update(this.time, this.reducedMotion, (i) => {
+      const s = this.stations[i];
+      const [x, , z] = s.position;
+      return { distance: me || !this.shown(s.hall) ? Infinity : Math.hypot(x - pos.x, z - pos.z), eye: Math.hypot(x - eye.x, z - eye.z) };
+    });
     hall.update(dt, this.time, { camera: this.camera, player: pos, fixed: this.player.inShot });
     const g = hall.gauge();
     const key = g ? `${g.label}|${g.value}` : '';

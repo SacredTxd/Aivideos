@@ -345,6 +345,8 @@ export function buildWorld(ctx: Ctx): World {
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         if (!m.isMesh && !(o as THREE.Points).isPoints && !(o as THREE.Line).isLine) return;
+        // (a tiled mesh has textures of its own for its tiles: see tiles.ts)
+        if ((o as unknown as THREE.BatchedMesh).isBatchedMesh) (o as unknown as THREE.BatchedMesh).dispose();
         m.geometry?.dispose();
         for (const x of Array.isArray(m.material) ? m.material : [m.material]) {
           if (!x || seen.has(x)) continue;

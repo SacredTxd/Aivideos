@@ -114,7 +114,7 @@ export function buildMangroveHall(h: HallCtx): Zone {
     posts,
     minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
     // a few steps in, the campus is far behind the quay and the trees
-    campus: () => (deep ? 'far' : 'full'),
+    campus: () => (deep ? 'far' : 'lean'),
     entrance: ENTRANCE,
     // the spotting game works the animals themselves
     rigs: { ...placed.rigs, 'mangrove-life': life },

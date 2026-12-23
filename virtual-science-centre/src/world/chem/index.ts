@@ -176,6 +176,8 @@ export function buildChemHall(h: HallCtx): Zone {
     ],
     shellWithin: 150,
     showWithin: 30,
+    // the other courts stand behind walls, hedges and the avenue's trees: from in here only the nearest edge of one is seen
+    othersWithin: 8,
     campus(view: ViewInfo) {
       // thinned out once the camera is north of the laboratory's front wall: the building hides the campus from there
       return view.camera.position.z < LAB.maxZ + LAB.wall ? 'far' : 'full';

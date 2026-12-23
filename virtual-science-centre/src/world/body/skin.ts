@@ -45,6 +45,8 @@ export interface Skin {
   lidFrom: number;
   /** …and the first of the small things on the lid, which cast no shadow */
   fineFrom: number;
+  /** the middle of each eye */
+  eyes: P3[];
   colliders: THREE.BufferGeometry[];
 }
 
@@ -99,6 +101,7 @@ export function buildSkin(): Skin {
   /** the last part of the lid: small things that need no shadow */
   const fine = new Mesher();
   const colliders: THREE.BufferGeometry[] = [];
+  const eyes: P3[] = [];
   const world = (b: number, y: number, v: number): P3 => [east(b), y, north(v)];
   const skin = rgb(SKIN);
   const suit = rgb(SUIT);
@@ -364,6 +367,7 @@ export function buildSkin(): Skin {
     const b = s * 2.3;
     const yaw = s * 0.34;
     const c = at(b, 6.45, -0.45);
+    eyes.push(c);
     /** a place by the eye: x to the viewer's right, up, and out of the face */
     const by = (x: number, up: number, out: number): P3 => [c[0] + Math.cos(yaw) * x + Math.sin(yaw) * out, c[1] + up, c[2] - Math.sin(yaw) * x + Math.cos(yaw) * out];
     const ball = (x: number, up: number, out: number, rx: number, ry: number, rz: number, colour: number) => fine.add(egg(...by(x, up, out), rx, ry, rz, { turn: [0, yaw, 0], across: rx > 0.5 ? 18 : 10, up: rx > 0.5 ? 10 : 6 }), colour);
@@ -503,5 +507,5 @@ export function buildSkin(): Skin {
   low.append(lid);
   const fineFrom = low.vertices;
   low.append(fine);
-  return { mesh: low, lidFrom, fineFrom, colliders };
+  return { mesh: low, lidFrom, fineFrom, eyes, colliders };
 }

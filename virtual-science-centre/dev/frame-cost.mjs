@@ -45,6 +45,8 @@ await page.evaluate(() => {
   const tris = (o) => {
     const g = o.geometry;
     if (!g) return 0;
+    // a tiled mesh (src/world/tiles.ts): only the tiles sent this time
+    if (o.isBatchedMesh) { let n = 0; for (let i = 0; i < o._multiDrawCount; i++) n += o._multiDrawCounts[i]; return n / 3; }
     const n = g.index ? g.index.count : g.attributes.position?.count ?? 0;
     const drawn = Math.min(n, Number.isFinite(g.drawRange.count) ? g.drawRange.count : n);
     return (drawn / 3) * (o.isInstancedMesh ? o.count : 1);
@@ -61,9 +63,11 @@ await page.evaluate(() => {
     o.__counted = true;
     const add = (map) => { const k = path(o); const e = map.get(k) ?? { calls: 0, tris: 0 }; e.calls++; e.tris += tris(o); map.set(k, e); };
     const before = o.onBeforeRender;
-    o.onBeforeRender = function (...a) { add(w.__cost.main); return before.apply(this, a); };
+    // (a tiled mesh picks its tiles in these calls, and for the shadow by way of the first)
+    let shade = false;
+    o.onBeforeRender = function (...a) { before.apply(this, a); if (!shade) add(w.__cost.main); };
     const shadow = o.onBeforeShadow;
-    o.onBeforeShadow = function (...a) { add(w.__cost.shadow); return shadow.apply(this, a); };
+    o.onBeforeShadow = function (...a) { shade = true; shadow.apply(this, a); shade = false; add(w.__cost.shadow); };
   };
   w.__hookAll = () => w.__vsc.hall.scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) hook(o); });
 });

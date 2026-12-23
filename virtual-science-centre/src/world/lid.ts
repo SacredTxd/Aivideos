@@ -12,6 +12,8 @@ export interface LidPiece {
   mesh: THREE.Mesh;
   /** the first of the roof's vertices */
   from: number;
+  /** shows or hides those vertices where the mesh itself is not what is drawn (see `tiles.ts`); without it the drawing is cut short */
+  show?: (on: boolean) => void;
 }
 
 /** seconds for the roof to fade in or out */
@@ -31,10 +33,14 @@ export class Lid {
   /** @param bounds a box round the roof; @param shade the roof's plain outline, for its shadow */
   constructor(name: string, private readonly pieces: LidPiece[], bounds: THREE.Box3, shade: THREE.BufferGeometry, private readonly reducedMotion = false) {
     this.object.name = name;
-    for (const { mesh, from } of pieces) {
+    for (const { mesh, from, show } of pieces) {
       const g = new THREE.BufferGeometry();
-      for (const [key, a] of Object.entries(mesh.geometry.attributes)) g.setAttribute(key, a);
-      g.setDrawRange(from, Infinity);
+      for (const [key, attribute] of Object.entries(mesh.geometry.attributes)) {
+        const a = attribute as THREE.BufferAttribute;
+        // (a mesh that is not drawn itself has no points on the graphics card to share: only the roof's are kept)
+        g.setAttribute(key, show ? new THREE.BufferAttribute(a.array.slice(from * a.itemSize), a.itemSize, a.normalized) : a);
+      }
+      if (!show) g.setDrawRange(from, Infinity);
       const m = (mesh.material as THREE.MeshStandardMaterial).clone();
       // a fine speckle that thins out: unlike see-through layers, it needs no sorting
       m.alphaHash = true;
@@ -70,7 +76,10 @@ export class Lid {
     const step = this.reducedMotion ? 1 : dt / FADE;
     this.off = goal > this.off ? Math.min(goal, this.off + step) : Math.max(goal, this.off - step);
     const t = this.off;
-    for (const { mesh, from } of this.pieces) mesh.geometry.setDrawRange(0, t > 0 ? from : Infinity);
+    for (const { mesh, from, show } of this.pieces) {
+      if (show) show(t === 0);
+      else mesh.geometry.setDrawRange(0, t > 0 ? from : Infinity);
+    }
     // the first frame draws the pieces fully thinned out, so that their shaders are ready before they are needed
     const fading = (t > 0 && t < 1) || !this.warm;
     for (const g of this.ghosts) {

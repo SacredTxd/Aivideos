@@ -15,7 +15,8 @@ import type { Materials } from './base/materials';
 import { buildPlants, frondGeometry, tuftGeometry } from './base/plants';
 import { SignAtlas, drawBand, drawFinger, drawMap, type Patch } from './base/signs';
 import { buildSky, type Sky } from './base/sky';
-import { Lid } from '../lid';
+import { Lid, type LidPiece } from '../lid';
+import { tiled } from '../tiles';
 import { buildMedicineHall, buildMedicineRoof, roofShade } from '../tcm/building';
 import { HALL as TCM } from '../tcm/layout';
 
@@ -104,12 +105,23 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   const roofed = [k.stone, k.timber, k.paint, k.glass].map((batch) => ({ batch, from: batch.vertices }));
   buildMedicineRoof(k);
 
-  const roof: { mesh: THREE.Mesh; from: number }[] = [];
+  // the batches with the most triangles are drawn tile by tile, so that what is behind the camera costs nothing
+  const wide = new Set([k.stone, k.timber, k.steel, k.paint, k.leaf, k.bark]);
+  const roof: LidPiece[] = [];
   for (const b of [k.slabs, k.pavers, k.stone, k.timber, k.steel, k.paint, k.glass, k.signs, k.leaf, k.bark, k.water, k.lamp]) {
     const mesh = b.build();
-    if (mesh) object.add(mesh);
+    if (!mesh) continue;
     const part = roofed.find((r) => r.batch === b);
-    if (mesh && part) roof.push({ mesh, from: part.from });
+    if (!wide.has(b)) {
+      object.add(mesh);
+      if (part) roof.push({ mesh, from: part.from });
+      continue;
+    }
+    const { mesh: tiles, tail } = tiled(mesh, 20, part?.from);
+    // (a material of its own: one that is drawn both ways has its shader looked up again at every draw)
+    tiles.material = (mesh.material as THREE.Material).clone();
+    object.add(tiles);
+    if (part) roof.push({ mesh, from: part.from, show: (on) => tail.forEach((id) => tiles.setVisibleAt(id, on)) });
   }
   const over = new THREE.Box3(new THREE.Vector3(TCM.roofs[1].back, 2, TCM.minZ - 1), new THREE.Vector3(TCM.roofs[0].front, 6, TCM.maxZ + 1));
   const tcmRoof = new Lid('tcm-roof', roof, over, roofShade(), ctx.reducedMotion);
@@ -160,10 +172,12 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
     setQuality(q: Quality) {
       sky.setQuality(q);
       tcmRoof.setShadows(q.shadows);
-      grass.count = Math.floor(grass.userData.full * q.density);
-      flowers.count = Math.floor(flowers.userData.full * (0.4 + 0.6 * q.density));
-      cards.count = Math.floor(cards.userData.full * (0.55 + 0.45 * q.density));
-      fronds.count = Math.floor(fronds.userData.full * (0.7 + 0.3 * q.density));
+      // at low the plants give up the most: triangles run out there before anything else does
+      const less = q.name === 'low' ? 0.7 : 1;
+      grass.count = Math.floor(grass.userData.full * q.density * less);
+      flowers.count = Math.floor(flowers.userData.full * (0.4 + 0.6 * q.density) * less);
+      cards.count = Math.floor(cards.userData.full * (0.55 + 0.45 * q.density) * less);
+      fronds.count = Math.floor(fronds.userData.full * (0.7 + 0.3 * q.density) * less);
       life.setDensity(q.density);
     },
     dispose() {

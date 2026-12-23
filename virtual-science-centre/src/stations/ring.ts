@@ -1,25 +1,29 @@
-// The pulsing ring that marks a station: an open cyan ring until visited, a green ring with a tick once complete,
+// The pulsing rings that mark the stations: an open cyan ring until visited, a green ring with a tick once complete,
 // with a faint beam above it so students can find it from a distance (section 2 of the brief).
+// A hall may have twenty stations, so all the rings together are four instanced meshes, one for each of their parts:
+// every ring in the museum costs four draw calls, where each used to cost four of its own.
 import * as THREE from 'three';
 
 export interface StationRing {
-  object: THREE.Group;
   setComplete(done: boolean): void;
   /** a station that opens at another time of day has a dim ring and no beam until then */
   setOpen(open: boolean): void;
   /** hide the ring and beam while its own station is running */
   setActive(active: boolean): void;
-  /**
-   * distance: metres from the student. Far rings show only their beam; very far ones are not drawn at all.
-   * eye: metres from the camera. The beam goes out as the student or the camera comes into it, so that it never
-   * veils the exhibit.
-   */
-  update(t: number, reducedMotion: boolean, distance?: number, eye?: number): void;
-  dispose(): void;
+}
+
+/** What the rings are told in each frame about the one at this place. */
+export interface RingView {
+  /** metres from the student. Far rings show only their beam; very far ones are not drawn at all. Infinity hides it. */
+  distance: number;
+  /** metres from the camera. The beam goes out as the student or the camera comes into it, so that it never veils the exhibit. */
+  eye: number;
 }
 
 /** the ring on the ground fades out over the last few metres before this distance; its beam is seen from further off */
 const NEAR = 20;
+/** beyond this nothing of a ring is drawn */
+const FAR = 75;
 
 const CYAN = new THREE.Color(0.08, 1.9, 2.4);
 const GREEN = new THREE.Color(0.25, 2.1, 0.75);
@@ -36,102 +40,140 @@ function tickShape(): THREE.BufferGeometry {
   return g;
 }
 
-export function createRing(position: readonly [number, number, number]): StationRing {
-  const object = new THREE.Group();
-  object.position.set(position[0], position[1], position[2]);
-
-  const ringGeo = new THREE.RingGeometry(0.63, 0.75, 72);
-  ringGeo.rotateX(-Math.PI / 2);
-  const ringMat = new THREE.MeshBasicMaterial({ color: CYAN.clone(), transparent: true, opacity: 0.95, depthWrite: false, toneMapped: true });
-  const ring = new THREE.Mesh(ringGeo, ringMat);
-  ring.position.y = 0.03;
-  ring.renderOrder = 3;
-
-  const glowGeo = new THREE.CircleGeometry(0.9, 48);
-  glowGeo.rotateX(-Math.PI / 2);
-  const glowMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: { col: { value: CYAN.clone() }, k: { value: 1 } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec3 col; uniform float k; varying vec2 vUv; void main(){ float r = length(vUv - 0.5) * 2.0; float a = smoothstep(1.0, 0.55, r) * smoothstep(0.2, 0.7, r) * 0.16 * k; gl_FragColor = vec4(col * a, 1.0); }',
-  });
-  const glow = new THREE.Mesh(glowGeo, glowMat);
-  glow.position.y = 0.02;
-  glow.renderOrder = 2;
-
-  const tickMat = new THREE.MeshBasicMaterial({ color: GREEN.clone(), transparent: true, opacity: 0.95, depthWrite: false });
-  const tick = new THREE.Mesh(tickShape(), tickMat);
-  tick.position.y = 0.035;
-  tick.renderOrder = 3;
-  tick.visible = false;
-
-  const beamGeo = new THREE.CylinderGeometry(0.62, 0.72, 7, 40, 1, true);
-  beamGeo.translate(0, 3.5, 0);
-  const beamMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending,
-    uniforms: { col: { value: CYAN.clone() }, k: { value: 1 } },
-    vertexShader: 'varying float vH; void main(){ vH = position.y / 7.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec3 col; uniform float k; varying float vH; void main(){ float a = pow(1.0 - vH, 2.2) * 0.07 * k; gl_FragColor = vec4(col * a, 1.0); }',
-  });
-  const beam = new THREE.Mesh(beamGeo, beamMat);
-  beam.renderOrder = 2;
-
-  object.add(glow, ring, tick, beam);
-  let complete = false;
-  let active = false;
-  let open = true;
-
+/** How strongly each part of a ring shows, worked on plain numbers (tests/unit/ring.test.ts): 0 is not drawn. */
+export function ringLook(state: { complete: boolean; active: boolean; open: boolean }, view: RingView, w: number): { ring: number; tick: number; glow: number; beam: number } {
+  const { complete, active, open } = state;
+  if (active || !(view.distance < FAR)) return { ring: 0, tick: 0, glow: 0, beam: 0 };
+  const fade = THREE.MathUtils.clamp((NEAR - view.distance) / 4, 0, 1);
+  const k = complete ? 0.7 + w * 0.15 : 0.75 + w * 0.5;
+  const clear = THREE.MathUtils.clamp((Math.min(view.distance, view.eye) - 1) / 2.5, 0, 1);
   return {
-    object,
-    setComplete(done) {
-      complete = done;
-      const c = done ? GREEN : CYAN;
-      ringMat.color.copy(c);
-      glowMat.uniforms.col.value.copy(c);
-      beamMat.uniforms.col.value.copy(c);
-      tick.visible = done;
-    },
-    setOpen(on) {
-      open = on;
-    },
-    setActive(on) {
-      active = on;
-      object.visible = !on;
-    },
-    update(t, reducedMotion, distance = 0, eye = Infinity) {
-      // 76 rings would be some 300 draw calls: from afar only the beam is worth drawing, and from very far nothing
-      object.visible = !active && distance < 75;
-      if (!object.visible) return;
-      const fade = THREE.MathUtils.clamp((NEAR - distance) / 4, 0, 1);
-      glow.visible = ring.visible = fade > 0;
-      tick.visible = fade > 0 && complete;
-      // about one cycle every 1.2 s; half that speed with reduced motion
-      const w = Math.sin((t * Math.PI * 2) / (reducedMotion ? 2.4 : 1.2)) * 0.5 + 0.5;
-      const k = complete ? 0.7 + w * 0.15 : 0.75 + w * 0.5;
-      ringMat.opacity = (open ? 0.6 + k * 0.3 : 0.22) * fade;
-      tickMat.opacity = (open ? 0.95 : 0.4) * fade;
-      glowMat.uniforms.k.value = k * fade;
-      glow.visible &&= open;
-      const clear = THREE.MathUtils.clamp((Math.min(distance, eye) - 1) / 2.5, 0, 1);
-      beam.visible = open && clear > 0;
-      beamMat.uniforms.k.value = (complete ? 0.5 : k) * clear;
-      const s = complete || reducedMotion || !open ? 1 : 1 + w * 0.05;
-      ring.scale.set(s, 1, s);
-    },
-    dispose() {
-      ringGeo.dispose();
-      glowGeo.dispose();
-      beamGeo.dispose();
-      tick.geometry.dispose();
-      ringMat.dispose();
-      glowMat.dispose();
-      tickMat.dispose();
-      beamMat.dispose();
-    },
+    ring: (open ? 0.6 + k * 0.3 : 0.22) * fade,
+    tick: complete ? (open ? 0.95 : 0.4) * fade : 0,
+    glow: open ? k * fade : 0,
+    beam: open ? (complete ? 0.5 : k) * clear : 0,
   };
+}
+
+/** One part of every ring: the copies that show this frame come first, and only they are drawn. */
+class Part {
+  readonly mesh: THREE.InstancedMesh;
+  private strength: THREE.InstancedBufferAttribute;
+
+  constructor(name: string, geo: THREE.BufferGeometry, material: THREE.Material, n: number, order: number) {
+    this.mesh = new THREE.InstancedMesh(geo, material, Math.max(1, n));
+    this.mesh.name = name;
+    this.mesh.count = 0;
+    this.mesh.renderOrder = order;
+    this.mesh.frustumCulled = false;
+    this.strength = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, n)), 1);
+    this.strength.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('strength', this.strength);
+    this.mesh.setColorAt(0, CYAN);
+    this.mesh.instanceColor!.setUsage(THREE.DynamicDrawUsage);
+  }
+
+  begin(): void {
+    this.mesh.count = 0;
+  }
+
+  put(at: readonly [number, number, number], y: number, scale: number, colour: THREE.Color, strength: number): void {
+    const i = this.mesh.count++;
+    const m = this.mesh.instanceMatrix.array as Float32Array;
+    m.fill(0, i * 16, i * 16 + 16);
+    m[i * 16] = m[i * 16 + 10] = scale;
+    m[i * 16 + 5] = m[i * 16 + 15] = 1;
+    m[i * 16 + 12] = at[0];
+    m[i * 16 + 13] = at[1] + y;
+    m[i * 16 + 14] = at[2];
+    this.mesh.setColorAt(i, colour);
+    this.strength.setX(i, strength);
+  }
+
+  end(): void {
+    this.mesh.visible = this.mesh.count > 0;
+    this.mesh.instanceMatrix.needsUpdate = this.mesh.instanceColor!.needsUpdate = this.strength.needsUpdate = true;
+  }
+}
+
+/** flat colour whose opacity is each copy's own strength */
+function flat(): THREE.MeshBasicMaterial {
+  const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float strength;\nvarying float vStrength;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvStrength = strength;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vStrength;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= vStrength;');
+  };
+  m.customProgramCacheKey = () => 'station-ring';
+  return m;
+}
+
+/** light added to the picture, in the copy's colour; `shape` works out its strength a at each point */
+const light = (vary: string, set: string, shape: string, side: THREE.Side): THREE.ShaderMaterial =>
+  new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float strength; varying vec3 vCol; ${vary} void main(){ ${set} vCol = instanceColor * strength; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec3 vCol; ${vary} void main(){ ${shape} gl_FragColor = vec4(vCol * a, 1.0); }`,
+  });
+
+export class StationRings {
+  readonly object = new THREE.Group();
+  private readonly glow: Part;
+  private readonly ring: Part;
+  private readonly tick: Part;
+  private readonly beam: Part;
+  private readonly states: { at: readonly [number, number, number]; complete: boolean; active: boolean; open: boolean }[] = [];
+  private readonly ids = new Map<string, number>();
+
+  constructor(places: { id: string; position: readonly [number, number, number] }[]) {
+    this.object.name = 'station-rings';
+    for (const p of places) {
+      this.ids.set(p.id, this.states.length);
+      this.states.push({ at: p.position, complete: false, active: false, open: true });
+    }
+    const n = places.length;
+    this.glow = new Part('station-glow', new THREE.CircleGeometry(0.9, 48).rotateX(-Math.PI / 2), light('varying vec2 vUv;', 'vUv = uv;', 'float r = length(vUv - 0.5) * 2.0; float a = smoothstep(1.0, 0.55, r) * smoothstep(0.2, 0.7, r) * 0.16;', THREE.FrontSide), n, 2);
+    this.beam = new Part('station-beam', new THREE.CylinderGeometry(0.62, 0.72, 7, 40, 1, true).translate(0, 3.5, 0), light('varying float vH;', 'vH = position.y / 7.0;', 'float a = pow(1.0 - vH, 2.2) * 0.07;', THREE.DoubleSide), n, 2);
+    this.ring = new Part('station-ring', new THREE.RingGeometry(0.63, 0.75, 72).rotateX(-Math.PI / 2), flat(), n, 3);
+    this.tick = new Part('station-tick', tickShape(), flat(), n, 3);
+    this.object.add(this.glow.mesh, this.ring.mesh, this.tick.mesh, this.beam.mesh);
+  }
+
+  get(id: string): StationRing | undefined {
+    const s = this.states[this.ids.get(id) ?? -1];
+    if (!s) return undefined;
+    return {
+      setComplete: (done) => void (s.complete = done),
+      setOpen: (open) => void (s.open = open),
+      setActive: (active) => void (s.active = active),
+    };
+  }
+
+  /** @param view how the ring of the i-th place is seen in this frame */
+  update(t: number, reducedMotion: boolean, view: (i: number) => RingView): void {
+    // about one cycle every 1.2 s; half that speed with reduced motion
+    const w = Math.sin((t * Math.PI * 2) / (reducedMotion ? 2.4 : 1.2)) * 0.5 + 0.5;
+    const parts = [this.glow, this.ring, this.tick, this.beam];
+    for (const p of parts) p.begin();
+    this.states.forEach((s, i) => {
+      const look = ringLook(s, view(i), w);
+      const colour = s.complete ? GREEN : CYAN;
+      if (look.glow > 0) this.glow.put(s.at, 0.02, 1, colour, look.glow);
+      if (look.ring > 0) this.ring.put(s.at, 0.03, s.complete || reducedMotion || !s.open ? 1 : 1 + w * 0.05, colour, look.ring);
+      if (look.tick > 0) this.tick.put(s.at, 0.035, 1, GREEN, look.tick);
+      if (look.beam > 0) this.beam.put(s.at, 0, 1, colour, look.beam);
+    });
+    for (const p of parts) p.end();
+  }
+
+  dispose(): void {
+    for (const p of [this.glow, this.ring, this.tick, this.beam]) {
+      p.mesh.geometry.dispose();
+      (p.mesh.material as THREE.Material).dispose();
+      p.mesh.dispose();
+    }
+  }
 }
