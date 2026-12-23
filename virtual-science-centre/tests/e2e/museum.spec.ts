@@ -153,9 +153,9 @@ test('one connected museum: a walk into every hall and back, with the passport a
     await expect(page.locator('[data-test=map-sheet]')).toHaveAttribute('data-view', leg.hall);
     await expect(page.locator('[data-test=map-way-all]')).toBeVisible();
     await expect(page.locator('[data-test=map-you]')).toBeVisible();
-    // the whole museum shows all ten parts and the campus
+    // the whole museum shows all fifteen parts and the campus
     await page.locator('[data-test=map-view-all]').click();
-    await expect(page.locator('[data-test^=map-part-]')).toHaveCount(11);
+    await expect(page.locator('[data-test^=map-part-]')).toHaveCount(16);
     if (leg.hall === 'fair') await page.screenshot({ path: test.info().outputPath('map-whole-museum.png') });
     await page.keyboard.press('Escape');
     // a part with no stations yet has no stamps to list in the passport
