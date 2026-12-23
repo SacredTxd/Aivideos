@@ -14,6 +14,7 @@
 .mg-top > * { pointer-events: auto; }
 .mg-bar { position: relative; flex: none; display: flex; align-items: stretch; min-height: 3.1rem; overflow: hidden; }
 .mg-clock { display: flex; align-items: center; gap: 0.4rem; padding: 0 0.85rem 0.15rem 0.7rem; border-right: 1px solid rgba(255, 253, 246, 0.22); }
+.mg-clock[hidden], .mg-left[hidden] { display: none; }
 .mg-time { font-family: var(--display); font-size: 1.55rem; font-weight: 800; line-height: 1; min-width: 3.1ch; }
 .mg-last { display: none; max-width: 4.4em; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; line-height: 1.05; text-transform: uppercase; }
 /* nearly out of time: a solid plate, the words "Last seconds" and a ticking stopwatch, not a colour change alone */
@@ -45,6 +46,8 @@
 .mg-tile.is-mine .mg-tile-label { color: var(--gold-ink); }
 .mg-tile-value { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
 .mg-ctls { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 0.6rem; }
+/* a game with one button: it takes the whole row */
+.mg-ctls.is-one { grid-template-columns: minmax(0, 1fr); }
 .mg-ctl { min-height: 3.1rem; touch-action: manipulation; }
 .mg-release { font-size: 1.1rem; }
 .mg-hint { font-size: 0.88rem; color: var(--ink-2); text-align: center; text-wrap: balance; }
@@ -56,7 +59,7 @@
 .mg-tag.is-fixed strong { color: #7fdcf3; }
 .mg-tag.is-mine { box-shadow: 0 0 0 2px var(--gold); }
 .mg-tag.is-mine strong { color: #ffcf4a; }
-.mg-tag.is-mine::before { content: 'Your crate'; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: #ffcf4a; }
+.mg[data-game='balance-rush'] .mg-tag.is-mine::before { content: 'Your crate'; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: #ffcf4a; }
 
 /* ---------- start and result cards ---------- */
 .mg > .mg-cover { inset: 0; display: none; align-items: center; justify-content: center; padding: calc(0.8rem + var(--safe-t)) calc(0.8rem + var(--safe-r)) calc(0.8rem + var(--safe-b)) calc(0.8rem + var(--safe-l)); background: rgba(12, 20, 38, 0.38); }
@@ -140,10 +143,11 @@
   .mg-tile { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 0.25rem 0.6rem 0.3rem; }
   .mg-tile-value { font-size: 0.9rem; text-align: left; }
   .mg-ctls { grid-template-columns: auto auto auto; gap: 0.4rem; }
+  .mg-ctls.is-one { grid-template-columns: minmax(11rem, auto); }
   .mg-ctl { min-height: 2.9rem; padding-inline: 0.8rem; }
   .mg-hint { display: none; }
   .mg-flash { font-size: 0.9rem; padding-block: 0.25rem 0.3rem; }
-  .mg-tag.is-mine::before { display: none; }
+  .mg[data-game] .mg-tag.is-mine::before { display: none; }
   .mg-card { width: min(46rem, 100%); }
   .mg-card-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 0.6rem 1.2rem; padding: 0.8rem 1.1rem 0.7rem; }
   .mg-card-body.is-result { align-items: center; }
@@ -154,3 +158,17 @@
   .mg-points { font-size: 2.6rem; }
   .mg-card-foot { padding: 0.5rem 0.8rem 0.6rem; }
 }
+
+/* ---------- a tall exhibit (the high striker): where the window is wider than it is tall the dock stands at the side, so the tower has the full height ---------- */
+@media (min-aspect-ratio: 5/4) {
+  .mg[data-game='lamp-striker'] > .mg-dock { left: calc(0.8rem + var(--safe-l)); bottom: calc(1rem + var(--safe-b)); transform: none; width: min(21rem, 36vw); grid-template-columns: minmax(0, 1fr); animation-name: mg-flash-in; }
+  .mg[data-game='lamp-striker'] .mg-tiles { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
+  .mg[data-game='lamp-striker'] .mg-ctls { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .mg[data-game='lamp-striker'] .mg-release { grid-column: 1 / -1; order: 1; }
+}
+@media (min-aspect-ratio: 5/4) and (max-height: 480px) {
+  .mg[data-game='lamp-striker'] > .mg-dock { bottom: calc(0.4rem + var(--safe-b)); width: min(17rem, 36vw); gap: 0.4rem; }
+  .mg[data-game='lamp-striker'] .mg-tiles { gap: 0.3rem; }
+  .mg[data-game='lamp-striker'] .mg-ctls { gap: 0.35rem; }
+}
+@keyframes mg-flash-in { from { opacity: 0; } }

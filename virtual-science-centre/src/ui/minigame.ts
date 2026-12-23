@@ -25,7 +25,7 @@ const clockText = (seconds: number): string => {
 };
 const earned = (game: MiniGame, score: number): Medal[] => MEDALS.filter((m) => score >= game.medals[m]);
 
-/** A tag over a crate: where it points on the screen, and its size as last measured. */
+/** A tag over something in the scene: where it points on the screen, and its size as last measured. */
 interface Tag {
   el: HTMLElement;
   text: HTMLElement;
@@ -51,14 +51,15 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   const clock = h('div', { class: 'mg-clock', attrs: { role: 'timer', 'aria-label': 'Time left' } }, icon(STOPWATCH, 22), time, lastNote);
   const score = h('strong', { class: 'vsc-num', attrs: { 'data-test': 'mini-score' } });
   const round = h('strong', { class: 'vsc-num', attrs: { 'data-test': 'mini-round' } });
+  const roundWord = h('span', { text: 'Round' });
   const left = h('i', { class: 'mg-left', attrs: { 'aria-hidden': 'true' } });
-  const bar = h('header', { class: 'mg-bar vsc-glass' }, clock, h('div', { class: 'mg-stat' }, h('span', { text: 'Score' }), score), h('div', { class: 'mg-stat' }, h('span', { text: 'Round' }), round), left);
+  const bar = h('header', { class: 'mg-bar vsc-glass' }, clock, h('div', { class: 'mg-stat' }, h('span', { text: 'Score' }), score), h('div', { class: 'mg-stat' }, roundWord, round), left);
   const task = h('p', { class: 'mg-task vsc-glass', attrs: { 'data-test': 'mini-task' } });
   const quit = h('button', { class: 'mg-quit vsc-glass', attrs: { type: 'button', 'data-test': 'mini-quit', title: 'Leave the game (Esc)' }, on: { click: () => game.leaveMini() } }, icon(ICON.leave, 20), h('span', { text: 'Leave' }));
   const flash = h('div', { class: 'mg-flash', attrs: { role: 'status', 'aria-live': 'polite', 'data-test': 'mini-flash', hidden: true } });
   const tiles = h('div', { class: 'mg-tiles', attrs: { 'data-test': 'mini-readout' } });
   const ctls = h('div', { class: 'mg-ctls' });
-  const hint = h('p', { class: 'mg-hint', text: isTouch() ? 'Drag your crate along the beam, or use the buttons.' : 'Drag your crate along the beam, or use the arrow keys. Space lets the beam go.' });
+  const hint = h('p', { class: 'mg-hint' });
   const dock = h('div', { class: 'mg-dock vsc-card', attrs: { tabindex: -1 } }, tiles, ctls, hint);
   const cover = h('div', { class: 'mg-cover' });
   const top = h('div', { class: 'mg-top' }, bar, task, quit);
@@ -87,7 +88,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       ?.run();
   };
 
-  /** After a click with a mouse or a finger the keys go back to the game, so Space still lets the beam go. A button reached with Tab keeps the focus. */
+  /** After a click with a mouse or a finger the keys go back to the game, so Space still works the big button. A button reached with Tab keeps the focus. */
   const unfocus = (e: MouseEvent): void => {
     if (e.detail > 0) dock.focus({ preventScroll: true });
   };
@@ -111,7 +112,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'blur'] as const) b.addEventListener(ev, stop);
   }
 
-  /** Slide the 3D view so the beam sits in the part of the screen between the top line and the dock. */
+  /** Slide the 3D view so the exhibit sits in the part of the screen between the top line and the dock. */
   function frameScene(): void {
     if (phase !== 'play') {
       game.setViewShift(0, 0);
@@ -120,12 +121,15 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     const H = root.clientHeight;
     const r = root.getBoundingClientRect();
     const head = top.getBoundingClientRect().bottom - r.top;
-    const foot = dock.getBoundingClientRect().top - r.top;
+    const d = dock.getBoundingClientRect();
+    // a dock at the side leaves the full height free: the exhibit then goes to the middle of what is left beside it
+    const side = d.right - r.left < r.width / 2;
+    const foot = side ? H : d.top - r.top;
     // the line that says how a try went sits just under the top row
     root.style.setProperty('--mg-head', `${Math.round(head)}px`);
-    // the crates and their tags stand above the point the camera looks at, so that point goes a little below the middle
+    // what is played with and its tags stand above the point the camera looks at, so that point goes a little below the middle
     const middle = head + (foot - head) * 0.58;
-    game.setViewShift(0, Math.max(-H * 0.3, Math.min(H * 0.3, H / 2 - middle)));
+    game.setViewShift(side ? -(d.right - r.left) / 2 : 0, Math.max(-H * 0.3, Math.min(H * 0.3, H / 2 - middle)));
   }
 
   /* ---------------- start card ---------------- */
@@ -154,7 +158,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
           h(
             'div',
             { class: 'mg-main' },
-            h('span', { class: 'vsc-eyebrow mg-kicker' }, icon(STOPWATCH, 16), `Mini-game · ${g.seconds} seconds`),
+            h('span', { class: 'vsc-eyebrow mg-kicker' }, icon(STOPWATCH, 16), `Mini-game · ${g.length}`),
             h('h2', { class: 'vsc-display mg-title', text: g.title }),
             h('p', { class: 'mg-blurb', text: g.blurb }),
             h('ol', { class: 'mg-rules' }, ...g.rules.map((line) => h('li', { text: units(line) }))),
@@ -184,21 +188,26 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     });
     fill(tiles, ...tileEls.map((t) => t.box));
     ctlEls = new Map();
-    // the let-go button sits between the two step buttons
-    for (const id of ['left', 'release', 'right']) {
-      const c = hud.controls.find((x) => x.id === id);
-      if (!c) continue;
-      const go = id === 'release';
-      const b = h('button', { class: `vsc-btn mg-ctl${go ? ' is-primary mg-release' : ''}`, attrs: { type: 'button', 'data-test': `mini-${id}` } }, id === 'left' ? icon(ICON.left, 18) : null, h('span', { text: c.label }), id === 'right' ? icon(ICON.right, 18) : null);
-      if (go)
+    for (const c of hud.controls) {
+      const mark = c.icon ? icon(ICON[c.icon], 18) : null;
+      const b = h('button', { class: `vsc-btn mg-ctl${c.main ? ' is-primary mg-release' : ''}`, attrs: { type: 'button', 'data-test': `mini-${c.id}` } }, c.icon === 'right' ? null : mark, h('span', { text: c.label }), c.icon === 'right' ? mark : null);
+      if (c.repeat) hold(b, c.id);
+      else {
+        // where quickness counts the press itself acts; the click that follows it does nothing more
+        if (c.atPress) b.addEventListener('pointerdown', () => run(c.id));
         b.addEventListener('click', (e) => {
-          run(id);
+          if (!c.atPress || e.detail === 0) run(c.id);
           unfocus(e);
         });
-      else hold(b, id);
-      ctlEls.set(id, b);
+      }
+      ctlEls.set(c.id, b);
     }
+    ctls.classList.toggle('is-one', ctlEls.size === 1);
     fill(ctls, ...ctlEls.values());
+    hint.textContent = isTouch() ? r.game.how.touch : r.game.how.keys;
+    root.dataset.game = r.game.id;
+    roundWord.textContent = r.game.round;
+    clock.hidden = left.hidden = hud.timeLeft === null;
     shownFlash = null;
     flash.hidden = true;
     nearlyOut = false;
@@ -211,21 +220,23 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   /** Runs every frame while the game is played: only touches the page where something changed. */
   function patch(r: MiniRun): void {
     const hud = r.sim.hud();
-    const t = clockText(hud.timeLeft);
-    if (t !== text.time) time.textContent = text.time = t;
+    if (hud.timeLeft !== null) {
+      const t = clockText(hud.timeLeft);
+      if (t !== text.time) time.textContent = text.time = t;
+      left.style.transform = `scaleX(${Math.max(0, Math.min(1, hud.timeLeft / (r.game.seconds ?? 1))).toFixed(3)})`;
+      const out = hud.timeLeft <= LAST;
+      if (out !== nearlyOut) {
+        nearlyOut = out;
+        clock.classList.toggle('is-last', out);
+      }
+    }
     const s = String(hud.score);
     if (s !== text.score) score.textContent = text.score = s;
-    const n = String(hud.round);
+    const n = r.game.rounds ? `${hud.round} of ${r.game.rounds}` : String(hud.round);
     if (n !== text.round) round.textContent = text.round = n;
     if (hud.task !== text.task) {
       text.task = hud.task;
       task.textContent = units(hud.task);
-    }
-    left.style.transform = `scaleX(${Math.max(0, Math.min(1, hud.timeLeft / r.game.seconds)).toFixed(3)})`;
-    const out = hud.timeLeft <= LAST;
-    if (out !== nearlyOut) {
-      nearlyOut = out;
-      clock.classList.toggle('is-last', out);
     }
     hud.readout.forEach((line, i) => {
       const el = tileEls[i];
@@ -343,11 +354,11 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
           h(
             'div',
             { class: 'mg-main' },
-            h('span', { class: 'vsc-eyebrow mg-kicker' }, icon(STOPWATCH, 16), `${g.title} · time is up`),
+            h('span', { class: 'vsc-eyebrow mg-kicker' }, icon(STOPWATCH, 16), `${g.title} · ${g.ending}`),
             h('h2', { class: 'vsc-display mg-points vsc-num', attrs: { 'data-test': 'mini-result-score' }, text: points(r.score) }),
             isBest
               ? h('p', { class: 'mg-newbest', attrs: { 'data-test': 'mini-newbest' } }, icon(ICON.star, 18), 'New personal best')
-              : h('p', { class: 'mg-best vsc-muted vsc-num', attrs: { 'data-test': 'mini-best' }, text: best > 0 ? `Your best: ${points(best)}` : 'Balance a beam to score.' }),
+              : h('p', { class: 'mg-best vsc-muted vsc-num', attrs: { 'data-test': 'mini-best' }, text: best > 0 ? `Your best: ${points(best)}` : g.noScore }),
           ),
           h(
             'div',
@@ -412,15 +423,17 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     if (!root.hidden) frameScene();
   });
 
-  // arrow keys step the crate, Space or Enter lets the beam go (Esc leaves, through the game's own key handling)
+  // each control names its own keys; Space or Enter works the big button (Esc leaves, through the game's own key handling)
   addEventListener('keydown', (e) => {
     if (root.hidden || phase !== 'play' || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') run('left');
-    else if (e.code === 'ArrowRight' || e.code === 'KeyD') run('right');
+    const list = game.mini?.sim.hud().controls ?? [];
+    const by = list.find((c) => c.keys?.includes(e.code));
+    if (by) run(by.id);
     else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
       // a button reached with Tab keeps its own Enter and Space
       if ((e.target as HTMLElement | null)?.closest?.('button')) return;
-      if (!e.repeat) run('release');
+      const main = list.find((c) => c.main);
+      if (main && !e.repeat) run(main.id);
     } else return;
     e.preventDefault();
   });

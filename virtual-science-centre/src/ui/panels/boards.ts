@@ -66,7 +66,8 @@ export function register(shell: UiShell, { account, store }: UiDeps): void {
                 { class: 'vsc-board-row', attrs: { 'data-test': 'boards-best', 'data-board': g.id, 'data-score': best } },
                 h('span', { class: 'vsc-board-rank' }, icon(ACCT_ICON.podium, 18)),
                 h('span', { class: 'vsc-board-name' }, h('strong', { text: g.title }), h('small', { text: best ? medalLine(g) : g.blurb })),
-                medalTokens(g, best),
+                // no empty medals beside a game not played: its line says what the game is, and on a phone it needs the width
+                best ? medalTokens(g, best) : null,
                 h('b', { class: 'vsc-num', text: best ? points(best) : 'Not played yet' }),
               );
             }),

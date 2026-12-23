@@ -73,3 +73,6 @@ export const ANCHORS: Record<string, Anchor> = {
   /** 3 High striker: the strength tester beside the path, front facing south. */
   'fair-high-striker': { x: 16, y: 0, z: -121.2, yaw: 0, ring: [-3.3, 2.6] },
 };
+
+/** the challenge post of the Lamp striker mini-game: beside the high striker, on the side of the path */
+export const CHALLENGE = { id: 'lamp-striker', x: 21.6, z: -119.6, yaw: 0.5 } as const;

@@ -30,10 +30,11 @@ export interface StrikerRig {
 }
 
 /** height of the puck's middle at rest: heights on the scale are measured from here */
-const REST = 0.62;
-const RAIL_X = 0.24;
-const RAIL_Z = 0.06;
-const PIVOT = { x: 2.1, y: 0.66, z: 0.06 };
+export const REST = 0.62;
+/** where the rail stands, and the pivot of the mallet, in the exhibit's own frame */
+export const RAIL_X = 0.24;
+export const RAIL_Z = 0.06;
+export const PIVOT = { x: 2.1, y: 0.66, z: 0.06 };
 const RACK = { x: -1.3, y: 0.92, z: 0.06, gap: 0.3 };
 const BOARD = { x: 3.4, z: 0.05, ry: -0.42, w: 2.0, h: 1.5, y: 1.45 };
 const CARD = { w: 0.56, h: 0.3, y: 1.0, gap: 0.63 };

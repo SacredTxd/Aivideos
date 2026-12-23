@@ -255,8 +255,20 @@ export interface MiniGame {
   rules: string[];
   /** station that must be stamped first, so the science comes before the game */
   requires: string;
-  /** length of a game in seconds */
-  seconds: number;
+  /** length of a game in seconds, or null for a game with a set number of rounds and no clock */
+  seconds: number | null;
+  /** the number of rounds, in a game with no clock */
+  rounds?: number;
+  /** what the game calls a round, on screen */
+  round: string;
+  /** how long a game is, in words: on the start card */
+  length: string;
+  /** how the game ends, in words: on the result card */
+  ending: string;
+  /** how to play, under the controls: with a finger, and with a mouse and keys */
+  how: { touch: string; keys: string };
+  /** what the result card says to a player who has not scored yet */
+  noScore: string;
   /** scores needed for each medal */
   medals: Record<Medal, number>;
   /** no honest game can score more; the sign-in service rejects anything above it */
@@ -275,8 +287,52 @@ export const MINIGAMES: MiniGame[] = [
     ],
     requires: 'campus-seesaw',
     seconds: 90,
+    round: 'Round',
+    length: '90 seconds',
+    ending: 'time is up',
+    how: { touch: 'Drag your crate along the beam, or use the buttons.', keys: 'Drag your crate along the beam, or use the arrow keys. Space lets the beam go.' },
+    noScore: 'Balance a beam to score.',
     medals: { bronze: 30, silver: 75, gold: 120 },
     maxScore: 900,
+  },
+  {
+    id: 'lamp-striker',
+    title: 'Lamp striker',
+    blurb: 'Send the puck up to as many lamps as you can in 90 seconds.',
+    rules: [
+      'A lamp lights beside the rail. Raise the mallet so that the puck will just reach the lamp, then let the mallet fall.',
+      'All the energy the falling head transfers goes to the puck, so mgh is the same for both: the head falling and the puck rising.',
+      '10 points for each lamp, and 5 more if the puck reaches it the first time you let go.',
+    ],
+    requires: 'fair-high-striker',
+    seconds: 90,
+    round: 'Lamp',
+    length: '90 seconds',
+    ending: 'time is up',
+    how: { touch: 'Drag the mallet\'s head up or down, or use the buttons.', keys: 'Drag the mallet\'s head up or down, or use the arrow keys. Space lets it fall.' },
+    noScore: 'Send the puck to a lamp to score.',
+    medals: { bronze: 30, silver: 75, gold: 120 },
+    maxScore: 700,
+  },
+  {
+    id: 'quick-catch',
+    title: 'Quick catch',
+    blurb: 'Six rulers fall, one at a time. Catch each one as soon as you can.',
+    rules: [
+      'Each ruler falls after a wait that is different every time. Tap the hand the moment you see it move.',
+      'A catch is worth 100 points, less 1 point for every centimetre the ruler has fallen.',
+      'Close the hand too soon, or let the ruler go by, and that ruler scores nothing.',
+    ],
+    requires: 'body-reflex',
+    seconds: null,
+    rounds: 6,
+    round: 'Ruler',
+    length: '6 rulers',
+    ending: 'that was the last ruler',
+    how: { touch: 'Tap the hand to catch the ruler, or use the button.', keys: 'Click the hand to catch the ruler, or press Space.' },
+    noScore: 'Catch a ruler to score.',
+    medals: { bronze: 200, silver: 300, gold: 370 },
+    maxScore: 570,
   },
 ];
 

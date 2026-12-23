@@ -162,3 +162,6 @@ export const ANCHORS: Record<string, Anchor> = {
 
 /** The hall's character, inside the doorway on the west side. */
 export const NURSE = { id: 'body-nurse', name: 'Nurse Hui Min', role: 'Nurse educator', x: -41.4, z: -48.2, yaw: 0.95 } as const;
+
+/** The challenge post of the Quick catch mini-game: against the east wall, north of the nerve bay and on the side of its ruler. */
+export const CHALLENGE = { id: 'quick-catch', x: -22.9, z: -54, yaw: -Math.PI / 2 } as const;

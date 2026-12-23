@@ -211,6 +211,16 @@ None of this part is in the brief: the rides, questions, wording, numbers and ch
 
 Not sure of: whether "stores" wording matches the syllabus phrasing in every sentence; the 6% resistance and the feather's terminal velocity are plausible but arbitrary.
 
+## Mini-games
+
+They use their station's science and add none, but the rounds are made up, so their numbers want the same check.
+
+**Balance rush (seesaw).** Two crates on a beam: the student places one so that weight × distance from the pivot is the same on both sides. Every answer lands on a mark, and the beam's own weight is left out as it acts at the pivot.
+
+**Lamp striker (high striker).** The mallet is raised and let fall instead of swung. The energy in the gravitational potential store of the raised head goes to its kinetic store as it falls, and all of it is passed to the puck, so mass of head × g × height raised = mass of puck × g × height of lamp. For example 10 kg × 10 N/kg × 0.60 m = 60 J, which lifts the 2.0 kg puck 3.0 m. Invented: heads of 5, 8 and 10 kg as well as the station's 4.0 kg, marks every 0.05 m up to 0.90 m, and lamps every 0.5 m up to 4.5 m, under the bell at 5.0 m. Left out, as in the station: the mass of the handle, friction, and the energy a real striker loses in the pad and lever. The screen gives the energy after a miss and whether more or less is needed, and the full working after a lamp is reached.
+
+**Quick catch (reflex ruler).** Six rulers fall after waits of 1.0 to 3.2 s that differ every time. Distance fallen = ½ × g × t², g = 10 m/s², air resistance left out; points are 100 less the centimetres fallen, so 20 cm (0.20 s) earns 80. A catch under 5 cm (0.10 s) is called a guess and scores nothing, the station's own rule. Fairness: the screen and the mouse or touch add a delay that differs between devices, so scores from a phone and a laptop are not strictly comparable. The station's board tells students that the delay is there.
+
 ## Characters
 
 Ms Priya (hangar), Ms Farah (launch pad), Dr Kavitha (dock), Mr Rahim (garden) and Kai (playground) are invented. Their lines repeat what the stations say and add no science.

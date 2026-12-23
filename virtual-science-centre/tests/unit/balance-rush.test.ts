@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MINIGAMES } from '../../src/game/data';
 import { BalanceRushModel, RUSH, candidates, levelOf, type Round } from '../../src/minigames/balanceRushModel';
 
-const GAME = MINIGAMES.find((g) => g.id === 'balance-rush')!;
+const GAME = { ...MINIGAMES.find((g) => g.id === 'balance-rush')!, seconds: 90 };
 const onMark = (d: number) => Math.abs(d * 10 - Math.round(d * 10)) < 1e-9;
 
 /** Plays a game with a perfect player who needs `think` seconds a round. Returns the rounds it saw. */

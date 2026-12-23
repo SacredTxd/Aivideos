@@ -312,6 +312,8 @@ export interface Zone {
   shots: Record<string, CameraShot>;
   npcs: NpcSpot[];
   finds?: FindSpot[];
+  /** the challenge post of each mini-game played in this part; ids match MINIGAMES */
+  minigames?: { id: string; position: THREE.Vector3 }[];
   /** things to use that are not stations: a lift, a hatch, a launch lever */
   interactables?: Interactable[];
   /** light and air while the student is inside; anything left out stays as it is outdoors */

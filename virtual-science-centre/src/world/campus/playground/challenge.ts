@@ -1,9 +1,10 @@
-// The challenge post: a big stopwatch on a pole marks the spot where a timed game starts.
-// It carries no words: the game's name floats over it in the interface. Everything goes into the
-// playground's solid list, so the post adds no draw call.
+// The challenge post: a big stopwatch on a pole marks the spot where a mini-game starts.
+// It carries no words: the game's name floats over it in the interface. In the playground everything goes
+// into the solid list, and in a hall into the hall's painted batch, so a post adds no draw call.
 import * as THREE from 'three';
 import { cylinderCollider } from '../../../core/geo';
 import { TAU } from '../../../core/math';
+import type { Batches } from '../../hall';
 import type { Parts } from '../garden/furniture';
 import { bar, moved, solid } from '../garden/kit';
 
@@ -17,10 +18,13 @@ const STEEL = 0x8d9499;
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
+/** How one piece of the post is finished: the playground packs roughness and metal into the colour, a hall's batch takes the colour alone. */
+type Finish = (g: THREE.BufferGeometry, colour: number, rough?: number, metal?: boolean) => THREE.BufferGeometry;
+
 /** Everything printed on one face of the dial, looking along +z. `sweep` is how far round the hand has gone. */
-function dialFace(R: number, sweep: number): THREE.BufferGeometry[] {
+function dialFace(R: number, sweep: number, finish: Finish): THREE.BufferGeometry[] {
   const list: THREE.BufferGeometry[] = [];
-  const flat = (g: THREE.BufferGeometry, z: number, colour: number, rough = 0.6) => list.push(solid(g.translate(0, 0, z), colour, rough));
+  const flat = (g: THREE.BufferGeometry, z: number, colour: number, rough = 0.6) => list.push(finish(g.translate(0, 0, z), colour, rough));
   flat(new THREE.CircleGeometry(R - 0.05, 48), 0, FACE, 0.55);
   // the part of the minute already gone, clockwise from the top
   flat(new THREE.CircleGeometry(R - 0.075, 24, Math.PI / 2 - sweep, sweep), 0.002, SWEEP, 0.6);
@@ -42,13 +46,13 @@ function dialFace(R: number, sweep: number): THREE.BufferGeometry[] {
   return list;
 }
 
-/** A stopwatch on a pole. The dial shows on both sides; `ry` turns the front face from south towards where people come from. */
-export function challengePost(parts: Parts, cx: number, cz: number, ry: number): void {
+/** A stopwatch on a pole, round its own origin. The dial shows on both sides. */
+function postShape(finish: Finish): THREE.BufferGeometry[] {
   const s: THREE.BufferGeometry[] = [];
   const R = 0.36;
   const Y = 1.64;
   const D = 0.1;
-  const put = (g: THREE.BufferGeometry, x: number, y: number, z: number, colour: number, rough = 0.5, metal = false) => s.push(solid(g.translate(x, y, z), colour, rough, metal));
+  const put = (g: THREE.BufferGeometry, x: number, y: number, z: number, colour: number, rough = 0.5, metal = false) => s.push(finish(g.translate(x, y, z), colour, rough, metal));
 
   // foot, pole and the bracket that holds the watch
   put(new THREE.CylinderGeometry(0.17, 0.2, 0.035, 20), 0, 0.0175, 0, 0x2c3035, 0.6);
@@ -63,12 +67,7 @@ export function challengePost(parts: Parts, cx: number, cz: number, ry: number):
   for (const side of [1, -1]) {
     const rim = new THREE.TorusGeometry(R - 0.03, 0.028, 8, 48);
     put(rim, 0, Y, side * (D / 2), CASE, 0.38);
-    const face = dialFace(R, TAU * 0.29);
-    for (const g of face) {
-      if (side < 0) g.rotateY(Math.PI);
-      g.translate(0, Y, side * (D / 2 + 0.004));
-      s.push(g);
-    }
+    s.push(...dialFace(R, TAU * 0.29, (g, ...rest) => finish(g.rotateY(side < 0 ? Math.PI : 0).translate(0, Y, side * (D / 2 + 0.004)), ...rest)));
   }
 
   // the crown on top and a push button either side of it
@@ -77,10 +76,25 @@ export function challengePost(parts: Parts, cx: number, cz: number, ry: number):
   for (const side of [1, -1]) {
     const a = side * 0.62;
     const out = (r: number) => v(Math.sin(a) * r, Y + Math.cos(a) * r, 0);
-    s.push(solid(bar(out(R - 0.01), out(R + 0.05), 0.026, 8), STEEL, 0.35, true));
-    s.push(solid(bar(out(R + 0.05), out(R + 0.085), 0.042, 12), HAND, 0.45));
+    s.push(finish(bar(out(R - 0.01), out(R + 0.05), 0.026, 8), STEEL, 0.35, true));
+    s.push(finish(bar(out(R + 0.05), out(R + 0.085), 0.042, 12), HAND, 0.45));
   }
 
-  parts.solid.push(...moved(s, cx, cz, ry));
+  return s;
+}
+
+/** The post in the playground; `ry` turns the front face from south towards where people come from. */
+export function challengePost(parts: Parts, cx: number, cz: number, ry: number): void {
+  parts.solid.push(...moved(postShape(solid), cx, cz, ry));
   parts.colliders.push(cylinderCollider(cx, cz, 0.2, 2.1));
+}
+
+/** The post in a hall. */
+export function hallChallengePost(paint: Batches['paint'], colliders: THREE.BufferGeometry[], at: { x: number; z: number; yaw: number }): void {
+  const place = new THREE.Matrix4().makeRotationY(at.yaw).setPosition(at.x, 0, at.z);
+  postShape((g, colour) => {
+    paint.add(g.applyMatrix4(place), colour);
+    return g;
+  });
+  colliders.push(cylinderCollider(at.x, at.z, 0.2, 2.1));
 }

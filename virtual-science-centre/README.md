@@ -50,7 +50,7 @@ What the service stores, and all it stores: class code, nickname, a salted hash 
 
 The teacher page (`?teacher=1`, or "For teachers" on the start screen) is behind one passphrase. It lists classes, shows each nickname's stamps, XP and bests, resets a PIN, removes a player and deletes a class with all its data. Five wrong PINs or passphrases in a row mean a one-minute wait.
 
-Mini-games are short scored games built from a station's experiment, open once that station is stamped. Each keeps a personal best, pays XP once per medal, and has a class leaderboard beside the one for total XP. The first is Balance rush at the seesaw.
+Mini-games are short scored games built from a station's experiment, open once that station is stamped. Each is worked by hand on the exhibit itself, keeps a personal best, pays XP once per medal, and has a class leaderboard beside the one for total XP. There are three: Balance rush at the seesaw (balance beams against the clock), Lamp striker at the high striker (raise the mallet so that the puck just reaches a lamp, against the clock) and Quick catch at the reflex ruler (six falling rulers). A game is an entry in `MINIGAMES` (`src/game/data.ts`), a model and a play file in `src/minigames`, and a challenge post placed in its hall's layout.
 
 To put the service on your own Cloudflare account, follow `api/README.md`.
 

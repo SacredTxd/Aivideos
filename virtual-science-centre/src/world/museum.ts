@@ -237,7 +237,7 @@ export function buildWorld(ctx: Ctx): World {
     interactables: zones.flatMap((z) => z.interactables ?? []),
     dynamic,
     layer: (hall) => layers.get(hall) ?? dynamic,
-    minigames: [{ id: L.challenge.id, position: v(L.challenge.x, L.challenge.z) }],
+    minigames: [{ id: L.challenge.id, position: v(L.challenge.x, L.challenge.z) }, ...zones.flatMap((z) => z.minigames ?? [])],
     leaderboard: v(L.leaderboard.x, L.leaderboard.z),
     gauge: () => world.current?.gauge?.() ?? null,
     attach(host: Host) {

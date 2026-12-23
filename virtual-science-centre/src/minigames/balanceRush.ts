@@ -62,6 +62,7 @@ function buildStands(underside: number, drop: number): { fixed: THREE.Mesh; movi
 export const createBalanceRush: MiniFactory = (ctx, seed) => {
   const rig = ctx.rig as SeesawRig;
   const game = MINIGAMES.find((g) => g.id === ID)!;
+  const seconds = game.seconds ?? 90;
   const still = ctx.reducedMotion;
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   const ray = new THREE.Raycaster();
@@ -203,7 +204,7 @@ export const createBalanceRush: MiniFactory = (ctx, seed) => {
       before = { heavy: -rig.crates.heavy.position.x, light: rig.crates.light.position.x, tilt: beam ? -beam.rotation.z : 0 };
       shown.heavy = before.heavy;
       shown.light = before.light;
-      model = new BalanceRushModel(seed, game.seconds, before);
+      model = new BalanceRushModel(seed, seconds, before);
       // hold the beam level on the stands
       rig.setTilt(0);
       drop = STAND_X * Math.sin(rig.maxTilt) + 0.06;
@@ -247,7 +248,7 @@ export const createBalanceRush: MiniFactory = (ctx, seed) => {
     },
     hud(): MiniHud {
       const m = model;
-      if (!m || m.phase === 'idle') return { timeLeft: game.seconds, score: 0, round: 1, task: '', readout: [], controls: [], labels: [], flash: null };
+      if (!m || m.phase === 'idle') return { timeLeft: seconds, score: 0, round: 1, task: '', readout: [], controls: [], labels: [], flash: null };
       const mine = m.mine;
       const w = m.round.weights;
       const o = m.last;
@@ -270,9 +271,10 @@ export const createBalanceRush: MiniFactory = (ctx, seed) => {
         // in the order they stand on screen: the big crate on the left, the small one on the right
         readout: SIDES.map((k) => ({ label: k === mine ? 'Your crate' : 'Fixed crate', value: `${w[k]} N, ${fmt(m.distance(k))} m from the pivot` })),
         controls: [
-          { id: 'left', label: 'Left', disabled: !m.canNudge(step(-1)), run: () => m.nudge(step(-1)) },
-          { id: 'right', label: 'Right', disabled: !m.canNudge(step(1)), run: () => m.nudge(step(1)) },
-          { id: 'release', label: 'Let go', disabled: !m.canRelease, run: () => void m.release() },
+          // the let-go button sits between the two step buttons
+          { id: 'left', label: 'Left', icon: 'left', repeat: true, keys: ['ArrowLeft', 'KeyA'], disabled: !m.canNudge(step(-1)), run: () => m.nudge(step(-1)) },
+          { id: 'release', label: 'Let go', main: true, disabled: !m.canRelease, run: () => void m.release() },
+          { id: 'right', label: 'Right', icon: 'right', repeat: true, keys: ['ArrowRight', 'KeyD'], disabled: !m.canNudge(step(1)), run: () => m.nudge(step(1)) },
         ],
         labels,
         flash: showing ? flash : null,

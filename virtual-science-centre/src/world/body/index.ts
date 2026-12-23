@@ -18,7 +18,8 @@ import { addBatches, boundary, makeBatches, placeExhibits, Plates, type HallCtx 
 import { buildBuilding } from './building';
 import { buildGenes } from './genes';
 import { buildGut } from './gut';
-import { ANCHORS, AREA, ENTRANCE, GAP, HALL, HEART, HELIX, NAME, NURSE } from './layout';
+import { hallChallengePost } from '../campus/playground/challenge';
+import { ANCHORS, AREA, CHALLENGE, ENTRANCE, GAP, HALL, HEART, HELIX, NAME, NURSE } from './layout';
 import { buildOrgans } from './organs';
 
 export function buildBodyHall(h: HallCtx): Zone {
@@ -49,6 +50,7 @@ export function buildBodyHall(h: HallCtx): Zone {
   buildOrgans(model, inn, signs, colliders);
   buildGut(model, inn, signs, colliders);
   buildGenes(model, inn, signs, colliders);
+  hallChallengePost(inn.paint, colliders, CHALLENGE);
   const placed = placeExhibits('body', ANCHORS, h, inn, colliders);
 
   addBatches(out, shell);
@@ -113,6 +115,7 @@ export function buildBodyHall(h: HallCtx): Zone {
         look: { skin: 1, hair: 3, hairColour: 0, headwear: 0, glasses: 0, outfit: 0, topColour: 3, bottomColour: 1, adult: true, extras: ['lanyard'] },
       },
     ],
+    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
     atmosphere(view: ViewInfo) {
       const p = view.player;
       if (!indoors(p)) return null;

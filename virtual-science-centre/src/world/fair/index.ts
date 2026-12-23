@@ -19,7 +19,8 @@ import { Batch } from '../campus/base/kit';
 import { addBatches, boundary, makeBatches, placeExhibits, type Batches, type HallCtx } from '../hall';
 import { buildCoaster } from './coaster';
 import { buildEdge, buildGround, RideBoards } from './ground';
-import { ANCHORS, AREA, ENTRANCE, GAP, KEEPER, NAME } from './layout';
+import { hallChallengePost } from '../campus/playground/challenge';
+import { ANCHORS, AREA, CHALLENGE, ENTRANCE, GAP, KEEPER, NAME } from './layout';
 import { buildTower } from './tower';
 
 export function buildFairHall(h: HallCtx): Zone {
@@ -38,6 +39,7 @@ export function buildFairHall(h: HallCtx): Zone {
   const coaster = buildCoaster(h, out, inn, colliders, AREA);
   const tower = buildTower(h, out, inn, colliders);
   buildGround(inn, colliders);
+  hallChallengePost(inn.paint, colliders, CHALLENGE);
   // the hedge and the trees round the edge: one more mesh of the shell
   const green = new Batch('fair-green', h.mats.leafSolid, { uvScale: 1.3, cast: false });
   buildEdge(green, out.paint);
@@ -86,6 +88,7 @@ export function buildFairHall(h: HallCtx): Zone {
       },
     ],
     interactables: [...coaster.interactables, ...tower.interactables],
+    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
     gauge() {
       return coaster.gauge() ?? tower.gauge();
     },
