@@ -8,6 +8,9 @@
 
 /* the exploring pieces step back while a game runs */
 .vsc-hud[data-mode='minigame'] > :is(.hud-quests, .hud-action, .hud-hint, .hud-jump, .hud-top, .hud-banner, .hud-arrive) { opacity: 0; visibility: hidden; pointer-events: none; }
+/* a game on foot still needs the thumb's jump button */
+.vsc-hud[data-mode='minigame'].is-on-foot > .hud-jump { opacity: 1; visibility: visible; pointer-events: auto; }
+.mg > .mg-dock[hidden] { display: none; }
 
 /* ---------- top row: clock, score and round; what to do; the way out ---------- */
 .mg > .mg-top { top: calc(0.8rem + var(--safe-t)); left: calc(0.8rem + var(--safe-l)); right: calc(0.8rem + var(--safe-r)); display: flex; align-items: flex-start; gap: 0.6rem; pointer-events: none; }

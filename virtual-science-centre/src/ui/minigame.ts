@@ -120,7 +120,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
 
   /** Slide the 3D view so the exhibit sits in the part of the screen between the top line and the dock. */
   function frameScene(): void {
-    if (phase !== 'play') {
+    if (phase !== 'play' || sim?.foot) {
       game.setViewShift(0, 0);
       return;
     }
@@ -244,7 +244,12 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     clock.classList.remove('is-last');
     text.time = text.score = text.round = text.task = '';
     patch(r);
-    dock.focus({ preventScroll: true });
+    // on foot the keys belong to the walk, and a dock with nothing on it is not drawn
+    const foot = !!r.sim.foot;
+    shell.hud.classList.toggle('is-on-foot', foot);
+    dock.hidden = foot && !hud.controls.length && !hud.readout.length;
+    if (foot) document.getElementById('view')?.focus({ preventScroll: true });
+    else dock.focus({ preventScroll: true });
   }
 
   /** Runs every frame while the game is played: only touches the page where something changed. */
@@ -430,6 +435,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     ctlEls = new Map();
     shownFlash = null;
     flash.hidden = true;
+    shell.hud.classList.remove('is-on-foot');
     game.setViewShift(0, 0);
   }
 
@@ -444,6 +450,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       sim = r.sim;
       root.dataset.phase = r.phase;
       if (r.phase !== 'play') {
+        shell.hud.classList.remove('is-on-foot');
         drawOwn(null);
         placeTags([]);
         flash.hidden = true;

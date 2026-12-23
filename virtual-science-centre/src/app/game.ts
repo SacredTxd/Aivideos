@@ -337,7 +337,7 @@ export class Game {
 
     hall.attach(this.host());
     d.input.on('interact', () => this.interact());
-    d.input.on('jump', () => this.mode === 'explore' && !this.dark && this.player.jump());
+    d.input.on('jump', () => (this.mode === 'explore' || this.onFoot) && !this.dark && this.player.jump());
     this.applySettings();
     this.refreshMarkers();
   }
@@ -837,7 +837,23 @@ export class Game {
     if (!m || m.phase !== 'intro') return;
     m.sim.start(how);
     this.mini = { ...m, phase: 'play', how };
+    this.setOff(m.sim);
     this.events.emit('minigame', this.mini);
+  }
+
+  /** true while the student plays a game on their own feet (see MiniGameSim.foot) */
+  get onFoot(): boolean {
+    return this.mini?.phase === 'play' && !!this.mini.sim.foot;
+  }
+  /** A game on foot starts: the camera goes back behind the student, who stands on the starting line and can move. */
+  private setOff(sim: MiniGameSim): void {
+    if (!sim.foot) return;
+    const { x, z, yaw } = sim.foot.from;
+    this.settle = null;
+    this.player.setShot(null);
+    this.player.teleport(x, z, yaw);
+    this.player.frozen = false;
+    this.d.input.enabled = true;
   }
 
   /** The score of a game played on a page of its own (see MiniGame.page): kept, and rewarded, like any other. */
@@ -861,6 +877,11 @@ export class Game {
     const rewards = recordScore(this.d.store.data, m.game.id, score);
     if (score > 0) this.give(report(this.d.store.data, { kind: 'visit', id: `mini-${m.game.id}` }));
     this.d.store.save();
+    if (m.sim.foot) {
+      this.player.frozen = true;
+      this.player.walkTo(null);
+      this.d.input.enabled = false;
+    }
     this.mini = { ...m, phase: 'result', score, rewards };
     this.events.emit('save', this.d.store.data);
     this.events.emit('minigame', this.mini);
@@ -874,9 +895,10 @@ export class Game {
     const station = this.d.stations.find((s) => s.id === m.game.requires);
     if (!station) return;
     const sim = make(this.simContext(station), seed);
-    this.player.setShot(sim.shot);
+    if (!sim.foot) this.player.setShot(sim.shot);
     sim.start(m.how);
     this.mini = { game: m.game, how: m.how, phase: 'play', sim, score: 0, before: this.d.store.data.scores[m.game.id] ?? 0, rewards: [] };
+    this.setOff(sim);
     this.events.emit('minigame', this.mini);
   }
 
@@ -940,6 +962,11 @@ export class Game {
     this.reminded = { bed: false, last: false };
     const b = this.d.hall.bed ?? this.d.hall.spawn;
     this.player.teleport(b.x, b.z, b.yaw);
+  }
+
+  /** true while the screen is dark and the student is being taken somewhere */
+  get asleep(): boolean {
+    return !!this.dark;
   }
 
   /** To bed. False, with a word about when, before the beds are open. */
@@ -1028,7 +1055,7 @@ export class Game {
     }
     this.tellTime(dt);
 
-    if (this.mode === 'explore' && !this.dark && frame.tap) {
+    if ((this.mode === 'explore' || this.onFoot) && !this.dark && frame.tap) {
       const r = this.d.canvas.getBoundingClientRect();
       const p = this.player.groundAt(((frame.tap.x - r.left) / r.width) * 2 - 1, -((frame.tap.y - r.top) / r.height) * 2 + 1);
       if (p) this.player.walkTo(p);
@@ -1038,7 +1065,7 @@ export class Game {
       const c = this.chatWith.spot.position;
       this.player.facing = lerpAngle(this.player.facing, Math.atan2(c.x - this.player.position.x, c.z - this.player.position.z), damp(8, dt));
     }
-    const staged = this.run?.sim ?? (this.mini && this.mini.phase !== 'result' ? this.mini.sim : null);
+    const staged = this.run?.sim ?? (this.mini && this.mini.phase !== 'result' && !this.onFoot ? this.mini.sim : null);
     if (staged && this.camera.aspect !== this.shotAspect) {
       // the window changed shape: ask the station or the game for a view that still fits
       this.shotAspect = this.camera.aspect;
@@ -1135,6 +1162,7 @@ export class Game {
     }
 
     if (this.mini?.phase === 'play') {
+      this.mini.sim.foot?.at(pos);
       this.mini.sim.update(dt);
       if (this.mini.sim.over) this.finishMini();
       // the clock and the score change all the time, so tell the interface every frame while the game runs

@@ -56,6 +56,12 @@ export interface MiniGameSim {
   /** something of the game's own to show beside the controls, such as the class's mirror; null for nothing */
   readonly panel?: HTMLElement | null;
   readonly score: number;
+  /**
+   * For a game played on foot, such as a race round the grounds: the student walks, runs and jumps as always and the
+   * camera follows, instead of standing still at `shot`. The game puts them down at `from` when the clock starts and
+   * tells `at` where they are, every frame before update().
+   */
+  readonly foot?: { from: { x: number; z: number; yaw: number }; at(position: THREE.Vector3): void };
   /** put the world back exactly as the station left it */
   stop(): void;
 }

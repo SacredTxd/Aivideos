@@ -94,7 +94,7 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
     const panel = panels.get(id);
     if (!panel || current === id) return;
     // a panel can open while exploring, or replace another panel; not during a chat or a station
-    if (!current && game.mode !== 'explore') return;
+    if (!current && (game.mode !== 'explore' || game.asleep)) return;
     if (current) {
       cleanup?.();
       cleanup = undefined;
