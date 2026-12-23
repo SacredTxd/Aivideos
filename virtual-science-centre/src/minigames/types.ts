@@ -1,7 +1,12 @@
 // A mini-game: a short scored game built from a station's experiment (section 18 of the brief).
 // The game class runs the clock and the modes; a mini-game module drives the world and says what to show.
+import type * as THREE from 'three';
 import type { CameraShot } from '../core/types';
+import type { BodyPose } from '../pose/body';
 import type { SimContext, SimControl, SimLabel, SimReadout } from '../stations/sims/types';
+
+/** How the student plays, in a game that can be played in front of the camera. */
+export type MiniMode = 'camera' | 'hand';
 
 /** A button that does the same as handling the exhibit. */
 export interface MiniControl extends SimControl {
@@ -20,6 +25,8 @@ export interface MiniControl extends SimControl {
 export interface MiniHud {
   /** seconds left on the clock; null in a game without one */
   timeLeft: number | null;
+  /** in a game without a clock: how far through the round it is, 0 to 1, drawn as the bar under the score */
+  progress?: number;
   score: number;
   /** which round the player is on, counting from 1 */
   round: number;
@@ -38,12 +45,16 @@ export interface MiniHud {
 export interface MiniGameSim {
   /** where the camera sits while the game runs; read again when the window changes shape */
   readonly shot: CameraShot;
-  /** the clock starts */
-  start(): void;
+  /** the clock starts. `how` is only given for a game with a camera (see MiniGame.camera) */
+  start(how?: MiniMode): void;
   update(dt: number): void;
   hud(): MiniHud;
   /** true once the clock has run out and the last try has played through */
   readonly over: boolean;
+  /** where the student's own character stands and what it does, in a game that has it in the picture */
+  me?(): { position: THREE.Vector3; facing: number; pose: BodyPose | null };
+  /** something of the game's own to show beside the controls, such as the class's mirror; null for nothing */
+  readonly panel?: HTMLElement | null;
   readonly score: number;
   /** put the world back exactly as the station left it */
   stop(): void;

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 268" role="img" aria-labelledby="bdj-t bdj-d" font-family="inherit" font-size="12">
+  <title id="bdj-t">When a standing figure topples</title>
+  <desc id="bdj-d">Two wooden figures, each on a board tilted until the figure is about to topple. In both, the line of action of the weight, drawn straight down from the centre of gravity, passes exactly through the lower edge of the base. With feet together, half the base is 0.10 m and the centre of gravity is 1.00 m up: the board is tilted by only 5.7 degrees. In the wide horse stance, half the base is 0.45 m and the centre of gravity is 0.75 m up: the board is tilted by 31 degrees.</desc>
+  <defs>
+    <marker id="bdj-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5451b"/></marker>
+  </defs>
+  <g text-anchor="middle" fill="#14213a" font-weight="700" font-size="14"><text x="92" y="16">Feet together</text><text x="268" y="16">Horse stance</text></g>
+  <path d="M180 8V262" stroke="#c9c2b2" stroke-width="1.2"/>
+
+  <!-- the level, and the angle of each board -->
+  <path d="M20 180H118M196 180H318" stroke="#5a6472" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+  <!-- each group is turned about the lower edge of the figure's base -->
+  <g transform="translate(100 180) rotate(5.71)">
+    <rect x="-82" y="0" width="100" height="6" fill="#b8824c" stroke="#14213a" stroke-width="1.3"/>
+    <rect x="-16" y="0" width="16" height="6" fill="#1e8a4c"/>
+    <g transform="translate(-8 0)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#14213a" stroke-width="10"><path d="M-4 -72V-4M4 -72V-4M-15 -110L-18 -84L-17 -64M15 -110L18 -84L17 -64"/></g>
+      <g stroke="#dcae72" stroke-width="7"><path d="M-15 -110L-18 -84L-17 -64M15 -110L18 -84L17 -64M-4 -72V-4M4 -72V-4"/></g>
+      <path d="M-14 -115Q0 -119 14 -115L10 -72H-10Z" fill="#dcae72" stroke="#14213a" stroke-width="1.5"/>
+      <ellipse cx="0" cy="-129" rx="7.5" ry="10" fill="#dcae72" stroke="#14213a" stroke-width="1.5"/>
+    </g>
+  </g>
+  <g transform="translate(290 180) rotate(30.96)">
+    <rect x="-92" y="0" width="112" height="6" fill="#b8824c" stroke="#14213a" stroke-width="1.3"/>
+    <rect x="-72" y="0" width="72" height="6" fill="#1e8a4c"/>
+    <g transform="translate(-36 0)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#14213a" stroke-width="10"><path d="M-6 -53L-30 -34L-31 -4M6 -53L30 -34L31 -4"/></g>
+      <g stroke="#dcae72" stroke-width="7"><path d="M-6 -53L-30 -34L-31 -4M6 -53L30 -34L31 -4"/></g>
+      <path d="M-14 -96Q0 -100 14 -96L10 -52H-10Z" fill="#dcae72" stroke="#14213a" stroke-width="1.5"/>
+      <g stroke="#14213a" stroke-width="9"><path d="M-15 -91L-28 -78L-12 -76M15 -91L28 -78L12 -76"/></g>
+      <g stroke="#dcae72" stroke-width="6"><path d="M-15 -91L-28 -78L-12 -76M15 -91L28 -78L12 -76"/></g>
+      <ellipse cx="0" cy="-110" rx="7.5" ry="10" fill="#dcae72" stroke="#14213a" stroke-width="1.5"/>
+    </g>
+  </g>
+
+  <!-- the line of action of the weight, from the centre of gravity through the edge of the base -->
+  <g stroke="#b5451b" stroke-width="2.6" fill="none"><path d="M100 99.6V201.6" marker-end="url(#bdj-a)"/><path d="M290 110V212" marker-end="url(#bdj-a)"/></g>
+  <g fill="#fff" stroke="#14213a" stroke-width="1.6"><circle cx="100" cy="99.6" r="4.6"/><circle cx="290" cy="110" r="4.6"/></g>
+  <g fill="#b5451b" font-weight="700"><text x="108" y="199">weight</text><text x="298" y="209">weight</text></g>
+  <g fill="#14213a" font-weight="700"><text x="24" y="196">5.7°</text><text x="226" y="174">31°</text></g>
+
+  <g text-anchor="middle" fill="#14213a">
+    <text x="92" y="232">0.10 m ÷ 1.00 m = 0.10</text><text x="268" y="232">0.45 m ÷ 0.75 m = 0.60</text>
+    <text x="92" y="252" font-weight="700" font-size="14">topples at 5.7°</text><text x="268" y="252" font-weight="700" font-size="14">topples at 31°</text>
+  </g>
+</svg>

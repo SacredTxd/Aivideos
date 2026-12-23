@@ -113,6 +113,9 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   flat(k.pavers, mp.minX, mp.maxX, mp.minZ, 35.3, 0.015, 0xffffff);
   flat(k.pavers, L.garden.maxX, mp.minX, L.linkZ - 1.2, L.linkZ + 1.2, 0.015, 0xf4efe6);
   flat(k.pavers, mp.maxX, L.playground.minX, L.linkZ - 1.2, L.linkZ + 1.2, 0.015, 0xf4efe6);
+  // the path to the Chinese medicine hall (its court is paved with the hall)
+  const cp = L.courtPath;
+  flat(k.pavers, cp.minX, cp.maxX, cp.minZ, cp.maxZ, 0.015, 0xf4efe6);
   // the two paths north through the hedge (the concourse and the avenue are paved in north.ts)
   for (const r of L.north.paths) flat(k.pavers, r.minX, r.maxX, r.minZ, pr.minZ, 0.015, 0xffffff);
 
@@ -131,10 +134,16 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   kerbX(mp.maxX, 39.3, pr.maxZ);
   for (const s of [-1, 1]) {
     kerbZ(pr.maxZ, L.linkZ - 1.2, s * mp.maxX);
-    kerbZ(L.linkZ + 1.2, 35.3, s * mp.maxX);
+    if (s > 0) kerbZ(L.linkZ + 1.2, 35.3, mp.maxX);
+    else {
+      kerbZ(L.linkZ + 1.2, cp.minZ, mp.minX);
+      kerbZ(cp.maxZ, 35.3, mp.minX);
+    }
     kerbZ(P.minZ, P.maxZ, s * P.maxX);
     for (const z of [L.linkZ - 1.2, L.linkZ + 1.2]) kerbX(s > 0 ? mp.maxX : L.garden.maxX, s > 0 ? L.playground.minX : mp.minX, z);
   }
+
+  for (const z of [cp.minZ, cp.maxZ]) kerbX(cp.minX, cp.maxX, z);
 
   /* ---- reflecting pool on the plaza, with a small armillary sphere ---- */
   const pw = POOL.maxX - POOL.minX;

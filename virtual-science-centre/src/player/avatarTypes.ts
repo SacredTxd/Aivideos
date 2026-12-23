@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import type { BodyPose } from '../pose/body';
 
 /**
  * How a character looks. Every field is an index into the matching list in LOOK_OPTIONS (avatar.ts),
@@ -37,6 +38,8 @@ export interface AvatarState {
    * character forward itself; this only moves the limbs and lifts the head.
    */
   swim?: number;
+  /** hold this pose instead of standing at ease (the exercise class): arms, trunk, head, stance and heels all come from it */
+  pose?: BodyPose | null;
   /** too far off for the soft shadow at the feet to show: it is left out */
   distant?: boolean;
 }

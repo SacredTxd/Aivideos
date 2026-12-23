@@ -22,8 +22,8 @@
   --radius-s: 0.55rem;
   --shadow: 0 0.4rem 1.6rem rgba(12, 20, 38, 0.28);
   --shadow-s: 0 0.15rem 0.5rem rgba(12, 20, 38, 0.22);
-  --display: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', 'Noto Serif SC', system-ui, sans-serif;
+  --body: 'Atkinson Hyperlegible Next', 'Noto Serif SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --gap: 0.75rem;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);

@@ -12,6 +12,9 @@ export interface StationRing {
   dispose(): void;
 }
 
+/** the ring on the ground fades out over the last few metres before this distance; its beam is seen from further off */
+const NEAR = 20;
+
 const CYAN = new THREE.Color(0.08, 1.9, 2.4);
 const GREEN = new THREE.Color(0.25, 2.1, 0.75);
 
@@ -91,17 +94,18 @@ export function createRing(position: readonly [number, number, number]): Station
       object.visible = !on;
     },
     update(t, reducedMotion, distance = 0) {
-      // 35 rings would be 140 draw calls: from afar only the beam is worth drawing, and from very far nothing
+      // 76 rings would be some 300 draw calls: from afar only the beam is worth drawing, and from very far nothing
       object.visible = !active && distance < 75;
       if (!object.visible) return;
-      const near = distance < 32;
-      glow.visible = ring.visible = near;
-      tick.visible = near && complete;
+      const fade = THREE.MathUtils.clamp((NEAR - distance) / 4, 0, 1);
+      glow.visible = ring.visible = fade > 0;
+      tick.visible = fade > 0 && complete;
       // about one cycle every 1.2 s; half that speed with reduced motion
       const w = Math.sin((t * Math.PI * 2) / (reducedMotion ? 2.4 : 1.2)) * 0.5 + 0.5;
       const k = complete ? 0.7 + w * 0.15 : 0.75 + w * 0.5;
-      ringMat.opacity = 0.6 + k * 0.3;
-      glowMat.uniforms.k.value = k;
+      ringMat.opacity = (0.6 + k * 0.3) * fade;
+      tickMat.opacity = 0.95 * fade;
+      glowMat.uniforms.k.value = k * fade;
       beamMat.uniforms.k.value = complete ? 0.5 : k;
       const s = complete || reducedMotion ? 1 : 1 + w * 0.05;
       ring.scale.set(s, 1, s);

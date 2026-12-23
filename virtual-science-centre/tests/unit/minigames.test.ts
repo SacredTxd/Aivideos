@@ -5,12 +5,13 @@ import { loadStations } from '../../src/stations/registry';
 import { CHALLENGE as BODY } from '../../src/world/body/layout';
 import { LAYOUT } from '../../src/world/campus/layout';
 import { CHALLENGE as FAIR } from '../../src/world/fair/layout';
+import { CHALLENGE as TCM } from '../../src/world/tcm/layout';
 
 describe('every mini-game', () => {
   it('has its play code and one challenge post', () => {
     const ids = MINIGAMES.map((g) => g.id).sort();
     expect(Object.keys(MINI_SIMS).sort()).toEqual(ids);
-    expect([LAYOUT.challenge.id, BODY.id, FAIR.id].sort()).toEqual(ids);
+    expect([LAYOUT.challenge.id, BODY.id, FAIR.id, TCM.id].sort()).toEqual(ids);
   });
 
   it('opens with a station that exists', () => {

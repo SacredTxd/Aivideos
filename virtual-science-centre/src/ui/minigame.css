@@ -172,3 +172,53 @@
   .mg[data-game='lamp-striker'] .mg-ctls { gap: 0.35rem; }
 }
 @keyframes mg-flash-in { from { opacity: 0; } }
+
+/* ---------- the exercise class ---------- */
+.mg > .mg-own { display: none; }
+.mg[data-phase='play'].has-own > .mg-own { display: block; }
+.mg-promise { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.55rem 0.8rem 0.65rem; border-radius: var(--radius-s); background: var(--cyan-soft); font-size: 0.92rem; line-height: 1.4; }
+.mg-promise svg { flex: none; margin-top: 0.1rem; color: #075a72; }
+.mg-ctls[hidden] { display: none; }
+.mg-ctls.is-four { grid-template-columns: repeat(4, 1fr); }
+/* the student's mirror stands in the top right corner: they look from it to the leader and back */
+.mg > .mg-own { top: calc(var(--mg-head, 4.6rem) + 0.6rem); right: calc(0.8rem + var(--safe-r)); width: min(19rem, 26vw); }
+.mg-mirror { margin: 0; padding: 0.45rem; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); box-shadow: 0 0.3rem 0 var(--ink), var(--shadow); }
+.mg-mirror-glass { position: relative; aspect-ratio: var(--shape, 1.333); overflow: hidden; border-radius: calc(var(--radius) - 0.4rem); background: #14213a; }
+.mg-mirror-glass > :is(video, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.mg-mirror-live { position: absolute; left: 0.4rem; bottom: 0.4rem; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.12rem 0.55rem 0.18rem; border-radius: 999px; background: var(--glass); color: var(--on-glass); font-size: 0.72rem; font-weight: 700; }
+.mg-mirror-live i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #ff5a4f; }
+.mg-mirror-form { height: 0.5rem; margin-top: 0.45rem; border-radius: 999px; background: var(--paper-2); overflow: hidden; }
+.mg-mirror-form i { display: block; height: 100%; border-radius: inherit; background: var(--gold); transform: scaleX(0.02); transform-origin: left center; transition: transform 0.2s linear; }
+.mg-mirror.is-good .mg-mirror-form i { background: var(--ok); }
+.mg-mirror-says { margin: 0.35rem 0.2rem 0; font-family: var(--display); font-size: 1.35rem; font-weight: 800; line-height: 1.15; }
+.mg-mirror figcaption { margin: 0.15rem 0.2rem 0.1rem; font-size: 0.74rem; line-height: 1.3; color: var(--ink-2); }
+/* in front of the camera the student stands well back, so what they read is larger and the panels are fewer */
+.mg[data-how='camera'] .mg-hint { display: none; }
+.mg[data-how='camera'] .mg-task { font-size: 1.3rem; }
+.mg[data-how='camera'] .mg-tile-value { font-size: 1.35rem; }
+.mg[data-how='camera'] .mg-flash { font-size: 1.3rem; }
+.mg[data-game='baduanjin'] .mg-tiles { grid-template-columns: 1.9fr 1fr; }
+@media (max-width: 820px) {
+  .mg > .mg-own { top: calc(var(--mg-head, 7rem) + 0.4rem); right: calc(0.5rem + var(--safe-r)); width: min(11.5rem, 36vw); }
+  .mg-mirror { padding: 0.3rem; }
+  .mg-mirror-says { font-size: 1.05rem; }
+  .mg-mirror figcaption { font-size: 0.66rem; }
+  .mg[data-how='camera'] .mg-task { font-size: 1.1rem; }
+  .mg[data-how='camera'] .mg-tile-value { font-size: 1.1rem; }
+  .mg-tile-label { flex: none; }
+  /* the mirror has the space under the top row, so how a movement went is told just above the dock */
+  .mg.has-own > .mg-flash { top: auto; bottom: calc(8.6rem + var(--safe-b)); font-size: 1.05rem; }
+  .mg[data-game='baduanjin'] .mg-tiles { grid-template-columns: 1fr; }
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  .mg > .mg-own { top: calc(var(--mg-head, 3.4rem) + 0.3rem); right: calc(0.5rem + var(--safe-r)); width: min(11rem, 24vw); }
+  .mg-ctls.is-four { grid-template-columns: repeat(4, auto); }
+  .mg-mirror { padding: 0.3rem; }
+  .mg-mirror-form { height: 0.35rem; margin-top: 0.25rem; }
+  .mg-mirror-says { margin-top: 0.15rem; font-size: 1rem; }
+  .mg-mirror figcaption { display: none; }
+  .mg[data-how='camera'] .mg-task { font-size: 1rem; }
+  .mg.has-own > .mg-flash { top: calc(var(--mg-head, 3.4rem) + 0.5rem); bottom: auto; }
+  .mg-promise { padding: 0.4rem 0.6rem 0.5rem; font-size: 0.82rem; }
+  .mg[data-how='camera'] .mg-tile-value { font-size: 1rem; }
+}

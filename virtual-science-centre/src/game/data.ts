@@ -9,6 +9,7 @@ import * as ocean from './halls/ocean';
 import * as plane from './halls/plane';
 import * as power from './halls/power';
 import * as rocket from './halls/rocket';
+import * as tcm from './halls/tcm';
 
 export const XP = {
   /** for a station's first stamp */
@@ -40,7 +41,7 @@ export interface Character {
  * Each hall adds its own character, quests and badges in `src/game/halls/<hall>.ts`. Those files, like this
  * one, are also loaded by the sign-in service, so they import nothing but types.
  */
-const HALLS = [plane, rocket, ocean, body, chem, light, power, fair, mangrove];
+const HALLS = [plane, rocket, ocean, body, chem, light, power, fair, mangrove, tcm];
 /** what each hall and outdoor part adds, in the order of the layout's halls */
 export const HALL_DATA: { characters: Character[]; quests: Quest[]; badges: Badge[]; visits?: string[] }[] = HALLS;
 
@@ -165,7 +166,7 @@ export const QUESTS: Quest[] = [
       'The avenue beside the Light and sound hall leads on to the Fun fair. Walk to all six, then come and tell me.',
     ],
     reminder: ['Go through the gap in the hedge on either side of the entrance building and you are on the concourse. The Fun fair is at the far end of the avenue, and the Mangrove boardwalk is at the west end of the concourse.'],
-    thanks: ['That is the whole museum walked. Your map shows every part of it, and your passport keeps count of the experiments you have done.'],
+    thanks: ['That is everything north of the hedge walked. One part is much nearer home: the Chinese medicine hall, on the lawn beside the herb garden. Your map shows every part of the museum, and your passport keeps count of the experiments you have done.'],
   },
   {
     id: 'herbs',
@@ -255,6 +256,10 @@ export interface MiniGame {
   rules: string[];
   /** station that must be stamped first, so the science comes before the game */
   requires: string;
+  /** open to everyone, stamp or no stamp: `requires` then only names the station it stands beside */
+  open?: boolean;
+  /** can be played in front of the camera: what the start card promises about it */
+  camera?: { promise: string; byHand: string };
   /** length of a game in seconds, or null for a game with a set number of rounds and no clock */
   seconds: number | null;
   /** the number of rounds, in a game with no clock */
@@ -333,6 +338,31 @@ export const MINIGAMES: MiniGame[] = [
     noScore: 'Catch a ruler to score.',
     medals: { bronze: 200, silver: 300, gold: 370 },
     maxScore: 570,
+  },
+  {
+    id: 'baduanjin',
+    title: 'Morning class',
+    blurb: 'Join the class on the court and follow the eight movements of the Baduanjin (八段锦).',
+    rules: [
+      'Stand where the camera can see you, with a clear space around you, and do what Mdm Lau does, as if she were your mirror.',
+      'The closer you follow, the more you earn: up to 100 points for each movement. Standing still earns nothing.',
+      'Go only as far as is comfortable, and stop if anything hurts.',
+    ],
+    requires: 'tcm-baduanjin',
+    open: true,
+    camera: {
+      promise: 'Your camera is used only on this device, to find where your arms, head and body are. Nothing is recorded, kept or sent.',
+      byHand: 'No camera? Join by hand and lead your character with the pointer or the arrow keys, for up to half the points.',
+    },
+    seconds: null,
+    rounds: 8,
+    round: 'Movement',
+    length: '8 movements, about 2 minutes',
+    ending: 'the class is over',
+    how: { touch: 'Drag the blue dot and keep it inside the gold ring.', keys: 'Drag the blue dot, or use the arrow keys, and keep it inside the gold ring.' },
+    noScore: 'Follow a movement to score.',
+    medals: { bronze: 200, silver: 400, gold: 600 },
+    maxScore: 800,
   },
 ];
 

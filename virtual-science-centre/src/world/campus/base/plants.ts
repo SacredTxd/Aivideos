@@ -370,6 +370,7 @@ function lawn(x: number, z: number): boolean {
   if (Math.abs(x) < L.mainPath.maxX + 0.15 && z > 0) return false;
   // the two paths north to the concourse (which is the hall check's business, like the avenue)
   if (L.north.paths.some((r) => inRect(r, x, z, 0.15))) return false;
+  if (inRect(L.courtPath, x, z, 0.15)) return false;
   // the promenade runs on through the hedge to the hangar and the dock
   if (z > L.promenade.minZ - 0.15 && z < L.promenade.maxZ + 0.15 && Math.abs(x) < 39.5) return false;
   if (x > L.garden.maxX - 0.2 && x < L.playground.minX + 0.2 && Math.abs(z - L.linkZ) < 1.35) return false;
@@ -432,7 +433,7 @@ export function buildPlants(k: Kit): void {
   hedges(k);
 
   // rain trees shade the lawns; none stands over the garden or the playground
-  for (const [x, z, s] of [[-31, -10.5, 1], [31.5, -10, 1.05], [-34, 29.5, 0.95], [34, 29.5, 1], [-11, 31, 0.9], [11.5, 31, 0.92], [34.5, -14, 0.8]] as const) rainTree(k, x, z, s);
+  for (const [x, z, s] of [[-31, -10.5, 1], [31.5, -10, 1.05], [-33.4, 14, 0.9], [34, 29.5, 1], [-11, 31, 0.9], [11.5, 31, 0.92], [34.5, -14, 0.8]] as const) rainTree(k, x, z, s);
 
   // palms line the main path and frame the entrance and the side gateways
   // (they lean in over the path, so their crowns stay clear of the garden and the playground)

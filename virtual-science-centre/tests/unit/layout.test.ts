@@ -13,8 +13,8 @@ type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
 const overlap = (a: Rect, b: Rect): boolean => a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ;
 
 describe('the museum layout', () => {
-  it('lists the campus and nine parts, each once, in the order the stations and the game data use', () => {
-    expect(ids).toEqual(['plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove']);
+  it('lists the campus and ten parts, each once, in the order the stations and the game data use', () => {
+    expect(ids).toEqual(['plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm']);
     expect(StationSchema.shape.hall.options).toEqual(['campus', ...ids]);
     expect(HALL_DATA).toHaveLength(ids.length);
     // the registry sorts by part in the same order
@@ -36,8 +36,11 @@ describe('the museum layout', () => {
   it('keeps every ground clear of the campus, the paved ways north and every other ground', () => {
     const N = L.north;
     const others: [string, Rect][] = [['campus', L.bounds], ['concourse', N.concourse], ['avenue', N.avenue], ...N.paths.map((r, i): [string, Rect] => [`path ${i}`, r])];
+    // one hall stands on the campus's own lawn: clear of everything that is laid out there
+    const onLawn: [string, Rect][] = [['garden', L.garden], ['promenade', L.promenade], ['main path', L.mainPath], ['court path', L.courtPath], ['playground', L.playground]];
     L.halls.forEach((a, i) => {
-      for (const [name, r] of others) expect(overlap(a.area, r), `${a.id} and the ${name}`).toBe(false);
+      const from: string = a.from;
+      for (const [name, r] of from === 'lawn' ? [...others.slice(1), ...onLawn] : others) expect(overlap(a.area, r), `${a.id} and the ${name}`).toBe(false);
       for (const b of L.halls.slice(i + 1)) expect(overlap(a.area, b.area), `${a.id} and ${b.id}`).toBe(false);
     });
     // the building stands clear of the concourse behind it
@@ -59,7 +62,13 @@ describe('the museum layout', () => {
       expect(along + g.gap / 2, g.id).toBeLessThanOrEqual(hi);
       // what lies outside the opening
       const from: string = g.from;
-      if (from === 'campus') {
+      if (from === 'lawn') {
+        const [B, P] = [L.bounds, L.courtPath];
+        expect(a.minX > B.minX && a.maxX < B.maxX && a.minZ > B.minZ && a.maxZ < B.maxZ, g.id).toBe(true);
+        // the path runs from the main path to the opening
+        expect([P.minX, P.maxX], g.id).toEqual([a.maxX, L.mainPath.minX]);
+        expect([P.minZ, P.maxZ].map((z) => +z.toFixed(3)), g.id).toEqual([g.z - g.gap / 2, g.z + g.gap / 2].map((z) => +z.toFixed(3)));
+      } else if (from === 'campus') {
         const B = L.bounds;
         expect(g.x >= B.minX - 1 && g.x <= B.maxX + 1 && g.z >= B.minZ - 1 && g.z <= B.maxZ + 1, g.id).toBe(true);
       } else if (from === 'concourse') {

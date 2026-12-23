@@ -205,7 +205,7 @@ export interface PlacedExhibits {
 }
 
 /** Build every exhibit of a hall that has an anchor, and stand each at its anchor. */
-export function placeExhibits(hall: HallId, anchors: Record<string, Anchor>, h: HallCtx, batches: Batches, colliders: THREE.BufferGeometry[]): PlacedExhibits {
+export function placeExhibits(hall: HallId, anchors: Record<string, Anchor>, h: HallCtx, batches: Batches, colliders: THREE.BufferGeometry[], only: (id: string) => boolean = () => true): PlacedExhibits {
   const object = new THREE.Group();
   object.name = `${hall}-exhibits`;
   const rigs: Record<string, unknown> = {};
@@ -218,6 +218,7 @@ export function placeExhibits(hall: HallId, anchors: Record<string, Anchor>, h: 
     const match = /^\.\/exhibits\/([a-z]+)\/([a-z0-9-]+)\.ts$/.exec(path);
     if (!match || match[1] !== hall || !mod.build) continue;
     const id = match[2];
+    if (!only(id)) continue;
     const a = anchors[id];
     if (!a) {
       console.warn(`The exhibit ${id} has no anchor in the layout of ${hall}, so it was not built`);

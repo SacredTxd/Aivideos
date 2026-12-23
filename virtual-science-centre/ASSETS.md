@@ -6,5 +6,8 @@ Every model, texture, sound and typeface that was not made in this project is li
 | --- | --- | --- | --- |
 | Bricolage Grotesque (variable, Latin) | headings, and the digits in body text | npm `@fontsource-variable/bricolage-grotesque` | SIL Open Font License 1.1 |
 | Atkinson Hyperlegible Next (variable, Latin) | body text (its slashed zero is not used) | npm `@fontsource-variable/atkinson-hyperlegible-next` | SIL Open Font License 1.1 |
+| Noto Serif SC Bold, cut down to the characters the game uses (`tools/zh-font.py`) | Chinese names on signs, boards and panels | npm `@fontsource/noto-serif-sc` 5.3.2 | SIL Open Font License 1.1 |
+| MediaPipe Tasks Vision 0.10.35 (code and WebAssembly) | finds the student's shoulders, elbows and wrists in the exercise class, on their own device | npm `@mediapipe/tasks-vision` | Apache License 2.0 |
+| MediaPipe Pose Landmarker (lite) model, downloaded and checked by `tools/pose-files.mjs` when the game is built | as above | storage.googleapis.com/mediapipe-models | Apache License 2.0 |
 
-Everything else in this slice (models, textures, sky, characters, sounds) is generated in code.
+Everything else (models, textures, sky, characters, music, sounds) is generated in code.

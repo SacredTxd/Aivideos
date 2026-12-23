@@ -2,6 +2,8 @@
 // (planted on the ground while it bears weight, so feet do not slide), and the rest of the body follows.
 import { clamp, damp, lerp, smooth } from '../../core/math';
 import type { AvatarState } from '../avatarTypes';
+import type { BodyPose } from '../../pose/body';
+import { holdPose } from './hold';
 import { ARM_OUT, type Rig } from './rig';
 
 /** gait figures at a few speeds; values in between are interpolated. Speeds in m/s. */
@@ -91,6 +93,8 @@ export class Animator {
   private thrill = 0;
   private swimMix = 0;
   private swimPhase = 0;
+  private hold = 0;
+  private held: BodyPose | null = null;
   private blink = 0;
   private nextBlink = 1.5;
   private hipY = 0;
@@ -349,6 +353,12 @@ export class Animator {
       bone.neck.rotation.x = lerp(bone.neck.rotation.x, -0.35 * go, sw);
       bone.head.rotation.x = lerp(bone.head.rotation.x, -0.55 * go, sw);
     }
+
+    // ---- a pose to hold: eased into and out of, and followed exactly while it lasts
+    this.hold += ((state.pose ? 1 : 0) - this.hold) * damp(7, dt);
+    if (state.pose) this.held = state.pose;
+    if (this.held && this.hold > 0.004) holdPose(this.rig, this.held, this.hold > 0.985 ? 1 : this.hold);
+    else if (!state.pose) this.held = null;
 
     // ---- blink
     this.nextBlink -= dt;

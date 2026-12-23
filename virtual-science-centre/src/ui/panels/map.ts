@@ -32,9 +32,11 @@ type Side = 'n' | 'e' | 's' | 'w';
 /**
  * The opening each hall is entered by, and the paving that runs through it a few metres into the hall. A hall
  * next to the campus is reached through the campus hedge; the others open onto the north concourse or the avenue.
+ * One stands on the campus's own lawn, at the end of a path.
  */
 const WAYS = L.halls.map((g) => {
   const a = g.area;
+  if (g.from === 'lawn') return { id: g.id as string, x: g.x as number, z: g.z as number, direct: true, outside: '', paving: L.courtPath as Rect };
   const direct = g.from === 'campus';
   const half = g.from === 'avenue' ? (L.north.avenue.maxX - L.north.avenue.minX) / 2 : 2;
   const paving: Rect =
@@ -49,6 +51,9 @@ const WAYS = L.halls.map((g) => {
 });
 /** the paved ways north of the campus: the two paths through the hedge, the concourse and the avenue */
 const NORTH: Rect[] = [...L.north.paths, L.north.concourse, L.north.avenue];
+/** the grounds that lie on the campus itself */
+const ON_LAWN: Rect[] = L.halls.filter((g) => g.from === 'lawn').map((g) => g.area);
+const onLawn = (x: number, z: number): boolean => ON_LAWN.some((r) => inside(r, x, z));
 const PATHS: Rect[] = [L.promenade, L.mainPath, LINK, ...NORTH, ...WAYS.map((w) => w.paving)];
 
 /** Where the student is, in words. */
@@ -101,7 +106,9 @@ function rect(r: Rect, cls: string, rx = 0.6): SVGElement {
 function plan(view: Rect, whole: Rect, parts: Part[]): SVGElement {
   const halls = parts.filter((p) => p.id !== 'campus');
   const sea: Rect = { minX: whole.minX - 20, maxX: QUAY_X, minZ: whole.minZ - 20, maxZ: whole.maxZ + 20 };
+  const lawn = halls.filter((p) => ON_LAWN.includes(p.area)).map((p) => tintOf(rect(p.area, 'vsc-map-ground', 0.8), p));
   const grounds = halls.flatMap((p) => {
+    if (ON_LAWN.includes(p.area)) return [];
     const a = p.area;
     const out: SVGElement[] = [];
     // a hall that reaches past the quay stands partly on the water: that piece keeps the sea's colour, with the hall's edge around it
@@ -124,6 +131,7 @@ function plan(view: Rect, whole: Rect, parts: Part[]): SVGElement {
     ...PATHS.map((r) => rect(r, 'vsc-map-path', 0)),
     rect(L.garden, 'vsc-map-garden', 1.2),
     rect(L.playground, 'vsc-map-play', 1.2),
+    ...lawn,
     ...beds,
     svg('line', { x1: L.seesaw.x - 2.5, y1: L.seesaw.z, x2: L.seesaw.x + 2.5, y2: L.seesaw.z, class: 'vsc-map-seesaw' }),
     svg('circle', { cx: L.seesaw.x, cy: L.seesaw.z, r: 0.5, class: 'vsc-map-pivot' }),
@@ -191,12 +199,12 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         const b = h(
           'button',
           {
-            class: 'vsc-map-part',
+            class: `vsc-map-part${ON_LAWN.includes(part.area) ? ' is-inner' : ''}`,
             attrs: { type: 'button', 'data-test': `map-part-${part.id}`, 'aria-label': `${part.name}: ${mine.length ? `${got} of ${mine.length} ${mine.length === 1 ? 'station' : 'stations'} stamped` : 'no stations yet'}. Look closer.` },
             on: { click: () => show('part', part) },
           },
           // (the number stands in for the name where the map is too small for names: see is-mini and the key)
-          h('span', { class: 'vsc-map-part-name' }, h('b', { text: part.name }), h('em', { class: 'vsc-map-part-no vsc-num', text: String(parts.indexOf(part) + 1) }), mine.length ? h('i', { class: 'vsc-num', text: `${got} of ${mine.length}` }) : null),
+          h('span', { class: 'vsc-map-part-name' }, h('b', { text: ON_LAWN.includes(part.area) ? part.short : part.name }), h('em', { class: 'vsc-map-part-no vsc-num', text: String(parts.indexOf(part) + 1) }), mine.length ? h('i', { class: 'vsc-num', text: `${got} of ${mine.length}` }) : null),
         );
         b.style.left = `${((r.minX - view.minX) / (view.maxX - view.minX)) * 100}%`;
         b.style.top = `${((r.minZ - view.minZ) / (view.maxZ - view.minZ)) * 100}%`;
@@ -230,7 +238,8 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         view = close ? viewOf(chosen) : whole;
         const W = view.maxX - view.minX;
         const H = view.maxZ - view.minZ;
-        const on = (x: number, z: number): boolean => inside(view, x, z);
+        // a closer look at the campus names the hall on its lawn; what stands inside it is on that hall's own map
+        const on = (x: number, z: number): boolean => inside(view, x, z) && !(close && chosen.id === 'campus' && onLawn(x, z));
         shown = [];
 
         const markers: HTMLElement[] = [];
@@ -251,8 +260,9 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
             const hall = parts.find((p) => p.id === w.id);
             if (!hall) continue;
             beyond ||= !w.direct;
-            if (!on(w.x, w.z)) continue;
-            if (chosen.id === 'campus') markers.push(wayButton(hall, w.x, w.z));
+            if (!inside(view, w.x, w.z)) continue;
+            const own = ON_LAWN.includes(hall.area) ? hall.area : null;
+            if (chosen.id === 'campus') markers.push(own ? wayButton(hall, (own.minX + own.maxX) / 2, (own.minZ + own.maxZ) / 2 + 1) : wayButton(hall, w.x, w.z));
             // a hall on the concourse or the avenue has no single neighbour: its way out turns the map to the whole museum
             else if (chosen.id === hall.id) markers.push(w.direct ? wayButton(parts[0], w.x, w.z) : wayButton(parts[0], w.x, w.z, w.outside));
           }
@@ -352,7 +362,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         ...(parts.length > 1 ? parts.map((p, i) => tintOf(h('li', { class: 'vsc-map-key-part' }, h('em', { class: 'vsc-map-part-no vsc-num', text: String(i + 1) }), h('span', { text: p.name })), p)) : []),
       );
       /** the narrowest part of the museum, in metres: its name has to fit across it on the overview */
-      const narrowest = Math.min(...parts.map((p) => p.area.maxX - p.area.minX));
+      const narrowest = Math.min(...parts.filter((p) => !ON_LAWN.includes(p.area)).map((p) => p.area.maxX - p.area.minX));
 
       body.append(h('div', { class: 'vsc-map' }, h('div', { class: 'vsc-map-bar' }, h('div', { class: 'vsc-map-says' }, where, hint), views), sheet, legend));
 

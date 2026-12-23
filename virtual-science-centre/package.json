@@ -4,9 +4,10 @@
   "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
-    "build:single": "tsc --noEmit && vite build --mode single",
+    "pose": "node tools/pose-files.mjs",
+    "dev": "npm run pose && vite --host 127.0.0.1",
+    "build": "tsc --noEmit && npm run pose && vite build",
+    "build:single": "tsc --noEmit && npm run pose && vite build --mode single",
     "preview": "vite preview --host 127.0.0.1",
     "lint": "eslint src shared api tests tools dev",
     "test": "vitest run",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@mediapipe/tasks-vision": "0.10.35",
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",

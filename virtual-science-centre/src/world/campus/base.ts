@@ -15,6 +15,7 @@ import type { Materials } from './base/materials';
 import { buildPlants, frondGeometry, tuftGeometry } from './base/plants';
 import { SignAtlas, drawBand, drawFinger, drawLettering, drawMap, type Patch } from './base/signs';
 import { buildSky, type Sky } from './base/sky';
+import { buildMedicineHall } from '../tcm/building';
 
 export interface CampusBase extends WorldPart {
   sky: Sky;
@@ -45,7 +46,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   ];
   names.forEach(([key, text], i) => (labels[key] = atlas.patch(1040 + (i % 2) * 500, 870 + Math.floor(i / 2) * 100, 496, 93, drawFinger(text))));
   // the way north: finger labels and the name band of each gateway, in the free band under the building's lettering
-  const more: [string, string][] = [['campus', 'Campus'], ['concourse', 'North concourse'], ...NORTH_PARTS.map((g): [string, string] => [g.id, g.short])];
+  const more: [string, string][] = [['campus', 'Campus'], ['concourse', 'North concourse'], ...NORTH_PARTS.map((g): [string, string] => [g.id, g.short]), ['tcm', 'Chinese medicine']];
   more.forEach(([key, text], i) => (labels[key] = atlas.patch(10 + (i % 4) * 508, 500 + Math.floor(i / 4) * 100, 496, 93, drawFinger(text))));
   const bands: Record<string, Patch> = {};
   NORTH_PARTS.forEach((g, i) => (bands[g.id] = atlas.patch(10 + (i % 2) * 1012, 172 + Math.floor(i / 2) * 104, 1000, 84, drawBand(g.id, g.name))));
@@ -87,6 +88,8 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   buildFurniture(k, labels);
   buildNorth(k, labels, bands);
   buildBoard(k, board);
+  // the Chinese medicine hall stands on the campus's own lawn, so its building is drawn with the campus
+  buildMedicineHall(k);
 
   for (const b of [k.slabs, k.pavers, k.stone, k.timber, k.steel, k.paint, k.glass, k.signs, k.leaf, k.bark, k.water]) {
     const mesh = b.build();

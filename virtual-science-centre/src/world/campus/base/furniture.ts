@@ -102,12 +102,16 @@ export function buildFurniture(k: Kit, labels: Record<string, Patch>): void {
     { patch: labels.ocean, dir: -Math.PI / 2 },
     { patch: labels.rocket, dir: 0 },
     { patch: labels.garden, dir: -0.9 },
+    { patch: labels.tcm, dir: -0.4 },
     { patch: labels.playground, dir: 1.0 },
   ]);
   signpost(k, 2.75, 17, [
     { patch: labels.garden, dir: -Math.PI / 2 },
+    { patch: labels.tcm, dir: -0.5 },
     { patch: labels.playground, dir: Math.PI / 2 },
     { patch: labels.rocket, dir: 0 },
     { patch: labels.entrance, dir: Math.PI },
   ]);
+  // where the path to the Chinese medicine hall leaves the main path
+  signpost(k, -2.7, 24.1, [{ patch: labels.tcm, dir: -Math.PI / 2 }]);
 }

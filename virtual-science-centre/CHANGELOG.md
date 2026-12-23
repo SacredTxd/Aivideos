@@ -36,6 +36,11 @@
 - Check questions: the options stand in a fixed, shuffled order, so the right answer is no longer mostly the first (`src/stations/order.ts`).
 - Third independent science review, of the fun fair, the dive, the Body hall, the Chemistry works and the Mangrove boardwalk: findings applied and logged in `SCIENCE-CHECK.md`.
 - Station diagrams: 24 labels that ran off the picture or into each other fixed, found with a new check (`node dev/diagram-audit.mjs`).
+- Chinese medicine hall (中医馆): a separate shophouse-style building beside the herb garden, with a court in front of it. Four new stations: tuina (pressure on a practice bag), acupuncture (find points on a bronze figure, then run a fair test), herbs (steelyard, clay pot and strainer) and Baduanjin (a tilting board for stability). Two new characters, three quests and two badges.
+- Morning class: a new mini-game on the court. The student joins an exercise class and follows the eight movements of the Baduanjin (八段锦) in front of their camera; the closer they follow, the more points each movement earns. The camera's picture is worked on inside the page and never leaves the device. Without a camera the class is joined by hand, for up to half the points.
+- Chinese characters are drawn in a small built-in font that holds only the characters the museum uses (`tools/zh-font.py`).
+- Drawing costs: over a fence or through a lattice, exhibits and halls are drawn as one mesh each; characters in the class are drawn only when they are in the picture.
+- Fifth independent science review, of the Chinese medicine hall and its class: no wrong answers, numbers or characters; one hint that contradicted its exhibit and about fifteen points of wording fixed.
 
 ## 0.2.0: class sign-in, leaderboards and phones (22 December 2026)
 

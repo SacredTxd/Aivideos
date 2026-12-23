@@ -182,7 +182,7 @@ function badgeCard(id: string, title: string, text: string, earned: boolean): HT
 /** A mini-game with the personal best and the medals it has earned. */
 function gameCard(game: MiniGame, save: SaveData, stations: Station[]): HTMLElement {
   const best = save.scores[game.id] ?? 0;
-  const open = !!save.stamps[game.requires];
+  const open = game.open || !!save.stamps[game.requires];
   const station = stations.find((s) => s.id === game.requires);
   return h(
     'li',

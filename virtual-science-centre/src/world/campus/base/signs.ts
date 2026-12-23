@@ -27,6 +27,7 @@ export const HALL_COLOURS: Record<string, { main: string; dark: string; light: s
   power: { main: '#4a5560', dark: '#252c33', light: '#d6dde3' },
   fair: { main: '#9b2fa5', dark: '#5c1763', light: '#f0cdf3' },
   mangrove: { main: '#636b1a', dark: '#3a400c', light: '#e3e8b8' },
+  tcm: { main: '#7d4a2a', dark: '#472614', light: '#ecd9c4' },
 };
 
 export class SignAtlas {

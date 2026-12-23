@@ -3,6 +3,8 @@
 import type { MiniRun } from '../app/game';
 import { MEDAL_XP, type Medal, type MiniGame } from '../game/data';
 import type { Reward } from '../game/rules';
+import type { MiniControl } from '../minigames/types';
+import { cameraOffered } from '../pose/camera';
 import type { SimLabel } from '../stations/sims/types';
 import { fill, h, icon, isTouch } from './dom';
 import { ICON } from './icons';
@@ -60,10 +62,12 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   const tiles = h('div', { class: 'mg-tiles', attrs: { 'data-test': 'mini-readout' } });
   const ctls = h('div', { class: 'mg-ctls' });
   const hint = h('p', { class: 'mg-hint' });
+  /** something of the game's own, such as the exercise class's mirror */
+  const own = h('div', { class: 'mg-own' });
   const dock = h('div', { class: 'mg-dock vsc-card', attrs: { tabindex: -1 } }, tiles, ctls, hint);
   const cover = h('div', { class: 'mg-cover' });
   const top = h('div', { class: 'mg-top' }, bar, task, quit);
-  const root = h('section', { class: 'mg', attrs: { hidden: true, 'aria-label': 'Mini-game', 'data-test': 'minigame' } }, tags, top, flash, dock, cover);
+  const root = h('section', { class: 'mg', attrs: { hidden: true, 'aria-label': 'Mini-game', 'data-test': 'minigame' } }, tags, own, top, flash, dock, cover);
   shell.stage.append(root);
 
   /* ---------------- state for the game on screen ---------------- */
@@ -71,6 +75,8 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   let sim: MiniRun['sim'] | null = null;
   let tileEls: { box: HTMLElement; label: HTMLElement; value: HTMLElement; l: string; v: string }[] = [];
   let ctlEls = new Map<string, HTMLButtonElement>();
+  let ctlIds = '';
+  let panel: HTMLElement | null = null;
   let tagEls = new Map<string, Tag>();
   let shownFlash: object | null = null;
   const text = { time: '', score: '', round: '', task: '' };
@@ -146,7 +152,12 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
 
   function drawIntro(r: MiniRun): void {
     const g = r.game;
-    const start = button('Start', 'mini-start', () => game.miniStart(), 'vsc-btn is-primary mg-go', ICON.next);
+    // a game that can be played in front of the camera asks which way, and says what the camera is for before it is asked for
+    const lens = !!g.camera && cameraOffered();
+    const start = g.camera
+      ? button(lens ? 'Use my camera' : 'Join by hand', 'mini-start', () => game.miniStart(lens ? 'camera' : 'hand'), 'vsc-btn is-primary mg-go', lens ? ICON.camera : ICON.next, lens)
+      : button('Start', 'mini-start', () => game.miniStart(), 'vsc-btn is-primary mg-go', ICON.next);
+    const byHand = lens ? button('Join by hand', 'mini-start-hand', () => game.miniStart('hand')) : null;
     fill(
       cover,
       h(
@@ -166,11 +177,12 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
           h(
             'div',
             { class: 'mg-aside' },
+            g.camera ? h('p', { class: 'mg-promise', attrs: { 'data-test': 'mini-promise' } }, lens ? icon(ICON.lock, 18) : null, h('span', { text: lens ? `${g.camera.promise} ${g.camera.byHand}` : g.camera.byHand })) : null,
             medalRow(g, r.before),
             h('p', { class: 'mg-best vsc-muted vsc-num', attrs: { 'data-test': 'mini-best' }, text: r.before > 0 ? `Your best: ${points(r.before)}` : 'No score yet. Your best score is kept.' }),
           ),
         ),
-        h('footer', { class: 'mg-card-foot' }, button('Not now', 'mini-leave', () => game.leaveMini(), 'vsc-btn is-quiet'), start),
+        h('footer', { class: 'mg-card-foot' }, button('Not now', 'mini-leave', () => game.leaveMini(), 'vsc-btn is-quiet'), byHand, start),
       ),
     );
     shell.sound('open');
@@ -178,17 +190,10 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   }
 
   /* ---------------- play ---------------- */
-  function drawPlay(r: MiniRun): void {
-    fill(cover);
-    const hud = r.sim.hud();
-    tileEls = hud.readout.map(() => {
-      const label = h('span', { class: 'mg-tile-label' });
-      const value = h('strong', { class: 'mg-tile-value vsc-num' });
-      return { box: h('div', { class: 'mg-tile' }, label, value), label, value, l: '', v: '' };
-    });
-    fill(tiles, ...tileEls.map((t) => t.box));
+  function drawControls(list: MiniControl[]): void {
+    ctlIds = list.map((c) => c.id).join();
     ctlEls = new Map();
-    for (const c of hud.controls) {
+    for (const c of list) {
       const mark = c.icon ? icon(ICON[c.icon], 18) : null;
       const b = h('button', { class: `vsc-btn mg-ctl${c.main ? ' is-primary mg-release' : ''}`, attrs: { type: 'button', 'data-test': `mini-${c.id}` } }, c.icon === 'right' ? null : mark, h('span', { text: c.label }), c.icon === 'right' ? mark : null);
       if (c.repeat) hold(b, c.id);
@@ -203,11 +208,36 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       ctlEls.set(c.id, b);
     }
     ctls.classList.toggle('is-one', ctlEls.size === 1);
+    ctls.classList.toggle('is-four', ctlEls.size === 4);
+    ctls.hidden = !ctlEls.size;
     fill(ctls, ...ctlEls.values());
+  }
+
+  /** The game's own piece comes and goes with the game: the mirror opens with the camera and shuts with it. */
+  function drawOwn(el: HTMLElement | null): void {
+    panel = el;
+    fill(own, el);
+    root.classList.toggle('has-own', !!el);
+    frameScene();
+  }
+
+  function drawPlay(r: MiniRun): void {
+    fill(cover);
+    const hud = r.sim.hud();
+    tileEls = hud.readout.map(() => {
+      const label = h('span', { class: 'mg-tile-label' });
+      const value = h('strong', { class: 'mg-tile-value vsc-num' });
+      return { box: h('div', { class: 'mg-tile' }, label, value), label, value, l: '', v: '' };
+    });
+    fill(tiles, ...tileEls.map((t) => t.box));
+    drawControls(hud.controls);
+    drawOwn(r.sim.panel ?? null);
     hint.textContent = isTouch() ? r.game.how.touch : r.game.how.keys;
     root.dataset.game = r.game.id;
+    root.dataset.how = r.how ?? '';
     roundWord.textContent = r.game.round;
-    clock.hidden = left.hidden = hud.timeLeft === null;
+    clock.hidden = hud.timeLeft === null;
+    left.hidden = hud.timeLeft === null && hud.progress === undefined;
     shownFlash = null;
     flash.hidden = true;
     nearlyOut = false;
@@ -230,13 +260,22 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
         clock.classList.toggle('is-last', out);
       }
     }
+    if (hud.progress !== undefined) left.style.transform = `scaleX(${hud.progress.toFixed(3)})`;
+    if (hud.controls.map((c) => c.id).join() !== ctlIds) {
+      drawControls(hud.controls);
+      frameScene();
+    }
+    if ((r.sim.panel ?? null) !== panel) drawOwn(r.sim.panel ?? null);
     const s = String(hud.score);
     if (s !== text.score) score.textContent = text.score = s;
     const n = r.game.rounds ? `${hud.round} of ${r.game.rounds}` : String(hud.round);
     if (n !== text.round) round.textContent = text.round = n;
     if (hud.task !== text.task) {
       text.task = hud.task;
+      const tall = task.offsetHeight;
       task.textContent = units(hud.task);
+      // a longer line pushes down what hangs under the top row
+      if (task.offsetHeight !== tall) frameScene();
     }
     hud.readout.forEach((line, i) => {
       const el = tileEls[i];
@@ -382,6 +421,9 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     fill(cover);
     fill(tiles);
     fill(ctls);
+    fill(own);
+    panel = null;
+    root.classList.remove('has-own');
     fill(tags);
     tagEls = new Map();
     tileEls = [];
@@ -402,6 +444,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       sim = r.sim;
       root.dataset.phase = r.phase;
       if (r.phase !== 'play') {
+        drawOwn(null);
         placeTags([]);
         flash.hidden = true;
         shownFlash = null;

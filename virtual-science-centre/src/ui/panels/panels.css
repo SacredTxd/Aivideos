@@ -241,7 +241,12 @@
 .vsc-map-sheet.is-tiny .vsc-map-part-name { top: 0.2rem; max-width: 100%; padding: 0.14rem 0.32rem 0.18rem; border-radius: 0.45rem; box-shadow: none; }
 .vsc-map-sheet.is-tiny .vsc-map-part-name b { font-size: 0.66rem; letter-spacing: -0.01em; }
 .vsc-map-sheet.is-tiny .vsc-map-part-name i { display: none; }
-/* smaller still (ten parts on a phone): each part carries its number, and the key under the map names them */
+/* smaller still (all the parts on a phone): each part carries its number, and the key under the map names them */
+/* the hall that stands on the campus's own lawn: a small ground, so a small label */
+.vsc-map-part.is-inner { z-index: 4; }
+.vsc-map-part.is-inner .vsc-map-part-name { top: 50%; transform: translate(-50%, -50%); max-width: none; padding: 0.1rem 0.32rem 0.14rem; border-radius: 0.45rem; box-shadow: none; }
+.vsc-map-part.is-inner .vsc-map-part-name b { font-size: 0.62rem; letter-spacing: -0.01em; white-space: nowrap; }
+.vsc-map-part.is-inner .vsc-map-part-name i { display: none; }
 .vsc-map-part-no { display: none; font-style: normal; font-weight: 800; }
 .vsc-map-sheet.is-mini .vsc-map-part-name b { display: none; }
 .vsc-map-sheet.is-mini .vsc-map-part-name .vsc-map-part-no { display: block; min-width: 0.9rem; font-size: 0.78rem; }

@@ -58,7 +58,8 @@ export const LAYOUT = {
    * `side` is the side of its own ground that the opening is in; yaw faces whoever walks in. `from` is what
    * lies outside the opening: the campus (a gap in its hedge, between z = -2.65 and 4.65 to the east and west
    * and between x = -3.65 and 3.65 to the south), the north concourse or the avenue. `area` is the level ground
-   * the part stands on. West of the quay line there is no land: the dock and the mangrove build their own floors.
+   * the part stands on. A part `from` the lawn stands inside the campus itself, with no hedge or wall round it: a
+   * path of its own leads to it from the main path. West of the quay line there is no land: the dock and the mangrove build their own floors.
    */
   halls: [
     { id: 'plane', name: 'Aviation hangar', short: 'Aviation hangar', from: 'campus', side: 'w', gap: 7.3, x: 38.6, z: 1, yaw: -Math.PI / 2, area: { minX: 39.2, maxX: 113, minZ: -31, maxZ: 33 } },
@@ -73,7 +74,11 @@ export const LAYOUT = {
     { id: 'fair', name: 'Fun fair', short: 'Fun fair', from: 'avenue', side: 's', gap: 7.3, x: 26, z: -107.4, yaw: 0, area: { minX: -20, maxX: 72, minZ: -177, maxZ: -107.8 } },
     // on the coast, at the west end of the concourse
     { id: 'mangrove', name: 'Mangrove boardwalk and water works', short: 'Mangrove boardwalk', from: 'concourse', side: 'e', gap: 6, x: -57.3, z: -35.5, yaw: Math.PI / 2, area: { minX: -113, maxX: -57.6, minZ: -105, maxZ: -32.2 } },
+    // on the campus's south-west lawn, beside the herb garden: the hall at its west end and the exercise court in front of it
+    { id: 'tcm', name: 'Chinese medicine hall', short: 'Chinese medicine', from: 'lawn', side: 'e', gap: 2.4, x: -12, z: 25.7, yaw: Math.PI / 2, area: { minX: -37.6, maxX: -12.4, minZ: 24.3, maxZ: 33.8 } },
   ],
+  /** the path to the Chinese medicine hall's court, along the herb garden's south fence */
+  courtPath: { minX: -12.4, maxX: -2, minZ: 24.5, maxZ: 26.9 },
   npcs: [
     { id: 'guide', name: 'Kai', role: 'Centre guide', x: 2.8, z: -8.2, yaw: -0.5 },
     { id: 'gardener', name: 'Mr Rahim', role: 'Gardener', x: -12.5, z: 10.5, yaw: 0.9 },

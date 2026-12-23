@@ -12,7 +12,7 @@ import { MINIGAMES, QUESTS, type MiniGame } from '../game/data';
 import { currentStep, questStatus } from '../game/quests';
 import { completeStation, recordScore, report, talk, type Reward } from '../game/rules';
 import { MINI_SIMS } from '../minigames';
-import type { MiniGameSim } from '../minigames/types';
+import type { MiniGameSim, MiniMode } from '../minigames/types';
 import { voice } from '../ui/sound';
 import type { Avatar, AvatarModule, Look, NpcLook } from '../player/avatarTypes';
 import { DEFAULT_LOOK } from '../player/avatarTypes';
@@ -61,6 +61,8 @@ export interface MiniRun {
   before: number;
   /** what the score earned; filled in at the result */
   rewards: Reward[];
+  /** how it is played, in a game that can use the camera */
+  how?: MiniMode;
 }
 
 export interface Prompt {
@@ -363,7 +365,7 @@ export class Game {
   private refreshGames(): void {
     for (const def of MINIGAMES) {
       const tag = this.anchors.find((a) => a.id === `game:${def.id}`);
-      if (tag) tag.sub = this.d.store.data.stamps[def.requires] ? 'Mini-game' : 'Stamp the station to play';
+      if (tag) tag.sub = def.open || this.d.store.data.stamps[def.requires] ? 'Mini-game' : 'Stamp the station to play';
     }
   }
 
@@ -702,7 +704,7 @@ export class Game {
     const spot = this.d.hall.minigames.find((m) => m.id === id);
     if (!game || !make || !spot || this.mode !== 'explore') return;
     const station = this.d.stations.find((s) => s.id === game.requires);
-    if (!station || !this.d.store.data.stamps[game.requires]) {
+    if (!station || (!game.open && !this.d.store.data.stamps[game.requires])) {
       this.events.emit('note', { title: game.title, text: station ? 'Get the stamp at the station beside it first.' : 'This game is not open yet.' });
       return;
     }
@@ -727,12 +729,20 @@ export class Game {
     this.events.emit('minigame', this.mini);
   }
 
+  /** Take the student straight to a challenge post and open its start card, wherever they are. */
+  returnToMini(id: string): void {
+    const spot = this.d.hall.minigames.find((m) => m.id === id);
+    if (!spot || this.mode !== 'explore') return;
+    this.player.teleport(spot.position.x + 1.1, spot.position.z + 0.6, 0);
+    this.beginMini(id);
+  }
+
   /** From the start card: the clock starts. */
-  miniStart(): void {
+  miniStart(how?: MiniMode): void {
     const m = this.mini;
     if (!m || m.phase !== 'intro') return;
-    m.sim.start();
-    this.mini = { ...m, phase: 'play' };
+    m.sim.start(how);
+    this.mini = { ...m, phase: 'play', how };
     this.events.emit('minigame', this.mini);
   }
 
@@ -742,6 +752,7 @@ export class Game {
     const score = m.sim.score;
     m.sim.stop();
     const rewards = recordScore(this.d.store.data, m.game.id, score);
+    if (score > 0) this.give(report(this.d.store.data, { kind: 'visit', id: `mini-${m.game.id}` }));
     this.d.store.save();
     this.mini = { ...m, phase: 'result', score, rewards };
     this.events.emit('save', this.d.store.data);
@@ -757,8 +768,8 @@ export class Game {
     if (!station) return;
     const sim = make(this.simContext(station), seed);
     this.player.setShot(sim.shot);
-    sim.start();
-    this.mini = { game: m.game, phase: 'play', sim, score: 0, before: this.d.store.data.scores[m.game.id] ?? 0, rewards: [] };
+    sim.start(m.how);
+    this.mini = { game: m.game, how: m.how, phase: 'play', sim, score: 0, before: this.d.store.data.scores[m.game.id] ?? 0, rewards: [] };
     this.events.emit('minigame', this.mini);
   }
 
@@ -818,8 +829,14 @@ export class Game {
       this.avatar.object.position.copy(pos);
       this.avatar.object.rotation.set(0, this.player.facing, 0, 'XYZ');
     }
+    // a game may have the student's own character in its picture, in a place and a pose of its own
+    const me = this.mini?.sim.me?.();
+    if (me) {
+      this.avatar.object.position.copy(me.position);
+      this.avatar.object.rotation.set(0, me.facing, 0, 'XYZ');
+    }
     const afloat = !!seat || !!this.player.swim;
-    this.avatar.update(dt, { speed: afloat ? 0 : this.player.speed, grounded: afloat ? true : this.player.grounded, seated: !!seat, armsUp: this.player.armsUp, swim: this.player.swim ? this.player.swimKick : undefined });
+    this.avatar.update(dt, { speed: afloat || me ? 0 : this.player.speed, grounded: afloat || me ? true : this.player.grounded, pose: me?.pose, seated: !!seat, armsUp: this.player.armsUp, swim: this.player.swim ? this.player.swimKick : undefined });
     if (!!this.player.swim !== this.swimming) {
       this.swimming = !this.swimming;
       this.events.emit('swim', this.swimming);
@@ -828,7 +845,7 @@ export class Game {
     // during an experiment the student's own character must not stand in the picture: it is left out when it
     // is close under the camera, or anywhere on the line of sight from the camera to what the shot looks at
     let inTheWay = false;
-    if (staged) {
+    if (staged && !me) {
       const cam = this.camera.position;
       const near = Math.hypot(cam.x - pos.x, cam.z - pos.z) < 3 && cam.y - pos.y < 3.2;
       const tx = staged.shot.target.x - cam.x;
@@ -842,21 +859,24 @@ export class Game {
 
     // characters turn to face a nearby player. One that is far off or out of the picture is neither drawn nor
     // moved (a character is never culled by the renderer itself, because it moves away from its resting shape;
-    // the sphere is wide enough to take in its shadow)
+    // the sphere is wide enough to take in its shadow, where shadows are drawn)
     this.camera.updateMatrixWorld();
     this.inView.setFromProjectionMatrix(this.viewMatrix.copy(this.camera.matrixWorld).invert().premultiply(this.camera.projectionMatrix));
-    const npcReach = this.quality.name === 'low' ? 45 : 70;
+    const npcReach = this.quality.name === 'low' ? 20 : 70;
+    this.npcSphere.radius = this.quality.shadows ? 3 : 1.3;
     for (const n of this.npcs) {
       const dx = pos.x - n.spot.position.x;
       const dz = pos.z - n.spot.position.z;
       this.npcSphere.center.copy(n.spot.position).setY(n.spot.position.y + 0.9);
       n.group.visible = dx * dx + dz * dz < npcReach * npcReach && this.inView.intersectsSphere(this.npcSphere);
       if (!n.group.visible) continue;
-      const near = dx * dx + dz * dz < 25;
+      // someone busy with a movement stops only for a player who has come right up to them, and never during a mini-game
+      const pose = this.dialogue?.characterId !== n.spot.id && (this.mode === 'minigame' || dx * dx + dz * dz > 9) ? (n.spot.pose?.() ?? null) : null;
+      const near = !pose && dx * dx + dz * dz < 25;
       n.yaw = lerpAngle(n.yaw, near ? Math.atan2(dx, dz) : n.spot.yaw, damp(4, dt));
       n.avatar.object.rotation.y = n.yaw;
       const speaking = this.dialogue?.characterId === n.spot.id;
-      n.avatar.update(dt, { speed: 0, grounded: true, talking: speaking, waving: near && !speaking && n.marker.visible && this.mode === 'explore', distant: dx * dx + dz * dz > 26 * 26 });
+      n.avatar.update(dt, { speed: 0, grounded: true, talking: speaking, waving: near && !speaking && n.marker.visible && this.mode === 'explore', pose, distant: dx * dx + dz * dz > 26 * 26 });
       // the marker sits above the head, or above the name tag when one is showing
       let up = 0.45;
       if (this.tagClearance && this.mode === 'explore') {
@@ -865,8 +885,8 @@ export class Game {
         up = Math.max(up, 0.1 + this.camera.position.distanceTo(n.marker.position) * perPx * this.tagClearance * showing + 0.27);
       }
       n.marker.position.y = n.spot.position.y + n.avatar.height + up + (this.reducedMotion ? 0 : Math.sin(this.time * 2.4) * 0.05);
-      // no marker over someone who is already talking to you
-      (n.marker.material as THREE.SpriteMaterial).opacity = speaking ? 0 : 1;
+      // no marker over someone who is already talking to you, nor over anyone while a mini-game is being played
+      (n.marker.material as THREE.SpriteMaterial).opacity = speaking || this.mode === 'minigame' ? 0 : 1;
     }
 
     if (this.run?.phase === 'try') {
@@ -907,7 +927,8 @@ export class Game {
       this.events.emit('prompt', best ? { id: best.id, kind: best.kind, text: best.prompt } : null);
     }
 
-    for (const s of this.stations) this.rings.get(s.id)?.update(this.time, this.reducedMotion, Math.hypot(s.position[0] - pos.x, s.position[2] - pos.z));
+    // a game with the student's own character in its picture has the scene to itself: no rings shine through it
+    for (const s of this.stations) this.rings.get(s.id)?.update(this.time, this.reducedMotion, me ? Infinity : Math.hypot(s.position[0] - pos.x, s.position[2] - pos.z));
     hall.update(dt, this.time, { camera: this.camera, player: pos });
     const g = hall.gauge();
     const key = g ? `${g.label}|${g.value}` : '';

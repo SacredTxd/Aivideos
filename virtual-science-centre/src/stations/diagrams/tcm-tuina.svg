@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 262" role="img" aria-labelledby="tui-t tui-d" font-family="inherit" font-size="12">
+  <title id="tui-t">The same push on a palm and on a thumb</title>
+  <desc id="tui-d">Two hands press a bag of rice, each with a force of 40 N downwards. The palm touches the bag over 100 square centimetres, which is 0.010 square metres: the pressure is 4000 Pa and the bag hardly dents. The thumb touches it over 4 square centimetres, which is 0.0004 square metres: the pressure is 100 000 Pa, 25 times as great, and the dent is deep. The two areas are drawn to the same scale as a large and a small square.</desc>
+  <defs>
+    <marker id="tui-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+  </defs>
+
+  <g text-anchor="middle" fill="#14213a" font-weight="700" font-size="14"><text x="92" y="16">Palm</text><text x="268" y="16">Thumb</text></g>
+  <path d="M180 8V254" stroke="#c9c2b2" stroke-width="1.2"/>
+
+  <!-- the bags: a shallow dent and a deep one -->
+  <path d="M24 122Q24 101 42 99Q48 98 52 101Q58 104 92 104Q126 104 132 101Q136 98 142 99Q160 101 160 122Q160 139 142 139H42Q24 139 24 122Z" fill="#efe4cb" stroke="#14213a" stroke-width="1.6"/>
+  <path d="M200 122Q200 101 218 98Q244 94 254 98Q260 101 262 121Q263 127 268 127Q273 127 274 121Q276 101 282 98Q292 94 318 98Q336 101 336 122Q336 139 318 139H218Q200 139 200 122Z" fill="#efe4cb" stroke="#14213a" stroke-width="1.6"/>
+  <g fill="none" stroke="#34507f" stroke-width="3"><path d="M37 103V137M147 103V137M213 101V137M323 101V137"/></g>
+
+  <!-- the hands -->
+  <path d="M50 101Q46 97 52 94L92 86Q104 82 105 70V44H128V84Q131 104 118 104H64Q55 104 50 101Z" fill="#d9a06a" stroke="#14213a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M261 118V88Q247 86 246 74Q246 62 258 60V44H282V74Q282 82 275 88V118Q275 126 268 126Q261 126 261 118Z" fill="#d9a06a" stroke="#14213a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M249 68H260M248 76H260" stroke="#14213a" stroke-width="1.2" fill="none"/>
+
+  <!-- the same push on each -->
+  <g stroke="#0b6f8c" stroke-width="4" fill="none"><path d="M78 42V80" marker-end="url(#tui-a)"/><path d="M296 42V80" marker-end="url(#tui-a)"/></g>
+  <g fill="#0b6f8c" font-weight="700"><text x="68" y="54" text-anchor="end">40 N</text><text x="306" y="54">40 N</text></g>
+  
+
+  <!-- the areas, to one scale: 4 units for a centimetre -->
+  <rect x="36" y="156" width="40" height="40" fill="#e79a80" stroke="#7d2f22" stroke-width="1.2"/>
+  <rect x="222" y="172" width="8" height="8" fill="#e79a80" stroke="#7d2f22" stroke-width="1.2"/>
+  <g fill="#14213a"><text x="86" y="172">100 cm²</text><text x="86" y="188">= 0.010 m²</text><text x="244" y="172">4 cm²</text><text x="244" y="188">= 0.0004 m²</text></g>
+
+  <!-- the working -->
+  <g text-anchor="middle" fill="#14213a">
+    <text x="92" y="218">40 N ÷ 0.010 m²</text><text x="268" y="218">40 N ÷ 0.0004 m²</text>
+    <text x="92" y="235" font-weight="700" font-size="14">4000 Pa</text><text x="268" y="235" font-weight="700" font-size="14">100 000 Pa</text>
+    <text x="92" y="252">hardly a dent</text><text x="268" y="252">25 times as great: a deep dent</text>
+  </g>
+</svg>

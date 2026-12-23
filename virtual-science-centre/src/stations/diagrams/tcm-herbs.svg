@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 310" role="img" aria-labelledby="herb-t herb-d" font-family="inherit" font-size="13">
+  <title id="herb-t">Moments on the steelyard, and the temperature of the water in the pot</title>
+  <desc id="herb-d">Above: a level beam hangs from a cord. A pan 5.0 cm to the left of the cord holds flowers that weigh 0.060 N and gives an anticlockwise moment of 0.30 N cm. A brass weight of 0.20 N hangs 1.5 cm to the right of the cord and gives a clockwise moment of 0.30 N cm. Below: a graph of temperature against the energy given to the water. The line rises from 30 to 100 degrees Celsius as 147 000 J warm the water, then stays flat at 100 degrees Celsius while the energy turns water into steam.</desc>
+  <defs>
+    <marker id="herb-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+    <marker id="herb-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5451b"/></marker>
+    <marker id="herb-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+  </defs>
+
+  <!-- the moments -->
+  <g font-weight="700">
+    <text x="8" y="18" fill="#b5451b">Anticlockwise moment</text>
+    <text x="8" y="35" fill="#14213a" font-weight="400" font-size="12">0.060 N × 5.0 cm = 0.30 N cm</text>
+    <text x="352" y="18" text-anchor="end" fill="#0b6f8c">Clockwise moment</text>
+    <text x="352" y="35" text-anchor="end" fill="#14213a" font-weight="400" font-size="12">0.20 N × 1.5 cm = 0.30 N cm</text>
+  </g>
+
+  <!-- the cord and the beam: 22 units to 1 cm -->
+  <path d="M184 44V74" stroke="#b3272d" stroke-width="3" stroke-linecap="round"/>
+  <text x="191" y="52" fill="#14213a" font-size="12">cord</text>
+  <rect x="62" y="74" width="240" height="9" rx="2" fill="#f1e8d2" stroke="#14213a" stroke-width="1.8"/>
+  <path d="M206 76V81M228 76V81M250 76V81M272 76V81M294 76V81" stroke="#14213a" stroke-width="1.2"/>
+
+  <!-- distances from the cord -->
+  <g stroke="#14213a" stroke-width="1.4" fill="none">
+    <path d="M74 60V72M217 60V72" stroke-dasharray="3 3"/>
+    <path d="M77 65H181" marker-start="url(#herb-a)" marker-end="url(#herb-a)"/>
+    <path d="M187 65H214" marker-start="url(#herb-a)" marker-end="url(#herb-a)"/>
+  </g>
+  <text x="129" y="59" text-anchor="middle" font-weight="700" fill="#14213a">5.0 cm</text>
+  <text x="223" y="68" fill="#14213a" font-weight="700">1.5 cm</text>
+
+  <!-- the pan with the flowers, and the brass weight -->
+  <path d="M74 83L46 124M74 83L102 124" stroke="#8d1f24" stroke-width="1.4"/>
+  <g fill="#ffffff" stroke="#8a94a6" stroke-width="1"><circle cx="62" cy="120" r="5.5"/><circle cx="75" cy="118" r="5.5"/><circle cx="87" cy="120" r="5.5"/></g>
+  <g fill="#e8b21c"><circle cx="62" cy="120" r="2"/><circle cx="75" cy="118" r="2"/><circle cx="87" cy="120" r="2"/></g>
+  <path d="M42 124H106Q98 136 74 136T42 124Z" fill="#d9ac45" stroke="#14213a" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M217 83V104" stroke="#8d1f24" stroke-width="1.4"/>
+  <path d="M230 104H242Q243 118 247 128H225Q229 118 230 104Z" transform="translate(-19 0)" fill="#d9ac45" stroke="#14213a" stroke-width="1.8" stroke-linejoin="round"/>
+
+  <!-- the two weights, drawn to one scale -->
+  <path d="M74 130V148" stroke="#b5451b" stroke-width="3" marker-end="url(#herb-w)"/>
+  <text x="84" y="152" font-weight="700" fill="#b5451b">0.060 N</text>
+  <path d="M217 114V174" stroke="#0b6f8c" stroke-width="3" marker-end="url(#herb-c)"/>
+  <text x="227" y="158" font-weight="700" fill="#0b6f8c">0.20 N</text>
+
+  <!-- the temperature of the water as energy goes in -->
+  <path d="M58 188V286H346" fill="none" stroke="#14213a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M58 212H160" stroke="#8a94a6" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <path d="M58 272L160 212H340" fill="none" stroke="#c2570c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#14213a" text-anchor="end" font-size="12">
+    <text x="52" y="216">100 °C</text>
+    <text x="52" y="276">30 °C</text>
+    <text x="346" y="301">energy given to the water</text>
+  </g>
+  <text x="250" y="203" text-anchor="middle" font-weight="700" fill="#c2570c" font-size="12">boiling: energy makes steam</text>
+  <text x="138" y="249" fill="#14213a" font-size="12">warming: 147 000 J for 0.50 kg</text>
+</svg>

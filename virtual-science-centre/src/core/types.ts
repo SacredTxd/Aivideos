@@ -1,3 +1,4 @@
+import type { BodyPose } from '../pose/body';
 import type * as THREE from 'three';
 import type { NpcLook } from '../player/avatarTypes';
 
@@ -120,7 +121,7 @@ export interface CameraShot {
   fov?: number;
 }
 
-export type HallId = 'campus' | 'plane' | 'rocket' | 'ocean' | 'body' | 'chem' | 'light' | 'power' | 'fair' | 'mangrove';
+export type HallId = 'campus' | 'plane' | 'rocket' | 'ocean' | 'body' | 'chem' | 'light' | 'power' | 'fair' | 'mangrove' | 'tcm';
 export type ZoneId = Exclude<HallId, 'campus'>;
 
 /** A box on the map, in metres. The heights are optional, for places with more than one floor. */
@@ -301,10 +302,13 @@ export interface Zone {
    */
   solids?: Solid[];
   /**
-   * How much of the campus is drawn while the student is inside: 'far' keeps its buildings, trees and ground,
+   * How much of the campus is drawn while the student is inside: 'lean' leaves out only what cannot be made out
+   * over the fence of a court on the campus itself, 'far' keeps its buildings, trees and ground,
    * 'hidden' draws none of it (only where no sight line reaches the campus).
    */
-  campus: 'full' | 'far' | 'hidden' | ((view: ViewInfo) => 'full' | 'far' | 'hidden');
+  campus: 'full' | 'lean' | 'far' | 'hidden' | ((view: ViewInfo) => 'full' | 'lean' | 'far' | 'hidden');
+  /** the insides of the other parts are drawn only within this many metres while the student is here (left out: as far as each part says) */
+  othersWithin?: number;
   /** where the path from the campus arrives; the grand tour quest sends the student here */
   entrance: { x: number; z: number };
   /** by station id: what each station's simulation drives, and its camera shot in world space */
@@ -339,6 +343,8 @@ export interface NpcSpot {
   hall?: HallId;
   /** how the character looks; one of the stock looks if left out */
   look?: NpcLook;
+  /** a pose the character holds while nobody is close enough to talk to (the class leader's movements) */
+  pose?(): BodyPose | null;
 }
 
 /** The whole museum: the campus and the halls joined to it, in one scene. */

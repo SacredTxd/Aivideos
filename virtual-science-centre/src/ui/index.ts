@@ -16,6 +16,7 @@ import * as perf from './perf';
 import { createShell } from './shell';
 import { setVolume, type SoundName } from './sound';
 import * as station from './station';
+import { comingBack } from '../pose/comeBack';
 import type { UiDeps } from './types';
 
 export function mountUi(deps: UiDeps): void {
@@ -59,5 +60,8 @@ export function mountUi(deps: UiDeps): void {
       led = true;
       if (!deps.skipIntro) queueMicrotask(() => shell.open('start'));
     });
+  } else if (comingBack()) {
+    // the page was loaded again because the student allowed the camera for the exercise class: straight back to it
+    queueMicrotask(() => game.returnToMini('baduanjin'));
   } else if (!deps.skipIntro) shell.open('start');
 }

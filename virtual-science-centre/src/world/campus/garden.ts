@@ -12,6 +12,7 @@ import { compostBin, fenceRun, gateLeaf, gateway, newParts, pergola, pot, pottin
 import { bar, groundDisc, groundRect, kitFor, moved, solid, weather } from './garden/kit';
 import { buildPond } from './garden/pond';
 import { LeafBatch, bananaLeaves, butterflyPea, flowerBorder, ginger, laksa, leafMaterial, lemongrass, mint, pandan, potHerb, roofClimber, type BedArea } from './garden/plants';
+import { GARDEN_GATE } from '../tcm/layout';
 import { LAYOUT } from './layout';
 
 const GROUND_Y = 0.015;
@@ -114,7 +115,10 @@ export function buildGarden(ctx: Ctx): WorldPart {
   const gateA = LAYOUT.linkZ - 1.8;
   const gateB = LAYOUT.linkZ + 1.8;
   fenceRun(parts, fx0, fz0, fx1, fz0, 'picket', -1, r);
-  fenceRun(parts, fx0, fz1, fx1, fz1, 'picket', 1, r);
+  // the south fence has a gate in it, into the court of the Chinese medicine hall
+  fenceRun(parts, fx0, fz1, GARDEN_GATE.from, fz1, 'picket', 1, r);
+  fenceRun(parts, GARDEN_GATE.to, fz1, fx1, fz1, 'picket', 1, r);
+  gateLeaf(parts, GARDEN_GATE.from + 0.08, fz1, GARDEN_GATE.to - GARDEN_GATE.from - 0.2, -Math.PI / 2 + 0.25, rng(911));
   fenceRun(parts, fx0, fz0, fx0, fz1, 'picket', -1, r);
   fenceRun(parts, fx1, fz0, fx1, gateA - 0.12, 'picket', 1, r);
   fenceRun(parts, fx1, gateB + 0.12, fx1, fz1, 'picket', 1, r);

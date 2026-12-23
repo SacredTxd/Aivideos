@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="acu-t acu-d" font-family="inherit" font-size="11">
+  <title id="acu-t">What each group in the fair test had, and how many patients had their pain at least halved</title>
+  <desc id="acu-d">Three bars show about how many of every 200 patients had their pain at least halved: 60 with no acupuncture (30%), 85 with sham acupuncture (42.5%) and 100 with real acupuncture (50%). The first 60 in every bar come with time and usual care. The next 25, in the sham and real bars, come with sham treatment: attention, expecting to get better, and perhaps the sham needles themselves. The last 15, only in the real bar, come with real needles in the right places. Real minus sham is 15 in 200.</desc>
+  <text x="180" y="14" text-anchor="middle" fill="#14213a" font-weight="700" font-size="13">One thing at a time: a fair test</text>
+
+  <!-- the bars: one unit for each patient, from y = 150 up -->
+  <g fill="#14213a">
+    <text x="8" y="66">Pain at least</text>
+    <text x="8" y="79">halved, in every</text>
+    <text x="8" y="92">200 patients</text>
+    <text x="8" y="105">(about)</text>
+  </g>
+  <path d="M112 150H352" stroke="#14213a" stroke-width="1.2"/>
+  <g fill="#c4bba8">
+    <rect x="128" y="90" width="48" height="60"/>
+    <rect x="206" y="90" width="48" height="60"/>
+    <rect x="284" y="90" width="48" height="60"/>
+  </g>
+  <g fill="#1f7480">
+    <rect x="206" y="65" width="48" height="25"/>
+    <rect x="284" y="65" width="48" height="25"/>
+  </g>
+  <rect x="284" y="50" width="48" height="15" fill="#e9b52f"/>
+  <path d="M176 90H206M254 90H284M254 65H284" stroke="#14213a" stroke-width="1" stroke-dasharray="3 3"/>
+  <g text-anchor="middle" fill="#14213a" font-weight="700">
+    <text x="152" y="124">60</text>
+    <text x="230" y="124">60</text>
+    <text x="308" y="124">60</text>
+    <text x="230" y="81.5" fill="#ffffff">25</text>
+    <text x="308" y="81.5" fill="#ffffff">25</text>
+    <text x="308" y="61.5">15</text>
+    <text x="152" y="85">60 (30%)</text>
+    <text x="230" y="60">85 (42.5%)</text>
+    <text x="308" y="45">100 (50%)</text>
+    <text x="152" y="165" font-size="12">None</text>
+    <text x="230" y="165" font-size="12">Sham</text>
+    <text x="308" y="165" font-size="12">Real</text>
+  </g>
+
+  <!-- what each group had -->
+  <path d="M8 171H352M8 190H352M8 217H352M8 243H352" stroke="#14213a" stroke-width="0.6" opacity="0.35"/>
+  <rect x="8" y="175.5" width="10" height="10" fill="#c4bba8"/>
+  <rect x="8" y="198.5" width="10" height="10" fill="#1f7480"/>
+  <rect x="8" y="225" width="10" height="10" fill="#e9b52f"/>
+  <g fill="#14213a">
+    <text x="23" y="184.5">time, usual care</text>
+    <text x="23" y="201">sham treatment:</text>
+    <text x="23" y="213">attention, hope</text>
+    <text x="23" y="227.5">real needles in</text>
+    <text x="23" y="239.5">the right places</text>
+  </g>
+  <g text-anchor="middle" fill="#14213a">
+    <text x="152" y="184.5">yes</text>
+    <text x="230" y="184.5">yes</text>
+    <text x="308" y="184.5">yes</text>
+    <text x="152" y="207">no</text>
+    <text x="230" y="207">yes</text>
+    <text x="308" y="207">yes</text>
+    <text x="152" y="234">no</text>
+    <text x="230" y="234">no</text>
+    <text x="308" y="234" font-weight="700">yes</text>
+  </g>
+  <text x="180" y="256" text-anchor="middle" fill="#14213a" font-weight="700">Real and sham differ in one thing only: 100 − 85 = 15</text>
+</svg>

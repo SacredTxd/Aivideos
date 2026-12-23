@@ -14,6 +14,8 @@ export interface Rect {
 export interface Part {
   id: HallId;
   name: string;
+  /** the name on a sign or a small label */
+  short: string;
   /** main: fills and lines; dark: text on a light ground; light: a soft tint */
   colour: { main: string; dark: string; light: string };
   /** the ground it stands on, in metres (x east, z south) */
@@ -25,8 +27,8 @@ const CAMPUS_COLOUR = { main: '#2f7d3b', dark: '#1d5127', light: '#d5ecc9' };
 const PLAIN = { main: '#44506a', dark: '#14213a', light: '#e3e7ef' };
 
 export const PARTS: Part[] = [
-  { id: 'campus', name: 'Campus grounds', colour: CAMPUS_COLOUR, area: LAYOUT.bounds },
-  ...LAYOUT.halls.map((h): Part => ({ id: h.id, name: h.name, colour: HALL_COLOURS[h.id] ?? PLAIN, area: h.area })),
+  { id: 'campus', name: 'Campus grounds', short: 'Campus', colour: CAMPUS_COLOUR, area: LAYOUT.bounds },
+  ...LAYOUT.halls.map((h): Part => ({ id: h.id, name: h.name, short: h.short, colour: HALL_COLOURS[h.id] ?? PLAIN, area: h.area })),
 ];
 
 export const inside = (r: Rect, x: number, z: number): boolean => x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ;
