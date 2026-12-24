@@ -77,6 +77,7 @@ export const create: MiniFactory = (ctx) => {
   const streaks = buildStreaks();
   // the hint rings: the character only follows the diver after the update, so their layer is moved on by the same step
   const rings = new THREE.Group();
+  rings.name = 'skydive-grips';
   const came = new THREE.Vector3();
   const hands = new Hands({ ...ctx, done: undefined }, rings);
   const door = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 0.5), new THREE.MeshBasicMaterial({ visible: false }));
