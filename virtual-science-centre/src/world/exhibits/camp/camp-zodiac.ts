@@ -14,6 +14,7 @@ import type { ExhibitKit } from '../../hall';
 import { NIGHT } from '../../night';
 import { LINES, STARS } from '../../stars.data';
 import { ZH } from '../../tcm/signs';
+import { fitText } from '../../../core/lettering';
 
 /** the ring: its radius, its middle and the heights of its edges. One radian of sky is one ring radius, so the stars keep their true shapes */
 export const RING = { r: 1.05, z: 0.1, low: 1.04, mid: 1.32, high: 1.88 } as const;
@@ -281,10 +282,10 @@ export function build(kit: ExhibitKit): Exhibit<ZodiacRig> {
       c.textBaseline = 'middle';
       c.fillStyle = SIGN.warm;
       c.font = `800 ${h * 0.085}px ${FONT}`;
-      c.fillText(title, w / 2, h * 0.11, w * 0.9);
+      fitText(c, title, w / 2, h * 0.11, w * 0.9);
       c.fillStyle = SIGN.pale;
       c.font = `600 ${h * 0.066}px ${BODY}`;
-      lines.forEach((l, i) => c.fillText(l, w / 2, h * (0.25 + i * 0.098), w * 0.9));
+      lines.forEach((l, i) => fitText(c, l, w / 2, h * (0.25 + i * 0.098), w * 0.9));
       if (zh) {
         c.fillStyle = SIGN.warm;
         c.font = `700 ${h * 0.11}px ${ZH}`;

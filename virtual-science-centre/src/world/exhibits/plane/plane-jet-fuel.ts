@@ -274,14 +274,14 @@ export function build(kit: ExhibitKit): Exhibit<JetFuelRig> {
       }
     });
     // the count of atoms on each side
-    const COL = { name: 150, left: 640, sign: 800, right: 960, mark: 1130 };
+    const COL = { name: 110, left: 600, sign: 770, right: 940, mark: 1115 };
     text(c, 'Atoms on the left', COL.left, 318, 36, '#9fb3c8', 700);
     text(c, 'Atoms on the right', COL.right, 318, 36, '#9fb3c8', 700);
     rows.forEach((row, i) => {
       const y = 386 + i * 72;
       const same = row.left === row.right;
       c.fillStyle = i % 2 ? '#1f2937' : '#232e3f';
-      c.fillRect(110, y - 32, BOARD_W - 220, 64);
+      c.fillRect(70, y - 32, BOARD_W - 140, 64);
       c.textAlign = 'left';
       c.textBaseline = 'middle';
       c.fillStyle = '#ffffff';

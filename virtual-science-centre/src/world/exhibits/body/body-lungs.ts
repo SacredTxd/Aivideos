@@ -11,6 +11,7 @@ import { BELLJAR } from '../../../stations/data/body/body-lungs';
 import { compare, dm3, kPa, type AirFlow } from '../../../stations/sims/body/body-lungs.model';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 /** the clear chest: where it stands, its radius, the height of its rim and of the top of its straight wall */
 const JAR = { x: -0.62, z: -0.42, r: 0.42, rim: 1.45, shoulder: 2.05, top: 2.27 } as const;
@@ -85,9 +86,9 @@ export function build(kit: ExhibitKit): Exhibit<LungRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `800 ${h * 0.27}px ${FONT}`;
-    c.fillText('A MODEL: THE FIGURES ARE MODEL VALUES', w / 2, h * 0.3, w * 0.92);
+    fitText(c, 'A MODEL: THE FIGURES ARE MODEL VALUES', w / 2, h * 0.3, w * 0.92);
     c.font = `600 ${h * 0.26}px ${BODY}`;
-    c.fillText('In real lungs the pressure changes far less.', w / 2, h * 0.7, w * 0.92);
+    fitText(c, 'In real lungs the pressure changes far less.', w / 2, h * 0.7, w * 0.92);
   }, { px: 300 });
 
   /* ---- the clear chest ---- */
@@ -274,7 +275,7 @@ export function build(kit: ExhibitKit): Exhibit<LungRig> {
     /* what the air does */
     g.fillStyle = tone;
     g.font = `800 27px ${FONT}`;
-    g.fillText(how === 'below' ? 'BELOW ATMOSPHERIC: AIR IS FORCED IN' : how === 'above' ? 'ABOVE ATMOSPHERIC: AIR IS FORCED OUT' : 'EQUAL TO ATMOSPHERIC: NO AIR MOVES', mid, 366, W - 30);
+    fitText(g, how === 'below' ? 'BELOW ATMOSPHERIC: AIR IS FORCED IN' : how === 'above' ? 'ABOVE ATMOSPHERIC: AIR IS FORCED OUT' : 'EQUAL TO ATMOSPHERIC: NO AIR MOVES', mid, 366, W - 30);
     screenMap.needsUpdate = true;
   };
   draw({ volume: BELLJAR.rest, pressure: BELLJAR.atmospheric, flow: 'none' });

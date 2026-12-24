@@ -197,17 +197,18 @@ export function build(kit: ExhibitKit): Exhibit<SonarRig> {
       g.textAlign = 'center';
       g.fillText('seabed: how deep?', cx, bottom - 18);
     }
-    // the submarine: at the dock it stands clear of the water
+    // the submarine: at the dock it stands clear of the water, and to the left to leave room for its words
+    const sx = v.under ? cx : x0 + 50;
     const sy = v.under ? yOf(v.depth) + 12 : yOf(0) - 16;
     g.fillStyle = '#ffc61a';
     g.beginPath();
-    g.ellipse(cx, sy, 36, 11, 0, 0, Math.PI * 2);
+    g.ellipse(sx, sy, 36, 11, 0, 0, Math.PI * 2);
     g.fill();
-    g.fillRect(cx - 14, sy - 19, 18, 10);
+    g.fillRect(sx - 14, sy - 19, 18, 10);
     g.fillStyle = '#d5e4f0';
     g.textAlign = 'left';
     g.font = `700 19px ${BODY}`;
-    g.fillText(v.under ? `${Math.round(v.depth)} m` : 'at the dock', cx + 42, sy);
+    g.fillText(v.under ? `${Math.round(v.depth)} m` : 'at the dock', sx + 42, sy);
     // the pulse on its way down, and its echo on the way back
     if (v.pulse >= 0) {
       const down = v.pulse <= 1;

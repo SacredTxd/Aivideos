@@ -10,6 +10,7 @@ import { depthText, kPaText, liquidKPa, totalKPa, type GaugeLog } from '../../..
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 import { DECK, SEA } from '../../ocean/layout';
+import { fitText } from '../../../core/lettering';
 
 /** What the screen shows. */
 export interface GaugeView {
@@ -101,7 +102,7 @@ export function build(kit: ExhibitKit): Exhibit<DepthGaugeRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `${weight} ${(h / lines.length) * 0.74}px ${FONT}`;
-    lines.forEach((t, i) => c.fillText(t, w / 2, ((i + 0.55) / lines.length) * h));
+    lines.forEach((t, i) => fitText(c, t, w / 2, ((i + 0.55) / lines.length) * h, w * 0.96));
   };
   const flat = { rx: -Math.PI / 2 };
   kit.plates.add(0.2, 0.06, [LOG.x + 0.22, 0.644, LOG.z], words(['LOG']), flat);

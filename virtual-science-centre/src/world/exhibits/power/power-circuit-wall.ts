@@ -11,6 +11,7 @@ import { cardText } from '../../../stations/sims/power/power-circuit-wall.model'
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 import { OwnPlates } from './kit/own-plates';
+import { fitText } from '../../../core/lettering';
 
 type XY = [number, number];
 
@@ -177,7 +178,7 @@ export function build(kit: ExhibitKit): Exhibit<WallRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `${weight} ${h * 0.66}px ${weight === 800 ? FONT : BODY}`;
-    c.fillText(text, w / 2, h * 0.55, w * 0.94);
+    fitText(c, text, w / 2, h * 0.55, w * 0.94);
   };
   // the meters' faces
   const dial = (full: number, unit: string, caption: string) => (c: CanvasRenderingContext2D, w: number, h: number) => {
@@ -213,9 +214,11 @@ export function build(kit: ExhibitKit): Exhibit<WallRig> {
       c.lineTo(x1, y1);
       c.stroke();
       if (big) {
-        c.font = `800 ${h * 0.12}px ${FONT}`;
-        const [tx, ty] = at(v, METER.needle + 0.07);
-        c.fillText(String(v), tx, ty);
+        c.font = `800 ${h * 0.112}px ${FONT}`;
+        const [tx, ty] = at(v, METER.needle + 0.062);
+        // the numbers at the two ends stay clear of the edge
+        const room = c.measureText(String(v)).width / 2 + w * 0.025;
+        c.fillText(String(v), Math.min(w - room, Math.max(room, tx)), ty);
       }
     }
     c.font = `800 ${h * 0.2}px ${FONT}`;
@@ -246,7 +249,7 @@ export function build(kit: ExhibitKit): Exhibit<WallRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `800 ${h * 0.46}px ${FONT}`;
-    c.fillText(text, w / 2, h * 0.55, w * 0.92);
+    fitText(c, text, w / 2, h * 0.55, w * 0.92);
   };
   // each card is what one of the series circuits really reads: one lamp, two lamps, three lamps
   CARDS.ys.forEach((y, i) => plates.add(CARDS.w, CARDS.h, [CARDS.x, y, zPlate], card(cardText(i)), { px: 360 }));

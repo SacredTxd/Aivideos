@@ -84,6 +84,8 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   const at = { x: 0, y: 0 };
   /** where the figures and buttons begin when they stand beside the exhibit (a phone on its side), 0 when they lie below it */
   let beside = 0;
+  /** the width the tags over the exhibit have: a longer one goes on to a second line */
+  let room = 0;
 
   const button = (label: string, test: string, fn: () => void, cls = 'vsc-btn', path?: string, before = false) =>
     h('button', { class: cls, attrs: { type: 'button', 'data-test': test }, on: { click: fn } }, before && path ? icon(path, 18) : null, h('span', { text: label }), !before && path ? icon(path, 18) : null);
@@ -241,6 +243,12 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     // where the question sits, so a tag that would slide under it stops just below it instead
     const frame = list.length ? root.getBoundingClientRect() : null;
     const cap = frame ? caption.getBoundingClientRect() : null;
+    const wide = Math.round(beside || (frame?.width ?? 0));
+    if (frame && wide !== room) {
+      room = wide;
+      tags.style.setProperty('--room', `${room}px`);
+      for (const t of tagEls.values()) t.w = 0;
+    }
     const shown: Place[] = [];
     for (const l of list) {
       seen.add(l.id);
@@ -274,7 +282,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       t.y = y;
       shown.push(t);
     }
-    if (frame) spread(shown, beside || frame.width);
+    if (frame) spread(shown, room);
     for (const t of tagEls.values()) if (!t.el.hidden) t.el.style.transform = `translate(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px) translate(-50%, -100%)`;
     for (const [id, t] of tagEls)
       if (!seen.has(id)) {

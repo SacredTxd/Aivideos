@@ -9,6 +9,7 @@ import { BEAM, type Place } from '../../../stations/sims/rocket/rocket-weigh-you
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 import { BAY_PAD, BAYS } from '../../rocket/layout';
+import { fitText } from '../../../core/lettering';
 
 export interface WeighRig {
   /** the exhibit itself: positions below are in its space */
@@ -95,12 +96,12 @@ export function build(kit: ExhibitKit): Exhibit<WeighRig> {
         for (const side of [-1, 1]) {
           c.beginPath();
           c.moveTo(w / 2 + side * 0.1 * u, y(n));
-          c.lineTo(w / 2 + side * (long ? 0.19 : 0.15) * u, y(n));
+          c.lineTo(w / 2 + side * (long ? 0.17 : 0.14) * u, y(n));
           c.stroke();
         }
         if (long) {
-          c.font = `800 ${0.085 * u}px ${BODY}`;
-          c.fillText(String(n), w / 2 + 0.2 * u, y(n));
+          c.font = `800 ${0.072 * u}px ${BODY}`;
+          c.fillText(String(n), w / 2 + 0.18 * u, y(n));
         }
       }
       c.font = `800 ${0.07 * u}px ${FONT}`;
@@ -150,7 +151,7 @@ export function build(kit: ExhibitKit): Exhibit<WeighRig> {
       c.font = `800 ${h * 0.36}px ${FONT}`;
       c.fillText(`${bay.name} gravity`, w / 2, h * 0.3);
       c.font = `600 ${h * 0.26}px ${BODY}`;
-      c.fillText('Stand here and jump', w / 2, h * 0.74);
+      fitText(c, 'Stand here and jump', w / 2, h * 0.74, w * 0.92);
     }, { rx: -Math.PI / 2, px: 200 });
   });
 

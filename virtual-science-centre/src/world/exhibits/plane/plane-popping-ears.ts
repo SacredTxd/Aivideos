@@ -8,6 +8,7 @@ import { boxCollider, merge, place, tint } from '../../../core/geo';
 import type { Exhibit } from '../../../core/types';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 /** A box in the exhibit's own space: [minX, maxX, minY, maxY, minZ, maxZ]. */
 export type Chamber = [number, number, number, number, number, number];
@@ -168,7 +169,7 @@ export function build(kit: ExhibitKit): Exhibit<PoppingEarsRig> {
       caption(c, 'Eardrum', at(DRUM.x), h * 0.54, h * 0.6, '#ffffff');
       c.font = `700 ${h * 0.52}px ${BODY}`;
       c.fillStyle = '#ffd9cf';
-      c.fillText('To swallow, press the red button', at(0.6), h * 0.54, w * 0.3);
+      fitText(c, 'To swallow, press the red button', at(0.6), h * 0.54, w * 0.3);
     },
     { px: 560 },
   );
@@ -233,7 +234,7 @@ export function build(kit: ExhibitKit): Exhibit<PoppingEarsRig> {
       const line = (text: string, y: number, size: number, colour: string, weight = 700) => {
         c.fillStyle = colour;
         c.font = `${weight} ${h * size}px ${BODY}`;
-        c.fillText(text, w / 2, h * y, w * 0.92);
+        fitText(c, text, w / 2, h * y, w * 0.92);
       };
       line('PULL UP', 0.12, 0.085, '#0f4c63', 800);
       line('The plane climbs:', 0.24, 0.062, '#14213a', 600);

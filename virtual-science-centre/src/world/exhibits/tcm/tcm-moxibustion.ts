@@ -16,6 +16,7 @@ import { grip } from '../../fair/pieces';
 import type { ExhibitKit } from '../../hall';
 import { buildArm, armTop } from '../../tcm/limb';
 import { ZH } from '../../tcm/signs';
+import { fitText } from '../../../core/lettering';
 
 type V3 = [number, number, number];
 
@@ -797,7 +798,7 @@ function drawBoard(c: CanvasRenderingContext2D, w: number, h: number): void {
   const y = u * 58;
   // a leaf
   c.save();
-  c.translate(u * 28, y);
+  c.translate(u * 36, y);
   c.rotate(-0.35);
   c.fillStyle = '#7d8a5c';
   c.beginPath();
@@ -835,14 +836,18 @@ function drawBoard(c: CanvasRenderingContext2D, w: number, h: number): void {
   c.fillRect(-u * 33, -u * 5, u * 4, u * 10);
   c.restore();
   c.textAlign = 'center';
-  for (const [x, zh, en] of [[u * 28, '艾叶', 'mugwort leaf'], [w * 0.5 - u * 48, '艾绒', 'moxa floss'], [w * 0.5 + u * 24, '艾条', 'moxa stick']] as const) {
-    c.fillStyle = '#7d2f22';
-    c.font = `700 ${u * 9}px ${ZH}`;
-    c.fillText(zh, x - u * 27, u * 86);
+  // each thing's two names stand side by side under it, inside the frame
+  c.textAlign = 'left';
+  for (const [x, zh, en] of [[u * 36, '艾叶', 'mugwort leaf'], [w * 0.5 - u * 45, '艾绒', 'moxa floss'], [w * 0.5 + u * 24, '艾条', 'moxa stick']] as const) {
+    c.font = `700 ${u * 6.8}px ${BODY}`;
+    const from = Math.max(u * 7, x - (c.measureText(en).width + u * 19.5) / 2);
     c.fillStyle = '#4a3524';
-    c.font = `700 ${u * 7.6}px ${BODY}`;
-    c.fillText(en, x + u * 8, u * 86);
+    c.fillText(en, from + u * 19.5, u * 86);
+    c.fillStyle = '#7d2f22';
+    c.font = `700 ${u * 8.4}px ${ZH}`;
+    c.fillText(zh, from, u * 86);
   }
+  c.textAlign = 'center';
   c.fillStyle = '#7d2f22';
   for (const x of [w * 0.5 - u * 82, w * 0.5 - u * 18]) {
     c.beginPath();
@@ -859,7 +864,7 @@ function drawBoard(c: CanvasRenderingContext2D, w: number, h: number): void {
   c.fillStyle = '#ffffff';
   c.font = `800 ${u * 11}px ${FONT}`;
   c.fillText('Only for', w - u * 47, u * 32);
-  c.fillText('trained hands', w - u * 47, u * 46);
+  fitText(c, 'trained hands', w - u * 47, u * 46, u * 66);
   c.font = `600 ${u * 7.6}px ${BODY}`;
   c.fillText('It can burn, and the', w - u * 47, u * 64);
   c.fillText('smoke is harmful.', w - u * 47, u * 75);

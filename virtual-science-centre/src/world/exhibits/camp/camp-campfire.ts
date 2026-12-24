@@ -12,6 +12,7 @@ import { BODY, FONT } from '../../campus/base/signs';
 import { Ghosts } from '../../campus/garden/handling';
 import { Parts, shape, type Piece } from '../../camp/parts';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 const IRON = 0x30343a;
 const LOG = 0x8a6a48;
@@ -173,7 +174,7 @@ function tagTexture(): THREE.CanvasTexture {
       c.font = `800 ${row * 0.62}px ${FONT}`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(WORDS[t], w / 2, row * (i + 0.54), w * 0.92);
+      fitText(c, WORDS[t], w / 2, row * (i + 0.54), w * 0.92);
     });
   });
 }
@@ -309,7 +310,7 @@ export function build(kit: ExhibitKit): Exhibit<CampfireRig> {
       c.font = `800 ${ph * 0.62}px ${FONT}`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(b.text, pw / 2, ph * 0.54, pw * 0.96);
+      fitText(c, b.text, pw / 2, ph * 0.54, pw * 0.96);
     }, { ry: yaw, px: 400 });
   }
   timber.cyl(0.035, 0.042, RACK.top + 0.2, RACK.x, 0, RACK.z - 0.05, LOG, 8);

@@ -9,6 +9,7 @@ import { BODY, FONT } from '../campus/base/signs';
 import type { Batches, HallCtx } from '../hall';
 import { STOPS } from './dive';
 import { CABIN, DECK, HATCH, HELM, PLATFORM, SUB, WINDOW } from './layout';
+import { paintBlock } from '../../core/lettering';
 
 const C = {
   hull: 0xffc61a,
@@ -234,8 +235,8 @@ export function buildSub(h: HallCtx, sets: { outside: Batches; shell: Batches; c
       });
       c.fillStyle = '#bcd9f5';
       c.font = `500 ${Math.round(hh * 0.075)}px ${BODY}`;
-      const lines = ['Push DIVE to shut the hatch', 'and go down to the next stop.', 'Pull RISE to come back up.', '', 'This ride is speeded up:', 'a real dive to 2000 m', 'takes about an hour.'];
-      lines.forEach((t, i) => c.fillText(t, w * 0.61, hh * (0.3 + i * 0.09)));
+      paintBlock(c, 'Push DIVE to shut the hatch and go down to the next stop. Pull\u00a0RISE to come back up.', w * 0.59, hh * 0.4, w * 0.39, hh * 0.32);
+      paintBlock(c, 'This ride is speeded up: a real dive to 2000\u00a0m takes about an hour.', w * 0.59, hh * 0.71, w * 0.39, hh * 0.25);
       c.textAlign = 'center';
       c.font = `700 ${Math.round(hh * 0.075)}px ${BODY}`;
       c.fillStyle = '#f6f1e4';

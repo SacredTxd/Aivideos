@@ -7,6 +7,7 @@ import { BODY, FONT, HALL_COLOURS } from '../campus/base/signs';
 import type { Batches } from '../hall';
 import { CELLS, tileColour } from './elements';
 import { AREA, LAB, TABLE } from './layout';
+import { fitText, paintBlock } from '../../core/lettering';
 
 const PAVING = 0xe7e3da;
 const PLANTER = 0xb9b4aa;
@@ -70,7 +71,7 @@ function paintTable(ppm: number): HTMLCanvasElement {
     c.fillStyle = INK;
     c.textAlign = 'center';
     c.font = `800 ${Math.round(S * 0.42)}px ${FONT}`;
-    c.fillText(e.symbol, x + S / 2, y + S * 0.58, S * 0.8);
+    fitText(c, e.symbol, x + S / 2, y + S * 0.58, S * 0.8);
     c.textAlign = 'left';
     c.font = `700 ${Math.round(S * 0.19)}px ${BODY}`;
     c.fillText(String(e.z), x + S * 0.12, y + S * 0.2);
@@ -84,7 +85,7 @@ function paintTable(ppm: number): HTMLCanvasElement {
     c.fillStyle = INK;
     c.textAlign = 'center';
     c.font = `700 ${Math.round(S * 0.2)}px ${BODY}`;
-    c.fillText(text, x + S / 2, y + S / 2, S * 0.84);
+    fitText(c, text, x + S / 2, y + S / 2, S * 0.84);
   }
   // group numbers along the north edge, period numbers down the west edge
   c.fillStyle = HALL_COLOURS.chem.dark;
@@ -94,8 +95,8 @@ function paintTable(ppm: number): HTMLCanvasElement {
   for (let p = 1; p <= 7; p++) c.fillText(String(p), M * 0.5, M + (p - 0.5) * S);
   c.font = `700 ${Math.round(M * 0.3)}px ${BODY}`;
   c.textAlign = 'left';
-  c.fillText('lanthanoids', M + 0.1 * S, at(8, 1)[1] + S * 0.5, S * 1.8);
-  c.fillText('actinoids', M + 0.1 * S, at(9, 1)[1] + S * 0.5, S * 1.8);
+  fitText(c, 'lanthanoids', M + 0.1 * S, at(8, 1)[1] + S * 0.5, S * 1.8);
+  fitText(c, 'actinoids', M + 0.1 * S, at(9, 1)[1] + S * 0.5, S * 1.8);
   // the title, along the south edge
   const y0 = canvas.height - 0.9 * ppm;
   c.fillStyle = HALL_COLOURS.chem.main;
@@ -105,7 +106,7 @@ function paintTable(ppm: number): HTMLCanvasElement {
   c.font = `800 ${Math.round(0.5 * ppm)}px ${FONT}`;
   c.fillText('THE PERIODIC TABLE', canvas.width * 0.24, y0 + 0.48 * ppm);
   c.font = `700 ${Math.round(0.3 * ppm)}px ${BODY}`;
-  c.fillText('Groups run from north to south, periods from west to east. Each tile shows the symbol and the proton number.', canvas.width * 0.69, y0 + 0.48 * ppm, canvas.width * 0.58);
+  paintBlock(c, 'Groups run from north to south, periods from west to east. Each tile shows the symbol and the proton number.', canvas.width * 0.69, y0 + 0.46 * ppm, canvas.width * 0.58, 0.8 * ppm);
   return canvas;
 }
 

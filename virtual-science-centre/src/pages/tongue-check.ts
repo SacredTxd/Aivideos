@@ -7,8 +7,9 @@ import { MINIGAMES } from '../game/data';
 import { fill, h, icon } from '../ui/dom';
 import { drawTongue } from './tongue-check/draw';
 import { MatchGame, MOST, RULES, type Card } from './tongue-check/match.model';
-import { mirror } from './tongue-check/mirror';
-import { ASK, GROUPS, HEALTHY, NAMES, type Feature, type Look } from './tongue-check/names';
+import { mirror, strip } from './tongue-check/mirror';
+import { ASK, GROUPS, HEALTHY, NAMES, tradition, type Feature, type Look } from './tongue-check/names';
+import { Kept } from './tongue-check/result';
 import type { Page, PageApi } from './types';
 
 type Part = 'learn' | 'match' | 'mirror';
@@ -32,18 +33,40 @@ export const page: Page = {
   wide: true,
   render(body, api) {
     const main = h('div', { class: 'tc-main' });
+    // what the mirror saw last: on its own tab in full, and on the other two in one line above them
+    const kept = new Kept();
+    const line = h('div', { class: 'tc-line-up' });
+    let at: Part = 'learn';
     const tabs = PARTS.map(([id, text]) => h('button', { text, attrs: { type: 'button', 'aria-pressed': 'false' }, on: { click: () => open(id) } }));
     let leave: (() => void) | void;
     const open = (part: Part) => {
       leave?.();
+      at = part;
+      fill(line, kept.taken && part !== 'mirror' ? strip(kept.taken, () => open('mirror')) : null);
+      frame.classList.toggle('has-look', !!line.firstChild);
       tabs.forEach((t, i) => t.setAttribute('aria-pressed', String(PARTS[i][0] === part)));
       main.className = `tc-main is-${part}`;
       main.replaceChildren();
-      leave = part === 'learn' ? learn(main, () => open('match')) : part === 'match' ? match(main, api, () => open('mirror')) : mirror(main, api, () => open('match'));
+      main.scrollTop = 0;
+      leave = part === 'learn' ? learn(main, () => open('match')) : part === 'match' ? match(main, api, () => open('mirror')) : mirror(main, api, kept, () => open('match'));
     };
-    fill(body, h('div', { class: 'tc' }, h('div', { class: 'vsc-seg tc-tabs', attrs: { role: 'group', 'aria-label': 'Parts of the tongue reader' } }, ...tabs), main));
+    const frame = h('div', { class: 'tc' }, h('div', { class: 'vsc-seg tc-tabs', attrs: { role: 'group', 'aria-label': 'Parts of the tongue reader' } }, ...tabs), line, main);
+    fill(body, frame);
     open('learn');
-    return () => leave?.();
+    // gone for good when the page is closed, and when the browser goes to another address
+    const wipe = () => {
+      kept.forget();
+      line.replaceChildren();
+      frame.classList.remove('has-look');
+      if (at === 'mirror') open('mirror');
+    };
+    addEventListener('pagehide', wipe);
+    return () => {
+      removeEventListener('pagehide', wipe);
+      leave?.();
+      kept.forget();
+      line.replaceChildren();
+    };
   },
 };
 
@@ -62,7 +85,7 @@ function learn(root: HTMLElement, toGame: () => void): void {
           'figure',
           { class: 'tc-page' },
           picture(showing(f), { seed: 20 + i }, `A drawn tongue: ${NAMES[f].name}`),
-          h('figcaption', {}, h('b', { text: NAMES[f].name }), h('span', { text: NAMES[f].see }), h('span', { class: 'tc-reads', text: `Tradition: ${NAMES[f].reads}.` })),
+          h('figcaption', {}, h('b', { text: NAMES[f].name }), h('span', { text: NAMES[f].see }), h('span', { class: 'tc-reads', text: tradition(f) })),
         ),
       ),
     );

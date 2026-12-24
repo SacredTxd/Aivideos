@@ -57,7 +57,7 @@
 
 .tc-start { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 1.6rem; align-items: center; margin-block: auto; }
 .tc-start > div:last-child { display: grid; gap: 0.8rem; }
-.tc-pair { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tc-pair { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0.6rem; }
 .tc-pair canvas { width: 108%; border-radius: var(--radius); box-shadow: var(--shadow-s); transform: rotate(-5deg); }
 .tc-pair canvas:nth-child(2) { transform: translateY(8%) rotate(2deg); }
 .tc-pair canvas:nth-child(3) { transform: rotate(7deg); }
@@ -82,15 +82,39 @@
 .tc-check b { text-align: right; color: var(--warn); }
 .tc-check b.is-ok { color: var(--ok); }
 .tc-help { min-height: 4.2em; }
-.tc-result { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 1.3rem; align-items: start; outline: none; }
-.tc-left { display: grid; gap: 0.7rem; }
-.tc-pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.tc-result { display: grid; grid-template: "pics words" auto "acts words" auto "note words" 1fr / minmax(0, 0.62fr) minmax(0, 1fr); gap: 0.7rem 1.3rem; align-items: start; outline: none; }
+.tc-mirror > .tc-note { margin-bottom: 0.7rem; }
+.tc-acts { grid-area: acts; display: grid; gap: 0.7rem; }
+.tc-result > .tc-note { grid-area: note; font-size: 0.92rem; line-height: 1.38; }
+.tc-pics { grid-area: pics; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
 .tc-pics figure { margin: 0; display: grid; gap: 0.3rem; align-content: start; }
 .tc-pics canvas { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-s); background: #0c1626; }
 .tc-pics figcaption, .tc-off { font-size: 0.94rem; line-height: 1.25; color: var(--ink-2); }
-.tc-words { display: grid; gap: 0.6rem; }
-.tc-says h4 { margin: 0; font-size: 1.02rem; font-weight: 700; }
-.tc-says p { font-size: 0.98rem; line-height: 1.35; }
+/* each finding on the left, what it means beside it */
+.tc-words { grid-area: words; display: grid; gap: 0.5rem; }
+.tc-heads, .tc-says { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr); gap: 0.3rem 1rem; }
+.tc-heads { padding-inline: 0.8rem; font-weight: 700; color: var(--ink-2); }
+.tc-says { padding: 0.6rem 0.8rem 0.65rem; border-radius: var(--radius); background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.tc-says > div { display: grid; gap: 0.25rem; align-content: start; }
+.tc-says h4 { margin: 0; font-size: 1.1rem; font-weight: 800; line-height: 1.2; }
+.tc-says h4 > span { display: block; font-size: 0.92rem; font-weight: 700; color: var(--ink-2); }
+.tc-says p { font-size: 0.96rem; line-height: 1.32; }
+/* the last look in one line, on the other two tabs */
+.tc-line-up { flex: none; }
+.tc-line-up:empty { display: none; }
+.tc-kept { position: relative; display: flex; align-items: center; gap: 0.35rem 1.1rem; width: 100%; min-height: var(--tap); padding: 0.3rem 0.8rem 0.3rem 0.35rem; border: 2px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink); text-align: left; font-size: 0.94rem; line-height: 1.2; cursor: pointer; }
+.tc-kept:hover { border-color: var(--ink-2); }
+.tc-kept:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.tc-kept canvas { flex: none; width: 2.5rem; height: 2.8rem; object-fit: cover; border-radius: var(--radius-s); }
+.tc-kept-title { flex: 0 1 6.5rem; font-weight: 700; color: var(--ink-2); }
+.tc-kept-one { flex: 1 1 0; display: grid; gap: 0.1rem; min-width: 0; }
+.tc-kept-one > span { color: #7d3a14; }
+.tc-kept svg { flex: none; margin-left: auto; }
+
+/* on a computer the picture book gives up some height, so that it still fits below the line */
+@media (min-width: 641px) and (min-height: 481px) {
+  .has-look .tc-page canvas { aspect-ratio: 100 / 72; }
+}
 
 /* a phone held upright */
 @media (max-width: 640px) {
@@ -110,7 +134,11 @@
   .tc-look { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
   .tc-frame { width: min(100%, calc(var(--app-h, 100dvh) - 27rem)); justify-self: center; }
   .tc-help { min-height: 2.8em; }
-  .tc-result { grid-template-columns: minmax(0, 1fr); }
+  .tc-result { grid-template: "pics" auto "words" auto "note" auto "acts" auto / minmax(0, 1fr); }
+  .tc-heads { display: none; }
+  .tc-says { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+  .tc-kept { gap: 0.6rem; }
+  .tc-kept canvas { width: 2rem; height: 2.2rem; }
 }
 /* a phone on its side: little height, so the pictures shrink and the words sit beside them */
 @media (max-height: 480px) {
@@ -143,6 +171,16 @@
   .tc-total b { font-size: 2rem; }
   .tc-end .tc-note { padding: 0.4rem 0.7rem; line-height: 1.3; }
   .tc-page figcaption { align-content: center; }
+  .tc-result { grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr); gap: 0.5rem 1rem; }
+  /* the last look beside the tabs */
+  .tc.has-look { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); gap: 0.4rem 0.9rem; }
+  .has-look > .tc-main { grid-column: 1 / -1; }
+  .tc-kept { gap: 0.8rem; min-height: 2.6rem; padding-block: 0.1rem; }
+  .tc-kept canvas { width: 1.8rem; height: 2.1rem; }
+}
+/* a phone, either way: the line of the last look has room for the names, and their meanings are a tap away */
+@media (max-width: 640px), (max-height: 480px) {
+  .tc-kept-one > span, .tc-kept-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (prefers-reduced-motion: reduce) {
   .tc-card, .tc-card:not(.is-held), .tc-tray { transition: none; animation: none; }

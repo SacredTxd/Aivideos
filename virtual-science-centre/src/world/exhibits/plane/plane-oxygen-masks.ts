@@ -7,6 +7,7 @@ import { boxCollider, merge, place, roundedBox, tint } from '../../../core/geo';
 import type { Exhibit } from '../../../core/types';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 /** A box in the exhibit's own space: [minX, maxX, minY, maxY, minZ, maxZ]. */
 export type Chamber = [number, number, number, number, number, number];
@@ -95,7 +96,7 @@ export function build(kit: ExhibitKit): Exhibit<OxygenMasksRig> {
     c.font = `${weight} ${size}px ${BODY}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(s, x, y, max);
+    fitText(c, s, x, y, max);
   };
   // the back of the jar: pale, so the dots show
   kit.plates.add(JAR.w, JAR.h, [JAR.x, JAR.y, PZ], (c, w, h) => {
@@ -123,7 +124,7 @@ export function build(kit: ExhibitKit): Exhibit<OxygenMasksRig> {
     c.textBaseline = 'middle';
     c.fillText('oxygen', w * 0.15, h * 0.75);
     dot(w * 0.42, '#7f9fc4');
-    c.fillText('nitrogen and others', w * 0.48, h * 0.75, w * 0.5);
+    fitText(c, 'nitrogen and others', w * 0.48, h * 0.75, w * 0.5);
   });
   // the lever's two ends
   kit.plates.add(0.3, 0.12, [LEVER.x, LEVER.y + LEVER.travel + 0.13, PZ], (c, w, h) => {
@@ -212,7 +213,7 @@ export function build(kit: ExhibitKit): Exhibit<OxygenMasksRig> {
       c.fillText('Oxygen masks', w / 2, h * 0.36);
       c.font = `600 ${h * 0.2}px ${BODY}`;
       c.fillStyle = '#bfe6f0';
-      c.fillText('Lose the cabin pressure, count the oxygen, fit a mask', w / 2, h * 0.76, w * 0.94);
+      fitText(c, 'Lose the cabin pressure, count the oxygen, fit a mask', w / 2, h * 0.76, w * 0.94);
     },
     { px: 300 },
   );

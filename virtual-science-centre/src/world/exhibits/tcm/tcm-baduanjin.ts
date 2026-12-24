@@ -12,6 +12,7 @@ import { Pieces, grip } from '../../fair/pieces';
 import type { ExhibitKit } from '../../hall';
 import { ZH } from '../../tcm/signs';
 import { blend, block, carve, rod, type Solid, type V } from './tcm-tuina';
+import { fitText } from '../../../core/lettering';
 
 /** the wooden figure's size compared with a person's */
 const K = STANCE.scale;
@@ -293,7 +294,7 @@ export function build(kit: ExhibitKit): Exhibit<BaduanjinRig> {
     c.font = `800 ${h * 0.3}px ${FONT}`;
     c.fillText('Baduanjin', w * 0.4, h * 0.34);
     c.font = `700 ${h * 0.17}px ${BODY}`;
-    c.fillText('Which stance is hardest to topple?', w * 0.4, h * 0.7, w * 0.57);
+    fitText(c, 'Which stance is hardest to topple?', w * 0.4, h * 0.7, w * 0.57);
   }, { px: 420 });
   paint.box(1.2, 0.29, 0.02, 0.02, 0.215, tz + 0.16, LACQUER);
 

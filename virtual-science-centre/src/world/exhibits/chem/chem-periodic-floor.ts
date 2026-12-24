@@ -10,6 +10,7 @@ import { INDICATOR, METALS, PREDICTIONS, RUBIDIUM, WORD_EQUATION } from '../../.
 import { type Phase, written } from '../../../stations/sims/chem/chem-periodic-floor.model';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { fitText, paintStack } from '../../../core/lettering';
 
 /** What the board shows. */
 export interface GroupView {
@@ -99,10 +100,7 @@ export function build(kit: ExhibitKit): Exhibit<GroupRig> {
     c.fillStyle = colour;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    lines.forEach((t, i) => {
-      c.font = `${i === 0 ? 800 : 700} ${(h / lines.length) * 0.62}px ${i === 0 ? FONT : BODY}`;
-      c.fillText(t, w / 2, ((i + 0.55) / lines.length) * h, w * 0.94);
-    });
+    paintStack(c, lines, { w, h, max: 0.94, size: 0.62, at: 0.55, font: (i, size) => `${i === 0 ? 800 : 700} ${size}px ${i === 0 ? FONT : BODY}` });
   };
   kit.plates.add(3.1, 0.22, [0, BOARD.y + BOARD.h / 2 + 0.2, BOARD.z - 0.008], words(['GROUP 1  ·  THE ALKALI METALS'], '#ffffff', null), { px: 200 });
   kit.plates.add(
@@ -142,7 +140,7 @@ export function build(kit: ExhibitKit): Exhibit<GroupRig> {
         c.font = `800 ${h * 0.5}px ${FONT}`;
         c.fillText(metal.symbol, w / 2, h * 0.38);
         c.font = `700 ${h * 0.22}px ${BODY}`;
-        c.fillText(`${metal.name} in oil`, w / 2, h * 0.8, w * 0.94);
+        fitText(c, `${metal.name} in oil`, w / 2, h * 0.8, w * 0.94);
       },
       { px: 420 },
     );
@@ -337,7 +335,7 @@ export function build(kit: ExhibitKit): Exhibit<GroupRig> {
       g.fillStyle = done ? '#8fe0a0' : '#8fa3b8';
       g.fillText(done ? '1 valence electron' : 'electronic structure', cx, 354);
       g.fillStyle = '#c7d3df';
-      g.fillText(v.tested[i] ? `In water: ${SEEN[i]}` : 'In water: not tested yet', col + 200, 384, 380);
+      fitText(g, v.tested[i] ? `In water: ${SEEN[i]}` : 'In water: not tested yet', col + 200, 384, 380);
     });
     // rubidium: the prediction
     const R = 1200;

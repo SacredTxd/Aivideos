@@ -12,6 +12,7 @@ import { Ghosts, freeMesh, partMaterial, partsMesh } from '../../campus/garden/h
 import { POND } from '../../campus/garden/pond';
 import { CAMPUS_ANCHORS } from '../../campus/layout';
 import type { ExhibitKit } from '../../hall';
+import { paintBlock } from '../../../core/lettering';
 
 export type Life = 'algae' | 'tadpoles' | 'fish' | 'kingfisher';
 export type Dial = 'algae' | 'fish' | 'kingfisher';
@@ -206,6 +207,21 @@ function plain<T extends THREE.BufferGeometry>(g: T): T {
   return g;
 }
 
+/** The strip along the top of the board: the name on the left, and beside it what the arrows mean, on two lines. */
+export function paintHead(c: CanvasRenderingContext2D, w: number, h: number): void {
+  c.fillStyle = '#f3eee0';
+  c.fillRect(0, 0, w, h);
+  c.textBaseline = 'middle';
+  c.textAlign = 'left';
+  c.fillStyle = '#2f4a3a';
+  c.font = `800 ${h * 0.54}px ${FONT}`;
+  c.fillText('Pond food chain', h * 0.2, h * 0.5);
+  const from = h * 0.6 + c.measureText('Pond food chain').width;
+  c.fillStyle = '#3d4654';
+  c.font = `600 ${h * 0.36}px ${BODY}`;
+  paintBlock(c, 'Each arrow shows the way the energy passes. Some is lost to the environment at each step.', from, h * 0.5, w - from - h * 0.15, h * 0.94, 1.25);
+}
+
 export function build(kit: ExhibitKit): Exhibit<PondRig> {
   const object = new THREE.Group();
   const B = BOARD;
@@ -237,18 +253,7 @@ export function build(kit: ExhibitKit): Exhibit<PondRig> {
 
   /* ---------- printed plates ---------- */
   const PX = 300;
-  kit.plates.add(2.4, 0.2, [B.x, 1.84, ZF + 0.002], (c, w, h) => {
-    c.fillStyle = '#f3eee0';
-    c.fillRect(0, 0, w, h);
-    c.textBaseline = 'middle';
-    c.textAlign = 'left';
-    c.fillStyle = '#2f4a3a';
-    c.font = `800 ${h * 0.56}px ${FONT}`;
-    c.fillText('Pond food chain', h * 0.2, h * 0.32);
-    c.fillStyle = '#3d4654';
-    c.font = `600 ${h * 0.3}px ${BODY}`;
-    c.fillText('Each arrow shows the way the energy passes. Some is lost to the environment at each step.', h * 0.2, h * 0.8);
-  }, { px: PX });
+  kit.plates.add(2.4, 0.2, [B.x, 1.84, ZF + 0.002], paintHead, { px: PX });
   B.slotX.forEach((x, i) => {
     // a space for a tile: a dashed frame with what belongs in it
     kit.plates.add(B.tile + 0.06, B.tile + 0.14, [x, B.slotY - 0.04, ZF + 0.002], (c, w, h) => {
