@@ -142,8 +142,8 @@ export class DetectModel {
     const t = timeText(echo.time);
     if (this.has(id)) this.message = `Echo after ${t}: the ${NAMES[id]} you have logged. Sweep on.`;
     else if (!before.length) this.message = `Echo after ${t}, ${LOOKS[id]}. Ping again: has it moved?`;
-    else if (before[before.length - 1].range !== echo.range) this.message = `Echo after ${t}, not ${timeText(before[before.length - 1].time)}: it has moved. Work out its range, set the ring to it and log it.`;
-    else this.message = `Echo after ${t} again: it has not moved. Work out its range, set the ring to it and log it.`;
+    else if (before[before.length - 1].range !== echo.range) this.message = `Echo after ${t}, not ${timeText(before[before.length - 1].time)}: it has moved. Set the ring to its range and log it.`;
+    else this.message = `Echo after ${t} again: it has not moved. Set the ring to its range and log it.`;
     return echo;
   }
   private nothing(): void {
@@ -199,8 +199,8 @@ export class DetectModel {
     }
     this.log.push({ id: e.id, bearing: e.bearing, range: this.ring });
     const left = IDS.length - this.log.length;
-    const done = `Logged: ${NAMES[e.id]}, bearing ${bearingText(e.bearing)}, range ${this.ring} m.`;
-    this.message = left ? `${done} ${left === 1 ? 'One more is' : 'Two more are'} out there: sweep on.` : `${done} All three are in the log.`;
+    const what = `${NAMES[e.id][0].toUpperCase()}${NAMES[e.id].slice(1)}: bearing ${bearingText(e.bearing)}, range ${this.ring} m.`;
+    this.message = left ? `${what} ${left === 1 ? 'One more is' : 'Two more are'} out there: sweep on.` : `${what} All three are in the log.`;
     return 'ok';
   }
   /** why a contact is not what the student says it is */

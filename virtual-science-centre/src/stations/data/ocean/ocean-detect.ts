@@ -63,9 +63,9 @@ export const station: Station = {
   sim: 'ocean-detect',
   tryIt: 'Turn the brass wheel to point the sonar head, then strike the ping key. If an echo comes back, ping again to see whether the thing has moved. Work out its range, turn the range ring to it and log what it might be. Find three things.',
   explain: [
-    'The sonar head sends a pulse of sound out in a narrow beam. A narrow beam only finds what it points at, so you have to sweep. The direction the head points when an echo comes back is the bearing of the object, in degrees clockwise from north: 270° is west.',
+    'The sonar head sends a pulse of sound out in a narrow beam. It only finds what it points at, so you have to sweep. The direction the head points when an echo comes back is the bearing of the object, in degrees clockwise from north: 270° is west.',
     'The echo time gives the range. The sound goes out and back, so range = speed × time ÷ 2. For an echo after 0.60 s in seawater, that is 1500 m/s × 0.60 s ÷ 2 = 450 m.',
-    'What comes back depends on the object. A large, hard surface, such as rock or the steel hull of a wreck, reflects much of the sound, so its echo is strong. Soft mud reflects less than rock. A shoal of fish gives a weaker, spread-out, flickering echo, mostly because of the gas-filled swim bladders inside the fish. Something that swims is at another bearing or range when you ping again. These are clues, not proof.',
+    'What comes back depends on the object. A large, hard surface, such as rock or the steel hull of a wreck, reflects much of the sound, so its echo is strong. Soft mud reflects less than rock. A shoal of fish usually gives a weaker, spread-out, flickering echo, and most of it comes from the gas-filled swim bladders inside the fish. Something that swims may be at another bearing or range when you ping again. These are clues, not proof.',
     'Many sonars use ultrasound, with a frequency above 20 kHz, which is too high for people to hear. This console plays a ping that you can hear. Loud sonar can disturb whales.',
   ],
   diagram: 'ocean-detect.svg',

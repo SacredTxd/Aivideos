@@ -91,7 +91,8 @@ export function createSim(ctx: SimContext): StationSim {
       },
       onDrag(ray) {
         owed += (-t.drag(ray) / TURN) * perTurn;
-        const clicks = Math.trunc(owed / step);
+        // it clicks over a little past half way, so that it lands on the nearest mark and does not chatter there
+        const clicks = Math.trunc(owed / step + Math.sign(owed) * 0.4);
         if (!clicks) return;
         owed -= clicks * step;
         act(clicks * step);

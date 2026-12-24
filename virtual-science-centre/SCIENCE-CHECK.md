@@ -107,6 +107,7 @@ All 118 stations are built and listed here; the 36 of version 3 and the one of v
 - Echoes from the seabed, the surface and the shore are left out. A real screen shows them, and they hide weak echoes.
 - The shoal stays where it is. Real shoals move too, and strong echoes can come from rocks as well as wrecks: the explanation calls the signs "clues, not proof".
 - The words for echoes (strong, weaker, spread out, flickering) are comparisons only; no figure is given for the strength of an echo.
+- The echo time shown for the shoal is that of the middle of its spread-out echo. How the whale's echo looks on the screen is invented; it is told apart only by having moved.
 
 **Vent.** The convection tank holds tap water, so the densities are fresh-water values (998 kg/m³ at 20 °C to 972 kg/m³ at 80 °C). The current is faster than in a real tank. The particle screen draws the gaps wider than life and says so; after review its particles are drawn as a liquid (close together, in no regular arrangement, sliding past one another), where before they sat in a regular pattern like a solid's. Real vents are far hotter than the model's 80 °C, which the station does not say.
 

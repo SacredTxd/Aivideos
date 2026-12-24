@@ -4,6 +4,7 @@
 
 - Deep sea dock: a thirteenth station, Sonar detection, at the west end of the dive platform's north arm. The student turns the sonar head with a hand wheel, pings, and watches the echo light up on a round screen as it comes back. A second ping shows whether the thing has moved. They work out the range from the echo time, turn the range ring to it and log a wreck, a shoal of fish and a whale. Dr Kavitha has a quest for it, and the badge for the dock's experiments now asks for all thirteen (whoever has it keeps it).
 - The README counted the campus one station short: with the new one there are 118.
+- The fittings inside the submarine's cabin are drawn only when the camera is on a side it can see in from, by the hatch or the bow window. From the platform's north arm this saves about 13 draw calls.
 
 ## Version 3, second round (3.1.0, 24 December 2026)
 

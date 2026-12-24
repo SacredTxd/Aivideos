@@ -6,7 +6,7 @@
 // so that -z is west: the top of the compass ring is 270°, and what lies ahead is at the top of the screen.
 import * as THREE from 'three';
 import { boxCollider, merge, place, tint } from '../../../core/geo';
-import { breakLines, fitText } from '../../../core/lettering';
+import { fitText } from '../../../core/lettering';
 import type { Exhibit } from '../../../core/types';
 import { DETECT, type ContactId } from '../../../stations/data/ocean/ocean-detect';
 import { IDS, bearingText, timeText, type Echo, type Logged } from '../../../stations/sims/ocean/ocean-detect.model';
@@ -81,7 +81,7 @@ const WINDOW = { v: -0.065, w: 0.27, h: 0.09 };
 const PING = { u: 0.64, v: -0.265, r: 0.08 };
 const KEYS = { v: -0.465, w: 0.27, h: 0.115, gap: 0.3 };
 /** where the pole stands, just outside the rail, and the vane on top of it */
-const POLE = { z: -1.3, vane: 1.37 };
+const POLE = { z: -1.3, vane: 1.35 };
 
 /** the canvas: the screen is the square on the left; the windows and the keys lie one above the other on the right */
 const ART = { w: 768, h: 512, s: 512, x: 516, cw: 248, win: 84, key: 106 };
@@ -127,6 +127,8 @@ export function build(kit: ExhibitKit): Exhibit<DetectRig> {
   desk.translate(-HALF.u, 0, 0);
   kit.paint.add(desk, NAVY);
   kit.steel.box(HALF.u * 2 - 0.1, 0.1, 0.6, 0, 0.05, -0.42, DARK);
+  // slots on the front, to let the electronics breathe
+  for (const y of [0.2, 0.26, 0.32, 0.38]) kit.paint.box(0.9, 0.022, 0.02, 0, y, lipZ - 0.004, 0x0c1a2a);
   // brass strips along the edges of the face
   for (const s of [-1, 1]) kit.steel.add(onFace(new THREE.BoxGeometry(0.025, HALF.v * 2, 0.02), s * (HALF.u - 0.0125), 0, 0.01), BRASS);
   for (const s of [-1, 1]) kit.steel.add(onFace(new THREE.BoxGeometry(HALF.u * 2, 0.025, 0.02), 0, s * (HALF.v - 0.0125), 0.01), BRASS);
@@ -201,20 +203,6 @@ export function build(kit: ExhibitKit): Exhibit<DetectRig> {
       c.restore();
     }
   }, flat);
-  // the name board on the front of the desk
-  kit.plates.add(1.3, 0.28, [0, 0.25, lipZ + 0.012], (c, w, h) => {
-    c.fillStyle = '#0e2b52';
-    c.fillRect(0, 0, w, h);
-    c.fillStyle = '#ffffff';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = `800 ${h * 0.34}px ${FONT}`;
-    fitText(c, 'Sonar detection', w / 2, h * 0.31, w * 0.92);
-    c.font = `600 ${h * 0.155}px ${BODY}`;
-    c.fillStyle = '#bcd9f5';
-    breakLines(c, 'Which way, how far, and what might it be?', w * 0.92).forEach((t, i) => c.fillText(t, w / 2, h * (0.72 + i * 0.18)));
-  });
-
   /* ---- the canvas ---- */
   const canvas = document.createElement('canvas');
   canvas.width = ART.w;
@@ -289,13 +277,13 @@ export function build(kit: ExhibitKit): Exhibit<DetectRig> {
   // the arrow on top of the pole turns with the head in the water below it; at rest it points to -z, which is west
   const vaneGeo = merge([
     tint(new THREE.CylinderGeometry(0.03, 0.03, 0.36, 12).translate(0, -0.18, 0), 0xd9ab52),
-    tint(place(new THREE.BoxGeometry(0.035, 0.035, 0.5), 0, 0, -0.02), 0xd9ab52),
-    tint(place(new THREE.ConeGeometry(0.08, 0.2, 14), 0, 0, -0.34, -Math.PI / 2), RED),
-    tint(place(new THREE.BoxGeometry(0.02, 0.15, 0.16), 0, 0, 0.24), RED),
+    tint(place(new THREE.BoxGeometry(0.03, 0.03, 0.36), 0, 0, -0.02), 0xd9ab52),
+    tint(place(new THREE.ConeGeometry(0.062, 0.15, 14), 0, 0, -0.25, -Math.PI / 2), RED),
+    tint(place(new THREE.BoxGeometry(0.02, 0.11, 0.12), 0, 0, 0.17), RED),
   ]);
   const vane = new THREE.Mesh(vaneGeo, metal);
   vane.position.set(0, POLE.vane, POLE.z);
-  vane.castShadow = true;
+  // (no shadow: it would be one more draw call for a mark the size of a hand)
   object.add(vane);
 
   // the beam, drawn as a glow on the sea in the direction of the head; it fades out with distance
@@ -340,14 +328,14 @@ export function build(kit: ExhibitKit): Exhibit<DetectRig> {
     const bright = now ? e.level : 0.3;
     if (e.id === 'shoal') {
       // many weak specks that come and go
-      for (let i = 0; i < 34; i++) {
+      for (let i = 0; i < 40; i++) {
         const a = Math.sin(i * 12.9898) * 43758.5453;
         const b = Math.sin(i * 78.233) * 12543.123;
-        const [x, y] = spot(e.bearing + ((a - Math.floor(a)) * 2 - 1) * DETECT.halfBeam, e.range + ((b - Math.floor(b)) * 2 - 1) * 48);
+        const [x, y] = spot(e.bearing + ((a - Math.floor(a)) * 2 - 1) * DETECT.halfBeam, e.range + ((b - Math.floor(b)) * 2 - 1) * 78);
         const flicker = now ? 0.35 + 0.65 * Math.abs(Math.sin(clock * (3 + (i % 5)) + i)) : 0.8;
         g.fillStyle = `rgba(255,226,150,${(bright * 0.8 * flicker).toFixed(3)})`;
         g.beginPath();
-        g.arc(x, y, 3.8, 0, Math.PI * 2);
+        g.arc(x, y, 3, 0, Math.PI * 2);
         g.fill();
       }
       return;
@@ -430,7 +418,7 @@ export function build(kit: ExhibitKit): Exhibit<DetectRig> {
     for (const l of v.log) {
       const [x, y] = spot(l.bearing, l.range);
       if (l.id === 'shoal') tagged(KEY_WORDS[l.id], x + 4, y + 36, 'left', GOLD);
-      else tagged(KEY_WORDS[l.id], x, y + 32, 'center', GOLD);
+      else tagged(KEY_WORDS[l.id], x, y + (l.id === 'whale' ? -30 : 32), 'center', GOLD);
     }
     // the middle: where the student stands
     g.fillStyle = '#ffffff';

@@ -73,6 +73,10 @@
   .st-dock:has(.sd-strip) .st-actions { grid-column: 1 / -1; gap: 0.5rem; }
   .st-dock:has(.sd-strip) .st-ctls { display: contents; }
 }
+@media (min-width: 481px) and (max-width: 820px) and (min-height: 481px) {
+  .st-dock:has(.sd-strip) .st-tile-value { flex: 1; text-align: left; }
+  .st-dock:has(.sd-strip) .st-ctls { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+}
 
 /* ---------- side panel: explanation and checks ---------- */
 .st-side { top: calc(4.6rem + var(--safe-t)); right: calc(0.9rem + var(--safe-r)); bottom: calc(0.9rem + var(--safe-b)); width: min(28rem, 44vw); padding: 0; display: none; flex-direction: column; overflow: hidden; border: 2px solid var(--ink); outline: none; animation: st-side 0.35s ease-out; user-select: text; -webkit-user-select: text; }

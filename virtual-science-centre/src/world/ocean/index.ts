@@ -18,7 +18,7 @@ import { addBatches, makeBatches, type HallCtx } from '../hall';
 import { DiveControl, stopAbove, stopAt, stopBelow, type OceanCabinRig } from './dive';
 import { buildDock } from './dock';
 import { FLOOD } from './floodlight';
-import { ANCHORS, AREA, CABIN, CABIN_STATIONS, ENTRANCE, HATCH, PIER, QUAY, SCIENTIST, SUB, inCabin } from './layout';
+import { ANCHORS, AREA, CABIN, CABIN_STATIONS, ENTRANCE, HATCH, PIER, QUAY, SCIENTIST, SUB, WINDOW, inCabin } from './layout';
 import { buildMiniSub } from './mini-sub';
 import { placeSome, withoutAnchor } from './place';
 import { buildSea } from './sea';
@@ -281,7 +281,9 @@ export function buildOceanHall(h: HallCtx): Zone {
       tags ??= interior.getObjectByName('ocean-layer') ?? null;
       if (tags) tags.visible = !diving;
       dockDetail.visible = !under && !diving;
-      cabinGroup.visible = under || ((nearCabin || aboard) && !diving);
+      // the hatch is in the south wall and the window looks west, so from any other side the eye cannot see in
+      const seesIn = view.camera.position.z > HATCH.z - 0.5 || view.camera.position.x < WINDOW.x + 0.5;
+      cabinGroup.visible = under || ((aboard || (nearCabin && seesIn)) && !diving);
       seaScene.object.visible = under;
       if (under) seaScene.update(dive.scenery, t, dt, sunlightLeft(dive.depth), dive.lamp);
 
