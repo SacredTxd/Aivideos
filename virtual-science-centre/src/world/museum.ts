@@ -3,7 +3,7 @@
 // the student is standing.
 import * as THREE from 'three';
 import { boxCollider } from '../core/geo';
-import { damp } from '../core/math';
+import { damp, smooth } from '../core/math';
 import type { Area, Atmosphere, CameraShot, Ctx, HallId, Host, Lamp, Quality, SeesawRig, ViewInfo, World, WorldPart, Zone } from '../core/types';
 import { buildOceanarium } from './aqua';
 import { buildBodyHall } from './body';
@@ -96,7 +96,7 @@ const GRASS_SHOWN_LOW = 30;
 /** beyond this distance from a part's ground its shell is drawn as one baked mesh (see `far.ts`) */
 const FAR_SHELL = 34;
 /** at low quality triangles run out before draw calls do, so the one mesh is simplified on cubes of this size */
-const FAR_CELL_LOW = 0.12;
+const FAR_CELL_LOW = 0.17;
 /** at low quality every part's shell goes at this fraction of its usual distance (never nearer than SHELL_LEAST) */
 const SHELL_LOW = 0.45;
 const SHELL_LEAST = 40;
@@ -310,6 +310,7 @@ export function buildWorld(ctx: Ctx): World {
       }
       const away = distanceTo(grounds, p);
       grassy = reach(grassy, away, grassShown) && !(lean && low);
+      base.setGrass(1 - 0.5 * smooth(3, 20, away));
       lively = reach(lively, away, CAMPUS_SHOWN);
       showCampus();
       outdoor.setLean(lean);

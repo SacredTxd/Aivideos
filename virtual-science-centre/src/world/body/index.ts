@@ -50,7 +50,7 @@ const WORTH_A_SHADOW = 6000;
 const FROM_AFAR = {
   low: [
     { from: 9, cell: 0.6 },
-    { from: 38, cell: 1 },
+    { from: 22, cell: 1 },
   ],
   other: [
     { from: 50, cell: 0.42 },

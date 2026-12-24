@@ -27,6 +27,8 @@ export interface CampusBase extends WorldPart {
   sky: Sky;
   /** 'far' drops the grass, flowers and butterflies: what the campus looks like from inside a hall's grounds */
   setLod(lod: 'full' | 'far'): void;
+  /** the share of the lawn's tufts that is drawn, 0 to 1: they go one by one, from all over the lawn */
+  setGrass(share: number): void;
   /** the roof of the Chinese medicine hall, which the hall takes off while the student is under it */
   tcmRoof: Lid;
   /** where each lamp-post's light hangs */
@@ -170,6 +172,8 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   const life = buildLife(ctx, rnd, object, spots);
 
   let ripple = 0;
+  let tufts = grass.count;
+  let share = 1;
   return {
     object,
     sky,
@@ -178,6 +182,10 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
     setLod(lod) {
       grass.visible = flowers.visible = lod === 'full';
       life.mesh.visible = lod === 'full';
+    },
+    setGrass(to) {
+      share = to;
+      grass.count = Math.floor(tufts * share);
     },
     colliders: k.colliders,
     update(dt: number) {
@@ -195,7 +203,8 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
       const less = low ? 0.7 : 1;
       leaves.leaves!.visible = !low;
       leaves['leaves-low']!.visible = low;
-      grass.count = Math.floor(grass.userData.full * q.density * less);
+      tufts = Math.floor(grass.userData.full * q.density * less);
+      grass.count = Math.floor(tufts * share);
       flowers.count = Math.floor(flowers.userData.full * (0.4 + 0.6 * q.density) * less);
       cards.count = Math.floor(cards.userData.full * (0.55 + 0.45 * q.density) * less);
       fronds.count = Math.floor(fronds.userData.full * (0.7 + 0.3 * q.density) * less);
