@@ -178,7 +178,7 @@ export function buildShelter(b: Batches, pane: Batch, colliders: THREE.BufferGeo
     c.fillText('You are here', w * 0.95, h2 * 0.65);
     c.textAlign = 'left';
     c.fillText('This is the last stop.', w * 0.05, h2 * 0.8);
-    c.fillText('The way in is through the arch.', w * 0.05, h2 * 0.92);
+    c.fillText('The way in is straight ahead.', w * 0.05, h2 * 0.92);
   };
   b.plates.add(1.65, 1.05, [S.x, 1.5, back + 0.055], face, { px: 260 });
   // the stop's flag, on a post at the edge of the platform

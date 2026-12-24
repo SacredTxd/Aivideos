@@ -18,14 +18,16 @@ import { SITTERS } from '../../src/world/main/portraits';
 const inside = (a: Area, x: number, z: number, margin = 0) => x > a.minX + margin && x < a.maxX - margin && z > a.minZ + margin && z < a.maxZ - margin;
 
 describe('the main building', () => {
-  it('has two doorways in one straight line, wider than the opening in the campus wall and within the wall of glass', () => {
+  it('has two doorways in one straight line, on the line of the avenue and within the wall of glass', () => {
     const site = LAYOUT.halls.find((h) => h.id === 'main')!;
     expect(M.DOOR.to - M.DOOR.from).toBeGreaterThan(site.gap);
-    expect(M.DOOR.from).toBeGreaterThanOrEqual(-3);
-    expect(M.DOOR.to).toBeLessThanOrEqual(3);
+    expect((M.DOOR.from + M.DOOR.to) / 2).toBeCloseTo(LAYOUT.spawn.x, 9);
+    expect(M.DOOR.to - M.DOOR.from).toBeLessThanOrEqual(6);
+    expect(M.DOOR.from).toBeGreaterThan(G.AVENUE.minX);
+    expect(M.DOOR.to).toBeLessThan(G.AVENUE.maxX);
     expect(M.DOOR.from).toBeGreaterThan(M.GLASS.from);
     expect(M.OUTER.maxZ).toBe(LAYOUT.building.front);
-    expect(M.OUTER.minZ).toBeGreaterThan(LAYOUT.north.concourse.maxZ);
+    expect(M.OUTER.minZ).toBe(LAYOUT.courtStep.maxZ);
   });
   it('keeps the way through clear: only the pendulum stands on it, with room to pass on both sides', () => {
     const clear = (x: number, z: number, r: number) => x + r < M.DOOR.from || x - r > M.DOOR.to || z < M.INNER.minZ || z > M.GLASS.z;
@@ -67,7 +69,7 @@ describe('the main building', () => {
     const xs = [...M.PORTRAITS.xs];
     expect(xs).toHaveLength(SITTERS.length);
     for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThan(1.6);
-    for (const x of xs) expect(Math.abs(x)).toBeGreaterThan(M.DOOR.to + 0.9);
+    for (const x of xs) expect(Math.abs(x - M.MID)).toBeGreaterThan(M.DOOR.to - M.MID + 0.9);
     expect(xs[0] - 0.8).toBeGreaterThan(M.MIRROR.x + M.MIRROR.width / 2 + 0.2);
   });
 });
@@ -105,7 +107,7 @@ describe('the scientists on the wall', () => {
 describe('the arrival plaza', () => {
   it('has its three openings where the layout puts them', () => {
     const [gate, hotel, camp] = ['gate', 'hotel', 'camp'].map((id) => LAYOUT.halls.find((h) => h.id === id)!);
-    expect((G.GAP.from + G.GAP.to) / 2).toBeCloseTo(gate.z, 5);
+    expect([(G.PASS.from + G.PASS.to) / 2, G.PASS.to - G.PASS.from].map((v) => +v.toFixed(3))).toEqual([gate.x, gate.gap]);
     expect([(G.HOTEL_GAP.from + G.HOTEL_GAP.to) / 2, G.HOTEL_GAP.to - G.HOTEL_GAP.from]).toEqual([hotel.z, hotel.gap]);
     expect([(G.CAMP_GAP.from + G.CAMP_GAP.to) / 2, G.CAMP_GAP.to - G.CAMP_GAP.from]).toEqual([camp.x, camp.gap]);
   });
@@ -165,7 +167,9 @@ describe('the wall of sizes', () => {
       expect(along(metres(s)), s.id).toBeLessThan(TO - FROM - 0.3);
     }
     expect(along(1) - along(0.1)).toBeCloseTo(1, 12);
-    expect(TO - FROM).toBeCloseTo(G.AREA.maxX - G.MURAL.minX - 0.2, 1);
+    // it fits on the court, between the way round the building and the green
+    expect(G.MURAL.minX).toBeGreaterThan(LAYOUT.courtPass.maxX);
+    expect(G.MURAL.minX + TO - FROM).toBeLessThan(LAYOUT.court.maxX);
   });
   it('gives the same size in everyday units', () => {
     const units: Record<string, number> = { nm: 1e-9, 'µm': 1e-6, mm: 1e-3, cm: 1e-2, m: 1, km: 1e3 };

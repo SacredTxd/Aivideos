@@ -25,9 +25,11 @@ export const HANGAR = {
   doorHeight: 11.5,
   /** the door's leaves are shut from doorMinZ to here; the way in is from here to doorMaxZ */
   openMinZ: 13.5,
+  /** a side door in the south wall, onto the green in front of the hotel: from x to x */
+  side: { from: 76.2, to: 80.2, height: 3.4 },
 } as const;
 
-/** The gap in the hedge on the west side of the grounds, where the promenade comes in: from z to z. */
+/** The gap between the trees on the west side of the grounds, where the promenade comes in: from z to z. */
 export const GATE = { from: -2.65, to: 4.65 } as const;
 
 /**

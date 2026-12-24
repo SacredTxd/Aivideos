@@ -105,7 +105,7 @@ export function buildTcmHall(h: HallCtx): Zone {
     showWithin: 18,
     colliders,
     inside: [AREA],
-    // walls, hedges and the garden fence stand between this part and the insides of the others
+    // walls and plants stand between this part and the insides of the others
     // (from indoors nothing of them shows over the walls, not even with the roof off)
     get othersWithin() {
       return off ? 1 : 5;

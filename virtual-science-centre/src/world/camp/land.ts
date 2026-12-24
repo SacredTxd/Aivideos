@@ -122,20 +122,20 @@ function patch(b: Batches, x: number, z: number, r: number, lift: number, ash = 
 
 /** the paths as lines on the map; the grass keeps off them */
 const PATHS: { points: [number, number][]; width: number }[] = [
-  { points: [[69, 65.25], [69, 66.5], [69.2, 70], [68.8, 74], [69, 78]], width: 3.0 },
-  { points: [[69, 87], [69.1, 90], [69, 93.8]], width: 2.2 },
+  { points: [[69, 81.25], [69, 82.5], [69.2, 86], [68.8, 90], [69, 94]], width: 3.0 },
+  { points: [[69, 103], [69.1, 106], [69, 109.8]], width: 2.2 },
   // to the singing place and the tents
-  { points: [[63.6, 85.4], [60.4, 87], [56.5, 87.3], [52, 86.6], [48.6, 82.5], [48.2, 77], [51.5, 72.8]], width: 1.8 },
-  { points: [[62.8, 79.6], [58, 77.5], [53.4, 77.2], [48.6, 77.6]], width: 1.6 },
+  { points: [[63.6, 101.4], [60.4, 103], [56.5, 103.3], [52, 102.6], [48.6, 98.5], [48.2, 93], [51.5, 88.8]], width: 1.8 },
+  { points: [[62.8, 95.6], [58, 93.5], [53.4, 93.2], [48.6, 93.6]], width: 1.6 },
   // to the star hill, and up its west side to the deck
-  { points: [[75, 82.4], [79, 83.8], [83.0, 84.8], [85.3, 85]], width: 2.0 },
-  { points: [[86.2, 85], [88, 85], [90, 85.1], [92.2, 85]], width: 1.7 },
+  { points: [[75, 98.4], [79, 99.8], [83.0, 100.8], [85.3, 101]], width: 2.0 },
+  { points: [[86.2, 101], [88, 101], [90, 101.1], [92.2, 101]], width: 1.7 },
 ];
 
 /** How far a point is from the nearest path or trodden patch (0 or less on one). */
 export function offPath(x: number, z: number): number {
   let best = Math.abs(Math.hypot(x - HILL.x, z - HILL.z) - LOOP.r) - LOOP.width / 2;
-  best = Math.min(best, Math.hypot(x - FIRE.x, z - FIRE.z) - FIRE.circle, Math.hypot(x - 56, z - 87.6) - 2.6);
+  best = Math.min(best, Math.hypot(x - FIRE.x, z - FIRE.z) - FIRE.circle, Math.hypot(x - 56, z - 103.6) - 2.6);
   for (const { points, width } of PATHS)
     for (let i = 0; i < points.length - 1; i++) {
       const [ax, az] = points[i];
@@ -176,7 +176,7 @@ export function buildLand(h: HallCtx, b: Batches, colliders: THREE.BufferGeometr
   track(b, Array.from({ length: 28 }, (_, i): [number, number] => [HILL.x + Math.cos((i / 28) * TAU) * LOOP.r, HILL.z + Math.sin((i / 28) * TAU) * LOOP.r]), LOOP.width, 0.022, true);
   track(b, up.points, up.width, 0.03);
   patch(b, FIRE.x, FIRE.z, FIRE.circle, 0.028, 4.4);
-  patch(b, 56, 87.6, 2.6, 0.028);
+  patch(b, 56, 103.6, 2.6, 0.028);
 
   return hill;
 }

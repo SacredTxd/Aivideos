@@ -236,7 +236,7 @@ export function buildOutside(far: Batches, kit: Batches): { colliders: THREE.Buf
   kit.steel.beam([kiosk[0] - 0.85, 0.08, kiosk[2] - 0.3], [107.2, 0.08, -56.5], 0.09, DARK);
   colliders.push(boxCollider(kiosk[0], 1.1, kiosk[2], 1.9, 2.2, 1.5));
 
-  /* ---- the compound's fence, along its east and south sides ---- */
+  /* ---- the compound's fence, all the way round: these are high-voltage transformers, so this is one exhibit that is looked at from outside ---- */
   const K = COMPOUND;
   const fence = (x0: number, z0: number, x1: number, z1: number) => {
     const len = Math.hypot(x1 - x0, z1 - z0);
@@ -247,6 +247,8 @@ export function buildOutside(far: Batches, kit: Batches): { colliders: THREE.Buf
   };
   fence(K.maxX, K.minZ, K.maxX, K.maxZ);
   fence(K.minX, K.maxZ, K.maxX, K.maxZ);
+  fence(K.minX, K.minZ, K.minX, K.maxZ);
+  fence(K.minX, K.minZ, K.maxX, K.minZ);
   // the gate, shut, picked out in yellow
   for (const z of [K.gate.from, K.gate.to]) kit.paint.box(0.14, 2.2, 0.14, K.maxX, 1.1, z, 0xdba51e);
 

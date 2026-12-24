@@ -1,16 +1,16 @@
 // The main building's shell: stone wings, the wall of glass in the middle, the dark band with the name, the timber
 // canopy, the glass dome, and the plain rooms-to-be inside (floor, inner walls, ceiling). The student walks straight
-// through it, in at the front doors and out at the back onto the concourse.
+// through it, in at the front doors from the arrival plaza and out at the back into the grounds.
 //
-// The big panes are one-way: from outside they are the campus's mirror glass, whose back is not drawn, so from inside
-// the forecourt is seen through a faint tint. What is inside can then be left out until the student is at a door.
+// The big panes are one-way: from outside they are the museum's mirror glass, whose back is not drawn, so from inside
+// the plaza is seen through a faint tint. What is inside can then be left out until the student is at a door.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place } from '../../core/geo';
 import { rng, TAU } from '../../core/math';
 import { Batch } from '../campus/base/kit';
 import { drawLettering } from '../campus/base/signs';
 import type { Batches, Plates } from '../hall';
-import { DOME, DOOR, GLASS, INNER, OUTER, WALL } from './layout';
+import { DOME, DOOR, GLASS, INNER, MID, OUTER, WALL } from './layout';
 
 export const CHARCOAL = 0x30353c;
 export const DARK_STEEL = 0x262a30;
@@ -128,15 +128,15 @@ export function buildShell(k: Batches, x: Extras, colliders: THREE.BufferGeometr
     k.steel.box(0.07, BAND - y0, 0.16, at, (BAND + y0) / 2, gz, DARK_STEEL);
   }
   for (const [y, through] of [[0.05, false], [DOOR.height + 0.06, true], [5.35, true], [BAND - 0.04, true]] as const) {
-    if (through) k.steel.box(GLASS.to - GLASS.from, 0.09, 0.16, 0, y, gz, DARK_STEEL);
-    else for (const s of [-1, 1]) k.steel.box(GLASS.to - DOOR.to, 0.09, 0.16, s * ((GLASS.to + DOOR.to) / 2), y, gz, DARK_STEEL);
+    if (through) k.steel.box(GLASS.to - GLASS.from, 0.09, 0.16, MID, y, gz, DARK_STEEL);
+    else for (const s of [-1, 1]) k.steel.box(GLASS.to - DOOR.to, 0.09, 0.16, MID + s * ((GLASS.to + DOOR.to) / 2 - MID), y, gz, DARK_STEEL);
   }
   block(GLASS.from, DOOR.from, gz - 0.12, gz + 0.12);
   block(DOOR.to, GLASS.to, gz - 0.12, gz + 0.12);
-  colliders.push(boxCollider(0, (DOOR.height + height) / 2, gz, DOOR.to - DOOR.from, height - DOOR.height, 0.24));
+  colliders.push(boxCollider(MID, (DOOR.height + height) / 2, gz, DOOR.to - DOOR.from, height - DOOR.height, 0.24));
 
-  /* ---- the back: stone with four slim windows, and the way out to the concourse ---- */
-  const slots: [number, number][] = [[-12.4, -11.6], [11.6, 12.4]];
+  /* ---- the back: stone with four slim windows, and the way out to the grounds ---- */
+  const slots: [number, number][] = [[MID - 12.4, MID - 11.6], [MID + 11.6, MID + 12.4]];
   const runs: [number, number][] = [[minX + WALL, DOOR.from - 0.25], [DOOR.to + 0.25, maxX - WALL]];
   for (const [a, b] of runs) wall(a, b, 0, BAND, minZ, minZ + WALL);
   wall(DOOR.from - 0.25, DOOR.to + 0.25, DOOR.height + 0.25, BAND, minZ, minZ + WALL);
@@ -156,17 +156,18 @@ export function buildShell(k: Batches, x: Extras, colliders: THREE.BufferGeometr
     }
   }
   panels(DOOR.from - 0.25, DOOR.to + 0.25, DOOR.height + 0.25, BAND, minZ, 'n');
-  colliders.push(boxCollider(0, (DOOR.height + height) / 2, minZ + WALL / 2, DOOR.to - DOOR.from, height - DOOR.height, WALL));
+  colliders.push(boxCollider(MID, (DOOR.height + height) / 2, minZ + WALL / 2, DOOR.to - DOOR.from, height - DOOR.height, WALL));
 
   /* ---- a teak portal round each doorway ---- */
+  const half = (DOOR.to - DOOR.from) / 2;
   for (const [z, d, out] of [[minZ + WALL / 2 - 0.12, WALL + 0.5, -1], [gz, 0.42, 1]] as const) {
-    for (const s of [-1, 1]) k.timber.box(0.16, DOOR.height + 0.16, d, s * (DOOR.to + 0.08), (DOOR.height + 0.16) / 2, z, TEAK, 0, 'turn');
-    k.timber.box(DOOR.to - DOOR.from + 0.32, 0.18, d, 0, DOOR.height + 0.1, z, TEAK);
-    k.lamp.box(DOOR.to - DOOR.from - 0.3, 0.02, 0.07, 0, DOOR.height + 0.005, z + out * 0.08, 0xf2efe6);
+    for (const s of [-1, 1]) k.timber.box(0.16, DOOR.height + 0.16, d, MID + s * (half + 0.08), (DOOR.height + 0.16) / 2, z, TEAK, 0, 'turn');
+    k.timber.box(DOOR.to - DOOR.from + 0.32, 0.18, d, MID, DOOR.height + 0.1, z, TEAK);
+    k.lamp.box(DOOR.to - DOOR.from - 0.3, 0.02, 0.07, MID, DOOR.height + 0.005, z + out * 0.08, 0xf2efe6);
   }
   // the front doors, slid open behind the fixed panes
   for (const s of [-1, 1]) {
-    const c = s * (DOOR.to + 0.98);
+    const c = MID + s * (half + 0.98);
     for (const y of [0.1, DOOR.height - 0.08]) k.steel.box(1.6, 0.12, 0.05, c, y, gz - 0.2, GALV);
     for (const e of [-0.78, 0.78]) k.steel.box(0.06, DOOR.height - 0.1, 0.05, c + e, DOOR.height / 2, gz - 0.2, GALV);
     k.steel.box(0.04, 1.3, 0.05, c - s * 0.62, 1.15, gz - 0.25, GALV);
@@ -174,26 +175,27 @@ export function buildShell(k: Batches, x: Extras, colliders: THREE.BufferGeometr
 
   /* ---- the dark band along the top, with the name at the front and, smaller, at the back ---- */
   for (const [w, d, bx, bz] of [
-    [maxX - minX + 0.7, 0.65, 0, maxZ + 0.025],
-    [maxX - minX + 0.7, 0.65, 0, minZ - 0.025],
+    [maxX - minX + 0.7, 0.65, MID, maxZ + 0.025],
+    [maxX - minX + 0.7, 0.65, MID, minZ - 0.025],
     [0.65, maxZ - minZ - 0.6, minX - 0.025, midZ],
     [0.65, maxZ - minZ - 0.6, maxX + 0.025, midZ],
   ]) k.paint.box(w, height - BAND, d, bx, (BAND + height) / 2, bz, CHARCOAL);
   for (const y of [BAND + 0.03, height - 0.03])
-    for (const s of [-1, 1]) k.steel.box(maxX - minX + 0.74, 0.06, 0.04, 0, y, s > 0 ? maxZ + 0.36 : minZ - 0.36, GALV);
-  x.lit.add(11.2, 0.875, [0, (BAND + height) / 2, maxZ + 0.365], drawLettering, { px: 180 });
-  x.lit.add(8.4, 0.656, [0, (BAND + height) / 2, minZ - 0.365], drawLettering, { ry: Math.PI, px: 160 });
+    for (const s of [-1, 1]) k.steel.box(maxX - minX + 0.74, 0.06, 0.04, MID, y, s > 0 ? maxZ + 0.36 : minZ - 0.36, GALV);
+  x.lit.add(11.2, 0.875, [MID, (BAND + height) / 2, maxZ + 0.365], drawLettering, { px: 180 });
+  x.lit.add(8.4, 0.656, [MID, (BAND + height) / 2, minZ - 0.365], drawLettering, { ry: Math.PI, px: 160 });
 
   /* ---- the canopy: timber slats in a steel frame on four slim columns that stand clear of the way in ---- */
   const cy = 4.62;
   const cw = 12.4;
   const cd = 2.8;
-  k.paint.box(cw, 0.05, cd, 0, cy + 0.2, maxZ + cd / 2, CHARCOAL);
-  k.steel.box(cw, 0.24, 0.1, 0, cy + 0.1, maxZ + cd, DARK_STEEL);
-  for (const s of [-1, 1]) k.steel.box(0.1, 0.24, cd, (s * cw) / 2, cy + 0.1, maxZ + cd / 2, DARK_STEEL);
-  for (let at = -cw / 2 + 0.14; at < cw / 2 - 0.1; at += 0.15) k.timber.box(0.09, 0.05, cd - 0.14, at, cy + 0.03, maxZ + cd / 2 - 0.03, new THREE.Color(TEAK).multiplyScalar(0.9 + R() * 0.2), 0, 'turn');
-  for (const at of [-3.5, 0, 3.5]) k.lamp.box(1.6, 0.02, 0.08, at, cy - 0.005, maxZ + 1.4, 0xf2efe6);
-  for (const at of [-5.8, -3.05, 3.05, 5.8]) {
+  k.paint.box(cw, 0.05, cd, MID, cy + 0.2, maxZ + cd / 2, CHARCOAL);
+  k.steel.box(cw, 0.24, 0.1, MID, cy + 0.1, maxZ + cd, DARK_STEEL);
+  for (const s of [-1, 1]) k.steel.box(0.1, 0.24, cd, MID + (s * cw) / 2, cy + 0.1, maxZ + cd / 2, DARK_STEEL);
+  for (let at = -cw / 2 + 0.14; at < cw / 2 - 0.1; at += 0.15) k.timber.box(0.09, 0.05, cd - 0.14, MID + at, cy + 0.03, maxZ + cd / 2 - 0.03, new THREE.Color(TEAK).multiplyScalar(0.9 + R() * 0.2), 0, 'turn');
+  for (const at of [-3.5, 0, 3.5]) k.lamp.box(1.6, 0.02, 0.08, MID + at, cy - 0.005, maxZ + 1.4, 0xf2efe6);
+  for (const off of [-5.8, -3.05, 3.05, 5.8]) {
+    const at = MID + off;
     k.steel.cyl(0.065, 0.065, cy, at, 0, maxZ + cd - 0.2, DARK_STEEL, 10);
     k.steel.cyl(0.12, 0.14, 0.05, at, 0, maxZ + cd - 0.2, DARK_STEEL, 10);
     colliders.push(cylinderCollider(at, maxZ + cd - 0.2, 0.12, cy));
@@ -224,7 +226,7 @@ export function buildShell(k: Batches, x: Extras, colliders: THREE.BufferGeometr
   k.steel.cyl(0.03, 0.05, 0.7, dx, base + rise, dz, GALV, 8);
   k.steel.add(place(new THREE.SphereGeometry(0.2, 14, 8), dx, base + rise + 0.75, dz), 0xf0b73a);
   // the roof keeps the camera in: it stops at the ceiling, and the dome is out of its reach
-  colliders.push(boxCollider(0, INNER.ceiling + 0.6, midZ, maxX - minX, 1.2, maxZ - minZ));
+  colliders.push(boxCollider(MID, INNER.ceiling + 0.6, midZ, maxX - minX, 1.2, maxZ - minZ));
 
   /* ---- inside: the floor with a dark border, and the linings of the walls ---- */
   const flat = (b: Batch, x0: number, x1: number, z0: number, z1: number, y: number, colour: number): void => {
@@ -239,9 +241,9 @@ export function buildShell(k: Batches, x: Extras, colliders: THREE.BufferGeometr
   flat(x.floor, I.minX, I.maxX, I.minZ, I.minZ + edge, 0.02, 0x6e6a66);
   flat(x.floor, I.minX, I.maxX, F0 - edge, F0, 0.02, 0x6e6a66);
   for (const [a, b] of [[I.minX, I.minX + edge], [I.maxX - edge, I.maxX]]) flat(x.floor, a, b, I.minZ + edge, F0 - edge, 0.02, 0x6e6a66);
-  // through the back door and over the kerb onto the concourse
+  // through the back door and over the kerb onto the walk behind the building
   flat(x.floor, DOOR.from, DOOR.to, minZ - 0.1, I.minZ, 0.02, 0x6e6a66);
-  // the sill under the wall of glass, out to the paving of the forecourt
+  // the sill under the wall of glass, out to the paving of the plaza
   flat(k.stone, GLASS.from, GLASS.to, F0, maxZ + 0.05, 0.02, 0x8f8b85);
   const line = (g: THREE.BufferGeometry, colour: number, b: Batch = k.paint): void => void b.add(g, colour);
   const LOW = 4.55;
@@ -250,10 +252,10 @@ export function buildShell(k: Batches, x: Extras, colliders: THREE.BufferGeometr
     k.timber.add(place(new THREE.PlaneGeometry(b - a, LOW), (a + b) / 2, LOW / 2, I.minZ + 0.012), 0xc79a68, 'turn');
     k.steel.box(b - a, 0.14, 0.035, (a + b) / 2, 0.09, I.minZ + 0.02, DARK_STEEL);
   }
-  k.timber.add(place(new THREE.PlaneGeometry(DOOR.to - DOOR.from, LOW - DOOR.height), 0, (LOW + DOOR.height) / 2, I.minZ + 0.012), 0xc79a68, 'turn');
-  line(place(new THREE.PlaneGeometry(I.maxX - I.minX, I.ceiling - LOW), 0, (I.ceiling + LOW) / 2, I.minZ + 0.012), PLASTER);
-  k.paint.box(I.maxX - I.minX, 0.09, 0.3, 0, LOW + 0.03, I.minZ + 0.15, PLASTER);
-  k.lamp.box(I.maxX - I.minX - 0.2, 0.025, 0.05, 0, LOW - 0.03, I.minZ + 0.24, 0xfff3d8);
+  k.timber.add(place(new THREE.PlaneGeometry(DOOR.to - DOOR.from, LOW - DOOR.height), MID, (LOW + DOOR.height) / 2, I.minZ + 0.012), 0xc79a68, 'turn');
+  line(place(new THREE.PlaneGeometry(I.maxX - I.minX, I.ceiling - LOW), MID, (I.ceiling + LOW) / 2, I.minZ + 0.012), PLASTER);
+  k.paint.box(I.maxX - I.minX, 0.09, 0.3, MID, LOW + 0.03, I.minZ + 0.15, PLASTER);
+  k.lamp.box(I.maxX - I.minX - 0.2, 0.025, 0.05, MID, LOW - 0.03, I.minZ + 0.24, 0xfff3d8);
   // the two end walls: deep blue below, plaster above
   for (const s of [-1, 1]) {
     const wx = s < 0 ? I.minX + 0.012 : I.maxX - 0.012;
@@ -270,9 +272,9 @@ export function buildShell(k: Batches, x: Extras, colliders: THREE.BufferGeometr
     x.pane.add(place(new THREE.PlaneGeometry(d - c, BAND - 0.3), (c + d) / 2, BAND / 2 + 0.15, maxZ - 0.12, 0, Math.PI, 0), 0xffffff, 'keep');
   }
   // over the glass, behind the band
-  line(place(new THREE.PlaneGeometry(I.maxX - I.minX, I.ceiling - BAND + 0.02), 0, (I.ceiling + BAND) / 2, I.maxZ - 0.02, 0, Math.PI, 0), PLASTER);
+  line(place(new THREE.PlaneGeometry(I.maxX - I.minX, I.ceiling - BAND + 0.02), MID, (I.ceiling + BAND) / 2, I.maxZ - 0.02, 0, Math.PI, 0), PLASTER);
 
-  /* ---- the strip between the back wall and the concourse: a paved way out between clipped hedges ---- */
-  flat(k.stone, -4.6, 4.6, minZ - 1.72, minZ - 0.1, 0.018, 0xd8d4cb);
-  k.stone.box(6.6, 0.075, 0.5, 0, 0.0375, minZ - 1.5, 0xb7b3ac);
+  /* ---- the strip behind the back wall: a paved step down to the walk through the grounds ---- */
+  flat(k.stone, MID - 4.6, MID + 4.6, minZ - 1.72, minZ - 0.1, 0.018, 0xd8d4cb);
+  k.stone.box(6.6, 0.075, 0.5, MID, 0.0375, minZ - 1.5, 0xb7b3ac);
 }

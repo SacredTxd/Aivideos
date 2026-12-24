@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import type { Atmosphere, CameraShot, Host, Interactable, Lamp, ViewInfo, Zone } from '../../core/types';
 import { lightRGB, sunlightLeft } from '../../stations/sims/ocean/ocean-fading-light.model';
-import { addBatches, boundary, makeBatches, type HallCtx } from '../hall';
+import { addBatches, makeBatches, type HallCtx } from '../hall';
 import { DiveControl, stopAbove, stopAt, stopBelow, type OceanCabinRig } from './dive';
 import { buildDock } from './dock';
 import { FLOOD } from './floodlight';
@@ -58,7 +58,7 @@ export function buildOceanHall(h: HallCtx): Zone {
   const cabinGroup = group('ocean-cabin', interior);
 
   // the hall's edge: open where the path comes in from the campus and where the quay runs on to the oceanarium, and along the quay only at the ramp
-  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [{ side: 'e', from: -2.65, to: 4.65 }, { side: 's', from: -54.2, to: -48.2 }])];
+  const colliders: THREE.BufferGeometry[] = [];
 
   const land = makeBatches(h.mats, 'ocean-land');
   const sea = makeBatches(h.mats, 'ocean-pier');
@@ -198,7 +198,7 @@ export function buildOceanHall(h: HallCtx): Zone {
     colliders,
     inside: [AREA],
     // the dock's small things, its people and exhibits are drawn only from 12 m outside the hall, which is the
-    // promenade in front of the entrance. From the garden and the forecourt only the shell is drawn.
+    // promenade in front of the entrance. From the garden and the centre square only the shell is drawn.
     showWithin: 12,
     // and from the dock the neighbours' small things are drawn from this near only
     othersWithin: 14,

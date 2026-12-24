@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place } from '../../core/geo';
 import type { Batch } from '../campus/base/kit';
 import { BODY, FONT } from '../campus/base/signs';
+import { closed } from '../edges';
 import type { Batches } from '../hall';
 import { FAIR, strut } from './coaster';
 import { AREA, BOARDS, FENCE_Z, KIOSK, PLATFORM, TOWER_AT } from './layout';
@@ -161,10 +162,10 @@ function bench(b: Batches, colliders: THREE.BufferGeometry[], x: number, z: numb
 }
 
 /**
- * A clipped hedge on every closed edge of the ground, in the thickness of the unseen wall behind it, and a row
+ * A clipped hedge where the ground lies on the museum's outer edge, in the thickness of the unseen wall there, and a row
  * of trees inside it on the three sides away from the museum, so the rides do not stand against an empty lawn.
  */
-export function buildEdge(green: Batch, trunks: Batch): void {
+export function buildEdge(green: Batch, trunks: Batch, colliders: THREE.BufferGeometry[]): void {
   const A = AREA;
   const H = 2.1;
   const shade = (v: THREE.Vector3, c: THREE.Color) => {
@@ -176,16 +177,17 @@ export function buildEdge(green: Batch, trunks: Batch): void {
     const d = Math.abs(z1 - z0) + 1;
     green.add(place(new THREE.BoxGeometry(w, H, d, Math.max(1, Math.round(w / 6)), 1, Math.max(1, Math.round(d / 6))), (x0 + x1) / 2, H / 2, (z0 + z1) / 2), 0xffffff, 'box', shade);
   };
-  hedge(A.minX - 0.5, A.minZ - 0.5, A.maxX + 0.5, A.minZ - 0.5);
-  hedge(A.minX - 0.5, A.minZ - 0.5, A.minX - 0.5, A.maxZ + 0.5);
-  hedge(A.maxX + 0.5, A.minZ - 0.5, A.maxX + 0.5, A.maxZ + 0.5);
-  hedge(A.minX - 0.5, A.maxZ + 0.5, 20.6, A.maxZ + 0.5);
-  hedge(31.4, A.maxZ + 0.5, A.maxX + 0.5, A.maxZ + 0.5);
+  for (const c of closed(A)) {
+    const at = c.at + (c.side === 'n' || c.side === 'w' ? -0.5 : 0.5);
+    if (c.side === 'n' || c.side === 's') hedge(c.from - 0.5, at, c.to + 0.5, at);
+    else hedge(at, c.from - 0.5, at, c.to + 0.5);
+  }
   // trees: tall and narrow, standing just inside the hedge
   const tree = (x: number, z: number, i: number) => {
     const tall = 6.5 + ((i * 37) % 10) * 0.32;
     const wide = 1.25 + ((i * 53) % 7) * 0.07;
     trunks.cyl(0.13, 0.19, 1.5, x, 0, z, 0x6b4a33, 5);
+    colliders.push(cylinderCollider(x, z, 0.25, 3));
     green.add(place(new THREE.SphereGeometry(1, 8, 6), x, 1.1 + tall / 2, z, 0, i * 1.3, 0, [wide, tall / 2, wide]), 0xffffff, 'box', (v, c) => {
       const t = 0.72 + 0.28 * Math.min(1, Math.max(0, (v.y - 1) / tall));
       c.setRGB(t * 0.8, t * 0.95, t * 0.72);

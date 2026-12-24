@@ -23,7 +23,7 @@ npm run build:single # one offline file in dist-single/index.html
 | --- | --- | --- |
 | Arrival plaza | | the tram stop where a visit begins, a sundial that keeps the game's time, and a mural of sizes from the atom to the Sun |
 | Main building | 1 | an atrium with a great pendulum, the student's own badges and stamps on the wall, a mirror to change their look, a model of the site and six portraits |
-| Campus | 6 | forecourt with the hand generator, herb garden with a kitchen bed and a pond, playground with the seesaw, swing and hot bench |
+| Campus | 6 | centre square with the hand generator, herb garden with a kitchen bed and a pond, playground with the seesaw, swing and hot bench |
 | Aviation hangar | 9 | a jet to board; stations along the cabin and on the hangar floor |
 | Launch pad | 7 | a rocket, a gantry with a lift, the crew capsule and a viewing deck |
 | Deep sea dock | 12 | a pier, a dive to the reef, a submarine that goes down to the vent field, and a small one of the student's own that can go too deep |

@@ -152,11 +152,11 @@ export function buildCourt(b: Batches, quality: 'low' | 'medium' | 'high'): Cour
   bench(17.2, -52.2);
   bench(17.2, -46.2);
 
-  /* ---- walls from the laboratory's front corners to the edges of the ground ---- */
+  /* ---- walls out from the laboratory's front corners, each ending short of the edge of the ground: one can walk round either side ---- */
   const purple = new THREE.Color(HALL_COLOURS.chem.main).getHex();
   for (const [x0, x1] of [
-    [A.minX - 0.5, LAB.minX - LAB.wall],
-    [LAB.maxX + LAB.wall, A.maxX + 0.5],
+    [A.minX + 2.6, LAB.minX - LAB.wall],
+    [LAB.maxX + LAB.wall, A.maxX - 2.6],
   ]) {
     const xc = (x0 + x1) / 2;
     b.paint.box(x1 - x0, 2.5, 0.3, xc, 1.25, front - 0.15, 0xf1f2ee);

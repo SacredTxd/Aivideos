@@ -8,10 +8,10 @@
 import * as THREE from 'three';
 import { boxCollider } from '../../core/geo';
 import type { Atmosphere, Host, ViewInfo, Zone } from '../../core/types';
-import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
+import { addBatches, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { buildForest, tideAt } from './forest';
 import { NIGHT } from '../night';
-import { ANCHORS, AREA, CHALLENGE, ENTRANCE, FLOODS, GAP, NAME, RANGER, TIDE } from './layout';
+import { ANCHORS, AREA, CHALLENGE, ENTRANCE, FLOODS, NAME, RANGER, TIDE } from './layout';
 import { buildLife } from './life';
 import { buildWalk } from './walk';
 
@@ -72,7 +72,7 @@ export function buildMangroveHall(h: HallCtx): Zone {
   object.add(shell, interior);
 
   // the part's edge, open only where the concourse arrives
-  const colliders: THREE.BufferGeometry[] = [...boundary(A, [GAP])];
+  const colliders: THREE.BufferGeometry[] = [];
   // a floor under the water, so that nothing can fall for ever; anyone who lands on it is put back on the deck
   colliders.push(boxCollider((A.minX + A.maxX) / 2, -2.1, (A.minZ + A.maxZ) / 2, A.maxX - A.minX + 2, 1, A.maxZ - A.minZ + 2));
 

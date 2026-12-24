@@ -7,6 +7,7 @@ import { canvasTex } from '../../core/textures';
 import type { Lamp } from '../../core/types';
 import { hallChallengePost } from '../campus/playground/challenge';
 import { BODY, FONT } from '../campus/base/signs';
+import { closed } from '../edges';
 import { lampPost, type Batches } from '../hall';
 import { glowAtNight, NIGHT } from '../night';
 import { AREA, CHIMES, ECHO, FIRE, GAP, HILL, LOOP, POSTS, STAGE } from './layout';
@@ -147,11 +148,11 @@ const CREAM = 0xf0e4c8;
 const SAGE = 0xb9c09a;
 const CLAY = 0xd9a57e;
 const TENTS: { x: number; z: number; yaw: number; bell: boolean; colour: number }[] = [
-  { x: 45.6, z: 71.6, yaw: 0.9, bell: true, colour: CREAM },
-  { x: 43.9, z: 78.6, yaw: 1.45, bell: false, colour: SAGE },
-  { x: 44.4, z: 85.4, yaw: 1.5, bell: true, colour: CLAY },
-  { x: 53.4, z: 70.0, yaw: 0.35, bell: false, colour: CLAY },
-  { x: 46.6, z: 92.4, yaw: 2.05, bell: false, colour: CREAM },
+  { x: 45.6, z: 87.6, yaw: 0.9, bell: true, colour: CREAM },
+  { x: 43.9, z: 94.6, yaw: 1.45, bell: false, colour: SAGE },
+  { x: 44.4, z: 101.4, yaw: 1.5, bell: true, colour: CLAY },
+  { x: 53.4, z: 86.0, yaw: 0.35, bell: false, colour: CLAY },
+  { x: 46.6, z: 108.4, yaw: 2.05, bell: false, colour: CREAM },
 ];
 
 function buildTents(b: Batches, colliders: THREE.BufferGeometry[], pools: Pool[]): THREE.Mesh {
@@ -265,8 +266,8 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
   const pools: Pool[] = [];
   const posts: THREE.Vector3[] = [];
 
-  /* ---- a rail fence along the edges (the unseen walls stand just outside it), open at the way in ---- */
-  const E = { minX: AREA.minX + 0.35, maxX: AREA.maxX - 0.35, minZ: AREA.minZ + 0.35, maxZ: AREA.maxZ - 0.35 };
+  /* ---- a rail fence where the camp lies on the museum's outer edge (the unseen wall stands just outside it); open to the plaza and the hotel ---- */
+  const E = { minZ: AREA.minZ + 0.35 };
   const fence = (x0: number, z0: number, x1: number, z1: number) => {
     const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 3.1));
     for (let i = 0; i <= n; i++) {
@@ -277,11 +278,11 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
       for (const y of [0.46, 0.86]) b.timber.beam([x, y + (R() - 0.5) * 0.06, z], [nx, y + (R() - 0.5) * 0.06, nz], 0.075, LOG);
     }
   };
-  fence(E.minX, E.minZ, GAP.from, E.minZ);
-  fence(GAP.to, E.minZ, E.maxX, E.minZ);
-  fence(E.minX, E.minZ, E.minX, E.maxZ);
-  fence(E.maxX, E.minZ, E.maxX, E.maxZ);
-  fence(E.minX, E.maxZ, E.maxX, E.maxZ);
+  for (const c of closed(AREA)) {
+    const inset = 0.35;
+    if (c.side === 'n' || c.side === 's') fence(Math.max(c.from, AREA.minX + inset), c.at + (c.side === 'n' ? inset : -inset), Math.min(c.to, AREA.maxX - inset), c.at + (c.side === 'n' ? inset : -inset));
+    else fence(c.at + (c.side === 'w' ? inset : -inset), Math.max(c.from, AREA.minZ + inset), c.at + (c.side === 'w' ? inset : -inset), Math.min(c.to, AREA.maxZ - inset));
+  }
 
   /* ---- the way in: two log posts with the camp's name across them ---- */
   const mid = (GAP.from + GAP.to) / 2;
@@ -305,7 +306,7 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
     }, { ry, px: 220 });
 
   /* ---- lamp-posts: only by the way in, near the fire and by the tents, so that the hill stays dark ---- */
-  for (const [x, z, yaw] of [[65.2, 68.4, Math.PI / 2], [62.2, 75.6, Math.PI / 2 + 0.4], [55.6, 79.6, -2.2]] as const) lampPost(b, colliders, posts, x, z, yaw);
+  for (const [x, z, yaw] of [[65.2, 84.4, Math.PI / 2], [62.2, 91.6, Math.PI / 2 + 0.4], [55.6, 95.6, -2.2]] as const) lampPost(b, colliders, posts, x, z, yaw);
   for (const p of posts) {
     lamps.push({ position: [p.x, p.y, p.z], colour: 0xffd9a0, intensity: 24, distance: 16 });
     pools.push({ x: p.x, y: 0.05, z: p.z, r: 4.6, colour: 0xffc27a, strength: 0.1 });
@@ -324,7 +325,7 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
   });
 
   /* ---- the woodpile and the chopping block ---- */
-  const W = { x: 61.6, z: 81.2 };
+  const W = { x: 61.6, z: 97.2 };
   for (let row = 0; row < 4; row++)
     for (let i = 0; i < 9 - (row % 2); i++) {
       const z = W.z - 0.98 + (i + (row % 2) * 0.5) * 0.245;
@@ -333,9 +334,9 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
     }
   for (const s of [-1, 1]) for (const dx of [-0.3, 0.3]) b.timber.box(0.07, 1.05, 0.07, W.x + dx, 0.52, W.z + s * 1.2, DARK_LOG);
   colliders.push(boxCollider(W.x, 0.5, W.z, 1.0, 1.0, 2.5));
-  b.timber.cyl(0.26, 0.28, 0.42, 62.4, 0, 83.4, LOG, 11);
-  b.timber.cyl(0.25, 0.25, 0.01, 62.4, 0.42, 83.4, CUT, 11);
-  colliders.push(cylinderCollider(62.4, 83.4, 0.28, 0.5));
+  b.timber.cyl(0.26, 0.28, 0.42, 62.4, 0, 99.4, LOG, 11);
+  b.timber.cyl(0.25, 0.25, 0.01, 62.4, 0.42, 99.4, CUT, 11);
+  colliders.push(cylinderCollider(62.4, 99.4, 0.28, 0.5));
 
   /* ---- the choir's stage ---- */
   const S = STAGE;
@@ -366,8 +367,8 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
     }
   };
   const back = [S.minX + 0.1, 69, S.maxX - 0.1].map((x) => pole(x, S.maxZ - 0.15, x === 69 ? 3.9 : 3.4));
-  const front = [pole(S.minX - 0.25, 90.6), pole(S.maxX + 0.25, 90.6)];
-  const side = [pole(62.4, 86.9), pole(75.6, 86.9)];
+  const front = [pole(S.minX - 0.25, 106.6), pole(S.maxX + 0.25, 106.6)];
+  const side = [pole(62.4, 102.9), pole(75.6, 102.9)];
   bulbs(back[0], back[1], 0.35);
   bulbs(back[1], back[2], 0.35);
   bulbs(back[0], front[0], 0.4);
@@ -376,17 +377,17 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
   bulbs(front[1], side[1], 0.3);
   bulbs(front[0], front[1], 0.7);
   lamps.push({ position: [CHIMES.x, 3.0, CHIMES.z - 2.4], colour: 0xffd9a0, intensity: 17, distance: 13 });
-  pools.push({ x: 69, y: S.y + 0.04, z: 95.4, r: 4.2, colour: 0xffc27a, strength: 0.1 }, { x: 69, y: 0.05, z: 91.4, r: 3.6, colour: 0xffc27a, strength: 0.07 });
+  pools.push({ x: 69, y: S.y + 0.04, z: 111.4, r: 4.2, colour: 0xffc27a, strength: 0.1 }, { x: 69, y: 0.05, z: 107.4, r: 3.6, colour: 0xffc27a, strength: 0.07 });
 
   /* ---- a lantern beside the singing place ---- */
-  b.timber.cyl(0.05, 0.06, 2.1, 59.9, 0, 88.6, DARK_LOG, 7);
-  b.steel.beam([59.9, 2.05, 88.6], [59.55, 2.05, 88.55], 0.03, IRON);
-  b.steel.box(0.16, 0.03, 0.16, 59.55, 1.98, 88.55, IRON);
-  b.steel.box(0.16, 0.03, 0.16, 59.55, 1.72, 88.55, IRON);
-  b.lamp.box(0.12, 0.22, 0.12, 59.55, 1.85, 88.55, 0xffe2b0);
-  colliders.push(cylinderCollider(59.9, 88.6, 0.08, 2.1));
-  lamps.push({ position: [59.3, 1.9, 88.2], colour: 0xffcf90, intensity: 11, distance: 11 });
-  pools.push({ x: 59.4, y: 0.05, z: 88.4, r: 2.8, colour: 0xffb868, strength: 0.13 });
+  b.timber.cyl(0.05, 0.06, 2.1, 59.9, 0, 104.6, DARK_LOG, 7);
+  b.steel.beam([59.9, 2.05, 104.6], [59.55, 2.05, 104.55], 0.03, IRON);
+  b.steel.box(0.16, 0.03, 0.16, 59.55, 1.98, 104.55, IRON);
+  b.steel.box(0.16, 0.03, 0.16, 59.55, 1.72, 104.55, IRON);
+  b.lamp.box(0.12, 0.22, 0.12, 59.55, 1.85, 104.55, 0xffe2b0);
+  colliders.push(cylinderCollider(59.9, 104.6, 0.08, 2.1));
+  lamps.push({ position: [59.3, 1.9, 104.2], colour: 0xffcf90, intensity: 11, distance: 11 });
+  pools.push({ x: 59.4, y: 0.05, z: 104.4, r: 2.8, colour: 0xffb868, strength: 0.13 });
 
   /* ---- low red lamps round the hill and up to the deck: red light leaves eyes that have got used to the dark alone ---- */
   const caps: THREE.BufferGeometry[] = [];
@@ -404,7 +405,7 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
     const y = redLamp(x, z);
     lamps.push({ position: [x, y + 0.7, z], colour: 0xff3018, intensity: 3.4, distance: 7 });
   }
-  for (const [x, z] of [[80.6, 82.5], [83.2, 86.2], [87.6, 83.9], [90.4, 86.2]] as const) {
+  for (const [x, z] of [[80.6, 98.5], [83.2, 102.2], [87.6, 99.9], [90.4, 102.2]] as const) {
     const y = redLamp(x, z);
     lamps.push({ position: [x, y + 0.7, z], colour: 0xff3018, intensity: 3.4, distance: 7 });
   }
@@ -433,8 +434,8 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
       lines.forEach((l, i) => c.fillText(l, w * 0.06, hh * (0.4 + i * 0.165)));
     }, { ry: yaw, px: 360 });
   };
-  board(72.9, 70.6, -0.75 + Math.PI, 'Open at night', ['The stations at the camp', 'open at 7 pm. The Sun sets', 'soon after, and then the', 'first stars come out.']);
-  board(81.8, 86.9, -Math.PI / 2 - 0.35, 'Star hill: red light', ['Eyes need up to half an hour', 'to get used to the dark.', 'Dim red light keeps them so.', 'White light undoes it.']);
+  board(72.9, 86.6, -0.75 + Math.PI, 'Open at night', ['The stations at the camp', 'open at 7 pm. The Sun sets', 'soon after, and then the', 'first stars come out.']);
+  board(81.8, 102.9, -Math.PI / 2 - 0.35, 'Star hill: red light', ['Eyes need up to half an hour', 'to get used to the dark.', 'Dim red light keeps them so.', 'White light undoes it.']);
 
   /* ---- challenge posts ---- */
   for (const p of Object.values(POSTS)) if (games.includes(p.id)) hallChallengePost(near.paint, colliders, p);
@@ -442,7 +443,7 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
   const rock = rockFace(b);
 
   const tents = buildTents(b, colliders, pools);
-  lamps.push({ position: [48.4, 1.6, 73.6], colour: 0xffb060, intensity: 9, distance: 11 }, { position: [47.6, 1.6, 85.4], colour: 0xffb060, intensity: 9, distance: 11 });
+  lamps.push({ position: [48.4, 1.6, 89.6], colour: 0xffb060, intensity: 9, distance: 11 }, { position: [47.6, 1.6, 101.4], colour: 0xffb060, intensity: 9, distance: 11 });
   return {
     lamps,
     pools,

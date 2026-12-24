@@ -1,4 +1,4 @@
-// Everything that grows: the boundary hedge, rain trees, palms, small flowering trees, planters, flower beds,
+// Everything that grows: hedges, drifts of low flowers, rain trees, palms, small flowering trees, planters, flower beds,
 // the lawn's grass tufts and the far tree line.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place } from '../../../core/geo';
@@ -56,53 +56,40 @@ function run(k: Kit, to: Batch, x0: number, z0: number, x1: number, z1: number, 
   });
 }
 
-/** the opening the students come in by, in the campus's south-east corner */
-const IN = { minZ: 30.4, maxZ: 34 };
-
-function hedges(k: Kit): void {
-  const e = 0.6; // hedge centre line, just outside the walkable edge
-  const bd = L.building;
-  // north, either side of the building, with an opening each side for the path to the north concourse and short returns beside it
-  const [ow, oe] = L.north.openings;
-  hedge(k, B.minX - e, B.minZ - e, ow.from, B.minZ - e);
-  hedge(k, ow.to, B.minZ - e, bd.x - bd.width / 2 - 0.2, B.minZ - e);
-  hedge(k, bd.x + bd.width / 2 + 0.2, B.minZ - e, oe.from, B.minZ - e);
-  hedge(k, oe.to, B.minZ - e, B.maxX + e, B.minZ - e);
-  for (const o of L.north.openings) for (const x of [o.from, o.to]) hedge(k, x, B.minZ - e - 0.5, x, B.minZ + 1.4, 1.38, 1.0, true);
-  // east and west, with a gap where the path runs on to a hall and short returns either side of it
-  for (const s of [-1, 1]) {
-    const x = s * (B.maxX + e);
-    hedge(k, x, B.minZ - e, x, -2.65);
-    if (s < 0) hedge(k, x, 4.65, x, B.maxZ + e);
-    else hedge(k, x, 4.65, x, IN.minZ - 0.1);
-    for (const z of [-2.65, 4.65]) hedge(k, s * 36.6, z, x + s * 0.5, z, 1.38, 1.0, true);
-  }
-  // south
-  hedge(k, B.minX - e, B.maxZ + e, -3.65, B.maxZ + e);
-  hedge(k, 3.65, B.maxZ + e, B.maxX + e, B.maxZ + e);
-  for (const s of [-1, 1]) hedge(k, s * 3.65, s < 0 ? 32.6 : 33.9, s * 3.65, B.maxZ + e + 0.5, 1.38, 1.0, true);
-
-  // tall unseen walls keep the player inside
-  const wall = (x: number, z: number, w: number, d: number) => k.colliders.push(boxCollider(x, 2, z, w, 4, d));
-  // (open where the paths run on to the halls; each hall closes its own ground)
-  for (const x of [B.minX - 0.5, B.maxX + 0.5]) {
-    wall(x, (B.minZ - 1 - 2.65) / 2, 1, -2.65 - (B.minZ - 1));
-    if (x < 0) wall(x, (4.65 + B.maxZ + 1) / 2, 1, B.maxZ + 1 - 4.65);
-    else {
-      wall(x, (4.65 + IN.minZ) / 2, 1, IN.minZ - 4.65);
-      wall(x, (IN.maxZ + B.maxZ + 1) / 2, 1, B.maxZ + 1 - IN.maxZ);
+/**
+ * A drift of low flowers and leaves along a line, ankle high. It shows where one part of the grounds ends and the next begins,
+ * and nothing stops at it: the student walks straight through.
+ */
+export function drift(k: Kit, x0: number, z0: number, x1: number, z1: number, w = 0.9): void {
+  const R = k.rnd;
+  const len = Math.hypot(x1 - x0, z1 - z0);
+  const [ux, uz] = [(x1 - x0) / len, (z1 - z0) / len];
+  for (let at = 0.2; at < len - 0.1; at += 0.4) {
+    // (thicker in some places than in others, with a gap here and there)
+    const thick = k.noise((x0 + ux * at) * 0.18 + 31, (z0 + uz * at) * 0.18 + 7, 2);
+    const n = Math.floor(thick * 5.4 + R() * 0.8 - 0.6);
+    for (let j = 0; j < n; j++) {
+      const off = (R() - 0.5) * w * (0.6 + thick);
+      const x = x0 + ux * (at + R() * 0.4) - uz * off;
+      const z = z0 + uz * (at + R() * 0.4) + ux * off;
+      if (R() < 0.45) {
+        const sc = 0.3 + R() * 0.22;
+        const m = new THREE.Matrix4().compose(new THREE.Vector3(x, 0.1 + R() * 0.08, z), _q.setFromEuler(_e.set(R() * TAU, R() * TAU, R() * TAU)), _s.set(sc, sc, sc));
+        const t = 0.8 + R() * 0.4;
+        k.cards.push({ m, c: new THREE.Color(t * 0.95, t, t * 0.8), n: new THREE.Vector3((R() - 0.5) * 0.6, 1, (R() - 0.5) * 0.6).normalize() });
+      } else flower(k, x, 0.16 + R() * 0.14, z, 0.13, BLOSSOM[Math.floor(clamp(k.noise(x * 0.12, z * 0.12 + 5, 2) * 5.2 - 0.6, 0, 3.99))]);
     }
   }
-  for (const s of [-1, 1]) wall(s * (3.65 + B.maxX + 1) / 2, B.maxZ + 0.5, B.maxX + 1 - 3.65, 1);
-  // north: from each corner to the opening, and from the opening to the building
-  for (const o of L.north.openings) {
-    const s = Math.sign(o.x);
-    const outer = s * (B.maxX + 1);
-    const far = s < 0 ? o.from : o.to;
-    const near = s < 0 ? o.to : o.from;
-    const end = bd.x + s * (bd.width / 2);
-    wall((outer + far) / 2, B.minZ - 0.5, Math.abs(outer - far), 1);
-    wall((near + end) / 2, B.minZ - 0.5, Math.abs(near - end), 1);
+}
+
+/** Drifts along the campus's sides, open where the paths run on. */
+function borders(k: Kit): void {
+  const e = 0.6; // just off the campus's own ground
+  for (const s of [-1, 1]) {
+    const x = s * (B.maxX + e);
+    drift(k, x, B.minZ + 1, x, L.promenade.minZ - 1.2);
+    drift(k, x, L.promenade.maxZ + 1.2, x, s < 0 ? B.maxZ : L.southWalk.minZ - 0.8);
+    drift(k, s * (L.mainPath.maxX + 1.4), B.maxZ + e, s * (B.maxX - 0.5), B.maxZ + e);
   }
 }
 
@@ -382,23 +369,42 @@ function beds(k: Kit): void {
   }
 }
 
+/** Beds of flowers beside the broad walk north, either side of the feet of the arch. */
+function walkBeds(k: Kit): void {
+  const R = k.rnd;
+  for (const s of [-1, 1])
+    for (const [z0, z1] of [[-31.2, -27.4], [-23.8, -20.4]]) {
+      const [x0, x1] = s < 0 ? [-8.9, -6.5] : [6.5, 8.9];
+      const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0);
+      k.stone.add(place(g.rotateX(-Math.PI / 2), (x0 + x1) / 2, 0.02, (z0 + z1) / 2), 0x43352a);
+      for (const z of [z0, z1]) k.steel.box(x1 - x0, 0.07, 0.02, (x0 + x1) / 2, 0.035, z, 0x3a3f46);
+      for (const x of [x0, x1]) k.steel.box(0.02, 0.07, z1 - z0, x, 0.035, (z0 + z1) / 2, 0x3a3f46);
+      for (let i = 0; i < 90; i++) {
+        const [x, z] = [x0 + 0.15 + R() * (x1 - x0 - 0.3), z0 + 0.15 + R() * (z1 - z0 - 0.3)];
+        if (R() < 0.45) {
+          const sc = 0.42 + R() * 0.25;
+          const m = new THREE.Matrix4().compose(new THREE.Vector3(x, 0.16 + R() * 0.12, z), _q.setFromEuler(_e.set(R() * TAU, R() * TAU, R() * TAU)), _s.set(sc, sc, sc));
+          const t = 0.8 + R() * 0.4;
+          k.cards.push({ m, c: new THREE.Color(t * 0.95, t, t * 0.8), n: new THREE.Vector3((R() - 0.5) * 0.6, 1, (R() - 0.5) * 0.6).normalize() });
+        } else flower(k, x, 0.3 + R() * 0.16, z, 0.15, BLOSSOM[Math.floor(clamp(k.noise(x * 0.4, z * 0.4 + 5, 2) * 5.2 - 0.6, 0, 3.99))]);
+      }
+    }
+}
+
 /* ------------------------------------------------------------------ grass */
 
 /** True where the lawn is open: not paved, built on, planted or someone else's area. */
 function lawn(x: number, z: number): boolean {
-  if (inRect(L.plaza, x, z, 0.15) || inRect(L.promenade, x, z, 0.15) || x < -39.4 || x > 52 || z > 48) return false;
+  if (!inRect(B, x, z, 1.4) && !inRect(L.court, x, z, 0) && !inRect(L.green, x, z, 0)) return false;
+  for (const r of [L.plaza, L.northWalk, L.promenade, L.courtPath, L.southWalk, L.courtWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), ...L.north.paths, L.north.concourse]) if (inRect(r, x, z, 0.15)) return false;
   if (Math.abs(x) < L.mainPath.maxX + 0.15 && z > 0) return false;
-  // the two paths north to the concourse (which is the hall check's business, like the avenue)
-  if (L.north.paths.some((r) => inRect(r, x, z, 0.15))) return false;
-  if (inRect(L.courtPath, x, z, 0.15) || inRect(L.southWalk, x, z, 0.15)) return false;
-  // the promenade runs on through the hedge to the hangar and the dock
+  // the promenade runs on to the hangar and the dock
   if (z > L.promenade.minZ - 0.15 && z < L.promenade.maxZ + 0.15 && Math.abs(x) < 39.5) return false;
   if (x > L.garden.maxX - 0.2 && x < L.playground.minX + 0.2 && Math.abs(z - L.linkZ) < 1.35) return false;
   if (inRect(L.garden, x, z, 0.5) || inRect(L.playground, x, z, 0.5)) return false;
-  if (Math.abs(x - L.building.x) < L.building.width / 2 + 0.6 && z < L.building.front + 0.2) return false;
+  if (Math.abs(x - L.building.x) < L.building.width / 2 + 0.6 && Math.abs(z - (L.building.front - L.building.depth / 2)) < L.building.depth / 2 + 0.6) return false;
   if (Math.abs(x) > 5.4 && Math.abs(x) < 27.6 && z > 3.3 && z < 5.2) return false; // flower beds
-  // under the hedges and across the gateway aprons
-  if ((Math.abs(x) > B.maxX + 0.1 && Math.abs(x) < B.maxX + 1.1) || (z > B.maxZ + 0.1 && z < B.maxZ + 1.1) || (z < B.minZ - 0.1 && z > B.minZ - 1.1)) return false;
+  if (Math.abs(x) > 6 && Math.abs(x) < 9.4 && z > -31.4 && z < -20.4) return false; // the beds along the north walk
   return !onHallGround(x, z, 0.3);
 }
 
@@ -406,16 +412,16 @@ function grass(k: Kit): void {
   const R = k.rnd;
   const c = new THREE.Color();
   const STEP = 0.4;
-  for (let z = -33; z < 47; z += STEP)
-    for (let x = -39.4; x < 52; x += STEP) {
+  for (let z = B.minZ; z < L.court.maxZ; z += STEP)
+    for (let x = B.minX - 1.4; x < L.green.maxX; x += STEP) {
       const px = x + (R() - 0.5) * STEP;
       const pz = z + (R() - 0.5) * STEP;
       if (!lawn(px, pz)) continue;
-      const out = Math.max(B.minX - px, 0, px - B.maxX, B.minZ - pz, pz - B.maxZ);
-      if (out > 1 && R() > 0.34) continue;
-      if (pz < B.minZ - 1 && R() > 0.4) continue;
+      // (thinner away from the middle of the campus: on the lawns by the concourse and round the main building)
+      const out = px > B.maxX + 2 || pz < -19;
+      if (out && R() > 0.4) continue;
       const tall = k.noise(px * 0.3, pz * 0.3, 2);
-      const s = (0.85 + R() * 0.55) * (out > 1 ? 1.7 : 1) * (0.85 + tall * 0.5);
+      const s = (0.85 + R() * 0.55) * (out ? 1.5 : 1) * (0.85 + tall * 0.5);
       const m = new THREE.Matrix4().compose(new THREE.Vector3(px, k.heightAt(px, pz) - 0.01, pz), _q.setFromEuler(_e.set((R() - 0.5) * 0.2, R() * TAU, (R() - 0.5) * 0.2)), _s.set(s * 1.1, s, s * 1.1));
       tintAt(k, px, pz, c).multiplyScalar(0.9 + R() * 0.3);
       k.grass.push({ m, c: c.clone() });
@@ -450,12 +456,12 @@ export function tuftGeometry(): THREE.BufferGeometry {
 
 export function buildPlants(k: Kit): void {
   const R = k.rnd;
-  hedges(k);
+  borders(k);
 
   // rain trees shade the lawns; none stands over the garden or the playground
-  for (const [x, z, s] of [[-31, -10.5, 1], [31.5, -10, 1.05], [-33.4, 14, 0.9], [33.5, 27.4, 1], [-11, 31, 0.9], [14.5, 28, 0.92], [34.5, -14, 0.8]] as const) rainTree(k, x, z, s);
+  for (const [x, z, s] of [[-31, -10.5, 1], [31.5, -10, 1.05], [-33.4, 14, 0.9], [33.5, 27.4, 1], [-11, 31, 0.9], [14.5, 28, 0.92], [34.5, -14, 0.8], [87.5, 38.4, 0.86], [105.5, 37.6, 0.9]] as const) rainTree(k, x, z, s);
 
-  // palms line the main path and frame the entrance and the side gateways
+  // palms line the main path and stand at the corners of the square and by the ways to the hangar and the dock
   // (they lean in over the path, so their crowns stay clear of the garden and the playground)
   for (const z of [7.2, 11.4, 18.8, 23, 27.6]) for (const s of [-1, 1]) palm(k, s * 3.0, z + (R() - 0.5) * 0.5, 7.6 + R() * 1.6, true, s > 0 ? Math.PI : 0, 0.8);
   for (const s of [-1, 1]) {
@@ -465,10 +471,11 @@ export function buildPlants(k: Kit): void {
   }
 
   // small flowering trees along the promenade lawns
-  ([[-17.5, -3.6, 0], [-29, -4.2, 1], [17.5, -3.6, 3], [18.2, -9.6, 0], [-17.8, -9.8, 2], [-16, -15.5, 3], [17, -15.8, 1]] as const).forEach(([x, z, b]) => flowerTree(k, x, z, 0, 0.95 + R() * 0.25, BLOSSOM[b]));
+  ([[-17.5, -3.6, 0], [-29, -4.2, 1], [17.5, -3.6, 3], [18.2, -9.6, 0], [-17.8, -9.8, 2], [-16, -15.5, 3], [17, -15.8, 1], [96.6, 42.6, 3], [80.2, 41.6, 0], [111, 44.4, 1]] as const).forEach(([x, z, b]) => flowerTree(k, x, z, 0, 0.95 + R() * 0.25, BLOSSOM[b]));
 
   planters(k);
   beds(k);
+  walkBeds(k);
   grass(k);
 
   // the far tree line: simple crowns on the rising ground, thinning towards the sea and the hangar

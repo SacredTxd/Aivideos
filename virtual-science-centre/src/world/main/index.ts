@@ -1,10 +1,10 @@
-// The main building between the forecourt and the concourse: one tall room under a glass dome. The student walks in
-// from the forecourt and straight out at the back, past the giant pendulum. The west wing keeps what they have earned
+// The main building between the arrival plaza and the grounds: one tall room under a glass dome. The student walks in
+// from the plaza and straight out at the back, past the giant pendulum. The west wing keeps what they have earned
 // (the hall of honours) and the changing mirror; the east wing has the directory, a model of the grounds and the
 // leaderboard; six scientists look down from the north wall.
 //
 // How it is drawn:
-//   shell     the walls, the glass, the dome, the floor and the ceiling: seen from the whole campus.
+//   shell     the walls, the glass, the dome, the floor and the ceiling: seen from the plaza and the campus.
 //   interior  everything in the room. From outside the panes are mirrors, so it shows only through the two doorways.
 import * as THREE from 'three';
 import type { Host, Quality, ViewInfo, Zone } from '../../core/types';
@@ -18,7 +18,7 @@ import { buildDirectory } from './directory';
 import { buildShell } from './front';
 import { buildHonours, makeHonours } from './honours';
 import { buildInside } from './inside';
-import { ANCHORS, AREA, BOARDS, DIRECTORY, DOOR, ENTRANCE, GLASS, HOST, INNER, MEDALS, MIRROR, MODEL, NAME, OUTER, PORTRAITS } from './layout';
+import { ANCHORS, AREA, BOARDS, DIRECTORY, DOME, DOOR, ENTRANCE, GLASS, HOST, INNER, MEDALS, MID, MIRROR, MODEL, NAME, OUTER, PORTRAITS } from './layout';
 import { buildMirrorCorner, makeMirror } from './mirror';
 import { buildPortraits, SITTERS } from './portraits';
 
@@ -67,7 +67,7 @@ export function buildMainHall(h: HallCtx): Zone {
   const smooth = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 });
   const clear = new THREE.MeshStandardMaterial({ color: 0xcfe4ea, transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.1, depthWrite: false });
   const polished = new THREE.MeshStandardMaterial({ map: terrazzo(), vertexColors: true, roughness: 0.34, metalness: 0.02, envMapIntensity: 0.6 });
-  // the one-way panes and the dome mirror the campus by day; at night the light inside shows through them
+  // the one-way panes and the dome mirror the plaza by day; at night the light inside shows through them
   const glow = h.mats.glass.clone();
   glow.emissive.set(0xffc27a);
   glow.emissiveMap = null;
@@ -161,10 +161,12 @@ export function buildMainHall(h: HallCtx): Zone {
       return wing ? 5 : undefined;
     },
     entrance: ENTRANCE,
+    // outside, over the front doors
+    nameAt: { x: MID, y: DOOR.height + 0.5, z: OUTER.maxZ + 1 },
     rigs: placed.rigs,
     shots: placed.shots,
     // the lamps under the canopy and over the back door light the ground before them at night
-    posts: [V(0, 4.3, OUTER.maxZ + 1.4), V(0, DOOR.height + 0.3, OUTER.minZ - 2)],
+    posts: [V(MID, 4.3, OUTER.maxZ + 1.4), V(MID, DOOR.height + 0.3, OUTER.minZ - 2)],
     npcs: [
       {
         id: HOST.id,
@@ -241,9 +243,9 @@ export function buildMainHall(h: HallCtx): Zone {
         fillGround: 0xb0a898,
         exposure: 1.0,
         lamps: [
-          { position: [0, 7.0, -25], colour: 0xfff0d6, intensity: 34, distance: 20 },
-          { position: [-10.9, 5.6, -25.2], colour: 0xffe9c8, intensity: 30, distance: 16 },
-          { position: [10.9, 5.6, -25.2], colour: 0xffe9c8, intensity: 30, distance: 16 },
+          { position: [MID, 7.0, DOME.z], colour: 0xfff0d6, intensity: 34, distance: 20 },
+          { position: [MID - 10.9, 5.6, DOME.z - 0.2], colour: 0xffe9c8, intensity: 30, distance: 16 },
+          { position: [MID + 10.9, 5.6, DOME.z - 0.2], colour: 0xffe9c8, intensity: 30, distance: 16 },
         ],
       };
     },
@@ -255,7 +257,7 @@ export function buildMainHall(h: HallCtx): Zone {
       // the faint panes are for whoever looks out: from outside the one-way glass is all there is
       if (panes) panes.visible = interior.visible && indoors(view.camera.position);
       if (!interior.visible) return;
-      wing = Math.abs(view.camera.position.x) > (wing ? 7 : 8);
+      wing = Math.abs(view.camera.position.x - MID) > (wing ? 7 : 8);
       // the medals and the mirror hang round the corner from both doors, so nobody outside can see them, and the
       // loose leaves on the clipped bushes are too small to be missed from there
       const p = view.player;

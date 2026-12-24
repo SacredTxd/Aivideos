@@ -1,5 +1,5 @@
-// The sky dome of the centre stands over the middle of the campus and is 520 m across its half. The star hill is 128 m
-// from there, which would shift the stars it sees by up to 14 degrees and stretch the constellations. In the camp the
+// The sky dome of the centre stands over the middle of the campus and is 520 m across its half. The star hill is 139 m
+// from there, which would shift the stars it sees by up to 15 degrees and stretch the constellations. In the camp the
 // dome is therefore carried along with the eye, so that every star stands where the telescope's numbers say. On the
 // way in and out it slides over, slowly enough not to be noticed.
 import type * as THREE from 'three';

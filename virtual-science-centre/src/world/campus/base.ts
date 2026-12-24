@@ -1,9 +1,10 @@
-// Campus base in the stylised realism look: sky and light, the lawn and what lies beyond it, the forecourt
-// and paths, the entrance building, hedges, trees, grass, street furniture and a
+// Campus base in the stylised realism look: sky and light, the lawn and what lies beyond it, the square
+// and paths, the arch over the way north, trees, flowers, grass, street furniture and a
 // little wildlife. Pieces that share a material are merged, so the whole base is about twenty draw calls.
 import * as THREE from 'three';
 import { rng } from '../../core/math';
 import type { Ctx, Quality, WorldPart } from '../../core/types';
+import { buildArch } from './base/arch';
 import { BOARD_PICTURE, buildBoard, drawBoard } from './base/board';
 import { buildTotem } from './base/totem';
 import { buildFurniture } from './base/furniture';
@@ -15,7 +16,9 @@ import type { Materials } from './base/materials';
 import { buildPlants, frondGeometry, tuftGeometry } from './base/plants';
 import { SignAtlas, drawBand, drawFinger, drawMap, type Patch } from './base/signs';
 import { buildSky, type Sky } from './base/sky';
+import { Plates } from '../hall';
 import { Lid, type LidPiece } from '../lid';
+import { glowAtNight } from '../night';
 import { tiled } from '../tiles';
 import { buildMedicineHall, buildMedicineRoof, roofShade } from '../tcm/building';
 import { HALL as TCM } from '../tcm/layout';
@@ -51,7 +54,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
     ['main', 'Main building'],
   ];
   names.forEach(([key, text], i) => (labels[key] = atlas.patch(1040 + (i % 2) * 500, 870 + Math.floor(i / 2) * 100, 496, 93, drawFinger(text))));
-  // the way north: finger labels and the name band of each gateway, in the free band under the building's lettering
+  // the way north: finger labels and the name band of each gateway, in the free band above the maps
   const more: [string, string][] = [['campus', 'Campus'], ['concourse', 'North concourse'], ...NORTH_PARTS.map((g): [string, string] => [g.id, g.short]), ['tcm', 'Chinese medicine']];
   more.forEach(([key, text], i) => (labels[key] = atlas.patch(10 + (i % 4) * 508, 500 + Math.floor(i / 4) * 100, 496, 93, drawFinger(text))));
   // the places south of the promenade, in the band along the top
@@ -100,6 +103,16 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   buildFurniture(k, labels);
   buildNorth(k, labels, bands);
   buildBoard(k, board);
+  const name = new Plates('arch-letters', 2048);
+  buildArch(k, name);
+  const letters = name.build();
+  if (letters) {
+    const m = letters.material as THREE.MeshStandardMaterial;
+    m.emissive.set(0xfff2d0);
+    m.emissiveMap = m.map;
+    glowAtNight(m, 0, 1.5);
+    object.add(letters);
+  }
   // the Chinese medicine hall stands on the campus's own lawn, so its building is drawn with the campus
   buildMedicineHall(k);
   // its roof goes in last of all, so that it can be left out of the drawing on its own

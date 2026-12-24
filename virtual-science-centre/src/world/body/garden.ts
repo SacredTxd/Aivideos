@@ -1,4 +1,4 @@
-// The ground round the giant: a paved plaza before the face, a path right round the body, lawns, hedges and flower
+// The ground round the giant: a paved plaza before the face, a path right round the body, lawns, a hedge on the outer sides and flower
 // beds, lamp-posts, and the pieces on the body's outside that show what lies under the skin at the stations there.
 import * as THREE from 'three';
 import { Batch } from '../campus/base/kit';
@@ -7,6 +7,7 @@ import { bloom, shrub, sprig, type Green } from '../gate/green';
 import { lampPost, type Batches, type HallCtx } from '../hall';
 import { ANCHORS, AREA, CHALLENGE, east, MIDDLE, north, NUCLEUS } from './layout';
 import { limb as branch, type Mesher } from './mesher';
+import { LAYOUT } from '../campus/layout';
 import { headAt, HEAD, smoothed, trunkAt, underSkin, type Knot } from './rooms';
 
 /** half the width of the path */
@@ -97,9 +98,12 @@ export function buildGarden(h: HallCtx, out: Batches, green: Green, colliders: T
   // and from the path into the nucleus
   strip([[15.2, 94.6], [15.4, 97.6]], 1.5, 0.03);
 
-  /* ---- hedges on the two long sides and the far one, open to the concourse in the south ---- */
-  hedge(k, A.minX + 0.35, A.minZ + 0.2, A.minX + 0.35, A.maxZ - 0.2, 1.7, 0.7, true, true);
-  hedge(k, A.maxX - 0.35, A.minZ + 0.2, A.maxX - 0.35, A.maxZ - 0.2, 1.7, 0.7, true, true);
+  /* ---- hedges along the water in the west and on the museum's edge in the north; open to the concourse and to the works next door ---- */
+  // (with an opening where the footbridge from the mangrove boardwalk comes ashore)
+  const bridge = LAYOUT.shortcuts.bridge;
+  hedge(k, A.minX + 0.35, A.minZ + 0.2, A.minX + 0.35, bridge.minZ - 0.1, 1.7, 0.7, true, true);
+  hedge(k, A.minX + 0.35, bridge.maxZ + 0.1, A.minX + 0.35, A.maxZ - 0.2, 1.7, 0.7, true, true);
+  out.pavers.add(flat(bridge.maxX + 56.8, bridge.maxZ - bridge.minZ, (bridge.maxX - 56.8) / 2, (bridge.minZ + bridge.maxZ) / 2, 0.022), PAVE);
   hedge(k, A.minX + 0.4, A.minZ + 0.05, A.maxX - 0.4, A.minZ + 0.05, 1.7, 0.3, true, true);
 
   /* ---- shrubs and flowers in the lawns, thickest in the corners by the head ---- */
