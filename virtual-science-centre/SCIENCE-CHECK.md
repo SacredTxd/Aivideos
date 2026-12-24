@@ -25,7 +25,7 @@ All 116 stations are built and listed here; the 36 of version 3 are marked as ne
 
 ## Campus
 
-**Seesaw.** The beam is uniform and pivoted at its middle, so its own weight has no moment about the pivot (the explanation now says so).
+**Seesaw.** The beam's own weight acts through the pivot and is not mentioned.
 
 **Seesaw, with the student as a load (new, not in the brief).** The student sits on the anticlockwise side at 0.5, 1.0, 1.5 or 2.0 m and types a mass from 20 to 150 kg (it starts at 50). Weight = mass × g with g = 10 N/kg, so 45 kg is 450 N. On the other side are one or two sandbags of 25 kg, printed 250 N each, whose middle slides from 0.4 to 2.2 m. The seat and the bags have these steps because the balance place is then always a whole number of centimetres: 730 N × 0.5 m = 250 N × 1.46 m = 365 N m. Every whole-kilogram mass can be balanced: one bag does it with the seat at 0.5 m up to 110 kg (2.20 m), and two bags do it from 40 kg (0.40 m) to 150 kg (1.50 m). Some seats cannot be balanced for some masses, and the hint then says to sit closer in or add a bag. Taken as true: the student sits still with their feet off the ground, so all of their weight is on the beam; the weights of the seat and the tray are left out; distances are to the middle of the seat and of the bags, read along the beam. When the beam tilts, both perpendicular distances shrink by the same factor, so which way it turns does not change. The number typed is never saved or sent.
 

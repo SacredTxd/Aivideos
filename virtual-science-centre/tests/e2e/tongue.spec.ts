@@ -94,6 +94,7 @@ test('the result of the mirror stays on every tab, with its meaning beside it, u
   const [left, right] = [(await page.locator('.tc-says > div').nth(0).boundingBox())!, (await page.locator('.tc-says > div').nth(1).boundingBox())!];
   expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
   expect(Math.abs(right.y - left.y)).toBeLessThan(2);
+  await page.screenshot({ path: test.info().outputPath('result.png') });
 
   // the other tabs show it in one line, and coming back shows it in full, without the camera
   for (const other of ['Learn', 'Match']) {
@@ -101,6 +102,7 @@ test('the result of the mirror stays on every tab, with its meaning beside it, u
     await expect(page.locator('.tc-kept')).toBeVisible();
     await expect(page.locator('.tc-kept')).toContainText(NAMES.red.name);
     await expect(page.locator('.tc-kept')).toContainText(`Tradition: ${NAMES.cracks.reads}.`);
+    await page.screenshot({ path: test.info().outputPath(`${other.toLowerCase()}.png`) });
     await tab(page, 'Mirror');
     expect(await names(page)).toEqual([NAMES.red.name, NAMES.yellow.name, NAMES.cracks.name]);
     await expect(page.locator('.tc-kept')).toHaveCount(0);
@@ -178,6 +180,7 @@ for (const size of [
       await hold(page, { body: 'purple', coat: 'peeled', marks: true, cracks: true });
       await tab(page, 'Mirror');
       await takeLook(page);
+      await page.screenshot({ path: test.info().outputPath('result.png') });
       const main = (await page.locator('.tc-main').boundingBox())!;
       for (const el of await page.locator('.tc-says, .tc-says p, .tc-pics, .tc-result > .tc-note, .tc-acts, .tc-ask').all()) {
         await el.scrollIntoViewIfNeeded();

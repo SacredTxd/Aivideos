@@ -56,8 +56,8 @@ export const campusStations: Station[] = [
     explain: [
       'The moment of a force is its turning effect. Moment of a force = force × perpendicular distance from the pivot. Its unit is the newton metre (N m).',
       'The 150 N crate is 2.0 m from the pivot, so its clockwise moment is 150 N × 2.0 m = 300 N m.',
-      'The beam balances when the total clockwise moment equals the total anticlockwise moment about the pivot. This is the principle of moments. The beam is uniform and pivoted at its middle, so its own weight acts at the pivot and has no moment about it.',
-      'At 1.0 m the 300 N crate has an anticlockwise moment of 300 N × 1.0 m = 300 N m. A light load balances a heavy one by being further from the pivot. The same goes for you: the closer you sit to the pivot, the smaller the load that balances you.',
+      'The beam balances when the total clockwise moment equals the total anticlockwise moment about the pivot. This is the principle of moments.',
+      'At 1.0 m the 300 N crate has an anticlockwise moment of 300 N × 1.0 m = 300 N m. A light load balances a heavy one by being further from the pivot. The same goes for you: the closer you sit to the pivot, the smaller the load that balances you from the same place.',
     ],
     diagram: 'seesaw-moments.svg',
     checks: [

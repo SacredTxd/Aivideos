@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version
+## Version 3, second round (3.1.0, 24 December 2026)
 
 - One numbering for the sixteen places, kept in `src/world/campus/order.ts`: the Arrival plaza is 1 and the main building 2. The map, the plans on the boards and the banners in the main building all take their numbers from it.
 - The main building stands straight ahead of the tram stop, at the end of an avenue of flags. Its back doors open on a court and a walk to the campus; where it used to stand, a broad walk leads north from the centre square to the concourse. The hotel and the camp lie beside the plaza as before.
@@ -8,6 +8,9 @@
 - Three short ways between neighbours: a tunnel from the plaza's side into the launch pad, a side door in the hangar, and a footbridge from the mangrove boardwalk to the Body hall. The low fences that are left at the rides can be jumped over.
 - The map of the whole museum is larger, with a number on every part and the names beside it as a list to choose from.
 - The names that float over places and stations are left out while a building or a wall stands in front of them (`shutOff` in `src/world/sight.ts`).
+- Seesaw: the student can sit on the beam and be one of the loads. They type their mass, the station works out the weight (mass × 10 N/kg), and they move themselves and one or two 250 N sandbags by hand until the beam is level. The number stays in the station: it is not saved, sent or shown to others.
+- Tongue mirror: the result stays when the student looks at another tab, and the meaning of each finding, in the tradition and to doctors, stands beside it. It is wiped when the page closes.
+- No more words that are cut off, pressed together or run into each other on boards, signs and screens, starting with the pond's food chain. `dev/board-text-check.mjs` looks at every painted text in the museum and lists the faults.
 
 ## Version 3 (3.0.0, 24 December 2026)
 
