@@ -9,6 +9,7 @@ import { minigames as RULES } from '../../game/halls/beach';
 import { Batch } from '../campus/base/kit';
 import type { BreezeRig } from '../exhibits/beach/beach-breeze';
 import { addBatches, makeBatches, placeExhibits, type HallCtx } from '../hall';
+import { daylight, makeDaylight } from '../daylight';
 import { buildNightLights, NearLamps } from '../lamplight';
 import { NIGHT } from '../night';
 import { BREEZE, setBreeze } from './breeze';
@@ -16,7 +17,7 @@ import { buildChimes, CHIMES_RIG } from './chimes';
 import { buildCloth } from './cloth';
 import { buildFlames, FIRE_LEVEL, fireAt } from './fire';
 import { buildFireside } from './fireside';
-import { SHEETS, WADER } from './ground';
+import { DUSK, GLOW, SHEETS, WADER } from './ground';
 import { ANCHORS, AREA, CHOIR, ENTRANCE, FIRE, inSight, KEEPER, NAME, SEA, SINGER, STAGE, WALK } from './layout';
 import { buildBuoys, buildCrabs, buildSmoke, depthAt } from './life';
 import { buildPlants } from './plants';
@@ -50,7 +51,10 @@ export function buildBeach(h: HallCtx): Zone {
   const cloth = new Batch('beach-linen', linen);
   const things = buildThings(outer, near, cloth, colliders);
   const fireside = buildFireside(outer, near, colliders, games);
-  buildTrack(outer);
+  // (the track takes on the evening's glow like the sand it runs into, so it has a material of its own)
+  const trodden = h.mats.stone.clone();
+  const track = new Batch('beach-track', trodden, { uvScale: 2, cast: false });
+  buildTrack(track);
   const chimes = buildChimes(outer, near, colliders);
   const buoys = buildBuoys(ctx, near);
   const crabs = buildCrabs(ctx, near);
@@ -60,6 +64,7 @@ export function buildBeach(h: HallCtx): Zone {
   addBatches(near, interior);
   const canvas = cloth.build();
   if (canvas) shell.add(canvas);
+  shell.add(track.build()!);
   const rocks = buildRocks(h, colliders);
   const plants = buildPlants(h, colliders);
   shell.add(rocks.mesh, plants.tall, flags.object, buoys.mesh);
@@ -82,6 +87,7 @@ export function buildBeach(h: HallCtx): Zone {
   const sounds = new BeachSounds();
   let host: Host | null = null;
   let time = 0;
+  const light = makeDaylight();
   let first = true;
   const was = new THREE.Vector3();
   let wading = false;
@@ -152,6 +158,8 @@ export function buildBeach(h: HallCtx): Zone {
       if (clock) {
         FIRE_LEVEL.value = clock.minutes < 6 * 60 ? 1 : fireAt(clock.minutes);
         setBreeze(clock.minutes, first ? 0 : dt);
+        DUSK.value = daylight(clock.minutes, light).dusk;
+        trodden.color.setRGB(...(GLOW.map((v) => 1 + (v - 1) * DUSK.value) as [number, number, number]));
         first = false;
       }
       const p = view.player;
@@ -209,6 +217,7 @@ export function buildBeach(h: HallCtx): Zone {
       smoke.dispose();
       lights.dispose();
       linen.dispose();
+      trodden.dispose();
       noise.dispose();
       FIRE_LEVEL.value = 0;
       BREEZE.value = 0;

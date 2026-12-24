@@ -1,7 +1,7 @@
 // The beach walk: a broad track of trodden sand behind the launch pad's south bank, from the stargazers' camp to the beach.
 import * as THREE from 'three';
 import { smooth } from '../../core/math';
-import type { Batches } from '../hall';
+import type { Batch } from '../campus/base/kit';
 import { groundY, noise } from './terrain';
 
 /** where the track runs, from the sand of the beach to the camp's own paths */
@@ -26,7 +26,7 @@ export function offTrack(x: number, z: number): number {
   return best;
 }
 
-export function buildTrack(b: Batches): void {
+export function buildTrack(track: Batch): void {
   const curve = new THREE.CatmullRomCurve3(TRACK.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'catmullrom', 0.5);
   const n = Math.round(curve.getLength() / 0.5);
   // across the track: worn grass, the edge of the sand, and the trodden middle
@@ -55,7 +55,7 @@ export function buildTrack(b: Batches): void {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  b.stone.add(g, 0xffffff, 'box', (v, c) => {
+  track.add(g, 0xffffff, 'box', (v, c) => {
     // from the colour of the sand to that of the camp's paths
     c.copy(SAND).lerp(EARTH, smooth(-34, 40, v.x)).multiplyScalar(0.8 + noise(v.x * 0.6, v.z * 0.6, 2) * 0.4);
     // (the fringe lies lower than the sand)

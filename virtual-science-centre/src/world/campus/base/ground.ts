@@ -5,7 +5,7 @@ import { lerp, smooth } from '../../../core/math';
 import { LAYOUT } from '../layout';
 import { tiled } from '../../tiles';
 import { buildShore } from '../../beach/ground';
-import { SHAPED, sandAt, shaped, shoreX } from '../../beach/shore';
+import { LAP, SHAPED, sandAt, shaped, shoreX } from '../../beach/shore';
 import type { Kit } from './kit';
 import type { Materials } from './materials';
 
@@ -75,8 +75,8 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   const xs = [...outward(-112, -400).reverse(), ...even(-112, QUAY_X - 0.4, 7.8), ...even(QUAY_X - 0.05, 40, 3.6), ...even(40, 178, 7.3).slice(1), ...outward(178, 440)];
   const zs = [...outward(-183, -440).reverse(), ...even(-183, -40, 7.2), ...even(-40, 40, 3.6).slice(1), ...even(40, 128, 7.333).slice(1), ...even(128, 176, 6).slice(1), ...outward(176, 460)];
   // (and two close together along the land edges of the beach's sheet of sand, so that the terrain dips under it at once)
-  xs.push(SHAPED.maxX - 0.6, SHAPED.maxX);
-  zs.push(SHAPED.minZ, SHAPED.minZ + 0.6, SHAPED.maxZ - 0.6, SHAPED.maxZ);
+  xs.push(SHAPED.maxX - 0.6, SHAPED.maxX - LAP);
+  zs.push(SHAPED.minZ + LAP, SHAPED.minZ + 0.6, SHAPED.maxZ - 0.6, SHAPED.maxZ - LAP);
   for (const list of [xs, zs]) list.sort((a, b) => a - b);
   const NX = xs.length - 1;
   const NZ = zs.length - 1;
@@ -88,7 +88,7 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   // under the beach's own sheet of sand the terrain lies lower, wherever the cells round a corner are all covered
   const S = SHAPED;
   const under = (i: number, j: number): boolean =>
-    zs[j] > S.minZ && zs[j + 1] <= S.maxZ && xs[i] > S.minX && (xs[i] < QUAY_X || (zs[j - 1] >= S.minZ && xs[i + 1] <= S.maxX));
+    zs[j] > S.minZ + LAP && zs[j + 1] <= S.maxZ && xs[i] > S.minX && (xs[i] < QUAY_X || (zs[j - 1] >= S.minZ && xs[i + 1] <= S.maxX));
   zs.forEach((z, j) =>
     xs.forEach((x, i) => {
       pos.push(x, k.heightAt(x, z) - (under(i, j) ? 0.4 : 0), z);

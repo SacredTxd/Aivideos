@@ -43,6 +43,8 @@ const flatWay = (x: number, z: number): number => Math.max(smooth(3.4, 2, Math.h
 
 /** how far the sheet of sand that is drawn lies above the terrain it covers */
 export const SHEET = 0.016;
+/** the sheet of sand and the terrain overlap this far along the edges, in metres */
+export const LAP = 0.16;
 
 type Noise = (x: number, z: number, oct?: number) => number;
 

@@ -8,7 +8,7 @@ import { fbm, fieldTex, normalTex } from '../../core/textures';
 import type { Ctx } from '../../core/types';
 import type { Materials } from '../campus/base/materials';
 import { FIRE } from './layout';
-import { bareSand, sandAt, shoreX, SHAPED, SHEET } from './shore';
+import { bareSand, LAP, sandAt, shoreX, SHAPED, SHEET } from './shore';
 
 type Noise = (x: number, z: number, oct?: number) => number;
 const SEA_Y = -0.9;
@@ -39,6 +39,10 @@ const ASH = new THREE.Vector3(FIRE.x, FIRE.z, 2.5);
 /** where the student wades (x, z) and how much they stir up the water, 0 to 1 */
 export const WADER = { value: new THREE.Vector3(0, 0, 0) };
 
+/** 1 while the Sun is low, 0 by day and at night: the glow on the sand */
+export const DUSK = { value: 0 };
+/** what that glow makes of the colour of sand */
+export const GLOW = [1.36, 1.04, 0.76] as const;
 /** the two sheets, for the beach to put away while buildings and banks stand before them */
 export const SHEETS: THREE.Object3D[] = [];
 
@@ -66,8 +70,9 @@ export function buildShore(ctx: Ctx, mats: Materials, noise: Noise, heightAt: (x
   const place = new THREE.Vector4(S.minX, S.minZ, 1 / (S.maxX - S.minX), 1 / (S.maxZ - S.minZ));
 
   /* ---- the sheet ---- */
-  const xs = [...even(S.minX, -76, 3.2), ...even(-76, -55, 1.05).slice(1), ...even(-55, S.maxX, 2).slice(1)];
-  const zs = even(S.minZ, S.maxZ, 1.9);
+  // (in its last few centimetres on land it dips under the terrain, so that nobody sees through between the two)
+  const xs = [...even(S.minX, -76, 3.2), ...even(-76, -55, 1.05).slice(1), ...even(-55, S.maxX - LAP, 2).slice(1), S.maxX];
+  const zs = [S.minZ, ...even(S.minZ + LAP, S.maxZ - LAP, 1.9), S.maxZ];
   const pos: number[] = [];
   const uv: number[] = [];
   const col: number[] = [];
@@ -76,7 +81,7 @@ export function buildShore(ctx: Ctx, mats: Materials, noise: Noise, heightAt: (x
   const c = new THREE.Color();
   for (const z of zs)
     for (const x of xs) {
-      pos.push(x, heightAt(x, z) + SHEET, z);
+      pos.push(x, heightAt(x, z) + (x === S.maxX || z === S.minZ || z === S.maxZ ? -0.03 : SHEET), z);
       uv.push(x / 5, z / 5);
       tint(x, z, c);
       col.push(c.r, c.g, c.b);
@@ -121,13 +126,13 @@ export function buildShore(ctx: Ctx, mats: Materials, noise: Noise, heightAt: (x
   const lawn = mats.terrain;
   const material = new THREE.MeshStandardMaterial({ map: lawn.map, normalMap: lawn.normalMap, roughness: lawn.roughness, vertexColors: true });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uSea: sea, sandMap: { value: sandMap }, rippleMap: { value: rippleMap }, troddenMap: { value: troddenMap }, uAsh: { value: ASH }, bareMap: { value: bareMap }, uBare: { value: place } });
+    Object.assign(shader.uniforms, { uSea: sea, sandMap: { value: sandMap }, rippleMap: { value: rippleMap }, troddenMap: { value: troddenMap }, uAsh: { value: ASH }, uGlow: DUSK, bareMap: { value: bareMap }, uBare: { value: place } });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aShore; varying float vShore; varying vec2 vPlace;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShore = aShore; vPlace = position.xz;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying float vShore; varying vec2 vPlace; uniform sampler2D bareMap; uniform vec4 uBare; uniform sampler2D sandMap; uniform sampler2D rippleMap; uniform sampler2D troddenMap; uniform vec3 uAsh;
+        varying float vShore; varying vec2 vPlace; uniform sampler2D bareMap; uniform vec4 uBare; uniform sampler2D sandMap; uniform sampler2D rippleMap; uniform sampler2D troddenMap; uniform vec3 uAsh; uniform float uGlow;
         ${SWASH}
         float sandBare; float sandWet; float sandFilm;`)
       .replace('#include <map_fragment>', `
@@ -156,6 +161,8 @@ export function buildShore(ctx: Ctx, mats: Materials, noise: Noise, heightAt: (x
         vec3 damp = dry * vec3(0.56, 0.52, 0.48);
         vec3 sandy = mix(dry, damp, sandWet);
         sandy *= 1.0 - 0.16 * sandFilm;
+        // pale sand takes on the colour of the evening sky, more than the sky's soft light alone would show
+        sandy *= mix(vec3(1.0), vec3(${GLOW.map((v) => v.toFixed(2)).join(', ')}), uGlow);
         vec3 grassy = lawnTexel.rgb * vColor.rgb;
         diffuseColor.rgb *= mix(grassy, sandy, sandBare);`)
       .replace('#include <color_fragment>', '')
