@@ -65,14 +65,14 @@ export const INSIDE: Sign[] = [
   { b: 0, v: 100.35, yaw: S, up: 3.62, title: 'Anus', text: 'Faeces leave the body here. This is egestion.', colour: FOOD, w: 2.3, h: 0.86, hung: true, back: { title: 'Way out', text: 'The way in is at the mouth, at the other end.', colour: ROSE } },
   /* way 1, the air */
   // (straight ahead in the windpipe, and clear of the oesophagus, whose base rises beside it from b = -0.05)
-  { b: -2.0, v: 67.6, yaw: S, up: OVER, title: '←  Bronchi  →', text: 'The windpipe splits into two bronchi, one for each lung.', colour: AIR, w: 2.0 },
+  { b: -2.0, v: 67.6, yaw: S, up: OVER, title: '←  Bronchi  →', text: 'The windpipe splits into two bronchi, one for each lung.', colour: AIR, w: 2.0, back: null },
   { b: -11.75, v: 67.6, yaw: E, up: OVER, title: 'Bronchioles', text: 'Fine branches of the bronchi. They end in air sacs, the alveoli.', colour: AIR },
   { b: -10.75, v: 75.95, yaw: 0.6, up: OVER, title: 'Alveoli (air sacs)', text: 'Oxygen diffuses into the blood here, and carbon dioxide diffuses out.', colour: AIR, w: 2.5 },
   /* way 2, the heart */
   { b: 10.35, v: 69.05, yaw: S, title: '←  Pulmonary vein', text: 'Carries oxygenated blood from the lung to the left atrium.', colour: BLOOD, back: { title: 'Pulmonary vein  →', text: 'Carries oxygenated blood from the lung to the left atrium.' } },
   // (high enough to read over the clock of the challenge post)
   { b: 10.0, v: 75.0, yaw: S, up: 3.05, title: 'Left atrium', text: 'Receives oxygenated blood from the lungs.', colour: BLOOD, w: 1.9, h: 0.86, back: { title: 'Left ventricle', text: 'Pumps blood into the aorta, to the whole body.' } },
-  { b: 0.72, v: 73.2, yaw: E, up: 2.4, posts: 0.5, title: 'Right atrium', text: 'Receives deoxygenated blood from the body.', colour: '#27498f', w: 1.9, h: 0.86 },
+  { b: 0.72, v: 73.2, yaw: E, up: 4.4, posts: 0.5, title: 'Right atrium', text: 'Receives deoxygenated blood from the body.', colour: '#27498f', w: 1.9, h: 0.86 },
   { b: 0.35, v: 77.9, yaw: E, title: 'Right ventricle', text: 'Pumps deoxygenated blood to the lungs.', colour: '#27498f', w: 1.9, h: 0.86, back: null },
   { b: 5.6, v: 74.35, yaw: S, up: 2.02, title: "Visitors' gap", text: 'In a healthy heart this wall is closed.', colour: NOTE, w: 1.5, h: 0.62, back: null },
   { b: 10.2, v: 80.12, yaw: S, up: 3.2, title: 'Aorta', text: 'Oxygenated blood leaves the heart here.', colour: BLOOD, w: 2.0, h: 0.78, hung: true, back: null },
