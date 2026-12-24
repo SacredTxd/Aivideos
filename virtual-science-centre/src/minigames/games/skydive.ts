@@ -63,7 +63,7 @@ export const create: MiniFactory = (ctx) => {
   body.rotation.order = 'YXZ';
   const pull = { left: 0, right: 0, wantLeft: 0, wantRight: 0, hurry: false };
   const chest = new THREE.Vector3();
-  const look = { yaw: 0, held: 0 };
+  const look = { yaw: 0, held: 0, low: false };
 
   /* ---- things in the air ---- */
   const kit = buildDiverKit();
@@ -75,7 +75,10 @@ export const create: MiniFactory = (ctx) => {
   for (const a of [weight, drag]) a.object.scale.setScalar(THICK);
   const beacon = buildBeacon();
   const streaks = buildStreaks();
-  const hands = new Hands({ ...ctx, done: undefined }, group);
+  // the hint rings: the character only follows the diver after the update, so their layer is moved on by the same step
+  const rings = new THREE.Group();
+  const came = new THREE.Vector3();
+  const hands = new Hands({ ...ctx, done: undefined }, rings);
   const door = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 0.5), new THREE.MeshBasicMaterial({ visible: false }));
 
   /* ---- on the screen ---- */
@@ -224,6 +227,7 @@ export const create: MiniFactory = (ctx) => {
       heli.flying = true;
       heli.spin = 1;
       heli.setLever(1);
+      look.held = 0;
     }
     if (next === 'ready') {
       heli.setGreen(true);
@@ -369,10 +373,15 @@ export const create: MiniFactory = (ctx) => {
     // the camera swings to a good place once, and leaves the rest to the student: a look round stops it
     if (Math.abs(player.camYaw - lost.x) > 0.02 || Math.abs(player.camPitch - lost.y) > 0.02) look.held = 9;
     look.held += dt;
+    const opened = !!model.openedAt;
+    // near the ground it looks further down, to where the feet will come down
+    if (opened && !look.low && model.h < 150) {
+      look.low = true;
+      look.held = 0;
+    }
     if (look.held < 2.6) {
-      const opened = !!model.openedAt;
-      const yaw = stage !== 'fall' ? -0.55 : opened ? at.heading + Math.PI + 0.25 : look.yaw;
-      const pitch = stage !== 'fall' ? 0.3 : opened ? 0.42 : 0.42;
+      const yaw = stage === 'board' ? -0.55 : stage !== 'fall' ? -0.12 : opened ? at.heading + Math.PI + 0.25 : look.yaw;
+      const pitch = stage !== 'fall' ? 0.3 : look.low ? 0.66 : 0.42;
       const dist = stage !== 'fall' ? 7 : opened ? 11.5 : 6.4;
       const k = damp(stage === 'board' ? 20 : opened ? 3.4 : 2.2, dt);
       player.camYaw = lerpAngle(player.camYaw, yaw, k);
@@ -591,8 +600,9 @@ export const create: MiniFactory = (ctx) => {
   /** The diver stands in the middle of what the graph and the gauge leave free: with an open parachute lower down, and smaller. */
   function middle(): ReturnType<typeof roomBeside> {
     if (stage !== 'fall') return null;
-    const m = roomBeside(card, [gauge.el], foot, model.openedAt ? 0.58 : 0.8);
-    return m && model.openedAt && m.zoom === 0.58 ? { ...m, y: m.y + 46 } : m;
+    const upright = model.openedAt ? 0.48 : 0.6;
+    const m = roomBeside(card, [gauge.el], foot, upright);
+    return m && m.zoom === upright ? { ...m, y: m.y + (model.openedAt ? 62 : 14) } : m;
   }
 
   const heliHome = heli.object.position.clone();
@@ -632,7 +642,7 @@ export const create: MiniFactory = (ctx) => {
         host.wear('head', kit.helmet);
         host.wear('chest', kit.pack);
         ctx.world.dynamic.add(weight.object, drag.object);
-        air.add(group, kit.canopy, beacon.object, streaks.object, door);
+        air.add(group, rings, kit.canopy, beacon.object, streaks.object, door);
         player.kinematic = true;
         player.seat = heli.seat;
         hands.start();
@@ -662,9 +672,13 @@ export const create: MiniFactory = (ctx) => {
       if (stage === 'down' && kit.toggles[0].parent) for (const t of kit.toggles) t.removeFromParent();
       aim(dt);
       forces();
-      beacon.update(clock, stage === 'fall' || stage === 'ready' || stage === 'climb', rig.height ?? 0);
+      beacon.update(clock, stage === 'fall' || stage === 'ready' || stage === 'climb', rig.height ?? 0, Math.hypot(player.position.x - TARGET.x, player.position.z - TARGET.z));
       streaks.update(dt, player.position, stage === 'fall' && !ctx.reducedMotion ? model.v : 0);
+      rings.position.set(0, 0, 0);
+      rings.updateMatrixWorld();
       hands.update(dt);
+      if (stage === 'fall' && since > 0.1) rings.position.subVectors(body.position, came);
+      came.copy(body.position);
       tell();
       noise();
       back?.draw();
@@ -707,6 +721,7 @@ export const create: MiniFactory = (ctx) => {
       door.removeFromParent();
       door.geometry.dispose();
       group.removeFromParent();
+      rings.removeFromParent();
       heli.home();
       rig.height = null;
       if (!started) return;
@@ -734,7 +749,7 @@ export const create: MiniFactory = (ctx) => {
     if (stage === 'fall') {
       if (model.openedAt) return model.lowAt === null ? 'The parachute is filling. Watch the forces.' : 'Steer to the rings. Hold Faster to save time.';
       if (model.h < DIVE.openAt + 120) return 'Pull the red handle on your chest!';
-      return called ? 'Pull the red handle at 500 m.' : 'Call “Terminal velocity!” when the velocity stops rising.';
+      return called ? 'Pull the red handle at 500 m.' : 'Call out when the velocity stops rising.';
     }
     if (stage === 'down') return 'Well landed!';
     return 'Look back at your dive.';
@@ -742,7 +757,7 @@ export const create: MiniFactory = (ctx) => {
 };
 
 /** A tall soft beam over the rings, so that they can be found from high up, and their colours on the ground far below. */
-function buildBeacon(): { object: THREE.Group; update(t: number, on: boolean, height: number): void; dispose(): void } {
+function buildBeacon(): { object: THREE.Group; update(t: number, on: boolean, height: number, away: number): void; dispose(): void } {
   const object = new THREE.Group();
   const g = new THREE.CylinderGeometry(3, 3, 170, 24, 1, true).translate(0, 85, 0);
   const m = new THREE.ShaderMaterial({
@@ -751,8 +766,9 @@ function buildBeacon(): { object: THREE.Group; update(t: number, on: boolean, he
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
     uniforms: { k: { value: 0 } },
-    vertexShader: 'varying float y; void main(){ y = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform float k; varying float y; void main(){ gl_FragColor = vec4(vec3(1.0, 0.78, 0.2) * k * pow(1.0 - y, 1.6), 1.0); }',
+    vertexShader: 'varying float y; varying vec3 n, e; void main(){ y = uv.y; n = normalMatrix * normal; e = (modelViewMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    // brightest in the middle and gone at its sides, so that it reads as light and not as a sheet
+    fragmentShader: 'uniform float k; varying float y; varying vec3 n, e; void main(){ float a = abs(dot(normalize(n), normalize(e))); gl_FragColor = vec4(vec3(1.0, 0.78, 0.2) * k * a * a * pow(1.0 - y, 1.6), 1.0); }',
   });
   const beam = new THREE.Mesh(g, m);
   beam.renderOrder = 5;
@@ -771,10 +787,10 @@ function buildBeacon(): { object: THREE.Group; update(t: number, on: boolean, he
   object.visible = false;
   return {
     object,
-    update(t, on, height) {
+    update(t, on, height, away) {
       object.visible = on && height > 6;
       flat.visible = height > 33;
-      m.uniforms.k.value = (0.34 + 0.06 * Math.sin(t * 2.2)) * (0.12 + 0.88 * smooth(40, 220, height)) * smooth(5, 25, height);
+      m.uniforms.k.value = (0.34 + 0.06 * Math.sin(t * 2.2)) * (0.12 + 0.88 * smooth(40, 220, height)) * smooth(5, 25, height) * Math.max(smooth(6, 30, away), 0.6 * smooth(120, 400, height));
     },
     dispose() {
       object.removeFromParent();

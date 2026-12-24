@@ -508,9 +508,9 @@ export const create: MiniFactory = (ctx) => {
   function middle(): ReturnType<typeof roomBeside> {
     if (stage !== 'flight') return null;
     const upright = innerWidth <= 820 && innerHeight > 480;
-    const m = roomBeside(card, upright ? [] : [gauge.el, heat.el], foot, 0.6, 0.66);
+    const m = roomBeside(card, upright ? [] : [gauge.el, heat.el], foot, 0.54, 0.66);
     // a little to the right and down: the arrows with their names stand on the left, the chip for the kites above
-    return m && { ...m, x: m.x + (upright ? 24 : 0), y: m.y + (upright || innerHeight > 480 ? 0 : 12) };
+    return m && { ...m, x: m.x + (upright ? 24 : 0), y: m.y + (upright ? 16 : innerHeight > 480 ? 0 : 12) };
   }
 
   const beside = { x: BALLOON.x - 3.4, z: BALLOON.z + 5.2 };

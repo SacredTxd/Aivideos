@@ -10,6 +10,7 @@ import { damp, TAU } from '../../core/math';
 import { canvasTex } from '../../core/textures';
 import { Batch } from '../campus/base/kit';
 import type { HallCtx } from '../hall';
+import { NIGHT } from '../night';
 import { HELI } from './layout';
 
 type P3 = [number, number, number];
@@ -326,6 +327,8 @@ export function buildHeli(h: HallCtx): Heli {
       tail.rotation.z = turn * 2.3;
       const fast = THREE.MathUtils.smoothstep(shown, 0.35, 0.9);
       discMat.opacity = fast;
+      // the painted tips do not shine in the dark
+      discMat.color.setScalar(1 - 0.72 * NIGHT.value);
       disc.visible = tailDisc.visible = fast > 0.01;
       // the blades themselves fade out of sight as they become a blur
       blades.visible = tail.visible = fast < 0.96;
