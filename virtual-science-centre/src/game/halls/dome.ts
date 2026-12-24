@@ -45,7 +45,7 @@ export const quests: Quest[] = [
       { text: 'Get a ticket for “The last day of the dinosaurs” and see the film', kind: 'visit', targets: ['film-dinosaurs'] },
       { text: 'Go back to Jia Hao at the doors', kind: 'talk', targets: ['dome-usher'] },
     ],
-    offer: ['Our other film goes back 66 million years. It is called “The last day of the dinosaurs”.', 'It is on at half past eleven, and then every three hours. Stay to the very end: that is the best part.'],
+    offer: ['Our next film goes back 66 million years. It is called “The last day of the dinosaurs”.', 'It is on at half past eleven, and then every three hours. Stay to the very end: that is the best part.'],
     reminder: ['“The last day of the dinosaurs” is on at half past eleven, and then every three hours. The machine beside the walk has the tickets.'],
     thanks: ['So now you know who is still about. I say good morning to them on my way to work.', 'One film to go. It is the longest story we tell, and you are in it.'],
   },

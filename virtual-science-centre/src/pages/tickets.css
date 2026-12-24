@@ -26,8 +26,9 @@
 .dt-mouth.is-open { margin-top: 0; padding-bottom: 1.2rem; }
 .dt-ticket { position: relative; display: grid; border-radius: 0 0 0.6rem 0.6rem; background: #fffaf0; color: #2a171d; box-shadow: 0 0.5rem 1.2rem rgba(20, 10, 15, 0.28); overflow: hidden; }
 .dt-mouth.is-open .dt-ticket { border-radius: 0.6rem; }
-.dt-ticket.is-new { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; animation: dt-print 1.3s steps(14) both; transition: transform 0.18s; }
-.dt-ticket.is-held { cursor: grabbing; transition: none; animation: none; }
+.dt-ticket.is-new { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: transform 0.18s; }
+.dt-ticket.is-printing { animation: dt-print 1.3s steps(14) both; }
+.dt-ticket.is-held { cursor: grabbing; transition: none; }
 .dt-ticket.is-taken { transform: translateY(130%) rotate(4deg); opacity: 0; transition: transform 0.55s ease-in, opacity 0.55s ease-in; }
 .dt-shot canvas { display: block; width: 100%; height: auto; }
 .dt-print { display: grid; gap: 0.1rem; padding: 0.7rem 1rem 0.9rem; border-top: 3px dashed #d8c9b4; }
@@ -36,7 +37,7 @@
 .dt-when { font: 800 1.9rem/1.1 var(--display); color: #8c2f3c; }
 .dt-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
 @keyframes dt-print { from { transform: translateY(-100%); } to { transform: none; } }
-.vsc-calm .dt-ticket.is-new { animation: none; }
+.vsc-calm .dt-ticket.is-printing { animation-duration: 1ms; }
 
 @media (max-width: 560px) {
   .dt-films { gap: 0.6rem; }

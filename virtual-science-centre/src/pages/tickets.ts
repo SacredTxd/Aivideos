@@ -94,7 +94,8 @@ function paper(t: Ticket): HTMLElement {
 /** The machine prints; the student pulls the ticket out of the slot. */
 function print(root: HTMLElement, api: PageApi, t: Ticket): void {
   const ticket = paper(t);
-  ticket.classList.add('is-new');
+  ticket.classList.add('is-new', 'is-printing');
+  ticket.addEventListener('animationend', () => ticket.classList.remove('is-printing'));
   let taken = false;
   const take = (): void => {
     if (taken) return;
@@ -102,7 +103,7 @@ function print(root: HTMLElement, api: PageApi, t: Ticket): void {
     pocket.ticket = t;
     api.sound('find');
     ticket.style.transform = '';
-    ticket.classList.remove('is-new', 'is-held');
+    ticket.classList.remove('is-new', 'is-held', 'is-printing');
     ticket.classList.add('is-taken');
     setTimeout(() => {
       if (!root.isConnected) return;
@@ -120,6 +121,7 @@ function print(root: HTMLElement, api: PageApi, t: Ticket): void {
     if (taken) return;
     from = e.clientY;
     ticket.setPointerCapture(e.pointerId);
+    ticket.classList.remove('is-printing');
     ticket.classList.add('is-held');
     e.preventDefault();
   });
@@ -130,7 +132,10 @@ function print(root: HTMLElement, api: PageApi, t: Ticket): void {
     ticket.classList.remove('is-held');
     ticket.style.transform = '';
   };
-  ticket.addEventListener('pointerup', drop);
+  ticket.addEventListener('pointerup', (e) => {
+    if (from !== null && !taken) pull(e.clientY);
+    drop();
+  });
   ticket.addEventListener('pointercancel', drop);
   api.sound('whoosh');
   fill(
