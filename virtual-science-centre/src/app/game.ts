@@ -392,6 +392,7 @@ export class Game {
       wear: (bone, object) => {
         const at = this.avatar.object.getObjectByName(bone);
         if (at) at.add(object);
+        else if (bone === 'handL' || bone === 'handR') this.avatar.object.add(object);
         else {
           // a stand-in character has no bones: hang it at about the right height instead
           object.position.y += bone === 'head' ? 1.42 : 1.16;
@@ -403,6 +404,8 @@ export class Game {
       open: (page) => this.events.emit('use', page),
       sleep: () => this.sleep(),
       respawn: () => this.respawn(),
+      play: (id) => this.beginMini(id),
+      aside: (id) => this.stepAside(id),
       fetch: (errand) => this.fetch(errand),
       stamped: (id) => !!this.d.store.data.stamps[id],
       badges: () => this.d.store.data.badges,
@@ -745,9 +748,9 @@ export class Game {
       this.shotAspect = this.camera.aspect;
       this.player.setShot(shot);
       // the player steps into the ring and turns to watch, so the character is clear of the view
-      this.settle = { t: 0, at: new THREE.Vector3(...station.position), face: shot.target.clone(), done: false };
-      this.player.frozen = false;
-      this.player.walkTo(this.settle.at);
+      if (!this.waiting) this.settle = { t: 0, at: new THREE.Vector3(...station.position), face: shot.target.clone(), done: false };
+      this.player.frozen = !!this.waiting;
+      if (this.settle) this.player.walkTo(this.settle.at);
     }
     this.events.emit('station', this.run);
   }
@@ -821,6 +824,32 @@ export class Game {
     this.run = null;
     this.events.emit('station', null);
     this.setMode('explore');
+    const m = this.waiting;
+    if (!m) return;
+    // back to the game that waited while the station ran
+    this.waiting = null;
+    this.mini = m;
+    this.setMode('minigame');
+    this.player.frozen = false;
+    this.d.input.enabled = true;
+    m.sim.pause?.(false);
+    this.events.emit('minigame', m);
+  }
+
+  /** a game that waits as it is while the student does a station in the middle of it */
+  private waiting: MiniRun | null = null;
+  /** A station in the middle of a game (see Host.aside). */
+  private stepAside(id: string): boolean {
+    const m = this.mini;
+    if (!m || m.phase !== 'play' || !m.sim.pause || this.waiting || this.dark) return false;
+    if (!this.d.stations.some((s) => s.id === id)) return false;
+    m.sim.pause(true);
+    this.waiting = m;
+    this.mini = null;
+    this.events.emit('minigame', null);
+    this.setMode('explore');
+    this.beginStation(id);
+    return true;
   }
 
   /* ------------------------------------------------------------------ mini-games */
@@ -1024,11 +1053,16 @@ export class Game {
   /** Back to where everybody first comes in. */
   respawn(): void {
     this.events.emit('taken', null);
+    if (this.waiting) {
+      this.waiting.sim.stop();
+      this.waiting = null;
+    }
     if (this.run) this.leaveStation();
     if (this.mini) this.leaveMini();
     if (this.dialogue) this.endDialogue();
     this.held = false;
     this.player.seat = null;
+    this.player.flight = null;
     this.player.kinematic = false;
     this.player.setShot(null);
     if (this.mode === 'explore') this.player.frozen = !!this.dark;
@@ -1134,7 +1168,7 @@ export class Game {
       this.avatar.object.rotation.set(0, me.facing, 0, 'XYZ');
     }
     const afloat = !!seat || !!this.player.swim;
-    this.avatar.update(dt, { speed: afloat || me ? 0 : this.player.speed, grounded: afloat || me ? true : this.player.grounded, pose: me?.pose, seated: !!seat, astride: !!onExhibit, armsUp: this.player.armsUp, swim: this.player.swim ? this.player.swimKick : undefined });
+    this.avatar.update(dt, { speed: afloat || me ? 0 : this.player.speed, grounded: afloat || me ? true : this.player.grounded, pose: me?.pose, seated: !!seat && !this.player.flight, astride: !!onExhibit && !this.player.seat, flight: this.player.flight, armsUp: this.player.armsUp, swim: this.player.swim ? this.player.swimKick : undefined });
     if (!!this.player.swim !== this.swimming) {
       this.swimming = !this.swimming;
       this.events.emit('swim', this.swimming);
@@ -1200,8 +1234,16 @@ export class Game {
     }
 
     if (this.mini?.phase === 'play') {
-      this.mini.sim.foot?.at(pos);
-      this.mini.sim.update(dt);
+      const { sim } = this.mini;
+      sim.foot?.at(pos);
+      const from = this.carriedFrom.copy(pos);
+      sim.update(dt);
+      if (sim.foot?.carried && this.player.kinematic) {
+        // the game has just moved the student: the character and the camera come along in the same instant
+        if (this.player.seat) this.sitOn(this.player.seat);
+        this.camera.position.add(from.subVectors(pos, from));
+        this.camera.updateMatrixWorld();
+      }
       if (this.mini.sim.over) this.finishMini();
       // the clock and the score change all the time, so tell the interface every frame while the game runs
       else this.events.emit('minigame', this.mini);
@@ -1251,6 +1293,7 @@ export class Game {
   private lastPrompt = '';
 
   /** Put the student's character on a seat, at the seat's own tilt. */
+  private readonly carriedFrom = new THREE.Vector3();
   private sitOn(seat: THREE.Object3D): void {
     seat.updateWorldMatrix(true, false);
     seat.matrixWorld.decompose(this.avatar.object.position, this.avatar.object.quaternion, this.seatScale);

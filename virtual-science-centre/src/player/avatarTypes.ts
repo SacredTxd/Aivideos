@@ -40,6 +40,12 @@ export interface AvatarState {
    * character forward itself; this only moves the limbs and lifts the head.
    */
   swim?: number;
+  /**
+   * In the air: 'fall' is a skydiver lying flat on the wind (the game lays the character face down itself), 'hang' is
+   * hanging in a harness with both hands up at the steering handles, 'stand' is standing on something that flies.
+   * `left` and `right`, 0 to 1: how far down each handle is pulled, or how far up a hand reaches when standing.
+   */
+  flight?: { pose: 'fall' | 'hang' | 'stand'; left: number; right: number } | null;
   /** hold this pose instead of standing at ease (the exercise class): arms, trunk, head, stance and heels all come from it */
   pose?: BodyPose | null;
   /** too far off for the soft shadow at the feet to show: it is left out */

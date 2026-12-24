@@ -38,6 +38,8 @@ export interface ViewInfo {
   fixed?: boolean;
 }
 
+export type Aloft = 'ground' | 'ready' | 'low' | 'high';
+
 /** A doorway in a wall, as the two ends of its opening on the map. */
 export interface Door {
   ax: number;
@@ -260,6 +262,11 @@ export interface Host {
     /** both arms in the air, as on a ride's drop */
     armsUp: boolean;
     /**
+     * In the air on nothing to sit on: lying on the wind, hanging under a parachute, or standing in a basket, with what
+     * each hand does (see AvatarState.flight). With a `seat` set, its origin is then the soles of the feet.
+     */
+    flight: { pose: 'fall' | 'hang' | 'stand'; left: number; right: number } | null;
+    /**
      * Water to swim in, or null on land. Set it once the student is in the water and clear it before they
      * climb out. A teleport clears it, so check that it is still yours.
      */
@@ -268,6 +275,10 @@ export interface Host {
     speedScale: number;
     /** keeps the camera out of something that is not in the collision mesh, or null */
     cameraLimit?: CameraLimit | null;
+    /** the camera behind the student: its bearing from them (0 = south of them), how high it looks down from, and how far off it is */
+    camYaw: number;
+    camPitch: number;
+    camDist: number;
     teleport(x: number, z: number, yaw?: number, y?: number): void;
   };
   camera: THREE.PerspectiveCamera;
@@ -278,10 +289,10 @@ export interface Host {
   /** hand the camera to a fixed shot, or null to give it back to the student */
   setShot(shot: CameraShot | null): void;
   /**
-   * Hang something on the student's character, such as a diving mask: it follows the head or the chest until
+   * Hang something on the student's character, such as a diving mask: it follows the head, the chest or a hand until
    * you take it off again with `object.removeFromParent()`. Place it in that bone's own space (metres, +z ahead).
    */
-  wear(bone: 'head' | 'chest', object: THREE.Object3D): void;
+  wear(bone: 'head' | 'chest' | 'handL' | 'handR', object: THREE.Object3D): void;
   /** a short note at the top of the screen */
   note(title: string, text: string): void;
   /** the time in the centre: minutes since midnight, whether the night stations are open, and whether the hotel's beds are */
@@ -295,6 +306,13 @@ export interface Host {
   sleep(): boolean;
   /** put the student back at the start of the centre, where they first came in */
   respawn(): void;
+  /** Open a mini-game's start card, as its challenge post does. Only while the student is exploring. */
+  play(gameId: string): void;
+  /**
+   * Do a station in the middle of a game: the game waits as it is while the station runs, and goes on from there when
+   * the student leaves the station. False if it cannot be opened now.
+   */
+  aside(stationId: string): boolean;
   /** Someone runs up to the student, says something and goes back to their place. */
   fetch(errand: Errand): void;
   /** true once a station has its stamp */
@@ -387,6 +405,12 @@ export interface Zone {
   interactables?: Interactable[];
   /** light and air while the student is inside; anything left out stays as it is outdoors */
   atmosphere?(view: ViewInfo): Partial<Atmosphere> | null;
+  /**
+   * Where this part has the student (the flying field): on the 'ground'; 'ready' to take off, so that the view from the
+   * air is prepared; flying 'low', drawn as from the ground, with this part having the say over the light and air
+   * wherever they are on the map; or 'high', when the museum is drawn as it looks from the air, in the land round it.
+   */
+  aloft?(): Aloft;
   /** a figure to keep on screen while inside, e.g. the depth */
   gauge?(): { label: string; value: string } | null;
   /** called once, when the game is ready */

@@ -1,5 +1,10 @@
 # Changelog
 
+## Fable + opus v4 (in preparation)
+
+- Flying field: the ground behind the hangar is a small airfield, with a mini helicopter on its pad, a hot air balloon on its launch circle, a briefing hut, a windsock and big rings on the grass to land on (`src/world/sky`).
+- From the air the museum is drawn as one model of itself, in a wide land with a coast, fields, woods, a river, roads and a town, under fair-weather clouds (`src/world/aloft.ts`, `src/world/sky/land.ts`, `country.ts`). It is made only when a flight is about to start.
+
 ## Version 3, second round (3.1.0, 24 December 2026)
 
 - One numbering for the sixteen places, kept in `src/world/campus/order.ts`: the Arrival plaza is 1 and the main building 2. The map, the plans on the boards and the banners in the main building all take their numbers from it.

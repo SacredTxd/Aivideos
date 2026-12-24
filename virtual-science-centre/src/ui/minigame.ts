@@ -247,7 +247,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     patch(r);
     // on foot the keys belong to the walk, and a dock with nothing on it is not drawn
     const foot = !!r.sim.foot;
-    shell.hud.classList.toggle('is-on-foot', foot);
+    shell.hud.classList.toggle('is-on-foot', foot && !r.sim.foot?.carried);
     dock.hidden = foot && !hud.controls.length && !hud.readout.length;
     if (foot) document.getElementById('view')?.focus({ preventScroll: true });
     else dock.focus({ preventScroll: true });

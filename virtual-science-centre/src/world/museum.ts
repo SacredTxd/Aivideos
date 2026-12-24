@@ -34,6 +34,7 @@ import { buildPowerHall } from './power';
 import { buildRocketHall } from './rocket';
 import { buildTcmHall } from './tcm';
 import { buildFlyingField } from './sky';
+import { FromTheAir } from './aloft';
 import { outline, SHORE } from './edges';
 import { FarShell } from './far';
 import { NearShadows } from './shadows';
@@ -221,6 +222,14 @@ export function buildWorld(ctx: Ctx): World {
   const rim = buildRim(mats);
   if (rim) scene.add(rim);
 
+  // the museum as it looks from the air: made when a flight is about to start
+  const above = new FromTheAir(ctx, mats, scene, base.sky, () => [
+    ...[base, garden, playground, outdoor].map((p) => p.object),
+    ...(rim ? [rim] : []),
+    // (the insides of the open parts show from above, those of the closed buildings do not)
+    ...zones.flatMap((z) => (z.solids?.length ? [z.shell] : [z.shell, z.interior])),
+  ], [...base.posts, ...zones.flatMap((z) => z.posts ?? [])]);
+
   const L = LAYOUT;
   let lod: Lod = 'full';
   // the campus by distance: the two yards each on their own, the rest by how far the student is from the campus as a whole
@@ -286,8 +295,13 @@ export function buildWorld(ctx: Ctx): World {
       // which hall the student is in, and which halls are near enough to draw inside
       let cur: Zone | null = null;
       for (const z of zones) if (z.inside.some((a) => inArea(a, p))) cur = z;
+      // in the air the student is with the part that carries them, whatever they fly over
+      const flier = zones.find((z) => z.aloft && z.aloft() !== 'ground');
+      const flight = flier?.aloft?.() ?? 'ground';
+      if (flight === 'low' || flight === 'high') cur = flier!;
+      const high = above.step(flight, view);
       world.current = cur;
-      lod = cur ? (typeof cur.campus === 'function' ? cur.campus(view) : cur.campus) : 'full';
+      lod = high ? 'hidden' : cur ? (typeof cur.campus === 'function' ? cur.campus(view) : cur.campus) : 'full';
       const lean = lod === 'lean';
       for (const z of zones) {
         const d = z === cur ? 0 : distanceTo(z.inside, p);
@@ -315,14 +329,15 @@ export function buildWorld(ctx: Ctx): World {
       base.setGrass(1 - 0.5 * smooth(3, 20, away));
       lively = reach(lively, away, CAMPUS_SHOWN);
       showCampus();
+      if (rim) rim.visible = !high;
       outdoor.setLean(lean);
       if (outdoor.object.visible) outdoorShell.set(lean, t);
       // what a wall hides is not drawn: from inside a closed building only what its doorways show, from
       // outside nothing that stands wholly behind one (never the part the student is in)
       const eye = view.camera.position;
       for (const z of zones) {
-        const seen = z === cur || !solids.length || !outOfSight(solids, z.solids ?? [], eye, extent(z));
-        z.shell.visible = z === cur || (seen && lod !== 'hidden' && !!near.get(z));
+        const seen = !high && (z === cur || !solids.length || !outOfSight(solids, z.solids ?? [], eye, extent(z)));
+        z.shell.visible = !high && (z === cur || (seen && lod !== 'hidden' && !!near.get(z)));
         z.interior.visible = seen && !!shown.get(z);
         // far off, the shell's plain surfaces are drawn as one mesh (only worked out for a shell that is on show)
         if (z.shell.visible) farShells.get(z)!.set(z !== cur && !!distant.get(z), t);
@@ -330,7 +345,7 @@ export function buildWorld(ctx: Ctx): World {
 
       // light and air
       byTheClock(base.sky.light, cur?.atmosphere?.(view) ?? null, target);
-      if (!target.lamps.length) target.lamps = posts.near(p, base.sky.light.night, []);
+      if (!target.lamps.length && !high) target.lamps = posts.near(p, base.sky.light.night, []);
       const now = air.step(target, dt);
       base.sky.apply(now);
       base.sky.follow(p);
@@ -343,6 +358,7 @@ export function buildWorld(ctx: Ctx): World {
       yardShown = q.name === 'low' ? YARD_SHOWN_LOW : YARD_SHOWN;
       grassShown = q.name === 'low' ? GRASS_SHOWN_LOW : GRASS_SHOWN;
       low = q.name === 'low';
+      above.setQuality(q);
       shellScale = low ? SHELL_LOW : 1;
       // a part may rebuild its shell for the new quality: the baked meshes are made afresh when next needed
       for (const f of [...farShells.values(), outdoorShell]) {
@@ -356,6 +372,7 @@ export function buildWorld(ctx: Ctx): World {
       for (const part of campus) part.dispose?.();
       for (const f of farShells.values()) f.dispose();
       outdoorShell.dispose();
+      above.dispose();
       for (const z of zones) z.dispose?.();
       env.dispose();
       const seen = new Set<THREE.Material>();

@@ -92,6 +92,11 @@ export class Animator {
   private sit = 0;
   private spread = 0;
   private thrill = 0;
+  /** in the air: lying on the wind, hanging in a harness, standing and reaching up; and where the hands are */
+  private flat = 0;
+  private hung = 0;
+  private stood = 0;
+  private pulls = [0, 0];
   private swimMix = 0;
   private swimPhase = 0;
   private hold = 0;
@@ -180,7 +185,7 @@ export class Animator {
     this.time += dt;
     const t = this.time;
     const v = Math.max(0, state.speed);
-    const free = !state.seated && !state.pose && state.swim === undefined;
+    const free = !state.seated && !state.pose && state.swim === undefined && !state.flight;
     this.speed += (v - this.speed) * damp(16, dt);
     this.move += ((v > 0.25 ? 1 : 0) - this.move) * damp(v > 0.25 ? 11 : 8, dt);
     this.air += ((state.grounded ? 0 : 1) - this.air) * damp(state.grounded ? 16 : 10, dt);
@@ -465,6 +470,9 @@ export class Animator {
       bone.head.rotation.x = lerp(bone.head.rotation.x, -0.55 * go, sw);
     }
 
+    // ---- in the air, under a parachute or in a balloon's basket
+    this.inFlight(dt, state.flight ?? null, t);
+
     // ---- a pose to hold: eased into and out of, and followed exactly while it lasts
     this.hold += ((state.pose ? 1 : 0) - this.hold) * damp(7, dt);
     if (state.pose) this.held = state.pose;
@@ -489,5 +497,64 @@ export class Animator {
     this.tail = clamp(this.tail + this.tailV * dt, -0.3, 0.7);
     bone.tail.rotation.x = this.tail;
     bone.tail.rotation.z = -swinging * 0.07 * move * (1 + 0.6 * running) - this.bank * 0.6;
+  }
+
+  private inFlight(dt: number, flight: AvatarState['flight'] | null, t: number): void {
+    const { bone } = this.rig;
+    const pose = flight?.pose;
+    this.flat += ((pose === 'fall' ? 1 : 0) - this.flat) * damp(5, dt);
+    this.hung += ((pose === 'hang' ? 1 : 0) - this.hung) * damp(4, dt);
+    this.stood += ((pose === 'stand' ? 1 : 0) - this.stood) * damp(8, dt);
+    this.pulls[0] += ((flight?.left ?? 0) - this.pulls[0]) * damp(12, dt);
+    this.pulls[1] += ((flight?.right ?? 0) - this.pulls[1]) * damp(12, dt);
+    const [fall, hang, stand] = [this.flat, this.hung, this.stood];
+    if (fall + hang + stand < 0.002) return;
+    for (const side of [0, 1] as const) {
+      const s = side === 0 ? 1 : -1;
+      const pull = this.pulls[side];
+      const [arm, fore, hand] = side === 0 ? [bone.armL, bone.foreL, bone.handL] : [bone.armR, bone.foreR, bone.handR];
+      const [leg, shin, foot] = side === 0 ? [bone.legL, bone.shinL, bone.footL] : [bone.legR, bone.shinR, bone.footR];
+      // the wind shakes what it can get hold of
+      const flap = Math.sin(t * 13 + side * 2.1) * 0.025 + Math.sin(t * 7.7 + side) * 0.02;
+      const turn = (o: { rotation: { x: number; y: number; z: number } }, x: number, y: number, z: number, k: number): void => {
+        o.rotation.x = lerp(o.rotation.x, x, k);
+        o.rotation.y = lerp(o.rotation.y, y, k);
+        o.rotation.z = lerp(o.rotation.z, z, k);
+      };
+      if (fall > 0.001) {
+        // flat on the wind: upper arms out to the sides, forearms towards the head, knees bent, all pushed a little up by the air
+        turn(arm, 0.32 + flap, 0, s * (1.62 - ARM_OUT + flap), fall);
+        turn(fore, 0.1, 0, s * (1.05 + flap), fall);
+        turn(hand, 0, 0, s * 0.1, fall);
+        turn(leg, 0.2 + flap * 0.5, 0, s * 0.24, fall);
+        turn(shin, 0.85 + flap, 0, 0, fall);
+        turn(foot, 0.7, 0, 0, fall);
+      }
+      if (hang > 0.001) {
+        // both hands up at the steering handles; a pulled handle comes down beside the shoulder, then to the waist
+        turn(arm, lerp(-0.12, 0.15, pull), 0, s * (lerp(2.75, 0.75, pull) - ARM_OUT), hang);
+        turn(fore, lerp(-0.25, -0.5, pull), 0, s * lerp(0.28, 1.15, pull), hang);
+        turn(hand, 0, 0, 0, hang);
+        const sway = Math.sin(t * 1.3 + side * 0.9) * 0.05;
+        turn(leg, -0.16 + sway + s * 0.05, 0, s * 0.05, hang);
+        turn(shin, 0.24 - sway * 0.6, 0, 0, hang);
+        turn(foot, 0.35, 0, 0, hang);
+      }
+      const reach = stand * pull;
+      if (reach > 0.001) {
+        turn(arm, -0.35, 0, s * (2.72 - ARM_OUT), reach);
+        turn(fore, -0.2, 0, s * 0.22, reach);
+        turn(hand, 0, 0, 0, reach);
+      }
+    }
+    if (fall > 0.001) {
+      // the back is arched, and the head is up to look ahead
+      bone.hips.rotation.x = lerp(bone.hips.rotation.x, 0, fall);
+      bone.spine.rotation.x = lerp(bone.spine.rotation.x, -0.16, fall);
+      bone.chest.rotation.x = lerp(bone.chest.rotation.x, -0.14, fall);
+      bone.neck.rotation.x = lerp(bone.neck.rotation.x, -0.3, fall);
+      bone.head.rotation.x = lerp(bone.head.rotation.x, -0.42, fall);
+    }
+    if (hang > 0.001) bone.head.rotation.x = lerp(bone.head.rotation.x, 0.1, hang);
   }
 }
