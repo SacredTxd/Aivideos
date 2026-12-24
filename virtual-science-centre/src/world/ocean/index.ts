@@ -115,6 +115,19 @@ export function buildOceanHall(h: HallCtx): Zone {
   let tags: THREE.Object3D | null = null;
   let motor: ReturnType<Host['voice']> | null = null;
   const lever = { down: 0, up: 0, lamp: 0 };
+  // the exhibits on the dock, each drawn while the student could make out what is on it
+  const OUT_OF_SIGHT = 42;
+  const onDock = Object.keys(ANCHORS).flatMap((id) => {
+    const object = dockDetail.getObjectByName(id);
+    return object ? [{ object, x: ANCHORS[id].x, z: ANCHORS[id].z }] : [];
+  });
+  const frustum = new THREE.Frustum();
+  const matrix = new THREE.Matrix4();
+  const cabinBox = new THREE.Box3(new THREE.Vector3(CABIN.minX, CABIN.floor, CABIN.minZ), new THREE.Vector3(CABIN.maxX, CABIN.ceiling, CABIN.maxZ)).expandByScalar(1);
+  const cabinInView = (camera: THREE.PerspectiveCamera): boolean => {
+    camera.updateMatrixWorld();
+    return frustum.setFromProjectionMatrix(matrix.copy(camera.matrixWorld).invert().premultiply(camera.projectionMatrix)).intersectsBox(cabinBox);
+  };
 
   const helmDown: Interactable = {
     id: 'ocean-helm-dive',
@@ -283,7 +296,8 @@ export function buildOceanHall(h: HallCtx): Zone {
       dockDetail.visible = !under && !diving;
       // the hatch is in the south wall and the window looks west, so from any other side the eye cannot see in
       const seesIn = view.camera.position.z > HATCH.z - 0.5 || view.camera.position.x < WINDOW.x + 0.5;
-      cabinGroup.visible = under || ((aboard || (nearCabin && seesIn)) && !diving);
+      cabinGroup.visible = under || ((aboard || (nearCabin && seesIn && cabinInView(view.camera))) && !diving);
+      for (const e of onDock) e.object.visible = Math.hypot(view.camera.position.x - e.x, view.camera.position.z - e.z) < (aboard ? OUT_OF_SIGHT / 2 : OUT_OF_SIGHT);
       seaScene.object.visible = under;
       if (under) seaScene.update(dive.scenery, t, dt, sunlightLeft(dive.depth), dive.lamp);
 
