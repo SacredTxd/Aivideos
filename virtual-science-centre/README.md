@@ -1,6 +1,6 @@
 # Virtual science centre
 
-A 3D science museum that students explore in the browser as a character. They arrive by tram at a plaza, and from there walk to a campus and fourteen more parts, all one connected place with no portals or loading doors. At 116 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Day turns to night: some stations open only after dark, and everybody has to be in bed at the hotel by midnight. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
+A 3D science museum that students explore in the browser as a character. They arrive by tram at a plaza, and from there walk to a campus and fourteen more parts, all one connected place with no portals or loading doors. At 118 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Day turns to night: some stations open only after dark, and everybody has to be in bed at the hotel by midnight. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
 
 The plan this follows is the build brief (a Claude Doc, "Virtual science centre: Claude Code build brief"), extended with the owner's later decisions: hands-on exhibits rather than sliders, one connected museum, seven more parts in versions 1 and 2, and four more, with day and night, in version 3. The look is stylised realism; the reference pages are in `previews/`. `SCIENCE-CHECK.md` lists what the owner should look at when signing off the science.
 
@@ -23,10 +23,10 @@ npm run build:single # one offline file in dist-single/index.html
 | --- | --- | --- |
 | Arrival plaza | | the tram stop where a visit begins, a sundial that keeps the game's time, and a mural of sizes from the atom to the Sun |
 | Main building | 1 | an atrium with a great pendulum, the student's own badges and stamps on the wall, a mirror to change their look, a model of the site and six portraits |
-| Campus | 6 | centre square with the hand generator, herb garden with a kitchen bed and a pond, playground with the seesaw, swing and hot bench |
+| Campus | 7 | centre square with the hand generator, herb garden with a kitchen bed and a pond, playground with the seesaw, swing and hot bench |
 | Aviation hangar | 9 | a jet to board; stations along the cabin and on the hangar floor |
 | Launch pad | 7 | a rocket, a gantry with a lift, the crew capsule and a viewing deck |
-| Deep sea dock | 12 | a pier, a dive to the reef, a submarine that goes down to the vent field, and a small one of the student's own that can go too deep |
+| Deep sea dock | 13 | a pier, a sonar console that looks round for wrecks, fish and whales, a dive to the reef, a submarine that goes down to the vent field, and a small one of the student's own that can go too deep |
 | Oceanarium | 3 | a reef tank, a tunnel under sharks and rays, a whale hall, jellies in the dark, posters on conservation, and the life-support room behind the tank |
 | Power station | 10 | the turbine hall and a switchyard: static, circuits, the plug, magnets, the motor, the transformer, wind, radiation, half-life and the greenhouse effect |
 | Light and sound hall | 10 | a dark laser room, a gallery with prisms, a sound gallery, strings and a ripple tank |

@@ -1,6 +1,6 @@
 # Science check list for the owner
 
-All 116 stations are built and listed here; the 36 of version 3 are marked as new. Each one's science was checked twice during the build: once by its builder, with every number it shows worked in a unit test, and once by a reviewer who had not built it and worked the figures again. This file lists what is left for the owner's one check at the end: the places where a station goes beyond the brief, the numbers that were invented to make an exhibit work, and the simplifications a teacher may want to know about. Nothing here is known to be wrong.
+All 118 stations are built and listed here; the 36 of version 3 and the one of version 4 are marked as new. Each one's science was checked twice during the build: once by its builder, with every number it shows worked in a unit test, and once by a reviewer who had not built it and worked the figures again. This file lists what is left for the owner's one check at the end: the places where a station goes beyond the brief, the numbers that were invented to make an exhibit work, and the simplifications a teacher may want to know about. Nothing here is known to be wrong.
 
 ## Look at these first
 
@@ -19,7 +19,7 @@ All 116 stations are built and listed here; the 36 of version 3 are marked as ne
 
 - Sliders in the brief have become things to handle (wheels, levers, pumps, cranks, stoppers, tiles). The science is the brief's; the handling is new.
 - Where the brief gives no check question, both checks were written for the station. These are marked "checks are new" below.
-- Multiple-choice checks are shown with their options in a fixed shuffled order, the same for every student (`src/stations/order.ts`). As written in the station files the right option comes first in 71 of 139 checks, so "pick A" would have worked half the time; shown shuffled, the right option is first in 38, second in 36, third in 28 and fourth in 37. The station files and the answers are unchanged.
+- Multiple-choice checks are shown with their options in a fixed shuffled order, the same for every student (`src/stations/order.ts`). As written in the station files the right option comes first in 73 of 141 checks, so "pick A" would have worked half the time; shown shuffled, the right option is first in 39, second in 36, third in 28 and fourth in 38. The station files and the answers are unchanged.
 - g = 10 N/kg and seawater 1025 kg/m³ throughout. Atmospheric pressure is 101 kPa, except in two launch pad rigs that use a round 100 kPa: the exhaust chamber's gauge and the hydrogen cylinder (so its hardest squeeze reads 500 kPa).
 - Twelve independent science reviews have been run and their findings applied: five on the stations of versions 1 and 2, and seven on everything new in version 3 (stations, games, pages, posters and quests). They found no marked answer wrong. They did find false or misleading lines in hints, labels and explanations, which are corrected. The items below marked "review" are the judgement calls they raised that are worth your eye.
 
@@ -100,6 +100,14 @@ All 116 stations are built and listed here; the 36 of version 3 are marked as ne
 **Hull.** The brief says "about 10 000 kPa" and 300 000 N at 1000 m; with 1025 kg/m³ and 10 N/kg it is 10 250 kPa and 307 500 N on the 0.03 m² porthole. The station shows the exact figures, the explanation gives both, and the check accepts 300 000 N ± 8000. The pressure is the water's alone, without the 101 kPa of the atmosphere; the explanation now says why (the air inside the hull stays at about the pressure at the surface). A third model hull (thin round), the dent pressures (2460 kPa at 240 m, 6560 kPa at 640 m) and the wall thicknesses are added to show that thick walls resist: only the order is the science. Each pump stroke adds 1025 kPa, the pressure of 100 m of sea.
 
 **Sonar.** The seabed is 2000 m down, the dive's vent field. The student times the echo by hand: the watch reads to 0.1 s, and a stop from 0.2 s early to 0.3 s late is accepted. The explanation says many sonars use ultrasound and that the console plays a ping that can be heard. The sonar will not work at the dock, where the keel is out of the water.
+
+**Sonar detection (new in version 4, not in the brief).** A console on the dive platform finds things by bearing, range and kind of echo. Invented for the exhibit: a wreck at 318° and 900 m, a shoal at 290° and 450 m, a whale that swims between 480 m and 840 m, a beam 12° wide, and a screen that ends at 1200 m. The ranges are chosen so that the echo times are exact to 0.01 s (0.60 s, 1.20 s, 0.64 s to 1.12 s). The pulse on the screen moves in real time. Simplified:
+- One ping counts as one minute, so that the whale has moved by the next one. It covers about 90 m to 110 m in that minute, 5.4 to 6.6 km/h; measured swimming speeds of whales are mostly 3 to 14 km/h.
+- The console draws an echo on the bearing of the head, because that is all a sonar with one beam knows: the object may lie up to 6° to either side.
+- Echoes from the seabed, the surface and the shore are left out. A real screen shows them, and they hide weak echoes.
+- The shoal stays where it is. Real shoals move too, and strong echoes can come from rocks as well as wrecks: the explanation calls the signs "clues, not proof".
+- The words for echoes (strong, weaker, spread out, flickering) are comparisons only; no figure is given for the strength of an echo.
+- The echo time shown for the shoal is that of the middle of its spread-out echo. How the whale's echo looks on the screen is invented; it is told apart only by having moved.
 
 **Vent.** The convection tank holds tap water, so the densities are fresh-water values (998 kg/m³ at 20 °C to 972 kg/m³ at 80 °C). The current is faster than in a real tank. The particle screen draws the gaps wider than life and says so; after review its particles are drawn as a liquid (close together, in no regular arrangement, sliding past one another), where before they sat in a regular pattern like a solid's. Real vents are far hotter than the model's 80 °C, which the station does not say.
 

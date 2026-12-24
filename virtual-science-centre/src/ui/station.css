@@ -62,6 +62,21 @@
 .ss-weight strong { font-size: 1.08rem; }
 .ss-notes { flex: 1 1 14rem; font-size: 0.86rem; line-height: 1.35; color: var(--ink-2); text-wrap: pretty; }
 .ss-sorry { font-weight: 700; color: var(--gold-ink); }
+/* the sonar console's three figures, side by side */
+.sd-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+.sd-strip > div { display: flex; flex-direction: column; gap: 0.05rem; padding: 0.4rem 0.8rem 0.5rem; border-radius: var(--radius-s); background: var(--paper-2); }
+.sd-strip strong { font-size: 1.08rem; line-height: 1.3; }
+/* it has nine buttons: with the task beside the figures, and the hint and Continue in the last row, the console keeps its half of the screen */
+.st-dock:has(.sd-strip) .st-tile-value { min-height: 2.6em; }
+@media (min-width: 821px) and (min-height: 481px) {
+  .st[data-phase='try'] .st-dock:has(.sd-strip) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .st-dock:has(.sd-strip) .st-actions { grid-column: 1 / -1; gap: 0.5rem; }
+  .st-dock:has(.sd-strip) .st-ctls { display: contents; }
+}
+@media (min-width: 481px) and (max-width: 820px) and (min-height: 481px) {
+  .st-dock:has(.sd-strip) .st-tile-value { flex: 1; text-align: left; }
+  .st-dock:has(.sd-strip) .st-ctls { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+}
 
 /* ---------- side panel: explanation and checks ---------- */
 .st-side { top: calc(4.6rem + var(--safe-t)); right: calc(0.9rem + var(--safe-r)); bottom: calc(0.9rem + var(--safe-b)); width: min(28rem, 44vw); padding: 0; display: none; flex-direction: column; overflow: hidden; border: 2px solid var(--ink); outline: none; animation: st-side 0.35s ease-out; user-select: text; -webkit-user-select: text; }
@@ -175,6 +190,10 @@
   .ss-weight { flex: 1 1 6rem; align-self: stretch; }
   .ss-weight strong { font-size: 0.94rem; line-height: 1.35; }
   .ss-notes { flex: 1 1 100%; font-size: 0.78rem; line-height: 1.3; }
+  .sd-strip { gap: 0.35rem; }
+  .sd-strip > div { padding: 0.15rem 0.5rem 0.2rem; }
+  .sd-strip strong { font-size: 0.94rem; line-height: 1.2; }
+  .st-dock:has(.sd-strip) .st-tile-value { flex: 1; min-height: 3.9em; font-size: 0.9rem; text-align: left; }
   .st-own:not(:empty) ~ .st-actions .st-ctls { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); grid-auto-flow: row dense; gap: 0.4rem; }
   .st-own:not(:empty) ~ .st-actions .st-ctl { padding-inline: 0.4rem; font-size: 0.86rem; }
   .st-dock:has(.ss-you) .st-tile { gap: 0.4rem; }
@@ -245,6 +264,13 @@
   .ss-kg { width: 3.2rem; padding-inline: 0.2rem; }
   .ss-weight strong { font-size: 0.92rem; }
   .ss-notes { flex: 1 1 100%; font-size: 0.74rem; line-height: 1.3; }
+  .sd-strip { flex: none; gap: 0.25rem; }
+  .sd-strip > div { padding: 0.15rem 0.45rem 0.2rem; }
+  .sd-strip strong { font-size: 0.88rem; line-height: 1.2; }
+  .st[data-phase='try'] .st-dock:has(.sd-strip) .st-hint { display: none; }
+  .st[data-phase='try'] .st-dock:has(.sd-strip) .st-tile-value { min-height: 3.9em; font-size: 0.82rem; }
+  .st[data-phase='try'] .st-dock:has(.sd-strip) .st-ctls { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); }
+  .st[data-phase='try'] .st-dock:has(.sd-strip) .st-ctl { padding-inline: 0.3rem; }
   .st[data-phase='try'] .st-last { position: sticky; bottom: 0; flex: none; display: block; margin: auto -0.6rem 0; padding: 0.4rem 0.6rem 0.55rem; background: var(--paper); box-shadow: 0 -0.3rem 0.5rem -0.3rem rgba(16, 26, 46, 0.25); }
   .st[data-phase='try'] .st-go { width: 100%; margin: 0; }
   /* the panels are on the right, so what pops up meanwhile goes to the bottom left */
