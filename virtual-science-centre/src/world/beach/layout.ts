@@ -51,6 +51,26 @@ export const KEEPER = { id: 'camp-leader', name: 'Mr Zain', role: 'Beach keeper'
 export const HUT = { x: -39.7, z: 118.2 } as const;
 export const SINGER = { id: 'camp-singer', name: 'Aisyah', role: 'Choir singer', x: -51.0, z: 139.5, yaw: Math.PI + 0.3 } as const;
 
+/** the coconut palms: x, z, height, which way the trunk leans (degrees from west, positive to the south) and how far */
+export const PALMS: [number, number, number, number, number][] = [
+  // by the end of the boardwalk and the groyne
+  [-42.4, 101.2, 7.6, 12, 2.4],
+  [-43.9, 100.0, 6.2, -20, 2.0],
+  [-53.4, 99.0, 7.0, 10, 2.8],
+  // where the beach walk comes out on the sand
+  [-41.6, 109.2, 8.2, 8, 2.3],
+  [-38.6, 125.9, 7.6, -10, 1.8],
+  // two that stand by themselves, far out on the sand, and lean over the water
+  [-54.6, 115.4, 6.6, -14, 3.6],
+  [-56.8, 136.2, 7.4, 16, 4.0],
+  [-56.2, 133.6, 5.6, -6, 2.8],
+  // the grove at the south end
+  [-52.0, 146.2, 7.8, 4, 3.2],
+  [-55.6, 147.4, 6.4, 18, 3.4],
+  [-47.2, 145.6, 8.4, -6, 2.4],
+  [-42.6, 144.0, 7.2, 10, 1.8],
+];
+
 /**
  * How much of the beach the eye can see. From the campus and the dock's quay the oceanarium and the launch pad's banks hide
  * it; from the boardwalk between them only what stands at its end shows: no boulders, no buoys.

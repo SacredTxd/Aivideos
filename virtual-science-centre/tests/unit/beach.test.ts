@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { breeze } from '../../src/stations/sims/beach/beach-breeze.model';
 import { BREEZE, setBreeze } from '../../src/world/beach/breeze';
 import { fireAt } from '../../src/world/beach/fire';
-import { ANCHORS, AREA, BUOYS, CHOIR, ENTRANCE, FIRE, inSight, KEEPER, SEA, SINGER, STAGE, WALK } from '../../src/world/beach/layout';
+import { ANCHORS, AREA, BUOYS, CHOIR, ENTRANCE, FIRE, inSight, KEEPER, PALMS, SEA, SINGER, STAGE, WALK } from '../../src/world/beach/layout';
 import { bareSand, profile, sandAt, shoreX } from '../../src/world/beach/shore';
 import { makeNoise } from '../../src/world/campus/base/kit';
 import { SEA_Y } from '../../src/world/campus/base/ground';
@@ -131,5 +131,20 @@ describe('what can be seen of the beach', () => {
   it('shows its end from the boardwalk, and all of it from everywhere near and from above', () => {
     expect(inSight({ x: -37.7, y: 3, z: 60 })).toBe('path');
     for (const [x, y, z] of [[-37.7, 3, 90], [-60, 3, 120], [-20, 3, 112], [60, 3, 100], [-35, 5, 60], [-60, 3, 20], [0, 9, 0]]) expect(inSight({ x, y, z }), `${x}, ${y}, ${z}`).toBe('all');
+  });
+});
+
+describe('the palms', () => {
+  it('leave both stations in full view of whoever comes up to them, from the camera on a phone too', () => {
+    for (const [id, a] of Object.entries(ANCHORS))
+      for (const [x, z, , lean, by] of PALMS)
+        // the foot of the trunk and its top, which leans towards the west
+        for (const t of [0, 0.5, 1]) {
+          const px = x - Math.cos((lean * Math.PI) / 180) * by * t - a.x;
+          const pz = z + Math.sin((lean * Math.PI) / 180) * by * t - a.z;
+          const side = px * Math.cos(a.yaw) - pz * Math.sin(a.yaw);
+          const ahead = px * Math.sin(a.yaw) + pz * Math.cos(a.yaw);
+          if (ahead > 0 && ahead < 14) expect(Math.abs(side), `${id}: palm at ${x}, ${z}`).toBeGreaterThan(3);
+        }
   });
 });

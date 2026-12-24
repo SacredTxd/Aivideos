@@ -11,7 +11,7 @@ import { Batch, foliageMaterial, instanced, scaleUV, type Inst, type Kit } from 
 import { frondGeometry, tuftGeometry } from '../campus/base/plants';
 import type { HallCtx } from '../hall';
 import { blowMaterial } from './breeze';
-import { AREA, WALK } from './layout';
+import { AREA, PALMS, WALK } from './layout';
 import { bareSand, shoreX } from './shore';
 import { groundY, noise } from './terrain';
 import { offTrack } from './walk';
@@ -29,25 +29,6 @@ export interface Plants {
   dispose(): void;
 }
 
-/** the coconut palms: x, z, height, which way the trunk leans (degrees from west, positive to the south) and how far */
-export const PALMS: [number, number, number, number, number][] = [
-  // by the end of the boardwalk and the groyne
-  [-42.4, 101.2, 7.6, 12, 2.4],
-  [-43.9, 100.0, 6.2, -20, 2.0],
-  [-53.4, 99.0, 7.0, 10, 2.8],
-  // where the beach walk comes out on the sand
-  [-41.6, 109.2, 8.2, 8, 2.3],
-  [-42.6, 122.6, 7.6, -10, 2.0],
-  // two that stand by themselves, far out on the sand, and lean over the water
-  [-54.6, 115.4, 6.6, -14, 3.6],
-  [-56.8, 136.2, 7.4, 16, 4.0],
-  [-56.2, 133.6, 5.6, -6, 2.8],
-  // the grove at the south end
-  [-52.0, 146.2, 7.8, 4, 3.2],
-  [-55.6, 147.4, 6.4, 18, 3.4],
-  [-47.2, 145.6, 8.4, -6, 2.4],
-  [-42.6, 144.0, 7.2, 10, 1.8],
-];
 /** the hammock hangs between these two */
 export const HAMMOCK = [10, 11] as const;
 

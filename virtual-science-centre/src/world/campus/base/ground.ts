@@ -97,8 +97,12 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
       col.push(c.r, c.g, c.b);
     }),
   );
+  // cells that nobody can see are left out: those flat on the sea bed, under the solid sea, and those wholly under the sand
+  const onBed = (i: number, j: number): boolean => pos[(j * (NX + 1) + i) * 3 + 1] < -3.39 && (xs[i] <= S.minX || zs[j] <= S.minZ || zs[j] >= S.maxZ);
+  const hidden = (i: number, j: number): boolean => [onBed, under].some((f) => f(i, j) && f(i + 1, j) && f(i, j + 1) && f(i + 1, j + 1));
   for (let j = 0; j < NZ; j++)
     for (let i = 0; i < NX; i++) {
+      if (hidden(i, j)) continue;
       const a = j * (NX + 1) + i;
       idx.push(a, a + NX + 1, a + 1, a + 1, a + NX + 1, a + NX + 2);
     }

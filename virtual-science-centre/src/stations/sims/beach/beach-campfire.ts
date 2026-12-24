@@ -138,7 +138,7 @@ export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as CampfireRig;
   const model = new CampfireModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
-  const views = new Views<'all' | 'close'>(ctx.camera, { all: { shot: ctx.shot, halfWidth: 2.95 }, close: { shot: localView(rig.root, rig.close), halfWidth: 0.72 } }, 'all');
+  const views = new Views<'all' | 'close'>(ctx.camera, { all: { shot: ctx.shot, halfWidth: 3.35 }, close: { shot: localView(rig.root, rig.close), halfWidth: 0.72 } }, 'all');
   rig.root.updateWorldMatrix(true, false);
   const toWorld = (v: THREE.Vector3): THREE.Vector3 => v.clone().applyMatrix4(rig.root.matrixWorld);
   const inverse = rig.root.matrixWorld.clone().invert();
