@@ -18,6 +18,8 @@ const DIAGRAMS = import.meta.glob('../stations/diagrams/*.svg', { query: '?raw',
 const diagram = (file?: string): string | null => (file ? (Object.entries(DIAGRAMS).find(([path]) => path.endsWith('/' + file))?.[1] ?? null) : null);
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+/** width over height of the picture that every exhibit fits in */
+const WIDE = 1.55;
 
 /** The stamp's ink drawing: a double ring with the centre's name round the edge and a tick in the middle. */
 /** Keep each number on the same line as its unit, so a line never ends "300" with "N m" carried over. Only spaces change. */
@@ -89,6 +91,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     const H = root.clientHeight;
     let dx = 0;
     let dy = 0;
+    let zoom = 1;
     beside = 0;
     const phase = root.dataset.phase;
     if (phase === 'explain' || phase === 'check') {
@@ -98,10 +101,13 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     } else if (phase === 'question' || phase === 'try') {
       const r = dock.getBoundingClientRect();
       beside = (r.left + r.right) / 2 > W * 0.6 ? r.left - root.getBoundingClientRect().left : 0;
-      if (beside) dx = (W - beside) / 2;
-      else dy = (H - r.top) / 2;
+      if (beside) {
+        dx = (W - beside) / 2;
+        // the exhibit's view was made for a wide picture: step back until its sides fit beside the panel
+        zoom = Math.min(1, beside / H / WIDE);
+      } else dy = (H - r.top) / 2;
     }
-    game.setViewShift(dx, Math.min(dy, H * 0.3));
+    game.setViewShift(dx, Math.min(dy, H * 0.3), zoom);
   }
 
   /* ---------------- question ---------------- */

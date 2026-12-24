@@ -2,7 +2,6 @@
 // lifts another ball from the rack onto the string and winds the winch to change the string's length. All of it is
 // done on the exhibit itself; the buttons do the same. The model (main-pendulum.model.ts) holds the physics.
 import * as THREE from 'three';
-import type { CameraShot } from '../../../core/types';
 import type { PendulumRig } from '../../../world/exhibits/main/main-pendulum';
 import { fittedShot } from '../../arrows';
 import { Hands, onPlane, Turner } from '../../hands';
@@ -15,20 +14,11 @@ const PER_TURN = 1;
 const WIDE = PULLS[1];
 const RAD = Math.PI / 180;
 
-/** The same view from a few steps further back, a little wider. */
-function lowShot({ position, target }: CameraShot): CameraShot {
-  const back = position.clone().sub(target).setY(0).normalize().multiplyScalar(2.3);
-  return { position: position.clone().add(back), target, fov: 62 };
-}
-
 export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as PendulumRig;
   const model = new PendulumModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
   const fitted = fittedShot(ctx.shot, ctx.camera, 4.6);
-  // on a phone held sideways the panel takes the lower half of the picture: step back, so that the board, the clock
-  // and the ball all stand above it
-  const sideways = lowShot(ctx.shot);
   const toLocal = new THREE.Matrix4();
   const ray = new THREE.Ray();
   const hit = new THREE.Vector3();
@@ -215,7 +205,7 @@ export function createSim(ctx: SimContext): StationSim {
 
   return {
     get shot() {
-      return ctx.camera.aspect > 1.9 && window.innerHeight < 480 ? sideways : fitted.get();
+      return fitted.get();
     },
     start() {
       running = true;

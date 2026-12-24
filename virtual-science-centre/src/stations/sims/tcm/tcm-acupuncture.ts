@@ -33,12 +33,9 @@ export function createSim(ctx: SimContext): StationSim {
   const trial = new TrialModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
   const close = (id: PointId) => ({ shot: localView(rig.root, rig.points[id].view), halfWidth: 0.108 });
-  // on a phone held sideways only a low strip is left above the panel: the figure is shown smaller there, down to its shins
-  const low = () => localView(rig.root, { ...rig.figureView, target: [rig.figureView.target[0], 1.25, rig.figureView.target[2]], fov: 62 });
-  const figure = (): 'figure' | 'figureLow' => (window.innerHeight < 480 ? 'figureLow' : 'figure');
-  const views = new Views<'all' | 'figure' | 'figureLow' | PointId | 'board'>(
+  const views = new Views<'all' | 'figure' | PointId | 'board'>(
     ctx.camera,
-    { all: { shot: ctx.shot, halfWidth: 1.55 }, figure: { shot: localView(rig.root, rig.figureView), halfWidth: 0.6 }, figureLow: { shot: low(), halfWidth: 0.6 }, hegu: close('hegu'), neiguan: close('neiguan'), zusanli: close('zusanli'), board: { shot: localView(rig.root, rig.boardView), halfWidth: 0.88 } },
+    { all: { shot: ctx.shot, halfWidth: 1.55 }, figure: { shot: localView(rig.root, rig.figureView), halfWidth: 0.6 }, hegu: close('hegu'), neiguan: close('neiguan'), zusanli: close('zusanli'), board: { shot: localView(rig.root, rig.boardView), halfWidth: 0.88 } },
     'all',
   );
   const inverse = new THREE.Matrix4();
@@ -277,7 +274,7 @@ export function createSim(ctx: SimContext): StationSim {
     // the needle goes back to its stand while the whole figure is looked at
     tipGoal.copy(rig.points[EXAM.points[shown - 1].id].needleRest);
     rig.clearDents();
-    views.look(figure());
+    views.look('figure');
   };
 
   /* ---------------------------------------------------------------- part B: the fair test */
@@ -556,7 +553,7 @@ export function createSim(ctx: SimContext): StationSim {
       running = true;
       rig.busy = true;
       clock = 0;
-      views.look(figure());
+      views.look('figure');
       rig.setStand(null, 'hegu', 1);
       rig.holdStrip('hegu', stripAt);
       TRIAL.groups.forEach((_, k) => rig.setBeads(k, trial.beads[k], null));
@@ -570,7 +567,6 @@ export function createSim(ctx: SimContext): StationSim {
         drawTrial(dt);
         showRing();
       }
-      if (views.view === 'figure' || views.view === 'figureLow') views.look(figure());
       views.update(dt, quick);
       hands.update(dt);
     },

@@ -237,7 +237,7 @@ export class Game {
   private settle: { t: number; at: THREE.Vector3; face: THREE.Vector3; done: boolean } | null = null;
   private shotAspect = 0;
   /** sideways and upward slide of the picture, in CSS pixels: where it is and where it is heading */
-  private shift = { x: 0, y: 0, tx: 0, ty: 0 };
+  private shift = { x: 0, y: 0, tx: 0, ty: 0, zoom: 1, tzoom: 1 };
   /** who the player is turning to face during a chat */
   private chatWith: Npc | null = null;
   /** a hall is holding the student still for a ride */
@@ -510,26 +510,31 @@ export class Game {
 
   /**
    * Slide the whole picture left by x and up by y CSS pixels, so the thing the camera looks at sits in the
-   * middle of the screen area that panels leave free. (0, 0) puts it back.
+   * middle of the screen area that panels leave free. (0, 0) puts it back. A zoom under 1 shows more round it,
+   * where that area is narrow.
    */
-  setViewShift(x: number, y: number): void {
+  setViewShift(x: number, y: number, zoom = 1): void {
+    this.shift.tzoom = zoom;
     this.shift.tx = Math.round(x);
     this.shift.ty = Math.round(y);
   }
 
   /** true once the picture has finished sliding */
   get viewSettled(): boolean {
-    return this.shift.x === this.shift.tx && this.shift.y === this.shift.ty;
+    return this.shift.x === this.shift.tx && this.shift.y === this.shift.ty && this.shift.zoom === this.shift.tzoom;
   }
 
   private slideView(frameSeconds: number): void {
     const sh = this.shift;
-    if (sh.x === sh.tx && sh.y === sh.ty && !sh.x && !sh.y) return;
+    if (this.viewSettled && !sh.x && !sh.y && sh.zoom === 1) return;
     const k = this.reducedMotion ? 1 : 1 - Math.exp(-frameSeconds * 8);
     sh.x += (sh.tx - sh.x) * k;
     sh.y += (sh.ty - sh.y) * k;
     if (Math.abs(sh.tx - sh.x) < 0.5) sh.x = sh.tx;
     if (Math.abs(sh.ty - sh.y) < 0.5) sh.y = sh.ty;
+    sh.zoom += (sh.tzoom - sh.zoom) * k;
+    if (Math.abs(sh.tzoom - sh.zoom) < 0.002) sh.zoom = sh.tzoom;
+    this.camera.zoom = sh.zoom;
     const w = this.d.canvas.clientWidth;
     const h = this.d.canvas.clientHeight;
     if (!sh.x && !sh.y) this.camera.clearViewOffset();

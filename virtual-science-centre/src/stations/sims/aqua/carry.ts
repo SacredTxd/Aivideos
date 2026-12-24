@@ -38,7 +38,7 @@ export function hop(m: Mover, to: THREE.Vector3, dt: number, still: boolean, hei
 export const small = (ctx: SimContext): boolean => ctx.camera.aspect < 0.9 || window.innerHeight < 560;
 
 /** The view of a bench, which is wide and low: on an upright phone the lens opens until both ends are in the picture, and
- *  on a phone on its side the camera steps back, so that the bench stands above the panel. Follows the window's shape. */
+ *  on a phone on its side the camera steps back, so that both ends fit beside the panel. Follows the window's shape. */
 export function benchShot(ctx: SimContext, halfWidth: number): { get(): CameraShot } {
   let key = '';
   let shot = ctx.shot;

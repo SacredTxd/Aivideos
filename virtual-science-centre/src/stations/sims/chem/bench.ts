@@ -5,18 +5,19 @@ import * as THREE from 'three';
 import type { CameraShot } from '../../../core/types';
 import { fittedShot } from '../../arrows';
 import { Hands, onPlane, type Handle } from '../../hands';
+import { panelTakesHalf } from '../../panel';
 import type { SimContext } from '../types';
 
 /**
- * The view of a bench. A narrow screen stands back until `halfWidth` metres either side are in view. A phone on
- * its side is wide but low, and the panel takes its lower half: there the view stands back until the whole bench
- * fits between the question and the panel.
+ * The view of a bench. A narrow screen stands back until `halfWidth` metres either side are in view. In a
+ * wide but low window the panel takes the lower half: there the view stands back until the whole bench fits between
+ * the question and the panel.
  */
 export function benchShot(ctx: SimContext, halfWidth: number): { get(): CameraShot } {
   const fitted = fittedShot(ctx.shot, ctx.camera, halfWidth);
   const { position, target, fov } = ctx.shot;
   const low: CameraShot = { position: position.clone().sub(target).multiplyScalar(1.4).add(target), target, fov };
-  return { get: () => (ctx.camera.aspect > 1.9 && window.innerHeight < 560 ? low : fitted.get()) };
+  return { get: () => (ctx.camera.aspect > 1.9 && panelTakesHalf() ? low : fitted.get()) };
 }
 
 const Z = new THREE.Vector3(0, 0, 1);
