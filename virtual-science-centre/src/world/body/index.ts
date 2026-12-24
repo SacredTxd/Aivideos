@@ -350,7 +350,8 @@ export function buildBodyHall(h: HallCtx): Zone {
       lid.update(off, dt);
       solid.height = lid.open ? 0 : SOLID_HIGH;
       organs.visible = lid.open;
-      const bare = low && within(view.player);
+      // (in a station's or a game's fixed view the camera decides: the student may stand a step inside the outline of the leg)
+      const bare = low && within(view.fixed ? view.camera.position : view.player);
       yardStations.visible = !bare;
       // from the chest the villi are behind the stomach: the low setting leaves them out there
       for (const c of carpet) c.mesh.visible = !low || view.player.z < north(79.6);

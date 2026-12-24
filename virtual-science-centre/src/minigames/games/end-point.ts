@@ -3,12 +3,14 @@
 // (end-point.model.ts) holds the flasks, the clock and the score; this file reads the hands, moves the station's bench,
 // and lays a results sheet of its own over the bench's screen for as long as the game runs.
 import * as THREE from 'three';
+import type { CameraShot } from '../../core/types';
 import { minigames } from '../../game/halls/chem';
 import { fittedShot } from '../../stations/arrows';
 import { Hands, Turner, onPlane } from '../../stations/hands';
 import { BODY, FONT, HALL_COLOURS } from '../../world/campus/base/signs';
 import type { TitrationRig } from '../../world/exhibits/chem/chem-titration';
 import type { MiniFactory, MiniHud } from '../types';
+import './end-point.css';
 import { EndPointModel, RULES, flowOf, reading } from './end-point.model';
 
 /** seconds a drop takes to fall into the flask */
@@ -95,6 +97,8 @@ export const create: MiniFactory = (ctx, seed) => {
   bench.updateWorldMatrix(true, false);
   const at = (x: number, y: number, z: number) => bench.localToWorld(new THREE.Vector3(x, y, z));
   const fitted = fittedShot({ position: at(0.42, 1.66, 2.85), target: at(0.42, 1.48, -0.9), fov: 40 }, ctx.camera, 1.6);
+  // a phone held upright has no room for both: there the burette and the flask fill the picture, and the panel has the figures
+  const upright: CameraShot = { position: at(-0.84, 1.8, 2.6), target: at(-0.84, 1.62, -0.8), fov: 50 };
   const [centre, axis, zero, point, normal, right, hit] = Array.from({ length: 7 }, () => new THREE.Vector3());
   let model: EndPointModel | null = null;
   let hands: Hands | null = null;
@@ -151,7 +155,7 @@ export const create: MiniFactory = (ctx, seed) => {
 
   return {
     get shot() {
-      return fitted.get();
+      return ctx.camera.aspect < 0.8 ? upright : fitted.get();
     },
     start() {
       if (running) return;
@@ -244,7 +248,7 @@ export const create: MiniFactory = (ctx, seed) => {
         task: 'Run in sodium hydroxide until the first pale pink that stays when you swirl. Then press End point.',
         readout: [
           { label: 'Sodium hydroxide run in', value: cm(reading(m.added)) },
-          { label: 'Flask', value: m.pink ? (m.pinkness < 0.42 ? 'pale pink' : 'pink') : m.unmixed > 0.05 ? 'pink where the drops land' : 'colourless' },
+          { label: 'Flask', value: m.pink ? (m.pinkness < 0.42 ? 'pale pink' : 'pink') : m.unmixed > 0.05 ? 'pink in one spot' : 'colourless' },
         ],
         controls: [
           { id: 'less', label: 'Close tap', icon: 'down', keys: ['ArrowDown', 'KeyS'], disabled: !m.playing || m.tap === 0, atPress: true, run: () => nudge(-1) },

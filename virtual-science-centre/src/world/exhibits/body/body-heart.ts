@@ -223,10 +223,11 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.font = `800 ${h * 0.34}px ${FONT}`;
-      fitText(c, title, w / 2, h * 0.3, w * 0.94);
+      // (narrower than the post, so that a phone held upright shows the whole word)
+      fitText(c, title, w / 2, h * 0.3, w * 0.8);
       c.font = `600 ${h * 0.2}px ${BODY}`;
       c.fillStyle = '#ffd9e2';
-      c.fillText(sub, w / 2, h * 0.74);
+      fitText(c, sub, w / 2, h * 0.74, w * 0.8);
     }, { px: 300 });
   label(BULB.atria, 'ATRIA', 'press to squeeze');
   label(BULB.ventricles, 'VENTRICLES', 'press to squeeze');

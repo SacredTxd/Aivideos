@@ -5,3 +5,7 @@
   .mg[data-game='campfire-choir'] .mg-tiles { grid-template-columns: minmax(0, 1fr); }
   .mg[data-game='campfire-choir'] .mg-tile:nth-child(3) { display: none; }
 }
+@media (max-width: 400px) {
+  .mg[data-game='campfire-choir'] .mg-ctls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mg[data-game='campfire-choir'] [data-test='mini-again'] { grid-column: 1 / -1; min-height: var(--tap); }
+}

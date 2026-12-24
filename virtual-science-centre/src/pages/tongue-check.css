@@ -11,6 +11,8 @@
 .tc-chips > .vsc-btn { margin-left: auto; }
 .tc-chips .vsc-chip { cursor: pointer; min-height: 2.4rem; padding-inline: 1rem; font-weight: 700; font-size: 1rem; border: 2px solid var(--line); background: var(--paper); color: var(--ink); }
 .tc-chips .vsc-chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+@media (pointer: coarse) { .tc-chips .vsc-chip { min-height: var(--tap); } }
+@media (max-width: 380px) { .tc-chips { gap: 0.3rem; } .tc-chips .vsc-chip { padding-inline: 0.7rem; } }
 .tc-chips .vsc-chip:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 .tc-note { padding: 0.6rem 0.85rem; border-radius: var(--radius-s); background: var(--paper-2); font-size: 0.95rem; display: grid; gap: 0.4rem; }
 .tc-note.is-warn { background: var(--warn-soft); }

@@ -1,0 +1,8 @@
+/* End point on a phone held upright: every button has its name on one line, so that the burette and the flask keep the
+   height of the picture. */
+@media (max-width: 820px) and (min-height: 481px) {
+  .mg[data-game='end-point'] .mg-ctls { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mg[data-game='end-point'] .mg-ctl { grid-column: span 2; min-height: 3rem; }
+  .mg[data-game='end-point'] :is([data-test='mini-less'], [data-test='mini-more']) { grid-column: span 3; }
+  .mg[data-game='end-point'] .mg-release { order: 1; }
+}

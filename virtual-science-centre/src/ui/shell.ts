@@ -30,7 +30,12 @@ export interface Toast {
   tone?: 'xp' | 'quest' | 'badge' | 'stamp' | 'note';
   /** seconds on screen; default 4 */
   seconds?: number;
+  /** says something about the page that is open now, so it does not wait until the page is closed */
+  here?: boolean;
 }
+
+/** Which pop-ups wait: none; those from before (a game is on, but what happens in it is told); all (a page or a card is open). */
+export type Hush = 'none' | 'old' | 'all';
 
 export interface UiShell {
   /** always-on layer: quest tracker, XP chip, buttons, the interact prompt */
@@ -45,6 +50,8 @@ export interface UiShell {
   close(): void;
   toggle(id: PanelId): void;
   toast(t: Toast): void;
+  /** a game's card covers the view, or a game is on: see Hush */
+  hush(which: Hush): void;
   sound(name: SoundName): void;
   /** runs after a panel opens or closes */
   onChange(fn: (current: PanelId | null) => void): void;
@@ -91,6 +98,7 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
     root.classList.remove('vsc-paused');
     game.covered = false;
     game.pause(false);
+    settle();
     (pointed || !lastFocus?.isConnected ? view() : lastFocus)?.focus({ preventScroll: true });
     listeners.forEach((fn) => fn(null));
   }
@@ -105,6 +113,7 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
       cleanup = undefined;
     } else lastFocus = document.activeElement as HTMLElement | null;
     current = id;
+    settle();
     game.pause(true);
     // (the start screen and the character designer are looked through)
     game.covered = !panel.bare && !panel.seeThrough;
@@ -151,14 +160,53 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
     if (e.code === 'KeyM' && current === 'map' && !typing && !e.repeat) close();
   });
 
+  /* ---- pop-ups: a few at a time and the others in turn, and none over the words of a page or of a game's card ---- */
+  const up = new Map<HTMLElement, { t: Toast; since: number; timer: number }>();
+  /** the next in turn, and those that wait until the page, the card or the game is gone */
+  const next: Toast[] = [];
+  const kept: Toast[] = [];
+  let hushed: Hush = 'none';
+  const all = (): boolean => !!current || hushed === 'all';
+
   function toast(t: Toast): void {
-    const el = h('div', { class: `vsc-toast is-${t.tone ?? 'note'}` }, h('strong', { text: t.title }), t.text ? h('span', { text: t.text }) : null);
-    toasts.append(el);
-    while (toasts.children.length > 4) toasts.firstElementChild?.remove();
-    setTimeout(() => {
-      el.classList.add('is-leaving');
-      setTimeout(() => el.remove(), 400);
-    }, (t.seconds ?? 4) * 1000);
+    if (all() && !t.here) return void kept.push(t);
+    next.push(t);
+    take();
+  }
+  function take(): void {
+    // (a phone has room for two)
+    while (next.length && up.size < (innerWidth < 560 ? 2 : 3)) {
+      const t = next.shift()!;
+      const el = h('div', { class: `vsc-toast is-${t.tone ?? 'note'}` }, h('strong', { text: t.title }), t.text ? h('span', { text: t.text }) : null);
+      toasts.append(el);
+      const timer = window.setTimeout(() => {
+        el.classList.add('is-leaving');
+        window.setTimeout(() => {
+          el.remove();
+          up.delete(el);
+          take();
+        }, 400);
+      }, (t.seconds ?? 4) * 1000);
+      up.set(el, { t, since: performance.now(), timer });
+    }
+  }
+  /** A page or a card has opened, or has gone. */
+  function settle(): void {
+    if (all()) {
+      const back: Toast[] = [];
+      for (const [el, u] of up) {
+        if (u.t.here) continue;
+        window.clearTimeout(u.timer);
+        el.remove();
+        up.delete(el);
+        // one that has only just come up is shown again afterwards
+        if (performance.now() - u.since < 1500) back.push(u.t);
+      }
+      kept.unshift(...back, ...next.splice(0));
+    } else if (hushed === 'none') {
+      next.push(...kept.splice(0));
+      take();
+    }
   }
 
   const shell: UiShell = {
@@ -172,6 +220,11 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
     close,
     toggle: (id) => (current === id ? close() : open(id)),
     toast,
+    hush(which) {
+      if (which === hushed) return;
+      hushed = which;
+      settle();
+    },
     sound: play,
     onChange: (fn) => void listeners.push(fn),
   };

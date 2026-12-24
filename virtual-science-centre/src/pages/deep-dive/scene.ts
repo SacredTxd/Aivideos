@@ -662,12 +662,17 @@ export class DiveScene {
         const near = lit(q.x, q.y - up, s.lampX, s.lampY, s.aim);
         if (near < 0.25) continue;
         const y = q.y - up + a.half[1] + 22 / this.zoom;
+        // the name of an animal at the edge of the window stays whole
+        const side = this.w / 2 / this.zoom;
+        if (Math.abs(q.x - this.camX) > side + a.half[0]) continue;
+        const room = Math.max(0, side - c.measureText(a.name).width / 2 - 8 / this.zoom);
+        const x = clamp(q.x, this.camX - room, this.camX + room);
         c.lineWidth = 4 / this.zoom;
         c.strokeStyle = `rgba(2,10,22,${0.7 * near})`;
         c.lineJoin = 'round';
-        c.strokeText(a.name, q.x, y);
+        c.strokeText(a.name, x, y);
         c.fillStyle = `rgba(255,232,176,${near})`;
-        c.fillText(a.name, q.x, y);
+        c.fillText(a.name, x, y);
       }
     }
   }

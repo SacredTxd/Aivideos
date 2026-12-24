@@ -468,6 +468,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     shownFlash = null;
     flash.hidden = true;
     shell.hud.classList.remove('is-on-foot');
+    shell.hush('none');
     game.setViewShift(0, 0);
   }
 
@@ -481,6 +482,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       phase = r.phase;
       sim = r.sim;
       root.dataset.phase = r.phase;
+      shell.hush(r.phase === 'play' ? 'old' : 'all');
       if (r.phase !== 'play') {
         shell.hud.classList.remove('is-on-foot');
         drawOwn(null);

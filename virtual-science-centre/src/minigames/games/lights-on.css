@@ -2,7 +2,7 @@
 .mg[data-game='lights-on'] > .mg-dock { width: min(50rem, calc(100vw - 1.6rem)); }
 .mg[data-game='lights-on'] .mg-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .mg[data-game='lights-on'] .mg-ctls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem 0.6rem; }
-.mg[data-game='lights-on'] .mg-ctl { min-height: 2.75rem; }
+.mg[data-game='lights-on'] .mg-ctl { min-height: var(--tap); }
 @media (max-width: 820px) {
   .mg[data-game='lights-on'] > .mg-dock { width: calc(100vw - 1rem - var(--safe-l) - var(--safe-r)); }
   .mg[data-game='lights-on'] .mg-tiles { grid-template-columns: 1fr 1fr; }

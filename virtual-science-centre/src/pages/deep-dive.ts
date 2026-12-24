@@ -32,6 +32,9 @@ const ZONE_LINES: Record<string, string> = {
   abyss: '',
 };
 
+/** how the picture differs from a real dive: said at the start, and again in the logbook */
+const SCALE = 'The dive is speeded up, and the animals are not drawn to one scale. The depth gauge is right.';
+
 export const page: Page = {
   title: 'The deep dive',
   full: true,
@@ -85,7 +88,7 @@ export const page: Page = {
       { class: 'dive-help' },
       h('p', { text: touch ? 'Drag anywhere to steer, or hold the arrows. The lamp points where you drag.' : 'Steer with the arrow keys or W A S D, or hold the mouse button and drag. The lamp follows the mouse.' }),
       h('p', { text: 'Keep an animal in the light for one second to write it in your logbook.' }),
-      h('p', { class: 'dive-small', text: 'The dive is speeded up, and the animals are not drawn to one scale. The depth gauge is right.' }),
+      h('p', { class: 'dive-small', text: SCALE }),
     );
 
     // the logbook: a strip with the last find, and the whole book behind its button
@@ -350,6 +353,7 @@ export const page: Page = {
             return h('li', { class: 'is-blank' }, h('div', { class: 'dive-blank', text: '?' }), h('div', {}, h('strong', { text: 'Not found yet' }), h('span', { class: 'dive-at', text: a.onBed ? `${z.name}, on the seabed` : z.name })));
           }),
         ),
+        h('p', { class: 'dive-scale', text: SCALE }),
       );
       shut.focus({ preventScroll: true });
     }

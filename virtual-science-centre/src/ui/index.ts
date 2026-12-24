@@ -45,7 +45,7 @@ export function mountUi(deps: UiDeps): void {
   // the service can end a sign-in (the teacher reset the PIN or removed the player, or it ran out): say so
   let signedIn = !!deps.account.state.player;
   deps.account.subscribe((s) => {
-    if (signedIn && !s.player && s.ended) shell.toast({ title: 'Signed out of your class', text: 'Sign in again to keep saving to your class. Nothing you did here is lost.', tone: 'note', seconds: 9 });
+    if (signedIn && !s.player && s.ended) shell.toast({ title: 'Signed out of your class', text: 'Sign in again to keep saving to your class. Nothing you did here is lost.', tone: 'note', seconds: 9, here: true });
     signedIn = !!s.player;
   });
 

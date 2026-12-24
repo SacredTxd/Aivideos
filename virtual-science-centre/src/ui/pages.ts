@@ -29,7 +29,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         part,
         sound: (name) => shell.sound(name),
         voice,
-        note: (title, text) => shell.toast({ tone: 'note', title, text }),
+        note: (title, text) => shell.toast({ tone: 'note', title, text, here: true }),
         did: (id) => game.didOnPage(id),
         stamped: (id) => !!store.data.stamps[id],
         score: (id, score) => game.scorePage(id, score).best,

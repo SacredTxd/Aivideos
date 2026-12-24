@@ -73,7 +73,9 @@
 .mg-card-foot { flex: none; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; padding: 0.7rem 1rem 0.9rem; border-top: 1px solid var(--line); background: var(--paper); }
 .mg-card-foot .is-quiet { margin-right: auto; padding-inline: 0.6rem; }
 .mg-go { min-width: 8rem; }
-.mg-kicker { display: inline-flex; align-items: center; gap: 0.35rem; color: #075a72; }
+/* (the watch stands in the line of words, so that it stays beside them where they take two lines) */
+.mg-kicker { display: block; color: #075a72; text-wrap: balance; }
+.mg-kicker svg { display: inline-block; vertical-align: -0.2em; margin-right: 0.35rem; }
 .mg-title { font-size: 2rem; }
 .mg-blurb { font-size: 1.1rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
 .mg-rules { margin: 0; padding: 0; list-style: none; counter-reset: mg; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -125,6 +127,12 @@
   .mg-ctl { padding-inline: 0.5rem; min-height: 3.3rem; }
   .mg-flash { font-size: 0.92rem; border-radius: var(--radius); }
 }
+/* held upright, two short figures stand side by side, so that the picture keeps the height */
+@media (max-width: 820px) and (min-height: 481px) {
+  .mg:is([data-game='end-point'], [data-game='find-the-seabed'], [data-game='hold-the-depth'], [data-game='mangrove-spotter'], [data-game='quick-catch']) .mg-tiles { grid-template-columns: 1fr 1fr; }
+  .mg:is([data-game='end-point'], [data-game='find-the-seabed'], [data-game='hold-the-depth'], [data-game='mangrove-spotter'], [data-game='quick-catch']) .mg-tile { flex-direction: column; align-items: flex-start; gap: 0; padding: 0.25rem 0.6rem 0.3rem; }
+  .mg:is([data-game='end-point'], [data-game='find-the-seabed'], [data-game='hold-the-depth'], [data-game='mangrove-spotter'], [data-game='quick-catch']) .mg-tile-value { text-align: left; }
+}
 @media (max-width: 480px) {
   .mg-clock { padding-inline: 0.55rem 0.65rem; }
   .mg-stat { padding-inline: 0.65rem; }
@@ -134,7 +142,9 @@
   .mg-tile-label { font-size: 0.66rem; }
   .mg-card-body { padding: 1rem 1rem 0.8rem; }
   .mg-title { font-size: 1.7rem; }
-  .mg-medals { grid-template-columns: 1fr; }
+  .mg-medals { gap: 0.35rem; }
+  .mg-medals li { gap: 0.3rem; padding: 0.35rem 0.4rem; }
+  .mg-medal { width: 1.5rem; height: 1.5rem; font-size: 0.75rem; }
   .mg-card-foot { justify-content: stretch; }
   .mg-card-foot .vsc-btn { flex: 1 1 auto; }
   .mg-card-foot .is-quiet { margin-right: 0; }
@@ -143,7 +153,7 @@
 @media (max-height: 480px) and (min-width: 600px) {
   .mg > .mg-top { top: calc(0.4rem + var(--safe-t)); flex-wrap: nowrap; }
   .mg-task { order: 0; flex: 0 1 auto; margin: 0 auto; padding: 0.3rem 0.8rem 0.4rem; font-size: 0.92rem; }
-  .mg-bar, .mg-quit { min-height: 2.7rem; }
+  .mg-bar, .mg-quit { min-height: max(2.7rem, var(--tap)); }
   .mg-time { font-size: 1.3rem; }
   .mg-stat strong { font-size: 1.1rem; }
   .mg > .mg-dock { bottom: calc(0.4rem + var(--safe-b)); grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 0.5rem; padding: 0.45rem 0.55rem 0.5rem; width: min(52rem, calc(100vw - 1rem - var(--safe-l) - var(--safe-r))); }

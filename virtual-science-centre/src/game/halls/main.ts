@@ -68,7 +68,7 @@ export const minigames: MiniGame[] = [
     seconds: 180,
     round: 'Gate',
     length: '180 seconds on the clock',
-    ending: 'you reach the finish or time is up',
+    ending: 'the dash is over',
     how: { touch: 'Run with the stick on the left, and use the jump button on the right as you go.', keys: 'Run with W, A, S, D and Shift. Jump with Space.' },
     noScore: 'Go through a gate to score.',
     medals: { bronze: 660, silver: 860, gold: 960 },

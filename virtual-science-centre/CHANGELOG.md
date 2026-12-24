@@ -46,7 +46,8 @@
   - Shaders never take the power of a number below zero, which has no value on many graphics cards: it left black dots with a white blot round them, on faces in the films above all.
   - An open door shows what is really inside, from as far off as anything can be made out through it (60 m). The inside of a hall used to be drawn only once the student was close, so the Chemistry works, the Dome theatre, the Oceanarium and the Light and sound hall looked empty from a distance (`opensTo` in `src/world/sight.ts`). The rails, signs and people of the Deep sea dock and the Mangrove boardwalk are drawn from farther off too.
   - Main building: a sign with theatre lights over the hall of honours says who brings the centre to its visitors, with the owner's logo. The view lifts to it by itself as the student walks up to the boards.
-  - Two more checks for the developer: `dev/phone-stations.mjs` opens every station on a phone's screen, and `dev/moved-check.mjs` finds rules that move a student who is somewhere else.
+  - The cards and pages of all 21 games were looked at on a phone's screen: the start cards fit without scrolling, the burette and the flask of End point fill the picture, Quick catch shows its ruler and hand at the low setting too, and the first words of the deep dive have a ground of their own. Pop-ups come two at a time on a phone, and wait while a page or a game's card is open.
+  - Three more checks for the developer: `dev/phone-stations.mjs` opens every station on a phone's screen, `dev/phone-games.mjs` every game and page, and `dev/moved-check.mjs` finds rules that move a student who is somewhere else.
 
 ## Version 3, second round (3.1.0, 24 December 2026)
 

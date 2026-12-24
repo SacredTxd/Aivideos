@@ -38,7 +38,7 @@ export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as HeartRig;
   const model = new HeartModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
-  const fitted = fittedShot(ctx.shot, ctx.camera, 1.6);
+  const fitted = fittedShot(ctx.shot, ctx.camera, 1.8);
   const travel = ctx.reducedMotion ? 0.25 : TRAVEL;
   const per = HEARTPUMP.beads;
   /** each lot of blood: where it was, where it is, and how far along the way (1 = arrived) */
