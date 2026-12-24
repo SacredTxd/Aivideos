@@ -19,6 +19,8 @@ export interface MiniControl extends SimControl {
   atPress?: boolean;
   /** keys that do the same, by KeyboardEvent.code. Space and Enter always work the big button */
   keys?: string[];
+  /** one of several choices: true while it is the chosen one, which is then drawn pressed in */
+  on?: boolean;
 }
 
 /** What the interface shows while a mini-game runs. Read every frame. */

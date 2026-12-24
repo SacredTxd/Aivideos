@@ -31,6 +31,7 @@ export const visits: string[] = [
   'body-heart-hall',
   'mini-blood-run',
   'mini-keep-the-beat',
+  'mini-digestive-defender',
 ];
 
 export const quests: Quest[] = [
@@ -220,9 +221,26 @@ export const quests: Quest[] = [
     thanks: ['Twice through the heart in every full round: once on the way to the lungs, and once on the way to the rest of the body.', 'And you kept the heart in time right through the sprint. Thank you!'],
     badge: 'body-red-cell',
   },
+  {
+    id: 'body-right-enzyme',
+    giver: 'body-nurse',
+    title: 'The right enzyme',
+    summary: 'A car with a sprayer stands beside the mouth. Ride along with a meal, and digest each food with the right enzyme.',
+    requires: 'body-food-and-fuel',
+    steps: [
+      { text: 'Ride down the alimentary canal in the car beside the mouth: Digestive defender', kind: 'visit', targets: ['mini-digestive-defender'] },
+      { text: 'Go back to Nurse Hui Min beside the mouth', kind: 'talk', targets: ['body-nurse'] },
+    ],
+    offer: [
+      'At the bench you digested starch with amylase. Would you like to ride along with a whole meal?',
+      'The car beside the mouth has five tanks and a sprayer. It runs in over the tongue and down the alimentary canal. Look which tanks are filled in each part, and spray each food with the enzyme that digests it.',
+    ],
+    reminder: ['The car stands on the plaza beside the mouth, next to the big stopwatch.'],
+    thanks: ['Starch, protein and fat each need enzymes of their own, and the fibre goes right through. Thank you!'],
+  },
 ];
 
-/** the coaster and the beating heart, both in the heart hall (src/minigames/games/) */
+/** the coaster and the beating heart in the heart hall, and the digestive coaster by the mouth (src/minigames/games/) */
 export const minigames: MiniGame[] = [
   {
     id: 'blood-run',
@@ -264,6 +282,29 @@ export const minigames: MiniGame[] = [
     noScore: 'Squeeze on a mark to score.',
     medals: { bronze: 500, silver: 750, gold: 900 },
     maxScore: 1000,
+  },
+  {
+    id: 'digestive-defender',
+    title: 'Digestive defender',
+    blurb: 'Ride down the alimentary canal with a meal, and spray each food with the enzyme that digests it.',
+    rules: [
+      'One meal comes towards you in five lanes, in the mouth, the stomach and the small intestine. Aim at a lane and spray. The first food in the lane takes the spray.',
+      'Each enzyme digests only its own food. On any other food nothing happens, and the food behind it is blocked. What you leave undigested goes on to the next stage.',
+      'Each step of digestion earns 10 points. Digest 5 in a row without a wasted spray for 5 extra points. Fibre never earns points.',
+      'Large drops of fat need 3 sprays of lipase. Spray them with bile first, and 1 spray of lipase is enough.',
+      'The ride is speeded up and not to scale. A real meal spends hours on this way.',
+    ],
+    requires: 'body-enzymes',
+    open: true,
+    seconds: null,
+    rounds: 3,
+    round: 'Stage',
+    length: '3 stages, about 2½ minutes',
+    ending: 'the meal has gone on into the large intestine',
+    how: { touch: 'Tap a food or a lane to spray there. Tap a tank to load it, or use the buttons.', keys: 'Click a food or a lane to spray there. Or choose a lane with the arrow keys, a tank with 1 to 5, and press Space.' },
+    noScore: 'Digest a food to score.',
+    medals: { bronze: 160, silver: 230, gold: 300 },
+    maxScore: 350,
   },
 ];
 

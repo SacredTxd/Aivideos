@@ -299,6 +299,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     for (const c of hud.controls) {
       const b = ctlEls.get(c.id);
       if (b && b.disabled !== !!c.disabled) b.disabled = !!c.disabled;
+      if (b && c.on !== undefined && b.getAttribute('aria-pressed') !== String(c.on)) b.setAttribute('aria-pressed', String(c.on));
     }
     if (hud.flash !== shownFlash) {
       shownFlash = hud.flash;
