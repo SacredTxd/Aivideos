@@ -1,8 +1,8 @@
 # Virtual science centre
 
-A 3D science museum that students explore in the browser as a character. They arrive by tram at a plaza, and from there walk to a campus and fourteen more parts, all one connected place with no portals or loading doors. At 116 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Day turns to night: some stations open only after dark, and everybody has to be in bed at the hotel by midnight. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
+A 3D science museum that students explore in the browser as a character. They arrive by tram at a plaza, and from there walk to a campus and fifteen more parts, all one connected place with no portals or loading doors. At 118 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Day turns to night: some stations open only after dark, and everybody has to be in bed at the hotel by midnight. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
 
-The plan this follows is the build brief (a Claude Doc, "Virtual science centre: Claude Code build brief"), extended with the owner's later decisions: hands-on exhibits rather than sliders, one connected museum, seven more parts in versions 1 and 2, and four more, with day and night, in version 3. The look is stylised realism; the reference pages are in `previews/`. `SCIENCE-CHECK.md` lists what the owner should look at when signing off the science.
+The plan this follows is the build brief (a Claude Doc, "Virtual science centre: Claude Code build brief"), extended with the owner's later decisions: hands-on exhibits rather than sliders, one connected museum, seven more parts in versions 1 and 2, four more, with day and night, in version 3, and the flying field in version 4. The look is stylised realism; the reference pages are in `previews/`. `SCIENCE-CHECK.md` lists what the owner should look at when signing off the science.
 
 ## Run it
 
@@ -23,7 +23,7 @@ npm run build:single # one offline file in dist-single/index.html
 | --- | --- | --- |
 | Arrival plaza | | the tram stop where a visit begins, a sundial that keeps the game's time, and a mural of sizes from the atom to the Sun |
 | Main building | 1 | an atrium with a great pendulum, the student's own badges and stamps on the wall, a mirror to change their look, a model of the site and six portraits |
-| Campus | 6 | centre square with the hand generator, herb garden with a kitchen bed and a pond, playground with the seesaw, swing and hot bench |
+| Campus | 7 | centre square with the hand generator, herb garden with a kitchen bed and a pond, playground with the seesaw, swing and hot bench |
 | Aviation hangar | 9 | a jet to board; stations along the cabin and on the hangar floor |
 | Launch pad | 7 | a rocket, a gantry with a lift, the crew capsule and a viewing deck |
 | Deep sea dock | 12 | a pier, a dive to the reef, a submarine that goes down to the vent field, and a small one of the student's own that can go too deep |
@@ -37,6 +37,7 @@ npm run build:single # one offline file in dist-single/index.html
 | Chinese medicine hall 中医馆 | 6 | beside the herb garden: tuina 推拿, acupuncture 针灸, herbs 中药, pulse and moxa inside, with a chart of points, a wall of herb drawers and a tongue check, and a court where a morning class does Baduanjin 八段锦 |
 | Stargazers' camp | 8 | a campfire, singing and the night sky: most of its stations open only after dark |
 | Infinity Hotel | 5 | a corridor that never ends, the science of a hotel room, and the student's bed |
+| Flying field | 1 | a small airfield: a mini helicopter to skydive from, with a drag station at its open door, and a hot air balloon to fly; both flights draw their velocity and forces as they happen |
 
 Every station can also be worked with buttons and keys alone. The game runs on a phone with an on-screen thumb stick.
 
@@ -56,7 +57,7 @@ What the service stores, and all it stores: class code, nickname, a salted hash 
 
 The teacher page (`?teacher=1`, or "For teachers" on the start screen) is behind one passphrase. It lists classes, shows each nickname's stamps, XP and bests, resets a PIN, removes a player and deletes a class with all its data. Five wrong PINs or passphrases in a row mean a one-minute wait.
 
-Mini-games are short scored games built from a station's experiment, open once that station is stamped (Morning class is open from the start). Each is worked by hand on the exhibit itself, keeps a personal best, pays XP once per medal, and has a class leaderboard beside the one for total XP. They are listed in `MINIGAMES` (`src/game/data.ts`) and in each hall's file: balancing beams, a mallet and lamps, a falling ruler, a Moon landing, mirrors in a maze, a town to keep lit, titrations against the clock, animals to photograph, a run through eighteen gates, tunes to play back, a submarine's sonar and ballast, a ride round the body in a red blood cell, a heart to keep beating, and Morning class on the court of the Chinese medicine hall. A game is an entry in one of those lists, a model and a play file in `src/minigames/games`, and a challenge post placed in its hall's layout.
+Mini-games are short scored games built from a station's experiment, open once that station is stamped (Morning class, Skydive and Hot air balloon are open from the start). Each is worked by hand on the exhibit itself, keeps a personal best, pays XP once per medal, and has a class leaderboard beside the one for total XP. They are listed in `MINIGAMES` (`src/game/data.ts`) and in each hall's file: balancing beams, a mallet and lamps, a falling ruler, a Moon landing, mirrors in a maze, a town to keep lit, titrations against the clock, animals to photograph, a run through eighteen gates, tunes to play back, a submarine's sonar and ballast, a ride round the body in a red blood cell, a heart to keep beating, a skydive from 1500 m, a hot air balloon to fly to three kites, and Morning class on the court of the Chinese medicine hall. A game is an entry in one of those lists, a model and a play file in `src/minigames/games`, and a challenge post placed in its hall's layout.
 
 ### Day and night
 
@@ -77,7 +78,7 @@ To put the service on your own Cloudflare account, follow `api/README.md`.
 | Folder | What it holds |
 | --- | --- |
 | `src/core` | renderer and post-processing, input, quality presets, textures and geometry helpers, shared types |
-| `src/world` | the museum: `museum.ts` puts the parts together, `sight.ts` decides which are drawn, `far.ts` and `shadows.ts` keep the frame cheap, `tiles.ts` and `coarse.ts` send the graphics card only what is in view, `night.ts`, `stars.ts` and `daylight.ts` make the sky, and `campus`, `gate`, `main`, `plane`, `rocket`, `ocean`, `aqua`, `power`, `light`, `body`, `chem`, `fair`, `mangrove`, `tcm`, `camp` and `hotel` hold one part each. `layout.ts` in each says where everything stands |
+| `src/world` | the museum: `museum.ts` puts the parts together, `sight.ts` decides which are drawn, `far.ts` and `shadows.ts` keep the frame cheap, `tiles.ts` and `coarse.ts` send the graphics card only what is in view, `night.ts`, `stars.ts` and `daylight.ts` make the sky, and `campus`, `gate`, `main`, `plane`, `rocket`, `ocean`, `aqua`, `power`, `light`, `body`, `chem`, `fair`, `mangrove`, `tcm`, `camp`, `hotel` and `sky` hold one part each. `aloft.ts` is the museum as it is drawn from the air. `layout.ts` in each says where everything stands |
 | `src/world/exhibits` | the exhibits, one file for each station |
 | `src/player` | third-person controller with capsule collision, and the character: one rigged body with swappable hair, headwear, glasses and outfits (`avatar/`) |
 | `src/stations` | station content (`data/`), the simulations and their formulas (`sims/`, with the working in `*.model.ts`), the diagrams, and the grab, turn and tap toolkit (`hands.ts`) |
@@ -85,7 +86,7 @@ To put the service on your own Cloudflare account, follow `api/README.md`.
 | `src/progress` | saved progress (browser storage, no personal data): one slot for a guest, one for each signed-in player |
 | `src/account` | sign-in as the game sees it: the two ways to reach the service, and keeping progress in step with it |
 | `src/pose` | the exercise class: its movements, the camera, the tracker and the marking |
-| `src/minigames` | mini-games: `games/` has one file for each, with its rules in `*.model.ts` |
+| `src/minigames` | mini-games: `games/` has one file for each, with its rules in `*.model.ts`; `flight/` holds what the two flights share: the live graphs, gauges and buttons, the look back, and what lies under a landing |
 | `src/pages` | what opens over the 3D world: the deep dive, charts, animal pages, posters, the tongue check |
 | `shared` | rules used by both the game and the service: class codes, nicknames, PINs, the list of requests, and how two copies of a player's progress combine |
 | `api` | the sign-in service: `src/core.ts` (all the logic), storage for Cloudflare D1 and for tests, the Worker and a local server, `schema.sql` |
