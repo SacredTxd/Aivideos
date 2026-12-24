@@ -91,6 +91,14 @@ export const RIDE_POST = { id: 'blood-run', x: east(6.8), z: north(78.75), yaw: 
 /** The challenge post of Keep the beat, in the left atrium, where the whole heart is seen. */
 export const BEAT_POST = { id: 'keep-the-beat', x: east(9.5), z: north(73.55), yaw: 0 } as const;
 
+/**
+ * The digestive coaster, on the plaza at the other corner of the mouth, clear of the way in over the tongue: the car
+ * (its +z looks to the middle of the mouth), where the student stands before and after, and the challenge post.
+ */
+export const GUT_CAR = { x: east(-4.35), z: north(43.35), yaw: 2.12 } as const;
+export const GUT_STAND = { x: east(-4.45), z: north(41.95), yaw: Math.PI } as const;
+export const GUT_POST = { id: 'digestive-defender', x: east(-3.15), z: north(42.4), yaw: 0 } as const;
+
 /** The hall's character, on the plaza at the corner of the mouth. */
 export const NURSE = { id: 'body-nurse', name: 'Nurse Hui Min', role: 'Nurse educator', x: east(4.1), z: north(43.6), yaw: -0.35 } as const;
 

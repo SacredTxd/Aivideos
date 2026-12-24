@@ -49,11 +49,11 @@ export function buildPump(b: Pick<Batches, 'paint' | 'steel' | 'plates'>, collid
   colliders.push(cylinderCollider(x, z, 0.36, 1.5));
 }
 
-/** a dark screen before the eyes, for the moment in which the scene changes */
-class Veil {
+/** a dark screen before the eyes, for the moment in which the scene changes (the digestive coaster in gut.ts has one too) */
+export class Veil {
   readonly mesh: THREE.Mesh;
   private readonly u = { on: { value: 0 } };
-  constructor() {
+  constructor(name = 'blood-run-veil') {
     const m = new THREE.ShaderMaterial({
       uniforms: this.u,
       transparent: true,
@@ -64,7 +64,7 @@ class Veil {
       fragmentShader: 'uniform float on; void main() { gl_FragColor = vec4(0.06, 0.004, 0.008, on); }',
     });
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m);
-    this.mesh.name = 'blood-run-veil';
+    this.mesh.name = name;
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 1000;
     this.mesh.visible = false;
