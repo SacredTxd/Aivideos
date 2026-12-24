@@ -2,7 +2,7 @@
 // the burner, a wicker basket, the ropes that hold it on the ground, and the two things to pull: the burner's lever
 // overhead and the red rope that opens the vent at the top. Its own space: the origin is on the ground under the basket.
 import * as THREE from 'three';
-import { place } from '../../core/geo';
+import { merge, place, tint } from '../../core/geo';
 import { damp, rng, TAU } from '../../core/math';
 import { canvasTex } from '../../core/textures';
 import type { Ctx } from '../../core/types';
@@ -183,10 +183,8 @@ export function buildBalloon(h: HallCtx): Balloon {
   lever.add(arm, bar);
   object.add(lever);
   const cord = new THREE.Group();
-  const line = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 6).translate(0, 0.5, 0), red);
-  const knot = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.16, 4, 10), red);
-  line.scale.y = VENT.y - 1.8;
-  cord.add(line, knot);
+  const reach = VENT.y - 1.8;
+  cord.add(new THREE.Mesh(merge([new THREE.CylinderGeometry(0.014, 0.014, reach, 6).translate(0, reach / 2, 0), new THREE.CapsuleGeometry(0.036, 0.16, 4, 10)]), red));
   object.add(cord);
   const LEVER_Y = BASKET.frame - 0.02;
   const CORD_Y = 1.72;
@@ -235,20 +233,21 @@ export function buildBalloon(h: HallCtx): Balloon {
 
   /* ---- ropes: three to the pegs while it stands on its circle, one long one for the easy first go ---- */
   const ropeMat = new THREE.MeshStandardMaterial({ color: 0xd8c9a4, roughness: 0.9 });
-  const pegs = new THREE.Group();
+  const stakes: THREE.BufferGeometry[] = [];
+  const solid = (g: THREE.BufferGeometry, colour: number): THREE.BufferGeometry => {
+    g.deleteAttribute('uv');
+    return tint(g.toNonIndexed(), colour);
+  };
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * TAU + 0.5;
     const from = new THREE.Vector3(Math.sign(Math.cos(a)) * F, BASKET.frame, Math.sign(Math.sin(a)) * F);
     const to = new THREE.Vector3(Math.cos(a) * 4.6, 0.12, Math.sin(a) * 4.6);
     const d = to.clone().sub(from);
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, d.length(), 5), ropeMat);
-    m.position.copy(from).addScaledVector(d, 0.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-    const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 0.36, 6), red);
-    peg.position.copy(to);
-    peg.rotation.z = -Math.cos(a) * 0.4;
-    pegs.add(m, peg);
+    const mid = from.clone().addScaledVector(d, 0.5);
+    const rope = new THREE.CylinderGeometry(0.016, 0.016, d.length(), 5).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())).translate(mid.x, mid.y, mid.z);
+    stakes.push(solid(rope, 0xd8c9a4), solid(place(new THREE.CylinderGeometry(0.03, 0.02, 0.36, 6), to.x, to.y, to.z, 0, 0, -Math.cos(a) * 0.4), 0xe23a2a));
   }
+  const pegs = new THREE.Mesh(merge(stakes), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
   object.add(pegs);
   const long = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1, 6).translate(0, -0.5, 0), ropeMat);
   long.visible = false;

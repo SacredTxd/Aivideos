@@ -34,7 +34,7 @@ const ARM = 0.6;
 const DROP = 0.25;
 /** the arm swings back by this angle at the meter's full scale */
 const SWING = 1.12;
-const DIAL = { x: -0.68, y: 1.74, z: 1.5, r: 0.235, from: -2.2, to: 2.2 };
+const DIAL = { x: -0.68, y: 1.74, z: 1.5, r: 0.235, from: -2.2, to: 2.2, turn: -0.45 };
 const STICK = new THREE.Vector3(-0.34, 0.52, 0.76);
 
 const part = (g: THREE.BufferGeometry, colour: number): THREE.BufferGeometry => {
@@ -68,6 +68,10 @@ export function build(_kit: ExhibitKit): Exhibit<DragRig> {
       // the rack: two rails on three posts from the cabin's side
       beam([R.x0, R.y, R.z], [R.x1, R.y, R.z], 0.02, dark),
       beam([R.x0, R.low, R.z], [R.x1, R.low, R.z], 0.02, dark),
+      // the box of the flying stick, and the drum of the newton meter
+      part(place(new THREE.BoxGeometry(0.34, 0.05, 0.16), STICK.x, STICK.y + 0.025, STICK.z), dark),
+      part(place(new THREE.BoxGeometry(0.28, 0.012, 0.05), STICK.x, STICK.y + 0.054, STICK.z), 0x0b0e13),
+      part(new THREE.CylinderGeometry(DIAL.r + 0.012, DIAL.r + 0.012, 0.06, 32).rotateX(Math.PI / 2).rotateY(DIAL.turn).translate(DIAL.x, DIAL.y, DIAL.z), dark),
       ...[R.x0, R.x1].flatMap((x) => [beam([x, R.low, R.z], [x, R.y, R.z], 0.02, dark), beam([x, R.y, R.z], [x, R.y + 0.02, 0.45], 0.018, dark), beam([x, R.low, R.z], [x, R.low + 0.05, 0.45], 0.018, dark)]),
     ]),
     painted,
@@ -111,20 +115,18 @@ export function build(_kit: ExhibitKit): Exhibit<DragRig> {
   const dial = new THREE.Group();
   dial.position.set(DIAL.x, DIAL.y, DIAL.z);
   // turned a little towards whoever looks from the front
-  dial.rotation.y = -0.45;
+  dial.rotation.y = DIAL.turn;
   const plate = new THREE.Mesh(new THREE.CircleGeometry(DIAL.r, 40), new THREE.MeshStandardMaterial({ map: face, roughness: 0.6 }));
   plate.position.z = 0.032;
-  const drum = new THREE.Mesh(part(place(new THREE.CylinderGeometry(DIAL.r + 0.012, DIAL.r + 0.012, 0.06, 32), 0, 0, 0, Math.PI / 2), dark), painted);
   const pointer = new THREE.Mesh(merge([part(new THREE.BoxGeometry(0.014, DIAL.r * 0.86, 0.008).translate(0, DIAL.r * 0.3, 0), 0xd8392b), part(place(new THREE.CylinderGeometry(0.02, 0.02, 0.014, 14), 0, 0, 0, Math.PI / 2), dark)]), painted);
   pointer.position.z = 0.046;
-  dial.add(drum, plate, pointer);
+  dial.add(plate, pointer);
   mount.add(dial);
 
   /* ---- the arm: two rods side by side, so that what hangs on it stays upright and faces the wind ---- */
   const rods = [-0.035, 0.035].map((x) => {
     const rod = new THREE.Mesh(part(new THREE.CylinderGeometry(0.011, 0.011, ARM, 8).translate(0, -ARM / 2, 0), grey), painted);
     rod.position.set(PIVOT.x + x, PIVOT.y, PIVOT.z + 0.02);
-    rod.castShadow = true;
     mount.add(rod);
     return rod;
   });
@@ -154,15 +156,16 @@ export function build(_kit: ExhibitKit): Exhibit<DragRig> {
   const ring = (top: number): THREE.BufferGeometry[] => [part(place(new THREE.TorusGeometry(0.022, 0.007, 6, 14), 0, -0.012, 0), dark), beam([0, -0.03, 0], [0, top, 0], 0.008, dark)];
   const square = (area: number, colour: number, map: THREE.Texture): THREE.Object3D => {
     const a = Math.sqrt(area);
-    const o = new THREE.Group();
-    const stem = new THREE.Mesh(merge(ring(-DROP + a / 2)), painted);
-    const print = new THREE.MeshStandardMaterial({ color: colour, map, roughness: 0.55 });
-    const edge = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.55 });
-    const board = new THREE.Mesh(new THREE.BoxGeometry(0.022, a, a), [edge, print, edge, edge, edge, edge]);
-    board.position.y = -DROP;
-    board.castShadow = true;
-    made.push(print, edge, board.geometry);
-    o.add(stem, board);
+    // one mesh: the print is only on the back face, every other face and the stem take the white corner of its picture
+    const board = new THREE.BoxGeometry(0.022, a, a).translate(0, -DROP, 0).toNonIndexed();
+    const uv = board.attributes.uv;
+    for (let i = 0; i < uv.count; i++) if (i < 6 || i > 11) uv.setXY(i, 0.02, 0.02);
+    const stem = merge(ring(-DROP + a / 2));
+    stem.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(stem.attributes.position.count * 2).fill(0.02), 2));
+    const print = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.55 });
+    const o = new THREE.Mesh(merge([stem, tint(board, colour)]), print);
+    o.castShadow = true;
+    made.push(print);
     return o;
   };
   const r = Math.sqrt(0.1 / Math.PI);
@@ -194,12 +197,10 @@ export function build(_kit: ExhibitKit): Exhibit<DragRig> {
   }
 
   /* ---- the flying stick beside the student's place ---- */
-  const gate = new THREE.Mesh(merge([part(place(new THREE.BoxGeometry(0.34, 0.05, 0.16), STICK.x, STICK.y + 0.025, STICK.z), dark), part(place(new THREE.BoxGeometry(0.28, 0.012, 0.05), STICK.x, STICK.y + 0.054, STICK.z), 0x0b0e13)]), painted);
-  mount.add(gate);
   const stick = new THREE.Group();
   stick.position.set(STICK.x, STICK.y + 0.04, STICK.z);
-  const grip = new THREE.Mesh(merge([part(new THREE.CapsuleGeometry(0.036, 0.12, 4, 12).translate(0, 0.46, 0), 0x35c8ec), part(new THREE.SphereGeometry(0.02, 10, 8).translate(0, 0.565, 0), 0xf4f4f0)]), painted);
-  stick.add(new THREE.Mesh(part(new THREE.CylinderGeometry(0.014, 0.018, 0.42, 10).translate(0, 0.21, 0), grey), painted), grip);
+  const grip = new THREE.Mesh(merge([part(new THREE.CapsuleGeometry(0.036, 0.12, 4, 12).translate(0, 0.46, 0), 0x35c8ec), part(new THREE.SphereGeometry(0.02, 10, 8).translate(0, 0.565, 0), 0xf4f4f0), part(new THREE.CylinderGeometry(0.014, 0.018, 0.42, 10).translate(0, 0.21, 0), grey)]), painted);
+  stick.add(grip);
   mount.add(stick);
 
   let swing = 0;

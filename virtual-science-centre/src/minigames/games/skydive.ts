@@ -495,7 +495,8 @@ export const create: MiniFactory = (ctx) => {
     const opened = model.openedAt && m.t > model.openedAt.t;
     const k = opened ? spreadOf(m.b, DIVE.bOpen) : 0;
     const per = (hh * 0.42) / 2350;
-    const cx = w * 0.5;
+    const small = w < 230;
+    const cx = w * (small ? 0.4 : 0.5);
     const cy = hh * 0.54;
     const s = hh / 190;
     const g = c.createLinearGradient(0, 0, 0, hh);
@@ -579,17 +580,28 @@ export const create: MiniFactory = (ctx) => {
       c.fillStyle = INK.plain;
       c.fillText(text, x, y);
     };
-    name(`weight ${newtons(WEIGHT)}`, cx - 14, cy + WEIGHT * per + 2, 'right');
-    if (m.r > 12) name('air resistance', cx + 16, cy - m.r * per + 4, 'left');
-    if (m.r > 12) name(newtons(m.r), cx + 16, cy - m.r * per + 19, 'left');
+    if (small) {
+      name('weight', cx - 12, cy + WEIGHT * per - 6, 'right');
+      name(newtons(WEIGHT), cx - 12, cy + WEIGHT * per + 9, 'right');
+    } else name(`weight ${newtons(WEIGHT)}`, cx - 14, cy + WEIGHT * per + 2, 'right');
+    if (m.r > 12) name('air resistance', cx + 14, cy - m.r * per + 4, 'left');
+    if (m.r > 12) name(newtons(m.r), cx + 14, cy - m.r * per + 19, 'left');
+  }
+
+  /** The diver stands in the middle of what the graph and the gauge leave free: with an open parachute lower down, and smaller. */
+  function middle(): ReturnType<typeof roomBeside> {
+    if (stage !== 'fall') return null;
+    const m = roomBeside(card, [gauge.el], foot, model.openedAt ? 0.58 : 0.8);
+    return m && model.openedAt && m.zoom === 0.58 ? { ...m, y: m.y + 46 } : m;
   }
 
   const heliHome = heli.object.position.clone();
-  const target = new THREE.Vector3(134, 1.6, -49.6);
+  // the helicopter stands left of the card with the rules
+  const target = new THREE.Vector3(139.6, 2.1, -49.6);
 
   return {
-    shot: { position: new THREE.Vector3(129.4, 2.7, -39.8), target, fov: 46 },
-    foot: { from: { x: 133.36, z: -48.2, yaw: 0 }, at: () => {}, carried: true, middle: () => (stage === 'fall' ? roomBeside(card, [gauge.el], foot) : null) },
+    shot: { position: new THREE.Vector3(138.4, 3.3, -36.6), target, fov: 44 },
+    foot: { from: { x: 133.36, z: -48.2, yaw: 0 }, at: () => {}, carried: true, middle },
     start() {
       started = true;
     },
@@ -762,7 +774,7 @@ function buildBeacon(): { object: THREE.Group; update(t: number, on: boolean, he
     update(t, on, height) {
       object.visible = on && height > 6;
       flat.visible = height > 33;
-      m.uniforms.k.value = (0.34 + 0.06 * Math.sin(t * 2.2)) * (0.3 + 0.7 * smooth(40, 220, height)) * smooth(5, 25, height);
+      m.uniforms.k.value = (0.34 + 0.06 * Math.sin(t * 2.2)) * (0.12 + 0.88 * smooth(40, 220, height)) * smooth(5, 25, height);
     },
     dispose() {
       object.removeFromParent();

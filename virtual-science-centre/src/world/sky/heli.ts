@@ -5,7 +5,7 @@
 // Its own space: the origin is on the ground under the middle of the cabin, the nose points to -x and the open door is
 // on the +z side, where the visitor stands.
 import * as THREE from 'three';
-import { place } from '../../core/geo';
+import { merge, place, tint } from '../../core/geo';
 import { damp, TAU } from '../../core/math';
 import { canvasTex } from '../../core/textures';
 import { Batch } from '../campus/base/kit';
@@ -214,6 +214,9 @@ export function buildHeli(h: HallCtx): Heli {
   lamp.add(place(new THREE.SphereGeometry(0.05, 8, 6), -0.62, 0.74, -0.88), 0x58e07a);
   lamp.add(place(new THREE.SphereGeometry(0.04, 8, 6), 6.06, 2.74, 0), 0xffffff);
 
+  // the box that the take-off lever stands in
+  steel.box(0.16, 0.08, 0.2, -0.05, FLOOR + 0.03, 0.7, 0x343a42);
+
   for (const b of [paint, steel, glass, lamp]) {
     const mesh = b.build();
     if (mesh) object.add(mesh);
@@ -221,30 +224,29 @@ export function buildHeli(h: HallCtx): Heli {
 
   /* ---- moving parts ---- */
   const metal = new THREE.MeshStandardMaterial({ color: 0x343a42, roughness: 0.5, metalness: 0.4 });
-  const tip = new THREE.MeshStandardMaterial({ color: LIVERY.yellow, roughness: 0.5 });
+  const rotor = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.3 });
+  const solid = (g: THREE.BufferGeometry, colour: number): THREE.BufferGeometry => {
+    g.deleteAttribute('uv');
+    return tint(g.toNonIndexed(), colour);
+  };
   const blades = new THREE.Group();
   blades.position.set(HUB.x, HUB.y, 0);
-  const blade = new THREE.BoxGeometry(BLADE - 0.25, 0.028, 0.2).translate(BLADE / 2 + 0.12, 0, 0);
-  const end = new THREE.BoxGeometry(0.28, 0.03, 0.205).translate(BLADE - 0.14, 0, 0);
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * TAU + 0.5;
-    for (const [g, m] of [[blade, metal], [end, tip]] as const) {
-      const mesh = new THREE.Mesh(g, m);
-      mesh.rotation.y = a;
-      mesh.castShadow = true;
-      blades.add(mesh);
-    }
-  }
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.14, 12), metal);
-  blades.add(hub);
+  const turned = (i: number): number => (i / 3) * TAU + 0.5;
+  const wings = new THREE.Mesh(
+    merge([
+      solid(new THREE.CylinderGeometry(0.16, 0.2, 0.14, 12), 0x343a42),
+      ...[0, 1, 2].flatMap((i) => [
+        solid(new THREE.BoxGeometry(BLADE - 0.25, 0.028, 0.2).translate(BLADE / 2 + 0.12, 0, 0).rotateY(turned(i)), 0x343a42),
+        solid(new THREE.BoxGeometry(0.28, 0.03, 0.205).translate(BLADE - 0.14, 0, 0).rotateY(turned(i)), LIVERY.yellow),
+      ]),
+    ]),
+    rotor,
+  );
+  wings.castShadow = true;
+  blades.add(wings);
   const tail = new THREE.Group();
   tail.position.set(5.62, 1.95, 0.14);
-  const small = new THREE.BoxGeometry(1.2, 0.09, 0.02);
-  for (let i = 0; i < 2; i++) {
-    const mesh = new THREE.Mesh(small, metal);
-    mesh.rotation.z = (i * Math.PI) / 2;
-    tail.add(mesh);
-  }
+  tail.add(new THREE.Mesh(merge([solid(new THREE.BoxGeometry(1.2, 0.09, 0.02), 0x343a42), solid(new THREE.BoxGeometry(0.09, 1.2, 0.02), 0x343a42)]), rotor));
   // turning fast, the blades are a faint disc
   const blur = canvasTex(256, 256, (c, w) => {
     const g = c.createRadialGradient(w / 2, w / 2, w * 0.05, w / 2, w / 2, w / 2);
@@ -281,9 +283,6 @@ export function buildHeli(h: HallCtx): Heli {
   const grip = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.15, 4, 10).translate(0, 0.53, 0), new THREE.MeshStandardMaterial({ color: LIVERY.red, roughness: 0.45, emissive: 0x5a0f08, emissiveIntensity: 0.6 }));
   lever.add(rod, grip);
   object.add(lever);
-  const boot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.2), metal);
-  boot.position.set(-0.05, FLOOR + 0.03, 0.7);
-  object.add(boot);
 
   /* ---- the light by the door ---- */
   const doorLamp = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff4a3a, toneMapped: false }));

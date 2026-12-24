@@ -139,7 +139,7 @@ export const create: MiniFactory = (ctx) => {
     model.rope = null;
     balloon.rope = null;
     ctx.sound('click');
-    say('right', 'The rope is off. The wind will carry you now.');
+    say('right', 'The rope is off. The arrows on the height scale show the wind.');
     const next = freeGauge();
     gauge.el.replaceWith(next.el);
     gauge = next;
@@ -515,7 +515,7 @@ export const create: MiniFactory = (ctx) => {
 
   const beside = { x: BALLOON.x - 3.4, z: BALLOON.z + 5.2 };
   return {
-    shot: { position: new THREE.Vector3(BALLOON.x - 7.5, 2.6, BALLOON.z + 13), target: new THREE.Vector3(BALLOON.x - 0.6, 3.4, BALLOON.z), fov: 50 },
+    shot: { position: new THREE.Vector3(BALLOON.x - 6, 2.4, BALLOON.z + 17), target: new THREE.Vector3(BALLOON.x + 7, 6.2, BALLOON.z), fov: 50 },
     foot: { from: { x: BALLOON.x, z: BALLOON.z, yaw: 0 }, at: () => {}, carried: true, middle },
     start() {
       started = true;
