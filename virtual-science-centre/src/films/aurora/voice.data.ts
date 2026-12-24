@@ -1,4 +1,38 @@
-// How long each line of the commentary is, measured from the recording by dev/films/voice.py. Do not edit by hand.
+// How long each line of the commentary is, measured from the recording by dev/films/voice.mjs. Do not edit by hand.
 import type { Voice } from '../kit/script';
 
-export const VOICE: Voice = {};
+export const VOICE: Voice = {
+  a1: { seconds: 3.42, starts: [0] },
+  a2: { seconds: 4.39, starts: [0] },
+  a3: { seconds: 3.05, starts: [0] },
+  a4: { seconds: 6.3, starts: [0, 3.48] },
+  b1: { seconds: 4.49, starts: [0] },
+  b2: { seconds: 6.62, starts: [0, 3.24] },
+  b3: { seconds: 8.76, starts: [0, 5.39] },
+  b4: { seconds: 5.04, starts: [0, 3.08] },
+  b5: { seconds: 7.92, starts: [0, 5.68] },
+  c1: { seconds: 4.63, starts: [0] },
+  c2: { seconds: 5.79, starts: [0] },
+  d1: { seconds: 7.32, starts: [0, 1.94] },
+  d2: { seconds: 6.02, starts: [0, 3.12] },
+  d3: { seconds: 8.53, starts: [0, 2.26, 5.16] },
+  d4: { seconds: 4.58, starts: [0] },
+  d5: { seconds: 7.32, starts: [0, 4.42] },
+  d6: { seconds: 9.45, starts: [0, 4.13] },
+  e1: { seconds: 5.74, starts: [0] },
+  e2: { seconds: 5.74, starts: [0, 2.45] },
+  e3: { seconds: 7.55, starts: [0, 3.25] },
+  e4: { seconds: 4.07, starts: [0] },
+  e5: { seconds: 9.96, starts: [0, 3.13, 6.93] },
+  f1: { seconds: 4.21, starts: [0] },
+  f2: { seconds: 6.9, starts: [0, 1.57] },
+  f3: { seconds: 14.52, starts: [0, 3.98, 9.27] },
+  f4: { seconds: 6.95, starts: [0, 2.38] },
+  g1: { seconds: 7.13, starts: [0, 4.41] },
+  g2: { seconds: 8.71, starts: [0, 4.42] },
+  g3: { seconds: 9.22, starts: [0, 3.81] },
+  g4: { seconds: 10.06, starts: [0, 2.17, 6.63] },
+  g5: { seconds: 9.45, starts: [0, 3.75, 5.98] },
+  h1: { seconds: 4.39, starts: [0] },
+  h2: { seconds: 6.53, starts: [0, 1.53, 3.71] },
+};

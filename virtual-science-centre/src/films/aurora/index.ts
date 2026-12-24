@@ -61,7 +61,8 @@ export function mood(t: number): Mood {
   }
   if (t < CUT.south + 1) return { arc: 0.75, dance: 0.42, crown: 0, fold: 0.35, edge: 0.15, red: 0.3, clock: 200 + t * 0.8 };
   const go = smooth(CUT.last + 3, STORM + 1.5, t);
-  const quiet = smooth(CREDITS + 6, SECONDS - 1, t);
+  // the lights calm down under the credits, so that they can be read
+  const quiet = 0.75 * smooth(CREDITS - 1.5, CREDITS + 1.5, t) + 0.25 * smooth(CREDITS + 8, SECONDS - 1, t);
   return { arc: 0.55 - 0.2 * go, dance: 0.55 + 0.35 * go - 0.4 * quiet, crown: 0.2 + 0.62 * go - 0.35 * quiet, fold: 0.5 + 0.4 * go, edge: 0.25 + 0.4 * go - 0.35 * quiet, red: 0.35 + 0.45 * go, clock: hurry(t, CUT.last + 3, 0.9, 1.75, 6) };
 }
 
@@ -88,15 +89,17 @@ function open(ctx: FilmCtx): Reel {
   title.mesh.rotation.x = 0.3;
   const credits = words(
     [
-      { text: 'Aurora borealis', size: 92 },
-      { text: 'A film of the Dome theatre', size: 42, font: 'body', weight: 500 },
-      { text: 'Every scene is a model, made by computer. Sizes and speeds are changed so that they can be seen.', size: 34, font: 'body', weight: 500, gap: 26 },
-      { text: 'Facts from NASA, NOAA’s Space Weather Prediction Center, the Geophysical Institute', size: 34, font: 'body', weight: 500, gap: 26 },
-      { text: 'of the University of Alaska Fairbanks and the University of Iowa', size: 34, font: 'body', weight: 500 },
-      { text: 'Coastlines: Natural Earth. Stars: the Hipparcos catalogue.', size: 34, font: 'body', weight: 500, gap: 26 },
+      { text: 'Aurora borealis', size: 100 },
+      { text: 'A film of the Dome theatre', size: 50, font: 'body', weight: 600 },
+      { text: 'Every scene is a model, made by computer.', size: 44, font: 'body', weight: 600, gap: 30 },
+      { text: 'Sizes and speeds are changed so that they can be seen.', size: 44, font: 'body', weight: 600 },
+      { text: 'Facts: NASA, NOAA’s Space Weather Prediction Center,', size: 44, font: 'body', weight: 600, gap: 30 },
+      { text: 'the University of Alaska Fairbanks and the University of Iowa', size: 44, font: 'body', weight: 600 },
+      { text: 'Coastlines: Natural Earth. Stars: the Hipparcos catalogue.', size: 44, font: 'body', weight: 600, gap: 30 },
+      { text: 'Narrated by a computer voice', size: 44, font: 'body', weight: 600 },
     ],
-    1020,
-    { px: 1500, glow: 1.15, depthTest: false },
+    1090,
+    { px: 1560, glow: 1.7, shade: 0.66, depthTest: false },
   );
   credits.mesh.position.set(0, 400, -900);
   credits.mesh.rotation.x = 0.33;

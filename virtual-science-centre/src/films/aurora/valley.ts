@@ -101,18 +101,36 @@ function pine(): THREE.BufferGeometry {
   return mergeGeometries(parts)!;
 }
 
-/** A person in a thick coat and a woollen hat, looking up. */
+/** a rounded bar from one point to another, thinner at the end */
+function limb(a: [number, number, number], b: [number, number, number], ra: number, rb: number): THREE.BufferGeometry {
+  const from = new THREE.Vector3(...a);
+  const to = new THREE.Vector3(...b);
+  const g = new THREE.CylinderGeometry(rb, ra, from.distanceTo(to), 10, 1, true);
+  const ends = [new THREE.SphereGeometry(ra, 10, 6).translate(0, -from.distanceTo(to) / 2, 0), new THREE.SphereGeometry(rb, 10, 6).translate(0, from.distanceTo(to) / 2, 0)];
+  const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+  return mergeGeometries([g, ...ends])!.applyQuaternion(turn).translate((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2);
+}
+
+/** A person in a thick coat and a woollen hat, seen from behind, hands in the pockets, looking up. */
 function person(x: number, z: number, coat: number, hat: number, tall: number, turn: number): THREE.BufferGeometry {
+  const lathe = (rows: [number, number][]): THREE.BufferGeometry => new THREE.LatheGeometry(rows.map(([r, y]) => new THREE.Vector2(r, y)), 18).scale(1, 1, 0.74);
   const parts = [
-    dye(new THREE.CapsuleGeometry(0.085, 0.62, 3, 8).translate(-0.1, 0.42, 0), 0x1d2230),
-    dye(new THREE.CapsuleGeometry(0.085, 0.62, 3, 8).translate(0.1, 0.42, 0), 0x1d2230),
-    dye(new THREE.CapsuleGeometry(0.21, 0.5, 4, 12).scale(1, 1, 0.8).translate(0, 1.08, 0), coat),
-    dye(new THREE.CapsuleGeometry(0.075, 0.48, 3, 8).rotateZ(0.16).translate(-0.245, 1.08, 0), coat),
-    dye(new THREE.CapsuleGeometry(0.075, 0.48, 3, 8).rotateZ(-0.16).translate(0.245, 1.08, 0), coat),
-    dye(new THREE.SphereGeometry(0.13, 12, 10).translate(0, 1.6, -0.02), 0xd8a684),
-    dye(new THREE.SphereGeometry(0.15, 12, 8, 0, TAU, 0, 1.75).rotateX(0.5).translate(0, 1.63, 0.03), hat),
-    dye(new THREE.SphereGeometry(0.045, 8, 6).translate(0, 1.76, 0.1), 0xf2ead8),
-    dye(new THREE.TorusGeometry(0.13, 0.05, 6, 12).rotateX(Math.PI / 2).translate(0, 1.42, 0), hat),
+    dye(limb([-0.1, 0.06, 0], [-0.09, 0.82, 0], 0.075, 0.095), 0x1d2230),
+    dye(limb([0.11, 0.06, 0.03], [0.09, 0.82, 0], 0.075, 0.095), 0x1d2230),
+    dye(new THREE.CapsuleGeometry(0.07, 0.12, 3, 8).rotateX(Math.PI / 2).translate(-0.1, 0.05, -0.05), 0x14161d),
+    dye(new THREE.CapsuleGeometry(0.07, 0.12, 3, 8).rotateX(Math.PI / 2).translate(0.11, 0.05, -0.02), 0x14161d),
+    // the coat: wide at the hem, in at the waist, round over the shoulders
+    dye(lathe([[0.0, 0.72], [0.27, 0.7], [0.255, 0.86], [0.215, 1.05], [0.23, 1.22], [0.235, 1.33], [0.2, 1.42], [0.11, 1.48], [0, 1.5]]), coat),
+    dye(limb([-0.2, 1.36, 0.01], [-0.29, 1.09, 0.03], 0.085, 0.075), coat),
+    dye(limb([-0.29, 1.09, 0.03], [-0.215, 0.91, -0.12], 0.075, 0.062), coat),
+    dye(limb([0.2, 1.36, 0.01], [0.29, 1.09, 0.03], 0.085, 0.075), coat),
+    dye(limb([0.29, 1.09, 0.03], [0.215, 0.91, -0.12], 0.075, 0.062), coat),
+    dye(new THREE.SphereGeometry(0.115, 14, 10).scale(0.92, 1.12, 1).rotateX(0.35).translate(0, 1.61, -0.02), 0xd8a684),
+    dye(new THREE.SphereGeometry(0.132, 14, 9, 0, TAU, 0, 1.7).scale(0.95, 1.1, 1).rotateX(0.62).translate(0, 1.635, 0.02), hat),
+    dye(new THREE.SphereGeometry(0.042, 8, 6).translate(0, 1.765, 0.11), 0xf2ead8),
+    dye(new THREE.TorusGeometry(0.108, 0.046, 7, 14).rotateX(Math.PI / 2).translate(0, 1.46, 0), hat),
+    // the end of the scarf hangs down the back
+    dye(new THREE.BoxGeometry(0.075, 0.3, 0.02).rotateX(-0.06).translate(0.05, 1.29, 0.172), hat),
   ];
   return mergeGeometries(parts)!.scale(tall, tall, tall).rotateY(turn).translate(x, height(x, z), z);
 }

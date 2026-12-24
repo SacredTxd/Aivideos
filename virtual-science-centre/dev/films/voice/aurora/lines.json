@@ -1,0 +1,294 @@
+{
+ "a1": {
+  "hash": "040d3e174ee1dfbd",
+  "seconds": 3.42,
+  "starts": [
+   0
+  ],
+  "words": "It is close to midnight, in the far north of Norway."
+ },
+ "a2": {
+  "hash": "ff399e1a8cc46e9e",
+  "seconds": 4.39,
+  "starts": [
+   0
+  ],
+  "words": "At first there is only a pale green arch, low in the sky."
+ },
+ "a3": {
+  "hash": "a52f2d192f93daa0",
+  "seconds": 3.05,
+  "starts": [
+   0
+  ],
+  "words": "Then, without a sound, it begins to dance."
+ },
+ "a4": {
+  "hash": "785d32c357d7eeea",
+  "seconds": 6.3,
+  "starts": [
+   0,
+   3.48
+  ],
+  "words": "This is the aurora borealis, the northern lights. And it begins a very long way from here."
+ },
+ "b1": {
+  "hash": "0308c3e8fa3ef760",
+  "seconds": 4.49,
+  "starts": [
+   0
+  ],
+  "words": "It begins on the Sun, 150 million kilometres away."
+ },
+ "b2": {
+  "hash": "17d819c4531747ee",
+  "seconds": 6.62,
+  "starts": [
+   0,
+   3.24
+  ],
+  "words": "The Sun’s outer atmosphere is called the corona. Its temperature is more than a million degrees Celsius."
+ },
+ "b3": {
+  "hash": "52f06ab8c27a2212",
+  "seconds": 8.76,
+  "starts": [
+   0,
+   5.39
+  ],
+  "words": "At that temperature, atoms are torn apart into electrons and positive ions. Some of them move fast enough to escape from the Sun."
+ },
+ "b4": {
+  "hash": "9d8950164a47c700",
+  "seconds": 5.04,
+  "starts": [
+   0,
+   3.08
+  ],
+  "words": "They stream out into space in every direction. This is the solar wind."
+ },
+ "b5": {
+  "hash": "447e3a96ca765556",
+  "seconds": 7.92,
+  "starts": [
+   0,
+   5.68
+  ],
+  "words": "And sometimes a huge cloud bursts out all at once, carrying billions of tonnes of matter: a coronal mass ejection."
+ },
+ "c1": {
+  "hash": "2ccbe87463859cbb",
+  "seconds": 4.63,
+  "starts": [
+   0
+  ],
+  "words": "The solar wind rushes along at about 400 kilometres every second."
+ },
+ "c2": {
+  "hash": "7754b88c0d64e8ac",
+  "seconds": 5.79,
+  "starts": [
+   0
+  ],
+  "words": "Even so, it needs about four days to reach that small blue dot: the Earth."
+ },
+ "d1": {
+  "hash": "e7e8e85cb28dab16",
+  "seconds": 7.32,
+  "starts": [
+   0,
+   1.94
+  ],
+  "words": "The Earth has a shield. Moving liquid iron in its outer core makes the whole planet act like a magnet."
+ },
+ "d2": {
+  "hash": "e2029bdd08680aa5",
+  "seconds": 6.02,
+  "starts": [
+   0,
+   3.12
+  ],
+  "words": "Its magnetic field reaches far out into space, and turns most of the solar wind aside."
+ },
+ "d3": {
+  "hash": "57eeb67c0c3e18cc",
+  "seconds": 8.53,
+  "starts": [
+   0,
+   2.26,
+   5.16
+  ],
+  "words": "But the wind presses on the shield. On the day side it squeezes the field. On the night side it draws it out into a long tail."
+ },
+ "d4": {
+  "hash": "90f96817579f1b9b",
+  "seconds": 4.58,
+  "starts": [
+   0
+  ],
+  "words": "Energy builds up in the tail, as it does in a stretched rubber band."
+ },
+ "d5": {
+  "hash": "9c4103c3e8154a02",
+  "seconds": 7.32,
+  "starts": [
+   0,
+   4.42
+  ],
+  "words": "Then the field lines break, and join up again in a new shape. Scientists call this magnetic reconnection."
+ },
+ "d6": {
+  "hash": "0d4be2c80b94f0a8",
+  "seconds": 9.45,
+  "starts": [
+   0,
+   4.13
+  ],
+  "words": "The energy set free drives electrons back towards the Earth, and the magnetic field guides them down, to a ring around each magnetic pole."
+ },
+ "e1": {
+  "hash": "73f83369e279b025",
+  "seconds": 5.74,
+  "starts": [
+   0
+  ],
+  "words": "They plunge into the atmosphere at twenty thousand kilometres a second, or even faster."
+ },
+ "e2": {
+  "hash": "f1d3553e3602d3dd",
+  "seconds": 5.74,
+  "starts": [
+   0,
+   2.45
+  ],
+  "words": "More than a hundred kilometres above the ground, they crash into atoms and molecules of the air."
+ },
+ "e3": {
+  "hash": "d8c296ccf76b844d",
+  "seconds": 7.55,
+  "starts": [
+   0,
+   3.25
+  ],
+  "words": "Each crash passes some energy to an atom. For a moment the atom is excited: it holds more energy than usual."
+ },
+ "e4": {
+  "hash": "607ad4aaff9c2d4e",
+  "seconds": 4.07,
+  "starts": [
+   0
+  ],
+  "words": "Then it gives that energy away again, as a tiny flash of light."
+ },
+ "e5": {
+  "hash": "517b6b95ddef5b85",
+  "seconds": 9.96,
+  "starts": [
+   0,
+   3.13,
+   6.93
+  ],
+  "words": "One flash is far too faint to see. The aurora is countless numbers of them, all at once. A neon sign shines in the same way."
+ },
+ "f1": {
+  "hash": "2386dcb7f1b4551a",
+  "seconds": 4.21,
+  "starts": [
+   0
+  ],
+  "words": "Its colours tell us which gas is shining, and how high up it is."
+ },
+ "f2": {
+  "hash": "23990ba7e149d62b",
+  "seconds": 6.9,
+  "starts": [
+   0,
+   1.57
+  ],
+  "words": "Green is the most common. It comes from oxygen atoms, mostly between 100 and 200 kilometres up."
+ },
+ "f3": {
+  "hash": "69f8a8bf98ca37df",
+  "seconds": 14.52,
+  "starts": [
+   0,
+   3.98,
+   9.27
+  ],
+  "words": "Above about 200 kilometres, oxygen shines red. It takes an oxygen atom more than a minute, on average, to give out this red light. Lower down, the air is thicker, and other particles bump into the atom first."
+ },
+ "f4": {
+  "hash": "e9bfbf1a9af6a6ce",
+  "seconds": 6.95,
+  "starts": [
+   0,
+   2.38
+  ],
+  "words": "Blue and purple come from nitrogen. They often show along the lower edge, when the electrons plunge deepest."
+ },
+ "g1": {
+  "hash": "b68951851538a69d",
+  "seconds": 7.13,
+  "starts": [
+   0,
+   4.41
+  ],
+  "words": "From space, the aurora is a glowing ring around the magnetic pole. It is called the auroral oval."
+ },
+ "g2": {
+  "hash": "ee9077be4518f8aa",
+  "seconds": 8.71,
+  "starts": [
+   0,
+   4.42
+  ],
+  "words": "To stand under it, go to Alaska, northern Canada or Iceland, or to the far north of Norway, Sweden and Finland."
+ },
+ "g3": {
+  "hash": "1f1c72ac326394e0",
+  "seconds": 9.22,
+  "starts": [
+   0,
+   3.81
+  ],
+  "words": "Go between September and March, when the nights are long. Find a clear, dark sky, away from city lights, and watch around midnight."
+ },
+ "g4": {
+  "hash": "1ed30912561702a3",
+  "seconds": 10.06,
+  "starts": [
+   0,
+   2.17,
+   6.63
+  ],
+  "words": "The far south has the same lights. There they are called the aurora australis, and they shine over Antarctica, and at times over Tasmania and New Zealand."
+ },
+ "g5": {
+  "hash": "cb5d940288c03c60",
+  "seconds": 9.45,
+  "starts": [
+   0,
+   3.75,
+   5.98
+  ],
+  "words": "About every eleven years the Sun is at its most active. Then the great storms come more often, and the lights can be seen much further from the poles."
+ },
+ "h1": {
+  "hash": "51d919b7381e2b7f",
+  "seconds": 4.39,
+  "starts": [
+   0
+  ],
+  "words": "So if you ever stand beneath the northern lights, remember what you are watching."
+ },
+ "h2": {
+  "hash": "a1dc80ebb28f83eb",
+  "seconds": 6.53,
+  "starts": [
+   0,
+   1.53,
+   3.71
+  ],
+  "words": "A wind from the Sun. A planet with a magnetic shield. And the air around us, shining in the dark."
+ }
+}

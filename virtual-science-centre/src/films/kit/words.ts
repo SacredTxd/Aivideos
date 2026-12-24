@@ -22,9 +22,9 @@ export interface Words {
 }
 
 /** A card of words `width` units wide; its height follows from the lines. */
-export function words(lines: WordLine[], width: number, o: { px?: number; align?: 'left' | 'center'; glow?: number; turn?: boolean; depthTest?: boolean } = {}): Words {
+export function words(lines: WordLine[], width: number, o: { px?: number; align?: 'left' | 'center'; glow?: number; turn?: boolean; /** keeps the size it has at this distance, however far the camera is */ steady?: number; /** a dark plate behind the words, for a crowded scene */ plate?: boolean; /** a soft shade over the whole card, for words on a bright sky */ shade?: number; depthTest?: boolean } = {}): Words {
   const W = o.px ?? 1024;
-  const pad = 24;
+  const pad = o.shade ? 110 : 24;
   const H = Math.ceil(lines.reduce((a, l) => a + l.size * 1.22 + (l.gap ?? 0), pad * 2));
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -32,6 +32,15 @@ export function words(lines: WordLine[], width: number, o: { px?: number; align?
   const c = canvas.getContext('2d')!;
   c.textAlign = o.align ?? 'center';
   c.textBaseline = 'middle';
+  if (o.shade) {
+    // the shadow of a box that itself lies outside the card: soft at every edge
+    c.shadowColor = `rgba(2,7,14,${o.shade})`;
+    c.shadowBlur = 80;
+    c.shadowOffsetX = W * 2;
+    c.fillStyle = '#000';
+    c.fillRect(60 - W * 2, 60, W - 120, H - 120);
+    c.shadowOffsetX = 0;
+  }
   let y = pad;
   for (const l of lines) {
     y += l.gap ?? 0;
@@ -42,6 +51,14 @@ export function words(lines: WordLine[], width: number, o: { px?: number; align?
     while (c.measureText(l.text).width > W - pad * 2 && size > 8) {
       size *= 0.95;
       set();
+    }
+    if (o.plate) {
+      const w = c.measureText(l.text).width + l.size * 0.7;
+      c.shadowBlur = 0;
+      c.fillStyle = 'rgba(3,7,16,0.78)';
+      c.beginPath();
+      c.roundRect((o.align === 'left' ? pad + w / 2 : W / 2) - w / 2, y + l.size * 0.06, w, l.size * 1.1, l.size * 0.55);
+      c.fill();
     }
     c.fillStyle = l.colour ?? '#ffffff';
     c.shadowColor = 'rgba(0,0,0,0.75)';
@@ -61,6 +78,7 @@ export function words(lines: WordLine[], width: number, o: { px?: number; align?
   if (o.turn)
     mesh.onBeforeRender = (_r, _s, camera) => {
       mesh.quaternion.copy(camera.getWorldQuaternion(_q));
+      if (o.steady) mesh.scale.setScalar(mesh.position.distanceTo(_p.setFromMatrixPosition(camera.matrixWorld)) / o.steady);
       mesh.updateMatrixWorld();
     };
   return {
@@ -72,3 +90,4 @@ export function words(lines: WordLine[], width: number, o: { px?: number; align?
   };
 }
 const _q = new THREE.Quaternion();
+const _p = new THREE.Vector3();

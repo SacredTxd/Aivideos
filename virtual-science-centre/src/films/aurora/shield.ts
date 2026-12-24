@@ -207,11 +207,11 @@ export function makeShield(ctx: FilmCtx, T: ShieldTimes): FilmSet {
   };
   const tags = {
     core: label('Outer core: moving liquid iron', 1.9, -0.2, -1.28, 0.4, '#ffd9a8'),
-    sun: label('To the Sun', 9.5, -20, 10, 0, '#ffd9a0'),
-    wind: label('Solar wind', 10, -19, -12.5, 0, '#ffd9a0'),
-    day: label('Day side', 8, -8.5, 13, 0),
-    night: label('Night side', 10, 18, 14.5, 0),
-    snap: label('Magnetic reconnection', 18, BREAK - 2, -10.5, 0, '#ffe7bd'),
+    sun: label('To the Sun', 15, -20, 10, 0, '#ffd9a0'),
+    wind: label('Solar wind', 15.5, -19, -12.5, 0, '#ffd9a0'),
+    day: label('Day side', 13, -7.5, 13.5, 0),
+    night: label('Night side', 15.5, 18, 14.5, 0),
+    snap: label('Magnetic reconnection', 23, BREAK - 2, -10.5, 0, '#ffe7bd'),
   };
 
   const glow = new THREE.Color();

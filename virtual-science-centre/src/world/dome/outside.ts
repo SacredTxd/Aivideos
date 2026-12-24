@@ -94,7 +94,8 @@ export function buildPorch(b: Batches, colliders: THREE.BufferGeometry[]): void 
   b.steel.box(long + 0.6, 0.08, half * 2 + 1.8, mid - 0.25, height + 1.17, Z, BRASS);
   b.steel.box(0.06, 0.07, half * 2 + 1.72, porch - 0.52, height + 0.04, Z, BRASS);
   colliders.push(boxCollider(mid - 0.25, height + 0.6, Z, long + 0.5, 1.2, half * 2 + 1.7));
-  // the carpet that leads in
+  // the floor of the passage, on into the hall, and the carpet that leads in
+  b.paint.box(wall + 0.6 - porch, 0.03, half * 2 + 0.1, (wall + 0.6 + porch) / 2, 0.04, Z, 0x4a1a24);
   b.paint.box(wall - 118.6, 0.02, 2.1, (wall + 118.6) / 2, 0.055, Z, 0x7d2432);
   for (const s of [-1, 1]) b.paint.box(wall - 118.6, 0.022, 0.09, (wall + 118.6) / 2, 0.056, Z + s * 0.98, BRASS);
   // brass posts with a rope on each side of the last few metres

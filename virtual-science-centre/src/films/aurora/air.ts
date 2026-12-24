@@ -140,14 +140,15 @@ export function makeAir(ctx: FilmCtx, T: AirTimes): FilmSet {
   scene.add(rain, crowd);
 
   const label = (text: string, colour: string, width: number): Words => {
-    const l = words([{ text, size: 92, font: 'body', weight: 700, colour }], width, { turn: true, px: 760, glow: 1.05, depthTest: false });
+    const l = words([{ text, size: 92, font: 'body', weight: 700, colour }], width, { turn: true, steady: 5.4, plate: true, px: 860, glow: 1.05, depthTest: false });
     scene.add(l.mesh);
     return l;
   };
   const tags = { atom: label('Oxygen atom', '#ffffff', 1.9), high: label('Excited', '#ffe3a6', 1.5), n2: label('Nitrogen molecule', '#ffffff', 2.3), e: label('Electrons', '#bfe6ff', 1.9) };
-  tags.e.mesh.position.set(-3.1, 2.5, -0.4);
-  // the nitrogen molecule that carries the label: the nearest one on the right
-  const named = bits.filter((b) => b.n2 && b.at.x > 1.2).sort((a, b) => a.at.distanceTo(CAMERA) + Math.abs(a.at.y) - b.at.distanceTo(CAMERA) - Math.abs(b.at.y))[0];
+  tags.e.mesh.position.set(-4.6, 4.4, -0.4);
+  // the nitrogen molecule that carries the label: on the right, about as far from the camera as the hero atom
+  const wrong = (at: THREE.Vector3): number => Math.abs(at.x - 3) + Math.abs(at.y) + Math.abs(at.z) * 0.7;
+  const named = bits.filter((b) => b.n2 && b.at.x > 2 && b.at.z < 1.6).sort((a, b) => wrong(a.at) - wrong(b.at))[0];
 
   const glow = new THREE.Color();
   const m = new THREE.Matrix4();
