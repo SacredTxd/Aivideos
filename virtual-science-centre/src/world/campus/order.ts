@@ -17,7 +17,7 @@ export interface Place {
   area: Ground;
 }
 
-const ORDER: HallId[] = ['gate', 'main', 'campus', 'plane', 'rocket', 'tcm', 'ocean', 'aqua', 'mangrove', 'body', 'chem', 'light', 'power', 'fair', 'camp', 'hotel'];
+const ORDER: HallId[] = ['gate', 'main', 'campus', 'plane', 'rocket', 'tcm', 'ocean', 'aqua', 'mangrove', 'body', 'chem', 'light', 'power', 'fair', 'camp', 'hotel', 'dome', 'sky'];
 
 export const PLACES: Place[] = ORDER.map((id, i) => {
   const hall = LAYOUT.halls.find((h) => h.id === id);

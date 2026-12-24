@@ -17,8 +17,8 @@ type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
 const overlap = (a: Rect, b: Rect): boolean => a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ;
 
 describe('the museum layout', () => {
-  it('lists the campus and fifteen parts, each once, in the order the stations and the game data use', () => {
-    expect(ids).toEqual(['plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm', 'main', 'gate', 'aqua', 'hotel', 'camp']);
+  it('lists the campus and seventeen parts, each once, in the order the stations and the game data use', () => {
+    expect(ids).toEqual(['plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm', 'main', 'gate', 'aqua', 'hotel', 'camp', 'dome', 'sky']);
     expect(StationSchema.shape.hall.options).toEqual(['campus', ...ids]);
     expect(HALL_DATA).toHaveLength(ids.length);
     // the registry sorts by part in the same order
@@ -74,9 +74,9 @@ describe('the museum layout', () => {
         expect([P.minX, P.maxX], g.id).toEqual([a.maxX, L.mainPath.minX]);
         expect([P.minZ, P.maxZ].map((z) => +z.toFixed(3)), g.id).toEqual([g.z - g.gap / 2, g.z + g.gap / 2].map((z) => +z.toFixed(3)));
       } else if (from === 'campus') {
-        // (the court round the main building is part of the campus)
+        // (the court round the main building and the green are part of the campus)
         const on = (B: Rect) => g.x >= B.minX - 1 && g.x <= B.maxX + 1 && g.z >= B.minZ - 1 && g.z <= B.maxZ + 1;
-        expect(on(L.bounds) || on(L.court), g.id).toBe(true);
+        expect(on(L.bounds) || on(L.court) || on(L.green), g.id).toBe(true);
       } else if (ids.includes(from)) {
         // a part that lies behind another one: their openings face each other across the thickness of the two walls
         const b = L.halls.find((h) => h.id === from)!.area;
@@ -88,7 +88,7 @@ describe('the museum layout', () => {
           expect(C.minZ - a.maxZ, g.id).toBeLessThanOrEqual(1);
           expect(g.x - g.gap / 2 >= C.minX && g.x + g.gap / 2 <= C.maxX, g.id).toBe(true);
         } else {
-          expect(Math.abs(a.maxX - C.minX), g.id).toBeLessThanOrEqual(1);
+          expect(Math.abs(side === 'e' ? a.maxX - C.minX : a.minX - C.maxX), g.id).toBeLessThanOrEqual(1);
           expect([g.z - g.gap / 2, g.z + g.gap / 2], g.id).toEqual([C.minZ, C.maxZ]);
         }
       } else {
@@ -148,7 +148,7 @@ describe('the numbers of the places', () => {
   it('give the arrival plaza 1 and the main building 2, and every place one number of its own', () => {
     expect(placeOf('gate').number).toBe(1);
     expect(placeOf('main').number).toBe(2);
-    expect(PLACES.map((p) => p.number)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
+    expect(PLACES.map((p) => p.number)).toEqual(Array.from({ length: 18 }, (_, i) => i + 1));
     expect(PLACES.map((p) => p.id).sort()).toEqual(['campus', ...ids].sort());
   });
   it('are the ones the map, the passport and the tags use', () => {
@@ -200,8 +200,11 @@ describe('the edge of the museum', () => {
   it('is marked all along on land: what no part marks with a hedge or fence of its own gets the hedge', () => {
     const own = bare();
     expect(own.length).toBeGreaterThan(5);
-    // the green's east side, the oceanarium's south side
-    expect(own.some((c) => c.side === 'e' && c.at === L.green.maxX && c.from <= L.green.minZ && c.to >= L.green.maxZ - 0.5)).toBe(true);
+    // the east side of the dome theatre and the flying field, the oceanarium's south side
+    for (const id of ['dome', 'sky']) {
+      const a = L.halls.find((h) => h.id === id)!.area;
+      expect(own.some((c) => c.side === 'e' && c.at === a.maxX && c.from <= a.minZ + 0.5 && c.to >= a.maxZ - 0.5), id).toBe(true);
+    }
     expect(own.some((c) => c.side === 's' && c.at === 96)).toBe(true);
   });
 });

@@ -19,6 +19,7 @@ import { LAYOUT } from './campus/layout';
 import { buildPlayground } from './campus/playground';
 import { buildChemHall } from './chem';
 import { buildCollision } from './collision';
+import { buildDome } from './dome';
 import { buildFairHall } from './fair';
 import { buildGatePlaza } from './gate';
 import type { HallCtx } from './hall';
@@ -32,13 +33,14 @@ import { buildPlaneHall } from './plane';
 import { buildPowerHall } from './power';
 import { buildRocketHall } from './rocket';
 import { buildTcmHall } from './tcm';
+import { buildFlyingField } from './sky';
 import { outline, SHORE } from './edges';
 import { FarShell } from './far';
 import { NearShadows } from './shadows';
 import { outOfSight, type Extent } from './sight';
 
 /** Every hall and outdoor part joined to the campus, in the order of `LAYOUT.halls`. A new part is one more line here. */
-const PARTS: ((h: HallCtx) => Zone)[] = [buildPlaneHall, buildRocketHall, buildOceanHall, buildBodyHall, buildChemHall, buildLightHall, buildPowerHall, buildFairHall, buildMangroveHall, buildTcmHall, buildMainHall, buildGatePlaza, buildOceanarium, buildHotel, buildCamp];
+const PARTS: ((h: HallCtx) => Zone)[] = [buildPlaneHall, buildRocketHall, buildOceanHall, buildBodyHall, buildChemHall, buildLightHall, buildPowerHall, buildFairHall, buildMangroveHall, buildTcmHall, buildMainHall, buildGatePlaza, buildOceanarium, buildHotel, buildCamp, buildDome, buildFlyingField];
 /** how far from a part's ground its shell is still drawn, unless the part says otherwise */
 const SHELL_WITHIN = 150;
 

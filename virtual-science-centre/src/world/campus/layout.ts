@@ -16,6 +16,8 @@ export const LAYOUT = {
   court: { minX: 39.2, maxX: 78, minZ: 30.4, maxZ: 50.7 },
   /** the green: open lawn with trees between the hangar, the court and the hotel's garden */
   green: { minX: 78, maxX: 113, minZ: 29.4, maxZ: 47 },
+  /** the walk past the main building's back doors, taken on across the green to the dome theatre */
+  domeWalk: { minX: 81.6, maxX: 113.6, minZ: 30.4, maxZ: 33.6 },
   courtWalk: { minX: 39.2, maxX: 73.6, minZ: 30.4, maxZ: 33.6 },
   courtStep: { minX: 53.6, maxX: 63.6, minZ: 33.6, maxZ: 38.5 },
   courtPass: { minX: 39.7, maxX: 42.7, minZ: 33.6, maxZ: 66.6 },
@@ -97,6 +99,9 @@ export const LAYOUT = {
     { id: 'aqua', name: 'Oceanarium', short: 'Oceanarium', from: 'ocean', side: 'n', gap: 6, x: -51.2, z: 33.6, yaw: Math.PI, area: { minX: -92, maxX: -38, minZ: 34.2, maxZ: 96 } },
     { id: 'hotel', name: 'Infinity Hotel', short: 'Infinity Hotel', from: 'gate', side: 'w', gap: 6, x: 78.6, z: 63, yaw: -Math.PI / 2, area: { minX: 79.2, maxX: 113, minZ: 47, maxZ: 80 } },
     { id: 'camp', name: 'Stargazers\' camp', short: 'Stargazers\' camp', from: 'gate', side: 'n', gap: 6, x: 69, z: 80.6, yaw: Math.PI, area: { minX: 39.2, maxX: 113, minZ: 81.2, maxZ: 121 } },
+    // east of the hangar: the dome theatre at the end of the walk across the green, and north of it the flying field at the end of the concourse
+    { id: 'dome', name: 'Dome theatre', short: 'Dome theatre', from: 'campus', side: 'w', gap: 6, x: 113.3, z: 32, yaw: -Math.PI / 2, area: { minX: 113.6, maxX: 159.6, minZ: 10, maxZ: 54 } },
+    { id: 'sky', name: 'Flying field', short: 'Flying field', from: 'concourse', side: 'w', gap: 6, x: 113.3, z: -35.5, yaw: -Math.PI / 2, area: { minX: 113.6, maxX: 169.6, minZ: -66, maxZ: 9.4 } },
   ],
   /** the path to the Chinese medicine hall's court, along the herb garden's south side */
   courtPath: { minX: -12.4, maxX: -2, minZ: 24.5, maxZ: 26.9 },

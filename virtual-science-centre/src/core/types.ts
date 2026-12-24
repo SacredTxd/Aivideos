@@ -146,7 +146,7 @@ export interface CameraShot {
   fov?: number;
 }
 
-export type HallId = 'campus' | 'plane' | 'rocket' | 'ocean' | 'body' | 'chem' | 'light' | 'power' | 'fair' | 'mangrove' | 'tcm' | 'main' | 'gate' | 'aqua' | 'hotel' | 'camp';
+export type HallId = 'campus' | 'plane' | 'rocket' | 'ocean' | 'body' | 'chem' | 'light' | 'power' | 'fair' | 'mangrove' | 'tcm' | 'main' | 'gate' | 'aqua' | 'hotel' | 'camp' | 'dome' | 'sky';
 export type ZoneId = Exclude<HallId, 'campus'>;
 
 /** A box on the map, in metres. The heights are optional, for places with more than one floor. */

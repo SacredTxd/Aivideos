@@ -10,7 +10,8 @@ import type { Materials } from './materials';
 const L = LAYOUT;
 /**
  * Flat land: the campus and the dock apron to the west, the ground of the hangar
- * with the main building, the arrival plaza, the hotel and the camp south of it, the oceanarium's strip of quay, the launch pad, then the north concourse with the first row of halls and the avenue, and the fun fair.
+ * with the main building, the arrival plaza, the hotel and the camp south of it, the oceanarium's strip of quay, the launch pad, then the north concourse with the first row of halls and the avenue, the fun fair, and east of the
+ * hangar the dome theatre with the flying field.
  * Each reaches past the walls that close it by more than a cell of the terrain sheet (8 m round the halls, where
  * the sheet is coarse), so that the rise beyond starts out of reach and never creeps over a hall's paving.
  */
@@ -21,6 +22,7 @@ const FLATS = [
   { minX: -44, maxX: 46, minZ: 34, maxZ: 113 },
   { minX: -57, maxX: 121, minZ: -113, maxZ: -31 },
   { minX: -28, maxX: 80, minZ: -185, maxZ: -105 },
+  { minX: 112, maxX: 178, minZ: -76, maxZ: 64 },
 ];
 /** the quay edge; the sea lies west of it */
 export const QUAY_X: number = L.quayX;
@@ -58,7 +60,7 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   /** nine widening cells from an edge out to the horizon */
   const outward = (edge: number, far: number): number[] => Array.from({ length: 9 }, (_, i) => edge + (far - edge) * Math.pow((i + 1) / 9, 2.2));
   // two lines close together at the quay make the drop to the sea bed a step, hidden in the quay wall
-  const xs = [...outward(QUAY_X - 0.4, -400).reverse(), QUAY_X - 0.4, ...even(QUAY_X - 0.05, 40, 3.6), ...even(40, 121, 7.3).slice(1), ...outward(121, 400)];
+  const xs = [...outward(QUAY_X - 0.4, -400).reverse(), QUAY_X - 0.4, ...even(QUAY_X - 0.05, 40, 3.6), ...even(40, 178, 7.3).slice(1), ...outward(178, 440)];
   const zs = [...outward(-183, -440).reverse(), ...even(-183, -40, 7.2), ...even(-40, 40, 3.6).slice(1), ...even(40, 128, 7.333).slice(1), ...outward(128, 460)];
   const NX = xs.length - 1;
   const NZ = zs.length - 1;
@@ -93,7 +95,7 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   tg.dispose();
   // the walkable ground is one flat slab under the campus, every hall on land, the concourse, the avenue and the
   // fun fair. It stops at the quay: the dock and the mangrove build their own floors over the water.
-  k.colliders.push(boxCollider(29.3, -0.5, -28, 173.4, 1, 306));
+  k.colliders.push(boxCollider(58.3, -0.5, -28, 231.4, 1, 306));
 
   /* ---- paving ---- */
   const flat = (b: Kit['slabs'], minX: number, maxX: number, minZ: number, maxZ: number, y: number, colour: number) => {
@@ -132,6 +134,9 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   // …and on along the green to the hangar's side door
   const sd = L.shortcuts.hangar;
   flat(k.pavers, sd.minX, sd.maxX, sd.minZ, sd.maxZ, 0.014, 0xf4efe6);
+  // …and from there to the dome theatre
+  const dw = L.domeWalk;
+  flat(k.pavers, dw.minX, dw.maxX, dw.minZ, dw.maxZ, 0.015, 0xf4efe6);
   flat(k.slabs, cs.minX, cs.maxX, cs.minZ, cs.maxZ, 0.013, 0xd8d4cb);
   flat(k.slabs, cb.minX, cb.maxX, cb.minZ, L.court.maxZ, 0.012, 0xd8d4cb);
   // the path to the Chinese medicine hall (its court is paved with the hall)
@@ -173,7 +178,7 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   kerbX(39.3, cb.minX, cw.maxZ);
   kerbX(cb.maxX, cs.minX, cw.maxZ);
   kerbX(cs.maxX, cw.maxX, cw.maxZ);
-  kerbZ(cw.minZ, cw.maxZ, cw.maxX);
+  for (const z of [dw.minZ, dw.maxZ]) kerbX(dw.minX, dw.maxX, z);
   for (const x of [cs.minX, cs.maxX]) kerbZ(cs.minZ, cs.maxZ - 0.1, x);
   for (const x of [cb.minX, cb.maxX]) kerbZ(cb.minZ, L.court.maxZ, x);
   // the broad walk north

@@ -4,6 +4,7 @@ import * as aqua from './halls/aqua';
 import * as body from './halls/body';
 import * as camp from './halls/camp';
 import * as chem from './halls/chem';
+import * as dome from './halls/dome';
 import * as fair from './halls/fair';
 import * as gate from './halls/gate';
 import * as hotel from './halls/hotel';
@@ -14,6 +15,7 @@ import * as ocean from './halls/ocean';
 import * as plane from './halls/plane';
 import * as power from './halls/power';
 import * as rocket from './halls/rocket';
+import * as sky from './halls/sky';
 import * as tcm from './halls/tcm';
 
 export const XP = {
@@ -51,7 +53,7 @@ export interface Character {
  * one, are also loaded by the sign-in service, so they import nothing but types.
  */
 /** what each hall and outdoor part adds, in the order of the layout's halls */
-export const HALL_DATA: { characters: Character[]; quests: Quest[]; badges: Badge[]; visits?: string[]; minigames?: MiniGame[] }[] = [plane, rocket, ocean, body, chem, light, power, fair, mangrove, tcm, main, gate, aqua, hotel, camp];
+export const HALL_DATA: { characters: Character[]; quests: Quest[]; badges: Badge[]; visits?: string[]; minigames?: MiniGame[] }[] = [plane, rocket, ocean, body, chem, light, power, fair, mangrove, tcm, main, gate, aqua, hotel, camp, dome, sky];
 
 /**
  * Things other than halls that a 'visit' step may name: a ride finished, a dive made, something found on the

@@ -60,7 +60,7 @@ const NORTH: Rect[] = [L.northWalk, ...L.north.paths, L.north.concourse, L.north
 /** the grounds that lie on the campus itself */
 const ON_LAWN: Rect[] = L.halls.filter((g) => g.from === 'lawn').map((g) => g.area);
 const onLawn = (x: number, z: number): boolean => ON_LAWN.some((r) => inside(r, x, z));
-const PATHS: Rect[] = [L.promenade, L.mainPath, L.southWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), LINK, ...NORTH, ...WAYS.map((w) => w.paving)];
+const PATHS: Rect[] = [L.promenade, L.mainPath, L.southWalk, L.domeWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), LINK, ...NORTH, ...WAYS.map((w) => w.paving)];
 
 /** Where the student is, in words. */
 export function placeName(x: number, z: number): string {

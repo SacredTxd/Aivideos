@@ -57,13 +57,14 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   ];
   names.forEach(([key, text], i) => (labels[key] = atlas.patch(1040 + (i % 2) * 500, 870 + Math.floor(i / 2) * 100, 496, 93, drawFinger(text))));
   // the way north: finger labels and the name band of each gateway, in the free band above the maps
-  const more: [string, string][] = [['campus', 'Campus'], ['concourse', 'North concourse'], ...NORTH_PARTS.map((g): [string, string] => [g.id, g.short]), ['tcm', 'Chinese medicine']];
+  const more: [string, string][] = [['campus', 'Campus'], ['concourse', 'North concourse'], ...NORTH_PARTS.map((g): [string, string] => [g.id, g.short]), ['tcm', 'Chinese medicine'], ['dome', 'Dome theatre']];
   more.forEach(([key, text], i) => (labels[key] = atlas.patch(10 + (i % 4) * 508, 500 + Math.floor(i / 4) * 100, 496, 93, drawFinger(text))));
   // the places south of the promenade, in the band along the top
   const south: [string, string][] = [['gate', 'Arrival plaza'], ['aqua', 'Oceanarium'], ['hotel', 'Hotel'], ['camp', 'Night camp']];
   south.forEach(([key, text], i) => (labels[key] = atlas.patch(10 + i * 508, 10, 496, 93, drawFinger(text))));
+  // (six bands fit above the finger labels, any more go under the maps)
   const bands: Record<string, Patch> = {};
-  NORTH_PARTS.forEach((g, i) => (bands[g.id] = atlas.patch(10 + (i % 2) * 1012, 172 + Math.floor(i / 2) * 104, 1000, 84, drawBand(g.id, g.name))));
+  NORTH_PARTS.forEach((g, i) => (bands[g.id] = atlas.patch(10 + (i % 2) * 1012, i < 6 ? 172 + Math.floor(i / 2) * 104 : 1610 + Math.floor((i - 6) / 2) * 104, 1000, 84, drawBand(g.id, g.name))));
   // the leaderboard screen's picture, in the free space under the finger labels
   const board = atlas.patch(1040, 1180, Math.round((400 * BOARD_PICTURE.w) / BOARD_PICTURE.h), 400, drawBoard);
   const signMat = new THREE.MeshStandardMaterial({ map: atlas.texture(), alphaTest: 0.5, roughness: 0.55, metalness: 0, vertexColors: true });

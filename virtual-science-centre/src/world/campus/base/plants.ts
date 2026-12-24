@@ -396,7 +396,7 @@ function walkBeds(k: Kit): void {
 /** True where the lawn is open: not paved, built on, planted or someone else's area. */
 function lawn(x: number, z: number): boolean {
   if (!inRect(B, x, z, 1.4) && !inRect(L.court, x, z, 0) && !inRect(L.green, x, z, 0)) return false;
-  for (const r of [L.plaza, L.northWalk, L.promenade, L.courtPath, L.southWalk, L.courtWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), ...L.north.paths, L.north.concourse]) if (inRect(r, x, z, 0.15)) return false;
+  for (const r of [L.plaza, L.northWalk, L.promenade, L.courtPath, L.southWalk, L.courtWalk, L.domeWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), ...L.north.paths, L.north.concourse]) if (inRect(r, x, z, 0.15)) return false;
   if (Math.abs(x) < L.mainPath.maxX + 0.15 && z > 0) return false;
   // the promenade runs on to the hangar and the dock
   if (z > L.promenade.minZ - 0.15 && z < L.promenade.maxZ + 0.15 && Math.abs(x) < 39.5) return false;

@@ -90,9 +90,6 @@ export function buildNorth(k: Kit, labels: Record<string, Patch>, bands: Record<
     drift(k, x + s * 0.7, A.minZ + 1.2, x + s * 0.7, C.minZ - 1.2);
   }
 
-  /* ---- a stone wall where the concourse ends at the edge of the grounds in the east ---- */
-  k.stone.box(0.5, 1.1, C.maxZ - C.minZ + 0.7, C.maxX + 0.25, 0.55, (C.minZ + C.maxZ) / 2, 0xcbc6ba);
-
   /* ---- gateways ---- */
   for (const g of NORTH_PARTS) gateway(k, g, bands[g.id]);
 
@@ -144,8 +141,8 @@ export function buildNorth(k: Kit, labels: Record<string, Patch>, bands: Record<
     { patch: labels.fair, dir: N },
     { patch: labels.light, dir: E },
     { patch: labels.power, dir: E },
+    { patch: labels.sky, dir: E },
     { patch: labels.chem, dir: W },
-    { patch: labels.body, dir: W },
     { patch: labels.campus, dir: 0 },
   ]);
 }

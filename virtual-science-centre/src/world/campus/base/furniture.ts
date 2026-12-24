@@ -135,6 +135,7 @@ export function buildFurniture(k: Kit, labels: Record<string, Patch>): void {
     { patch: labels.concourse, dir: -Math.PI / 2 },
     { patch: labels.rocket, dir: -Math.PI / 2 },
     { patch: labels.plane, dir: Math.PI / 2 },
+    { patch: labels.dome, dir: Math.PI / 2 },
     { patch: labels.hotel, dir: Math.PI / 2 },
     { patch: labels.gate, dir: 0 },
   ]);

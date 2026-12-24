@@ -17,4 +17,6 @@ export const HALL_COLOURS: Record<string, { main: string; dark: string; light: s
   aqua: { main: '#00687d', dark: '#003c49', light: '#bfe7ee' },
   hotel: { main: '#6f4b8b', dark: '#412858', light: '#e4d6ef' },
   camp: { main: '#2b2f6b', dark: '#14163c', light: '#cfd2ee' },
+  dome: { main: '#8c2f3c', dark: '#521720', light: '#f3d2d6' },
+  sky: { main: '#2b6fd1', dark: '#143f80', light: '#cfe1fa' },
 };

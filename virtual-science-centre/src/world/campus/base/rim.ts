@@ -16,8 +16,8 @@ function marked(): Closed[] {
   const area = (id: string) => L.halls.find((h) => h.id === id)!.area;
   const own = ['fair', 'camp', 'rocket'].flatMap((id) => closed(area(id)));
   own.push(...closed(area('body')).filter((c) => c.side === 'n'));
-  // the stone wall at the east end of the concourse, and the back wall of the hotel
-  own.push(...closed(L.north.concourse), ...closed(area('hotel')).map((c) => ({ ...c, from: c.from + 0.8, to: c.to - 1.8 })));
+  // the back wall of the hotel
+  own.push(...closed(area('hotel')).map((c) => ({ ...c, from: c.from + 0.8, to: c.to - 1.8 })));
   return own;
 }
 

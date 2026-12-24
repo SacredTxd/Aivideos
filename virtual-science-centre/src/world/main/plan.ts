@@ -31,7 +31,7 @@ export function drawPlan(c: C, x: number, y: number, w: number, h: number, here:
   rect(E, '#dfe6cf', 4);
   rect({ ...E, maxX: L.quayX }, '#bcd6e6', 4);
   for (const r of [L.bounds, L.court, L.green]) rect(r, '#b9d3a0');
-  for (const r of [L.promenade, L.mainPath, L.southWalk, L.courtPath, L.courtWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), L.northWalk, ...L.north.paths, L.north.concourse, L.north.avenue]) rect(r, '#e2cfae');
+  for (const r of [L.promenade, L.mainPath, L.southWalk, L.courtPath, L.courtWalk, L.domeWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), L.northWalk, ...L.north.paths, L.north.concourse, L.north.avenue]) rect(r, '#e2cfae');
   rect(L.plaza, '#d9d3c5');
   rect(L.garden, '#7fae62', 1);
   rect(L.playground, '#d98f6c', 1);

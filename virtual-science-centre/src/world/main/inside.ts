@@ -1,4 +1,4 @@
-// The furniture of the main building: the information desk, the banners of the sixteen places, benches, plants in tubs,
+// The furniture of the main building: the information desk, the banners of the eighteen places, benches, plants in tubs,
 // the signs over both ways out and the dial on the floor under the pendulum.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place, roundedBox } from '../../core/geo';
@@ -99,7 +99,7 @@ export function buildInside(kit: Kit, k: Batches, lit: Plates, colliders: THREE.
     sign(lit, 'Information', 1.94, 0.4, [at[0] + Math.sin(f) * 0.034, at[1], at[2] + Math.cos(f) * 0.034], f);
   }
 
-  /* ---- the banners of the sixteen places, in the order of their numbers, along the plaster over the north wall ---- */
+  /* ---- the banners of the eighteen places, in the order of their numbers, along the plaster over the north wall ---- */
   const gap = (INNER.maxX - INNER.minX - 0.6) / PLACES.length;
   PLACES.forEach((p, i) => {
     const x = INNER.minX + 0.3 + gap * (i + 0.5);
