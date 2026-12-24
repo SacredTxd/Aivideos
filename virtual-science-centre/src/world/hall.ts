@@ -1,8 +1,8 @@
 // Tools every hall is built with: batches that share the museum's materials, printed plates on one texture,
-// boundary walls, and the placing of exhibits at their anchors.
+// and the placing of exhibits at their anchors.
 import * as THREE from 'three';
-import { boxCollider, cylinderCollider } from '../core/geo';
-import type { Anchor, Area, CameraShot, Ctx, Exhibit, HallId, Quality, ViewInfo } from '../core/types';
+import { cylinderCollider } from '../core/geo';
+import type { Anchor, CameraShot, Ctx, Exhibit, HallId, Quality, ViewInfo } from '../core/types';
 import { Batch } from './campus/base/kit';
 import type { Materials } from './campus/base/materials';
 import type { Lid } from './lid';
@@ -168,29 +168,6 @@ export function lampPost(b: Batches, colliders: THREE.BufferGeometry[], posts: T
   b.lamp.box(0.15, 0.02, 0.44, x + sin * 0.95, y + 4.66, z + cos * 0.95, 0xf2efe6, yaw);
   colliders.push(cylinderCollider(x, z, 0.1, 3));
   posts.push(new THREE.Vector3(x + sin * 0.95, y + 4.4, z + cos * 0.95));
-}
-
-/**
- * Unseen walls round an area, 4 m high, so the student cannot leave the museum. `gaps` leaves a side open
- * between two coordinates (z for the east and west sides, x for the north and south sides).
- */
-export function boundary(area: Area, gaps: { side: 'n' | 's' | 'e' | 'w'; from: number; to: number }[] = []): THREE.BufferGeometry[] {
-  const out: THREE.BufferGeometry[] = [];
-  const run = (side: 'n' | 's' | 'e' | 'w', a: number, b: number) => {
-    if (b - a < 0.05) return;
-    if (side === 'n' || side === 's') out.push(boxCollider((a + b) / 2, 2, side === 'n' ? area.minZ - 0.5 : area.maxZ + 0.5, b - a, 4, 1));
-    else out.push(boxCollider(side === 'w' ? area.minX - 0.5 : area.maxX + 0.5, 2, (a + b) / 2, 1, 4, b - a));
-  };
-  for (const side of ['n', 's', 'e', 'w'] as const) {
-    const [lo, hi] = side === 'n' || side === 's' ? [area.minX - 1, area.maxX + 1] : [area.minZ - 1, area.maxZ + 1];
-    let at = lo;
-    for (const g of gaps.filter((x) => x.side === side).sort((p, q) => p.from - q.from)) {
-      run(side, at, g.from);
-      at = g.to;
-    }
-    run(side, at, hi);
-  }
-  return out;
 }
 
 /** What an exhibit is built with. The batches move each piece to the exhibit's anchor by themselves. */

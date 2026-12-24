@@ -74,7 +74,7 @@ export function buildTrees(h: HallCtx, colliders: THREE.BufferGeometry[]): Trees
   const e = new THREE.Euler();
 
   /** in the open gap to the south, with `pad` metres to spare */
-  const inGap = (x: number, z: number, pad: number): boolean => z > 98 && Math.abs(x - ECHO.x) < 3 + ((z - 86) / 90) * 24 + pad;
+  const inGap = (x: number, z: number, pad: number): boolean => z > 114 && Math.abs(x - ECHO.x) < 3 + ((z - 102) / 90) * 24 + pad;
 
   const limb = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, colour: THREE.ColorRepresentation, sides: number) => {
     const d = b.clone().sub(a);
@@ -140,7 +140,7 @@ export function buildTrees(h: HallCtx, colliders: THREE.BufferGeometry[]): Trees
   };
 
   /* ---- a few trees inside the camp, in its corners and between the tents: none near the hill, whose sky is kept open ---- */
-  for (const [x, z, s] of [[41.6, 68.4, 0.95], [41.2, 82.2, 0.85], [42.2, 97.6, 1.0], [48.6, 101.6, 0.8], [58.6, 67.8, 0.75], [76.4, 102.4, 0.95], [82.2, 101.8, 0.8], [77.4, 68.0, 0.8]] as const) tree(x, z, s, true);
+  for (const [x, z, s] of [[41.6, 84.4, 0.95], [41.2, 98.2, 0.85], [42.2, 113.6, 1.0], [48.6, 117.6, 0.8], [58.6, 83.8, 0.75], [76.4, 118.4, 0.95], [82.2, 117.8, 0.8], [77.4, 84.0, 0.8]] as const) tree(x, z, s, true);
 
   /* ---- the wood beyond the fence, thinning out up the rise; the east side stays lower, where the stars come up ---- */
   let made = 0;
@@ -149,7 +149,7 @@ export function buildTrees(h: HallCtx, colliders: THREE.BufferGeometry[]): Trees
     const d = 5 + Math.pow(R(), 1.4) * 40;
     // along the east side, the south side and the corner between them
     const ex = clamp(76 + Math.cos(a) * 200, AREA.minX, AREA.maxX);
-    const ez = clamp(85 + Math.sin(a) * 200, AREA.minZ + 4, AREA.maxZ);
+    const ez = clamp(101 + Math.sin(a) * 200, AREA.minZ + 4, AREA.maxZ);
     const x = ex + Math.cos(a) * d + (R() - 0.5) * 14;
     const z = ez + Math.sin(a) * d + (R() - 0.5) * 14;
     if (x < AREA.maxX + 3 && z < AREA.maxZ + 3) continue;

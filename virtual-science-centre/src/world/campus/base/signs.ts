@@ -1,5 +1,7 @@
 // One texture for every sign on the campus: the building's lettering, the gateway posters and name bands,
 // the map on the totem and the finger signs. Each sign is a quad that points at its own patch.
+import { HALL_COLOURS } from '../colours';
+import { PLACES } from '../order';
 import * as THREE from 'three';
 import { place } from '../../../core/geo';
 import { LAYOUT } from '../layout';
@@ -17,23 +19,7 @@ export interface Patch {
   v1: number;
 }
 
-export const HALL_COLOURS: Record<string, { main: string; dark: string; light: string }> = {
-  plane: { main: '#1c7f9c', dark: '#0f4c63', light: '#bfe6f0' },
-  rocket: { main: '#c2512f', dark: '#7a2c18', light: '#ffd9c2' },
-  ocean: { main: '#1d4f86', dark: '#0e2b52', light: '#bcd9f5' },
-  body: { main: '#b02e55', dark: '#6b1630', light: '#f7cfdb' },
-  chem: { main: '#5b49b5', dark: '#33287a', light: '#d9d3f5' },
-  light: { main: '#96690a', dark: '#5c3f02', light: '#f5e3b3' },
-  power: { main: '#4a5560', dark: '#252c33', light: '#d6dde3' },
-  fair: { main: '#9b2fa5', dark: '#5c1763', light: '#f0cdf3' },
-  mangrove: { main: '#636b1a', dark: '#3a400c', light: '#e3e8b8' },
-  tcm: { main: '#7d4a2a', dark: '#472614', light: '#ecd9c4' },
-  main: { main: '#3446a8', dark: '#1b2768', light: '#d3d9f7' },
-  gate: { main: '#146b5a', dark: '#093f34', light: '#c4e9df' },
-  aqua: { main: '#00687d', dark: '#003c49', light: '#bfe7ee' },
-  hotel: { main: '#6f4b8b', dark: '#412858', light: '#e4d6ef' },
-  camp: { main: '#2b2f6b', dark: '#14163c', light: '#cfd2ee' },
-};
+export { HALL_COLOURS };
 
 export class SignAtlas {
   readonly canvas = document.createElement('canvas');
@@ -223,7 +209,7 @@ export function drawMap(southUp: boolean) {
     const all = [B, ...L.halls.map((g) => g.area)];
     const ext = { minX: Math.min(...all.map((a) => a.minX)) - 4, maxX: Math.max(...all.map((a) => a.maxX)) + 4, minZ: Math.min(...all.map((a) => a.minZ)) - 4, maxZ: Math.max(...all.map((a) => a.maxZ)) + 4 };
     const top = h * 0.13;
-    const mh = h * 0.585;
+    const mh = h * 0.565;
     const k = Math.min((w * 0.94) / (ext.maxX - ext.minX), mh / (ext.maxZ - ext.minZ));
     const cx = w / 2;
     const cy = top + mh / 2;
@@ -240,18 +226,28 @@ export function drawMap(southUp: boolean) {
     rect(ext, '#dfe6cf');
     rect({ ...ext, maxX: L.quayX }, '#bcd6e6');
     rect(B, '#b9d3a0');
-    const paths = [L.promenade, L.mainPath, L.southWalk, ...L.north.paths, L.north.concourse, L.north.avenue];
+    rect(L.court, '#b9d3a0');
+    rect(L.green, '#b9d3a0');
+    const paths = [L.promenade, L.mainPath, L.southWalk, L.courtWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), L.northWalk, ...L.north.paths, L.north.concourse, L.north.avenue];
     for (const r of paths) rect(r, '#e2cfae');
     rect(L.plaza, '#d9d3c5');
     rect(L.garden, '#7fae62');
     rect(L.playground, '#d98f6c');
     // every hall and outdoor part in its colour, with its number from the key
     c.font = `800 ${h * 0.036}px ${FONT}`;
-    L.halls.forEach((g, i) => {
-      rect(g.area, HALL_COLOURS[g.id].main);
+    for (const g of PLACES) {
+      // (the campus is drawn as it is, with its number on a disc in the square)
+      const at = g.id === 'campus' ? L.plaza : g.area;
+      const [x, y] = [px((at.minX + at.maxX) / 2), pz((at.minZ + at.maxZ) / 2)];
+      if (g.id === 'campus') {
+        c.fillStyle = g.colour.main;
+        c.beginPath();
+        c.arc(x, y, h * 0.024, 0, Math.PI * 2);
+        c.fill();
+      } else rect(g.area, g.colour.main);
       c.fillStyle = '#ffffff';
-      c.fillText(String(i + 1), px((g.area.minX + g.area.maxX) / 2), pz((g.area.minZ + g.area.maxZ) / 2) + 1);
-    });
+      c.fillText(String(g.number), x, y + 1);
+    }
     // you are here
     c.fillStyle = '#d6332a';
     c.beginPath();
@@ -262,20 +258,20 @@ export function drawMap(southUp: boolean) {
     c.stroke();
 
     // key: three columns, numbered like the plan
-    const keyTop = top + mh + h * 0.04;
-    const rows = Math.ceil(L.halls.length / 3);
+    const keyTop = top + mh + h * 0.035;
+    const rows = Math.ceil(PLACES.length / 3);
     c.textAlign = 'left';
-    L.halls.forEach((g, i) => {
+    PLACES.forEach((g, i) => {
       const x = w * (0.03 + 0.325 * Math.floor(i / rows));
-      const y = keyTop + (i % rows) * h * 0.047;
-      c.fillStyle = HALL_COLOURS[g.id].main;
+      const y = keyTop + (i % rows) * h * 0.043;
+      c.fillStyle = g.colour.main;
       c.beginPath();
       c.arc(x + h * 0.017, y, h * 0.017, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = '#ffffff';
       c.textAlign = 'center';
       c.font = `800 ${h * 0.024}px ${FONT}`;
-      c.fillText(String(i + 1), x + h * 0.017, y + 1);
+      c.fillText(String(g.number), x + h * 0.017, y + 1);
       c.fillStyle = '#14213a';
       c.textAlign = 'left';
       fitText(c, g.short, 700, h * 0.027, w * 0.235, BODY);

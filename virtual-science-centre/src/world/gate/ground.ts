@@ -1,10 +1,10 @@
-// The plaza's ground: the paved ways and their stone edges, the round place with its compass, and the street with
+// The plaza's ground: the avenue to the main building, the paved ways and their stone edges, the round place with its compass, and the street with
 // its kerbs, tram track and road markings.
 import * as THREE from 'three';
 import { boxCollider, place } from '../../core/geo';
 import { FONT } from '../campus/base/signs';
 import type { Batches } from '../hall';
-import { AREA, CAMP_GAP, HOTEL_GAP, KIOSK, STREET, SUNDIAL, TRAM } from './layout';
+import { AREA, AVENUE, CAMP_GAP, HOTEL_GAP, KIOSK, PASS, STREET, SUNDIAL, TRAM } from './layout';
 
 const PALE = 0xd8d4cb;
 const EDGE = 0xa9a59b;
@@ -22,30 +22,18 @@ interface Rect {
 }
 
 /** the pavement along the stop */
-const STOP: Rect = { minX: 39.2, maxX: 65.8, minZ: 50.6, maxZ: STREET.minZ };
-const TO_HOTEL: Rect = { minX: 56, maxX: AREA.maxX + 1.25, minZ: HOTEL_GAP.from - 0.3, maxZ: HOTEL_GAP.to + 0.6 };
-const TO_CAMP: Rect = { minX: CAMP_GAP.from - 0.4, maxX: CAMP_GAP.to + 0.4, minZ: 50.6, maxZ: AREA.maxZ + 1.25 };
+const STOP: Rect = { minX: 39.2, maxX: 65.8, minZ: AVENUE.maxZ, maxZ: STREET.minZ };
+const TO_HOTEL: Rect = { minX: AVENUE.maxX, maxX: AREA.maxX + 1.25, minZ: HOTEL_GAP.from - 0.3, maxZ: HOTEL_GAP.to + 0.6 };
+const TO_CAMP: Rect = { minX: CAMP_GAP.from - 0.4, maxX: CAMP_GAP.to + 0.4, minZ: STOP.minZ, maxZ: AREA.maxZ + 1.25 };
 /** the pavement south of the street */
-const SOUTH: Rect = { minX: 39.2, maxX: 65.8, minZ: STREET.maxZ, maxZ: 62.5 };
-/** the walk along the wall of sizes, and the link from it to the way to the hotel */
-const WALK: Rect = { minX: 51, maxX: AREA.maxX - 0.6, minZ: 31.0, maxZ: 33.6 };
-const LINK: Rect = { minX: 74.4, maxX: AREA.maxX - 0.6, minZ: 33.6, maxZ: 43.8 };
-/** from the round place to the arch and on to the opening */
-const FUNNEL: P[] = [[39.0, 30.4], [51.8, 30.4], [52.6, 33.6], [57.6, 41.4], [52, 46], [43.2, 46], [39.0, 44.6]];
-const RECTS = [STOP, TO_HOTEL, TO_CAMP, SOUTH, WALK, LINK];
+const SOUTH: Rect = { minX: 39.2, maxX: 65.8, minZ: STREET.maxZ, maxZ: 78.5 };
+/** the path past the west end of the main building; its other half is paved with the court */
+const PAST: Rect = { minX: PASS.from, maxX: PASS.to, minZ: AREA.minZ, maxZ: STOP.minZ };
+const RECTS = [STOP, TO_HOTEL, TO_CAMP, SOUTH, PAST, AVENUE];
 
 /** the pad the kiosk stands on: a rectangle in its own turn */
 const PAD = { w: 5.4, d: 5.6, ahead: 0.7 };
 
-function inPolygon(poly: P[], x: number, z: number): boolean {
-  let hit = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, zi] = poly[i];
-    const [xj, zj] = poly[j];
-    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) hit = !hit;
-  }
-  return hit;
-}
 const inRect = (r: Rect, x: number, z: number, m: number): boolean => x > r.minX - m && x < r.maxX + m && z > r.minZ - m && z < r.maxZ + m;
 
 /** True on the plaza's paving or its street, with a margin in metres. */
@@ -53,7 +41,6 @@ export function paved(x: number, z: number, margin = 0): boolean {
   if (RECTS.some((r) => inRect(r, x, z, margin))) return true;
   if (Math.hypot(x - SUNDIAL.x, z - SUNDIAL.z) < SUNDIAL.round + margin) return true;
   if (x < STREET.maxX + 4 && z > STREET.minZ - margin && z < STREET.maxZ + margin) return true;
-  for (const [dx, dz] of margin ? [[0, 0], [margin, 0], [-margin, 0], [0, margin], [0, -margin]] : [[0, 0]]) if (inPolygon(FUNNEL, x + dx, z + dz)) return true;
   const [s, c] = [Math.sin(KIOSK.yaw), Math.cos(KIOSK.yaw)];
   const [dx, dz] = [x - KIOSK.x, z - KIOSK.z];
   const lx = dx * c - dz * s;
@@ -64,16 +51,17 @@ export function paved(x: number, z: number, margin = 0): boolean {
 export function buildGround(b: Batches, colliders: THREE.BufferGeometry[]): void {
   const flat = (w: number, d: number, x: number, z: number, y: number, ry = 0) => place(place(new THREE.PlaneGeometry(w, d), 0, 0, 0, -Math.PI / 2), x, y, z, 0, ry, 0);
   const rect = (r: Rect, y: number) => flat(r.maxX - r.minX, r.maxZ - r.minZ, (r.minX + r.maxX) / 2, (r.minZ + r.maxZ) / 2, y);
-  const polygon = (poly: P[], y: number) => {
-    // a shape stands in the x-y plane; laid down, its y runs along -z
-    const g = new THREE.ShapeGeometry(new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z))));
-    return g.rotateX(-Math.PI / 2).translate(0, y, 0);
-  };
   const ring = (r0: number, r1: number, y: number) => place(new THREE.RingGeometry(r0, r1, 72, 1).rotateX(-Math.PI / 2), SUNDIAL.x, y, SUNDIAL.z);
 
   /* ---- paving. Where two pieces lie over each other they have the same height, colour and pattern, so nothing shows ---- */
-  for (const r of [TO_HOTEL, TO_CAMP, SOUTH, WALK, LINK]) b.slabs.add(rect(r, 0.012), PALE);
-  b.slabs.add(polygon(FUNNEL, 0.012), PALE);
+  for (const r of [TO_HOTEL, TO_CAMP, SOUTH, PAST, AVENUE]) b.slabs.add(rect(r, 0.012), PALE);
+  // the avenue: a dark band down each side and bands across it, with warm pavers between, leading the eye to the doors
+  const [v0, v1] = [AVENUE.minZ + 3.1, AVENUE.maxZ];
+  const steps = 4;
+  const long = (v1 - v0) / steps;
+  for (const x of [AVENUE.minX + 1.15, AVENUE.maxX - 1.15]) b.slabs.add(rect({ minX: x - 0.15, maxX: x + 0.15, minZ: v0, maxZ: v1 }, 0.02), 0x8f8b84);
+  for (let i = 0; i <= steps; i++) b.slabs.add(rect({ minX: AVENUE.minX + 1.3, maxX: AVENUE.maxX - 1.3, minZ: v0 + i * long - (i ? 0.3 : 0), maxZ: v0 + i * long + (i ? 0 : 0.3) }, 0.02), 0x8f8b84);
+  b.pavers.add(rect({ minX: AVENUE.minX + 1.3, maxX: AVENUE.maxX - 1.3, minZ: v0 + 0.3, maxZ: v1 - 0.3 }, 0.017), 0xffffff);
   b.pavers.add(rect(STOP, 0.016), 0xf4efe6);
   b.slabs.add(flat(PAD.w, PAD.d, KIOSK.x + Math.sin(KIOSK.yaw) * PAD.ahead, KIOSK.z + Math.cos(KIOSK.yaw) * PAD.ahead, 0.0125, KIOSK.yaw), PALE);
 
@@ -138,13 +126,12 @@ export function buildGround(b: Batches, colliders: THREE.BufferGeometry[]): void
       }
     }
   };
-  for (const r of [TO_HOTEL, TO_CAMP, WALK, LINK, SOUTH, STOP]) {
+  for (const r of RECTS) {
     edge([r.minX, r.minZ], [r.maxX, r.minZ]);
     edge([r.maxX, r.minZ], [r.maxX, r.maxZ]);
     edge([r.maxX, r.maxZ], [r.minX, r.maxZ]);
     edge([r.minX, r.maxZ], [r.minX, r.minZ]);
   }
-  FUNNEL.forEach((p, i) => edge(p, FUNNEL[(i + 1) % FUNNEL.length]));
   for (let i = 0; i < 60; i++) {
     const at = (k: number): P => [SUNDIAL.x + Math.cos((k * Math.PI) / 30) * R, SUNDIAL.z + Math.sin((k * Math.PI) / 30) * R];
     edge(at(i), at(i + 1));

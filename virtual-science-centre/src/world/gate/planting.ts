@@ -1,16 +1,19 @@
-// What grows in the plaza and what stands on it: hedges round it, palms and flowering trees, beds, benches, flags
-// and lamp-posts.
+// What grows in the plaza and what stands on it: palms and flowering trees, beds, benches, the avenue of flags
+// and lamp-posts; and the same for the court behind the main building, round the wall of sizes.
 import * as THREE from 'three';
+import { cylinderCollider } from '../../core/geo';
 import { TAU } from '../../core/math';
 import type { Ctx } from '../../core/types';
 import type { Kit } from '../campus/base/kit';
 import { bench, bin } from '../campus/base/furniture';
-import { flowerTree, hedge, palm } from '../campus/base/plants';
+import { drift, flowerTree, palm } from '../campus/base/plants';
 import { HALL_COLOURS } from '../campus/base/signs';
+import { LAYOUT } from '../campus/layout';
 import { lampPost, type Batches } from '../hall';
 import { bloom, mast, shrub, sprig, tufts } from './green';
 import { paved } from './ground';
-import { AREA, SUNDIAL } from './layout';
+import { AREA, AVENUE, CAMP_GAP, HOTEL_GAP, MURAL, SUNDIAL } from './layout';
+import { FROM, TO } from './mural.model';
 
 const PINK = 0xf3a9c6;
 const YELLOW = 0xf6d36a;
@@ -32,63 +35,81 @@ function bed(k: Kit, x0: number, x1: number, z0: number, z1: number, colours: nu
   }
 }
 
+/** the beds: at the foot of the main building's stone wings, beside the way to the camp, and by the kiosk */
+const BEDS: [number, number, number, number, number[]][] = [
+  [43.9, 49.8, 51.0, 52.1, [PINK, WHITE, CORAL]],
+  [67.4, 73.3, 51.0, 52.1, [YELLOW, WHITE, CORAL]],
+  [73.0, 74.4, 69.6, 76.8, [PINK, YELLOW, WHITE]],
+  [71.6, 76.6, 57.4, 58.5, [WHITE, PINK, YELLOW]],
+];
+
 export function buildPlanting(k: Kit, b: Batches, colliders: THREE.BufferGeometry[], posts: THREE.Vector3[]): void {
   const A = AREA;
-  /* ---- hedges along the edges, open at the three ways through ---- */
-  hedge(k, A.minX + 0.35, 45.4, A.minX + 0.35, 50.4, 1.3, 0.9, true);
-  hedge(k, 39.4, A.maxZ - 0.75, 65.3, A.maxZ - 0.75, 1.5, 1.1, false, true);
-  hedge(k, 72.9, A.maxZ - 0.6, A.maxX, A.maxZ - 0.6, 1.4, 1.0);
-  hedge(k, A.maxX - 0.2, 31.2, A.maxX - 0.2, 43.4, 1.4, 0.9);
-  hedge(k, A.maxX - 0.5, 51.0, A.maxX - 0.5, A.maxZ - 0.6, 1.4, 1.0);
-  // short returns that lead the eye through each opening
-  for (const z of [43.3, 51.0]) hedge(k, 76.4, z, A.maxX + 0.2, z, 1.4, 0.9, true);
-  for (const x of [65.35, 72.65]) hedge(k, x, 62.9, x, A.maxZ + 0.2, 1.4, 0.8, true);
+  /* ---- low flowers where the lawn runs on into the hotel's garden and the camp's meadow: nothing here stops a walk ---- */
+  drift(k, 39.8, A.maxZ + 0.4, CAMP_GAP.from - 0.9, A.maxZ + 0.4);
+  drift(k, CAMP_GAP.to + 0.9, A.maxZ + 0.4, A.maxX, A.maxZ + 0.4);
+  drift(k, A.maxX + 0.5, A.minZ, A.maxX + 0.5, HOTEL_GAP.from - 0.8);
+  drift(k, A.maxX + 0.5, HOTEL_GAP.to + 1.1, A.maxX + 0.5, A.maxZ);
 
   /* ---- trees ---- */
-  // tall ones close together where the wall of sizes ends and the hangar's corner would show
-  for (const [x, z, s] of [[52.4, 30.0, 0.98], [54.1, 29.9, 1.06], [55.8, 30.0, 0.96]] as const) mast(k, x, z, s);
-  for (const [x, z, h, lean] of [[60.4, 41.6, 8.2, 2.2], [67.2, 42.2, 9, 1.0], [73.0, 41.8, 8.4, 1.9], [43.2, 48.6, 8.6, 0.6], [44.5, 62.7, 8.4, 4.4], [51.5, 62.7, 9.2, 4.9], [64.2, 62.4, 8.8, 5.6], [74.6, 52.4, 8.6, 1.2], [76.0, 61.4, 9.0, 3.6]] as const) palm(k, x, z, h, true, lean, 0.95);
-  for (const [x, z, s, colour] of [[61.4, 38.6, 1.0, PINK], [73.0, 38.9, 1.0, YELLOW], [47.9, 62.6, 1, WHITE], [58.6, 62.8, 1.05, PINK], [75.6, 57, 1.1, WHITE]] as const) flowerTree(k, x, z, 0, s, colour);
-  for (const [x, z, r] of [[59.7, 34.6, 0.55], [60.8, 34.4, 0.45], [73.6, 34.5, 0.6], [40.7, 45.7, 0.6], [73.4, 62.6, 0.6], [74.6, 63, 0.5], [73.4, 51.4, 0.5]] as const) shrub(k, x, 0, z, r);
+  for (const [x, z, h, lean] of [[45.3, 53.6, 8.2, 2.2], [71.9, 53.6, 9, 1.0], [76.4, 53.2, 8.4, 1.9], [43.6, 65.2, 8.6, 0.6], [44.5, 79.2, 8.4, 4.4], [51.5, 79.2, 9.2, 4.9], [64.2, 79.3, 8.8, 5.6], [74.6, 68.4, 8.6, 1.2], [76.0, 77.4, 9.0, 3.6]] as const) palm(k, x, z, h, true, lean, 0.95);
+  for (const [x, z, s, colour] of [[74.9, 55.6, 1.0, YELLOW], [47.9, 79.2, 1, WHITE], [58.6, 79.3, 1.05, PINK], [75.6, 73, 1.1, WHITE]] as const) flowerTree(k, x, z, 0, s, colour);
+  const bush = (x: number, z: number, r: number): void => {
+    shrub(k, x, 0, z, r);
+    // (big enough to walk into, so it stands in the way)
+    colliders.push(cylinderCollider(x, z, r * 0.75, r * 1.2));
+  };
+  for (const [x, z, r] of [[70.2, 54.6, 0.55], [69.7, 53.3, 0.45], [40.7, 65.4, 0.5], [73.4, 78.6, 0.6], [74.6, 79, 0.5], [73.4, 67.4, 0.5]] as const) bush(x, z, r);
 
   /* ---- beds ---- */
-  bed(k, 59.6, 66.0, 42.3, 43.4, [PINK, WHITE, CORAL]);
-  bed(k, 68.4, 73.6, 42.3, 43.4, [YELLOW, WHITE, CORAL]);
-  bed(k, 73.0, 74.4, 53.6, 60.8, [PINK, YELLOW, WHITE]);
-  tufts(k, { minX: 56, maxX: 77.4, minZ: 33.8, maxZ: 43.6 }, (x, z) => !paved(x, z, 0.12) && z > 33.7);
-  tufts(k, { minX: 72.8, maxX: 77.3, minZ: 51, maxZ: 63.2 }, (x, z) => !paved(x, z, 0.12) && !(x > 73 && x < 74.4 && z > 53.6 && z < 60.8));
-  tufts(k, { minX: 39.3, maxX: 45, minZ: 44, maxZ: 50.6 }, (x, z) => !paved(x, z, 0.12));
+  for (const [x0, x1, z0, z1, colours] of BEDS) bed(k, x0, x1, z0, z1, colours);
+  tufts(k, { minX: A.minX + 0.2, maxX: A.maxX - 0.2, minZ: A.minZ + 0.2, maxZ: A.maxZ - 0.1 }, (x, z) => !paved(x, z, 0.12) && !BEDS.some(([x0, x1, z0, z1]) => x > x0 - 0.1 && x < x1 + 0.1 && z > z0 - 0.1 && z < z1 + 0.1));
 
-  /* ---- somewhere to sit: round the sundial, and before the wall of sizes ---- */
+  /* ---- somewhere to sit: round the sundial ---- */
   const seat = (deg: number) => {
     const a = (deg / 360) * TAU;
-    const r = SUNDIAL.round - 1.25;
+    const r = SUNDIAL.round - 0.85;
     // the bench looks back at the sundial
     bench(k, SUNDIAL.x + Math.sin(a) * r, SUNDIAL.z + Math.cos(a) * r, a + Math.PI);
   };
-  for (const deg of [-62, -92, 118]) seat(deg);
-  for (const x of [62.4, 71.2]) bench(k, x, 34.6, Math.PI);
-  bench(k, 65.0, 51.6, -Math.PI / 2);
-  bin(k, 48.9, 51.2);
-  bin(k, 66.6, 43.0);
+  for (const deg of [140, 180, 220]) seat(deg);
+  bench(k, 65.0, 67.6, -Math.PI / 2);
+  bin(k, 49.3, 67.2);
+  bin(k, 63.3, 58.0);
 
   /* ---- lamp-posts ---- */
   const post = (x: number, z: number, yaw: number) => lampPost(b, colliders, posts, x, z, yaw);
-  post(40.6, 50.9, 0.9);
-  post(62.9, 50.9, -Math.PI / 2);
-  post(59.0, 43.2, 0);
-  post(74.2, 43.3, 0);
-  post(43.4, 38.9, Math.PI / 2);
-  post(65.2, 60.9, Math.PI / 2);
-  post(72.8, 62.2, -Math.PI / 2);
-  post(52.9, 34.2, -Math.PI / 2);
-  post(50.4, 61.9, Math.PI);
-  post(67.4, 34.5, Math.PI);
+  post(40.6, 66.9, 0.9);
+  post(62.9, 66.9, -Math.PI / 2);
+  post(52.0, 54.3, 0.7);
+  post(65.2, 53.5, -0.7);
+  post(43.2, 55.4, -Math.PI / 2);
+  post(74.2, 59.3, 0);
+  post(65.2, 76.9, Math.PI / 2);
+  post(72.8, 78.2, -Math.PI / 2);
+  post(50.4, 77.9, Math.PI);
 }
 
-/** Eight flags, three behind the stop and five along the way to the hotel, in colours of the museum's parts. They move in the museum's one wind. */
+/** The green of the court behind the main building: benches to look at the wall of sizes from, trees at its two ends, and lamps. */
+export function buildCourt(k: Kit, b: Batches, colliders: THREE.BufferGeometry[], posts: THREE.Vector3[]): void {
+  const M = MURAL;
+  const end = M.minX + (TO - FROM);
+  // tall ones close together at each end of the wall, where the hangar's plain wall would show
+  for (const [x, z, s] of [[M.minX - 1.5, 29.9, 0.98], [M.minX - 3.2, 30.0, 1.06], [M.minX - 4.9, 29.9, 0.96], [end + 1.5, 30.0, 1.02], [end + 3.2, 29.9, 0.95], [end + 4.9, 30.0, 1.05], [end + 6.6, 29.9, 0.97]] as const) mast(k, x, z, s);
+  for (const x of [50.6, 66.4]) bench(k, x, 34.5, Math.PI);
+  bin(k, 64.6, 34.4);
+  for (const [x, z, h, lean] of [[75.8, 34.6, 8.6, 1.4], [76.0, 45.6, 9.0, 0.7]] as const) palm(k, x, z, h, true, lean, 0.95);
+  for (const [x, z, s, colour] of [[46.6, 36.4, 0.95, PINK], [71.4, 36.2, 1.0, WHITE]] as const) flowerTree(k, x, z, 0, s, colour);
+  drift(k, LAYOUT.court.maxX + 0.5, 34, LAYOUT.court.maxX + 0.5, LAYOUT.court.maxZ);
+  const post = (x: number, z: number, yaw: number) => lampPost(b, colliders, posts, x, z, yaw);
+  post(52.9, 34.0, Math.PI);
+  post(68.6, 34.0, Math.PI);
+  post(43.1, 41.0, -Math.PI / 2);
+}
+
+/** Eight flags, four on each side of the avenue, in colours of the museum's parts. They move in the museum's one wind. */
 export function buildFlags(b: Batches, colliders: THREE.BufferGeometry[], ctx: Ctx): { mesh: THREE.Mesh; dispose(): void } {
-  const flags: [string, number, number][] = [['gate', 40.5, 45.7], ['ocean', 40.5, 47.7], ['rocket', 40.5, 49.7], ['plane', 60.9, 43.75], ['body', 63.5, 43.75], ['light', 66.1, 43.75], ['chem', 68.7, 43.75], ['aqua', 71.3, 43.75]];
+  const flags = [['gate', 'plane'], ['ocean', 'rocket'], ['body', 'light'], ['aqua', 'chem']].flatMap((pair, i) => pair.map((id, j): [string, number, number] => [id, j ? AVENUE.maxX + 0.25 : AVENUE.minX - 0.25, 55.2 + i * 2.8]));
   const pos: number[] = [];
   const nor: number[] = [];
   const col: number[] = [];
@@ -100,7 +121,7 @@ export function buildFlags(b: Batches, colliders: THREE.BufferGeometry[], ctx: C
     b.steel.cyl(0.035, 0.055, top, x, 0, z, 0xd9dde0, 10);
     b.steel.add(new THREE.SphereGeometry(0.07, 10, 8).translate(x, top + 0.05, z), 0xe2a91a);
     b.stone.cyl(0.22, 0.26, 0.1, x, 0, z, 0xb7b3aa, 16);
-    // (the poles stand on the paving's edge: slim, and each with a small foot to walk round)
+    // (the poles stand on the avenue's edge: slim, and each with a small foot to walk round)
     colliders.push(new THREE.BoxGeometry(0.16, 3, 0.16).translate(x, 1.5, z));
     // the wind blows to the east and south (ctx.wind), so the cloth hangs that way from its pole
     const dir = new THREE.Vector2(ctx.wind.value.x, ctx.wind.value.z).normalize();

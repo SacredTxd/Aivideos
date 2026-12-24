@@ -8,7 +8,7 @@ export const characters: Character[] = [
     name: 'Ms Devi',
     role: 'Information desk',
     idle: [
-      'The back door leads to the concourse and the halls in the north. The front door leads to the forecourt.',
+      'The back door leads to the campus, with the halls all round it. The front door leads to the Arrival plaza.',
       'Your medals hang on the blue wall in the west wing. There is a hook for every badge.',
       'Would you like a new look? Stand in front of the changing mirror in the west wing.',
       'The portraits are on the north wall. Each one has a panel you can read.',
@@ -52,7 +52,7 @@ export const quests: Quest[] = [
   },
 ];
 export const badges: Badge[] = [{ id: 'timekeeper', title: 'Timekeeper', text: 'Find out for Ms Devi what sets the time of a swing.' }];
-/** the run round the campus, started at the post by the forecourt's pool (its course is in src/minigames/games/island-dash.model.ts) */
+/** the run round the campus, started at the post by the centre square's pool (its course is in src/minigames/games/island-dash.model.ts) */
 export const minigames: MiniGame[] = [
   {
     id: 'island-dash',

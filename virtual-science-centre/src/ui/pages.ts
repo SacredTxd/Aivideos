@@ -51,7 +51,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
     shell.open('page');
   }
 
-  // things in the world open a page or a panel, e.g. the leaderboard screen on the forecourt
+  // things in the world open a page or a panel, e.g. the leaderboard screen on the centre square
   game.events.on('use', show);
   // and close it when the student is taken somewhere else
   game.events.on('taken', () => shell.current && shell.close());

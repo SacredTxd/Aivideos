@@ -21,13 +21,13 @@ import { hallChallengePost } from '../campus/playground/challenge';
 import { coarse } from '../coarse';
 import { tiled } from '../tiles';
 import { makeGreen } from '../gate/green';
-import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
+import { addBatches, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { Lid } from '../lid';
 import { carve } from './carve';
 import { buildPump, Coaster, COASTER_RIG } from './coaster';
 import { airSacs, BIG_BUNCH, buildCar, capillaryNet, dress, POOL, villi, villus } from './details';
 import { buildGarden, buildWindows } from './garden';
-import { ANCHORS, AREA, BEAT_POST, CHALLENGE, ENTRANCE, GAP, east, MIDDLE, NAME, north, NUCLEUS, NURSE, RIDE_POST } from './layout';
+import { ANCHORS, AREA, BEAT_POST, CHALLENGE, ENTRANCE, east, MIDDLE, NAME, north, NUCLEUS, NURSE, RIDE_POST } from './layout';
 import { castFirst, Mesher } from './mesher';
 import { buildNucleus } from './nucleus';
 import { opened, within } from './open';
@@ -70,7 +70,7 @@ export function buildBodyHall(h: HallCtx): Zone {
   organs.name = 'body-organs';
   object.add(shell, interior);
   interior.add(organs);
-  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [GAP])];
+  const colliders: THREE.BufferGeometry[] = [];
   const posts: THREE.Vector3[] = [];
 
   // the hall's own materials: soft wet walls inside, and skin and cloth outside (seen from both sides through the doors)

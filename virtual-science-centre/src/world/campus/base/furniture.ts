@@ -110,22 +110,33 @@ export function buildFurniture(k: Kit, labels: Record<string, Patch>): void {
     { patch: labels.garden, dir: -0.9 },
     { patch: labels.tcm, dir: -0.4 },
     { patch: labels.playground, dir: 1.0 },
+    { patch: labels.main, dir: 0 },
   ]);
   signpost(k, 2.75, 17, [
     { patch: labels.garden, dir: -Math.PI / 2 },
     { patch: labels.tcm, dir: -0.5 },
     { patch: labels.playground, dir: Math.PI / 2 },
     { patch: labels.rocket, dir: 0 },
-    { patch: labels.main, dir: Math.PI },
+    { patch: labels.main, dir: 0 },
     { patch: labels.gate, dir: 0 },
   ]);
-  // where the way in from the gate meets the main path
+  // where the walk to the main building meets the main path
   signpost(k, 2.75, 29.7, [
-    { patch: labels.main, dir: Math.PI },
+    { patch: labels.main, dir: Math.PI / 2 },
     { patch: labels.rocket, dir: 0 },
     { patch: labels.gate, dir: Math.PI / 2 },
     { patch: labels.hotel, dir: Math.PI / 2 },
     { patch: labels.camp, dir: Math.PI / 2 },
+  ]);
+  // and at the main building's back doors, for those who have just walked through it
+  const { courtStep: step, courtWalk: walk } = LAYOUT;
+  signpost(k, step.minX - 1.1, walk.maxZ + 0.7, [
+    { patch: labels.campus, dir: -Math.PI / 2 },
+    { patch: labels.concourse, dir: -Math.PI / 2 },
+    { patch: labels.rocket, dir: -Math.PI / 2 },
+    { patch: labels.plane, dir: Math.PI / 2 },
+    { patch: labels.hotel, dir: Math.PI / 2 },
+    { patch: labels.gate, dir: 0 },
   ]);
   // where the path to the Chinese medicine hall leaves the main path
   signpost(k, -2.7, 24.1, [{ patch: labels.tcm, dir: -Math.PI / 2 }]);

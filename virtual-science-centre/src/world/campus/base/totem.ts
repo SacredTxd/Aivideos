@@ -1,4 +1,4 @@
-// The map totem on the forecourt: a plan of the whole museum on each face.
+// The map totem on the square: a plan of the whole museum on each face.
 import { boxCollider } from '../../../core/geo';
 import { LAYOUT } from '../layout';
 import type { Kit } from './kit';

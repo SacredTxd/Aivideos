@@ -8,7 +8,7 @@ import { rng } from '../../core/math';
 import { fbm, fieldTex, normalTex } from '../../core/textures';
 import type { Ctx, Quality, WorldPart } from '../../core/types';
 import { swayMaterial } from '../wind';
-import { compostBin, fenceRun, gateLeaf, gateway, newParts, pergola, pot, pottingBench, raisedBed, signFaces, steppingStone, trellis, waterButt, wateringCan, wheelbarrow } from './garden/furniture';
+import { compostBin, edging, gateway, newParts, pergola, pot, pottingBench, raisedBed, signFaces, steppingStone, trellis, waterButt, wateringCan, wheelbarrow } from './garden/furniture';
 import { kitchenHerbs } from './garden/kitchen';
 import { bar, groundDisc, groundRect, kitFor, moved, solid, weather } from './garden/kit';
 import { buildPond } from './garden/pond';
@@ -108,24 +108,21 @@ export function buildGarden(ctx: Ctx): WorldPart {
   brick.receiveShadow = true;
   object.add(brick);
 
-  /* ---------- fence and gate ---------- */
+  /* ---------- edging and gateway: no fence, so the garden can be walked into from any side ---------- */
   const fx0 = G.minX + 0.25;
   const fx1 = G.maxX - 0.25;
   const fz0 = G.minZ + 0.25;
   const fz1 = G.maxZ - 0.25;
   const gateA = LAYOUT.linkZ - 1.8;
   const gateB = LAYOUT.linkZ + 1.8;
-  fenceRun(parts, fx0, fz0, fx1, fz0, 'picket', -1, r);
-  // the south fence has a gate in it, into the court of the Chinese medicine hall
-  fenceRun(parts, fx0, fz1, GARDEN_GATE.from, fz1, 'picket', 1, r);
-  fenceRun(parts, GARDEN_GATE.to, fz1, fx1, fz1, 'picket', 1, r);
-  gateLeaf(parts, GARDEN_GATE.from + 0.08, fz1, GARDEN_GATE.to - GARDEN_GATE.from - 0.2, -Math.PI / 2 + 0.25, rng(911));
-  fenceRun(parts, fx0, fz0, fx0, fz1, 'picket', -1, r);
-  fenceRun(parts, fx1, fz0, fx1, gateA - 0.12, 'picket', 1, r);
-  fenceRun(parts, fx1, gateB + 0.12, fx1, fz1, 'picket', 1, r);
+  edging(parts, fx0, fz0, fx1, fz0, r);
+  // (open in the south where the garden runs on into the court of the Chinese medicine hall)
+  edging(parts, fx0, fz1, GARDEN_GATE.from, fz1, r);
+  edging(parts, GARDEN_GATE.to, fz1, fx1, fz1, r);
+  edging(parts, fx0, fz0, fx0, fz1, r);
+  edging(parts, fx1, fz0, fx1, gateA - 0.12, r);
+  edging(parts, fx1, gateB + 0.12, fx1, fz1, r);
   const board = gateway(parts, fx1, gateA, gateB, 1, -1, r);
-  gateLeaf(parts, fx1 - 0.02, gateA + 0.08, 1.62, Math.PI - 0.22, r);
-  gateLeaf(parts, fx1 - 0.02, gateB - 0.08, 1.62, Math.PI + 0.22, r);
   // the gate's sign, with the labels of the pots of kitchen herbs along the south side (they use random numbers of their own)
   object.add(signFaces('Herb garden', board, '#2f4a3a', '#f2ead2', kitchenHerbs(parts, plants)));
 
@@ -153,7 +150,7 @@ export function buildGarden(ctx: Ctx): WorldPart {
   raisedBed(parts, lk.x, lk.z, LEN, WID, 0, r);
   laksa(plants, inner(lk.x, lk.z), r);
 
-  // the butterfly pea bed is turned to run along the west fence, with its trellis down the middle
+  // the butterfly pea bed is turned to run along the west side, with its trellis down the middle
   const bp = bedAt('butterfly-pea');
   raisedBed(parts, bp.x, bp.z, LEN, WID, Math.PI / 2, r);
   trellis(parts, bp.x, bp.z - 1.08, bp.z + 1.08, 0.4, 2.2, r);
@@ -218,7 +215,7 @@ export function buildGarden(ctx: Ctx): WorldPart {
   ginger(plants, v3(-6.9, GROUND_Y, 22.35), r);
   ginger(plants, v3(-8.0, GROUND_Y, 22.9), r);
   parts.colliders.push(cylinderCollider(-7.3, 22.6, 0.6, 1.2));
-  // flower borders on mulch, either side of the gate and along the south fence
+  // flower borders on mulch, either side of the gate and along the south side
   const mulch = (x0: number, z0: number, x1: number, z1: number, w: number) => {
     // a lumpy strip of bark mulch, mottled so it does not read as a flat colour
     const lx = Math.abs(x1 - x0) + (x0 === x1 ? w : 0);

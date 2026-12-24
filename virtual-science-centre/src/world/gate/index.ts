@@ -1,21 +1,20 @@
-// The arrival plaza, where every visit begins: a tram stop on a short street, a round place with a sundial, the arch
-// over the way in, a kiosk with someone to say hello, and the wall of sizes along the north side. It is all under the
-// open sky, so everything belongs to the shell. From here the ways lead west to the campus, east to the hotel and
-// south to the camp.
+// The arrival plaza, where every visit begins: a tram stop on a short street, an avenue of flags straight to the doors
+// of the main building, a round place with a sundial and a kiosk with someone to say hello. The wall of sizes, along the
+// court behind the main building, is built here too. It is all under the open sky, so everything belongs to the shell.
+// From here the ways lead north through or past the main building to the campus, east to the hotel and south to the camp.
 import * as THREE from 'three';
 import { clockText } from '../../game/clock';
 import type { Host, Quality, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
-import { addBatches, boundary, makeBatches, Plates, placeExhibits, type HallCtx } from '../hall';
+import { addBatches, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { glowAtNight } from '../night';
 import { sunAt } from '../daylight';
-import { buildArch } from './arch';
 import { makeGreen } from './green';
 import { buildGround } from './ground';
 import { buildKiosk, buildPlanBoard } from './kiosk';
-import { ANCHORS, AREA, CAMP_GAP, ENTRANCE, GAP, HOST, HOTEL_GAP, NAME, PLAN, SUNDIAL } from './layout';
+import { ANCHORS, AREA, ENTRANCE, HOST, NAME, PASS, PLAN, SUNDIAL } from './layout';
 import { buildMural } from './mural';
-import { buildFlags, buildPlanting } from './planting';
+import { buildCourt, buildFlags, buildPlanting } from './planting';
 import { buildSundial } from './sundial';
 import { READABLE, read } from './sundial.model';
 import { buildShelter, buildTram, buildTunnel } from './tram';
@@ -29,7 +28,7 @@ export function buildGatePlaza(h: HallCtx): Zone {
   const interior = new THREE.Group();
   interior.name = 'gate-interior';
   object.add(shell, interior);
-  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [GAP, HOTEL_GAP, CAMP_GAP])];
+  const colliders: THREE.BufferGeometry[] = [];
   const posts: THREE.Vector3[] = [];
 
   // painted metal here is smooth and clean, and panes of glass can be looked through
@@ -37,19 +36,17 @@ export function buildGatePlaza(h: HallCtx): Zone {
   const clear = new THREE.MeshStandardMaterial({ color: 0xcfe8ec, transparent: true, opacity: 0.24, roughness: 0.05, metalness: 0.1, depthWrite: false });
   const out = { ...makeBatches(h.mats, 'gate'), paint: new Batch('gate-paint', smooth) };
   const pane = new Batch('gate-panes', clear, { cast: false, receive: false });
-  // letters that light up when it gets dark
-  const lit = new Plates('gate-letters', 2048);
   const green = makeGreen(h, out, 'gate', colliders, posts, 20261224);
 
   buildGround(out, colliders);
   buildTram(out, colliders);
   buildShelter(out, pane, colliders);
   buildTunnel(out, green.kit, colliders);
-  buildArch(out, lit, colliders);
   buildMural(out, colliders);
   buildKiosk(out, colliders);
   buildPlanBoard(out, colliders);
   buildPlanting(green.kit, out, colliders, posts);
+  buildCourt(green.kit, out, colliders, posts);
   const flags = buildFlags(out, colliders, h.ctx);
   const sundial = buildSundial(out, colliders);
   const placed = placeExhibits('gate', ANCHORS, h, out, colliders);
@@ -68,15 +65,9 @@ export function buildGatePlaza(h: HallCtx): Zone {
   shell.add(flags.mesh, sundial.object);
   const panes = pane.build();
   if (panes) shell.add(panes);
-  const letters = lit.build();
-  if (letters) {
-    lamplit(letters, 1.5, 0xfff2d0);
-    shell.add(letters);
-  }
   interior.add(placed.object);
 
   let host: Host | null = null;
-  let deep = false;
   const sun = new THREE.Vector3();
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   return {
@@ -87,14 +78,14 @@ export function buildGatePlaza(h: HallCtx): Zone {
     interior,
     colliders,
     inside: [AREA],
+    // the hotel, the camp and the main building are close by; the hangar's inside lies behind the main building
+    othersWithin: 24,
     shellWithin: 60,
-    // past the sundial the grass, the garden and the playground are too far off, behind the hedges, to be made out
-    campus(view: ViewInfo) {
-      const d = Math.hypot(view.player.x - 28, view.player.z - 24);
-      deep = d > (deep ? 23.5 : 25.5);
-      return deep ? 'far' : 'full';
-    },
+    // the main building and the launch pad's bank stand between the plaza and the campus: its grass, garden and playground cannot be made out
+    campus: 'far',
     entrance: ENTRANCE,
+    // where the way past the main building comes in from the campus
+    nameAt: { x: (PASS.from + PASS.to) / 2, y: 3.2, z: AREA.minZ },
     rigs: placed.rigs,
     shots: placed.shots,
     posts,

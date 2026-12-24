@@ -144,3 +144,36 @@ export function outOfSight(solids: Solid[], own: Solid[], e: Eye, box: Extent): 
   }
   return false;
 }
+
+/** How near a building a sign may hang and still belong to it: the name over a doorway, a board on a wall. */
+const OWN = 1.2;
+
+/**
+ * Does a closed building stand between the eye and a point? Used for the names that float over places: a name is
+ * never drawn across a building that its place lies behind. Whatever hangs on the building itself, or within it,
+ * is left to be judged by the walls (see `Game.inSight`).
+ */
+export function shutOff(solids: Solid[], e: Eye, at: Eye): boolean {
+  for (const s of solids) {
+    if (at.x > s.minX - OWN && at.x < s.maxX + OWN && at.z > s.minZ - OWN && at.z < s.maxZ + OWN) continue;
+    if (insideSolid(s, e)) {
+      // from within, only through a doorway
+      const out = s.doors.some((d) => {
+        const [dx, dz, lx, lz] = [at.x - e.x, at.z - e.z, d.bx - d.ax, d.bz - d.az];
+        const den = cross(dx, dz, lx, lz);
+        if (Math.abs(den) < 1e-9) return false;
+        const t = cross(d.ax - e.x, d.az - e.z, lx, lz) / den;
+        const u = cross(d.ax - e.x, d.az - e.z, dx, dz) / den;
+        return t > 0 && t < 1 && u > 0 && u < 1;
+      });
+      if (!out) return true;
+      continue;
+    }
+    const span = through(s, e.x, e.z, at.x - e.x, at.z - e.z);
+    if (!span || span[0] >= 1) continue;
+    // the line passes over the roof if it is above the eaves all the way across
+    const h = (t: number): number => e.y + (at.y - e.y) * Math.min(1, t);
+    if (Math.min(h(span[0]), h(span[1])) < s.height) return true;
+  }
+  return false;
+}

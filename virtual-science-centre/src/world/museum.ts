@@ -2,6 +2,7 @@
 // collision mesh, decides each frame what is near enough to draw, and blends the light and air of wherever
 // the student is standing.
 import * as THREE from 'three';
+import { boxCollider } from '../core/geo';
 import { damp } from '../core/math';
 import type { Area, Atmosphere, CameraShot, Ctx, HallId, Host, Lamp, Quality, SeesawRig, ViewInfo, World, WorldPart, Zone } from '../core/types';
 import { buildOceanarium } from './aqua';
@@ -9,6 +10,7 @@ import { buildBodyHall } from './body';
 import { buildCamp } from './camp';
 import { buildBase } from './campus/base';
 import { makeMaterials } from './campus/base/materials';
+import { buildRim } from './campus/base/rim';
 import { OUTDOORS } from './campus/base/sky';
 import { byTheClock } from './daylight';
 import { buildCampusExhibits } from './campus/exhibits';
@@ -30,6 +32,7 @@ import { buildPlaneHall } from './plane';
 import { buildPowerHall } from './power';
 import { buildRocketHall } from './rocket';
 import { buildTcmHall } from './tcm';
+import { outline, SHORE } from './edges';
 import { FarShell } from './far';
 import { NearShadows } from './shadows';
 import { outOfSight, type Extent } from './sight';
@@ -38,6 +41,9 @@ import { outOfSight, type Extent } from './sight';
 const PARTS: ((h: HallCtx) => Zone)[] = [buildPlaneHall, buildRocketHall, buildOceanHall, buildBodyHall, buildChemHall, buildLightHall, buildPowerHall, buildFairHall, buildMangroveHall, buildTcmHall, buildMainHall, buildGatePlaza, buildOceanarium, buildHotel, buildCamp];
 /** how far from a part's ground its shell is still drawn, unless the part says otherwise */
 const SHELL_WITHIN = 150;
+
+/** how high the unseen walls along the outer edge stand: over anything the student can climb or jump from */
+const EDGE_HEIGHT = 16;
 
 type Lod = 'full' | 'lean' | 'far' | 'hidden';
 
@@ -96,7 +102,7 @@ const SHELL_LOW = 0.45;
 const SHELL_LEAST = 40;
 const CAMPUS_SHOWN = 90;
 /**
- * 'lean': the campus as seen from a fenced court that stands on it. Everything is there, but over the fence some
+ * 'lean': the campus as seen from a court beside it or on it. Everything is there, but from so far some
  * of it cannot be made out: the shadows inside the yards more than a few metres off, those of the other parts,
  * and the further exhibits' moving parts; and the other parts' shells become one mesh sooner. At low quality the grass and the further yard go too.
  */
@@ -161,7 +167,7 @@ export function buildWorld(ctx: Ctx): World {
   dynamic.name = 'dynamic';
   scene.add(dynamic);
 
-  // reflections: capture the sky and the lit campus once, from the middle of the forecourt, before the halls exist
+  // reflections: capture the sky and the lit campus once, from the middle of the campus, before the halls exist
   const env = ctx.envFromScene(scene, new THREE.Vector3(0, 2.2, 2));
   scene.environment = env;
 
@@ -176,7 +182,7 @@ export function buildWorld(ctx: Ctx): World {
   /** by zone: the one-mesh stand-in for its shell, and whether the student is far enough off for it to be used */
   const farShells = new Map<Zone, FarShell>(zones.map((z) => [z, new FarShell(z.shell, z.id)]));
   const distant = new Map<Zone, boolean>(zones.map((z) => [z, false]));
-  /** …and for the campus's own exhibits, seen over the fence of a court */
+  /** …and for the campus's own exhibits, seen from a court beside it */
   const outdoorShell = new FarShell(outdoor.object, 'campus-exhibits');
   /** by zone: whether the student is near enough for its inside to be drawn */
   const shown = new Map<Zone, boolean>(zones.map((z) => [z, false]));
@@ -206,8 +212,12 @@ export function buildWorld(ctx: Ctx): World {
     layers.set(z.id, layer);
   }
 
-  const collision = buildCollision([...campus.flatMap((p) => p.colliders ?? []), ...zones.flatMap((z) => z.colliders)]);
+  // the parts are open to one another; only the outer edge of the whole museum and the water's edge are closed
+  const edge = [...outline(), ...SHORE].map((w) => boxCollider((w.minX + w.maxX) / 2, EDGE_HEIGHT / 2, (w.minZ + w.maxZ) / 2, w.maxX - w.minX, EDGE_HEIGHT, w.maxZ - w.minZ));
+  const collision = buildCollision([...edge, ...campus.flatMap((p) => p.colliders ?? []), ...zones.flatMap((z) => z.colliders)]);
   scene.add(collision);
+  const rim = buildRim(mats);
+  if (rim) scene.add(rim);
 
   const L = LAYOUT;
   let lod: Lod = 'full';
@@ -216,8 +226,8 @@ export function buildWorld(ctx: Ctx): World {
     { part: garden, area: L.garden as Area, shown: true, cast: true, casters: new Casters(garden.object) },
     { part: playground, area: L.playground as Area, shown: true, cast: true, casters: new Casters(playground.object) },
   ];
-  /** the campus with the two lawns behind its north hedge */
-  const grounds: Area[] = [{ ...L.bounds, minZ: L.north.concourse.maxZ }];
+  /** the campus, with the court round the main building and the green beside it */
+  const grounds: Area[] = [L.bounds, L.court, L.green];
   let grassy = true;
   let lively = true;
   let yardShown = YARD_SHOWN;
@@ -247,6 +257,7 @@ export function buildWorld(ctx: Ctx): World {
   const world: World = {
     scene,
     collision,
+    solids,
     spawn: { ...L.spawn },
     exposure: 1,
     bloom: { strength: 0.35, threshold: 1.1 },
@@ -256,7 +267,7 @@ export function buildWorld(ctx: Ctx): World {
     shots,
     npcs: [...L.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, position: v(n.x, n.z), yaw: n.yaw, hall: 'campus' as const })), ...zones.flatMap((z) => z.npcs.map((n) => ({ ...n, hall: z.id })))],
     finds: [...[...L.herbs, ...L.kitchen].map((f) => ({ id: f.id, name: f.name, position: v(f.x, f.z) })), ...zones.flatMap((z) => z.finds ?? [])],
-    visits: zones.map((z) => ({ id: z.id, name: z.name, position: v(z.entrance.x, z.entrance.z) })),
+    visits: zones.map((z) => ({ id: z.id, name: z.name, position: v(z.entrance.x, z.entrance.z), nameAt: z.nameAt && new THREE.Vector3(z.nameAt.x, z.nameAt.y, z.nameAt.z) })),
     interactables: zones.flatMap((z) => z.interactables ?? []),
     bed: zones.find((z) => z.bed)?.bed ?? null,
     setTime: (minutes) => base.sky.setTime(minutes),

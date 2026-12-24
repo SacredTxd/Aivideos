@@ -19,10 +19,10 @@ const W = -Math.PI / 2;
 const arch = (x: number, z: number, yaw: number, half = 1.7): Gate => ({ x, z, yaw, kind: 'arch', half });
 const hurdle = (x: number, z: number, yaw: number): Gate => ({ x, z, yaw, kind: 'hurdle', half: 1.9 });
 
-/** the starting line, beside the pool on the forecourt */
+/** the starting line, beside the pool on the square */
 export const START = { x: -4.2, z: -4.6, yaw: -0.75 } as const;
 
-/** The course, in order: promenade, lawn, forecourt, herb garden, the court, the south walk, the east lawn and home. */
+/** The course, in order: promenade, lawn, square, herb garden, the court, the south walk, the east lawn and home. */
 export const GATES: readonly Gate[] = [
   arch(-9, 1, W),
   hurdle(-15.5, 1, W),

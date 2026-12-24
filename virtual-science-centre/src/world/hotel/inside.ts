@@ -361,15 +361,15 @@ function lobby(k: Rooms): void {
   clockFace(k, D.x, 3.6, rackZ - 0.02, Math.PI, 0.42);
 
   /* ---- seats by the front windows, plants in the corners ---- */
-  sofa(k, 92.0, 50.9, Math.PI / 2 + 0.25, 0.95, 0x6f4b8b);
-  timber.cyl(0.32, 0.32, 0.04, 93.0, 0.5, 49.7, WOOD, 20);
-  timber.cyl(0.04, 0.05, 0.48, 93.0, 0.02, 49.7, DARK_WOOD, 8);
-  k.colliders.push(cylinderCollider(93, 49.7, 0.32, 0.8));
-  sofa(k, 91.75, 43.3, Math.PI / 2 - 0.1, 0.95, 0x6f4b8b);
-  plant(k, 91.2, 41.75, 1.5);
-  plant(k, 91.25, 52.25, 1.2);
-  plant(k, 100.75, 49.75, 1.5, PLUM);
-  plant(k, 100.75, 44.25, 1.5, PLUM);
+  sofa(k, 92.0, 66.9, Math.PI / 2 + 0.25, 0.95, 0x6f4b8b);
+  timber.cyl(0.32, 0.32, 0.04, 93.0, 0.5, 65.7, WOOD, 20);
+  timber.cyl(0.04, 0.05, 0.48, 93.0, 0.02, 65.7, DARK_WOOD, 8);
+  k.colliders.push(cylinderCollider(93, 65.7, 0.32, 0.8));
+  sofa(k, 91.75, 59.3, Math.PI / 2 - 0.1, 0.95, 0x6f4b8b);
+  plant(k, 91.2, 57.75, 1.5);
+  plant(k, 91.25, 68.25, 1.2);
+  plant(k, 100.75, 65.75, 1.5, PLUM);
+  plant(k, 100.75, 60.25, 1.5, PLUM);
 
   /* ---- the upper floor's gallery, for the eye only: a balcony round three sides with doors behind it ---- */
   const y = 4.75;
@@ -424,7 +424,7 @@ function lobby(k: Rooms): void {
     }
   }
   // wall lamps beside the arches at the back
-  for (const z of [44.25, 49.75]) {
+  for (const z of [60.25, 65.75]) {
     steel.box(0.06, 0.3, 0.1, L.maxX - 0.03, 2.75, z, BRASS);
     k.glow.push(place(new THREE.CylinderGeometry(0.1, 0.07, 0.24, 12).toNonIndexed(), L.maxX - 0.17, 2.85, z));
   }
@@ -556,7 +556,7 @@ function guestRoom(k: Rooms): void {
   paint.add(place(new THREE.BoxGeometry(l - 0.1, 0.012, w), (bx - l / 2 + x1) / 2, 2.28, BED.z), 0xf3edf7);
   k.colliders.push(boxCollider((bx - l / 2 + x1) / 2, 0.5, BED.z, x1 - bx + l / 2, 1, w));
   // a rug beside it
-  plates.add(2.6, 1.8, [94.6, 0.036, 36.6], rug('#4f6f5a', '#efe6d2'), { rx: -Math.PI / 2, px: 130 });
+  plates.add(2.6, 1.8, [94.6, 0.036, 52.6], rug('#4f6f5a', '#efe6d2'), { rx: -Math.PI / 2, px: 130 });
 
   /* ---- the desk under the north wall, with a chair, a lamp and a globe ---- */
   const dx = 92.9;
@@ -576,17 +576,17 @@ function guestRoom(k: Rooms): void {
   k.colliders.push(boxCollider(dx, 0.45, dz + 0.74, 0.46, 0.9, 0.46));
 
   /* ---- a wardrobe and the door of the bathroom on the east wall, pictures, a fan ---- */
-  timber.box(0.62, 2.3, 1.5, x1 - 0.32, 1.17, 39.7, WOOD);
-  paint.box(0.03, 2.0, 0.02, x1 - 0.64, 1.2, 39.7, DARK_WOOD);
-  for (const s of [-1, 1]) steel.box(0.03, 0.2, 0.025, x1 - 0.65, 1.15, 39.7 + s * 0.07, BRASS);
-  k.colliders.push(boxCollider(x1 - 0.32, 1.2, 39.7, 0.64, 2.4, 1.52));
+  timber.box(0.62, 2.3, 1.5, x1 - 0.32, 1.17, 55.7, WOOD);
+  paint.box(0.03, 2.0, 0.02, x1 - 0.64, 1.2, 55.7, DARK_WOOD);
+  for (const s of [-1, 1]) steel.box(0.03, 0.2, 0.025, x1 - 0.65, 1.15, 55.7 + s * 0.07, BRASS);
+  k.colliders.push(boxCollider(x1 - 0.32, 1.2, 55.7, 0.64, 2.4, 1.52));
   pic(k, 1.5, 0.95, [x1 - 0.03, 3.05, BED.z], -Math.PI / 2, seaside);
   pic(k, 0.7, 0.9, [94.9, 2.0, r.minZ + 0.03], 0, palmPrint);
   pic(k, 0.7, 0.9, [96.4, 2.0, r.maxZ - 0.03], Math.PI, palmPrint);
-  sofa(k, 91.9, 39.7, Math.PI * 0.72, 0.95, SAGE);
-  plant(k, 91.2, 35.4, 1.3, 0xb0623f);
-  fan(k, 94.8, 36.6, C);
-  for (const [x, z] of [[93, 34.4], [97.2, 38.9]] as const) pendant(k, x, z, C, 0.7, 0.17);
+  sofa(k, 91.9, 55.7, Math.PI * 0.72, 0.95, SAGE);
+  plant(k, 91.2, 51.4, 1.3, 0xb0623f);
+  fan(k, 94.8, 52.6, C);
+  for (const [x, z] of [[93, 50.4], [97.2, 54.9]] as const) pendant(k, x, z, C, 0.7, 0.17);
 }
 
 /** A ceiling fan with four blades (it hangs still: the nights are cool enough). */
@@ -671,35 +671,35 @@ function lounge(k: Rooms): void {
   const { timber, plates, paint, steel } = k.b;
   const r = R.lounge;
   const C = H.ceiling;
-  plates.add(4.2, 2.9, [96.2, 0.036, 57.4], rug('#274f55', '#e8d9b0'), { rx: -Math.PI / 2, px: 110 });
-  sofa(k, 97.2, 54.55, 0, 2.5, 0x3f7f86);
-  sofa(k, 100.35, 57.4, -Math.PI / 2, 1.7, 0x3f7f86);
-  timber.cyl(0.3, 0.3, 0.04, 99.95, 0.5, 55.6, WOOD, 20);
-  timber.cyl(0.04, 0.05, 0.48, 99.95, 0.02, 55.6, DARK_WOOD, 8);
-  tableLamp(k, 99.95, 0.54, 55.6);
-  k.colliders.push(cylinderCollider(99.95, 55.6, 0.3, 0.9));
+  plates.add(4.2, 2.9, [96.2, 0.036, 73.4], rug('#274f55', '#e8d9b0'), { rx: -Math.PI / 2, px: 110 });
+  sofa(k, 97.2, 70.55, 0, 2.5, 0x3f7f86);
+  sofa(k, 100.35, 73.4, -Math.PI / 2, 1.7, 0x3f7f86);
+  timber.cyl(0.3, 0.3, 0.04, 99.95, 0.5, 71.6, WOOD, 20);
+  timber.cyl(0.04, 0.05, 0.48, 99.95, 0.02, 71.6, DARK_WOOD, 8);
+  tableLamp(k, 99.95, 0.54, 71.6);
+  k.colliders.push(cylinderCollider(99.95, 71.6, 0.3, 0.9));
   // a bookcase on the east wall
   const bx = r.maxX - 0.2;
-  timber.box(0.36, 2.4, 2.2, bx, 1.22, 60, DARK_WOOD, 0, 'turn');
+  timber.box(0.36, 2.4, 2.2, bx, 1.22, 76, DARK_WOOD, 0, 'turn');
   const R1 = rng(31);
   for (let s = 0; s < 5; s++) {
-    timber.box(0.34, 0.03, 2.1, bx - 0.03, 0.2 + s * 0.45, 60, WOOD, 0, 'turn');
-    let z = 59.0;
-    while (z < 60.92) {
+    timber.box(0.34, 0.03, 2.1, bx - 0.03, 0.2 + s * 0.45, 76, WOOD, 0, 'turn');
+    let z = 75;
+    while (z < 76.92) {
       const t = 0.035 + R1() * 0.04;
       const tall = 0.24 + R1() * 0.13;
       if (R1() > 0.1) paint.box(0.2, tall, t * 0.92, bx - 0.12, 0.215 + s * 0.45 + tall / 2, z + t / 2, [0x6b2430, 0x2f6f73, 0xc99a3f, 0x5a3f70, 0x39507a, 0xb8623c, 0xe4d8bd][Math.floor(R1() * 7)]);
       z += t;
     }
   }
-  k.colliders.push(boxCollider(bx, 1.2, 60, 0.4, 2.4, 2.24));
-  pic(k, 1.7, 1.0, [r.maxX - 0.03, 2.35, 57.2], -Math.PI / 2, seaside);
+  k.colliders.push(boxCollider(bx, 1.2, 76, 0.4, 2.4, 2.24));
+  pic(k, 1.7, 1.0, [r.maxX - 0.03, 2.35, 73.2], -Math.PI / 2, seaside);
   for (const x of [95.4, 99]) pic(k, 0.75, 0.95, [x, 2.2, r.minZ + 0.03], 0, palmPrint);
-  plant(k, 91.25, 58.65, 1.6, PLUM);
-  plant(k, 100.8, 53.6, 1.4);
-  fan(k, 96, 57.4, C);
-  for (const x of [93.2, 98.8]) pendant(k, x, 56.4, C, 0.75, 0.19);
-  steel.box(0.02, 0.02, 0.02, 96, C - 0.02, 57.4, BRASS);
+  plant(k, 91.25, 74.65, 1.6, PLUM);
+  plant(k, 100.8, 69.6, 1.4);
+  fan(k, 96, 73.4, C);
+  for (const x of [93.2, 98.8]) pendant(k, x, 72.4, C, 0.75, 0.19);
+  steel.box(0.02, 0.02, 0.02, 96, C - 0.02, 73.4, BRASS);
 }
 
 /* ------------------------------------------------------------------ pantry, laundry and their passage */
@@ -736,7 +736,7 @@ function service(k: Rooms): void {
   sign('LAUNDRY', (W.minX + W.maxX) / 2);
 
   /* ---- the pantry's counter along its west wall, with a kettle, jars and cups ---- */
-  const cz = 36.1;
+  const cz = 52.1;
   const cl = 3.6;
   timber.box(0.56, 0.86, cl, P.minX + 0.29, 0.45, cz, SAGE, 0, 'turn');
   stone.box(0.62, 0.05, cl + 0.04, P.minX + 0.31, 0.905, cz, 0xe8e2d6);
@@ -763,29 +763,29 @@ function service(k: Rooms): void {
 
   /* ---- the laundry: shelves of folded towels on the east wall, a basket, and an ironing board ---- */
   const sx = W.maxX - 0.24;
-  for (const y of [0.5, 1.0, 1.5, 2.0]) timber.box(0.44, 0.04, 2.2, sx, y, 37.0, WOOD, 0, 'turn');
-  for (const z of [35.9, 38.1]) timber.box(0.44, 2.2, 0.04, sx, 1.1, z, WOOD);
+  for (const y of [0.5, 1.0, 1.5, 2.0]) timber.box(0.44, 0.04, 2.2, sx, y, 53, WOOD, 0, 'turn');
+  for (const z of [51.9, 54.1]) timber.box(0.44, 2.2, 0.04, sx, 1.1, z, WOOD);
   const colours = [0xffffff, 0xece2f2, 0xdfeae2, 0xf6e7c8];
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 3; i++) for (let n = 0; n < 4; n++) if ((s * 5 + i * 3 + n) % 7 !== 6) paint.add(place(roundedBox(0.34, 0.075, 0.52, 0.03, 2), sx - 0.02, 0.56 + s * 0.5 + n * 0.077, 36.3 + i * 0.7), colours[(s + i) % 4]);
-  k.colliders.push(boxCollider(sx, 1.1, 37, 0.48, 2.2, 2.26));
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 3; i++) for (let n = 0; n < 4; n++) if ((s * 5 + i * 3 + n) % 7 !== 6) paint.add(place(roundedBox(0.34, 0.075, 0.52, 0.03, 2), sx - 0.02, 0.56 + s * 0.5 + n * 0.077, 52.3 + i * 0.7), colours[(s + i) % 4]);
+  k.colliders.push(boxCollider(sx, 1.1, 53, 0.48, 2.2, 2.26));
   const basket = (x: number, z: number, heap: Colour) => {
     timber.add(place(new THREE.CylinderGeometry(0.32, 0.26, 0.5, 14, 3, true), x, 0.28, z), 0xd2a874);
     timber.add(place(new THREE.TorusGeometry(0.32, 0.03, 6, 18).rotateX(Math.PI / 2), x, 0.53, z), 0xb98a54);
     paint.add(place(new THREE.SphereGeometry(0.29, 12, 6, 0, TAU, 0, Math.PI / 2), x, 0.48, z, 0, 0, 0, [1, 0.55, 1]), heap);
     k.colliders.push(cylinderCollider(x, z, 0.34, 0.9));
   };
-  basket(107.65, 37.3, 0xe4d6ef);
-  basket(107.6, 36.4, 0xffffff);
+  basket(107.65, 53.3, 0xe4d6ef);
+  basket(107.6, 52.4, 0xffffff);
   /* ---- the housekeeper's trolley in the passage, and pictures ---- */
-  timber.box(1.3, 0.06, 0.56, 109.6, 0.28, 43.75, WOOD, 0, 'turn');
-  timber.box(1.3, 0.06, 0.56, 109.6, 0.98, 43.75, WOOD, 0, 'turn');
-  for (const a of [-0.62, 0.62]) for (const c of [-0.25, 0.25]) steel.cyl(0.018, 0.018, 0.86, 109.6 + a, 0.12, 43.75 + c, BRASS, 6);
-  for (let i = 0; i < 3; i++) for (let n = 0; n < 3; n++) paint.add(place(roundedBox(0.34, 0.08, 0.44, 0.03, 2), 109.18 + i * 0.42, 0.35 + n * 0.082, 43.75), colours[i]);
-  for (let i = 0; i < 6; i++) paint.cyl(0.035, 0.035, 0.16, 109.1 + i * 0.2, 1.01, 43.75, [0xffffff, 0x9fc6d8, 0xe4c890][i % 3], 10);
-  k.colliders.push(boxCollider(109.6, 0.6, 43.75, 1.4, 1.2, 0.6));
+  timber.box(1.3, 0.06, 0.56, 109.6, 0.28, 59.75, WOOD, 0, 'turn');
+  timber.box(1.3, 0.06, 0.56, 109.6, 0.98, 59.75, WOOD, 0, 'turn');
+  for (const a of [-0.62, 0.62]) for (const c of [-0.25, 0.25]) steel.cyl(0.018, 0.018, 0.86, 109.6 + a, 0.12, 59.75 + c, BRASS, 6);
+  for (let i = 0; i < 3; i++) for (let n = 0; n < 3; n++) paint.add(place(roundedBox(0.34, 0.08, 0.44, 0.03, 2), 109.18 + i * 0.42, 0.35 + n * 0.082, 59.75), colours[i]);
+  for (let i = 0; i < 6; i++) paint.cyl(0.035, 0.035, 0.16, 109.1 + i * 0.2, 1.01, 59.75, [0xffffff, 0x9fc6d8, 0xe4c890][i % 3], 10);
+  k.colliders.push(boxCollider(109.6, 0.6, 59.75, 1.4, 1.2, 0.6));
   pic(k, 0.7, 0.9, [105, 2.35, R.service.maxZ - 0.03], Math.PI, palmPrint);
-  plant(k, 102.1, 43.75, 1.2);
-  for (const [x, z] of [[104.2, 36], [109.8, 36], [104.2, 41.4], [109.8, 41.4]] as const) pendant(k, x, z, C, 0.9, 0.17);
+  plant(k, 102.1, 59.75, 1.2);
+  for (const [x, z] of [[104.2, 52], [109.8, 52], [104.2, 57.4], [109.8, 57.4]] as const) pendant(k, x, z, C, 0.9, 0.17);
 }
 
 /* ------------------------------------------------------------------ the mattress room */
@@ -797,13 +797,13 @@ function mattressRoom(k: Rooms): void {
   dado(k, 'x', r.maxZ, -1, r.minX, r.maxX, [], 0x44618a);
   dado(k, 'z', r.minX, 1, r.minZ, r.maxZ, [{ from: L.mattressArch.from, to: L.mattressArch.to, head: 3 }], 0x44618a);
   dado(k, 'z', r.maxX, -1, r.minZ, r.maxZ, [], 0x44618a);
-  plates.add(5.2, 2.6, [107.05, 0.036, 57.2], rug('#33507c', '#e9e2cf'), { rx: -Math.PI / 2, px: 100 });
+  plates.add(5.2, 2.6, [107.05, 0.036, 73.2], rug('#33507c', '#e9e2cf'), { rx: -Math.PI / 2, px: 100 });
   // shelves of pillows on the east wall
   const x = r.maxX - 0.26;
-  for (const y of [0.35, 0.95, 1.55, 2.15]) timber.box(0.5, 0.04, 3.0, x, y, 55.2, WOOD, 0, 'turn');
-  for (const z of [53.7, 55.2, 56.7]) timber.box(0.5, 2.3, 0.04, x, 1.15, z, WOOD);
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 4; i++) if ((s + i * 3) % 5 !== 4) paint.add(place(roundedBox(0.4, 0.16, 0.6, 0.075, 3), x - 0.02, 0.46 + s * 0.6, 54.05 + i * 0.75), [0xffffff, 0xdfe8f4, 0xece2f2][(s + i) % 3]);
-  k.colliders.push(boxCollider(x, 1.2, 55.2, 0.54, 2.4, 3.1));
-  plant(k, 102.15, 53.4, 1.4);
-  for (const [px, pz] of [[104.4, 57.4], [109.7, 57.4], [107.05, 53.6]] as const) pendant(k, px, pz, C, 0.8, 0.18);
+  for (const y of [0.35, 0.95, 1.55, 2.15]) timber.box(0.5, 0.04, 3.0, x, y, 71.2, WOOD, 0, 'turn');
+  for (const z of [69.7, 71.2, 72.7]) timber.box(0.5, 2.3, 0.04, x, 1.15, z, WOOD);
+  for (let s = 0; s < 4; s++) for (let i = 0; i < 4; i++) if ((s + i * 3) % 5 !== 4) paint.add(place(roundedBox(0.4, 0.16, 0.6, 0.075, 3), x - 0.02, 0.46 + s * 0.6, 70.05 + i * 0.75), [0xffffff, 0xdfe8f4, 0xece2f2][(s + i) % 3]);
+  k.colliders.push(boxCollider(x, 1.2, 71.2, 0.54, 2.4, 3.1));
+  plant(k, 102.15, 69.4, 1.4);
+  for (const [px, pz] of [[104.4, 73.4], [109.7, 73.4], [107.05, 69.6]] as const) pendant(k, px, pz, C, 0.8, 0.18);
 }

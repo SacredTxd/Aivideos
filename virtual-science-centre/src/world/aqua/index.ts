@@ -12,8 +12,8 @@ import * as THREE from 'three';
 import { clamp, smooth } from '../../core/math';
 import type { Atmosphere, Host, Interactable, Quality, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
-import { addBatches, boundary, makeBatches, placeExhibits, Plates, type HallCtx } from '../hall';
-import { ANCHORS, AREA, CATWALK, CEILING, COLUMNS, ENTRANCE, GAP, HALL, HIGH_CEILING, KEEPER, LOBBY, NAME, NIGHT_CORNER, OCEAN, REEF, SEAHORSES, SPOTTER, TANK_HEALTH, WHALE } from './layout';
+import { addBatches, makeBatches, placeExhibits, Plates, type HallCtx } from '../hall';
+import { ANCHORS, AREA, CATWALK, CEILING, COLUMNS, ENTRANCE, HALL, HIGH_CEILING, KEEPER, LOBBY, NAME, NIGHT_CORNER, OCEAN, REEF, SEAHORSES, SPOTTER, TANK_HEALTH, WHALE } from './layout';
 import { buildLifeSupport, Feed, GAUGES, healthOf, HealthDisplay } from './life';
 import { look } from './look';
 import { buildOutside } from './outside';
@@ -37,7 +37,7 @@ export function buildOceanarium(h: HallCtx): Zone {
   const interior = new THREE.Group();
   interior.name = 'aqua-interior';
   object.add(shell, interior);
-  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [GAP])];
+  const colliders: THREE.BufferGeometry[] = [];
 
   /* ---- the tanks ---- */
   const reef = buildReef();

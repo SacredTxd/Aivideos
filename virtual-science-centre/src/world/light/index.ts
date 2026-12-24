@@ -20,9 +20,9 @@ import * as THREE from 'three';
 import type { Atmosphere, Lamp, Quality, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
 import { hallChallengePost } from '../campus/playground/challenge';
-import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
+import { addBatches, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { buildOutside } from './building';
-import { ANCHORS, AREA, CHALLENGE, ENTRANCE, GAP, HALL, KEEPER, NAME, ROOMS } from './layout';
+import { ANCHORS, AREA, CHALLENGE, ENTRANCE, HALL, KEEPER, NAME, ROOMS } from './layout';
 import { buildMaze } from './maze';
 import { buildInside } from './rooms';
 
@@ -49,7 +49,7 @@ export function buildLightHall(h: HallCtx): Zone {
   indoor.name = 'light-indoor';
   object.add(shell, interior);
   interior.add(indoor);
-  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [GAP])];
+  const colliders: THREE.BufferGeometry[] = [];
   const detail = h.ctx.quality.name !== 'low';
 
   /* ---- shell ---- */

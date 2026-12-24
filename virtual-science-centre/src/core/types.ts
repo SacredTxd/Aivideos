@@ -367,6 +367,8 @@ export interface Zone {
   bed?: { x: number; z: number; yaw: number };
   /** where the path from the campus arrives; the grand tour quest sends the student here */
   entrance: { x: number; z: number };
+  /** where the part's name floats, if not over the entrance: in front of its doors, y metres up */
+  nameAt?: { x: number; y: number; z: number };
   /** by station id: what each station's simulation drives, and its camera shot in world space */
   rigs: Record<string, unknown>;
   shots: Record<string, CameraShot>;
@@ -410,6 +412,8 @@ export interface World {
   scene: THREE.Scene;
   /** merged static collision mesh with a bounds tree, in world space */
   collision: THREE.Mesh;
+  /** the closed buildings, for what cannot be seen through them (see world/sight.ts) */
+  solids?: Solid[];
   spawn: { x: number; z: number; yaw: number };
   /** tone-mapping exposure; follows the atmosphere of where the student is */
   exposure: number;
@@ -428,7 +432,7 @@ export interface World {
   /** things to find for quests, such as the herb beds */
   finds: FindSpot[];
   /** places the grand tour quest visits: the way into each hall */
-  visits: { id: string; name: string; position: THREE.Vector3 }[];
+  visits: { id: string; name: string; position: THREE.Vector3; nameAt?: THREE.Vector3 }[];
   interactables: Interactable[];
   /** where the student's own character goes: always drawn */
   dynamic: THREE.Group;
@@ -436,7 +440,7 @@ export interface World {
   layer(hall: HallId): THREE.Object3D;
   /** where the player stands to start each mini-game (the world draws a challenge post there); ids match MINIGAMES */
   minigames: { id: string; position: THREE.Vector3 }[];
-  /** the class leaderboard screen on the forecourt, or null if this world has none */
+  /** the class leaderboard screen on the centre square, or null if this world has none */
   leaderboard: THREE.Vector3 | null;
   /** a figure the hall the student is in wants on screen, or null */
   gauge(): { label: string; value: string } | null;

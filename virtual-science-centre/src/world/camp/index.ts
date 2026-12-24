@@ -7,13 +7,13 @@ import type { Host, Quality, ViewInfo, Zone } from '../../core/types';
 import { minigames as RULES } from '../../game/halls/camp';
 import type { StargazingRig } from '../exhibits/camp/camp-stargazing';
 import { NIGHT } from '../night';
-import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
+import { addBatches, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { buildChimes, CHIMES_RIG } from './chimes';
 import { buildNightLights, CampLamps, NightSounds } from './dark';
 import { buildFlames, FIRE_LEVEL, fireAt } from './fire';
 import { buildSigns, makeSigns, type HillBatches } from './glow';
 import { buildLand } from './land';
-import { ANCHORS, AREA, ASTRONOMER, ENTRANCE, FIRE, GAP, LEADER, NAME, POSTS, SINGER, STAGE } from './layout';
+import { ANCHORS, AREA, ASTRONOMER, ENTRANCE, FIRE, LEADER, NAME, POSTS, SINGER, STAGE } from './layout';
 import { skyOverhead } from './overhead';
 import { buildSite } from './site';
 import { buildTrees } from './trees';
@@ -37,7 +37,6 @@ export function buildCamp(h: HallCtx): Zone {
   const site = buildSite(outer, near, colliders, games);
   const trees = buildTrees(h, colliders);
   shell.add(site.tents, trees.object);
-  colliders.push(...boundary(AREA, [GAP]));
 
   const chimes = buildChimes(outer, near, colliders);
   // the exhibits on the star hill print on plates of their own, which glow at night

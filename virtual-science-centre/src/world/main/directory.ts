@@ -1,4 +1,4 @@
-// The directory on the east wall: a lit plan of the museum with its fifteen parts, a model of the grounds on a table
+// The directory on the east wall: a lit plan of the museum with its sixteen places, a model of the grounds on a table
 // before it, and the leaderboard screen on the wall beside the way in.
 import * as THREE from 'three';
 import { boxCollider, place, roundedBox } from '../../core/geo';
@@ -9,7 +9,7 @@ import type { Batches, Plates } from '../hall';
 import { TOWER_AT } from '../fair/layout';
 import { ROCKET } from '../rocket/layout';
 import { BRASS, DARK_STEEL } from './front';
-import { BOARDS, DIRECTORY, MODEL } from './layout';
+import { BOARDS, DIRECTORY, DOME, MODEL } from './layout';
 import { drawKey, drawPlan, EXTENT } from './plan';
 
 /** how tall each part stands on the model, in metres of the real thing (the grounds with no building of their own lie flat) */
@@ -37,8 +37,8 @@ export function buildDirectory(k: Batches, lit: Plates, colliders: THREE.BufferG
       c.fillText('Find your way', w * 0.475, h * 0.095);
       c.fillStyle = '#cfd8f5';
       c.font = `600 ${h * 0.045}px ${BODY}`;
-      c.fillText('Fifteen parts, all joined by paths.', w * 0.477, h * 0.178);
-      drawPlan(c, w * 0.012, h * 0.025, w * 0.44, h * 0.95, { x: 0, z: -25 });
+      c.fillText('Sixteen places, all in one museum.', w * 0.477, h * 0.178);
+      drawPlan(c, w * 0.012, h * 0.025, w * 0.44, h * 0.95, { x: DOME.x, z: DOME.z });
       drawKey(c, w * 0.475, h * 0.235, w * 0.51, h * 0.65, 2, '#f6f1e4');
       c.fillStyle = '#e8453a';
       c.strokeStyle = '#ffffff';
@@ -79,7 +79,7 @@ function buildModel(k: Batches, lit: Plates, colliders: THREE.BufferGeometry[]):
   k.steel.box(M.width - 0.44, 0.08, M.length - 0.54, M.x, 0.05, M.z, DARK_STEEL);
   colliders.push(boxCollider(M.x, 0.45, M.z, M.width + 0.24, 0.9, M.length + 0.24));
   // the ground, painted like the plan
-  lit.add(M.width, M.length, [M.x, top, M.z], (c, w, h) => drawPlan(c, 0, 0, w, h, { x: 0, z: -25 }), { rx: -Math.PI / 2, px: 240 });
+  lit.add(M.width, M.length, [M.x, top, M.z], (c, w, h) => drawPlan(c, 0, 0, w, h, { x: DOME.x, z: DOME.z }), { rx: -Math.PI / 2, px: 240 });
   LAYOUT.halls.forEach((g) => {
     const a = g.area;
     const tall = TALL[g.id] * s * 1.9;
@@ -94,10 +94,10 @@ function buildModel(k: Batches, lit: Plates, colliders: THREE.BufferGeometry[]):
     k.paint.box(w * 0.8, 0.006, deep * 0.84, (px(a.minX) + px(a.maxX)) / 2, top + tall + 0.002, back, 0xf2efe6);
   });
   // small landmarks: the dome, the rocket on its pad, the drop tower at the fair, the tents at the camp
-  k.steel.add(place(new THREE.SphereGeometry(4.5 * s * 1.6, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), px(0), top + 9 * s * 1.9, pz(-25)), 0xcfe6ee);
+  k.steel.add(place(new THREE.SphereGeometry(4.5 * s * 1.6, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), px(DOME.x), top + 9 * s * 1.9, pz(DOME.z)), 0xcfe6ee);
   k.paint.cyl(0.012, 0.016, 0.15, px(ROCKET.x), top, pz(ROCKET.z), 0xf4f1ea, 10);
   k.paint.cyl(0.001, 0.012, 0.05, px(ROCKET.x), top + 0.15, pz(ROCKET.z), 0xd1482f, 10);
   k.steel.box(0.022, 0.3, 0.022, px(TOWER_AT.x), top + 0.15, pz(TOWER_AT.z), 0xf0c75e);
   k.paint.box(0.06, 0.02, 0.06, px(TOWER_AT.x), top + 0.2, pz(TOWER_AT.z), 0x9b2fa5);
-  for (const [tx, tz] of [[62, 80], [76, 90], [92, 78]]) k.paint.add(place(new THREE.ConeGeometry(0.035, 0.045, 5), px(tx), top + 0.022, pz(tz)), 0xe08a3c);
+  for (const [tx, tz] of [[62, 96], [76, 106], [92, 94]]) k.paint.add(place(new THREE.ConeGeometry(0.035, 0.045, 5), px(tx), top + 0.022, pz(tz)), 0xe08a3c);
 }

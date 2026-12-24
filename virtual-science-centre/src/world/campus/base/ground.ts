@@ -1,4 +1,4 @@
-// The ground: lawn that rises beyond the hedge, the sea to the west, paving, kerbs and the reflecting pool.
+// The ground: lawn that rises beyond the museum's edge, the sea to the west, paving, kerbs and the reflecting pool.
 import * as THREE from 'three';
 import { boxCollider, place } from '../../../core/geo';
 import { lerp, smooth } from '../../../core/math';
@@ -9,16 +9,16 @@ import type { Materials } from './materials';
 
 const L = LAYOUT;
 /**
- * Flat land: the campus with the building's footprint and the dock apron to the west, the ground of the hangar
- * with the arrival plaza, the hotel and the camp south of it, the oceanarium's strip of quay, the launch pad, then the north concourse with the first row of halls and the avenue, and the fun fair.
+ * Flat land: the campus and the dock apron to the west, the ground of the hangar
+ * with the main building, the arrival plaza, the hotel and the camp south of it, the oceanarium's strip of quay, the launch pad, then the north concourse with the first row of halls and the avenue, and the fun fair.
  * Each reaches past the walls that close it by more than a cell of the terrain sheet (8 m round the halls, where
  * the sheet is coarse), so that the rise beyond starts out of reach and never creeps over a hall's paving.
  */
 const FLATS = [
   { minX: -57, maxX: 40, minZ: -33, maxZ: 36 },
-  { minX: 38, maxX: 121, minZ: -33, maxZ: 113 },
+  { minX: 38, maxX: 121, minZ: -33, maxZ: 129 },
   { minX: -57, maxX: -30, minZ: 34, maxZ: 104 },
-  { minX: -44, maxX: 44, minZ: 34, maxZ: 113 },
+  { minX: -44, maxX: 46, minZ: 34, maxZ: 113 },
   { minX: -57, maxX: 121, minZ: -113, maxZ: -31 },
   { minX: -28, maxX: 80, minZ: -185, maxZ: -105 },
 ];
@@ -29,7 +29,7 @@ export const SEA_Y = -0.9;
 const QUAY_NORTH = -107;
 const QUAY_SOUTH = 104;
 /** the paved ways north of the campus */
-const WAYS = [L.north.concourse, L.north.avenue, ...L.north.paths];
+const WAYS = [L.north.concourse, L.north.avenue, ...L.north.paths, L.northWalk];
 /** True on the ground of a hall or on the paved ways to it (with a margin in metres): no campus grass or trees grow there. */
 export function onHallGround(x: number, z: number, margin = 0): boolean {
   return [...L.halls.map((h) => h.area), ...WAYS].some((a) => x > a.minX - margin && x < a.maxX + margin && z > a.minZ - margin && z < a.maxZ + margin);
@@ -59,7 +59,7 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   const outward = (edge: number, far: number): number[] => Array.from({ length: 9 }, (_, i) => edge + (far - edge) * Math.pow((i + 1) / 9, 2.2));
   // two lines close together at the quay make the drop to the sea bed a step, hidden in the quay wall
   const xs = [...outward(QUAY_X - 0.4, -400).reverse(), QUAY_X - 0.4, ...even(QUAY_X - 0.05, 40, 3.6), ...even(40, 121, 7.3).slice(1), ...outward(121, 400)];
-  const zs = [...outward(-183, -440).reverse(), ...even(-183, -40, 7.2), ...even(-40, 40, 3.6).slice(1), ...even(40, 113, 7.3).slice(1), ...outward(113, 460)];
+  const zs = [...outward(-183, -440).reverse(), ...even(-183, -40, 7.2), ...even(-40, 40, 3.6).slice(1), ...even(40, 128, 7.333).slice(1), ...outward(128, 460)];
   const NX = xs.length - 1;
   const NZ = zs.length - 1;
   const pos: number[] = [];
@@ -93,7 +93,7 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   tg.dispose();
   // the walkable ground is one flat slab under the campus, every hall on land, the concourse, the avenue and the
   // fun fair. It stops at the quay: the dock and the mangrove build their own floors over the water.
-  k.colliders.push(boxCollider(29.3, -0.5, -36, 173.4, 1, 290));
+  k.colliders.push(boxCollider(29.3, -0.5, -28, 173.4, 1, 306));
 
   /* ---- paving ---- */
   const flat = (b: Kit['slabs'], minX: number, maxX: number, minZ: number, maxZ: number, y: number, colour: number) => {
@@ -103,12 +103,18 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   };
   const P = L.plaza;
   flat(k.slabs, P.minX, P.maxX, P.minZ, P.maxZ, 0.015, 0xffffff);
-  // a darker border and a threshold at the doors
+  // the broad walk north from it, under the arch to the concourse
+  const nwk = L.northWalk;
+  flat(k.slabs, nwk.minX, nwk.maxX, nwk.minZ, nwk.maxZ, 0.015, 0xffffff);
+  // a darker border, open where that walk begins
   for (const [a, b2, c2, d] of [
     [P.minX, P.minX + 0.6, P.minZ, P.maxZ],
     [P.maxX - 0.6, P.maxX, P.minZ, P.maxZ],
     [P.minX + 0.6, P.maxX - 0.6, P.maxZ - 0.6, P.maxZ],
-    [-3.4, 3.4, P.minZ, P.minZ + 1.5],
+    [P.minX + 0.6, nwk.minX, P.minZ, P.minZ + 0.6],
+    [nwk.maxX, P.maxX - 0.6, P.minZ, P.minZ + 0.6],
+    [nwk.minX, nwk.minX + 0.5, nwk.minZ, P.minZ],
+    [nwk.maxX - 0.5, nwk.maxX, nwk.minZ, P.minZ],
   ] as const)
     flat(k.slabs, a, b2, c2, d, 0.021, 0xb7b3ac);
   const pr = L.promenade;
@@ -117,13 +123,21 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   flat(k.pavers, mp.minX, mp.maxX, mp.minZ, 35.3, 0.015, 0xffffff);
   flat(k.pavers, L.garden.maxX, mp.minX, L.linkZ - 1.2, L.linkZ + 1.2, 0.015, 0xf4efe6);
   flat(k.pavers, mp.maxX, L.playground.minX, L.linkZ - 1.2, L.linkZ + 1.2, 0.015, 0xf4efe6);
-  // the way in from the gate
+  // the way in from the main building's court
   const sw = L.southWalk;
   flat(k.pavers, sw.minX, 39.3, sw.minZ, sw.maxZ, 0.015, 0xf4efe6);
+  // the court round the main building: the walk past its back doors, the paving before them, and the path round its west end
+  const [cw, cs, cb] = [L.courtWalk, L.courtStep, L.courtPass];
+  flat(k.pavers, cw.minX + 0.1, cw.maxX, cw.minZ, cw.maxZ, 0.015, 0xf4efe6);
+  // …and on along the green to the hangar's side door
+  const sd = L.shortcuts.hangar;
+  flat(k.pavers, sd.minX, sd.maxX, sd.minZ, sd.maxZ, 0.014, 0xf4efe6);
+  flat(k.slabs, cs.minX, cs.maxX, cs.minZ, cs.maxZ, 0.013, 0xd8d4cb);
+  flat(k.slabs, cb.minX, cb.maxX, cb.minZ, L.court.maxZ, 0.012, 0xd8d4cb);
   // the path to the Chinese medicine hall (its court is paved with the hall)
   const cp = L.courtPath;
   flat(k.pavers, cp.minX, cp.maxX, cp.minZ, cp.maxZ, 0.015, 0xf4efe6);
-  // the two paths north through the hedge (the concourse and the avenue are paved in north.ts)
+  // the two paths north (the concourse and the avenue are paved in north.ts)
   for (const r of L.north.paths) flat(k.pavers, r.minX, r.maxX, r.minZ, pr.minZ, 0.015, 0xffffff);
 
   /* ---- kerbs: a low granite edge along every path ---- */
@@ -153,7 +167,19 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   }
 
   for (const z of [cp.minZ, cp.maxZ]) kerbX(cp.minX, cp.maxX, z);
-  for (const z of [sw.minZ, sw.maxZ]) kerbX(sw.minX, 38.2, z);
+  for (const z of [sw.minZ, sw.maxZ]) kerbX(sw.minX, 39.3, z);
+  // the court's paving
+  kerbX(39.3, cw.maxX, cw.minZ);
+  kerbX(39.3, cb.minX, cw.maxZ);
+  kerbX(cb.maxX, cs.minX, cw.maxZ);
+  kerbX(cs.maxX, cw.maxX, cw.maxZ);
+  kerbZ(cw.minZ, cw.maxZ, cw.maxX);
+  for (const x of [cs.minX, cs.maxX]) kerbZ(cs.minZ, cs.maxZ - 0.1, x);
+  for (const x of [cb.minX, cb.maxX]) kerbZ(cb.minZ, L.court.maxZ, x);
+  // the broad walk north
+  for (const x of [nwk.minX, nwk.maxX]) kerbZ(nwk.minZ, nwk.maxZ, x);
+  kerbX(P.minX, nwk.minX, P.minZ);
+  kerbX(nwk.maxX, P.maxX, P.minZ);
 
   /* ---- reflecting pool on the plaza, with a small armillary sphere ---- */
   const pw = POOL.maxX - POOL.minX;
@@ -187,12 +213,12 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   k.water.add(place(sea, QUAY_X - 235, SEA_Y, 2), 0x2f6474);
 }
 
-/** Lawn tint: broad patches of lighter, darker and drier grass, drier still on the rise beyond the hedge. */
+/** Lawn tint: broad patches of lighter, darker and drier grass, drier still on the rise beyond the museum's edge. */
 export function tintAt(k: Kit, x: number, z: number, out: THREE.Color): THREE.Color {
   const a = k.noise(x * 0.045, z * 0.045, 3);
   const b = k.noise(x * 0.012 + 9, z * 0.012 + 3, 2);
   const B = L.bounds;
-  const outside = smooth(2, 40, Math.max(B.minX - x, 0, x - B.maxX, B.minZ - 12 - z, z - B.maxZ));
+  const outside = smooth(2, 40, Math.max(B.minX - x, 0, x - B.maxX, B.minZ - z, z - B.maxZ));
   const v = 0.84 + a * 0.3;
   const dry = smooth(0.5, 0.8, b) * 0.35 + outside * 0.3;
   return out.setRGB(v * (1 + dry * 0.5), v * (1 + dry * 0.12), v * (1 - dry * 0.25));
