@@ -128,6 +128,24 @@ export const quests: Quest[] = [
     ],
   },
   {
+    id: 'ocean-lookout',
+    giver: 'ocean-scientist',
+    title: 'What is out there?',
+    summary: 'The sonar console on the dive platform looks round instead of down. Find three things with it.',
+    requires: 'ocean-survey',
+    steps: [
+      { text: 'At the end of the dive platform’s north arm, find three things with the sonar console and log them', kind: 'station', targets: ['ocean-detect'] },
+      { text: 'Go back to Dr Kavitha near the start of the pier', kind: 'talk', targets: ['ocean-scientist'] },
+    ],
+    offer: [
+      'The sonar in the cabin tells you how deep the seabed is. There is another one on the dive platform that looks round, not down.',
+      'Before the submarine leaves the dock, I want to know what is out there: which way it is, how far off, and whether it moves. Could you keep a lookout for me?',
+      'The console is at the far end of the platform’s north arm, past the divers’ ladder. Find three things and log them.',
+    ],
+    reminder: ['The sonar console is on the dive platform, at the far end of the north arm, past the yellow mat of the divers’ ladder. Turn the brass wheel, ping, and ping again to see whether it moves.'],
+    thanks: ['A wreck, a shoal of fish and a whale, each found by its echo.', 'Now I know what to steer clear of, and whom not to disturb. Thank you!'],
+  },
+  {
     id: 'ocean-sunlit',
     giver: 'ocean-scientist',
     title: 'The sunlit layer',
@@ -240,10 +258,10 @@ export const badges: Badge[] = [
   {
     id: 'deep-sea-scientist',
     title: 'Deep sea scientist',
-    text: 'Complete all twelve experiments at the Deep sea dock.',
+    text: 'Complete all thirteen experiments at the Deep sea dock.',
     stations: [
       'ocean-depth-gauge', 'ocean-ballast', 'ocean-fading-light', 'ocean-divers-air', 'ocean-hull', 'ocean-seagrass',
-      'ocean-food-chain', 'ocean-sonar', 'ocean-coral', 'ocean-warming', 'ocean-shells', 'ocean-vent',
+      'ocean-food-chain', 'ocean-sonar', 'ocean-coral', 'ocean-warming', 'ocean-shells', 'ocean-vent', 'ocean-detect',
     ],
   },
 ];

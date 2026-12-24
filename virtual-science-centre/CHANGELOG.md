@@ -1,5 +1,10 @@
 # Changelog
 
+## Version 4 (in progress)
+
+- Deep sea dock: a thirteenth station, Sonar detection, at the west end of the dive platform's north arm. The student turns the sonar head with a hand wheel, pings, and watches the echo light up on a round screen as it comes back. A second ping shows whether the thing has moved. They work out the range from the echo time, turn the range ring to it and log a wreck, a shoal of fish and a whale. Dr Kavitha has a quest for it, and the badge for the dock's experiments now asks for all thirteen (whoever has it keeps it).
+- The README counted the campus one station short: with the new one there are 118.
+
 ## Version 3, second round (3.1.0, 24 December 2026)
 
 - One numbering for the sixteen places, kept in `src/world/campus/order.ts`: the Arrival plaza is 1 and the main building 2. The map, the plans on the boards and the banners in the main building all take their numbers from it.

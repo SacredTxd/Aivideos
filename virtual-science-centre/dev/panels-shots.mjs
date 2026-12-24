@@ -50,7 +50,7 @@ function progress() {
 }
 
 /**
- * Stand-ins up to the planned size of the museum: campus 7, hangar 9, launch pad 7, dock 12 stations, six characters,
+ * Stand-ins up to the planned size of the museum: campus 7, hangar 9, launch pad 7, dock 13 stations, six characters,
  * a dozen quests and badges. Runs in the page; the modules are the ones the page itself loaded.
  */
 async function standIns() {
