@@ -77,8 +77,8 @@ export interface Handle {
   object: THREE.Object3D;
   /** false while it cannot be grabbed */
   enabled?: () => boolean;
-  /** a glowing ring over the handle until it has been used once, so the student sees what to take hold of */
-  hint?: boolean;
+  /** a glowing ring over the handle, or over the part of it given here, until it has been used once, so the student sees what to take hold of */
+  hint?: boolean | THREE.Object3D;
   onGrab?(ray: THREE.Ray): void;
   /** called as the pointer moves while the handle is held */
   onDrag?(ray: THREE.Ray): void;
@@ -229,8 +229,9 @@ export class Hands {
       const on = this.running && !done && !this.used.has(hd) && (!hd.enabled || hd.enabled()) && visibleInScene(hd.object);
       s.visible = on;
       if (!on) continue;
-      hd.object.updateWorldMatrix(true, true);
-      _box.setFromObject(hd.object);
+      const part = typeof hd.hint === 'object' ? hd.hint : hd.object;
+      part.updateWorldMatrix(true, true);
+      _box.setFromObject(part);
       _box.getCenter(s.position);
       this.layer.worldToLocal(s.position);
       const size = Math.max(0.28, _box.getSize(_v).length() * 0.75);

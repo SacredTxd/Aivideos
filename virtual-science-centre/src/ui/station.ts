@@ -3,7 +3,7 @@
 // -> explain (a side panel with the explanation and diagram) -> check (one question at a time) -> stamp.
 import type { StationRun } from '../app/game';
 import type { Reward } from '../game/rules';
-import type { SimLabel } from '../stations/sims/types';
+import type { SimControl, SimLabel } from '../stations/sims/types';
 import { optionOrder } from '../stations/order';
 import type { Check, Station } from '../stations/types';
 import { spread, type Place } from './declutter';
@@ -78,6 +78,9 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   let hint: HTMLElement | null = null;
   let hintText = '';
   let go: HTMLButtonElement | null = null;
+  let ctls: HTMLElement | null = null;
+  /** holds what a station shows of its own above the buttons (StationSim.panel) */
+  let own: HTMLElement | null = null;
   const at = { x: 0, y: 0 };
   /** where the figures and buttons begin when they stand beside the exhibit (a phone on its side), 0 when they lie below it */
   let beside = 0;
@@ -130,11 +133,10 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       const box = h('div', { class: r.label === 'Your task' ? 'st-tile is-task' : 'st-tile' }, label, value);
       return { value, label, box, text: r.value, name: r.label, tone: '' };
     });
-    controls = sim.controls().map((c, i) => {
-      const b = button(c.label, `sim-${c.id}`, () => {}, 'vsc-btn st-ctl', i === 0 ? ICON.left : ICON.right, i === 0);
-      hold(b, c.id);
-      return { button: b, id: c.id, label: c.label };
-    });
+    ctls = h('div', { class: 'st-ctls' });
+    drawControls(sim.controls());
+    own = h('div', { class: 'st-own' });
+    fill(own, sim.panel);
     hintText = sim.hint();
     hint = h('p', { class: 'st-hint', attrs: { 'aria-live': 'polite', 'data-test': 'station-hint' }, text: hintText });
     go = button('Continue', 'station-next', () => game.stationNext(), 'vsc-btn is-primary st-go', ICON.next);
@@ -142,10 +144,21 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     fill(
       dock,
       h('div', { class: 'st-tiles', attrs: { 'aria-live': 'polite', 'data-test': 'station-readout' } }, ...tiles.map((t) => t.box)),
-      h('div', { class: 'st-actions' }, h('div', { class: 'st-ctls' }, ...controls.map((c) => c.button)), hint, h('div', { class: 'st-last' }, go)),
+      own,
+      h('div', { class: 'st-actions' }, ctls, hint, h('div', { class: 'st-last' }, go)),
     );
     wasSolved = false;
     dock.focus({ preventScroll: true });
+  }
+
+  function drawControls(list: SimControl[]): void {
+    controls = list.map((c, i) => {
+      const arrow = c.icon ?? (c.main ? 'none' : i === 0 ? 'left' : 'right');
+      const b = button(c.label, `sim-${c.id}`, () => {}, c.main ? 'vsc-btn is-primary st-ctl is-main' : 'vsc-btn st-ctl', arrow === 'none' ? undefined : ICON[arrow], arrow === 'left');
+      hold(b, c.id);
+      return { button: b, id: c.id, label: c.label };
+    });
+    if (ctls) fill(ctls, ...controls.map((c) => c.button));
   }
 
   /** A control steps once on a click and keeps stepping while it is held down. */
@@ -187,6 +200,15 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       }
     });
     const now = sim.controls();
+    const mine = sim.panel ?? null;
+    // an experiment with a piece of its own may change what there is to do, as when the student sits down on the seesaw
+    if ('panel' in sim && ((own?.firstElementChild ?? null) !== mine || now.map((c) => c.id).join() !== controls.map((c) => c.id).join())) {
+      const had = dock.contains(document.activeElement);
+      drawControls(now);
+      if (own) fill(own, mine);
+      if (had) dock.focus({ preventScroll: true });
+      frameScene();
+    }
     for (const c of controls) {
       const live = now.find((n) => n.id === c.id);
       const off = !live || !!live.disabled;
@@ -467,7 +489,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     tagEls = new Map();
     tiles = [];
     controls = [];
-    go = null;
+    ctls = own = go = null;
     lastNote = null;
     dock.classList.remove('is-solved');
     game.setViewShift(0, 0);
@@ -499,7 +521,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
         dock.classList.remove('is-solved');
         tiles = [];
         controls = [];
-        go = null;
+        ctls = own = go = null;
       }
       if (run.phase !== 'question' && run.phase !== 'try') fill(dock);
       if (run.phase !== 'explain' && run.phase !== 'check') fill(side);

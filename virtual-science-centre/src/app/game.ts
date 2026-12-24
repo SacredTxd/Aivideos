@@ -1080,11 +1080,12 @@ export class Game {
     // keep the camera's matrices fresh for anything that casts rays before the next drawn frame
     this.camera.updateMatrixWorld();
     const pos = this.player.position;
-    const seat = this.player.seat;
+    // a seat on an experiment's own exhibit (the seesaw): the student sits there, and their place in the ring waits for them
+    const onExhibit = this.run?.sim?.seat ?? null;
+    const seat = this.player.seat ?? onExhibit;
     if (seat) {
       // on a ride the character belongs to its seat: place and tilt come from it
-      seat.updateWorldMatrix(true, false);
-      seat.matrixWorld.decompose(this.avatar.object.position, this.avatar.object.quaternion, this.seatScale);
+      this.sitOn(seat);
     } else if (this.player.swim) {
       // a swimmer lies forward, turning about the middle of the body
       const tilt = this.player.swimTilt;
@@ -1103,7 +1104,7 @@ export class Game {
       this.avatar.object.rotation.set(0, me.facing, 0, 'XYZ');
     }
     const afloat = !!seat || !!this.player.swim;
-    this.avatar.update(dt, { speed: afloat || me ? 0 : this.player.speed, grounded: afloat || me ? true : this.player.grounded, pose: me?.pose, seated: !!seat, armsUp: this.player.armsUp, swim: this.player.swim ? this.player.swimKick : undefined });
+    this.avatar.update(dt, { speed: afloat || me ? 0 : this.player.speed, grounded: afloat || me ? true : this.player.grounded, pose: me?.pose, seated: !!seat, astride: !!onExhibit, armsUp: this.player.armsUp, swim: this.player.swim ? this.player.swimKick : undefined });
     if (!!this.player.swim !== this.swimming) {
       this.swimming = !this.swimming;
       this.events.emit('swim', this.swimming);
@@ -1112,7 +1113,7 @@ export class Game {
     // during an experiment the student's own character must not stand in the picture: it is left out when it
     // is close under the camera, or anywhere on the line of sight from the camera to what the shot looks at
     let inTheWay = false;
-    if (staged && !me) {
+    if (staged && !me && !onExhibit) {
       const cam = this.camera.position;
       const near = Math.hypot(cam.x - pos.x, cam.z - pos.z) < 3 && cam.y - pos.y < 3.2;
       const tx = staged.shot.target.x - cam.x;
@@ -1162,6 +1163,8 @@ export class Game {
 
     if (this.run?.phase === 'try') {
       this.run.sim?.update(dt);
+      // the exhibit has just moved: so has anyone sitting on it
+      if (this.run.sim?.seat) this.sitOn(this.run.sim.seat);
       // the readout changes as the student works, so tell the interface every frame while the experiment runs
       this.events.emit('station', this.run);
     }
@@ -1216,6 +1219,12 @@ export class Game {
     }
   }
   private lastPrompt = '';
+
+  /** Put the student's character on a seat, at the seat's own tilt. */
+  private sitOn(seat: THREE.Object3D): void {
+    seat.updateWorldMatrix(true, false);
+    seat.matrixWorld.decompose(this.avatar.object.position, this.avatar.object.quaternion, this.seatScale);
+  }
 
   /** While a station starts: walk into the ring, stop, and turn to face the experiment. */
   private settleIn(dt: number): void {

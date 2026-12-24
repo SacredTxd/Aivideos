@@ -47,6 +47,10 @@ export interface SimControl {
   id: string;
   label: string;
   disabled?: boolean;
+  /** the button that matters most now: it stands out, and has no arrow */
+  main?: boolean;
+  /** which way its arrow points; left out, the first button points left and the others right */
+  icon?: 'left' | 'right' | 'up' | 'down' | 'none';
   run(): void;
 }
 
@@ -66,6 +70,13 @@ export interface StationSim {
   controls(): SimControl[];
   /** tags to pin to the scene; the positions may change every frame */
   labels?(): SimLabel[];
+  /** something of the station's own to show above the figures, such as a field to fill in; null for nothing */
+  readonly panel?: HTMLElement | null;
+  /**
+   * A seat on the exhibit that the student's own character has taken: they sit astride it, facing its +z, and
+   * follow its place and tilt (its origin is as in Host.player.seat). Null while they stand in the station's ring.
+   */
+  readonly seat?: THREE.Object3D | null;
   stop(): void;
 }
 
