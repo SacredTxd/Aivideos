@@ -29,7 +29,8 @@ import { carve } from './carve';
 import { buildPump, Coaster, COASTER_RIG } from './coaster';
 import { airSacs, BIG_BUNCH, buildCar, capillaryNet, dress, POOL, villi, villus } from './details';
 import { buildGarden, buildWindows } from './garden';
-import { ANCHORS, AREA, BEAT_POST, CHALLENGE, ENTRANCE, east, MIDDLE, NAME, north, NUCLEUS, NURSE, RIDE_POST } from './layout';
+import { GUT_RIG, GutCoaster, parkedColliders } from './gut';
+import { ANCHORS, AREA, BEAT_POST, CHALLENGE, ENTRANCE, east, GUT_POST, MIDDLE, NAME, north, NUCLEUS, NURSE, RIDE_POST } from './layout';
 import { castFirst, Mesher } from './mesher';
 import { buildNucleus } from './nucleus';
 import { opened, within } from './open';
@@ -94,6 +95,8 @@ export function buildBodyHall(h: HallCtx): Zone {
   buildWindows(model, colliders);
   standSigns(OUTSIDE, out.paint, out.steel, out.plates, colliders);
   hallChallengePost(out.paint, colliders, CHALLENGE);
+  hallChallengePost(out.paint, colliders, GUT_POST);
+  colliders.push(...parkedColliders());
   const body = giant.mesh.build('body-skin', skin, 1.6);
   castFirst(body, giant.fineFrom);
   const nucleus = model.build('body-nucleus', skin, 1.6);
@@ -209,6 +212,9 @@ export function buildBodyHall(h: HallCtx): Zone {
   pool.scale.set(POOL.rb, 1, POOL.rv);
   const car = buildCar(flesh);
   const coaster = new Coaster(h, car, flesh);
+  const gut = new GutCoaster(h, flesh);
+  interior.add(gut.car);
+  const riding = (): boolean => coaster.riding || gut.riding;
   const epiglottis = new Epiglottis(flesh);
   organs.add(...halves, heart, ...alveoli, ...carpet.map((c) => c.mesh), pool, car, coaster.plunger, epiglottis.object, indoors.object);
 
@@ -237,7 +243,7 @@ export function buildBodyHall(h: HallCtx): Zone {
   const beat = new HeartBeat(heart, h.ctx.reducedMotion);
   const places = new Places(MIDDLE);
   let host: Host | null = null;
-  const cameraLimit = outsideSkin(body.geometry, (head) => coaster.riding || within(head, off ? 0.6 : 0));
+  const cameraLimit = outsideSkin(body.geometry, (head) => riding() || within(head, off ? 0.6 : 0));
   /** the low setting: fewer villi, simpler air sacs, and from inside the body nothing of the stations and the nucleus outside it */
   let low = false;
   const thin = (quality: Quality): void => {
@@ -260,9 +266,9 @@ export function buildBodyHall(h: HallCtx): Zone {
     inside: [AREA],
     othersWithin: 8,
     solids: [solid],
-    campus: (view: ViewInfo) => (coaster.riding ? 'hidden' : within(view.player) ? 'far' : 'lean'),
+    campus: (view: ViewInfo) => (riding() ? 'hidden' : within(view.player) ? 'far' : 'lean'),
     entrance: ENTRANCE,
-    rigs: { ...indoors.rigs, ...outdoors.rigs, [HEART_RIG]: beat, [COASTER_RIG]: coaster },
+    rigs: { ...indoors.rigs, ...outdoors.rigs, [HEART_RIG]: beat, [COASTER_RIG]: coaster, [GUT_RIG]: gut },
     shots: { ...indoors.shots, ...outdoors.shots },
     posts,
     npcs: [
@@ -275,15 +281,15 @@ export function buildBodyHall(h: HallCtx): Zone {
         look: { skin: 1, hair: 3, hairColour: 0, headwear: 0, glasses: 0, outfit: 0, topColour: 3, bottomColour: 1, adult: true, extras: ['lanyard'] },
       },
     ],
-    minigames: [CHALLENGE, RIDE_POST, BEAT_POST].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
+    minigames: [CHALLENGE, RIDE_POST, BEAT_POST, GUT_POST].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
     interactables: [epiglottis.interactable],
     attach(to: Host) {
-      host = beat.host = coaster.host = tongue.host = to;
+      host = beat.host = coaster.host = gut.host = tongue.host = to;
       epiglottis.attach(to);
       to.player.cameraLimit = cameraLimit;
     },
     atmosphere(view: ViewInfo) {
-      if (coaster.riding) return coaster.air;
+      if (riding()) return coaster.air ?? gut.air;
       if (!host?.clock().night || !within(view.player)) return null;
       // after dark lamps hang over the student's part of the body
       const p = view.player;
@@ -296,9 +302,10 @@ export function buildBodyHall(h: HallCtx): Zone {
     },
     update(dt: number, t: number, view: ViewInfo) {
       coaster.update(dt);
-      // during the ride only the blood vessels are drawn
-      object.visible = !coaster.riding;
-      if (coaster.riding) return beat.quiet();
+      gut.update(dt);
+      // during a ride only the inside of the blood vessels, or of the alimentary canal, is drawn
+      object.visible = !riding();
+      if (riding()) return beat.quiet();
       tongue.update(dt, view, h.ctx.reducedMotion);
       off = opened(view.player, view.camera.position, off, !!view.fixed);
       lid.update(off, dt);
@@ -344,6 +351,7 @@ export function buildBodyHall(h: HallCtx): Zone {
       if (host?.player.cameraLimit === cameraLimit) host.player.cameraLimit = null;
       beat.quiet();
       coaster.dispose();
+      gut.dispose();
       indoors.dispose();
       outdoors.dispose();
       for (const x of [flesh, walls, skin, plainSkin, finger, sacSkin, net, juice, none, bigSac, sac, plainSac]) x.dispose();
