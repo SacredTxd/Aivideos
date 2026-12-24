@@ -1,0 +1,155 @@
+/* Open wide, the dental clinic: the patient's card in the top right corner, the cards in the middle, and a dock with a
+   picture of each tool over the button that uses it. */
+.mg[data-game='dental-clinic'] > .mg-own { width: 12.5rem; pointer-events: none; }
+.mg[data-game='dental-clinic'] .mg-stat:has(+ .mg-stat) { min-width: 4.4rem; }
+.mg[data-game='dental-clinic']:has(.dc-panel.is-practice) .mg-stat { display: none; }
+.mg[data-game='dental-clinic']:has(.dc-panel.is-practice) .mg-bar { min-width: 8rem; min-height: 0.7rem; }
+
+/* ---------- the patient's card ---------- */
+.dc-side { margin: 0; padding: 0.5rem 0.65rem 0.6rem; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); box-shadow: 0 0.3rem 0 var(--ink), var(--shadow); }
+.dc-side[hidden], .dc-card[hidden], .dc-bubble[hidden] { display: none; }
+.dc-who { display: flex; align-items: center; gap: 0.55rem; }
+.dc-face { flex: none; width: 4.1rem; height: 4.1rem; border-radius: 50%; overflow: hidden; background: #d9eef3; border: 2px solid var(--ink); }
+.dc-face svg, .dc-big svg { display: block; width: 100%; height: 100%; }
+.dc-name { display: block; font-family: var(--display); font-size: 1.12rem; font-weight: 800; line-height: 1.12; }
+.dc-count { display: block; white-space: nowrap; margin-top: 0.15rem; font-size: 0.86rem; font-weight: 700; color: var(--ink-2); }
+/* what the patient mumbles stands beside the card, so that the card keeps its size */
+.dc-bubble { position: absolute; right: calc(100% + 0.7rem); top: 0.35rem; width: max-content; max-width: 14rem; margin: 0; padding: 0.35rem 0.65rem 0.5rem; border: 2px solid var(--ink); border-radius: 0.8rem; background: #d9eef3; font-size: 0.92rem; line-height: 1.28; }
+.dc-bubble::before { content: ''; position: absolute; right: -0.42rem; top: 1.1rem; width: 0.7rem; height: 0.7rem; border: 2px solid var(--ink); border-width: 2px 2px 0 0; background: #d9eef3; transform: rotate(45deg); }
+.dc-part { margin: 0.4rem 0 0; font-size: 0.95rem; line-height: 1.2; }
+.dc-part[hidden] { display: none; }
+.dc-part span { display: block; height: 0.5rem; margin-top: 0.2rem; border-radius: 999px; background: var(--paper-2); overflow: hidden; }
+.dc-part i { display: block; height: 100%; border-radius: inherit; background: var(--gold); transform-origin: left center; }
+.dc-bubble b { display: block; }
+.dc-steps { margin: 0.45rem 0 0; padding: 0; list-style: none; font-size: 0.88rem; line-height: 1.32; }
+.dc-steps li { position: relative; padding-left: 1.25rem; color: var(--ink-2); }
+.dc-steps li::before { content: ''; position: absolute; left: 0.18rem; top: 0.34em; width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 2px solid var(--ink-2); }
+.dc-steps .is-now { font-weight: 800; color: var(--ink); }
+.dc-steps .is-now::before { background: var(--gold); border-color: var(--ink); }
+.dc-steps .is-done { color: var(--ink); }
+.dc-steps .is-done::before { content: '✓'; border: 0; top: 0; left: 0.1rem; width: auto; height: auto; font-weight: 800; color: var(--ok); }
+
+/* ---------- the cards in the middle ---------- */
+.dc-card { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(40rem, calc(100vw - 1.6rem)); max-height: calc(100vh - 6.6rem); max-height: calc(100dvh - 6.6rem); margin-top: 2.4rem; overflow: auto; padding: 1.1rem 1.4rem 1.3rem; pointer-events: auto; animation: dc-in 0.22s ease-out; }
+@keyframes dc-in { from { opacity: 0; } }
+.dc-card h2 { margin: 0; font-size: 1.75rem; line-height: 1.1; }
+.dc-card h3 { margin: 0.9rem 0 0.6rem; font-family: var(--display); font-size: 1.28rem; font-weight: 800; line-height: 1.2; }
+.dc-lead { margin: 0.25rem 0 0; color: var(--ink-2); line-height: 1.4; }
+.dc-jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.9rem 0 1rem; }
+.dc-job { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0.8rem 0.55rem 0.55rem; border: 2px solid var(--ink); border-radius: var(--radius-s); background: var(--paper); color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 0.2rem 0 var(--ink); }
+.dc-job:hover { background: var(--cyan-soft); }
+.dc-job:active { transform: translateY(0.15rem); box-shadow: 0 0.05rem 0 var(--ink); }
+.dc-job:focus-visible, .dc-option:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.dc-job img { flex: none; width: 3.5rem; height: 3.5rem; }
+.dc-job b { display: block; font-family: var(--display); font-size: 1.1rem; font-weight: 800; line-height: 1.15; }
+.dc-job small { display: block; margin-top: 0.15rem; font-size: 0.86rem; line-height: 1.3; color: var(--ink-2); }
+.dc-open { display: flex; align-items: center; gap: 0.9rem; padding-top: 0.9rem; border-top: 2px solid var(--paper-2); }
+.dc-open p { margin: 0; line-height: 1.35; font-size: 0.95rem; }
+.dc-open .vsc-btn { flex: none; }
+.dc-card.is-patient { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1.4rem; align-items: center; width: min(37rem, calc(100vw - 1.6rem)); }
+.dc-card.is-patient[hidden] { display: none; }
+.dc-big { width: 10.5rem; height: 10.5rem; border-radius: 50%; overflow: hidden; background: #d9eef3; border: 3px solid var(--ink); }
+.dc-says blockquote { margin: 0.45rem 0 0.7rem; font-size: 1.12rem; line-height: 1.4; }
+.dc-todo { display: flex; align-items: baseline; gap: 0.5rem; margin: 0; }
+.dc-todo span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.dc-todo b { font-family: var(--display); font-size: 1.15rem; font-weight: 800; }
+.dc-says .vsc-btn { margin-top: 0.9rem; min-width: 9rem; }
+.dc-card.is-quiz { width: min(35rem, calc(100vw - 1.6rem)); }
+.dc-done { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0; font-family: var(--display); font-size: 1.4rem; font-weight: 800; }
+.dc-done b { font-weight: 800; }
+.dc-options { display: grid; gap: 0.45rem; }
+.dc-option { padding: 0.55rem 0.9rem 0.65rem; border: 2px solid var(--ink); border-radius: var(--radius-s); background: var(--paper); color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
+.dc-option:hover:not(:disabled) { background: var(--cyan-soft); }
+.dc-option:disabled { cursor: default; opacity: 0.62; }
+.dc-option.is-right, .dc-option.is-wrong { opacity: 1; font-weight: 700; }
+.dc-option.is-right { border-color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
+.dc-option.is-right span::before { content: '✓ '; color: var(--ok); }
+.dc-option.is-wrong { border-color: var(--bad, #b3261e); box-shadow: inset 0 0 0 2px var(--bad, #b3261e); }
+.dc-option.is-wrong span::before { content: '✗ '; color: var(--bad, #b3261e); }
+.dc-why { margin: 0.75rem 0 0; line-height: 1.42; }
+.dc-why:empty { display: none; }
+.dc-foot { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.8rem; }
+.dc-foot:empty { display: none; }
+.dc-card.is-close { width: min(24rem, calc(100vw - 1.6rem)); text-align: center; }
+.dc-card.is-close .vsc-btn { margin-top: 1rem; }
+
+/* ---------- the tray ---------- */
+.mg[data-game='dental-clinic'] :is(.mg-tiles, .mg-hint) { display: none; }
+.mg[data-game='dental-clinic'] > .mg-dock:has(.mg-ctls[hidden]) { display: none; }
+.mg[data-game='dental-clinic'] > .mg-dock { width: max-content; max-width: calc(100vw - 1.6rem); padding: 0.5rem 0.6rem 0.65rem; }
+.mg[data-game='dental-clinic'] .mg-ctls { display: flex; justify-content: center; align-items: stretch; gap: 0.4rem; }
+.mg[data-game='dental-clinic'] .mg-ctl { flex: 0 1 auto; min-width: 0; font-size: 0.95rem; line-height: 1.1; }
+.mg[data-game='dental-clinic'] .mg-ctl.has-picture { flex-direction: column; justify-content: flex-start; gap: 0.1rem; width: 5.4rem; padding: 0.2rem 0.15rem 0.4rem; border-radius: 1.1rem; font-size: 0.84rem; }
+.mg[data-game='dental-clinic'] .mg-ctl.has-picture img { width: 3.1rem; height: 3.1rem; pointer-events: none; }
+.mg[data-game='dental-clinic'] .mg-ctl[aria-pressed='true'] { background: #ffe9a8; box-shadow: inset 0 0 0 3px var(--gold); }
+.mg[data-game='dental-clinic'] [data-test='mini-use'] { min-width: 6.6rem; }
+/* messages of the museum come up at the lower left, not over the patient's card */
+:has(> .vsc-stage > .mg[data-game='dental-clinic'][data-phase='play']) > .vsc-toasts { top: auto; right: auto; bottom: calc(9rem + var(--safe-b)); left: calc(0.8rem + var(--safe-l)); align-items: flex-start; }
+/* how a step went is told at the side, clear of the teeth */
+.mg[data-game='dental-clinic'].has-own > .mg-flash { top: calc(var(--mg-head, 4.6rem) + 0.6rem); left: calc(0.8rem + var(--safe-l)); bottom: auto; transform: none; animation-name: dc-in; max-width: min(21rem, calc(50vw - 9rem)); border-radius: var(--radius); font-size: 1rem; line-height: 1.32; }
+.mg[data-game='dental-clinic'] .mg-tag { font-size: 0.86rem; }
+
+@media (max-width: 820px) and (min-height: 481px) {
+  :has(> .vsc-stage > .mg[data-game='dental-clinic'][data-phase='play']) > .vsc-toasts { top: 12rem; bottom: auto; }
+  .mg[data-game='dental-clinic'] > .mg-own { width: auto; left: calc(0.5rem + var(--safe-l)); right: calc(0.5rem + var(--safe-r)); }
+  .dc-side { padding: 0.3rem 0.5rem; width: fit-content; margin-left: auto; }
+  .dc-face { width: 2.9rem; height: 2.9rem; }
+  .dc-name { font-size: 0.98rem; }
+  .dc-steps { display: none; }
+  .dc-bubble { max-width: 12rem; font-size: 0.8rem; }
+  .dc-card { padding: 0.9rem 1rem 1.1rem; margin-top: 2.8rem; max-height: calc(100dvh - 8rem); }
+  .dc-card h2 { font-size: 1.45rem; }
+  .dc-jobs { grid-template-columns: 1fr; gap: 0.5rem; margin: 0.7rem 0 0.8rem; }
+  .dc-job img { width: 2.9rem; height: 2.9rem; }
+  .dc-open { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .dc-card.is-patient { grid-template-columns: 1fr; gap: 0.7rem; justify-items: center; }
+  .dc-big { width: 7.5rem; height: 7.5rem; }
+  .dc-says { width: 100%; }
+  .dc-says .vsc-btn { width: 100%; }
+  .mg[data-game='dental-clinic'] > .mg-dock { width: calc(100vw - 1rem); padding: 0.4rem; }
+  .mg[data-game='dental-clinic'] .mg-ctls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.32rem; }
+  .mg[data-game='dental-clinic'] .mg-ctls:not(:has(> :nth-child(5))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mg[data-game='dental-clinic'] .mg-ctls:has(> :nth-child(7)):not(:has(> :nth-child(8))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mg[data-game='dental-clinic'] .mg-ctl.has-picture { width: auto; font-size: 0.7rem; padding-inline: 0; }
+  .mg[data-game='dental-clinic'] .mg-ctl.has-picture img { width: 2.6rem; height: 2.6rem; }
+  .mg[data-game='dental-clinic'] [data-test='mini-use'] { grid-column: 1 / -1; min-height: 2.8rem; }
+  .mg[data-game='dental-clinic'] .mg-ctls:has([data-test='mini-before']) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mg[data-game='dental-clinic'] .mg-ctls:has([data-test='mini-before']) .mg-ctl { grid-column: span 3; }
+  .mg[data-game='dental-clinic'] .mg-ctls:has([data-test='mini-before']) .mg-ctl:not(.has-picture) { grid-column: span 2; }
+  .mg[data-game='dental-clinic'].has-own > .mg-flash { left: 0.5rem; max-width: calc(100vw - 13rem); font-size: 0.86rem; padding: 0.35rem 0.6rem; }
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  :has(> .vsc-stage > .mg[data-game='dental-clinic'][data-phase='play']) > .vsc-toasts { top: 3.6rem; bottom: auto; left: auto; right: calc(0.5rem + var(--safe-r)); align-items: flex-end; }
+  .mg[data-game='dental-clinic'] > .mg-own { width: 9.4rem; }
+  .dc-side { padding: 0.25rem 0.4rem; }
+  .dc-face { width: 2.6rem; height: 2.6rem; }
+  .dc-name { font-size: 0.86rem; }
+  .dc-count { font-size: 0.72rem; margin-top: 0; }
+  .dc-steps { display: none; }
+  .dc-bubble { font-size: 0.72rem; padding: 0.2rem 0.4rem 0.3rem; }
+  .dc-card { padding: 0.6rem 1rem 0.8rem; margin-top: 1.6rem; max-height: calc(100dvh - 4rem); width: min(44rem, calc(100vw - 1.6rem)); }
+  .dc-card h2 { font-size: 1.25rem; }
+  .dc-jobs { margin: 0.45rem 0 0.55rem; gap: 0.4rem; }
+  .dc-job { padding-block: 0.25rem; }
+  .dc-job img { width: 2.4rem; height: 2.4rem; }
+  .dc-open { padding-top: 0.5rem; }
+  .dc-big { width: 7rem; height: 7rem; }
+  .dc-panel:has(.is-quiz:not([hidden])) .dc-side { display: none; }
+  .dc-card.is-quiz { width: min(42rem, calc(100vw - 1.6rem)); }
+  .dc-done { font-size: 1.15rem; }
+  .dc-lead { margin-top: 0.1rem; font-size: 0.92rem; }
+  .dc-card h3 { margin: 0.35rem 0 0.35rem; font-size: 1.12rem; }
+  .dc-options { gap: 0.3rem; }
+  .dc-option { padding: 0.28rem 0.8rem 0.34rem; font-size: 0.95rem; }
+  .dc-why { margin-top: 0.4rem; font-size: 0.95rem; line-height: 1.35; }
+  .dc-foot { margin-top: 0.4rem; }
+  .dc-foot .vsc-btn { min-height: 2.6rem; padding-block: 0.3rem; }
+  .dc-card.is-patient { grid-template-columns: 7rem minmax(0, 1fr); }
+  .mg[data-game='dental-clinic'] > .mg-dock { grid-template-columns: minmax(0, 1fr); width: max-content; max-width: calc(100vw - 1rem - var(--safe-l) - var(--safe-r)); padding: 0.25rem 0.35rem 0.3rem; }
+  .mg[data-game='dental-clinic'] .mg-ctls { gap: 0.25rem; }
+  .mg[data-game='dental-clinic'] .mg-ctl { min-height: 2.7rem; }
+  .mg[data-game='dental-clinic'] .mg-ctl.has-picture { width: 4.05rem; font-size: 0.66rem; padding: 0.05rem 0 0.2rem; }
+  .mg[data-game='dental-clinic'] .mg-ctl.has-picture img { width: 2.1rem; height: 2.1rem; }
+  .mg[data-game='dental-clinic'] [data-test='mini-use'] { min-width: 4.4rem; padding-inline: 0.4rem; font-size: 0.8rem; }
+  .mg[data-game='dental-clinic'].has-own > .mg-flash { max-width: 13rem; font-size: 0.8rem; padding: 0.3rem 0.55rem; }
+}

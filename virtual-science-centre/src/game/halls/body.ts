@@ -14,6 +14,17 @@ export const characters: Character[] = [
       'A path runs right round the body. The cell nucleus with the double helix stands beside the left knee.',
     ],
   },
+  {
+    id: 'body-dentist',
+    name: 'Dr Amira',
+    role: 'Dentist',
+    idle: [
+      'Welcome to the dental clinic. The big mouth next door needs a very long toothbrush, so we start with smaller patients.',
+      'At each stand you can practise one job. There is no clock, and I tell you every step.',
+      'When you know your tools, open the clinic at the big stopwatch. Your patients come one after the other.',
+      'If a patient raises a hand, lift the tool at once. It is the first thing we agree on.',
+    ],
+  },
 ];
 
 /** places and things of the hall that quests ask for, reported by the hall itself (src/world/body/play.ts) */
@@ -32,6 +43,11 @@ export const visits: string[] = [
   'mini-blood-run',
   'mini-keep-the-beat',
   'mini-digestive-defender',
+  'dental-check',
+  'dental-scale',
+  'dental-fill',
+  'dental-seal',
+  'mini-dental-clinic',
 ];
 
 export const quests: Quest[] = [
@@ -240,6 +256,29 @@ export const quests: Quest[] = [
   },
 ];
 
+quests.push({
+  id: 'body-open-wide',
+  giver: 'body-dentist',
+  title: 'Open wide',
+  summary: 'Dr Amira needs a hand at the dental clinic beside the mouth. Practise the four jobs, then open the clinic.',
+  steps: [
+    { text: 'Find the decay on the X-ray pictures', kind: 'visit', targets: ['dental-check'] },
+    { text: 'Scale and polish a set of teeth', kind: 'visit', targets: ['dental-scale'] },
+    { text: 'Drill out decay and fill the tooth', kind: 'visit', targets: ['dental-fill'] },
+    { text: 'Seal the grooves of a back tooth', kind: 'visit', targets: ['dental-seal'] },
+    { text: 'Open the clinic at the stopwatch: Open wide', kind: 'visit', targets: ['mini-dental-clinic'] },
+    { text: 'Go back to Dr Amira beside the dentist’s chair', kind: 'talk', targets: ['body-dentist'] },
+  ],
+  offer: [
+    'Hello! I am Amira, the dentist. My waiting room is full. Could you help?',
+    'There are four stands round the chair, one for each job: the X-ray check-up, scale and polish, the filling, and sealing the grooves. Practise each of them once.',
+    'Then open the clinic at the big stopwatch. For five minutes the patients are yours, and nobody tells you which tool comes next.',
+  ],
+  reminder: ['The four stands are round the dentist’s chair, between the mouth and the right hand. The stopwatch in front of the chair opens the clinic.'],
+  thanks: ['You kept your patients safe and their teeth in place. Thank you!', 'Now the best part of dentistry: brush twice a day with fluoride toothpaste, keep sweet things for mealtimes, and you will need me less.'],
+  badge: 'body-open-wide',
+});
+
 /** the coaster and the beating heart in the heart hall, and the digestive coaster by the mouth (src/minigames/games/) */
 export const minigames: MiniGame[] = [
   {
@@ -306,9 +345,33 @@ export const minigames: MiniGame[] = [
     medals: { bronze: 160, silver: 230, gold: 300 },
     maxScore: 350,
   },
+  {
+    id: 'dental-clinic',
+    title: 'Open wide',
+    blurb: 'Find decay, crack tartar off, fill holes and seal grooves at the dental clinic.',
+    rules: [
+      'Take a tool from the tray and work with it on the teeth: hold it down and move it.',
+      'Practise a job first. There is no clock, every step is told, and nothing is scored.',
+      'Then open the clinic. For 5 minutes patients come one after the other, and you choose every tool. The clock runs only while you treat.',
+      'Each job earns points. A wrong tool costs 5, a slip 3, and an X-ray picture read wrongly 10. The question after each job is worth 20.',
+      'If a patient raises a hand, lift the tool at once. Going on costs 5.',
+      'Everything goes faster here than with a real dentist, and a real dentist does more checks.',
+    ],
+    requires: 'body-enzymes',
+    open: true,
+    seconds: 300,
+    round: 'Patient',
+    length: 'practice, then 5 minutes of patients',
+    ending: 'the clinic is closed',
+    how: { touch: 'Tap a tool, then hold your finger just below the tooth: the tip works above it.', keys: 'Click a tool, or press its number. Hold the mouse button to work, or press Space.' },
+    noScore: 'Finish a patient in the open clinic to score.',
+    medals: { bronze: 250, silver: 450, gold: 650 },
+    maxScore: 3000,
+  },
 ];
 
 export const badges: Badge[] = [
+  { id: 'body-open-wide', title: 'Open wide', text: 'Do all four jobs at the dental clinic and run it for five minutes.' },
   { id: 'body-red-cell', title: 'Red blood cell', text: 'Ride Blood run round the body and keep the beat of the heart.' },
   { id: 'body-right-through', title: 'Right through', text: 'Follow a meal and a breath through the giant body.' },
   {

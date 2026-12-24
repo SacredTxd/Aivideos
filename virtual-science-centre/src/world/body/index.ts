@@ -19,6 +19,7 @@
 //   interior    the stations outside and the nurse; and `organs`, everything under the skin, only while the lid is off
 import * as THREE from 'three';
 import type { Atmosphere, Host, Quality, ViewInfo, Zone } from '../../core/types';
+import { JOBS } from '../../minigames/games/dental-clinic.text';
 import { hallChallengePost } from '../campus/playground/challenge';
 import { coarse } from '../coarse';
 import { tiled } from '../tiles';
@@ -26,11 +27,13 @@ import { makeGreen } from '../gate/green';
 import { addBatches, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { Lid } from '../lid';
 import { carve } from './carve';
+import { CLINIC_RIG, DentalClinic } from './dental';
+import { buildCorner, buildFloor } from './dental/corner';
 import { buildPump, Coaster, COASTER_RIG } from './coaster';
 import { airSacs, BIG_BUNCH, buildCar, capillaryNet, dress, POOL, villi, villus } from './details';
 import { buildGarden, buildWindows } from './garden';
 import { GUT_RIG, GutCoaster, parkedColliders } from './gut';
-import { ANCHORS, AREA, BEAT_POST, CHALLENGE, ENTRANCE, east, GUT_POST, MIDDLE, NAME, north, NUCLEUS, NURSE, RIDE_POST } from './layout';
+import { ANCHORS, AREA, BEAT_POST, CHALLENGE, CLINIC_JOBS, CLINIC_POST, DENTIST, ENTRANCE, east, GUT_POST, MIDDLE, NAME, north, NUCLEUS, NURSE, RIDE_POST } from './layout';
 import { castFirst, Mesher } from './mesher';
 import { buildNucleus } from './nucleus';
 import { opened, within } from './open';
@@ -47,9 +50,17 @@ export const HEART_RIG = 'body-heart-beat';
 const SHADOWS_WITHIN = 38;
 /** a mesh of fewer points than this casts no shadow outside: it would be a draw call for nothing */
 const WORTH_A_SHADOW = 6000;
+interface Level {
+  from: number;
+  cell: number;
+  /** the size of the cubes on the front of the face, where it is not FACE.cell */
+  face?: number;
+}
 /** the skin and the nucleus are drawn from coarser copies, made on cubes of `cell` metres, when the student is `from` metres away from the giant */
 const FROM_AFAR = {
   low: [
+    // before the face: its own shape, with the rest of the body behind it coarser
+    { from: 3, cell: 0.6, face: 0.02 },
     { from: 9, cell: 0.6 },
     { from: 22, cell: 1 },
   ],
@@ -57,7 +68,7 @@ const FROM_AFAR = {
     { from: 50, cell: 0.42 },
     { from: 60, cell: 0.85 },
   ],
-};
+} satisfies Record<string, Level[]>;
 /** …but the eyes keep all their small parts, and the front of the face its shape */
 const EYE = { within: 1.5, cell: 0.06 };
 const FACE = { front: 48, cell: 0.5 };
@@ -96,6 +107,8 @@ export function buildBodyHall(h: HallCtx): Zone {
   standSigns(OUTSIDE, out.paint, out.steel, out.plates, colliders);
   hallChallengePost(out.paint, colliders, CHALLENGE);
   hallChallengePost(out.paint, colliders, GUT_POST);
+  hallChallengePost(out.paint, colliders, CLINIC_POST);
+  buildFloor(out, colliders);
   colliders.push(...parkedColliders());
   const body = giant.mesh.build('body-skin', skin, 1.6);
   castFirst(body, giant.fineFrom);
@@ -104,19 +117,20 @@ export function buildBodyHall(h: HallCtx): Zone {
   shell.add(body, nucleus, tongue.mesh);
   // from far off, coarser copies of both: they are the most triangles of the whole view, and made only when first wanted
   const plainSkin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, metalness: 0, envMapIntensity: 0.5, side: THREE.DoubleSide });
-  const copies = new Map<number, THREE.Mesh[]>();
-  const copy = (cell: number): THREE.Mesh[] => {
-    let some = copies.get(cell);
+  const copies = new Map<Level, THREE.Mesh[]>();
+  const copy = (level: Level): THREE.Mesh[] => {
+    const { cell, face = FACE.cell } = level;
+    let some = copies.get(level);
     if (!some) {
       const eye = (x: number, y: number, z: number): boolean => giant.eyes.some((e) => Math.hypot(x - e[0], y - e[1], z - e[2]) < EYE.within);
       some = [body, nucleus].map((m) => {
-        const cubes = (x: number, y: number, z: number): number => (eye(x, y, z) ? EYE.cell : z > north(FACE.front) ? Math.min(cell, FACE.cell) : cell);
+        const cubes = (x: number, y: number, z: number): number => (eye(x, y, z) ? EYE.cell : z > north(FACE.front) ? Math.min(cell, face) : cell);
         const mesh = new THREE.Mesh(coarse(m.geometry, cubes), plainSkin);
         mesh.name = `${m.name}-far`;
         shell.add(mesh);
         return mesh;
       });
-      copies.set(cell, some);
+      copies.set(level, some);
     }
     return some;
   };
@@ -214,7 +228,8 @@ export function buildBodyHall(h: HallCtx): Zone {
   const coaster = new Coaster(h, car, flesh);
   const gut = new GutCoaster(h, flesh);
   interior.add(gut.car);
-  const riding = (): boolean => coaster.riding || gut.riding;
+  const clinic = new DentalClinic(h);
+  const riding = (): boolean => coaster.riding || gut.riding || clinic.close;
   const epiglottis = new Epiglottis(flesh);
   organs.add(...halves, heart, ...alveoli, ...carpet.map((c) => c.mesh), pool, car, coaster.plunger, epiglottis.object, indoors.object);
 
@@ -223,6 +238,8 @@ export function buildBodyHall(h: HallCtx): Zone {
   const outdoors = placeExhibits('body', ANCHORS, h, yard, colliders, (id) => !INDOORS.includes(id));
   const outside = Object.keys(outdoors.shots).map((id) => ANCHORS[id]);
   const benches = new THREE.Group();
+  const enamel = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0, envMapIntensity: 0.6 });
+  benches.add(buildCorner(yard, colliders, posts, enamel));
   addBatches(yard, benches);
   cast(benches, benchCasters);
   const yardStations = new THREE.Group();
@@ -268,7 +285,7 @@ export function buildBodyHall(h: HallCtx): Zone {
     solids: [solid],
     campus: (view: ViewInfo) => (riding() ? 'hidden' : within(view.player) ? 'far' : 'lean'),
     entrance: ENTRANCE,
-    rigs: { ...indoors.rigs, ...outdoors.rigs, [HEART_RIG]: beat, [COASTER_RIG]: coaster, [GUT_RIG]: gut },
+    rigs: { ...indoors.rigs, ...outdoors.rigs, [HEART_RIG]: beat, [COASTER_RIG]: coaster, [GUT_RIG]: gut, [CLINIC_RIG]: clinic },
     shots: { ...indoors.shots, ...outdoors.shots },
     posts,
     npcs: [
@@ -280,16 +297,38 @@ export function buildBodyHall(h: HallCtx): Zone {
         yaw: NURSE.yaw,
         look: { skin: 1, hair: 3, hairColour: 0, headwear: 0, glasses: 0, outfit: 0, topColour: 3, bottomColour: 1, adult: true, extras: ['lanyard'] },
       },
+      {
+        id: DENTIST.id,
+        name: DENTIST.name,
+        role: DENTIST.role,
+        position: new THREE.Vector3(DENTIST.x, DENTIST.y, DENTIST.z),
+        yaw: DENTIST.yaw,
+        look: { skin: 2, hair: 2, hairColour: 0, headwear: 0, glasses: 1, outfit: 1, topColour: 5, bottomColour: 2, adult: true, extras: ['lanyard'] },
+      },
     ],
-    minigames: [CHALLENGE, RIDE_POST, BEAT_POST, GUT_POST].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
-    interactables: [epiglottis.interactable],
+    minigames: [CHALLENGE, RIDE_POST, BEAT_POST, GUT_POST, CLINIC_POST].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
+    interactables: [
+      epiglottis.interactable,
+      // each stand of the dental clinic opens the game at its own job
+      ...CLINIC_JOBS.map((c) => ({
+        id: `dental-stand-${c.job}`,
+        kind: 'use' as const,
+        position: new THREE.Vector3(c.x, c.y, c.z),
+        radius: 1.35,
+        prompt: `Practise: ${JOBS[c.job].name}`,
+        onInteract: () => {
+          clinic.wish = c.job;
+          host?.play(CLINIC_POST.id);
+        },
+      })),
+    ],
     attach(to: Host) {
-      host = beat.host = coaster.host = gut.host = tongue.host = to;
+      host = beat.host = coaster.host = gut.host = clinic.host = tongue.host = to;
       epiglottis.attach(to);
       to.player.cameraLimit = cameraLimit;
     },
     atmosphere(view: ViewInfo) {
-      if (riding()) return coaster.air ?? gut.air;
+      if (riding()) return coaster.air ?? gut.air ?? clinic.air;
       if (!host?.clock().night || !within(view.player)) return null;
       // after dark lamps hang over the student's part of the body
       const p = view.player;
@@ -320,10 +359,10 @@ export function buildBodyHall(h: HallCtx): Zone {
       const away = Math.hypot(Math.max(AREA.minX - p.x, 0, p.x - AREA.maxX), Math.max(AREA.minZ - p.z, 0, p.z - AREA.maxZ));
       for (const o of casters) o.castShadow = !lid.open && away < SHADOWS_WITHIN;
       const fromIt = Math.hypot(Math.max(Math.abs(p.x - MIDDLE) - solid.maxX + MIDDLE, 0), Math.max(solid.minZ - p.z, 0, p.z - north(43)));
-      let level: { from: number; cell: number } | null = null;
+      let level: Level | null = null;
       if (!lid.open) for (const l of FROM_AFAR[low ? 'low' : 'other']) if (fromIt > l.from) level = l;
-      if (level) copy(level.cell);
-      for (const [cell, some] of copies) for (const m of some) m.visible = cell === level?.cell;
+      if (level) copy(level);
+      for (const [of, some] of copies) for (const m of some) m.visible = of === level;
       const afar = !!level;
       body.visible = !afar;
       nucleus.visible = !afar && !bare;
@@ -352,9 +391,10 @@ export function buildBodyHall(h: HallCtx): Zone {
       beat.quiet();
       coaster.dispose();
       gut.dispose();
+      clinic.dispose();
       indoors.dispose();
       outdoors.dispose();
-      for (const x of [flesh, walls, skin, plainSkin, finger, sacSkin, net, juice, none, bigSac, sac, plainSac]) x.dispose();
+      for (const x of [flesh, walls, skin, plainSkin, enamel, finger, sacSkin, net, juice, none, bigSac, sac, plainSac]) x.dispose();
     },
   };
 }

@@ -6,7 +6,7 @@ import { Batch } from '../campus/base/kit';
 import { flowerTree, hedge } from '../campus/base/plants';
 import { bloom, shrub, sprig, type Green } from '../gate/green';
 import { lampPost, type Batches, type HallCtx } from '../hall';
-import { ANCHORS, AREA, CHALLENGE, east, MIDDLE, north, NUCLEUS } from './layout';
+import { ANCHORS, AREA, CHALLENGE, CLINIC, east, MIDDLE, north, NUCLEUS } from './layout';
 import { limb as branch, type Mesher } from './mesher';
 import { LAYOUT } from '../campus/layout';
 import { headAt, HEAD, smoothed, trunkAt, underSkin, type Knot } from './rooms';
@@ -43,6 +43,7 @@ export function free(b: number, v: number, r: number): boolean {
   if (toPath(b, v) < PATH_HALF + r || underSkin(b, 0.5, v, r + 0.15)) return false;
   const [x, z] = [east(b), north(v)];
   if (x < AREA.minX + 0.4 || x > AREA.maxX - 0.4 || z < AREA.minZ + 0.3 || z > AREA.maxZ - 0.3) return false;
+  if (b > CLINIC.b0 - 0.25 - r && b < CLINIC.b1 + 0.25 + r && v > CLINIC.v0 - r && v < CLINIC.v1 + 0.25 + r) return false;
   // the arms and the knees
   if (Math.abs(b) > 10.2 - r && Math.abs(b) < 14.6 + r && v > 41.8 - r && v < 59) return false;
   if (Math.abs(Math.abs(b) - 5.6) < 2.6 + r && v > 97 && v < 103 + r) return false;

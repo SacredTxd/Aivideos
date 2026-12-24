@@ -21,6 +21,8 @@ export interface MiniControl extends SimControl {
   keys?: string[];
   /** one of several choices: true while it is the chosen one, which is then drawn pressed in */
   on?: boolean;
+  /** a picture of what is chosen, over its name: a data URL */
+  picture?: string;
 }
 
 /** What the interface shows while a mini-game runs. Read every frame. */

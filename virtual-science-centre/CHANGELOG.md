@@ -20,6 +20,9 @@
 - The wind on the beach turns round with the clock. Flags, kites, palms, parasols and the campfire's smoke stream to the land by day and, more weakly, out to sea at night, and hang slack in between. They follow the same model as the station's tank (`src/world/beach/breeze.ts`).
 - New station, "Why does the wind at the beach turn round at night?": swing the lamp for the Sun round a hoop of 24 hours, read the thermometers in the sand and in the water, follow the smoke with a smoke stick, and hang arrows on the pictures of the day and the night.
 - The campfire, the choir's stage, Campfire choir, Aisyah and Mr Zain have moved from the camp to the beach. The station is now `beach-campfire`; a stamp earned as `camp-campfire` is carried over on the device and in the sign-in service (`carryOver` in `shared/progress.ts`). Mr Zain has a new quest, The wind turns round.
+- Body hall: a dental clinic beside the giant's mouth, with a dentist's chair and a stand for each of four jobs: the X-ray check-up, scale and polish, a filling, and sealing the grooves (`src/world/body/dental/`). At a stand the student practises its job close up, with the tools in the hand: tartar cracks off piece by piece, decay is drilled out and the tooth is built up again in two layers, and every step says why it is done. There is no clock and nothing is scored.
+- Open wide, a new game at the same place: the clinic is open for five minutes, the patients come one after the other, and the student chooses every tool. A question about the job follows each patient (`src/minigames/games/dental-clinic*.ts`). Dr Amira, the dentist, has a quest for the four jobs and the open clinic, with a badge.
+- The "Mouth" sign outside the Body hall stands on the side of the eye now.
 - Stargazers' camp: a ring of loungers round a low red lantern where the fire was, and seven stations. "Come back after dark" is now given by Dr Lin Wei.
 
 ## Version 3, second round (3.1.0, 24 December 2026)

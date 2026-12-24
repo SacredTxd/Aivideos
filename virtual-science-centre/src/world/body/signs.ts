@@ -80,7 +80,8 @@ export const INSIDE: Sign[] = [
 
 /** the signs outside */
 export const OUTSIDE: Sign[] = [
-  { b: -6.4, v: 44.6, yaw: S, up: 2.0, title: 'Mouth  →', text: 'Way in for food and air', colour: ROSE, w: 2.4, h: 0.95, foot: 0, back: { title: 'Mouth', text: 'Way in for food and air' } },
+  // (on the side of the eye: on the other side the dental clinic stands beside the mouth)
+  { b: 5.65, v: 46.4, yaw: S, up: 2.8, title: '←  Mouth', text: 'Way in for food and air', colour: ROSE, w: 2.25, h: 0.86, foot: 0, back: { title: 'Mouth', text: 'Way in for food and air' } },
   { b: 14.9, v: 42.0, yaw: S, up: 1.9, title: 'Heart  →', text: 'Round door in the left side of the body', colour: BLOOD, w: 2.6, h: 0.95, foot: 0, back: { title: '→  Mouth' } },
   { b: 13.4, v: 72.3, yaw: E, up: 4.5, title: 'Heart', colour: BLOOD, w: 3.4, h: 1.15, hung: true, back: { title: 'Way out' } },
   { b: 12.95, v: 80.9, yaw: E, up: 3.3, title: 'Kidney', text: 'Makes urine, which holds urea, excess water and mineral salts.', colour: BLOOD, w: 2.1, h: 0.86, hung: true, back: null },
@@ -104,7 +105,7 @@ function wrap(c: CanvasRenderingContext2D, text: string, wide: number): string[]
 }
 
 /** the face of a sign: a white name on the system's colour, and one plain line under it */
-const paintFace = (title: string, text: string | undefined, colour: string) => (c: CanvasRenderingContext2D, w: number, h: number) => {
+export const paintFace = (title: string, text: string | undefined, colour: string) => (c: CanvasRenderingContext2D, w: number, h: number) => {
   c.fillStyle = colour;
   c.fillRect(0, 0, w, h);
   c.fillStyle = '#ffffff';

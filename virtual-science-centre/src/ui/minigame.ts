@@ -200,7 +200,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     ctlEls = new Map();
     for (const c of list) {
       const mark = c.icon ? icon(ICON[c.icon], 18) : null;
-      const b = h('button', { class: `vsc-btn mg-ctl${c.main ? ' is-primary mg-release' : ''}`, attrs: { type: 'button', 'data-test': `mini-${c.id}` } }, c.icon === 'right' ? null : mark, h('span', { text: c.label }), c.icon === 'right' ? mark : null);
+      const b = h('button', { class: `vsc-btn mg-ctl${c.main ? ' is-primary mg-release' : ''}${c.picture ? ' has-picture' : ''}`, attrs: { type: 'button', 'data-test': `mini-${c.id}` } }, c.picture ? h('img', { attrs: { src: c.picture, alt: '', draggable: 'false' } }) : null, c.icon === 'right' ? null : mark, h('span', { text: c.label }), c.icon === 'right' ? mark : null);
       if (c.repeat) hold(b, c.id);
       else {
         // where quickness counts the press itself acts; the click that follows it does nothing more
@@ -260,6 +260,12 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   /** Runs every frame while the game is played: only touches the page where something changed. */
   function patch(r: MiniRun): void {
     const hud = r.sim.hud();
+    // a game may let the student practise first, without a clock
+    if (clock.hidden !== (hud.timeLeft === null)) {
+      clock.hidden = hud.timeLeft === null;
+      left.hidden = hud.timeLeft === null && hud.progress === undefined;
+      frameScene();
+    }
     if (hud.timeLeft !== null) {
       const t = clockText(hud.timeLeft);
       if (t !== text.time) time.textContent = text.time = t;
@@ -508,7 +514,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       // a button reached with Tab keeps its own Enter and Space
       if ((e.target as HTMLElement | null)?.closest?.('button')) return;
       const main = list.find((c) => c.main);
-      if (main && !e.repeat) run(main.id);
+      if (main && (!e.repeat || main.repeat)) run(main.id);
     } else return;
     e.preventDefault();
   });
