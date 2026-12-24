@@ -8,6 +8,7 @@ import { boxCollider } from '../../core/geo';
 import { addBatches, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { BASKET, buildBalloon, type Balloon } from './balloon';
 import { buildField } from './field';
+import type { DragRig } from '../exhibits/sky/sky-drag';
 import { buildHeli, type Heli } from './heli';
 import { ANCHORS, AREA, BALLOON, ENTRANCE, HELI, NAME, PILOT, POSTS } from './layout';
 import { airAt } from './air';
@@ -57,6 +58,9 @@ export function buildFlyingField(h: HallCtx): Zone {
   movers.add(heli.object, balloon.object, stage);
 
   const placed = placeExhibits('sky', ANCHORS, h, near, colliders);
+  // the drag station's gear is part of the helicopter and flies with it
+  const gear = placed.rigs['sky-drag'] as DragRig | undefined;
+  if (gear) heli.object.add(gear.mount);
   field.green.into(shell);
   shell.add(...field.outer, field.windsock.object);
   addBatches(outer, shell);

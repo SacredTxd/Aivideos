@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="t d" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">
+  <title id="t">Drag on three shapes at the same speed</title>
+  <desc id="d">A flat plate, a ball and a teardrop move to the left through the air at 20 m/s. All three have the same area facing the wind. The drag on each acts to the right, against the motion: 28.8 N on the plate, 12 N on the ball and 2.4 N on the teardrop.</desc>
+  <rect x="0" y="0" width="360" height="260" fill="#ffffff"/>
+  <text x="180" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#14213a">Same speed (20 m/s), same area facing the wind</text>
+  <line x1="150" y1="36" x2="84" y2="36" stroke="#14213a" stroke-width="2.5"/>
+  <polygon points="74,36 88,30 88,42" fill="#14213a"/>
+  <text x="158" y="40" font-size="11.5" fill="#14213a">motion of the shapes</text>
+  <!-- the air -->
+  <g fill="none" stroke="#7fb4c8" stroke-width="1.5">
+    <path d="M14 70 H62 Q88 58 110 58 Q150 58 200 64"/>
+    <path d="M14 98 H62 Q88 110 110 110 Q150 110 200 104"/>
+    <path d="M112 74 q10 -8 16 2 t16 2 t16 0"/>
+    <path d="M112 95 q10 8 16 -2 t16 -2 t16 0"/>
+    <path d="M14 138 H66 Q88 124 104 126 Q140 128 200 134"/>
+    <path d="M14 166 H66 Q88 180 104 178 Q140 176 200 170"/>
+    <path d="M124 146 q8 -6 14 1 t14 1"/>
+    <path d="M124 159 q8 6 14 -1 t14 -1"/>
+    <path d="M14 206 H66 Q90 193 108 194 Q150 198 200 208"/>
+    <path d="M14 230 H66 Q90 243 108 242 Q150 238 200 228"/>
+  </g>
+  <!-- shapes, centred on x = 92 -->
+  <rect x="88" y="64" width="7" height="40" fill="#f5b800" stroke="#14213a" stroke-width="1.5"/>
+  <circle cx="98" cy="152" r="20" fill="#d8392b" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M78 218 C78 192 108 194 134 206 Q156 215 176 218 Q156 221 134 230 C108 242 78 244 78 218 Z" fill="#2b6fd1" stroke="#14213a" stroke-width="1.5"/>
+  <!-- drag, to scale: 3.6 px for each newton -->
+  <g fill="#b5451b" stroke="#b5451b">
+    <line x1="97" y1="84" x2="192" y2="84" stroke-width="5"/>
+    <polygon points="201,84 187,76 187,92" stroke="none"/>
+    <line x1="119" y1="152" x2="153" y2="152" stroke-width="5"/>
+    <polygon points="162,152 148,144 148,160" stroke="none"/>
+    <polygon points="186,218 177,212 177,224" stroke="none"/>
+  </g>
+  <g font-size="12" font-weight="700" fill="#14213a">
+    <text x="216" y="80">flat plate</text>
+    <text x="216" y="148">ball</text>
+    <text x="216" y="214">teardrop (streamlined)</text>
+  </g>
+  <g font-size="12" font-weight="700" fill="#b5451b">
+    <text x="216" y="96">drag 28.8 N</text>
+    <text x="216" y="164">drag 12 N</text>
+    <text x="216" y="230">drag 2.4 N</text>
+  </g>
+  <text x="180" y="256" text-anchor="middle" font-size="11" fill="#14213a">Drag acts against the motion.</text>
+</svg>

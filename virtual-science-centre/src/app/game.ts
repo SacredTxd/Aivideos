@@ -1124,7 +1124,7 @@ export class Game {
     }
     this.tellTime(dt);
 
-    if ((this.mode === 'explore' || this.onFoot) && !this.dark && frame.tap) {
+    if ((this.mode === 'explore' || this.onFoot) && !this.dark && !this.player.kinematic && frame.tap) {
       const r = this.d.canvas.getBoundingClientRect();
       const p = this.player.groundAt(((frame.tap.x - r.left) / r.width) * 2 - 1, -((frame.tap.y - r.top) / r.height) * 2 + 1);
       if (p) this.player.walkTo(p);
@@ -1228,7 +1228,11 @@ export class Game {
     if (this.run?.phase === 'try') {
       this.run.sim?.update(dt);
       // the exhibit has just moved: so has anyone sitting on it
-      if (this.run.sim?.seat) this.sitOn(this.run.sim.seat);
+      if (this.run.sim?.seat) {
+        this.sitOn(this.run.sim.seat);
+        this.player.trackShot();
+        this.camera.updateMatrixWorld();
+      }
       // the readout changes as the student works, so tell the interface every frame while the experiment runs
       this.events.emit('station', this.run);
     }

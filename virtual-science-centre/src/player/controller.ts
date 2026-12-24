@@ -424,6 +424,20 @@ export class Player {
     this.grounded = this.air < 0.12;
   }
 
+  /** Put the camera where the shot has it now: also called by the game after an exhibit that flies has moved, so the picture does not trail behind it. */
+  trackShot(): void {
+    if (!this.shot || this.shotMix <= 0) return;
+    const cam = this.camera;
+    const s = smooth(0, 1, this.shotMix);
+    cam.position.lerpVectors(this.followPos, this.shot.position, s);
+    cam.lookAt(this.tmp.lerpVectors(this.aim, this.shot.target, s));
+    const fov = this.baseFov + ((this.shot.fov ?? this.baseFov) - this.baseFov) * s;
+    if (Math.abs(cam.fov - fov) > 0.01) {
+      cam.fov = fov;
+      cam.updateProjectionMatrix();
+    }
+  }
+
   private updateCamera(dt: number): void {
     const cam = this.camera;
     // in the water the camera looks at the middle of the body and keeps under the surface; it eases in and out of that
@@ -435,7 +449,9 @@ export class Player {
     }
     const water = this.wasWater;
     const head = this.head.set(this.position.x, this.position.y + LOOK_HEIGHT + (water ? (water.middle - LOOK_HEIGHT) * this.swimCam : 0), this.position.z);
-    const low = this.swim ? this.camPitch : Math.max(LOWEST, this.camPitch);
+    // carried high above the ground (a helicopter, a parachute) there is nothing for the camera to dip into, so it may look up from below
+    const aloft = this.kinematic && !this.swim && this.position.y > 8;
+    const low = this.swim || aloft ? this.camPitch : Math.max(LOWEST, this.camPitch);
     const cp = Math.cos(low);
     const dir = this.tmp.set(Math.sin(this.camYaw) * cp, Math.sin(low), Math.cos(this.camYaw) * cp);
     // shorten the boom if the collision mesh is in the way
@@ -444,7 +460,7 @@ export class Player {
     const hit = this.bvh.raycastFirst(this.ray, THREE.DoubleSide);
     let free = hit && hit.distance < this.camDist + 0.3 ? Math.max(0.6, hit.distance - 0.3) : this.camDist;
     if (this.cameraLimit) free = Math.max(0.6, Math.min(free, this.cameraLimit(head, dir, free)));
-    if (!this.swim && low < 0) free = Math.min(free, (LOOK_HEIGHT - CAMERA_CLEAR) / -Math.sin(low));
+    if (!this.swim && !aloft && low < 0) free = Math.min(free, (LOOK_HEIGHT - CAMERA_CLEAR) / -Math.sin(low));
     this.boom = free < this.boom ? free : this.boom + (free - this.boom) * damp(4, dt);
     this.followPos.copy(head).addScaledVector(dir, this.boom);
     if (water) {
@@ -452,7 +468,7 @@ export class Player {
       water.confineCamera(this.followPos);
       this.followPos.y = y + (this.followPos.y - y) * this.swimCam;
     }
-    if (!this.swim && this.followPos.y < this.position.y + CAMERA_CLEAR) this.followPos.y = this.position.y + CAMERA_CLEAR;
+    if (!this.swim && !aloft && this.followPos.y < this.position.y + CAMERA_CLEAR) this.followPos.y = this.position.y + CAMERA_CLEAR;
     // the camera looks at the head; past its lowest place it turns up from there instead
     const aim = this.aim.copy(head);
     if (low > this.camPitch) {
@@ -464,14 +480,7 @@ export class Player {
     this.shotMix = clamp(this.shotMix + (this.shotOn ? dt : -dt) * rate, 0, 1);
     if (this.shotMix === 0 && !this.shotOn) this.shot = null;
     if (this.shot && this.shotMix > 0) {
-      const s = smooth(0, 1, this.shotMix);
-      cam.position.lerpVectors(this.followPos, this.shot.position, s);
-      cam.lookAt(this.tmp.lerpVectors(aim, this.shot.target, s));
-      const fov = this.baseFov + ((this.shot.fov ?? this.baseFov) - this.baseFov) * s;
-      if (Math.abs(cam.fov - fov) > 0.01) {
-        cam.fov = fov;
-        cam.updateProjectionMatrix();
-      }
+      this.trackShot();
     } else {
       cam.position.copy(this.followPos);
       cam.lookAt(aim);

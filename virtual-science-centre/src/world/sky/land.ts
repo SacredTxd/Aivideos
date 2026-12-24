@@ -132,7 +132,31 @@ export function buildLand(ctx: Ctx, mats: Materials, sun: THREE.Vector3, quality
       }
       crown.normalizeNormals();
       crown.setAttribute('color', new THREE.BufferAttribute(shades, 3));
-      const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+      // clumps of leaves, light on dark, so that a crown close by is not a bare ball
+      const leaves = canvasTex(
+        256,
+        256,
+        (c, w) => {
+          const R = rng(41);
+          c.fillStyle = '#7d7d76';
+          c.fillRect(0, 0, w, w);
+          for (let i = 0; i < 620; i++) {
+            const [x, y, r] = [R() * w, R() * w, 5 + R() * 9];
+            const t = i / 620;
+            const g = Math.round(96 + t * 120 + R() * 36);
+            c.fillStyle = `rgba(${g},${g},${Math.round(g * 0.82)},0.55)`;
+            // drawn again across the edges, so that the picture repeats without a seam
+            for (const dx of [-w, 0, w]) for (const dy of [-w, 0, w]) {
+              c.beginPath();
+              c.ellipse(x + dx, y + dy, r, r * 0.62, R() * 3, 0, TAU);
+              c.fill();
+            }
+          }
+        },
+        { repeat: [3, 2] },
+      );
+      trash.push(leaves);
+      const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: leaves });
       const squares = new Map<string, Tree[]>();
       for (const t of trees(low ? 620 : 980, low ? 18 : 13)) {
         const key = `${Math.floor(t.x / 330)},${Math.floor(t.z / 330)}`;
@@ -145,7 +169,7 @@ export function buildLand(ctx: Ctx, mats: Materials, sun: THREE.Vector3, quality
         list.forEach((t, i) => {
           at.makeRotationY(t.tone * TAU).scale(new THREE.Vector3(t.size, t.size * (0.9 + t.tone * 0.35), t.size)).setPosition(t.x, 0, t.z);
           mesh.setMatrixAt(i, at);
-          mesh.setColorAt(i, c.setHSL(0.23 + t.tone * 0.06, 0.46, 0.2 + ((t.tone * 7) % 1) * 0.09));
+          mesh.setColorAt(i, c.setHSL(0.255 + t.tone * 0.065, 0.5, 0.3 + ((t.tone * 7) % 1) * 0.13));
         });
         mesh.name = 'land-trees';
         mesh.computeBoundingSphere();

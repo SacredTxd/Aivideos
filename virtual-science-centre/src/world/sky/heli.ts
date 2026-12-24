@@ -103,6 +103,8 @@ export interface Heli {
   spin: number;
   /** true while somebody flies it: the field leaves it alone */
   flying: boolean;
+  /** where it stands on the pad */
+  readonly home0: THREE.Vector3;
   /** back on the pad, rotors stopped */
   home(): void;
   update(dt: number, reducedMotion: boolean): void;
@@ -301,6 +303,7 @@ export function buildHeli(h: HallCtx): Heli {
     grip,
     spin: 0,
     flying: false,
+    home0: new THREE.Vector3(HELI.x, 0, HELI.z),
     setLever(k) {
       // down it lies along the floor towards the nose, pulled up it stands nearly upright
       lever.rotation.z = 1.25 - 1.05 * k;
@@ -311,7 +314,7 @@ export function buildHeli(h: HallCtx): Heli {
     home() {
       heli.flying = false;
       heli.spin = 0;
-      object.position.set(HELI.x, 0, HELI.z);
+      object.position.copy(heli.home0);
       object.rotation.set(0, 0, 0);
       heli.setLever(0);
       heli.setGreen(false);

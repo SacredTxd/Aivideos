@@ -58,9 +58,9 @@ export interface Moment {
 }
 
 export type Phase = 'A' | 'B' | 'C' | 'D' | 'E';
-/** near enough to a steady speed: within 1% before the parachute opens, within 5% under it */
+/** near enough to a steady speed: within 1% of the terminal velocity */
 export const NEAR_TOP = 0.99 * terminal(DIVE.bFlat);
-export const NEAR_LOW = 1.05 * terminal(DIVE.bOpen);
+export const NEAR_LOW = 1.01 * terminal(DIVE.bOpen);
 /** air resistance is still small while it is under a tenth of the weight */
 export const SMALL = 0.1 * WEIGHT;
 
@@ -72,7 +72,7 @@ export class DiveModel {
   openedAt: { t: number; h: number; v: number } | null = null;
   /** the first moment the velocity was within 1% of the terminal velocity */
   topAt: number | null = null;
-  /** the first moment under the parachute with the velocity within 5% of the new terminal velocity */
+  /** the first moment under the parachute with the velocity within 1% of the new terminal velocity */
   lowAt: number | null = null;
   /** the largest air resistance met, in N, once the parachute was opened */
   peak = 0;
@@ -182,7 +182,7 @@ type Marks = Pick<DiveModel, 'openedAt' | 'topAt' | 'lowAt'>;
  *   B  air resistance grows, the acceleration gets smaller
  *   C  terminal velocity (within 1%)
  *   D  the parachute is open and slows the diver down
- *   E  the new, lower terminal velocity (within 5%)
+ *   E  the new, lower terminal velocity (within 1%)
  */
 export function phaseAt(marks: Marks, m: Moment): Phase {
   if (marks.openedAt && m.t >= marks.openedAt.t) return marks.lowAt !== null && m.t >= marks.lowAt ? 'E' : 'D';
@@ -218,6 +218,8 @@ export const GLIDE = {
   wind: { x: 1.2, z: 0.3 },
   /** times faster while the student holds the "faster" control */
   hurry: 4,
+  /** …and high up, where there is nothing to steer for yet, from this height in metres */
+  high: { from: 260, hurry: 8 },
 } as const;
 
 /* ------------------------------------------------------------------------------------------------------- points */
