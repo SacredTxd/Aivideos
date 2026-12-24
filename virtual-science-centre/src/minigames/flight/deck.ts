@@ -375,3 +375,18 @@ export function paperArrow(c: CanvasRenderingContext2D, x: number, y: number, le
   c.closePath();
   c.fill();
 }
+
+/* ------------------------------------------------------------------------------------------- room for the picture */
+
+/**
+ * The middle of what the cards of a flight leave free of the picture (see MiniGameSim.foot.middle): below the graph on an upright
+ * phone, else between the gauges on the left and the graph on the right.
+ */
+export function roomBeside(card: HTMLElement, gauges: HTMLElement[], foot: HTMLElement, upright = 0.8, short = 0.85): { x: number; y: number; zoom?: number } | null {
+  const c = card.getBoundingClientRect();
+  if (c.width < 10) return null;
+  const f = foot.getBoundingClientRect();
+  const edge = Math.max(0, ...gauges.map((g) => g.getBoundingClientRect().right));
+  if (c.width > innerWidth * 0.7) return { x: (edge + innerWidth) / 2, y: (c.bottom + f.top) / 2, zoom: upright };
+  return { x: (edge + c.left) / 2, y: innerHeight / 2, zoom: innerHeight < 480 ? short : 1 };
+}

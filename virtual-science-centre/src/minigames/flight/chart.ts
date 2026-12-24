@@ -117,6 +117,8 @@ export class Chart<M extends { t: number }> {
     const now = view.cursor === undefined ? (samples[samples.length - 1] ?? null) : between(samples, view.cursor);
     // a pane with several lines has their names and values above it, beside the axis label, or below that where the graph is narrow
     const heads = this.panes.map((p) => this.legend(c, p, now, W, px, font));
+    // room between the last number of one axis and the name of the next
+    for (const [i, head] of heads.entries()) if (i) head.height += px * 0.55;
     const plot = H - foot - heads.reduce((sum, h) => sum + h.height, 0) - bandHead;
     const X = (t: number): number => x0 + ((t - view.from) / (view.to - view.from)) * (x1 - x0);
     const tops: [number, number][] = [];
@@ -211,7 +213,7 @@ export class Chart<M extends { t: number }> {
       c.fillStyle = INK;
       c.textAlign = 'left';
       c.textBaseline = 'alphabetic';
-      const line = a - heads[i].height + px * 1.15;
+      const line = a - heads[i].height + px * (i ? 1.7 : 1.15);
       c.fillText(p.label, 2, line);
       for (const it of heads[i].items) {
         const at = line + it.row * px * 1.32;
@@ -262,7 +264,19 @@ export class Chart<M extends { t: number }> {
         font(700, 1.08);
         const w = c.measureText(text).width;
         const tx = x + 9 + w < x1 ? x + 9 : Math.max(x0 + 4, x - 9 - w);
-        const ty = Math.min(b - px * 0.7, Math.max(a + px * 0.6, yy - px * 0.95));
+        // beside the point, and where it has to stand over the line itself, clear of all of the line that is behind it
+        let ty = yy - px * 0.95;
+        if (tx < x) {
+          let [up, down] = [yy, yy];
+          for (const m of inView) {
+            if (m.t > at.t || X(m.t) < tx - 4) continue;
+            const o = Y(l.value(m));
+            up = Math.min(up, o);
+            down = Math.max(down, o);
+          }
+          ty = up - px * 1.1 > a + px * 0.6 ? up - px * 1.1 : down + px * 1.1;
+        }
+        ty = Math.min(b - px * 0.7, Math.max(a + px * 0.6, ty));
         c.textAlign = 'left';
         c.textBaseline = 'middle';
         c.lineWidth = 4;

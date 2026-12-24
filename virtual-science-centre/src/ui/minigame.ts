@@ -122,7 +122,9 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   /** Slide the 3D view so the exhibit sits in the part of the screen between the top line and the dock. */
   function frameScene(): void {
     if (phase !== 'play' || sim?.foot) {
-      game.setViewShift(0, 0);
+      const m = phase === 'play' ? sim?.foot?.middle?.() : null;
+      if (m) game.setViewShift(root.clientWidth / 2 - m.x, root.clientHeight / 2 - m.y, m.zoom);
+      else game.setViewShift(0, 0);
       return;
     }
     const H = root.clientHeight;

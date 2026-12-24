@@ -55,6 +55,8 @@ export class Player {
   frozen = false;
   /** true while something else carries the player (a lift, a vehicle): the controller leaves the position alone */
   kinematic = false;
+  /** the camera passes through walls: for the moments beside a parked helicopter or balloon, whose own shell would push it inside */
+  freeCamera = false;
   /** a seat on something that moves (a ride): the character sits there and follows it, tilt included */
   seat: THREE.Object3D | null = null;
   /** both arms in the air, as on a ride's drop */
@@ -458,7 +460,7 @@ export class Player {
     this.ray.origin.copy(head);
     this.ray.direction.copy(dir);
     const hit = this.bvh.raycastFirst(this.ray, THREE.DoubleSide);
-    let free = hit && hit.distance < this.camDist + 0.3 ? Math.max(0.6, hit.distance - 0.3) : this.camDist;
+    let free = !this.freeCamera && hit && hit.distance < this.camDist + 0.3 ? Math.max(0.6, hit.distance - 0.3) : this.camDist;
     if (this.cameraLimit) free = Math.max(0.6, Math.min(free, this.cameraLimit(head, dir, free)));
     if (!this.swim && !aloft && low < 0) free = Math.min(free, (LOOK_HEIGHT - CAMERA_CLEAR) / -Math.sin(low));
     this.boom = free < this.boom ? free : this.boom + (free - this.boom) * damp(4, dt);

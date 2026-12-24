@@ -252,6 +252,8 @@ export interface Host {
     readonly position: THREE.Vector3;
     facing: number;
     kinematic: boolean;
+    /** the camera passes through walls (see Player.freeCamera) */
+    freeCamera: boolean;
     /**
      * Seat the student on something that moves (a ride): while set, their character sits at this object's
      * origin, facing its +z, and follows its position and tilt. The origin is the floor under the seat: the

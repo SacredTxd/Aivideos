@@ -1279,12 +1279,13 @@ export class Game {
       this.events.emit('prompt', best ? { id: best.id, kind: best.kind, text: best.prompt, station: s && { number: s.number, title: s.title, done: !!this.d.store.data.stamps[s.id], closed: !this.clock.open(s.hours) } } : null);
     }
 
-    // a game with the student's own character in its picture has the scene to itself: no rings shine through it
+    // a game with the student's own character in its picture, or one that carries them off, has the scene to itself: no rings shine through it
+    const alone = me || (this.mini?.phase === 'play' && this.mini.sim.foot?.carried);
     const eye = this.camera.position;
     this.rings.update(this.time, this.reducedMotion, (i) => {
       const s = this.stations[i];
       const [x, , z] = s.position;
-      return { distance: me || !this.shown(s.hall) ? Infinity : Math.hypot(x - pos.x, z - pos.z), eye: Math.hypot(x - eye.x, z - eye.z) };
+      return { distance: alone || !this.shown(s.hall) ? Infinity : Math.hypot(x - pos.x, z - pos.z), eye: Math.hypot(x - eye.x, z - eye.z) };
     });
     hall.update(dt, this.time, { camera: this.camera, player: pos, fixed: this.player.inShot });
     const g = hall.gauge();

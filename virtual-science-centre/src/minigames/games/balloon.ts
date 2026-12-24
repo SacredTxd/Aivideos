@@ -10,7 +10,7 @@ import { BASKET } from '../../world/sky/balloon';
 import { AREA, BALLOON } from '../../world/sky/layout';
 import { h } from '../../ui/dom';
 import { Chart, timeEnd } from '../flight/chart';
-import { gameOver, Gauge, INK, Keys, lookBack, metres, paperArrow, velocity, type Key } from '../flight/deck';
+import { gameOver, Gauge, INK, Keys, lookBack, metres, paperArrow, roomBeside, velocity, type Key } from '../flight/deck';
 import { FETCHED, floorBelow, placeOf, wallAhead, type Place } from '../flight/ground';
 import { buildKites, buildSpill } from '../flight/kites';
 import type { MiniFactory, MiniHud } from '../types';
@@ -223,6 +223,8 @@ export const create: MiniFactory = (ctx) => {
     balloon.object.rotation.set(Math.sin(clock * 0.6) * 0.012 * calm * (model.onGround ? 0 : 1), 0, Math.sin(clock * 0.47) * 0.012 * calm * (model.onGround ? 0 : 1));
     balloon.object.updateMatrixWorld();
     rig.height = model.h;
+    // near the parked balloon and the ground its own basket would push the camera in; over the museum the roofs count
+    player.freeCamera = near && model.h < 12;
     balloon.flame = model.burning && !model.cut;
     balloon.pull = { lever: hold.burn ? 1 : 0, cord: hold.vent ? 1 : 0 };
     player.flight = { pose: 'stand', left: hold.burn ? 1 : 0, right: hold.vent ? 1 : 0 };
@@ -306,7 +308,8 @@ export const create: MiniFactory = (ctx) => {
     if (!on) return;
     const m = model.now;
     const [c, s] = [Math.cos(player.camYaw), Math.sin(player.camYaw)];
-    at.set(start0.x + model.x - c * 1.9, model.h + 1.95, start0.z + model.z + s * 1.9);
+    const aside = innerWidth < 600 ? 1.45 : 1.9;
+    at.set(start0.x + model.x - c * aside, model.h + 1.95, start0.z + model.z + s * aside);
     lift.set(at, UP, (m.up * SCALE) / THICK);
     // the two weights one under the other: together they are the total weight
     hot.set(at, DOWN, (m.air * SCALE) / THICK);
@@ -403,7 +406,7 @@ export const create: MiniFactory = (ctx) => {
       samples,
       bands: [],
       at: samples.reduce((a, b) => (b.v > a.v ? b : a)).t,
-      whole: 'Show the whole flight',
+      whole: 'Whole flight',
       moment: (t) => momentAt(samples, t),
       figure: drawBalloon,
       rows: (m) => [
@@ -443,7 +446,8 @@ export const create: MiniFactory = (ctx) => {
     c.roundRect(0, 0, w, hh, 10);
     c.fill();
     const s = hh / 200;
-    const cx = w * 0.42;
+    const small = w < 240;
+    const cx = w * (small ? 0.36 : 0.42);
     const cy = hh * 0.44;
     // the envelope, redder inside the hotter it is
     const r = 46 * s;
@@ -495,15 +499,24 @@ export const create: MiniFactory = (ctx) => {
     };
     const tx = cx + r + 8 * s;
     name('upthrust', cx + 14, Math.max(10, cy - m.up * per + 8));
-    name('weight of', tx, cy + m.air * per * 0.45);
-    name('the hot air', tx, cy + m.air * per * 0.45 + 15);
-    name('weight of the balloon', cx + 14, cy + (m.air + LOAD_WEIGHT) * per);
+    if (!small) name('weight of', tx, cy + m.air * per * 0.45);
+    name(small ? 'hot air' : 'the hot air', tx, cy + m.air * per * 0.45 + 15);
+    name(small ? 'balloon' : 'weight of the balloon', cx + 14, cy + (m.air + LOAD_WEIGHT) * per);
+  }
+
+  /** The basket hangs in the middle of what is free: between the two scales on an upright phone, else between them and the graph. */
+  function middle(): ReturnType<typeof roomBeside> {
+    if (stage !== 'flight') return null;
+    const upright = innerWidth <= 820 && innerHeight > 480;
+    const m = roomBeside(card, upright ? [] : [gauge.el, heat.el], foot, 0.6, 0.66);
+    // a little to the right and down: the arrows with their names stand on the left, the chip for the kites above
+    return m && { ...m, x: m.x + (upright ? 24 : 0), y: m.y + (upright || innerHeight > 480 ? 0 : 12) };
   }
 
   const beside = { x: BALLOON.x - 3.4, z: BALLOON.z + 5.2 };
   return {
     shot: { position: new THREE.Vector3(BALLOON.x - 7.5, 2.6, BALLOON.z + 13), target: new THREE.Vector3(BALLOON.x - 0.6, 3.4, BALLOON.z), fov: 50 },
-    foot: { from: { x: BALLOON.x, z: BALLOON.z, yaw: 0 }, at: () => {}, carried: true },
+    foot: { from: { x: BALLOON.x, z: BALLOON.z, yaw: 0 }, at: () => {}, carried: true, middle },
     start() {
       started = true;
     },
@@ -529,6 +542,7 @@ export const create: MiniFactory = (ctx) => {
         balloon.rope = AIR.rope;
         player.kinematic = true;
         player.seat = seat;
+        player.freeCamera = true;
         hands.start();
         keys.start();
         player.camYaw = 0.95;
@@ -556,6 +570,7 @@ export const create: MiniFactory = (ctx) => {
     hud: (): MiniHud => {
       const m = model.now;
       const show = stage === 'flight' && !paused && begun;
+      const small = innerWidth < 600 || innerHeight < 480;
       const tag = (id: string, y: number, text: string, sub: string) => ({ id, position: at.clone().setY(y), text, sub });
       return {
         timeLeft: null,
@@ -566,8 +581,8 @@ export const create: MiniFactory = (ctx) => {
         controls: [],
         labels: !show ? [] : [
           tag('fl-lift', at.y + m.up * SCALE + 0.12, 'Upthrust', tens(m.up)),
-          tag('fl-hot', at.y - m.air * SCALE * 0.55, 'Weight of hot air', tens(m.air)),
-          tag('fl-own', at.y - (m.air + LOAD_WEIGHT) * SCALE - 0.62, 'Weight of balloon', tens(LOAD_WEIGHT)),
+          tag('fl-hot', at.y - m.air * SCALE * 0.55, small ? 'Hot air' : 'Weight of hot air', tens(m.air)),
+          tag('fl-own', at.y - (m.air + LOAD_WEIGHT) * SCALE - 0.62, small ? 'Balloon' : 'Weight of balloon', tens(LOAD_WEIGHT)),
           ...(model.rope === null ? KITES.filter((k) => !reached.has(k.id)).map((k) => ({ id: `kite-${k.id}`, position: new THREE.Vector3(start0.x + k.x, k.h + 12, start0.z + k.z), text: k.name.replace(/^./, (c) => c.toUpperCase()), sub: metres(k.h) })) : []),
         ],
         flash,
@@ -601,6 +616,7 @@ export const create: MiniFactory = (ctx) => {
       player.seat = null;
       player.flight = null;
       player.kinematic = false;
+      player.freeCamera = false;
       player.camDist = 5.4;
       player.teleport(beside.x, beside.z, Math.PI);
       if (landing && landing.place !== 'field') host.note('Back on the field', FETCHED[landing.place]);

@@ -61,8 +61,10 @@ export interface MiniGameSim {
    * camera follows, instead of standing still at `shot`. The game puts them down at `from` when the clock starts and
    * tells `at` where they are, every frame before update(). `carried`: the game moves the student itself (a helicopter,
    * a balloon) with `player.kinematic`: the camera follows as always, but there is no walking and no jump button.
+   * `middle`: where on the window the student should stand, in CSS pixels, when a card of the game's own covers a part of the
+   * picture (see roomBeside in flight/deck.ts); null for the middle of the window. A zoom under 1 shows more round them.
    */
-  readonly foot?: { from: { x: number; z: number; yaw: number }; at(position: THREE.Vector3): void; carried?: boolean };
+  readonly foot?: { from: { x: number; z: number; yaw: number }; at(position: THREE.Vector3): void; carried?: boolean; middle?(): { x: number; y: number; zoom?: number } | null };
   /** the student does a station in the middle of the game (see Host.aside), and comes back: let go of the pointer, take it up again */
   pause?(on: boolean): void;
   /** put the world back exactly as the station left it */

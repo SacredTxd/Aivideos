@@ -13,7 +13,7 @@ import { buildDiverKit, spreadOf } from '../../world/sky/diver';
 import { AREA, JUMP, TARGET } from '../../world/sky/layout';
 import { h } from '../../ui/dom';
 import { Chart, timeEnd } from '../flight/chart';
-import { gameOver, Gauge, INK, Keys, lookBack, metres, newtons, paperArrow, speed, type Key } from '../flight/deck';
+import { gameOver, Gauge, INK, Keys, lookBack, metres, newtons, paperArrow, roomBeside, speed, type Key } from '../flight/deck';
 import { FETCHED, floorBelow, placeOf, wallAhead, type Place } from '../flight/ground';
 import type { MiniFactory, MiniHud } from '../types';
 import {
@@ -129,6 +129,7 @@ export const create: MiniFactory = (ctx) => {
     body.position.setFromMatrixPosition(heli.seat.matrixWorld);
     at.x = body.position.x;
     at.z = body.position.z;
+    player.freeCamera = false;
     enter('fall');
   }
   const mayOpen = (): boolean => stage === 'fall' && !model.openedAt && model.t > 2.5;
@@ -467,8 +468,8 @@ export const create: MiniFactory = (ctx) => {
       samples: model.samples,
       bands: marks.map((p) => ({ label: p.phase, from: p.from, to: p.to })),
       at: marks[0].to / 2,
-      close: last > opened + 24 ? { from: 0, to: Math.ceil((opened + 12) / 5) * 5, label: `Look closer: 0 to ${Math.ceil((opened + 12) / 5) * 5} s` } : undefined,
-      whole: 'Show the whole dive',
+      close: last > opened + 24 ? { from: 0, to: Math.ceil((opened + 12) / 5) * 5, label: 'Look closer' } : undefined,
+      whole: 'Whole dive',
       moment: (t) => model.at(t),
       figure: drawDiver,
       rows: (m) => [
@@ -588,7 +589,7 @@ export const create: MiniFactory = (ctx) => {
 
   return {
     shot: { position: new THREE.Vector3(129.4, 2.7, -39.8), target, fov: 46 },
-    foot: { from: { x: 133.36, z: -48.2, yaw: 0 }, at: () => {}, carried: true },
+    foot: { from: { x: 133.36, z: -48.2, yaw: 0 }, at: () => {}, carried: true, middle: () => (stage === 'fall' ? roomBeside(card, [gauge.el], foot) : null) },
     start() {
       started = true;
     },
@@ -627,6 +628,7 @@ export const create: MiniFactory = (ctx) => {
         player.camYaw = -0.55;
         player.camPitch = 0.3;
         player.camDist = 7;
+        player.freeCamera = true;
         lost.x = player.camYaw;
         lost.y = player.camPitch;
         enter('board');
@@ -699,6 +701,7 @@ export const create: MiniFactory = (ctx) => {
       player.seat = null;
       player.flight = null;
       player.kinematic = false;
+      player.freeCamera = false;
       player.camDist = 5.4;
       // they stand where they came down, if that is on the field; from anywhere else they are brought back
       if (landing?.place === 'field' && model.h < 0.4) player.teleport(clamp(at.x, AREA.minX + 1.5, AREA.maxX - 1.5), clamp(at.z, AREA.minZ + 1.5, AREA.maxZ - 1.5), at.heading);
