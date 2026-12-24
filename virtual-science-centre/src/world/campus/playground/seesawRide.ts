@@ -3,6 +3,7 @@
 // nothing extra the rest of the time. The weight printed on the bags comes from the station data.
 import * as THREE from 'three';
 import { merge, place as put, roundedBox, tint } from '../../../core/geo';
+import { fitText } from '../../../core/lettering';
 import { clamp, rng } from '../../../core/math';
 import { canvasTex } from '../../../core/textures';
 import type { SeesawRide, SeesawRig } from '../../../core/types';
@@ -99,7 +100,7 @@ function bagTexture(): THREE.CanvasTexture {
     c.textAlign = 'left';
     c.textBaseline = 'middle';
     c.font = `800 84px ${FONT}`;
-    c.fillText(`${weight(SEESAW_RIDE.bagKg)} N`, W * 0.13, 66, W * 0.4);
+    fitText(c, `${weight(SEESAW_RIDE.bagKg)} N`, W * 0.13, 66, W * 0.4);
   });
 }
 

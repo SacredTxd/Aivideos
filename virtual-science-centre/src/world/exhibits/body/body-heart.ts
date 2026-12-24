@@ -6,6 +6,7 @@
 // Built around its own origin: the visitor stands on the +z side.
 import * as THREE from 'three';
 import { boxCollider } from '../../../core/geo';
+import { fitText } from '../../../core/lettering';
 import type { Exhibit } from '../../../core/types';
 import type { Place, Pump } from '../../../stations/sims/body/body-heart.model';
 import { HEARTPUMP } from '../../../stations/data/body/body-heart';
@@ -222,7 +223,7 @@ export function build(kit: ExhibitKit): Exhibit<HeartRig> {
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.font = `800 ${h * 0.34}px ${FONT}`;
-      c.fillText(title, w / 2, h * 0.3, w * 0.94);
+      fitText(c, title, w / 2, h * 0.3, w * 0.94);
       c.font = `600 ${h * 0.2}px ${BODY}`;
       c.fillStyle = '#ffd9e2';
       c.fillText(sub, w / 2, h * 0.74);

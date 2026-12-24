@@ -5,6 +5,7 @@
 // Built around its own origin: the visitor stands on the +z side.
 import * as THREE from 'three';
 import { boxCollider } from '../../../core/geo';
+import { fitText } from '../../../core/lettering';
 import { rng } from '../../../core/math';
 import type { Exhibit } from '../../../core/types';
 import { FOODS, type Food } from '../../../stations/sims/body/body-villi.model';
@@ -149,7 +150,7 @@ export function build(kit: ExhibitKit): Exhibit<VilliRig> {
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.font = `800 ${H * 0.62}px ${FONT}`;
-      c.fillText(text, W / 2, H * 0.54, W * 0.92);
+      fitText(c, text, W / 2, H * 0.54, W * 0.92);
     });
   name(SHELF.jug, 0.36, 'Digested food');
   name(SHELF.mat, 0.26, 'Villi');

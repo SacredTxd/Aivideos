@@ -251,7 +251,7 @@ export function build(kit: ExhibitKit): Exhibit<SkipperRig> {
     c.fillRect(12, top, w, 70);
     c.strokeStyle = 'rgba(60,45,25,0.5)';
     c.lineWidth = 3;
-    for (let x = 12; x < 12 + w; x += 62) c.strokeRect(x, top, 62, 70);
+    for (let x = 12; x < 12 + w; x += w / 8) c.strokeRect(x, top, w / 8, 70);
     c.fillStyle = '#d9636a';
     c.fillRect(12, top + 70, w, PH - 12 - top - 70);
     text(c, 'air', 28, 44, 40, 90, S.ink, { weight: 700 });

@@ -225,6 +225,16 @@ export function carve(): Carved {
     sheets.push(a[0], y0 + ya, a[2], c[0], y0 + yc, c[2], c[0], y1 + yc, c[2], a[0], y0 + ya, a[2], c[0], y1 + yc, c[2], a[0], y1 + ya, a[2]);
   };
 
+  /** does a cell next to this one belong to another organ than the heart? */
+  const besideOther = (b: number, v: number, layer: Layer): boolean => {
+    for (const x of [-STEP, 0, STEP])
+      for (const z of [-STEP, 0, STEP]) {
+        const at = nearest(b + x, v + z, layer, other);
+        if (at.d < 0.3 && !isHeart(at.organ)) return true;
+      }
+    return false;
+  };
+
   /** the floors end at the skin; at the round way out and in the flank they reach through its frame */
   const past = (layer: Layer, b: number, v: number): number => (layer === 0 && v < 50 ? (Math.abs(b) < 3 ? 0.1 : 0) : 0.35);
   for (const layer of [0, 1] as const) {
@@ -241,7 +251,10 @@ export function carve(): Carved {
         const mid = nearest(mb, mv, layer, found);
         const organ = mid.organ;
         const midY = mid.y;
-        const mesh = isHeart(organ) ? heart : flat;
+        // The heart draws in when it beats, and would leave a gap where a vessel joins it: the last of its walls and
+        // floor there stand still as well
+        const seam = isHeart(organ) && besideOther(mb, mv, layer);
+        const meshes = isHeart(organ) ? (seam ? [heart, flat] : [heart]) : [flat];
         const under = layer === 1 && midY < 0.03 && pts.every(([b, v]) => nearest(b, v, 0, other).d < 0.02);
         if (!under) {
           const place = pts.map(([b, v]) => {
@@ -255,7 +268,7 @@ export function carve(): Carved {
             return { p: world(b, y + (layer === 0 ? 0.03 : 0.036), v), c: [floor[0] * k, floor[1] * k, floor[2] * k] as P3 };
           });
           for (let k = 1; k < pts.length - 1; k++) {
-            for (const q of [0, k, k + 1]) mesh.point(place[q].p, [0, 1, 0], place[q].c);
+            for (const mesh of meshes) for (const q of [0, k, k + 1]) mesh.point(place[q].p, [0, 1, 0], place[q].c);
             if (layer === 1) sheets.push(...place[0].p, ...place[k].p, ...place[k + 1].p);
           }
         }
@@ -280,8 +293,8 @@ export function carve(): Carved {
             const base = layer === 0 ? null : crossing || aorta ? -1 : 0;
             const A = wall(P, shape, base === null ? null : base < 0 ? P.y - DECK : 0);
             const B = wall(Q, shape, base === null ? null : base < 0 ? Q.y - DECK : 0);
-            const target = isHeart(organ) ? heart : still;
-            if (!(aorta && layer === 0)) for (let m = 0; m < A.length - 1; m++) target.quad([A[m].p, A[m + 1].p, B[m + 1].p, B[m].p], [A[m].n, A[m + 1].n, B[m + 1].n, B[m].n], [A[m].c, A[m + 1].c, B[m + 1].c, B[m].c]);
+            const targets = isHeart(organ) ? (seam ? [heart, still] : [heart]) : [still];
+            if (!(aorta && layer === 0)) for (const target of targets) for (let m = 0; m < A.length - 1; m++) target.quad([A[m].p, A[m + 1].p, B[m + 1].p, B[m].p], [A[m].n, A[m + 1].n, B[m + 1].n, B[m].n], [A[m].c, A[m + 1].c, B[m + 1].c, B[m].c]);
             sheet(P, Q, SHEET, -0.1, layer === 0 && crossing ? 2.7 : layer === 0 && cv < 52 ? MOUTH_HIGH : WALL_HIGH);
             // the raised base, seen and felt from the ground
             if (layer === 1 && !crossing) {
