@@ -24,7 +24,7 @@ export function buildNightLights(pools: Pool[], calm: boolean): { mesh: THREE.Me
   const R = rng(808);
   for (let i = 0; i < 90; i++) {
     // over the grass by the wood, round the hill's foot and behind the tents, away from the fire
-    const [x, z] = i < 34 ? [42 + R() * 68, 98.5 + R() * 5] : i < 66 ? [80 + R() * 31, 67 + R() * 36] : [41 + R() * 18, 69 + R() * 30];
+    const [x, z] = i < 34 ? [42 + R() * 68, 114.5 + R() * 5] : i < 66 ? [80 + R() * 31, 83 + R() * 36] : [41 + R() * 18, 85 + R() * 30];
     at.push(x, groundAt(x, z) + 0.35 + R() * 1.3, z);
     size.push(0.11, 2, R());
     const v = 1.5 + R() * 0.8;

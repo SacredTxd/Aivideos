@@ -5,7 +5,7 @@
 // quay. The boardwalk leaves the arrival deck to the west, turns north round a mud bank, passes a bay with the
 // food web board and one with the mudskipper bench, crosses a creek, beside a bay with the salt bench, to the
 // shelter half way, goes on north between a bay among the prop roots and one with the breathing roots, and ends
-// at the lookout over the open sea. Every deck is level with the land, so nothing is climbed.
+// at the lookout over the open sea. Before the turn to the lookout a footbridge leads back east to the Body hall. Every deck is level with the land, so nothing is climbed.
 // The shelter's west side is a hide: from its slot the student looks out over a mud bank, where the spotting game is played.
 import type { Anchor, Area } from '../../core/types';
 import { LAYOUT } from '../campus/layout';
@@ -61,6 +61,8 @@ export const DECKS = {
   bayRoots: { minX: -98.5, maxX: -94, minZ: -76, maxZ: -70 },
   /** a bay on its west side: the breathing roots */
   bayAir: { minX: -106, maxX: -101.5, minZ: -76, maxZ: -70 },
+  /** a footbridge east from there to the quay and the Body hall's garden: a short way back */
+  bridge: { ...LAYOUT.shortcuts.bridge, maxX: -56.8 },
   /** …west to the lookout */
   walk5: { minX: -108, maxX: -101.5, minZ: -83, maxZ: -80 },
   /** the lookout at the seaward end */

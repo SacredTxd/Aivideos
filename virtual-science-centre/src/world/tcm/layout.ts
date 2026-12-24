@@ -38,7 +38,7 @@ export const HALL = {
 /** The paved court in front of the porch. */
 export const COURT: Area = { minX: HALL.porch - 0.5, maxX: AREA.maxX, minZ: AREA.minZ, maxZ: AREA.maxZ };
 
-/** The gate in the herb garden's south fence that opens onto the court: from x to x. */
+/** The way from the herb garden's south side on to the court: from x to x. */
 export const GARDEN_GATE = { from: -19.6, to: -17.9 } as const;
 
 /** just inside the court, at the end of the path */
@@ -55,12 +55,12 @@ export const ANCHORS: Record<string, Anchor> = {
   'tcm-acupuncture': { x: -31.4, y: 0, z: 32.0, yaw: Math.PI },
   // 3, the counter in front of the wall of drawers, at the front of the hall
   'tcm-herbs': { x: -28.1, y: 0, z: 26.6, yaw: 0, ring: [0, 2] },
-  // 4, out in the court, by the hedge
+  // 4, out in the court, on its south side
   'tcm-baduanjin': { x: -14.7, y: 0, z: 32.9, yaw: Math.PI },
   // 5, the pulse table against the south wall, beside the physician. Its ring lies close to it, and the herb
   // counter's ring across the room close to the counter, so that the two are 2.4 m apart
   'tcm-pulse': { x: -28.35, y: 0, z: 32.36, yaw: Math.PI, ring: [0, 1.36] },
-  // 6, the moxa bench, out in the court because of its smoke, with its back to the garden's fence
+  // 6, the moxa bench, out in the court because of its smoke, with its back to the garden
   'tcm-moxibustion': { x: -21.6, y: 0, z: 25.35, yaw: 0, ring: [0, 1.3] },
 };
 

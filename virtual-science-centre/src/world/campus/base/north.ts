@@ -1,12 +1,12 @@
-// The way north: the concourse behind the entrance building, the avenue to the fun fair, the gateway of every
-// part that opens onto them, and the hedges, lamps and signposts along the way. (The two paths from the
-// promenade and the openings in the campus hedge are with the rest of the campus's paving and hedges.)
+// The way north: the concourse, the avenue to the fun fair, the gateway of every part that opens onto them, and the
+// low flowers, lamps and signposts along the way. (The two paths from the promenade are with the rest of the campus's
+// paving.)
 import * as THREE from 'three';
-import { boxCollider, cylinderCollider, place } from '../../../core/geo';
+import { cylinderCollider, place } from '../../../core/geo';
 import { LAYOUT } from '../layout';
 import { bench, bin, lamp, signpost } from './furniture';
 import type { Kit } from './kit';
-import { flowerTree, hedge } from './plants';
+import { drift, flowerTree } from './plants';
 import { HALL_COLOURS, signQuad, type Patch } from './signs';
 
 const L = LAYOUT;
@@ -22,7 +22,7 @@ type Part = (typeof NORTH_PARTS)[number];
 /** How wide the way through a part's opening is: the opening itself, or the avenue where that is narrower. */
 const clear = (g: Part): number => (g.from === 'avenue' ? Math.min(g.gap, A.maxX - A.minX) : g.gap);
 
-/** A gateway: two posts and a beam in the part's colour with its name on both faces. It stands in the thickness of the part's own wall. */
+/** A gateway: two posts and a beam in the part's colour with its name on both faces. It stands on the edge of the part's own ground. */
 function gateway(k: Kit, g: Part, band: Patch): void {
   const colour = new THREE.Color(HALL_COLOURS[g.id].main).getHex();
   const side = g.side as 'n' | 's' | 'e' | 'w';
@@ -41,7 +41,7 @@ function gateway(k: Kit, g: Part, band: Patch): void {
   }
   k.paint.box(half * 2 + 0.9, 0.74, 0.2, g.x, 3.72, g.z, colour, alongX ? 0 : Math.PI / 2);
   for (const s of [-1, 1]) signQuad(k.signs, band, half * 2 + 0.5, 0.6, g.x + ox * 0.105 * s, 3.72, g.z + oz * 0.105 * s, out + (s < 0 ? Math.PI : 0));
-  // a threshold in the part's colour carries the paving through the wall's thickness
+  // a threshold in the part's colour carries the paving on to the part's own ground
   const t = new THREE.PlaneGeometry(alongX ? half * 2 : 0.75, alongX ? 0.75 : half * 2);
   t.rotateX(-Math.PI / 2);
   k.slabs.add(place(t, g.x + ox * 0.03, 0.022, g.z + oz * 0.03), new THREE.Color(colour).lerp(new THREE.Color(0xffffff), 0.35));
@@ -56,7 +56,7 @@ export function buildNorth(k: Kit, labels: Record<string, Patch>, bands: Record<
   const kerbX = (x0: number, x1: number, z: number) => k.stone.box(x1 - x0, 0.06, 0.14, (x0 + x1) / 2, 0.03, z, KERB);
   const kerbZ = (z0: number, z1: number, x: number) => k.stone.box(0.14, 0.06, z1 - z0, x, 0.03, (z0 + z1) / 2, KERB);
 
-  /* ---- paving: the concourse in the forecourt's slabs with a darker border, the avenue in the paths' pavers ---- */
+  /* ---- paving: the concourse in the square's slabs with a darker border, the avenue in the paths' pavers ---- */
   flat(k.slabs, C.minX, C.maxX, C.minZ, C.maxZ, 0.015, 0xffffff);
   for (const z of [C.minZ, C.maxZ - 0.5]) flat(k.slabs, C.minX, C.maxX, z, z + 0.5, 0.021, BORDER);
   flat(k.pavers, A.minX, A.maxX, A.minZ, A.maxZ, 0.015, 0xffffff);
@@ -64,7 +64,7 @@ export function buildNorth(k: Kit, labels: Record<string, Patch>, bands: Record<
 
   /* ---- openings along the concourse's two long sides, as [from, to] along x ---- */
   const north: [number, number][] = [...NORTH_PARTS.filter((g) => g.from === 'concourse' && g.side === 's').map((g): [number, number] => [g.x - g.gap / 2 - 0.5, g.x + g.gap / 2 + 0.5]), [A.minX - 0.6, A.maxX + 0.6]];
-  const south: [number, number][] = L.north.paths.map((r) => [r.minX, r.maxX]);
+  const south: [number, number][] = [...L.north.paths, L.northWalk].map((r) => [r.minX, r.maxX]);
   /** the stretches of a side that are left between its openings */
   const runs = (from: number, to: number, gaps: [number, number][]): [number, number][] => {
     const out: [number, number][] = [];
@@ -77,34 +77,27 @@ export function buildNorth(k: Kit, labels: Record<string, Patch>, bands: Record<
     return out;
   };
 
-  /* ---- kerbs and hedges: a clipped hedge stands on every closed edge, in the thickness of the unseen wall behind it ---- */
+  /* ---- kerbs, and a drift of low flowers along the lawns: the student may step off the paving anywhere ---- */
   for (const [a, b] of runs(C.minX, C.maxX, south)) kerbX(a, b, C.maxZ);
-  for (const [a, b] of runs(C.minX, C.maxX, north)) hedge(k, a, C.minZ - 0.35, b, C.minZ - 0.35, 1.3, 0.7, false, true);
+  for (const [a, b] of runs(C.minX, C.maxX, north)) drift(k, a + 0.4, C.minZ - 0.7, b - 0.4, C.minZ - 0.7);
   // along the dock and the hangar
   const B = L.bounds;
-  hedge(k, C.minX + 0.4, C.maxZ + 0.5, B.minX - 1.4, C.maxZ + 0.5, 1.3, 0.7, false, true);
-  hedge(k, B.maxX + 1.4, C.maxZ + 0.5, C.maxX, C.maxZ + 0.5, 1.3, 0.7, false, true);
+  drift(k, C.minX + 0.6, C.maxZ + 0.7, B.minX - 0.6, C.maxZ + 0.7);
+  drift(k, B.maxX + 0.6, C.maxZ + 0.7, C.maxX - 0.8, C.maxZ + 0.7);
   for (const x of [A.minX, A.maxX]) {
     const s = x === A.minX ? -1 : 1;
     kerbZ(A.minZ, C.minZ - 0.7, x);
-    hedge(k, x + s * 0.5, A.minZ + 0.4, x + s * 0.5, C.minZ - 0.75, 1.3, 0.9, false, true);
+    drift(k, x + s * 0.7, A.minZ + 1.2, x + s * 0.7, C.minZ - 1.2);
   }
 
-  /* ---- walls of the campus's own, where no part closes the edge ---- */
-  const wall = (x: number, z: number, w: number, d: number) => k.colliders.push(boxCollider(x, 2, z, w, 4, d));
-  // the east end of the concourse
-  wall(C.maxX + 0.5, (C.minZ + C.maxZ) / 2, 1, C.maxZ - C.minZ + 3);
+  /* ---- a stone wall where the concourse ends at the edge of the grounds in the east ---- */
   k.stone.box(0.5, 1.1, C.maxZ - C.minZ + 0.7, C.maxX + 0.25, 0.55, (C.minZ + C.maxZ) / 2, 0xcbc6ba);
-  // the head of the avenue: the fun fair's opening is wider than the avenue, so the corners either side are plugged
-  for (const x of [A.minX - 0.75, A.maxX + 0.75]) wall(x, A.minZ + 1, 1.5, 2.4);
-  // the outer sides of the two lawns behind the hedge, between the campus and the concourse (the dock and the hangar wall them too)
-  for (const s of [-1, 1]) wall(s * (B.maxX + 0.7), (C.maxZ + B.minZ) / 2 - 0.5, 1, B.minZ - C.maxZ + 1);
 
   /* ---- gateways ---- */
   for (const g of NORTH_PARTS) gateway(k, g, bands[g.id]);
 
   /* ---- lamps: along the south side of the concourse leaning over it, and down the avenue on alternate sides ---- */
-  for (const x of [-49, -31, -9, 9, 31, 50, 70, 90, 108]) lamp(k, x, C.maxZ + 0.28, Math.PI);
+  for (const x of [-49, -31, -9.6, 9.6, 31, 50, 70, 90, 108]) lamp(k, x, C.maxZ + 0.28, Math.PI);
   [-54, -70, -86, -101].forEach((z, i) => lamp(k, i % 2 ? A.maxX - 0.3 : A.minX + 0.3, z, i % 2 ? -Math.PI / 2 : Math.PI / 2));
 
   /* ---- somewhere to sit, facing the concourse from its north side, and small trees on the two lawns ---- */

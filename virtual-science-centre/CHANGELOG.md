@@ -1,5 +1,14 @@
 # Changelog
 
+## Next version
+
+- One numbering for the sixteen places, kept in `src/world/campus/order.ts`: the Arrival plaza is 1 and the main building 2. The map, the plans on the boards and the banners in the main building all take their numbers from it.
+- The main building stands straight ahead of the tram stop, at the end of an avenue of flags. Its back doors open on a court and a walk to the campus; where it used to stand, a broad walk leads north from the centre square to the concourse. The hotel and the camp lie beside the plaza as before.
+- The whole museum can be walked: the unseen walls and hedges between the parts are gone, and so are the closed lawns, the bank round the launch pad and the field under the roller coaster. Only the outer edge is closed, with a hedge, a fence, a rail or the water to show it (`src/world/edges.ts`, `src/world/campus/base/rim.ts`).
+- Three short ways between neighbours: a tunnel from the plaza's side into the launch pad, a side door in the hangar, and a footbridge from the mangrove boardwalk to the Body hall. The low fences that are left at the rides can be jumped over.
+- The map of the whole museum is larger, with a number on every part and the names beside it as a list to choose from.
+- The names that float over places and stations are left out while a building or a wall stands in front of them (`shutOff` in `src/world/sight.ts`).
+
 ## Version 3 (3.0.0, 24 December 2026)
 
 - Jumping: the space bar always jumps. It used to press the last button clicked (the map, the menu) again instead.

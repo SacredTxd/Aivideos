@@ -1,4 +1,4 @@
-// The class leaderboard screen on the forecourt: a free-standing display with a ranking picture.
+// The class leaderboard screen on the centre square: a free-standing display with a ranking picture.
 // The picture is generic (a podium, bars and stars). It shows no names and no real scores: those are in the
 // leaderboard panel, which opens when the player uses the screen.
 import { boxCollider } from '../../../core/geo';

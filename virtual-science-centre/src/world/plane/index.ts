@@ -19,11 +19,11 @@ import * as THREE from 'three';
 import type { Atmosphere, Quality, ViewInfo, Zone } from '../../core/types';
 import { merge } from '../../core/geo';
 import { Batch } from '../campus/base/kit';
-import { addBatches, boundary, makeBatches, placeExhibits, Plates, type Batches, type HallCtx } from '../hall';
+import { addBatches, makeBatches, placeExhibits, Plates, type Batches, type HallCtx } from '../hall';
 import { buildBays, buildCabin } from './cabin';
 import { buildHangar } from './hangar';
 import { buildJetExterior } from './jet';
-import { ANCHORS, AREA, CABIN_FLOOR, ENGINEER, ENTRANCE, GATE, HANGAR, JET } from './layout';
+import { ANCHORS, AREA, CABIN_FLOOR, ENGINEER, ENTRANCE, HANGAR, JET } from './layout';
 
 /** Is the exhibit now being built (the batch has been moved to its anchor) up in the cabin? */
 const aboard = (xf: THREE.Matrix4 | null): boolean => !!xf && xf.elements[13] > 1;
@@ -77,7 +77,7 @@ export function buildPlaneHall(h: HallCtx): Zone {
   object.add(shell, interior);
   interior.add(indoor);
   indoor.add(bays);
-  const colliders: THREE.BufferGeometry[] = [...boundary(A, [{ side: 'w', from: GATE.from, to: GATE.to }])];
+  const colliders: THREE.BufferGeometry[] = [];
   const detail = h.ctx.quality.name !== 'low';
 
   // two materials of the hall's own: the jet's gloss paint, and lamps that glow

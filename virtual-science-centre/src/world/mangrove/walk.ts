@@ -67,13 +67,13 @@ const cut = (free: [number, number][], lo: number, hi: number): [number, number]
     return parts;
   });
 
-/** Every stretch of deck edge with nothing but mud or water beyond it. The arrival deck's east end is the way in and stays open. */
+/** Every stretch of deck edge with nothing but mud or water beyond it. The arrival deck's east end is the way in and stays open, and so does the footbridge's. */
 export function openEdges(): Run[] {
   const rects = Object.entries(DECKS) as [string, Rect][];
   const out: Run[] = [];
   for (const [name, r] of rects) {
     for (const side of ['n', 's', 'e', 'w'] as const) {
-      if (name === 'apron' && side === 'e') continue;
+      if ((name === 'apron' || name === 'bridge') && side === 'e') continue;
       const alongX = side === 'n' || side === 's';
       const at = side === 'n' ? r.minZ : side === 's' ? r.maxZ : side === 'w' ? r.minX : r.maxX;
       let free: [number, number][] = [alongX ? [r.minX, r.maxX] : [r.minZ, r.maxZ]];
@@ -444,6 +444,7 @@ export function buildWalk(b: WalkSets, colliders: THREE.BufferGeometry[], posts:
   deck(far, colliders, D.walk4, 'z');
   deck(far, colliders, D.bayRoots, 'z');
   deck(far, colliders, D.bayAir, 'z');
+  deck(far, colliders, D.bridge, 'x');
   deck(far, colliders, D.walk5, 'x');
   deck(far, colliders, D.lookout, 'z');
   // the works' floor is concrete, on concrete piles

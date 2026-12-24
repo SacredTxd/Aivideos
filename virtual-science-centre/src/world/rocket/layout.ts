@@ -13,7 +13,7 @@ export const AREA: Area = LAYOUT.halls[1].area;
 /** where the path from the campus arrives: the mouth of the tunnel */
 export const ENTRANCE = { x: 0, z: 38.5 };
 
-/** the bank round the bowl */
+/** the bank round the bowl. It is grass like any other: the student can walk up it and along the top, and jump back down over the kerb */
 export const BOWL = {
   /** height of the bank */
   height: 8,
@@ -24,7 +24,7 @@ export const BOWL = {
   /** east, west and south: a low kerb wall at the foot of a grass slope */
   sideKerb: 26.5,
   southKerb: 96,
-  kerbHeight: 1,
+  kerbHeight: 0.55,
   /** how far the slopes run back from the kerb to the top of the bank */
   slopeRun: 6.5,
   /** outer edges */
@@ -32,8 +32,11 @@ export const BOWL = {
   outerZ: 104.9,
 } as const;
 
-/** the tunnel under the north bank, as wide as the gap in the campus hedge */
+/** the tunnel under the north bank */
 export const TUNNEL = { halfWidth: 3.65, height: 4.2, wall: 0.6 } as const;
+
+/** a second, smaller tunnel through the east bank, straight from the way between the arrival plaza and the campus: along z, with its clear height */
+export const SIDE_TUNNEL = { minZ: LAYOUT.shortcuts.pad.minZ, maxZ: LAYOUT.shortcuts.pad.maxZ, height: 3, wall: 0.5 } as const;
 
 /**
  * The blast screen that faces the tunnel. Every straight line through both ends of the tunnel meets it, so

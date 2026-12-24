@@ -9,12 +9,12 @@
 // seat before this file's update runs, so the car that is drawn is kept one step behind the seat: character,
 // car and camera then all show the same instant.
 import * as THREE from 'three';
-import { boxCollider, collisionOnly, place } from '../../core/geo';
+import { boxCollider, collisionOnly, cylinderCollider, place } from '../../core/geo';
 import type { CameraShot, Host, Interactable, ViewInfo } from '../../core/types';
 import { Batch } from '../campus/base/kit';
 import type { Batches, HallCtx } from '../hall';
 import { ramp } from '../rocket/shapes';
-import { FENCE_Z, PLATFORM } from './layout';
+import { FENCE_END, FENCE_Z, PLATFORM } from './layout';
 import { COASTER, CoasterRun, TRACK, trackAt, type TrackPoint } from './rides.model';
 
 export const FAIR = { purple: 0x8c2a98, deep: 0x5a1c66, yellow: 0xf2b824, cream: 0xf1eee4, red: 0xd9412f, teal: 0x1f8f95, dark: 0x30333a, steel: 0x8d949c } as const;
@@ -101,7 +101,8 @@ const round = (cx: number, cy: number, r: number, sides: number): [number, numbe
   Array.from({ length: sides }, (_, i): [number, number] => [cx + r * Math.cos((i / sides) * Math.PI * 2 + 0.3), cy + r * Math.sin((i / sides) * Math.PI * 2 + 0.3)]);
 
 /** The rails, the spine under them, the ties between, and the lattice that carries it all. One draw call with the rest of the shell. */
-function buildTrack(b: Batches): void {
+/** …and returns where the legs of the supports stand. */
+function buildTrack(b: Batches): [number, number][] {
   const L = TRACK.length;
   const n = Math.round(L / 1.25);
   const frames: Frame[] = [];
@@ -167,11 +168,13 @@ function buildTrack(b: Batches): void {
     const flat = Math.hypot(t.tx, t.tz);
     bents.push({ x: t.x, z: t.z, sx: t.tz / flat, sz: -t.tx / flat, top });
   }
+  const legs: [number, number][] = [];
   const leg = (bt: Bent, side: number): [number, number] => [bt.x + bt.sx * side * SPREAD, bt.z + bt.sz * side * SPREAD];
   bents.forEach((bt, i) => {
     if (!bt) return;
     const [lx, lz] = leg(bt, -1);
     const [rx, rz] = leg(bt, 1);
+    legs.push([lx, lz], [rx, rz]);
     for (const [x, z] of [[lx, lz], [rx, rz]]) {
       strut(b, [x, 0, z], [x, bt.top, z], 0.17, FAIR.cream);
       // a footing: only its top and sides are ever seen
@@ -200,24 +203,40 @@ function buildTrack(b: Batches): void {
       if (side === 1 && shared >= 1 && i % 2 === 0) for (let k = 0; k < shared; k++) strut(b, [x0, k * LEVEL + 0.1, z0], [x1, (k + 1) * LEVEL - 0.1, z1], 0.07, FAIR.cream);
     }
   });
+  return legs;
 }
 
-/** A fence of posts and two rails along a straight line, with a wall to match. */
+/** The low stretches of the track are solid; where it is high enough to walk under, only the legs of its supports are. */
+function trackColliders(colliders: THREE.BufferGeometry[], legs: readonly [number, number][]): void {
+  const STEP = 2;
+  const n = Math.round(TRACK.length / STEP);
+  for (let i = 0; i < n; i++) {
+    const [a, c] = [trackAt((i / n) * TRACK.length), trackAt((((i + 1) % n) / n) * TRACK.length)];
+    if (Math.min(a.y, c.y) - 0.56 > 2) continue;
+    const top = Math.max(a.y, c.y) + 0.05;
+    colliders.push(boxCollider((a.x + c.x) / 2, top / 2, (a.z + c.z) / 2, Math.hypot(c.x - a.x, c.z - a.z) + 0.2, top, GAUGE * 2 + 0.3, Math.atan2(-(c.z - a.z), c.x - a.x)));
+  }
+  for (const [x, z] of legs) colliders.push(cylinderCollider(x, z, 0.16, 3));
+}
+
+/** A fence of posts and two rails along a straight line, with a wall to match: knee-high on the ground, where the student can jump over it, and full height round a deck. */
 export function fence(b: Batches, colliders: THREE.BufferGeometry[], a: [number, number], c: [number, number], y = 0, colour: number = FAIR.cream): void {
   const len = Math.hypot(c[0] - a[0], c[1] - a[1]);
   if (len < 0.05) return;
   const n = Math.max(1, Math.round(len / 2));
+  const high = y > 0 ? 1.1 : 0.6;
+  const wall = y > 0 ? 1.8 : high;
   for (let i = 0; i <= n; i++) {
     const x = a[0] + ((c[0] - a[0]) * i) / n;
     const z = a[1] + ((c[1] - a[1]) * i) / n;
-    strut(b, [x, y, z], [x, y + 1.1, z], 0.09, colour);
+    strut(b, [x, y, z], [x, y + high, z], 0.09, colour);
   }
-  for (const hgt of [1.05, 0.55]) strut(b, [a[0], y + hgt, a[1]], [c[0], y + hgt, c[1]], 0.06, colour);
-  colliders.push(boxCollider((a[0] + c[0]) / 2, y + 0.9, (a[1] + c[1]) / 2, len + 0.1, 1.8, 0.16, Math.atan2(-(c[1] - a[1]), c[0] - a[0])));
+  for (const hgt of [high - 0.05, high / 2]) strut(b, [a[0], y + hgt, a[1]], [c[0], y + hgt, c[1]], 0.06, colour);
+  colliders.push(boxCollider((a[0] + c[0]) / 2, y + wall / 2, (a[1] + c[1]) / 2, len + 0.1, wall, 0.16, Math.atan2(-(c[1] - a[1]), c[0] - a[0])));
 }
 
 /** The platform beside the track, its ramp and landing, and the fence that keeps the lawn off the track. */
-function buildPlatform(b: Batches, colliders: THREE.BufferGeometry[], area: { minX: number; maxX: number }): void {
+function buildPlatform(b: Batches, colliders: THREE.BufferGeometry[]): void {
   const P = PLATFORM;
   const w = P.maxX - P.minX;
   const d = P.maxZ - P.minZ;
@@ -257,9 +276,9 @@ function buildPlatform(b: Batches, colliders: THREE.BufferGeometry[], area: { mi
   for (let i = 0; i < strips; i++) b.paint.box(w / strips, 0.06, d + 0.7, P.minX + (i + 0.5) * (w / strips), roof + 0.03, cz, i % 2 ? FAIR.cream : FAIR.purple);
   for (const z of [P.minZ - 0.35, P.maxZ + 0.35]) for (let i = 0; i < strips; i++) b.paint.box(w / strips, 0.3, 0.03, P.minX + (i + 0.5) * (w / strips), roof - 0.12, z, i % 2 ? FAIR.purple : FAIR.cream);
 
-  // the fence between the lawn and the track: along the lawn, round the landing, and on to both edges of the ground
-  fence(b, colliders, [area.minX, FENCE_Z], [P.minX, FENCE_Z]);
-  fence(b, colliders, [P.landingMaxX, FENCE_Z], [area.maxX, FENCE_Z]);
+  // a fence between the lawn and the low stretch of the track, from the landing to where the track climbs. Past its end, and west of the
+  // platform, the lawn runs on under the ride (whose car only ever moves with the student in it)
+  fence(b, colliders, [P.landingMaxX, FENCE_Z], [FENCE_END, FENCE_Z]);
   fence(b, colliders, [P.landingMaxX, P.minZ], [P.landingMaxX, FENCE_Z]);
   fence(b, colliders, [rampLow, P.minZ], [P.landingMaxX, P.minZ]);
   // the landing is paved
@@ -332,9 +351,10 @@ const GROUND_CAMERAS: { until: number; at: [number, number, number] }[] = [
   { until: Infinity, at: [14, 3.2, -123.4] },
 ];
 
-export function buildCoaster(h: HallCtx, shell: Batches, inn: Batches, colliders: THREE.BufferGeometry[], area: { minX: number; maxX: number }): Coaster {
-  buildTrack(shell);
-  buildPlatform(inn, colliders, area);
+export function buildCoaster(h: HallCtx, shell: Batches, inn: Batches, colliders: THREE.BufferGeometry[]): Coaster {
+  const legs = buildTrack(shell);
+  buildPlatform(inn, colliders);
+  trackColliders(colliders, legs);
   const { car, body, bar, seat } = buildCar(h);
   // the pose the seat has now; the car that is drawn catches up with it on the next step
   const pose = new THREE.Object3D();

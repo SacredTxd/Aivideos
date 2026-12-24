@@ -24,23 +24,23 @@ const LINK: Rect = { minX: L.garden.maxX, maxX: L.playground.minX, minZ: L.linkZ
 const pad = (r: Rect, m: number): Rect => ({ minX: r.minX - m, maxX: r.maxX + m, minZ: r.minZ - m, maxZ: r.maxZ + m });
 const union = (rs: Rect[]): Rect => ({ minX: Math.min(...rs.map((r) => r.minX)), maxX: Math.max(...rs.map((r) => r.maxX)), minZ: Math.min(...rs.map((r) => r.minZ)), maxZ: Math.max(...rs.map((r) => r.maxZ)) });
 
-/** What a closer look at one part shows: its ground with a margin, and for the campus the entrance building too. */
-const viewOf = (part: Part): Rect => (part.id === 'campus' ? pad(union([part.area, BUILDING]), 2) : pad(part.area, 3));
+/** What a closer look at one part shows: its ground with a margin, and for the main building the court it stands in. */
+const viewOf = (part: Part): Rect => pad(part.id === 'main' ? L.court : part.area, part.id === 'campus' ? 2 : 3);
 
 type Side = 'n' | 'e' | 's' | 'w';
 
 /**
- * The opening each hall is entered by, and the paving that runs through it a few metres into the hall. A hall
- * next to the campus is reached through the campus hedge; others open onto the north concourse or the avenue, or
+ * Where the paved way to each hall arrives, and the paving that runs on a few metres into the hall. Some halls
+ * lie next to the campus; others open onto the north concourse or the avenue, or
  * lie behind another hall. One stands on the campus's own lawn, at the end of a path.
  */
 const WAYS = L.halls.map((g) => {
   const a = g.area;
   if (g.from === 'lawn') return { id: g.id as string, x: g.x as number, z: g.z as number, direct: true, outside: '', paving: L.courtPath as Rect, next: 'campus' };
   const direct = g.from === 'campus';
-  // the main building stands on the forecourt's edge, and the way in from the gate has a path of its own
-  if (g.id === 'main') return { id: g.id as string, x: g.x as number, z: g.z as number, direct, outside: '', paving: { minX: g.x - 1.7, maxX: g.x + 1.7, minZ: a.minZ, maxZ: a.maxZ + 0.4 }, next: 'campus' };
-  if (g.id === 'gate') return { id: g.id as string, x: g.x as number, z: g.z as number, direct, outside: '', paving: { ...L.southWalk, maxX: a.minX + 6 }, next: 'campus' };
+  // from the campus one comes to the main building's court along the walk to its back doors, and from the plaza to its front doors
+  if (g.id === 'main') return { id: g.id as string, x: L.court.minX, z: (L.courtWalk.minZ + L.courtWalk.maxZ) / 2, direct: true, outside: '', paving: L.courtWalk as Rect, next: 'campus' };
+  if (g.id === 'gate') return { id: g.id as string, x: L.building.x as number, z: a.minZ + 0.4, direct: false, outside: '', paving: { minX: L.building.x - 4, maxX: L.building.x + 4, minZ: a.minZ, maxZ: a.minZ + 16 }, next: 'main' };
   // the part of the museum outside the opening, where it is one
   const next: string = direct ? 'campus' : L.halls.some((p) => p.id === g.from) ? g.from : '';
   const half = g.from === 'avenue' ? (L.north.avenue.maxX - L.north.avenue.minX) / 2 : 2;
@@ -54,12 +54,12 @@ const WAYS = L.halls.map((g) => {
           : { minX: g.x - half, maxX: g.x + half, minZ: a.maxZ - 6, maxZ: a.maxZ + 1 };
   return { id: g.id as string, x: g.x as number, z: g.z as number, direct, outside: next ? '' : g.from === 'avenue' ? 'Avenue' : 'North concourse', paving, next };
 });
-/** the paved ways north of the campus: the two paths through the hedge, the concourse and the avenue */
-const NORTH: Rect[] = [...L.north.paths, L.north.concourse, L.north.avenue];
+/** the paved ways north: the broad walk under the arch, the two paths beside it, the concourse and the avenue */
+const NORTH: Rect[] = [L.northWalk, ...L.north.paths, L.north.concourse, L.north.avenue];
 /** the grounds that lie on the campus itself */
 const ON_LAWN: Rect[] = L.halls.filter((g) => g.from === 'lawn').map((g) => g.area);
 const onLawn = (x: number, z: number): boolean => ON_LAWN.some((r) => inside(r, x, z));
-const PATHS: Rect[] = [L.promenade, L.mainPath, L.southWalk, LINK, ...NORTH, ...WAYS.map((w) => w.paving)];
+const PATHS: Rect[] = [L.promenade, L.mainPath, L.southWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), LINK, ...NORTH, ...WAYS.map((w) => w.paving)];
 
 /** Where the student is, in words. */
 export function placeName(x: number, z: number): string {
@@ -67,7 +67,7 @@ export function placeName(x: number, z: number): string {
   if (part.id !== 'campus') return `at the ${part.name}`;
   if (inside(L.garden, x, z)) return 'in the herb garden';
   if (inside(L.playground, x, z)) return 'in the playground';
-  if (inside(L.plaza, x, z)) return 'on the forecourt';
+  if (inside(L.plaza, x, z)) return 'on the centre square';
   if (PATHS.some((r) => inside(r, x, z))) return 'on the paths';
   return 'on the grass';
 }
@@ -130,10 +130,10 @@ function plan(view: Rect, whole: Rect, parts: Part[]): SVGElement {
     whole.minX < QUAY_X ? rect(sea, 'vsc-map-sea', 0) : null,
     whole.minX < QUAY_X ? svg('rect', { x: sea.minX, y: sea.minZ, width: sea.maxX - sea.minX, height: sea.maxZ - sea.minZ, fill: 'url(#vsc-map-waves)' }) : null,
     ...grounds,
-    rect(L.bounds, 'vsc-map-grass', 2),
-    rect(BUILDING, 'vsc-map-building', 0.8),
+    ...[L.green, L.court, L.bounds].map((r) => rect(r, 'vsc-map-grass', 1.2)),
     rect(L.plaza, 'vsc-map-paving'),
     ...PATHS.map((r) => rect(r, 'vsc-map-path', 0)),
+    rect(BUILDING, 'vsc-map-building', 0.8),
     rect(L.garden, 'vsc-map-garden', 1.2),
     rect(L.playground, 'vsc-map-play', 1.2),
     ...lawn,
@@ -196,20 +196,23 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
       };
       const label = (x: number, z: number, text: string) => at(x, z, h('span', { class: 'vsc-map-label is-area', text }));
 
-      /** A whole part of the museum as a button on the overview: its name in its colour, its stamps, and a closer look when pressed. */
-      const partButton = (part: Part): HTMLElement => {
+      /** how many of a part's stations are stamped */
+      const tally = (part: Part): { got: number; all: number } => {
         const mine = stations.filter((s) => s.hall === part.id);
-        const got = mine.filter((s) => save.stamps[s.id]).length;
-        const r = part.id === 'campus' ? union([part.area, BUILDING]) : part.area;
+        return { got: mine.filter((s) => save.stamps[s.id]).length, all: mine.length };
+      };
+      /** A whole part of the museum as a button on the overview: its number on its colour, and a closer look when pressed. The key beside the map has the names. */
+      const partButton = (part: Part): HTMLElement => {
+        const { got, all } = tally(part);
+        const r = part.area;
         const b = h(
           'button',
           {
             class: `vsc-map-part${ON_LAWN.includes(part.area) ? ' is-inner' : ''}`,
-            attrs: { type: 'button', 'data-test': `map-part-${part.id}`, 'aria-label': `${part.name}: ${mine.length ? `${got} of ${mine.length} ${mine.length === 1 ? 'station' : 'stations'} stamped` : 'no stations yet'}. Look closer.` },
+            attrs: { type: 'button', 'data-test': `map-part-${part.id}`, title: part.name, 'aria-label': `${part.number}, ${part.name}: ${all ? `${got} of ${all} ${all === 1 ? 'station' : 'stations'} stamped` : 'no stations yet'}. Look closer.` },
             on: { click: () => show('part', part) },
           },
-          // (the number stands in for the name where the map is too small for names: see is-mini and the key)
-          h('span', { class: 'vsc-map-part-name' }, h('b', { text: ON_LAWN.includes(part.area) ? part.short : part.name }), h('em', { class: 'vsc-map-part-no vsc-num', text: String(parts.indexOf(part) + 1) }), mine.length ? h('i', { class: 'vsc-num', text: `${got} of ${mine.length}` }) : null),
+          h('em', { class: 'vsc-map-part-no vsc-num', text: String(part.number) }),
         );
         b.style.left = `${((r.minX - view.minX) / (view.maxX - view.minX)) * 100}%`;
         b.style.top = `${((r.minZ - view.minZ) / (view.maxZ - view.minZ)) * 100}%`;
@@ -250,7 +253,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         const markers: HTMLElement[] = [];
         if (close && chosen.id === 'campus') {
           markers.push(
-            label(L.plaza.minX + 6, L.plaza.minZ + 3, 'Forecourt'),
+            label(L.plaza.minX + 6, L.plaza.minZ + 3, 'Centre square'),
             // the two area names sit on the grass strip just north of each area, clear of the markers inside
             label((L.garden.minX + L.garden.maxX) / 2, L.garden.minZ - 1.5, 'Herb garden'),
             label((L.playground.minX + L.playground.maxX) / 2, L.playground.minZ - 1.5, 'Playground'),
@@ -266,13 +269,12 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
             beyond ||= !w.next;
             if (!inside(view, w.x, w.z)) continue;
             const own = ON_LAWN.includes(hall.area) ? hall.area : null;
-            // (the main building is named on the building itself)
-            if (chosen.id === w.next) markers.push(own ? wayButton(hall, (own.minX + own.maxX) / 2, (own.minZ + own.maxZ) / 2 + 1) : w.id === 'main' ? wayButton(hall, w.x, (hall.area.minZ + hall.area.maxZ) / 2) : wayButton(hall, w.x, w.z));
+            if (chosen.id === w.next) markers.push(own ? wayButton(hall, (own.minX + own.maxX) / 2, (own.minZ + own.maxZ) / 2 + 1) : wayButton(hall, w.x, w.z));
             // a hall on the concourse or the avenue has no single neighbour: its way out turns the map to the whole museum
             else if (chosen.id === hall.id) markers.push(w.next ? wayButton(parts.find((p) => p.id === w.next) ?? parts[0], w.x, w.z) : wayButton(parts[0], w.x, w.z, w.outside));
           }
-          // from the campus, the two north openings lead on to every hall that is not next to it
-          if (chosen.id === 'campus' && beyond) for (const o of L.north.openings) if (on(o.x, o.z)) markers.push(wayButton(parts[0], o.x, o.z, 'More halls'));
+          // from the campus, the ways north lead on to every hall that is not next to it
+          if (chosen.id === 'campus' && beyond) for (const o of L.north.paths) markers.push(wayButton(parts[0], (o.minX + o.maxX) / 2, o.minZ, 'More halls'));
         }
         for (const a of finds) {
           if (!on(a.position.x, a.position.z)) continue;
@@ -326,6 +328,8 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         sheet.setAttribute('aria-label', `Map of ${close ? `the ${chosen.name}` : parts.length > 1 ? 'the whole museum' : 'the campus'}, north at the top`);
         sheet.dataset.view = close ? chosen.id : 'all';
         sheet.classList.toggle('is-all', !close);
+        // (a world of one part, the plain campus, has nothing to number)
+        sheet.parentElement?.classList.toggle('is-all', !close && parts.length > 1);
         // as wide as fits, without growing taller than the panel can show
         sheet.style.aspectRatio = `${W} / ${H}`;
         sheet.style.setProperty('--shape', (W / H).toFixed(4));
@@ -340,7 +344,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
 
       /** Turn the map to the whole museum or to one part of it. */
       function show(to: 'all' | 'part', part?: Part): void {
-        const moved = sheet.contains(document.activeElement);
+        const moved = sheet.contains(document.activeElement) || places.contains(document.activeElement);
         level = wanted = to;
         if (part) chosen = part;
         shell.sound('click');
@@ -363,13 +367,19 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         spots('herb').some((a) => isHerb(a.id)) ? sample(h('span', { class: 'vsc-map-herb is-sample' }, icon(ICON.leaf, 14)), 'Herb found') : null,
         spots('herb').some((a) => !isHerb(a.id)) ? sample(h('span', { class: 'vsc-map-herb is-sample' }, icon(HUD_ICON.find, 14)), 'Found for a quest') : null,
         whole.minX < QUAY_X ? sample(h('span', { class: 'vsc-map-sea-sample' }), 'Sea') : null,
-        // the parts by number, for a map of the whole museum that is too small to carry their names
-        ...(parts.length > 1 ? parts.map((p, i) => tintOf(h('li', { class: 'vsc-map-key-part' }, h('em', { class: 'vsc-map-part-no vsc-num', text: String(i + 1) }), h('span', { text: p.name })), p)) : []),
       );
-      /** the narrowest part of the museum, in metres: its name has to fit across it on the overview */
-      const narrowest = Math.min(...parts.filter((p) => !ON_LAWN.includes(p.area)).map((p) => p.area.maxX - p.area.minX));
+      // the parts by number, beside the map of the whole museum: a name does the same as the part itself on the map
+      const places = h(
+        'ol',
+        { class: 'vsc-map-places', attrs: { 'aria-label': 'The parts of the museum by number' } },
+        ...[...parts].sort((a, b) => a.number - b.number).map((p) => {
+          const { got, all } = tally(p);
+          return tintOf(h('li', {}, h('button', { attrs: { type: 'button', 'data-test': `map-place-${p.id}` }, on: { click: () => show('part', p) } }, h('em', { class: 'vsc-map-part-no vsc-num', text: String(p.number) }), h('b', { text: p.name }), all ? h('i', { class: 'vsc-num', text: `${got} of ${all}` }) : null)), p);
+        }),
+      );
 
-      body.append(h('div', { class: 'vsc-map' }, h('div', { class: 'vsc-map-bar' }, h('div', { class: 'vsc-map-says' }, where, hint), views), sheet, legend));
+      const frameOf = h('div', { class: 'vsc-map' }, h('div', { class: 'vsc-map-bar' }, h('div', { class: 'vsc-map-says' }, where, hint), views), sheet, h('div', { class: 'vsc-map-key' }, places, legend));
+      body.append(frameOf);
 
       /**
        * On a phone the map is a few pixels to the metre, so someone standing next to the student would sit
@@ -407,10 +417,6 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
           const perMetre = wide / (view.maxX - view.minX);
           sheet.classList.toggle('is-tiny', perMetre < 2.6);
           sheet.classList.toggle('is-small', perMetre >= 2.6 && perMetre < 5);
-          // on the whole museum, names give way to numbers when the narrowest part is under about 46 pixels across
-          const mini = level === 'all' && parts.length > 1 && perMetre * narrowest < 46;
-          sheet.classList.toggle('is-mini', mini);
-          sheet.parentElement?.classList.toggle('is-mini', mini);
           spread(p.x, p.z, perMetre);
         }
         const text = `You are ${placeName(p.x, p.z)}.`;

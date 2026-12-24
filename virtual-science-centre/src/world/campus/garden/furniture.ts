@@ -1,4 +1,4 @@
-// Built things for the herb garden and the playground fence: beds, fences, gates, pergola, benches and tools.
+// Built things for the herb garden and the playground: beds, edging, the garden's gateway, pergola, benches and tools.
 // Each function adds geometry to the timber and solid lists (see kit.ts) and its collision shapes.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, merge, roundedBox } from '../../../core/geo';
@@ -64,42 +64,20 @@ export function raisedBed(parts: Parts, cx: number, cz: number, len: number, wid
 /** The turn about y that lays local +x along the line from (x0, z0) to (x1, z1). */
 const heading = (x0: number, z0: number, x1: number, z1: number): number => Math.atan2(-(z1 - z0), x1 - x0);
 
-/**
- * A straight run of low fence. 'picket' is the garden's upright pickets, 'rail' the playground's three level boards.
- * `out` (+1 or -1) says which side of the run the boards sit on, looking along it.
- */
-export function fenceRun(parts: Parts, x0: number, z0: number, x1: number, z1: number, style: 'picket' | 'rail', out: number, r: () => number): void {
+/** A straight run of timber edging, let into the ground: it shows where the garden or the playground begins, and one steps over it anywhere. */
+export function edging(parts: Parts, x0: number, z0: number, x1: number, z1: number, r: () => number): void {
   const L = Math.hypot(x1 - x0, z1 - z0);
   const t: THREE.BufferGeometry[] = [];
-  const spans = Math.max(1, Math.round(L / 2.3));
-  const step = L / spans;
-  const height = style === 'picket' ? 1.0 : 0.88;
-  for (let i = 0; i <= spans; i++) {
-    t.push(at(post(height, 0.085, 0.085, WOOD.dark, r), i * step, 0, 0));
-    t.push(at(board(0.11, 0.022, 0.11, WOOD.rail, r), i * step, height + 0.011, 0));
-  }
-  if (style === 'picket') {
-    for (let i = 0; i < spans; i++) for (const y of [0.27, 0.72]) t.push(at(board(step, 0.07, 0.035, WOOD.rail, r), (i + 0.5) * step, y, out * 0.03));
-    const n = Math.floor(L / 0.155);
-    const pitch = L / n;
-    for (let i = 0; i < n; i++) {
-      const x = (i + 0.5) * pitch;
-      if (Math.abs(x / step - Math.round(x / step)) * step < 0.06) continue; // a post stands here
-      t.push(at(post(0.82 + (r() - 0.5) * 0.012, 0.072, 0.018, WOOD.fence, r), x, 0.07, out * 0.058));
-    }
-  } else {
-    for (let i = 0; i < spans; i++) for (const y of [0.2, 0.47, 0.74]) t.push(at(board(step - 0.004, 0.1, 0.022, WOOD.fence, r), (i + 0.5) * step, y, out * 0.054));
-  }
-  const ry = heading(x0, z0, x1, z1);
-  parts.timber.push(...moved(t, x0, z0, ry));
-  parts.colliders.push(boxCollider((x0 + x1) / 2, 0.6, (z0 + z1) / 2, L, 1.2, 0.16, ry));
+  const n = Math.max(1, Math.round(L / 2.3));
+  for (let i = 0; i < n; i++) t.push(at(board(L / n - 0.03, 0.09, 0.13, r() < 0.5 ? WOOD.dark : WOOD.rail, r), ((i + 0.5) * L) / n, 0.035 + r() * 0.012, 0));
+  parts.timber.push(...moved(t, x0, z0, heading(x0, z0, x1, z1)));
 }
 
 /**
- * A gateway in a fence that runs along z at x: a capped post either side of the gap, and the place's name on a
- * board that stands on two posts beside the gateway, just outside the fence. Nothing crosses overhead, so the
+ * A gateway in an edging that runs along z at x: a capped post either side of the gap, and the place's name on a
+ * board that stands on two posts beside the gateway, just outside the edging. Nothing crosses overhead, so the
  * camera that follows a visitor through never has a beam or a board between it and them.
- * `out` (+1 or -1) is the side of the fence visitors arrive from; `side` (+1 or -1) puts the sign south or
+ * `out` (+1 or -1) is the side of the edging visitors arrive from; `side` (+1 or -1) puts the sign south or
  * north of the gap. Returns where the two faces of the board go, for the painted sign.
  */
 export function gateway(parts: Parts, x: number, zA: number, zB: number, out: number, side: number, r: () => number): { x: number; y: number; z: number; w: number; h: number } {
@@ -111,7 +89,7 @@ export function gateway(parts: Parts, x: number, zA: number, zB: number, out: nu
     t.push(at(board(0.11, 0.05, 0.11, WOOD.dark, r), x, tall + 0.065, z));
     parts.colliders.push(cylinderCollider(x, z, 0.1, tall));
   }
-  // the name board: clear of the gap by more than a stride, and a hand's width out from the fence
+  // the name board: clear of the gap by more than a stride, and a hand's width out from the edging
   const w = 1.8;
   const h = 0.44;
   const sx = x + out * 0.34;
@@ -199,21 +177,6 @@ export function signFaces(text: string, where: { x: number; y: number; z: number
   return mesh;
 }
 
-/** One leaf of a picket gate, hinged at (x, z) and swung open by `angle`. */
-export function gateLeaf(parts: Parts, x: number, z: number, width: number, angle: number, r: () => number): void {
-  const t: THREE.BufferGeometry[] = [];
-  for (const y of [0.25, 0.74]) t.push(at(board(width, 0.07, 0.035, WOOD.rail, r), width / 2, y, 0));
-  const brace = board(Math.hypot(width, 0.49) - 0.06, 0.06, 0.03, WOOD.rail, r);
-  brace.rotateZ(Math.atan2(0.49, width));
-  t.push(at(brace, width / 2, 0.495, 0));
-  const n = Math.floor(width / 0.155);
-  for (let i = 0; i < n; i++) t.push(at(post(0.84, 0.072, 0.018, WOOD.fence, r), (i + 0.5) * (width / n), 0.08, 0.027));
-  parts.timber.push(...moved(t, x, z, angle));
-  const cx = x + (Math.cos(angle) * width) / 2;
-  const cz = z - (Math.sin(angle) * width) / 2;
-  parts.colliders.push(boxCollider(cx, 0.6, cz, width, 1.2, 0.12, angle));
-}
-
 /** Pergola with a slatted bench under it. (x0..x1, z0..z1) are the outer faces of its four posts. */
 export function pergola(parts: Parts, x0: number, x1: number, z0: number, z1: number, r: () => number): number {
   const t = parts.timber;
@@ -225,7 +188,7 @@ export function pergola(parts: Parts, x0: number, x1: number, z0: number, z1: nu
   for (const z of [z0, z1]) t.push(at(board(x1 - x0 + 0.7, 0.16, 0.055, WOOD.dark, r), (x0 + x1) / 2, top + 0.08, z));
   const n = 9;
   for (let i = 0; i < n; i++) t.push(at(board(z1 - z0 + 0.6, 0.11, 0.045, WOOD.rail, r), x0 - 0.2 + ((x1 - x0 + 0.4) * i) / (n - 1), top + 0.215, (z0 + z1) / 2, Math.PI / 2));
-  // bench facing south, its back to the fence
+  // bench facing south
   const bx = (x0 + x1) / 2;
   const bz = z0 + 0.42;
   const bw = 1.6;

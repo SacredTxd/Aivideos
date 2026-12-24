@@ -15,7 +15,7 @@ export function buildCampusExhibits(h: HallCtx): WorldPart & { rigs: Record<stri
   const placed = placeExhibits('campus', CAMPUS_ANCHORS, h, batches, colliders);
   addBatches(batches, object);
   object.add(placed.object);
-  // over the fence of a court only the nearest moving parts can be made out
+  // from a court beside the campus only the nearest moving parts can be made out
   const setLean = (on: boolean): void => {
     placed.reach = on ? 13 : Infinity;
   };

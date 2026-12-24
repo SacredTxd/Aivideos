@@ -62,7 +62,7 @@ export const ANCHORS: Record<string, Anchor> = {
   'body-dialysis': at(14.1, 84.2, FACES.east),
   // 6, outside at the right knee
   'body-reflex': at(-10.0, 100.75, FACES.west),
-  // 7 and 8, against the hedge beside the cell nucleus with the giant DNA helix, in the north-east corner of the garden
+  // 7 and 8, on the east side beside the cell nucleus with the giant DNA helix, in the north-east corner of the garden
   'body-dna': at(18.9, 93.6, FACES.west),
   'body-punnett': at(18.9, 89.6, FACES.west),
   // 9, on the landing of the small intestine, 1.5 m up, with its back to the landing's east wall

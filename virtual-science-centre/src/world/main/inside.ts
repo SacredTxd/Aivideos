@@ -1,16 +1,16 @@
-// The furniture of the main building: the information desk, the banners of the fifteen parts, benches, plants in tubs,
+// The furniture of the main building: the information desk, the banners of the sixteen places, benches, plants in tubs,
 // the signs over both ways out and the dial on the floor under the pendulum.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place, roundedBox } from '../../core/geo';
 import { TAU } from '../../core/math';
 import { bench } from '../campus/base/furniture';
 import type { Kit } from '../campus/base/kit';
-import { BODY, FONT, HALL_COLOURS } from '../campus/base/signs';
-import { LAYOUT } from '../campus/layout';
+import { PLACES } from '../campus/order';
+import { BODY, FONT } from '../campus/base/signs';
 import { shrub, sprig } from '../gate/green';
 import type { Batches, Plates } from '../hall';
 import { BRASS, DARK_STEEL } from './front';
-import { BENCHES, DESK, DOME, DOOR, GLASS, INNER } from './layout';
+import { BENCHES, DESK, DOME, DOOR, GLASS, INNER, MID, OUTER } from './layout';
 
 /** A sign board of one line, with an arrow if it points somewhere. */
 function sign(lit: Plates, text: string, w: number, h: number, at: [number, number, number], ry: number, main = '#1b2768'): void {
@@ -99,12 +99,11 @@ export function buildInside(kit: Kit, k: Batches, lit: Plates, colliders: THREE.
     sign(lit, 'Information', 1.94, 0.4, [at[0] + Math.sin(f) * 0.034, at[1], at[2] + Math.cos(f) * 0.034], f);
   }
 
-  /* ---- the banners of the fifteen parts, along the plaster over the north wall ---- */
-  const parts = LAYOUT.halls;
-  const gap = (INNER.maxX - INNER.minX - 0.6) / parts.length;
-  parts.forEach((p, i) => {
+  /* ---- the banners of the sixteen places, in the order of their numbers, along the plaster over the north wall ---- */
+  const gap = (INNER.maxX - INNER.minX - 0.6) / PLACES.length;
+  PLACES.forEach((p, i) => {
     const x = INNER.minX + 0.3 + gap * (i + 0.5);
-    const colour = HALL_COLOURS[p.id];
+    const colour = p.colour;
     k.steel.box(1.3, 0.035, 0.035, x, 7.42, INNER.minZ + 0.34, BRASS);
     lit.add(
       1.2,
@@ -127,7 +126,7 @@ export function buildInside(kit: Kit, k: Batches, lit: Plates, colliders: THREE.
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.font = `800 ${w * 0.6}px ${FONT}`;
-        c.fillText(String(i + 1), w / 2, h * 0.27);
+        c.fillText(String(p.number), w / 2, h * 0.27);
         c.fillStyle = colour.light;
         const words = p.short.split(' ');
         let size = w * 0.19;
@@ -142,11 +141,12 @@ export function buildInside(kit: Kit, k: Batches, lit: Plates, colliders: THREE.
   });
 
   /* ---- over the ways out ---- */
-  sign(lit, 'To the halls', 2.5, 0.44, [0, DOOR.height + 0.62, INNER.minZ + 0.04], 0);
-  sign(lit, 'Forecourt', 2.0, 0.4, [0, DOOR.height + 0.5, GLASS.z - 0.12], Math.PI);
+  sign(lit, 'To the halls', 2.5, 0.44, [MID, DOOR.height + 0.62, INNER.minZ + 0.04], 0);
+  sign(lit, 'Arrival plaza', 2.5, 0.44, [MID, DOOR.height + 0.5, GLASS.z - 0.12], Math.PI);
 
   /* ---- a round lamp in the ceiling of each wing, and one either side of the dome ---- */
-  for (const [x, z] of [[-10.6, -27.9], [-10.6, -22.4], [10.6, -27.9], [10.6, -22.4], [-6.2, -29.4], [6.2, -29.4], [-6.2, -20.8], [6.2, -20.8]]) {
+  for (const [dx, dz] of [[-10.6, 3.1], [-10.6, 8.6], [10.6, 3.1], [10.6, 8.6], [-6.2, 1.6], [6.2, 1.6], [-6.2, 10.2], [6.2, 10.2]]) {
+    const [x, z] = [MID + dx, OUTER.minZ + dz];
     k.steel.cyl(0.46, 0.46, 0.08, x, INNER.ceiling - 0.08, z, 0xdfe3e4, 18);
     k.lamp.cyl(0.4, 0.4, 0.02, x, INNER.ceiling - 0.1, z, 0xfff3d8, 18);
   }
@@ -167,12 +167,12 @@ export function buildInside(kit: Kit, k: Batches, lit: Plates, colliders: THREE.
   /* ---- benches and plants ---- */
   for (const b of BENCHES) bench(kit, b.x, b.z, b.yaw);
   for (const b of BENCHES) colliders.push(boxCollider(b.x, 0.4, b.z, 1.75, 0.8, 0.6, b.yaw));
-  tub(kit, -6.9, -25, false);
-  tub(kit, -3.35, INNER.minZ + 0.5, true);
-  tub(kit, 3.35, INNER.minZ + 0.5, true);
-  tub(kit, -3.5, GLASS.z - 0.75, false);
-  tub(kit, 3.5, GLASS.z - 0.75, false);
-  tub(kit, -8.1, GLASS.z - 0.75, false);
-  tub(kit, 10.3, INNER.minZ + 0.55, true);
-  tub(kit, 14.2, INNER.maxZ - 0.55, true);
+  tub(kit, MID - 6.9, DOME.z, false);
+  tub(kit, MID - 3.35, INNER.minZ + 0.5, true);
+  tub(kit, MID + 3.35, INNER.minZ + 0.5, true);
+  tub(kit, MID - 3.5, GLASS.z - 0.75, false);
+  tub(kit, MID + 3.5, GLASS.z - 0.75, false);
+  tub(kit, MID - 8.1, GLASS.z - 0.75, false);
+  tub(kit, MID + 10.3, INNER.minZ + 0.55, true);
+  tub(kit, MID + 14.2, INNER.maxZ - 0.55, true);
 }

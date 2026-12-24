@@ -1,6 +1,7 @@
 // The plan of the museum as it is painted on the directory in the main building and on the board in the arrival
-// plaza: every part in its colour with its number, and a mark where the reader stands.
-import { BODY, FONT, HALL_COLOURS } from '../campus/base/signs';
+// plaza: every place in its colour with its number, and a mark where the reader stands.
+import { BODY, FONT } from '../campus/base/signs';
+import { PLACES } from '../campus/order';
 import { LAYOUT } from '../campus/layout';
 
 const L = LAYOUT;
@@ -29,20 +30,32 @@ export function drawPlan(c: C, x: number, y: number, w: number, h: number, here:
   };
   rect(E, '#dfe6cf', 4);
   rect({ ...E, maxX: L.quayX }, '#bcd6e6', 4);
-  rect(L.bounds, '#b9d3a0');
-  for (const r of [L.promenade, L.mainPath, L.southWalk, L.courtPath, ...L.north.paths, L.north.concourse, L.north.avenue]) rect(r, '#e2cfae');
+  for (const r of [L.bounds, L.court, L.green]) rect(r, '#b9d3a0');
+  for (const r of [L.promenade, L.mainPath, L.southWalk, L.courtPath, L.courtWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), L.northWalk, ...L.north.paths, L.north.concourse, L.north.avenue]) rect(r, '#e2cfae');
   rect(L.plaza, '#d9d3c5');
   rect(L.garden, '#7fae62', 1);
   rect(L.playground, '#d98f6c', 1);
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  L.halls.forEach((g, i) => {
-    rect(g.area, HALL_COLOURS[g.id].main, 1.5);
+  // the campus has its number on a disc of its colour in the square, since its own ground is drawn as it is
+  for (const g of PLACES) {
+    if (g.id === 'campus') {
+      const [cx, cz] = [px(0), pz((L.plaza.minZ + L.plaza.maxZ) / 2)];
+      c.fillStyle = g.colour.main;
+      c.beginPath();
+      c.arc(cx, cz, 8.6 * k, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.font = `800 ${13 * k}px ${FONT}`;
+      c.fillText(String(g.number), cx, cz + 0.6 * k);
+      continue;
+    }
+    rect(g.area, g.colour.main, 1.5);
     const size = Math.min(15 * k, (g.area.maxZ - g.area.minZ) * k * 0.92);
     c.font = `800 ${size}px ${FONT}`;
     c.fillStyle = '#ffffff';
-    c.fillText(String(i + 1), px((g.area.minX + g.area.maxX) / 2), pz((g.area.minZ + g.area.maxZ) / 2) + size * 0.05);
-  });
+    c.fillText(String(g.number), px((g.area.minX + g.area.maxX) / 2), pz((g.area.minZ + g.area.maxZ) / 2) + size * 0.05);
+  }
   if (here) {
     c.fillStyle = '#d6332a';
     c.strokeStyle = '#ffffff';
@@ -54,17 +67,22 @@ export function drawPlan(c: C, x: number, y: number, w: number, h: number, here:
   }
 }
 
-/** The key: the fifteen parts with their numbers, in columns. */
+/** The key: every place with its number, in columns. */
 export function drawKey(c: C, x: number, y: number, w: number, h: number, columns: number, ink: string): void {
-  const rows = Math.ceil(L.halls.length / columns);
+  const rows = Math.ceil(PLACES.length / columns);
   const rh = h / rows;
   const cw = w / columns;
   const r = rh * 0.34;
   c.textBaseline = 'middle';
-  L.halls.forEach((g, i) => {
+  // one size for every name, set by the longest, so that the list reads as a list
+  let size = rh * 0.5;
+  const widest = () => Math.max(...PLACES.map((g) => c.measureText(g.short).width));
+  c.font = `700 ${size}px ${BODY}`;
+  while (widest() > cw - r * 3 && size > 8) c.font = `700 ${(size -= 1)}px ${BODY}`;
+  PLACES.forEach((g, i) => {
     const cx = x + cw * Math.floor(i / rows) + r;
     const cy = y + rh * ((i % rows) + 0.5);
-    c.fillStyle = HALL_COLOURS[g.id].main;
+    c.fillStyle = g.colour.main;
     c.strokeStyle = 'rgba(255,255,255,0.75)';
     c.lineWidth = Math.max(1, r * 0.1);
     c.beginPath();
@@ -74,14 +92,10 @@ export function drawKey(c: C, x: number, y: number, w: number, h: number, column
     c.fillStyle = '#ffffff';
     c.textAlign = 'center';
     c.font = `800 ${r * 1.15}px ${FONT}`;
-    c.fillText(String(i + 1), cx, cy + r * 0.07);
+    c.fillText(String(g.number), cx, cy + r * 0.07);
     c.fillStyle = ink;
     c.textAlign = 'left';
-    let size = rh * 0.5;
-    do {
-      c.font = `700 ${size}px ${BODY}`;
-      size -= 1;
-    } while (c.measureText(g.short).width > cw - r * 3 && size > 8);
+    c.font = `700 ${size}px ${BODY}`;
     c.fillText(g.short, cx + r * 1.5, cy + r * 0.05);
   });
 }

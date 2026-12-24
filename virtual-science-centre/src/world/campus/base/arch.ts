@@ -1,24 +1,27 @@
-// The arch over the way in: two steel ribs with a crown of fifteen fins, one in the colour of each part of the
-// museum, and the centre's name on a board under the crown. The name and the lights along the ribs shine at night.
+// The arch over the broad walk between the campus and the north concourse: two steel ribs with a crown of fins, one in
+// the colour of each place in the museum, and the centre's name on a board under the crown. The name and the lights
+// along the ribs shine at night.
 import * as THREE from 'three';
-import { boxCollider } from '../../core/geo';
-import { drawLettering, FONT, HALL_COLOURS } from '../campus/base/signs';
-import { LAYOUT } from '../campus/layout';
-import type { Batches, Plates } from '../hall';
-import { ARCH } from './layout';
+import { boxCollider } from '../../../core/geo';
+import type { Plates } from '../../hall';
+import { LAYOUT } from '../layout';
+import { PLACES } from '../order';
+import type { Kit } from './kit';
+import { drawLettering } from './signs';
 
 const RIB = 0xf4f1e8;
 const BOARD = 0x1f3038;
 
-export function buildArch(b: Batches, lit: Plates, colliders: THREE.BufferGeometry[]): void {
-  const { a, b: e, height: H, board: Y } = ARCH;
-  const cx = (a.x + e.x) / 2;
-  const cz = (a.z + e.z) / 2;
-  const half = Math.hypot(e.x - a.x, e.z - a.z) / 2;
-  // built facing +z, then turned so that its front looks back at whoever walks up to it from the stop
-  const yaw = Math.atan2(e.z - a.z, e.x - a.x) * -1;
-  const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(cx, 0, cz);
-  const all = [b.stone, b.paint, b.steel, b.lamp, b.timber];
+/** its height at the crown, and the height of the board with the name */
+const HEIGHT = 7.8;
+const BOARD_Y = 5.55;
+
+export function buildArch(b: Kit, lit: Plates): void {
+  const { x: cx, z: cz, span } = LAYOUT.arch;
+  const [H, Y] = [HEIGHT, BOARD_Y];
+  const half = span / 2;
+  const m = new THREE.Matrix4().setPosition(cx, 0, cz);
+  const all = [b.stone, b.paint, b.steel, b.lamp];
   for (const x of all) x.xf = m;
   const at = (t: number, dz = 0, out = 0): [number, number, number] => {
     // t from 0 at one foot to 1 at the other, along half an ellipse; `out` steps away from its middle
@@ -41,14 +44,13 @@ export function buildArch(b: Batches, lit: Plates, colliders: THREE.BufferGeomet
   }
   for (let i = 1; i < N - 1; i++) b.lamp.beam(at(i / N, 0, -0.02), at((i + 1) / N, 0, -0.02), 0.07, 0xfff3d8);
 
-  /* ---- the crown: a fin for each part of the museum, longest at the top ---- */
-  const parts = LAYOUT.halls;
-  parts.forEach((g, i) => {
-    const t = 0.13 + (0.74 * i) / (parts.length - 1);
+  /* ---- the crown: a fin for each place in the museum, longest at the top ---- */
+  PLACES.forEach((g, i) => {
+    const t = 0.13 + (0.74 * i) / (PLACES.length - 1);
     const long = 0.55 + 0.55 * Math.sin(Math.PI * t) ** 2;
     const p = at(t, 0, 0.16);
     const q = at(t, 0, 0.16 + long);
-    const col = new THREE.Color(HALL_COLOURS[g.id].main).lerp(new THREE.Color(0xffffff), 0.16);
+    const col = new THREE.Color(g.colour.main).lerp(new THREE.Color(0xffffff), 0.16);
     const d = new THREE.Vector3(q[0] - p[0], q[1] - p[1], 0);
     const fin = new THREE.BoxGeometry(0.42, long, 0.1);
     fin.rotateZ(Math.atan2(d.y, d.x) - Math.PI / 2).translate((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0);
@@ -61,8 +63,7 @@ export function buildArch(b: Batches, lit: Plates, colliders: THREE.BufferGeomet
     b.stone.box(1.5, 0.75, 1.9, s * half, 0.375, 0, 0xcfcac0);
     b.stone.box(1.7, 0.12, 2.1, s * half, 0.06, 0, 0xb7b3aa);
     b.stone.box(1.3, 0.12, 1.7, s * half, 0.8, 0, 0xe0dcd2);
-    const p = new THREE.Vector3(s * half, 1, 0).applyMatrix4(m);
-    colliders.push(boxCollider(p.x, 1.4, p.z, 1.5, 2.8, 1.9, yaw));
+    b.colliders.push(boxCollider(cx + s * half, 1.4, cz, 1.5, 2.8, 1.9));
   }
 
   /* ---- the name ---- */
@@ -75,19 +76,6 @@ export function buildArch(b: Batches, lit: Plates, colliders: THREE.BufferGeomet
   }
   for (const x of all) x.xf = null;
   lit.xf = m;
-  lit.add(9.1, 0.8, [0, Y - 0.01, 0.156], drawLettering, { px: 200 });
-  lit.add(
-    9.1, 0.72, [0, Y, -0.156],
-    (c, pw, ph) => {
-      c.fillStyle = 'rgba(255,255,255,0.004)';
-      c.fillRect(0, 0, pw, ph);
-      c.fillStyle = '#f6f1e4';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.font = `800 ${ph * 0.7}px ${FONT}`;
-      c.fillText('TRAM, HOTEL AND CAMP', pw / 2, ph * 0.54);
-    },
-    { ry: Math.PI, px: 160 },
-  );
+  for (const ry of [0, Math.PI]) lit.add(9.1, 0.8, [0, Y - 0.01, ry ? -0.156 : 0.156], drawLettering, { ry, px: 200 });
   lit.xf = null;
 }
