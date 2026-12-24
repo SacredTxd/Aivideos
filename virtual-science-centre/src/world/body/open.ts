@@ -1,6 +1,6 @@
 // When the skin of the back comes off, worked on plain numbers (tests/unit/body.test.ts). It comes off as soon as
 // the student steps through the lips or one of the two round doors, and stays off all the while they are inside. It
-// also comes off when the camera gets under the skin while the student walks round outside.
+// also comes off when the camera gets under the skin while the student is outside (outside.ts mostly keeps it out).
 import { MIDDLE } from './layout';
 import { TRUNK, trunkAt, underSkin } from './rooms';
 import { FLANK_DOOR, WAY_OUT } from './ways';
@@ -31,5 +31,5 @@ export function opened(player: Point, camera: Point, was: boolean, fixed: boolea
   if (within(player, more)) return true;
   // the camera of a station outside may stand close to the skin, but looks away from it
   if (fixed) return false;
-  return underSkin(camera.x - MIDDLE, camera.y, -camera.z, 0.15 + more);
+  return underSkin(camera.x - MIDDLE, camera.y, -camera.z, more);
 }

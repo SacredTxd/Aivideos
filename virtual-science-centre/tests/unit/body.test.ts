@@ -1,7 +1,7 @@
 // The giant body: its two ways are wide enough, high enough and gently sloped, nobody can walk out through an organ,
 // the skin comes off when the student is inside, and what the quests ask for is there.
 import * as THREE from 'three';
-import type { MeshBVH } from 'three-mesh-bvh';
+import { MeshBVH, OrientedBox, type ExtendedTriangle } from 'three-mesh-bvh';
 import { describe, expect, it } from 'vitest';
 import { ringOf } from '../../src/core/anchor';
 import { boxCollider } from '../../src/core/geo';
@@ -12,6 +12,8 @@ import { buildCollision } from '../../src/world/collision';
 import { BASE_PAIR, ANCHORS, AREA, CHALLENGE, COASTER, ENTRANCE, MIDDLE, NUCLEUS, NURSE } from '../../src/world/body/layout';
 import { AORTA, joined, LINES, nearest, underSkin, type Knot, type Layer } from '../../src/world/body/rooms';
 import { opened, within } from '../../src/world/body/open';
+import { outsideSkin } from '../../src/world/body/outside';
+import { CLEAR, Lowering, SINK, TIP, tongueCollider, tongueTop, toTongue } from '../../src/world/body/tongue';
 import { free, PATH, PATH_HALF, toPath } from '../../src/world/body/garden';
 import { rampAt } from '../../src/world/body/nucleus';
 import { Epiglottis, flapAt, Places, PLACES, RESTING, squeeze, SWALLOW, thump } from '../../src/world/body/play';
@@ -295,6 +297,29 @@ describe('the skin of the back', () => {
     expect(opened(at(-15.2, 80), at(-10.5, 80, 3), false, false)).toBe(true);
     expect(opened(at(15.8, 84.2), at(11.9, 84, 1.6), false, true)).toBe(false);
   });
+  it('leaves the camera of a student outside the skin outside too', () => {
+    const limit = outsideSkin(buildSkin().mesh.build('skin', new THREE.MeshBasicMaterial(), 1).geometry, (head) => within(head));
+    const [head, dir] = [new THREE.Vector3(), new THREE.Vector3()];
+    let short = 0;
+    // on the path west and east of the body, looking away from it
+    for (let v = 60; v < 98; v += 1)
+      for (const s of [-1, 1])
+        for (const turn of [-0.9, -0.4, 0, 0.4, 0.9]) {
+          // (the round door is open: the camera may hang in it)
+          if (s > 0 && Math.abs(v - 72.3) < 5) continue;
+          head.set(MIDDLE + s * 14.6, 1.45, -v);
+          const yaw = (-s * Math.PI) / 2 + turn;
+          dir.set(Math.sin(yaw) * Math.cos(0.3), Math.sin(0.3), Math.cos(yaw) * Math.cos(0.3));
+          const far = limit(head, dir, 5.4);
+          if (far < 5.4) short++;
+          expect(far).toBeGreaterThan(0.6);
+          expect(underSkin(head.x + dir.x * far - MIDDLE, head.y + dir.y * far, -(head.z + dir.z * far)), `v ${v}, side ${s}, turned ${turn}`).toBe(false);
+        }
+    expect(short).toBeGreaterThan(100);
+    // inside, the camera is free
+    expect(limit(head.set(MIDDLE - 8, 1.45, -68), dir.set(-1, 0, 0), 5.4)).toBe(5.4);
+  });
+
   it('does not flicker at the edge', () => {
     const p = at(0, 45.7);
     expect(opened(p, at(0, 40, 3), false, false)).toBe(false);
@@ -426,5 +451,180 @@ describe('quests and signs', () => {
   it('name every part of both ways', () => {
     const titles = [...INSIDE.map((s) => `${s.title} ${s.back?.title ?? ''}`)].join(' ');
     for (const name of ['Mouth', 'Salivary glands', 'Oesophagus', 'Stomach', 'Small intestine', 'Large intestine', 'Rectum', 'Anus', 'Liver', 'Gall bladder', 'Pancreas', 'Appendix', 'Epiglottis', 'trachea', 'Bronchi', 'Bronchioles', 'Alveoli', 'Pulmonary vein', 'Right atrium', 'Right ventricle', 'Left atrium', 'Left ventricle', 'Aorta']) expect(titles, name).toContain(name);
+  });
+});
+
+describe('the tongue', () => {
+  const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, zoom: 0, tap: null, rise: 0 };
+  const skin = buildSkin();
+  const ground = buildCollision([boxCollider(-37, -0.5, -72, 60, 1, 80), ...carve().colliders, ...skin.colliders]);
+  /** walks from one place towards another; what the feet did on the way */
+  const walk = (from: [number, number], to: [number, number], run: boolean, jump = false) => {
+    const p = new Player(ground, new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100));
+    p.teleport(MIDDLE + from[0], -from[1], 0, Math.max(0, tongueTop(from[0], from[1])));
+    p.camYaw = Math.atan2(to[0] - from[0], -(to[1] - from[1])) + Math.PI;
+    const north = to[1] > from[1];
+    const out = { time: 0, rise: 0, under: 0, stood: 0, high: 0, there: false };
+    for (; out.time < 8 && !out.there; out.time += 1 / 30) {
+      const y = p.position.y;
+      if (jump && p.grounded) p.jump();
+      p.update(1 / 30, { ...still, moveY: 1, run });
+      const [b, v] = [p.position.x - MIDDLE, -p.position.z];
+      const top = tongueTop(b, v);
+      out.high = Math.max(out.high, y);
+      out.under = Math.max(out.under, top - p.position.y);
+      if (!jump) out.rise = Math.max(out.rise, p.position.y - y);
+      if (top > 0.1 && Math.abs(p.position.y - top) < 0.03) out.stood++;
+      out.there = north ? v >= to[1] : v <= to[1];
+    }
+    return out;
+  };
+
+  it('is right down before anybody reaches it, however fast they come and however slowly the pictures follow', () => {
+    for (const speed of [1, 3.2, 5.6])
+      for (const dt of [1 / 60, 1 / 30, 1 / 12])
+        for (const [b, from, way] of [[0, 34, 1], [2.2, 36, 1], [0, 66, -1], [-1.85, 62, -1]] as const) {
+          const m = new Lowering();
+          let v: number = from;
+          for (let t = 0; t < 40 && v > 30 && v < 70; t += dt) {
+            const d = toTongue(MIDDLE + b, -v);
+            m.step(dt, d, Infinity);
+            if (d < CLEAR.student) expect(m.up, `${speed} m/s, ${dt.toFixed(3)} s, from ${from}, at v ${v.toFixed(2)}`).toBe(0);
+            v += way * speed * dt;
+          }
+        }
+  });
+
+  it('sinks in about a second and a half in front of somebody who walks or runs up to it, not all at once', () => {
+    for (const speed of [3.2, 5.6]) {
+      const m = new Lowering();
+      let [v, began, landed] = [30, 0, 0];
+      let quickest = 0;
+      for (let t = 0; !landed && t < 20; t += 1 / 60) {
+        const was = m.up;
+        m.step(1 / 60, toTongue(MIDDLE, -v), Infinity);
+        quickest = Math.max(quickest, was - m.up);
+        if (!began && m.up < 1) began = t;
+        if (m.up === 0) landed = t;
+        v += speed / 60;
+      }
+      expect(landed - began).toBeGreaterThan(SINK * 0.8);
+      expect(landed - began).toBeLessThan(SINK * 1.2);
+      expect(quickest).toBeLessThan(0.03);
+    }
+  });
+
+  it('is down at once for a student who is put on it, or whose camera is there, and moves at once if movement is to be spared', () => {
+    const m = new Lowering();
+    m.step(1 / 60, 0, Infinity);
+    expect(m.up).toBe(0);
+    const c = new Lowering();
+    c.step(1 / 60, 9, 0.2);
+    expect(c.up).toBe(0);
+    const calm = new Lowering();
+    calm.step(1 / 60, 5, Infinity, true);
+    expect(calm.up).toBe(0);
+  });
+
+  it('stays down while anybody is near, and rises when nobody has been there for a moment', () => {
+    const m = new Lowering();
+    for (let i = 0; i < 600; i++) m.step(1 / 60, i % 2 ? 0 : 3, Infinity);
+    expect(m.up).toBe(0);
+    for (let i = 0; i < 30; i++) m.step(1 / 60, 8, Infinity);
+    expect(m.up).toBe(0);
+    for (let i = 0; i < 240; i++) m.step(1 / 60, 8, Infinity);
+    expect(m.up).toBe(1);
+  });
+
+  it('is as high as tongueTop says, and starts level with the path', () => {
+    const mesh = new MeshBVH(tongueCollider());
+    const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+    for (let v = TIP + 0.1; v < 52.3; v += 0.3)
+      for (const b of [-1.5, -0.7, 0, 0.7, 1.5]) {
+        ray.origin.set(MIDDLE + b, 3, -v);
+        const hit = mesh.raycastFirst(ray, THREE.DoubleSide);
+        const top = tongueTop(b, v);
+        if (top > 0.02) expect(hit?.point.y, `b ${b}, v ${v.toFixed(1)}`).toBeCloseTo(top, 1);
+      }
+    expect(tongueTop(0, TIP + 0.05)).toBeLessThan(0.1);
+  });
+
+  it('carries the student over its top from the path to the throat and back, with no step to climb and nothing in the way', () => {
+    for (const run of [false, true])
+      for (const b of [-1.6, -0.8, 0, 1.2])
+        for (const [from, to] of [[[b, 42], [0, 53.4]], [[b / 2, 54], [0, 42]]] as [[number, number], [number, number]][]) {
+          const w = walk(from, to, run);
+          const where = `${from} to ${to}${run ? ', running' : ''}`;
+          expect(w.there, where).toBe(true);
+          expect(w.time, where).toBeLessThan((12.5 / (run ? 5.6 : 3.2)) * 1.25);
+          expect(w.rise, where).toBeLessThan(0.08);
+          expect(w.under, where).toBeLessThan(0.03);
+          expect(w.stood, where).toBeGreaterThan(run ? 20 : 40);
+        }
+  });
+
+  it('lets the student jump about on it without getting stuck, or out over the cheeks', () => {
+    expect(walk([0, 42], [0, 53.4], true, true).there).toBe(true);
+    for (const run of [false, true])
+      for (const v of [46.5, 48, 49.2, 50.5, 51.5])
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+          const p = new Player(ground, new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100));
+          p.teleport(MIDDLE, -v, 0, tongueTop(0, v));
+          p.camYaw = a;
+          for (let i = 0; i < 90; i++) {
+            if (p.grounded) p.jump();
+            p.update(1 / 30, { ...still, moveY: 1, run });
+            const [pb, pv] = [p.position.x - MIDDLE, -p.position.z];
+            if (pv > 47 && pv < 52) expect(Math.abs(pb), `from v ${v}, ${a.toFixed(2)}, at v ${pv.toFixed(1)}, y ${p.position.y.toFixed(1)}`).toBeLessThan(3.1);
+          }
+          // and back out again
+          p.teleport(p.position.x, p.position.z, 0, p.position.y);
+          const [pb, pv] = [p.position.x - MIDDLE, -p.position.z];
+          if (pv < 45.5 || pv > 52) continue;
+          p.camYaw = Math.atan2(-pb, 8) + Math.PI;
+          for (let i = 0; i < 150 && -p.position.z > 44; i++) p.update(1 / 30, { ...still, moveY: 1, run: true });
+          expect(-p.position.z, `out from b ${pb.toFixed(1)}, v ${pv.toFixed(1)}`).toBeLessThan(44.1);
+        }
+  });
+});
+
+describe('the boards', () => {
+  const rooms = carve();
+  const giant = buildSkin();
+  const tree = (m: typeof giant.mesh, to = Infinity): MeshBVH => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute((m.build('part', new THREE.MeshBasicMaterial(), 1).geometry.getAttribute('position').array as Float32Array).slice(0, to * 3), 3));
+    return new MeshBVH(g);
+  };
+  const organs = [rooms.still, rooms.flat, rooms.heart].map((m) => tree(m));
+  // the boards among the organs are seen while the lid is off
+  const [open, whole] = [tree(giant.mesh, giant.lidFrom), tree(giant.mesh)];
+
+  it('stand clear of the walls, the filling and the skin', () => {
+    for (const s of [...INSIDE, ...OUTSIDE]) {
+      const [w, h] = [s.w ?? 2.3, s.h ?? 0.98];
+      // the board with its rim, and a hand's breadth of air in front of each printed face
+      const back = s.back === null ? -0.03 : -0.14;
+      const box = new OrientedBox(
+        new THREE.Vector3(-w / 2 - 0.05, -h / 2 - 0.05, back),
+        new THREE.Vector3(w / 2 + 0.05, h / 2 + 0.05, 0.14),
+        new THREE.Matrix4().makeRotationY(s.yaw).setPosition(MIDDLE + s.b, (s.y ?? 0) + (s.up ?? 2.2), -s.v),
+      );
+      box.needsUpdate = true;
+      for (const part of [...organs, INSIDE.includes(s) ? open : whole]) {
+        const hit = part.shapecast({ intersectsBounds: (b) => box.intersectsBox(b), intersectsTriangle: (t: ExtendedTriangle) => box.intersectsTriangle(t) });
+        expect(hit, `${s.title} at b ${s.b}, v ${s.v}`).toBe(false);
+      }
+    }
+  });
+
+  it('keep clear of each other', () => {
+    const all = [...INSIDE, ...OUTSIDE];
+    all.forEach((p, i) =>
+      all.slice(i + 1).forEach((q) => {
+        const apart = Math.hypot(p.b - q.b, p.v - q.v, (p.y ?? 0) + (p.up ?? 2.2) - (q.y ?? 0) - (q.up ?? 2.2));
+        expect(apart, `${p.title} and ${q.title}`).toBeGreaterThan(1);
+      }),
+    );
   });
 });

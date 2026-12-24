@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import type { ExtendedTriangle, MeshBVH } from 'three-mesh-bvh';
 import type { InputFrame } from '../core/input';
 import { clamp, damp, lerpAngle, smooth } from '../core/math';
-import type { CameraShot, SwimWater } from '../core/types';
+import type { CameraLimit, CameraShot, SwimWater } from '../core/types';
 
 export const PLAYER_RADIUS = 0.3;
 export const PLAYER_HEIGHT = 1.7;
@@ -59,6 +59,9 @@ export class Player {
   gravityScale = 1;
   /** 1 on foot. A hall may slow the student down, e.g. wading under water. */
   speedScale = 1;
+
+  /** A hall may stop the camera at something that stops nobody on foot: how far it may hang from the head on that side. */
+  cameraLimit: CameraLimit | null = null;
 
   camYaw = 0;
   camPitch = 0.3;
@@ -345,6 +348,7 @@ export class Player {
     this.ray.direction.copy(dir);
     const hit = this.bvh.raycastFirst(this.ray, THREE.DoubleSide);
     let free = hit && hit.distance < this.camDist + 0.3 ? Math.max(0.6, hit.distance - 0.3) : this.camDist;
+    if (this.cameraLimit) free = Math.max(0.6, Math.min(free, this.cameraLimit(head, dir, free)));
     if (!this.swim && low < 0) free = Math.min(free, (LOOK_HEIGHT - CAMERA_CLEAR) / -Math.sin(low));
     this.boom = free < this.boom ? free : this.boom + (free - this.boom) * damp(4, dt);
     this.followPos.copy(head).addScaledVector(dir, this.boom);

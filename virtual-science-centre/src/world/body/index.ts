@@ -33,6 +33,7 @@ import { ANCHORS, AREA, BEAT_POST, CHALLENGE, ENTRANCE, GAP, east, MIDDLE, NAME,
 import { castFirst, Mesher } from './mesher';
 import { buildNucleus } from './nucleus';
 import { opened, within } from './open';
+import { outsideSkin } from './outside';
 import { Epiglottis, HEART_AT, HeartBeat, Places } from './play';
 import { INSIDE, OUTSIDE, standSigns } from './signs';
 import { buildSkin } from './skin';
@@ -236,6 +237,7 @@ export function buildBodyHall(h: HallCtx): Zone {
   const beat = new HeartBeat(heart, h.ctx.reducedMotion);
   const places = new Places(MIDDLE);
   let host: Host | null = null;
+  const cameraLimit = outsideSkin(body.geometry, (head) => coaster.riding || within(head, off ? 0.6 : 0));
   /** the low setting: fewer villi, simpler air sacs, and from inside the body nothing of the stations and the nucleus outside it */
   let low = false;
   const thin = (quality: Quality): void => {
@@ -278,6 +280,7 @@ export function buildBodyHall(h: HallCtx): Zone {
     attach(to: Host) {
       host = beat.host = coaster.host = tongue.host = to;
       epiglottis.attach(to);
+      to.player.cameraLimit = cameraLimit;
     },
     atmosphere(view: ViewInfo) {
       if (coaster.riding) return coaster.air;
@@ -338,6 +341,7 @@ export function buildBodyHall(h: HallCtx): Zone {
       outdoors.setQuality(quality);
     },
     dispose() {
+      if (host?.player.cameraLimit === cameraLimit) host.player.cameraLimit = null;
       beat.quiet();
       coaster.dispose();
       indoors.dispose();
