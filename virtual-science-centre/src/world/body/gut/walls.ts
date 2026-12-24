@@ -762,7 +762,7 @@ export class Walls {
     const [m, q, p, dir, size] = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
     const fr = makeFrame();
     const tint = new THREE.Color();
-    const every = 0.86 / Math.sqrt(clamp(this.density, 0.36, 1));
+    const every = 0.86 / Math.sqrt(clamp(this.density, 0.28, 1));
     for (let i = 0; i < n; i++) {
       const [a, b] = [lerp(from, to, i / n), lerp(from, to, (i + 1) / n)];
       const list: THREE.Matrix4[] = [];
@@ -817,7 +817,7 @@ export class Walls {
   show(s: number, sight: number): void {
     for (const l of this.lengths) {
       l.mesh.visible = l.to > s - 5 && l.from < s + sight + (l.far ?? 0);
-      if (l.near && l.plain) l.mesh.geometry = l.from < s + 17 ? l.near : l.plain;
+      if (l.near && l.plain) l.mesh.geometry = l.from < s + (this.density < 0.5 ? 6 : 17) ? l.near : l.plain;
     }
     if (this.flap) this.flap.object.visible = Math.abs(FLAP - s) < 46;
     this.uvula.visible = ARCHES[0] > s - 4 && ARCHES[0] < s + sight;

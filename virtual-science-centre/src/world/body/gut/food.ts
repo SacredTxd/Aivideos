@@ -235,10 +235,10 @@ function hexagon(x: number, y: number, z: number, ring: number, corner: number):
   const at = (i: number): THREE.Vector3 => new THREE.Vector3(x + HEX * Math.cos((i / 6) * TAU), y + HEX * Math.sin((i / 6) * TAU), z);
   for (let i = 0; i < 6; i++) {
     const [a, b] = [at(i), at(i + 1)];
-    const bar = new THREE.CylinderGeometry(0.075, 0.075, a.distanceTo(b), 9, 1, true);
+    const bar = new THREE.CylinderGeometry(0.075, 0.075, a.distanceTo(b), 7, 1, true);
     bar.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()));
     bar.translate(...a.clone().lerp(b, 0.5).toArray());
-    out.push(paint(bar, plain(ring)), paint(new THREE.SphereGeometry(0.098, 11, 8).translate(...a.toArray()), plain(corner)));
+    out.push(paint(bar, plain(ring)), paint(new THREE.SphereGeometry(0.098, 10, 7).translate(...a.toArray()), plain(corner)));
   }
   return out;
 }
@@ -248,7 +248,7 @@ const glucose = (): THREE.BufferGeometry[] => hexagon(0, 0, 0, ...SUGAR);
 const maltose = (): THREE.BufferGeometry[] => [...hexagon(-0.43, 0, 0, ...SUGAR), ...hexagon(0.43, 0, 0, ...SUGAR), paint(new THREE.SphereGeometry(0.12, 12, 9), plain(0xff6b4a))];
 /** the amino acids of a protein are of many kinds */
 const BEADS = [0x8d5bd8, 0xf2f0ff, 0xe05a9c, 0x35b39a, 0x6d7bea, 0xf5c04a];
-const bead = (i: number, x: number, y: number, z: number, r = 0.17): THREE.BufferGeometry => paint(new THREE.SphereGeometry(r, 14, 10).translate(x, y, z), plain(BEADS[i % BEADS.length]));
+const bead = (i: number, x: number, y: number, z: number, r = 0.17): THREE.BufferGeometry => paint(new THREE.SphereGeometry(r, 12, 8).translate(x, y, z), plain(BEADS[i % BEADS.length]));
 function polypeptide(): THREE.BufferGeometry[] {
   const at = Array.from({ length: 6 }, (_, i) => [(i - 2.5) * 0.29, 0.13 * Math.sin(i * 1.9), 0.09 * Math.cos(i * 1.9)] as [number, number, number]);
   return [...at.map((p, i) => bead(i, ...p)), paint(limb(at.map((p) => [...p, 0.05] as [number, number, number, number]), 20, 7), plain(0xd9d4ee))];

@@ -161,7 +161,7 @@ export const LINES = {
   gate: 'The pyloric sphincter opens and lets the food into the small intestine.',
   intestine: [
     'Pancreatic juice contains amylase, protease and lipase. The small intestine itself makes maltase.',
-    'Bile breaks large drops of fat into small droplets. Their surface is larger, so lipase works faster.',
+    'Bile breaks large drops of fat into small droplets. The total surface is larger, so lipase works faster.',
     'Bile and pancreatic juice are alkaline and neutralise the acid from the stomach.',
     'The villi absorb glucose and amino acids into the blood capillaries.',
     'Fatty acids and glycerol go from the villi on into the lacteal.',
