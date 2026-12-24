@@ -102,6 +102,8 @@ export function clear(scene: THREE.Scene): void {
   };
   scene.traverse((o) => {
     const m = o as THREE.Mesh;
+    // (a light holds its shadow map)
+    if ((o as THREE.Light).isLight) drop(o);
     if (m.geometry) drop(m.geometry);
     if ((o as THREE.InstancedMesh).isInstancedMesh) drop(o);
     for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {

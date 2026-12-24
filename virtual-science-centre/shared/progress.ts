@@ -1,6 +1,6 @@
 // The part of a player's progress that follows a sign-in between devices, and the rules for checking and
 // combining it. Used by the game and by the sign-in service. Nothing personal is in it (section 19 of the brief):
-// stamps, quests, XP, badges, places visited, mini-game scores and the character's look.
+// stamps, quests, XP, badges, places visited, films and rides, mini-game scores and the character's look.
 import { BADGES, MEDAL_XP, MINIGAMES, QUESTS, XP, type Medal, type MiniGame } from '../src/game/data';
 
 export interface QuestSave {
@@ -24,15 +24,17 @@ export interface CloudSave {
   badges: string[];
   /** the parts of the museum the student has walked into */
   halls: string[];
+  /** rides, films, jobs and sights of the VISITS list (src/game/data.ts) that have been done once, so that a quest given later knows of them */
+  seen: string[];
   /** mini-game id -> personal best */
   scores: Record<string, number>;
   look: SavedLook | null;
 }
 
-export const emptyCloudSave = (): CloudSave => ({ v: 1, stamps: {}, quests: {}, xp: 0, badges: [], halls: [], scores: {}, look: null });
+export const emptyCloudSave = (): CloudSave => ({ v: 1, stamps: {}, quests: {}, xp: 0, badges: [], halls: [], seen: [], scores: {}, look: null });
 
 const ID = /^[a-z0-9][a-z0-9-]{0,47}$/;
-const LIMIT = { stamps: 400, quests: 100, badges: 100, halls: 40, scores: 50, got: 60, firstTry: 10, step: 60, look: 63, score: 1_000_000 };
+const LIMIT = { stamps: 400, quests: 100, badges: 100, halls: 40, seen: 200, scores: 50, got: 60, firstTry: 10, step: 60, look: 63, score: 1_000_000 };
 const isId = (v: unknown): v is string => typeof v === 'string' && ID.test(v);
 const int = (v: unknown, max: number): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : null);
 
@@ -49,6 +51,8 @@ export function carryOver(save: Pick<CloudSave, 'stamps' | 'quests'>): void {
   // that is past the campfire (it holds that stamp under its old id) is one step less far along the quest as it is now.
   const dusk = quests['camp-after-dark'];
   if (stamps['camp-campfire'] && dusk?.status === 'active' && dusk.step >= 2) dusk.step -= 1;
+  // (and one that has the singing already has nothing left but the way back)
+  if (dusk?.status === 'active' && dusk.step === 1 && stamps['camp-singing']) Object.assign(dusk, { step: 2, got: [] });
   for (const [was, now] of Object.entries(RENAMED)) {
     if (stamps[was]) {
       stamps[now] = { firstTry: Math.max(stamps[was].firstTry, stamps[now]?.firstTry ?? 0) };
@@ -81,6 +85,7 @@ export function sanitiseCloud(raw: unknown): CloudSave {
   carryOver(out);
   if (Array.isArray(r.badges)) out.badges = [...new Set(r.badges.filter(isId))].slice(0, LIMIT.badges);
   if (Array.isArray(r.halls)) out.halls = [...new Set(r.halls.filter(isId))].slice(0, LIMIT.halls);
+  if (Array.isArray(r.seen)) out.seen = [...new Set(r.seen.filter(isId))].slice(0, LIMIT.seen);
   if (r.scores && typeof r.scores === 'object')
     for (const [k, v] of Object.entries(r.scores as Record<string, unknown>).slice(0, LIMIT.scores)) {
       const n = int(v, LIMIT.score);
@@ -144,7 +149,7 @@ function furtherQuest(a: QuestSave, b: QuestSave): QuestSave {
 
 /**
  * Two copies of one player's progress, combined so that nothing earned on either is lost: every stamp, the
- * further state of each quest, every badge, every place visited and the better of each score. The look comes from `incoming`
+ * further state of each quest, every badge, every place visited, everything seen and the better of each score. The look comes from `incoming`
  * when it has one.
  */
 export function mergeSaves(base: CloudSave, incoming: CloudSave): CloudSave {
@@ -156,6 +161,7 @@ export function mergeSaves(base: CloudSave, incoming: CloudSave): CloudSave {
   }
   out.badges = [...new Set([...base.badges, ...incoming.badges])];
   out.halls = [...new Set([...base.halls, ...incoming.halls])];
+  out.seen = [...new Set([...base.seen, ...incoming.seen])];
   for (const [id, n] of [...Object.entries(base.scores), ...Object.entries(incoming.scores)]) out.scores[id] = Math.max(out.scores[id] ?? 0, n);
   out.look = incoming.look ? { ...incoming.look } : base.look ? { ...base.look } : null;
   return settle(out);
@@ -171,6 +177,7 @@ export function sameSave(a: CloudSave, b: CloudSave): boolean {
         .sort(([x], [y]) => x.localeCompare(y)),
       [...s.badges].sort(),
       [...s.halls].sort(),
+      [...s.seen].sort(),
       Object.entries(s.scores).sort(([x], [y]) => x.localeCompare(y)),
       s.look ? LOOK_KEYS.map((k) => s.look![k]) : null,
     ]);

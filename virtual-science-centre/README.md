@@ -14,7 +14,7 @@ npm test             # unit tests (formulas, station data, quests, XP, badges, p
 npm run test:e2e     # end-to-end tests in a real browser (builds first: npm run build)
 npm run lint
 npm run build        # hosted build in dist/
-npm run build:single # one offline file in dist-single/index.html
+npm run build:single # one offline page, dist-single/index.html (keep the folder films/ beside it for the sound of the three films)
 ```
 
 ## What is in it
@@ -55,7 +55,7 @@ There are three ways the centre can run, and the start screen says which one app
 | `npm run build` or `npm run build:single` with no address | in that one browser's own storage | the offline file and previews: the whole flow works, but a class exists only on that device |
 | service set but out of reach | nowhere | guests only until it answers again; nothing a guest does is lost |
 
-What the service stores, and all it stores: class code, nickname, a salted hash of the PIN, stamps, quests, XP, badges, places visited, mini-game bests, the character's look and the time of the last save. The requests the game may send are listed in `shared/protocol.ts`; a request with any other field is refused, and tests check both sides. XP is worked out by the service from the stamps, quests and medals, and a score above a game's maximum is dropped, so a leaderboard cannot be topped by editing a save.
+What the service stores, and all it stores: class code, nickname, a salted hash of the PIN, stamps, quests, XP, badges, places visited, films seen and rides taken, mini-game bests, the character's look and the time of the last save. The requests the game may send are listed in `shared/protocol.ts`; a request with any other field is refused, and tests check both sides. XP is worked out by the service from the stamps, quests and medals, and a score above a game's maximum is dropped, so a leaderboard cannot be topped by editing a save.
 
 The teacher page (`?teacher=1`, or "For teachers" on the start screen) is behind one passphrase. It lists classes, shows each nickname's stamps, XP and bests, resets a PIN, removes a player and deletes a class with all its data. Five wrong PINs or passphrases in a row mean a one-minute wait.
 

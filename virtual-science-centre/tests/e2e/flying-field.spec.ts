@@ -84,6 +84,7 @@ test('the skydive: opened in time it lands at 5 m/s, opened too late it is game 
 
   // the look back: the marker goes along the graph with the keys, and the words follow it
   await expect(page.locator('[data-test=fly-back]')).toBeVisible();
+  await expect(page.locator('[data-test=fly-marker]')).toBeFocused();
   await expect(page.locator('[data-test=fly-back]')).toContainText('Landed at 5.0');
   await page.locator('[data-part=C]').click();
   await step(page, 0.1);
@@ -91,7 +92,11 @@ test('the skydive: opened in time it lands at 5 m/s, opened too late it is game 
   await page.locator('[data-test=fly-marker]').press('Home');
   await step(page, 0.1);
   await expect(page.locator('[data-test=fly-words]')).toContainText('air resistance is still small');
-  await page.locator('[data-test=fly-finish]').click();
+  // the keyboard alone finds the way on: Tab goes from the marker to the last button
+  const finish = page.locator('[data-test=fly-finish]');
+  for (let i = 0; i < 12 && !(await finish.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(finish).toBeFocused();
+  await page.keyboard.press('Enter');
   await step(page, 0.5);
   await expect(page.locator('[data-test=mini-result]')).toBeVisible();
   expect((await save(page) as any).scores.skydive).toBeGreaterThan(700);
@@ -203,6 +208,18 @@ test('the balloon on its rope: held up for ten seconds and set down gently', asy
   await page.mouse.up();
   await step(page, 0.3);
 
+  // the same with the button: the flame lasts through the lift-off, when “Unhook the rope” leaves the row beside it
+  const key = (await button(page, 'burn').boundingBox())!;
+  await expect(button(page, 'unhook')).toBeVisible();
+  await page.mouse.move(key.x + key.width / 2, key.y + key.height / 2);
+  await page.mouse.down();
+  for (let i = 0; i < 24 && (await height(page)) < 1; i++) await step(page, 0.5);
+  expect(await height(page)).toBeGreaterThanOrEqual(1);
+  await expect(button(page, 'unhook')).toHaveCount(0);
+  await expect(button(page, 'burn')).toHaveClass(/is-held/);
+  await page.mouse.up();
+  await expect(button(page, 'burn')).not.toHaveClass(/is-held/);
+
   // then with the keys, as a careful student would: a burst whenever it is too cold for the height that is wanted
   const fly = (seconds: number, to: number): Promise<void> =>
     page.evaluate(([n, want]) => {
@@ -231,7 +248,8 @@ test('the balloon on its rope: held up for ten seconds and set down gently', asy
   await step(page, 4);
   await expect(page.locator('[data-test=fly-back]')).toBeVisible();
   await expect(page.locator('[data-test=fly-back]')).toContainText('Upthrust');
-  await page.locator('[data-test=fly-finish]').click();
+  // whoever leaves now has landed all the same: the score stays
+  await page.locator('[data-test=mini-quit]').click();
   await step(page, 0.5);
   await expect(page.locator('[data-test=mini-result-score]')).toHaveText(/250/);
   await page.locator('[data-test=mini-leave]').click();

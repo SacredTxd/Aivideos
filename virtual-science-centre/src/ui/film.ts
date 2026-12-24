@@ -12,16 +12,20 @@ import type { UiDeps } from './types';
 const PAUSE = 'M8 5v14M16 5v14';
 const PLAY = 'M7 5l12 7-12 7z';
 const BACK = 'M11 7L6 12l5 5M18 7l-5 5 5 5';
+const ON = 'M13 7l5 5-5 5M6 7l5 5-5 5';
 const DOME = 'M3 18a9 9 0 0 1 18 0zM12 9v9M7.5 11.5L9 18M16.5 11.5L15 18';
 const FLAT = 'M3 6h18v11H3zM9 20h6';
 const WORDS = 'M4 5h16v13H4zM7.5 14.5h5M15 14.5h1.5M7.5 11h2M12 11h4.5';
 /** the controls stay this long after the last movement, in seconds */
 const STAY = 3.4;
+/** some browsers start a sound only for a press of their own */
+const WAITS = 'Press Play to start the film';
 
 export function mount(shell: UiShell, { game }: UiDeps): void {
   let subtitles = true;
   let run: FilmRun | null = null;
   let idle = 0;
+  let look = '';
 
   const words = h('p', { class: 'vf-words', attrs: { 'data-test': 'film-words' } });
   const button = (test: string, label: string, path: string, key: string, click: () => void) => {
@@ -32,6 +36,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   };
   const pause = button('film-pause', 'Pause', PAUSE, 'Space', () => run && game.pauseFilm(run.playing));
   const back = button('film-back', 'Back 10 s', BACK, 'J', () => game.windFilm(-10));
+  const on = button('film-on', 'On 10 s', ON, 'L', () => game.windFilm(10));
   const view = button('film-view', 'Flat view', FLAT, 'V', () => run && game.setFilmView(run.view === 'dome' ? 'flat' : 'dome'));
   const subs = button('film-subtitles', 'Subtitles off', WORDS, 'C', () => {
     subtitles = !subtitles;
@@ -40,7 +45,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   });
   const leave = button('film-leave', 'Leave', ICON.leave, 'Esc', () => game.leaveFilm());
   const line = h('div', { class: 'vf-line', attrs: { 'aria-hidden': 'true' } });
-  const bar = h('div', { class: 'vf-bar', attrs: { role: 'toolbar', 'aria-label': 'Film controls' } }, pause.el, back.el, view.el, subs.el, leave.el, line);
+  const bar = h('div', { class: 'vf-bar', attrs: { role: 'toolbar', 'aria-label': 'Film controls' } }, pause.el, back.el, on.el, view.el, subs.el, leave.el, line);
   const hint = h('p', { class: 'vf-hint' });
   const root = h('div', { class: 'vf', attrs: { hidden: true, 'data-test': 'film' } }, hint, words, bar);
   shell.stage.append(root);
@@ -56,7 +61,8 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     line.style.setProperty('--at', String(Math.min(1, f.time / f.seconds)));
     if (f.playing && performance.now() - idle > STAY * 1000) root.classList.remove('is-awake');
     if (!f.playing) root.classList.add('is-awake');
-    hint.classList.toggle('is-on', f.view === 'dome' && f.time > 0.6 && f.time < 7);
+    if (hint.textContent !== (f.waits ? WAITS : look)) hint.textContent = f.waits ? WAITS : look;
+    hint.classList.toggle('is-on', f.waits || (f.view === 'dome' && f.time > 0.6 && f.time < 7));
   }
 
   let playing: boolean | null = null;
@@ -70,7 +76,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     if (!run) {
       root.hidden = false;
       root.setAttribute('aria-label', showing(f.id).title);
-      hint.textContent = isTouch() ? 'Drag to look around the dome' : 'Drag to look around the dome. Scroll to zoom.';
+      look = isTouch() ? 'Drag to look around the dome' : 'Drag to look around the dome. Scroll to zoom.';
       playing = null;
       shown = '';
       wake();
@@ -103,7 +109,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
         Space: () => pause.el.click(),
         KeyK: () => pause.el.click(),
         KeyJ: () => back.el.click(),
-        KeyL: () => game.windFilm(10),
+        KeyL: () => on.el.click(),
         KeyV: () => view.el.click(),
         KeyC: () => subs.el.click(),
       };

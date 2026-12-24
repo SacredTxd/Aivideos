@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { clamp } from '../core/math';
 import type { Quality } from '../core/types';
-import type { Caption, Film, FilmCtx, FilmView, Reel } from './types';
+import type { Caption, Film, FilmCtx, FilmId, FilmView, Reel } from './types';
 
 /** the shape of the flat view's picture, width to height */
 export const FLAT = 2.1;
@@ -16,6 +16,26 @@ const SLIP = 0.3;
 export interface SoundSetting {
   /** 0..1, already with the muting in it */
   level: number;
+}
+
+/** sound tracks that have been touched off and wait for their film */
+const waiting = new WeakSet<HTMLAudioElement>();
+
+/**
+ * The sound track of a film, touched off without a sound. Call it in the very click or key press that asks for the film: a
+ * phone only lets a sound start later if a touch has started it once, and the film itself takes a moment to load.
+ */
+export function openSound(id: FilmId): HTMLAudioElement | null {
+  if (typeof Audio !== 'function') return null;
+  const a = new Audio(new URL(`films/${id}.mp3`, document.baseURI).href);
+  a.preload = 'auto';
+  a.muted = true;
+  waiting.add(a);
+  void a.play().then(
+    () => waiting.has(a) && a.pause(),
+    () => {}, // (refused, or no such file: Projector.play asks again and sees to it)
+  );
+  return a;
 }
 
 export class Projector {
@@ -33,11 +53,13 @@ export class Projector {
   private readonly look: THREE.ShaderMaterial;
   private rt: THREE.WebGLRenderTarget | null = null;
   private readonly size = new THREE.Vector2();
-  private readonly audio: HTMLAudioElement | null = null;
   private heard = false;
+  /** the device did not let the sound start by itself: the film stands still until the student presses Play */
+  refused = false;
   private readonly forward = new THREE.Quaternion();
 
-  constructor(readonly film: Film, private ctx: FilmCtx, sound: SoundSetting | null) {
+  /** `audio`: the sound track from openSound, or null for a silent showing */
+  constructor(readonly film: Film, private ctx: FilmCtx, private readonly audio: HTMLAudioElement | null = null) {
     this.reel = film.open(ctx);
     this.look = new THREE.ShaderMaterial({
       uniforms: { film: { value: null }, light: { value: 0 }, box: { value: new THREE.Vector2(1, 1) } },
@@ -59,35 +81,18 @@ export class Projector {
     this.sheet = make();
     this.flat.background = new THREE.Color(0x000000);
     this.flat.add(this.sheet);
-    if (sound && typeof Audio === 'function') {
-      this.audio = new Audio(new URL(`films/${film.sound}`, document.baseURI).href);
-      this.audio.preload = 'auto';
-      this.setSound(sound);
-      this.audio.addEventListener('playing', () => (this.heard = true));
-      this.audio.addEventListener('error', () => (this.heard = false));
-    }
+    if (!audio) return;
+    audio.addEventListener('playing', () => this.playing && (this.heard = true));
+    audio.addEventListener('error', () => (this.heard = false));
+    // the device itself has stopped the sound (a call, the headphones pulled out): the picture stops with it
+    audio.addEventListener('pause', () => this.heard && !audio.ended && (this.playing = false));
   }
 
+  /** Called on every frame of the showing. */
   setSound(s: SoundSetting): void {
-    if (!this.audio) return;
+    if (!this.audio || !this.playing) return;
     this.audio.volume = clamp(s.level, 0, 1);
     this.audio.muted = s.level === 0;
-  }
-
-  /** Call from a click or a key press: a phone only lets a sound start later if it was first started by a touch. */
-  unlock(): void {
-    const a = this.audio;
-    if (!a) return;
-    const was = a.muted;
-    a.muted = true;
-    void a.play().then(
-      () => {
-        if (!this.playing) a.pause();
-        a.currentTime = this.time;
-        a.muted = was;
-      },
-      () => (a.muted = was),
-    );
   }
 
   /** Draw every scene once, very small, so that its shaders and textures are on the graphics card and no cut stops to load. */
@@ -116,9 +121,20 @@ export class Projector {
   play(): void {
     if (this.over) return;
     this.playing = true;
+    this.refused = false;
     if (!this.audio) return;
+    waiting.delete(this.audio);
     this.audio.currentTime = this.time;
-    void this.audio.play().catch(() => (this.heard = false));
+    void this.audio.play().then(
+      () => (this.heard = this.playing),
+      (e: unknown) => {
+        this.heard = false;
+        // (a track that is missing or broken leaves a silent film with its subtitles)
+        if ((e as { name?: string } | null)?.name !== 'NotAllowedError' || !this.playing) return;
+        this.playing = false;
+        this.refused = true;
+      },
+    );
   }
   pause(): void {
     this.playing = false;
@@ -128,6 +144,8 @@ export class Projector {
   seek(t: number): void {
     this.time = clamp(t, 0, this.film.seconds);
     if (this.audio && Number.isFinite(this.audio.duration)) this.audio.currentTime = Math.min(this.time, this.audio.duration - 0.05);
+    // (a track that had come to its end starts again)
+    if (this.playing && this.audio?.paused) this.play();
   }
   get over(): boolean {
     return this.time >= this.film.seconds;

@@ -508,7 +508,9 @@ export const create: MiniFactory = (ctx, seed) => {
         if (raised.t > RAISED.within) {
           slip(SLIPS.hand, POINTS.hand);
           raised = null;
-          handDone = lift = true;
+          handDone = true;
+          // the pointer has to be lifted before the tool works again; a key or the button has nothing to lift
+          lift = down;
           auto = 0;
         }
       } else if ((raised.still += dt) > RAISED.still) {

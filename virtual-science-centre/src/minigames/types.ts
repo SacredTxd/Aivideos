@@ -55,6 +55,8 @@ export interface MiniGameSim {
   hud(): MiniHud;
   /** true once the clock has run out and the last try has played through */
   readonly over: boolean;
+  /** true once the game is won and only its look back is still open: whoever leaves then keeps the score */
+  readonly landed?: boolean;
   /** where the student's own character stands and what it does, in a game that has it in the picture */
   me?(): { position: THREE.Vector3; facing: number; pose: BodyPose | null };
   /** something of the game's own to show beside the controls, such as the class's mirror; null for nothing */

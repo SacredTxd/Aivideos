@@ -29,6 +29,8 @@ export interface SaveData {
   badges: string[];
   /** the parts of the museum the student has walked into */
   halls: string[];
+  /** rides, films, jobs and sights done once (see CloudSave) */
+  seen: string[];
   /** mini-game id -> personal best */
   scores: Record<string, number>;
   look: Look | null;
@@ -50,7 +52,7 @@ export const accountSlot = (classCode: string, nickname: string): string => `${S
 
 export const defaultSettings = (): Settings => ({ quality: 'auto', volume: 0.7, muted: false, sensitivity: 1, invertLook: false, largeText: false, reducedMotion: null });
 
-export const emptySave = (): SaveData => ({ v: 1, stamps: {}, quests: {}, xp: 0, badges: [], halls: [], scores: {}, look: null, settings: defaultSettings() });
+export const emptySave = (): SaveData => ({ v: 1, stamps: {}, quests: {}, xp: 0, badges: [], halls: [], seen: [], scores: {}, look: null, settings: defaultSettings() });
 
 /** Accepts anything read from storage and returns a valid save, dropping what it does not recognise. */
 export function sanitise(raw: unknown): SaveData {
@@ -73,6 +75,7 @@ export function sanitise(raw: unknown): SaveData {
   if (typeof r.xp === 'number' && r.xp >= 0) out.xp = Math.floor(r.xp);
   if (Array.isArray(r.badges)) out.badges = [...new Set(r.badges.filter((b): b is string => typeof b === 'string'))];
   if (Array.isArray(r.halls)) out.halls = [...new Set(r.halls.filter((b): b is string => typeof b === 'string'))];
+  if (Array.isArray(r.seen)) out.seen = [...new Set(r.seen.filter((b): b is string => typeof b === 'string'))];
   if (r.scores && typeof r.scores === 'object')
     for (const [k, v] of Object.entries(r.scores as Record<string, unknown>)) if (typeof v === 'number' && v > 0 && Number.isFinite(v)) out.scores[k] = Math.floor(v);
   if (r.look && typeof r.look === 'object') {

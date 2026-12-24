@@ -91,28 +91,28 @@ export function buildMachine(b: Batches, colliders: THREE.BufferGeometry[]): Mac
       c.font = `700 54px ${BODY}`;
       c.fillText(clockText(now), W - 44, 90);
       PROGRAMME.forEach((s, i) => {
-        const y = 138 + i * 342;
-        c.fillStyle = i ? '#4a2430' : '#143c46';
+        const y = 118 + i * 238;
+        c.fillStyle = ['#143c46', '#4a2430', '#3f3216'][i % 3];
         c.beginPath();
-        c.roundRect(28, y, W - 56, 318, 26);
+        c.roundRect(28, y, W - 56, 222, 26);
         c.fill();
         c.textAlign = 'left';
         c.fillStyle = '#fffdf6';
-        let size = 50;
+        let size = 48;
         c.font = `800 ${size}px ${FONT}`;
         while (c.measureText(s.title).width > W - 120) c.font = `800 ${--size}px ${FONT}`;
-        c.fillText(s.title, 58, y + 68);
+        c.fillText(s.title, 58, y + 66);
         s.times.forEach((t, k) => {
           const open = bookable(t, now);
-          const [x, yy] = [58 + (k % 3) * 220, y + 98 + Math.floor(k / 3) * 104];
+          const [x, yy] = [56 + k * 166, y + 98];
           c.fillStyle = open ? '#ffe2a4' : 'rgba(255,255,255,0.12)';
           c.beginPath();
-          c.roundRect(x, yy, 206, 86, 18);
+          c.roundRect(x, yy, 158, 90, 18);
           c.fill();
           c.fillStyle = open ? '#2a171d' : 'rgba(255,255,255,0.4)';
           c.textAlign = 'center';
-          c.font = `700 42px ${BODY}`;
-          c.fillText(clockText(t), x + 103, yy + 57);
+          c.font = `700 34px ${BODY}`;
+          c.fillText(clockText(t), x + 79, yy + 57);
           c.textAlign = 'left';
         });
       });

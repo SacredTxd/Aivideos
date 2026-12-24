@@ -24,6 +24,14 @@
 - Open wide, a new game at the same place: the clinic is open for five minutes, the patients come one after the other, and the student chooses every tool. A question about the job follows each patient (`src/minigames/games/dental-clinic*.ts`). Dr Amira, the dentist, has a quest for the four jobs and the open clinic, with a badge.
 - The "Mouth" sign outside the Body hall stands on the side of the eye now.
 - Stargazers' camp: a ring of loungers round a low red lantern where the fire was, and seven stations. "Come back after dark" is now given by Dr Lin Wei.
+- A review of all the new code and science, each finding checked by a second reviewer. No error was found in the physics, the answers, the units or the direction of an arrow. Put right after it:
+  - The ticket machine's screen shows the times of all three films.
+  - Tab moves from button to button in stations, games and films again; it opens the passport only while the student walks about. A flight can be finished with the keyboard alone, and leaving after a safe landing keeps the score.
+  - On a touch screen Museum dash has its thumb stick again.
+  - Standing on the beach no longer saves the progress on every frame, which kept a signed-in student's progress from being sent and the passport from being used there.
+  - A film waits when the page is hidden or the device stops the sound, and its sound is started by the very tap that takes the seat, as phones ask. The controls have an "On 10 s" button.
+  - What a quest may ask for later (films, rides, jobs, parts of the museum) is remembered (`seen` in the saved progress), so films count in any order and nobody is sent back to a place they know. The Explorer badge now waits for the last parts in the south and the east.
+  - The balloon's burner stays lit while its button is held, a patient's raised hand no longer stops the keyboard for good, the sonar never says of the whale that it has not moved, and the buttons at the breeze tank and the drag station always lead on.
 
 ## Version 3, second round (3.1.0, 24 December 2026)
 

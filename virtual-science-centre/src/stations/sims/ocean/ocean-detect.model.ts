@@ -141,7 +141,8 @@ export class DetectModel {
     this.empty = 0;
     const t = timeText(echo.time);
     if (this.has(id)) this.message = `Echo after ${t}: the ${NAMES[id]} you have logged. Sweep on.`;
-    else if (!before.length) this.message = `Echo after ${t}, ${LOOKS[id]}. Ping again: has it moved?`;
+    // (the whale swims round, and can come back to the same range: only two pings in a row show whether a thing moves)
+    else if (!before.length || before[before.length - 1].ping !== ping - 1) this.message = `Echo after ${t}, ${LOOKS[id]}. Ping again: has it moved?`;
     else if (before[before.length - 1].range !== echo.range) this.message = `Echo after ${t}, not ${timeText(before[before.length - 1].time)}: it has moved. Set the ring to its range and log it.`;
     else this.message = `Echo after ${t} again: it has not moved. Set the ring to its range and log it.`;
     return echo;
@@ -180,7 +181,8 @@ export class DetectModel {
       this.message = `The ${NAMES[e.id]} is in the log already. Sweep on.`;
       return 'twice';
     }
-    if (this.heard(e.id).length < 2) {
+    const [was, now] = this.heard(e.id).slice(-2);
+    if (!now || now.ping !== was.ping + 1) {
       this.message = 'One ping cannot show whether it moves. Ping it again first.';
       return 'once';
     }

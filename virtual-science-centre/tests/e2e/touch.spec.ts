@@ -44,6 +44,28 @@ test('on a touch tablet the on-screen buttons run the quest and the station', as
   expect(errors).toEqual([]);
 });
 
+test('in a game on foot the thumb stick walks, as it does outside', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => (window as any).__vsc.game.returnToMini('island-dash'));
+  await step(page, 2.5);
+  expect(await mode(page)).toBe('minigame');
+  await page.locator('[data-test=mini-start]').tap();
+  await step(page, 1);
+  const at = () => page.evaluate(() => (({ x, z }) => ({ x, z }))((window as any).__vsc.game.player.position));
+  const from = await at();
+  // a thumb put down low on the left and pushed up
+  const thumb = (type: string, y: number) => page.evaluate(([t, py]) => document.getElementById('view')!.dispatchEvent(new PointerEvent(t as string, { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: 160, clientY: py as number, bubbles: true })), [type, y] as const);
+  await thumb('pointerdown', 600);
+  await thumb('pointermove', 550);
+  await expect(page.locator('#stick')).toBeVisible();
+  await step(page, 1.5);
+  await thumb('pointerup', 550);
+  const to = await at();
+  expect(Math.hypot(to.x - from.x, to.z - from.z)).toBeGreaterThan(2);
+  await expect(page.locator('#stick')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test.describe('on a phone held on its side', () => {
   const size = { width: 844, height: 390 };
   test.use({ hasTouch: true, viewport: size });

@@ -273,6 +273,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (!model.shape && !inHand) return 'Take a shape from the rack behind the door and hang it on the spring arm.';
       if (!model.steady) return 'Wait until the arm is still.';
       if (model.wanted < D.compare && model.left.length) return 'Push the blue flying stick forward to fly at 20 m/s.';
+      if (model.wanted > D.compare && model.left.length) return 'Pull the blue flying stick back a little, to fly at 20 m/s.';
       if (model.left.length) return `Hang the next shape on the arm. Still to measure at 20 m/s: ${model.left.map((s) => D.shapes[s].name.toLowerCase()).join(', ')}.`;
       return 'Now pull the stick back and measure one shape at 10 m/s.';
     },
@@ -297,9 +298,9 @@ export function createSim(ctx: SimContext): StationSim {
     },
     stop() {
       if (!aboard && !sky.heli.flying) sky.ready = false;
+      hands.dispose();
       if (!flying) return;
       flying = false;
-      hands.dispose();
       wind?.stop();
       rotor?.stop();
       wind = rotor = null;

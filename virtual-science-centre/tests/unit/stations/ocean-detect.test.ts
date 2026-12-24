@@ -240,6 +240,28 @@ describe('sonar detection', () => {
     expect(m.record('whale')).toBe('ok');
   });
 
+  it('never says that the whale has stayed put, though it comes back to the same range on its way round', () => {
+    // at the 4th ping it is at 231° and 750 m, at the 5th at 233° and 840 m, at the 6th at 235° and 750 m
+    const m = new DetectModel();
+    point(m, 270);
+    for (let i = 0; i < 3; i++) sound(m);
+    point(m, 225);
+    expect(sound(m)).toMatchObject({ id: 'whale', range: 750 });
+    expect(sound(m)).toBeNull();
+    point(m, 230);
+    expect(sound(m)).toMatchObject({ id: 'whale', range: 750 });
+    expect(m.message).not.toContain('it has not moved');
+    expect(m.message).toContain('Ping again: has it moved?');
+    // two echoes, but not from two pings in a row: that does not show whether it moves
+    ringTo(m, 750);
+    expect(m.record('whale')).toBe('once');
+    const next = sound(m)!;
+    expect(next.id).toBe('whale');
+    expect(m.message).toContain('it has moved');
+    ringTo(m, next.range);
+    expect(m.record('whale')).toBe('ok');
+  });
+
   it('helps when the whale has left the beam, and when the student is lost', () => {
     const m = new DetectModel();
     point(m, 217);

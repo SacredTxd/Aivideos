@@ -46,9 +46,19 @@ export class Keys {
 
   /** Show these buttons, in this order. */
   show(keys: Key[]): void {
-    this.letGo();
-    this.list.clear();
+    const before = this.list;
+    this.list = new Map();
     for (const key of keys) {
+      // a button that stays keeps its place in the page: whoever is holding it down goes on holding it
+      const stays = before.get(key.id);
+      if (stays) {
+        before.delete(key.id);
+        stays.key = key;
+        stays.off = stays.button.disabled = false;
+        this.list.set(key.id, stays);
+        this.label(key.id, key.label);
+        continue;
+      }
       const button = h(
         'button',
         { class: `vsc-btn fl-key${key.main ? ' is-primary' : ''}`, attrs: { type: 'button', 'data-test': `fly-${key.id}` } },
@@ -70,13 +80,21 @@ export class Keys {
         button.addEventListener('keyup', (e) => (e.code === 'Space' || e.code === 'Enter') && (e.preventDefault(), this.set(entry, false)));
       } else {
         button.addEventListener('click', () => {
-          if (!entry.off) key.press?.();
+          if (!entry.off) entry.key.press?.();
           button.blur();
         });
       }
       this.list.set(key.id, entry);
     }
-    fill(this.el, ...[...this.list.values()].map((k) => k.button));
+    for (const gone of before.values()) {
+      this.set(gone, false);
+      gone.button.remove();
+    }
+    let at = this.el.firstChild;
+    for (const { button } of this.list.values()) {
+      if (button === at) at = at.nextSibling;
+      else this.el.insertBefore(button, at);
+    }
     this.el.hidden = !keys.length;
   }
 
@@ -110,6 +128,8 @@ export class Keys {
   private down = (e: KeyboardEvent): void => {
     if (this.busy() || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
+    // Space and Enter on a button reached with Tab press that button
+    if ((e.code === 'Space' || e.code === 'Enter') && e.target instanceof HTMLElement && e.target.closest('button')) return;
     for (const k of this.list.values()) {
       if (!k.key.keys.includes(e.code) || k.off) continue;
       e.preventDefault();
@@ -312,6 +332,8 @@ export function lookBack<M extends { t: number }>(b: Back<M>): { el: HTMLElement
       ),
     ),
   );
+  // the arrow keys move the marker at once (and a key still held from the landing presses nothing)
+  setTimeout(() => el.isConnected && slider.focus({ preventScroll: true }), 0);
   const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(() => (stale = true)) : null;
   watch?.observe(slider);
   watch?.observe(figure);

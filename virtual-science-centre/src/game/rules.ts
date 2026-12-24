@@ -68,6 +68,8 @@ export function report(save: SaveData, ev: GameEvent, quests = QUESTS, visits = 
   // A ride taken or a dive made before its quest was offered still counts: a quest that opens with it and is
   // free to start begins by itself (its giver then greets the student with the reminder, or the thanks).
   if (ev.kind === 'visit' && visits.includes(ev.id)) {
+    // (a mini-game's score says that it has been played)
+    if (!ev.id.startsWith('mini-') && !save.seen.includes(ev.id)) save.seen.push(ev.id);
     for (const q of quests) {
       const first = q.steps[0];
       if (first.kind !== 'visit' || !first.targets.includes(ev.id) || questStatus(save, q) !== 'available') continue;

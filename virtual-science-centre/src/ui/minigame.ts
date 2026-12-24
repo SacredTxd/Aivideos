@@ -509,8 +509,10 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     if (root.hidden || phase !== 'play' || e.metaKey || e.ctrlKey || e.altKey) return;
     const list = game.mini?.sim.hud().controls ?? [];
     const by = list.find((c) => c.keys?.includes(e.code));
-    if (by) run(by.id);
-    else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
+    // (a key held down goes on stepping through values, but it is one press where the press itself is the answer)
+    if (by) {
+      if (!e.repeat || !by.atPress) run(by.id);
+    } else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
       // a button reached with Tab keeps its own Enter and Space
       if ((e.target as HTMLElement | null)?.closest?.('button')) return;
       const main = list.find((c) => c.main);

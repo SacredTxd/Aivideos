@@ -33,14 +33,14 @@ export function currentStep(save: SaveData, quest: Quest): { index: number; text
 
 export const activeQuests = (save: SaveData, quests = QUESTS): Quest[] => quests.filter((q) => questStatus(save, q) === 'active');
 
-/** Steps the quest past anything already done (a station stamped or a mini-game played before the quest was given). */
+/** Steps the quest past anything already done (a station stamped, a part walked to, a mini-game played or a film seen before the quest came to it). */
 function settle(save: SaveData, quest: Quest, out: QuestUpdate[]): void {
   const s = save.quests[quest.id];
   while (s.status === 'active') {
     const step = quest.steps[s.step];
     for (const t of step.targets) {
       // a mini-game with a score has been played: its visit is `mini-` and the game's id
-      const did = step.kind === 'station' ? !!save.stamps[t] : step.kind === 'visit' && t.startsWith('mini-') && !!save.scores[t.slice(5)];
+      const did = step.kind === 'station' ? !!save.stamps[t] : step.kind === 'visit' && (t.startsWith('mini-') ? !!save.scores[t.slice(5)] : save.seen.includes(t) || save.halls.includes(t));
       if (did && !s.got.includes(t)) s.got.push(t);
     }
     if (s.got.length < step.targets.length) return;

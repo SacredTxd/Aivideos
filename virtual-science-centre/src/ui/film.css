@@ -15,8 +15,9 @@
 .vf-line { position: absolute; left: 0.9rem; right: 0.9rem; bottom: 0.22rem; height: 0.18rem; border-radius: 1rem; background: rgba(255, 253, 246, 0.22); overflow: hidden; }
 .vf-line::before { content: ''; display: block; height: 100%; width: calc(var(--at, 0) * 100%); background: var(--gold); }
 @media (max-width: 560px) {
-  .vf-btn { min-width: 0; flex: 1; font-size: 0.78rem; padding: 0.3rem 0.35rem; }
-  .vf-bar { width: 100%; max-width: 26rem; }
+  /* two rows of three, so that every label has room */
+  .vf-btn { min-width: 0; flex: 1 0 30%; padding: 0.3rem 0.35rem; }
+  .vf-bar { width: 100%; max-width: 26rem; flex-wrap: wrap; }
 }
 @media (max-height: 480px) {
   .vsc-layer > .vf { gap: 0.35rem; padding-bottom: calc(0.35rem + var(--safe-b)); }

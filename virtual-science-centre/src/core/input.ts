@@ -43,6 +43,8 @@ export class Input {
   enabled = true;
   /** false while the student only looks about, as in a film: then no thumb stick appears */
   walks = true;
+  /** true while the student explores the museum: Tab then opens the passport */
+  explores = true;
   /** pointers that started on the scene are offered here first; return true to take the gesture (used by station simulations) */
   grab: ((type: 'down' | 'move' | 'up', x: number, y: number) => boolean) | null = null;
 
@@ -116,7 +118,14 @@ export class Input {
     // these keys work even while a panel is open, so a panel can be closed from the keyboard
     if (e.code === 'Escape') { this.emit('menu'); return; }
     if (e.code === 'F3') { e.preventDefault(); this.emit('perf'); return; }
-    if (e.code === 'Tab') { e.preventDefault(); this.emit('passport'); return; }
+    // Tab opens the passport while the student walks about. In a station, a game or a film it moves from button to button, as in any page
+    if (e.code === 'Tab') {
+      if (this.explores) {
+        e.preventDefault();
+        if (!e.repeat) this.emit('passport');
+      }
+      return;
+    }
     if (!this.enabled) return;
     // a button reached with the keyboard keeps Space and Enter for itself; one that was clicked gives them back (see createShell)
     const onButton = !!el && /^(BUTTON|SUMMARY|A)$/.test(el.tagName);

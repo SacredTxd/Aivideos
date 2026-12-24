@@ -282,7 +282,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (noteFor > 0) return note;
       if (model.solved) return 'Both pictures are right. Warm air rises over the warmer side, and near the ground cooler air flows in from the other side to take its place.';
       if (!model.warmed) return 'The lamp is the Sun: over the tank it is day, under the table it is night. Swing it to the early afternoon and watch the thermometers.';
-      if (!stick.lit) return 'Now the sand is much hotter than the water. Take the smoke stick by its red handle and hold it in the tank.';
+      if (!stick.lit) return `${model.sand - model.sea > 5 ? 'Now the sand is much hotter than the water. ' : ''}Take the smoke stick by its red handle and hold it in the tank.`;
       if (!model.seen('day')) return model.flow > 0.6 ? 'Watch the smoke. Hold the stick in other places too: near the ground, over the sand, under the lid.' : 'Swing the lamp to the early afternoon and see where the smoke drifts.';
       if (!model.cooled) return 'So the air moves this way by day. Now swing the lamp under the table, to the middle of the night, and read the thermometers again.';
       if (!model.seen('night')) return model.flow < -0.25 ? 'Now the sand is the cooler side. Watch the smoke: which way does it drift near the ground?' : 'Swing the lamp to the middle of the night and see where the smoke drifts.';
@@ -304,7 +304,7 @@ export function createSim(ctx: SimContext): StationSim {
     },
     controls() {
       const look = { id: 'look', label: atBoard() ? 'See the tank' : 'See the pictures', icon: 'none' as const, run: () => views.look(atBoard() ? whole() : 'board') };
-      if (model.allSeen) {
+      if (model.allSeen && atBoard()) {
         const a = model.next;
         if (!a) return [look];
         if (a === 'sea' || a === 'land')
@@ -313,8 +313,8 @@ export function createSim(ctx: SimContext): StationSim {
             { id: 'night', label: `${ARROW_NAME[a]}: night`, icon: 'none' as const, run: () => hang(a, 'night-wind') },
             look,
           ];
-        // the two red arrows: the picture by day first, then the one by night
-        const when = a === 'rise1' ? 'day' : 'night';
+        // the two red arrows are alike: the picture that has none yet, the one by day first
+        const when = model.hung.rise1 === 'day-land' || model.hung.rise2 === 'day-land' ? 'night' : 'day';
         return [
           { id: 'sea', label: `${when === 'day' ? 'Day' : 'Night'}: over the sea`, icon: 'none' as const, run: () => hang(a, `${when}-sea`) },
           { id: 'land', label: `${when === 'day' ? 'Day' : 'Night'}: over the land`, icon: 'none' as const, run: () => hang(a, `${when}-land`) },
@@ -340,6 +340,7 @@ export function createSim(ctx: SimContext): StationSim {
             light();
           },
         },
+        ...(model.allSeen ? [look] : []),
       ];
     },
     labels(): SimLabel[] {

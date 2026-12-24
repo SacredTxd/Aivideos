@@ -65,10 +65,11 @@ describe('progress that follows a sign-in', () => {
   const some = (over: Partial<CloudSave>): CloudSave => sanitiseCloud({ ...emptyCloudSave(), ...over });
 
   it('keeps only what it recognises, and works out XP and badges itself', () => {
-    const s = sanitiseCloud({ v: 1, name: 'someone', xp: 5000, badges: ['made-up', 'Bad Id'], halls: ['tcm', 'tcm', 'Bad Id', 7], stamps: { 'campus-seesaw': { firstTry: 2, note: 'hello' }, 'BAD ID': { firstTry: 1 } }, quests: { herbs: { status: 'done', step: 1, got: ['mint', 7] } }, scores: { 'balance-rush': 45.9, other: -3 }, settings: { volume: 1 }, look: { skin: 1 } });
-    expect(Object.keys(s).sort()).toEqual(['badges', 'halls', 'look', 'quests', 'scores', 'stamps', 'v', 'xp']);
+    const s = sanitiseCloud({ v: 1, name: 'someone', xp: 5000, badges: ['made-up', 'Bad Id'], halls: ['tcm', 'tcm', 'Bad Id', 7], seen: ['film-aurora', 'film-aurora', 'Bad Id', 7], stamps: { 'campus-seesaw': { firstTry: 2, note: 'hello' }, 'BAD ID': { firstTry: 1 } }, quests: { herbs: { status: 'done', step: 1, got: ['mint', 7] } }, scores: { 'balance-rush': 45.9, other: -3 }, settings: { volume: 1 }, look: { skin: 1 } });
+    expect(Object.keys(s).sort()).toEqual(['badges', 'halls', 'look', 'quests', 'scores', 'seen', 'stamps', 'v', 'xp']);
     // (places visited are ids like any other: anything else in the list is dropped)
     expect(s.halls).toEqual(['tcm']);
+    expect(s.seen).toEqual(['film-aurora']);
     expect(s.stamps).toEqual({ 'campus-seesaw': { firstTry: 2 } });
     expect(s.quests).toEqual({ herbs: { status: 'done', step: 1, got: ['mint'] } });
     expect(s.scores).toEqual({ 'balance-rush': 45 });
@@ -98,8 +99,8 @@ describe('progress that follows a sign-in', () => {
   });
 
   it('combines two copies so that nothing earned on either is lost', () => {
-    const a = some({ stamps: { one: { firstTry: 1 }, two: { firstTry: 0 } }, quests: { tour: { status: 'active', step: 1, got: ['plane'] }, herbs: { status: 'done', step: 1, got: [] } }, scores: { 'balance-rush': 30 }, badges: ['x'], halls: ['plane', 'tcm'] });
-    const b = some({ stamps: { one: { firstTry: 2 }, three: { firstTry: 1 } }, quests: { tour: { status: 'active', step: 1, got: ['rocket'] }, herbs: { status: 'active', step: 0, got: ['mint'] }, balance: { status: 'active', step: 2, got: [] } }, scores: { 'balance-rush': 75 }, badges: ['y'], halls: ['tcm', 'body'] });
+    const a = some({ stamps: { one: { firstTry: 1 }, two: { firstTry: 0 } }, quests: { tour: { status: 'active', step: 1, got: ['plane'] }, herbs: { status: 'done', step: 1, got: [] } }, scores: { 'balance-rush': 30 }, badges: ['x'], halls: ['plane', 'tcm'], seen: ['film-aurora'] });
+    const b = some({ stamps: { one: { firstTry: 2 }, three: { firstTry: 1 } }, quests: { tour: { status: 'active', step: 1, got: ['rocket'] }, herbs: { status: 'active', step: 0, got: ['mint'] }, balance: { status: 'active', step: 2, got: [] } }, scores: { 'balance-rush': 75 }, badges: ['y'], halls: ['tcm', 'body'], seen: ['film-humans', 'slept'] });
     const m = mergeSaves(a, b);
     expect(m.stamps).toEqual({ one: { firstTry: 2 }, two: { firstTry: 0 }, three: { firstTry: 1 } });
     expect(m.quests.tour).toEqual({ status: 'active', step: 1, got: ['plane', 'rocket'] });
@@ -108,6 +109,8 @@ describe('progress that follows a sign-in', () => {
     expect(m.scores).toEqual({ 'balance-rush': 75 });
     expect(m.badges).toEqual(expect.arrayContaining(['x', 'y']));
     expect([...m.halls].sort()).toEqual(['body', 'plane', 'tcm']);
+    expect([...m.seen].sort()).toEqual(['film-aurora', 'film-humans', 'slept']);
+    expect(sameSave({ ...m, seen: [] }, m)).toBe(false);
     expect(m.xp).toBe(computeXp(m));
     // the order does not matter, and doing it twice changes nothing
     expect(sameSave(mergeSaves(b, a), m)).toBe(true);
@@ -121,6 +124,16 @@ describe('progress that follows a sign-in', () => {
     const look = { skin: 1, hair: 2, hairColour: 3, headwear: 0, glasses: 1, outfit: 2, topColour: 4, bottomColour: 5 };
     expect(mergeSaves(some({ look }), some({})).look).toEqual(look);
     expect(mergeSaves(some({ look }), some({ look: { ...look, skin: 4 } })).look?.skin).toBe(4);
+  });
+
+  it('sends a student who sang at the camp before its campfire was moved straight back to Dr Lin Wei', () => {
+    const at = (step: number, stamps: Record<string, { firstTry: number }>) => some({ stamps, quests: { 'camp-after-dark': { status: 'active', step, got: [] } } }).quests['camp-after-dark'];
+    const last = QUESTS.find((q) => q.id === 'camp-after-dark')!.steps.length - 1;
+    expect(at(1, { 'camp-singing': { firstTry: 1 } })).toEqual({ status: 'active', step: last, got: [] });
+    expect(at(1, {})).toEqual({ status: 'active', step: 1, got: [] });
+    // past the campfire of the older version, with and without the singing
+    expect(at(2, { 'camp-campfire': { firstTry: 1 } }).step).toBe(1);
+    expect(at(2, { 'camp-campfire': { firstTry: 1 }, 'camp-singing': { firstTry: 1 } }).step).toBe(last);
   });
 
   it('keeps what was done at the campfire when it still stood at the camp', () => {

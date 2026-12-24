@@ -12,7 +12,7 @@ import { BEDTIME, Clock, EARLY, LAST_CALL, LATE } from '../game/clock';
 import { MINIGAMES, QUESTS, type MiniGame } from '../game/data';
 import { currentStep, questStatus } from '../game/quests';
 import { loadFilm } from '../films';
-import { Projector } from '../films/projector';
+import { openSound, Projector } from '../films/projector';
 import type { FilmId, FilmView } from '../films/types';
 import { completeStation, recordScore, report, talk, type Reward } from '../game/rules';
 import { MINI_SIMS } from '../minigames';
@@ -81,6 +81,8 @@ export interface FilmRun {
   seconds: number;
   /** what the narrator is saying, for the subtitles */
   caption: string;
+  /** the device refused to start the sound by itself: the film waits for a press on Play */
+  waits: boolean;
 }
 
 export interface Prompt {
@@ -310,6 +312,9 @@ export class Game {
       this.interactables.push({ id: spot.id, kind: 'talk', position: spot.position, radius: 2.6, prompt: `Talk to ${spot.name}`, enabled: () => !npc.runner, onInteract: () => this.talk(spot.id) });
     });
 
+    // a film waits for a student who has turned to another page
+    document.addEventListener('visibilitychange', () => document.hidden && this.pauseFilm(true));
+
     // station rings
     this.rings = new StationRings(this.stations);
     hall.dynamic.add(this.rings.object);
@@ -441,7 +446,14 @@ export class Game {
       passTime: (minutes) => this.clock.pass(minutes),
       stamped: (id) => !!this.d.store.data.stamps[id],
       badges: () => this.d.store.data.badges,
-      did: (id) => this.give(report(this.d.store.data, { kind: 'visit', id })),
+      did: (id) => {
+        // (a hall may say so on every frame while the student stands there: only news is written down and sent)
+        const { store } = this.d;
+        const known = store.data.seen.length;
+        const news = report(store.data, { kind: 'visit', id });
+        if (news.length) this.give(news);
+        else if (store.data.seen.length > known) store.save();
+      },
       sound: (name) => this.events.emit('sound', name),
       voice,
     };
@@ -619,7 +631,7 @@ export class Game {
     this.mode = mode;
     this.player.frozen = mode !== 'explore' || this.held;
     this.d.input.enabled = mode === 'explore' || mode === 'film';
-    this.d.input.walks = mode === 'explore';
+    this.d.input.walks = this.d.input.explores = mode === 'explore';
     if (mode !== 'explore') this.player.walkTo(null);
     this.events.emit('mode', mode);
   }
@@ -952,6 +964,8 @@ export class Game {
     this.player.teleport(x, z, yaw);
     this.player.frozen = false;
     this.d.input.enabled = true;
+    // (on a touch screen the thumb stick, unless the game carries the student)
+    this.d.input.walks = !sim.foot.carried;
   }
 
   /** The score of a game played on a page of its own (see MiniGame.page): kept, and rewarded, like any other. */
@@ -978,7 +992,7 @@ export class Game {
     if (m.sim.foot) {
       this.player.frozen = true;
       this.player.walkTo(null);
-      this.d.input.enabled = false;
+      this.d.input.enabled = this.d.input.walks = false;
     }
     this.mini = { ...m, phase: 'result', score, rewards };
     this.events.emit('save', this.d.store.data);
@@ -1003,6 +1017,8 @@ export class Game {
   leaveMini(): void {
     const m = this.mini;
     if (!m) return;
+    // the game itself is over and only its look back is still open: leaving that is no reason to lose the score
+    if (m.phase === 'play' && m.sim.landed) return this.finishMini();
     if (m.phase !== 'result') m.sim.stop();
     this.player.setShot(null);
     this.settle = null;
@@ -1023,13 +1039,13 @@ export class Game {
     // the screen stays dark until the film is ready
     let ready = false;
     const manual = new URLSearchParams(location.search).has('manual');
+    // (a phone lets the sound start later only if it is first touched off by the tap that began all this, so before the film is here)
+    const sound = manual ? null : openSound(id);
     const coming = loadFilm(id).then((film) => {
-      const p = new Projector(film, { renderer: this.d.engine.renderer, quality: this.quality, reducedMotion: this.reducedMotion }, manual ? null : { level: this.soundLevel });
+      const p = new Projector(film, { renderer: this.d.engine.renderer, quality: this.quality, reducedMotion: this.reducedMotion }, sound);
       p.view = this.filmView;
       return p;
     });
-    // (a phone lets the sound start later only if it is first touched off by the tap that began all this)
-    void coming.then((p) => p.unlock());
     const p = this.player;
     this.fade(at.title, at.text, () => {
       this.clock.minutes = Math.max(this.clock.minutes, at.starts);
@@ -1046,7 +1062,7 @@ export class Game {
         .then((projector) => {
           projector.prepare(this.quality);
           this.projector = projector;
-          this.film = { id, view: projector.view, playing: false, time: 0, seconds: projector.film.seconds, caption: '' };
+          this.film = { id, view: projector.view, playing: false, time: 0, seconds: projector.film.seconds, caption: '', waits: false };
           this.d.hall.dynamic.add(projector.backdrop);
           this.setMode('film');
           this.filmBegun = false;
@@ -1066,7 +1082,7 @@ export class Game {
   }
 
   pauseFilm(on: boolean): void {
-    if (!this.projector || !this.film) return;
+    if (!this.projector || !this.film || !this.filmBegun) return;
     if (on) this.projector.pause();
     else this.projector.play();
     this.film.playing = this.projector.playing;
@@ -1186,6 +1202,7 @@ export class Game {
     }
     if (this.run) this.leaveStation();
     if (this.mini) this.leaveMini();
+    if (this.mini) this.leaveMini(); // (the first may only have brought its result card)
     if (this.dialogue) this.endDialogue();
     this.leaveFilm();
     this.held = false;
@@ -1392,6 +1409,7 @@ export class Game {
       this.film.time = this.projector.time;
       this.film.caption = this.projector.caption?.text ?? '';
       this.film.playing = this.projector.playing;
+      this.film.waits = this.projector.refused;
       this.events.emit('film', this.film);
       if (this.projector.over && !this.dark) this.fade('The end', 'The lights come up. The doors are behind you.', () => this.getUp(true));
     }

@@ -128,6 +128,45 @@ describe('quests', () => {
     expect(Object.keys(save.quests)).toEqual([]);
   });
 
+  it('remembers a film that was seen while its quest was still locked, and a job done before its turn', () => {
+    const save = emptySave();
+    // the third film first: its quest cannot be given yet
+    expect(report(save, { kind: 'visit', id: 'film-humans' })).toEqual([]);
+    expect(questStatus(save, quest('dome-long-walk'))).toBe('locked');
+    expect(save.seen).toEqual(['film-humans']);
+    // seeing it again is no news
+    expect(report(save, { kind: 'visit', id: 'film-humans' })).toEqual([]);
+    expect(save.seen).toEqual(['film-humans']);
+    save.quests[quest('dome-long-walk').requires!] = { status: 'done', step: 1, got: [] };
+    startQuest(save, quest('dome-long-walk'));
+    expect(quest('dome-long-walk').steps[currentStep(save, quest('dome-long-walk'))!.index].kind).toBe('talk');
+    // the dentist's jobs, in another order than the list has them
+    startQuest(save, quest('body-open-wide'));
+    for (const id of ['dental-fill', 'dental-seal', 'dental-check']) report(save, { kind: 'visit', id });
+    expect(currentStep(save, quest('body-open-wide'))!.index).toBe(1);
+    report(save, { kind: 'visit', id: 'dental-scale' });
+    expect(currentStep(save, quest('body-open-wide'))!.text).toContain('Open the clinic');
+  });
+
+  it('does not send a student back to a part of the museum they have walked to already', () => {
+    const save = emptySave();
+    const south = quest('south');
+    save.quests[south.requires!] = { status: 'done', step: 1, got: [] };
+    save.halls.push('dome', 'beach');
+    startQuest(save, south);
+    expect(currentStep(save, south)).toMatchObject({ index: 0, got: 2, need: 6 });
+    for (const id of ['aqua', 'hotel', 'camp', 'sky']) report(save, { kind: 'visit', id });
+    expect(currentStep(save, south)!.index).toBe(1);
+  });
+
+  it('gives the Explorer badge only when every part of the museum has been walked to', () => {
+    const giver = QUESTS.find((q) => q.badge === 'explorer')!;
+    const line: string[] = [];
+    for (let q = giver as (typeof QUESTS)[number] | undefined; q; q = QUESTS.find((x) => x.id === q!.requires)) for (const s of q.steps) if (s.kind === 'visit') line.push(...s.targets);
+    // everybody comes in through the first two, and Kai sends the student to the third in passing
+    expect([...line, 'gate', 'main', 'tcm'].sort()).toEqual(LAYOUT.halls.map((h) => h.id).sort());
+  });
+
   it('does not count things found before the quest starts', () => {
     const save = emptySave();
     expect(applyEvent(save, { kind: 'find', id: 'mint' })).toEqual([]);

@@ -700,6 +700,9 @@ export const create: MiniFactory = (ctx) => {
     get over() {
       return over;
     },
+    get landed() {
+      return landing !== null;
+    },
     get panel() {
       return started && !paused ? panel : null;
     },

@@ -80,6 +80,8 @@
 @keyframes fl-dark { from { opacity: 0; } }
 
 /* ---------- the look back ---------- */
+/* (the Leave button stands above its veil, and below the game over screen) */
+.mg:is([data-game='skydive'], [data-game='balloon']) .mg-quit { z-index: 4; }
 .fl-back { inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; padding: calc(4.4rem + var(--safe-t)) calc(0.8rem + var(--safe-r)) calc(0.8rem + var(--safe-b)) calc(0.8rem + var(--safe-l)); background: rgba(12, 20, 38, 0.38); pointer-events: auto; }
 .fl[data-stage='back'] > :not(.fl-back) { display: none; }
 .fl-back-card { display: flex; flex-direction: column; gap: 0.6rem; width: min(66rem, 100%); height: min(43rem, 100%); padding: 0.9rem 1.1rem 0.9rem; border: 2px solid var(--ink); box-shadow: 0 0.35rem 0 var(--ink), var(--shadow); overflow: hidden; }
