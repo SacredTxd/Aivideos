@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Version 3 (3.0.0, 24 December 2026)
 
 - Jumping: the space bar always jumps. It used to press the last button clicked (the map, the menu) again instead.
 - The view turns all the way round and right up to the sky, by dragging or with Q and R, and the camera goes further back, so that the whole rocket can be seen.
@@ -28,7 +28,7 @@
 - The Infinity Hotel's rooms have things to work: a television whose colours the student mixes from red, green and blue, a fridge whose pump is cranked by hand and which warms the kitchen when its door is left open, and a washing machine to dose and to spin.
 - Chemistry works, the rest of the laboratory: paper and thin-layer chromatography, sublimation, metals with acids and with each other's ions, the electrolysis of salt water, and flame tests, each set up by hand. Eight chemists on the walls, each with a page, with posters of apparatus, molecules, hazard symbols, ion colours and particles. A game, End point: four titrations against the clock.
 - Body hall: the folded wall of the small intestine, the air sacs, and a giant eye to focus. Two games: Blood run, a ride in a red blood cell that starts at the heart's own pump, sees the blood vessels from the inside, shows on a map where in the body it is and has oxygen, food and waste to carry; and Keep the beat, in which the student squeezes the heart in time at rest and in a sprint.
-- Lighter still on phones: at low quality the trees, hedges and far buildings have fewer faces, and the laboratory's inside is drawn only from near its doors.
+- Lighter still on phones: at low quality the trees, hedges and far buildings have fewer faces, and the laboratory's inside is drawn only from near its doors. At every quality the organs' walls are drawn in tiles, and the moving parts of the laboratory only from near it.
 - Phones held upright show the hint of a station as well as its buttons.
 - Corrections from the science reviews of every new part. The average speed at the end of Museum dash leaves out the penalties, and the second prism says so when some of the colours miss it.
 - Pop-up notes move below a wide banner instead of covering its words.

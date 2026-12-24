@@ -491,7 +491,7 @@ export function createSim(ctx: SimContext): StationSim {
       const y = model.rfOf('yellow');
       const measuring = model.step === 'measure' || model.solved;
       return [
-        measuring ? { label: 'Red line on the ruler', value: `${red.toFixed(1)} cm` } : { label: 'Solvent front', value: model.washed ? 'over the start line' : model.line === null || f <= 0 ? 'below the start line' : `${f.toFixed(1)} cm above the start line` },
+        measuring ? { label: 'Red line on the ruler', value: `${red.toFixed(1)} cm` } : { label: 'Solvent front', value: model.washed ? 'none, the start line is under the surface' : model.line === null || f <= 0 ? 'below the start line' : `${f.toFixed(1)} cm above the start line` },
         measuring
           ? { label: 'Rf values', value: r === null ? 'measure the front and the spots' : y === null ? `blue ${r.toFixed(2)}` : `blue ${r.toFixed(2)}, yellow ${y.toFixed(2)}`, tone: model.solved ? ('ok' as const) : ('plain' as const) }
           : { label: 'Edge of the paper', value: model.place === 'board' ? 'out of the solvent' : Math.abs(model.dip) < 0.05 ? 'just at the surface' : `${Math.abs(model.dip).toFixed(1)} cm ${model.dip < 0 ? 'above' : 'below'} the surface` },

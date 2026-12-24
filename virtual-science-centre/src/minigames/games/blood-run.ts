@@ -338,7 +338,7 @@ export const create: MiniFactory = (ctx) => {
       drawItems(dt);
       r.update(dt);
       const s = r.track.stretch(r.s);
-      map.show(s.id, run.organ, clamp((r.track.wrap(r.s) - s.from) / (s.to - s.from), 0, 1), r.oxygen(r.s) > 0.5 ? 'Oxygenated blood' : 'Deoxygenated blood');
+      map.show(s.id, run.organ, clamp((r.track.wrap(r.s) - s.from) / (s.to - s.from), 0, 1), run.oxygen > FULL / 2 ? 'Oxygenated blood' : 'Deoxygenated blood');
       const x = run.exchange;
       map.fill(x ? STOPS[x.id].gauge.label : null, x?.gauge ?? 0);
     }
@@ -476,7 +476,7 @@ export const create: MiniFactory = (ctx) => {
         task: task(),
         readout: [
           { label: 'Oxygen on your cell', value: `${run.oxygen} of ${FULL}` },
-          { label: 'Colour of your cell', value: bright ? 'Bright red' : run.oxygen === 0 ? 'Dark red' : 'Turning darker' },
+          { label: 'Colour of your cell', value: bright ? 'Bright red' : run.oxygen === 0 ? 'Dark red' : run.exchange?.id === 'lung' ? 'Turning brighter' : run.exchange ? 'Turning darker' : 'Darker red' },
           tile(),
         ],
         controls: controls(),

@@ -258,6 +258,8 @@ export function buildChemHall(h: HallCtx): Zone {
         // the avenue looks into the yard over its hedge
         yard.visible = p.z < LAB.maxZ + 2 || p.x > A.maxX;
       }
+      // through the laboratory's doors only what stands near them can be made out
+      placed.reach = p.z > LAB.maxZ + 0.3 || p.z < LAB.minZ - 0.3 ? 18 : Infinity;
       placed.update(dt, t, view);
     },
     setQuality(q: Quality) {

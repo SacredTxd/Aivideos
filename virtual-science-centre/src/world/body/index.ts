@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import type { Atmosphere, Host, Quality, ViewInfo, Zone } from '../../core/types';
 import { hallChallengePost } from '../campus/playground/challenge';
 import { coarse } from '../coarse';
+import { tiled } from '../tiles';
 import { makeGreen } from '../gate/green';
 import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { Lid } from '../lid';
@@ -134,14 +135,27 @@ export function buildBodyHall(h: HallCtx): Zone {
   hallChallengePost(inn.paint, colliders, BEAT_POST);
   buildPump(inn, colliders);
   addBatches(inn, organs);
-  // in two halves, the chest and the belly, so that the half behind the camera is not drawn. What lies flat casts no shadow
+  // in two halves, the chest and the belly, and each in tiles, so that what is behind the camera is not drawn. What lies
+  // flat casts no shadow
+  const walls = flesh.clone();
   const chest = (_x: number, _y: number, z: number): boolean => z > north(79.6);
   const flat = rooms.flat.split(chest);
   const halves = rooms.still.split(chest).map((half, i) => {
     const casting = half.vertices;
     half.append(flat[i]);
-    const mesh = half.build(i ? 'body-belly' : 'body-chest', flesh, 1.4);
-    castFirst(mesh, casting);
+    const whole = half.build(i ? 'body-belly' : 'body-chest', walls, 1.4);
+    whole.castShadow = whole.receiveShadow = true;
+    const { mesh, tail } = tiled(whole, 8, casting);
+    whole.geometry.dispose();
+    const [before, after] = [mesh.onBeforeShadow, mesh.onAfterShadow];
+    mesh.onBeforeShadow = (...a) => {
+      for (const id of tail) mesh.setVisibleAt(id, false);
+      before.apply(mesh, a);
+    };
+    mesh.onAfterShadow = (...a) => {
+      for (const id of tail) mesh.setVisibleAt(id, true);
+      after.apply(mesh, a);
+    };
     return mesh;
   });
   const heart = rooms.heart.build('body-heart-walls', flesh, 1.4);
@@ -320,7 +334,7 @@ export function buildBodyHall(h: HallCtx): Zone {
       coaster.dispose();
       indoors.dispose();
       outdoors.dispose();
-      for (const x of [flesh, skin, plainSkin, finger, sacSkin, net, juice, none, bigSac, sac, plainSac]) x.dispose();
+      for (const x of [flesh, walls, skin, plainSkin, finger, sacSkin, net, juice, none, bigSac, sac, plainSac]) x.dispose();
     },
   };
 }

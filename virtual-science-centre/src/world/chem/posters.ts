@@ -97,9 +97,9 @@ function pyramid(angle: number): V[] {
 }
 export const MOLECULES: readonly Molecule[] = [
   { name: 'water', formula: 'H₂O', shape: 'bent', angle: 104.5, centre: 'O', outer: 'H', bond: 96, order: 1, dirs: [-1, 1].map((s): V => [s * Math.sin(rad(104.5 / 2)), -Math.cos(rad(104.5 / 2)), 0]) },
-  { name: 'ammonia', formula: 'NH₃', shape: 'a low pyramid', angle: 107, centre: 'N', outer: 'H', bond: 101, order: 1, dirs: pyramid(107) },
+  { name: 'ammonia', formula: 'NH₃', shape: 'trigonal pyramidal', angle: 107, centre: 'N', outer: 'H', bond: 101, order: 1, dirs: pyramid(107) },
   { name: 'methane', formula: 'CH₄', shape: 'tetrahedral', angle: 109.5, centre: 'C', outer: 'H', bond: 109, order: 1, dirs: [[0, 1, 0], ...pyramid(109.4712)] },
-  { name: 'carbon dioxide', formula: 'CO₂', shape: 'straight', angle: 180, centre: 'C', outer: 'O', bond: 116, order: 2, dirs: [[-1, 0, 0], [1, 0, 0]] },
+  { name: 'carbon dioxide', formula: 'CO₂', shape: 'linear', angle: 180, centre: 'C', outer: 'O', bond: 116, order: 2, dirs: [[-1, 0, 0], [1, 0, 0]] },
 ];
 
 export const APPARATUS = ['burette', 'pipette', 'measuring cylinder', 'separating funnel', 'gas syringe', 'Liebig condenser', 'conical flask', 'evaporating dish', 'crucible', 'tripod and gauze', 'Bunsen burner'] as const;

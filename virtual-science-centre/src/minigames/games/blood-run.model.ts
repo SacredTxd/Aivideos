@@ -46,7 +46,7 @@ export const VESSELS: Record<VesselId, Vessel> = {
   'mesenteric-artery': { name: 'Mesenteric artery', kind: 'artery', blood: 'oxygenated', line: 'This artery takes oxygenated blood to the small intestine.' },
   'villus-capillary': { name: 'Capillary in a villus', kind: 'capillary', blood: 'changing', line: 'You are inside a villus. Its capillaries absorb glucose and amino acids from digested food.' },
   'portal-vein': { name: 'Hepatic portal vein', kind: 'vein', blood: 'deoxygenated', line: 'The hepatic portal vein takes blood rich in glucose and amino acids from the small intestine to the liver.' },
-  'liver-capillary': { name: 'Liver capillary', kind: 'capillary', blood: 'deoxygenated', line: 'The liver keeps the amount of glucose in the blood steady.' },
+  'liver-capillary': { name: 'Liver capillary', kind: 'capillary', blood: 'deoxygenated', line: 'The liver helps to keep the concentration of glucose in the blood steady.' },
   'hepatic-vein': { name: 'Hepatic vein', kind: 'vein', blood: 'deoxygenated', line: 'The hepatic vein takes blood from the liver to the vena cava.' },
   'femoral-artery': { name: 'Femoral artery', kind: 'artery', blood: 'oxygenated', line: 'The femoral artery takes oxygenated blood down into the leg.' },
   'muscle-capillary': { name: 'Muscle capillary', kind: 'capillary', blood: 'changing', line: 'Capillaries are so narrow that red blood cells pass in single file. Their walls are one cell thick.' },
@@ -56,7 +56,7 @@ export const VESSELS: Record<VesselId, Vessel> = {
   'right-ventricle': { name: 'Right ventricle', kind: 'chamber', blood: 'deoxygenated', line: 'The right ventricle pumps deoxygenated blood to the lungs.' },
   'pulmonary-artery': { name: 'Pulmonary artery', kind: 'artery', blood: 'deoxygenated', line: 'The pulmonary artery carries deoxygenated blood to the lungs. All your other arteries carry oxygenated blood.' },
   'lung-capillary': { name: 'Capillary round an alveolus', kind: 'capillary', blood: 'changing', line: 'This capillary runs round an alveolus. Only two very thin walls lie between the blood and the air.' },
-  'pulmonary-vein': { name: 'Pulmonary vein', kind: 'vein', blood: 'oxygenated', line: 'Oxygen on haemoglobin makes oxyhaemoglobin, which is bright red. The pulmonary vein takes it to the heart.' },
+  'pulmonary-vein': { name: 'Pulmonary vein', kind: 'vein', blood: 'oxygenated', line: 'Oxygen combines with haemoglobin to form oxyhaemoglobin, which is bright red. The pulmonary vein takes it to the heart.' },
   'left-atrium': { name: 'Left atrium', kind: 'chamber', blood: 'oxygenated', line: 'The left atrium receives oxygenated blood from the lungs.' },
 };
 
@@ -135,7 +135,7 @@ export const STOPS: Record<StopId, Stop> = {
     ],
     worth: 140,
     gauge: { label: 'Digested food in the blood', of: ['glucose', 'amino'] },
-    done: 'The digested food goes to the liver first.',
+    done: 'The glucose and amino acids go to the liver first.',
   },
   liver: {
     tissue: 'Liver',
@@ -154,7 +154,7 @@ export const STOPS: Record<StopId, Stop> = {
   lung: {
     tissue: 'Alveolus',
     vessel: 'lung-capillary',
-    task: 'Carbon dioxide goes out into the alveolus. Oxygen comes in and joins the haemoglobin in your cell.',
+    task: 'Carbon dioxide diffuses into the alveolus. Oxygen diffuses in and joins the haemoglobin in your cell.',
     lots: [
       { kind: 'dioxide', from: 'plasma', to: 'tissue', count: 2 },
       { kind: 'oxygen', from: 'tissue', to: 'cell', count: 3 },

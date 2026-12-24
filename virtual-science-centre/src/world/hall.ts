@@ -209,11 +209,15 @@ export type ExhibitBuilder<R = unknown> = (kit: ExhibitKit) => Exhibit<R>;
 
 /** beyond this many metres from the student an exhibit's moving parts are not drawn, and beyond SHADOWS they cast no shadow */
 const FAR = 38;
+/** …and nearer still at low quality, where triangles are scarce */
+const FAR_LOW = 26;
 const SHADOWS = 18;
 
 const MODULES = import.meta.glob('./exhibits/*/*.ts', { eager: true }) as Record<string, { build?: ExhibitBuilder }>;
 
 export interface PlacedExhibits {
+  /** how near the student must be for an exhibit's moving parts to be drawn, in metres; a hall may shorten it when walls stand between */
+  reach?: number;
   /** the moving parts of every exhibit; the parts that never move are in the batches */
   object: THREE.Group;
   rigs: Record<string, unknown>;
@@ -257,17 +261,20 @@ export function placeExhibits(hall: HallId, anchors: Record<string, Anchor>, h: 
     shots[id] = { position: new THREE.Vector3(...ex.shot.position).applyMatrix4(m), target: new THREE.Vector3(...ex.shot.target).applyMatrix4(m), fov: ex.shot.fov };
     built.push(ex);
   }
+  let usual = h.ctx.quality.name === 'low' ? FAR_LOW : FAR;
   return {
     object,
     rigs,
     shots,
+    reach: Infinity,
     update(dt, t, view) {
+      const far = Math.min(this.reach ?? Infinity, usual) ** 2;
       for (const e of built) {
         // an exhibit's moving parts are small: from far away they are not worth their draw calls
         const dx = e.object.position.x - view.player.x;
         const dz = e.object.position.z - view.player.z;
         const d2 = dx * dx + dz * dz;
-        e.object.visible = d2 < FAR * FAR;
+        e.object.visible = d2 < far;
         if (e.object.visible) e.update?.(dt, t, view);
         // their shadows are smaller still: each caster is one more draw call in the sun's shadow map
         const off = unlit.get(e);
@@ -285,6 +292,7 @@ export function placeExhibits(hall: HallId, anchors: Record<string, Anchor>, h: 
       }
     },
     setQuality(q) {
+      usual = q.name === 'low' ? FAR_LOW : FAR;
       for (const e of built) e.setQuality?.(q);
     },
     dispose() {

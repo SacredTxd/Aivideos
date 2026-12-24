@@ -104,7 +104,7 @@ export const PEOPLE: readonly Person[] = [
     line: 'With X-rays and crystals she found the shapes of penicillin, vitamin B12 and insulin.',
     saying: { text: 'I was captured for life by chemistry and by crystals.', from: 'quoted by the Royal Society' },
     story: [
-      'X-rays that pass through a crystal make a pattern of spots. From such patterns Dorothy Hodgkin worked out where every atom in a molecule stands. She found the structure of penicillin in 1945, of vitamin B12 in the 1950s and of insulin in 1969.',
+      'X-rays that pass through a crystal make a pattern of spots. From such patterns Dorothy Hodgkin worked out where the atoms in a molecule are. She found the structure of penicillin in 1945, of vitamin B12 in the 1950s and of insulin in 1969.',
       'She worked on insulin, on and off, for more than thirty years. She won the Nobel Prize in Chemistry in 1964.',
     ],
     matters: 'Once chemists know the shape of a molecule, they can work out how it does its task, and how to make it. Her structures helped people to make medicines.',
@@ -659,10 +659,10 @@ const PAINT: Record<PersonId, (c: C, rand: () => number) => void> = {
   curie(c, rand) {
     ground(c, rand, '#1a2224', '#54685f', 42, 38);
     // a flask that glows faintly in the dark
-    soft(c, 86, 78, 17, 20, '#7ff0c0', 0.5);
+    soft(c, 86, 78, 17, 20, '#8fc4ff', 0.5);
     c.save();
     c.globalAlpha = 0.75;
-    c.strokeStyle = '#cfeee2';
+    c.strokeStyle = '#d3e3f5';
     c.lineWidth = 0.7;
     c.beginPath();
     c.moveTo(84, 62);
@@ -672,7 +672,7 @@ const PAINT: Record<PersonId, (c: C, rand: () => number) => void> = {
     c.lineTo(88, 70);
     c.lineTo(88, 62);
     c.stroke();
-    c.fillStyle = '#9dffd8';
+    c.fillStyle = '#b4dcff';
     c.globalAlpha = 0.5;
     c.beginPath();
     c.moveTo(80.5, 80);
