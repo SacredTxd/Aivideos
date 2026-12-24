@@ -6,6 +6,7 @@ import { boxCollider } from '../core/geo';
 import { damp, smooth } from '../core/math';
 import type { Area, Atmosphere, CameraShot, Ctx, HallId, Host, Lamp, Quality, SeesawRig, ViewInfo, World, WorldPart, Zone } from '../core/types';
 import { buildOceanarium } from './aqua';
+import { buildBeach } from './beach';
 import { buildBodyHall } from './body';
 import { buildCamp } from './camp';
 import { buildBase } from './campus/base';
@@ -40,7 +41,7 @@ import { NearShadows } from './shadows';
 import { outOfSight, type Extent } from './sight';
 
 /** Every hall and outdoor part joined to the campus, in the order of `LAYOUT.halls`. A new part is one more line here. */
-const PARTS: ((h: HallCtx) => Zone)[] = [buildPlaneHall, buildRocketHall, buildOceanHall, buildBodyHall, buildChemHall, buildLightHall, buildPowerHall, buildFairHall, buildMangroveHall, buildTcmHall, buildMainHall, buildGatePlaza, buildOceanarium, buildHotel, buildCamp, buildDome, buildFlyingField];
+const PARTS: ((h: HallCtx) => Zone)[] = [buildPlaneHall, buildRocketHall, buildOceanHall, buildBodyHall, buildChemHall, buildLightHall, buildPowerHall, buildFairHall, buildMangroveHall, buildTcmHall, buildMainHall, buildGatePlaza, buildOceanarium, buildHotel, buildCamp, buildDome, buildFlyingField, buildBeach];
 /** how far from a part's ground its shell is still drawn, unless the part says otherwise */
 const SHELL_WITHIN = 150;
 

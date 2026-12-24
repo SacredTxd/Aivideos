@@ -29,7 +29,7 @@ const TOUCH: [string, string][] = [
 const STATION: [string, string][] = [
   ['Step into a glowing ring', 'Each ring on the ground is a station. A blue ring is new. A green ring with a tick is one you have done.'],
   ['Try it', 'A question appears. Work on the real thing in front of you until you find the answer.'],
-  ['Come back after dark', 'The clock at the top of the screen runs while you walk about. Some stations at the camp open only at night, from 7 pm. Be in bed at the hotel before midnight.'],
+  ['Come back after dark', 'The clock at the top of the screen runs while you walk about. The stations at the camp and the campfire on the beach open only at night, from 7 pm. Be in bed at the hotel before midnight.'],
   ['Read why', 'A short explanation shows the science behind what you saw.'],
   ['Answer the checks', 'One or two questions, like the ones in an exam. You can try again if you get one wrong.'],
   ['Earn a stamp', 'Your passport gets a stamp and you earn XP, with a bonus for each check you get right first time.'],

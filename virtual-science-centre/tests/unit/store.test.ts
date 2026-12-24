@@ -52,6 +52,17 @@ describe('progress store', () => {
     expect(d.look).toBeNull();
     expect('name' in d).toBe(false);
   });
+  it('keeps the stamp of the campfire, which has moved from the camp to the beach', () => {
+    const storage = memoryStorage({ [SAVE_KEY]: JSON.stringify({ v: 1, xp: 35, stamps: { 'camp-campfire': { firstTry: 1 } }, quests: { 'camp-after-dark': { status: 'active', step: 2, got: [] } }, badges: [], halls: ['camp'] }) });
+    const s = new ProgressStore(storage);
+    expect(s.data.stamps).toEqual({ 'beach-campfire': { firstTry: 1 } });
+    expect(s.data.quests['camp-after-dark'].step).toBe(1);
+    expect(s.data.xp).toBe(35);
+    // and it is stored under the new name from then on
+    s.save();
+    expect(storage.map.get(SAVE_KEY)).not.toContain('camp-campfire');
+    expect(new ProgressStore(storage).data.stamps).toEqual({ 'beach-campfire': { firstTry: 1 } });
+  });
   it('treats another version as a fresh start', () => {
     expect(sanitise({ v: 7, xp: 99 })).toEqual(emptySave());
     expect(sanitise(null)).toEqual(emptySave());

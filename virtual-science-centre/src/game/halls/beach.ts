@@ -1,0 +1,93 @@
+// The beach's characters, quests and badges. This file is also loaded by the sign-in service, so it imports nothing but
+// types: write station ids out as plain strings. (Mr Zain and Aisyah came over from the stargazers' camp with the
+// campfire. Their ids and Aisyah's quest keep the names they had there, so that saved progress still fits.)
+import type { Badge, Character, MiniGame, Quest } from '../data';
+
+export const characters: Character[] = [
+  {
+    id: 'camp-leader',
+    name: 'Mr Zain',
+    role: 'Beach keeper',
+    idle: [
+      'Look at the flags and the kites. They tell you at once which way the wind blows, and on this beach it does not always blow the same way.',
+      'We light the fire at dusk, and its station opens at 7 pm. The best seats for the sunset are on the benches behind it.',
+      'You can paddle as far as the orange buoys. There the water is waist deep.',
+    ],
+  },
+  {
+    id: 'camp-singer',
+    name: 'Aisyah',
+    role: 'Choir singer',
+    idle: ['We practise on this stage every evening. The eight chime bars go up from low do to high do.', 'Take the challenge at the post beside the stage if you want to sing along. It is best with the sound on.'],
+  },
+];
+
+/** being on the beach by day and by night, and the choir's game: a game is reported as `mini-` and its id */
+export const visits: string[] = ['beach-day', 'beach-night', 'mini-campfire-choir'];
+
+export const quests: Quest[] = [
+  {
+    id: 'beach-wind-turns',
+    giver: 'camp-leader',
+    title: 'The wind turns round',
+    summary: 'Mr Zain says that his flags point one way by day and the other way at night. Find out why, and stay for the fire.',
+    steps: [
+      { text: 'Be at Sunset beach by day, before 7 pm', kind: 'visit', targets: ['beach-day'] },
+      { text: 'Find out at the glass tank which way the wind blows', kind: 'station', targets: ['beach-breeze'] },
+      { text: 'Be at the beach after 7 pm, when the fire is lit', kind: 'visit', targets: ['beach-night'] },
+      { text: 'Find out at the campfire how its heat reaches you', kind: 'station', targets: ['beach-campfire'] },
+      { text: 'Go back to Mr Zain at his hut', kind: 'talk', targets: ['camp-leader'] },
+    ],
+    offer: [
+      'Hello, and welcome to Sunset beach. I am Mr Zain. I look after the sand, the boat and the fire.',
+      'Every afternoon my flags point to the land. Late at night they point out to sea. Go to the glass tank by the boardwalk while it is still day, and find out what turns the wind round.',
+      'Then come back after 7 pm, when I have lit the fire. You can set the clock at the top of your screen.',
+    ],
+    reminder: ['The glass tank stands near the end of the boardwalk, and it is open day and night. The fire is lit at dusk, and its station opens at 7 pm.'],
+    thanks: ['So one and the same Sun warms the sand and the sea, and still the sand gets hotter by day and cooler at night. That is what turns my flags.', 'And beside the fire it is radiation that keeps us warm, while the hot air goes straight up. Now sit down and enjoy the evening. Thank you!'],
+    badge: 'beach-weather-eye',
+  },
+  {
+    id: 'camp-one-more-voice',
+    giver: 'camp-singer',
+    title: 'One more voice',
+    summary: 'The choir is one voice short tonight. Aisyah wants to hear you on the chime bars.',
+    requires: 'beach-wind-turns',
+    steps: [
+      { text: 'Play Campfire choir at the challenge post beside the stage', kind: 'visit', targets: ['mini-campfire-choir'] },
+      { text: 'Tell Aisyah on the stage how it went', kind: 'talk', targets: ['camp-singer'] },
+    ],
+    offer: [
+      'Hi, I am Aisyah. One of our singers is away tonight, so we are one voice short.',
+      'Can you take their part on the chime bars? I sing, and you play the notes back to me.',
+      'Go to the post beside the stage when you are ready. If you cannot hear the notes, watch the bars. They light up and show you every tune.',
+    ],
+    reminder: ['The challenge post is beside the stage, on the land side.'],
+    thanks: ['That was lovely. The longer the bar, the lower the note: after a while your hand knows where to go.', 'You can join us any evening. Thank you!'],
+  },
+];
+
+export const badges: Badge[] = [{ id: 'beach-weather-eye', title: 'Weather eye', text: 'Find out for Mr Zain why the wind at the beach turns round, and how the heat of his fire reaches you.' }];
+
+export const minigames: MiniGame[] = [
+  {
+    id: 'campfire-choir',
+    title: 'Campfire choir',
+    blurb: 'Listen to the singer and play the notes back on eight chime bars, for 75 seconds.',
+    rules: [
+      'Best with sound on. First say whether the second note is higher or lower, then find single notes, then play back tunes of four and five notes.',
+      'Strike a chime bar to answer. The longer the bar, the lower its note.',
+      'After a miss the bars light up and show you the notes, so you can also learn every tune by eye. Then you have a second try for half the points.',
+      '5, 10 and 20 points for the three kinds of round, and a few more for a quick answer.',
+    ],
+    requires: 'beach-campfire',
+    seconds: 75,
+    round: 'Round',
+    length: '75 seconds',
+    ending: 'time is up',
+    how: { touch: 'Tap a chime bar to strike it, or use the buttons.', keys: 'Click a chime bar to strike it, or choose one with the left and right arrow keys and press Space. The up arrow plays the notes again.' },
+    noScore: 'Play one round right to score.',
+    medals: { bronze: 30, silver: 80, gold: 150 },
+    maxScore: 420,
+  },
+];

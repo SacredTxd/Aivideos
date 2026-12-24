@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MINIGAMES, QUESTS } from '../../src/game/data';
 import { completeStation, recordScore, report, talk } from '../../src/game/rules';
 import { emptySave } from '../../src/progress/store';
-import { computeXp, dropImpossibleScores, emptyCloudSave, medalsFor, mergeSaves, sameSave, sanitiseCloud, type CloudSave } from '../../shared/progress';
+import { carryOver, computeXp, dropImpossibleScores, emptyCloudSave, medalsFor, mergeSaves, RENAMED, sameSave, sanitiseCloud, type CloudSave } from '../../shared/progress';
 import { API_PATHS, REQUESTS, REQUEST_FIELDS } from '../../shared/protocol';
 import { CLASS_CODE_ALPHABET, NICK_ADJECTIVES, NICK_ANIMALS, canonicalClassCode, canonicalNickname, isPin, randomClassCode, randomNickname } from '../../shared/rules';
 
@@ -121,6 +121,61 @@ describe('progress that follows a sign-in', () => {
     const look = { skin: 1, hair: 2, hairColour: 3, headwear: 0, glasses: 1, outfit: 2, topColour: 4, bottomColour: 5 };
     expect(mergeSaves(some({ look }), some({})).look).toEqual(look);
     expect(mergeSaves(some({ look }), some({ look: { ...look, skin: 4 } })).look?.skin).toBe(4);
+  });
+
+  it('keeps what was done at the campfire when it still stood at the camp', () => {
+    const old = {
+      v: 1,
+      stamps: { 'camp-campfire': { firstTry: 2 }, 'camp-singing': { firstTry: 1 } },
+      quests: { 'camp-after-dark': { status: 'done', step: 4, got: [] }, 'camp-one-more-voice': { status: 'active', step: 0, got: [] } },
+      badges: ['camp-night-owl'],
+      halls: ['camp'],
+      scores: { 'campfire-choir': 90 },
+    };
+    const now = sanitiseCloud(old);
+    expect(now.stamps).toEqual({ 'beach-campfire': { firstTry: 2 }, 'camp-singing': { firstTry: 1 } });
+    // nothing else is lost: the badge, the choir's quest and its score, and the XP for all of it
+    expect(now.badges).toContain('camp-night-owl');
+    expect(now.quests['camp-one-more-voice']).toEqual({ status: 'active', step: 0, got: [] });
+    expect(now.scores).toEqual({ 'campfire-choir': 90 });
+    expect(now.xp).toBe(computeXp(now));
+    expect(now.xp).toBeGreaterThanOrEqual(10 + 2 * 5 + 10 + 5);
+    // reading it again changes nothing
+    expect(sanitiseCloud(now)).toEqual(now);
+  });
+
+  it('does not count the campfire twice when a phone that was last used before the move signs in again', () => {
+    const before = some({ stamps: { 'camp-campfire': { firstTry: 1 } } });
+    const after = some({ stamps: { 'beach-campfire': { firstTry: 2 } } });
+    const both = mergeSaves(before, after);
+    expect(both.stamps).toEqual({ 'beach-campfire': { firstTry: 2 } });
+    expect(both.xp).toBe(20);
+    const one = sanitiseCloud({ v: 1, stamps: { 'camp-campfire': { firstTry: 2 }, 'beach-campfire': { firstTry: 0 } } });
+    expect(one.stamps).toEqual({ 'beach-campfire': { firstTry: 2 } });
+  });
+
+  it('puts a student who is half-way through “Come back after dark” at the right step of it', () => {
+    const quest = QUESTS.find((q) => q.id === 'camp-after-dark')!;
+    expect(quest.steps.map((s) => s.kind)).toEqual(['visit', 'station', 'talk']);
+    const at = (step: number, stamp: boolean): number => sanitiseCloud({ v: 1, stamps: stamp ? { 'camp-campfire': { firstTry: 0 } } : {}, quests: { 'camp-after-dark': { status: 'active', step, got: [] } } }).quests['camp-after-dark'].step;
+    // it was: be there at night, the campfire, the singing place, go back; the campfire is no longer a step of it
+    expect(at(0, false)).toBe(0);
+    expect(at(1, false)).toBe(1);
+    expect(at(2, true)).toBe(1);
+    expect(at(3, true)).toBe(2);
+    // a quest that was taken after the move is left alone
+    expect(at(2, false)).toBe(2);
+  });
+
+  it('knows the old names of stations, and never one that is still in use', () => {
+    const ids = new Set(QUESTS.flatMap((q) => q.steps.flatMap((s) => (s.kind === 'station' ? s.targets : []))));
+    for (const [was, now] of Object.entries(RENAMED)) {
+      expect(ids.has(was)).toBe(false);
+      expect(ids.has(now)).toBe(true);
+    }
+    const save = { stamps: { 'campus-seesaw': { firstTry: 1 } }, quests: {} };
+    carryOver(save);
+    expect(save).toEqual({ stamps: { 'campus-seesaw': { firstTry: 1 } }, quests: {} });
   });
 
   it('agrees with the XP the game hands out as it goes', () => {

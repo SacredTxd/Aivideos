@@ -47,6 +47,16 @@ describe('sign-in service', () => {
     expect((await call<{ rows: unknown[] }>('board', { token: a.token, board: 'balance-rush' })).body.rows).toEqual([{ nickname: nick[1], score: 45 }]);
   });
 
+  it('keeps a stamp that was earned before its station moved', async () => {
+    const { call, classCode } = await setup();
+    const s = (await call<Session>('register', { classCode, nickname: 'Curious Otter 42', pin: '1234', save: { v: 1, stamps: { 'camp-campfire': { firstTry: 2 } } } })).body;
+    expect(s.save.stamps).toEqual({ 'beach-campfire': { firstTry: 2 } });
+    // a device that has not loaded the new game yet still sends the old id
+    const saved = (await call<{ save: Session['save'] }>('save', { token: s.token, save: { v: 1, stamps: { 'camp-campfire': { firstTry: 1 } } } })).body.save;
+    expect(saved.stamps).toEqual({ 'beach-campfire': { firstTry: 2 } });
+    expect(saved.xp).toBe(20);
+  });
+
   it('refuses unknown fields, impossible scores and made-up tokens', async () => {
     const { call, classCode } = await setup();
     expect((await call('register', { classCode, nickname: 'Curious Otter 42', pin: '1234', name: 'someone' })).status).toBe(400);

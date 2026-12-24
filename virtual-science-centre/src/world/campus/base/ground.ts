@@ -4,6 +4,8 @@ import { boxCollider, place } from '../../../core/geo';
 import { lerp, smooth } from '../../../core/math';
 import { LAYOUT } from '../layout';
 import { tiled } from '../../tiles';
+import { buildShore } from '../../beach/ground';
+import { SHAPED, sandAt, shaped, shoreX } from '../../beach/shore';
 import type { Kit } from './kit';
 import type { Materials } from './materials';
 
@@ -11,7 +13,7 @@ const L = LAYOUT;
 /**
  * Flat land: the campus and the dock apron to the west, the ground of the hangar
  * with the main building, the arrival plaza, the hotel and the camp south of it, the oceanarium's strip of quay, the launch pad, then the north concourse with the first row of halls and the avenue, the fun fair, and east of the
- * hangar the dome theatre with the flying field.
+ * hangar the dome theatre with the flying field; and south of the launch pad the beach walk and the land behind the beach.
  * Each reaches past the walls that close it by more than a cell of the terrain sheet (8 m round the halls, where
  * the sheet is coarse), so that the rise beyond starts out of reach and never creeps over a hall's paving.
  */
@@ -23,15 +25,17 @@ const FLATS = [
   { minX: -57, maxX: 121, minZ: -113, maxZ: -31 },
   { minX: -28, maxX: 80, minZ: -185, maxZ: -105 },
   { minX: 112, maxX: 178, minZ: -76, maxZ: 64 },
+  { minX: -57, maxX: 46, minZ: 96, maxZ: 125 },
+  { minX: -57, maxX: -38, minZ: 96, maxZ: 146 },
 ];
 /** the quay edge; the sea lies west of it */
 export const QUAY_X: number = L.quayX;
 export const SEA_Y = -0.9;
-/** the quay runs straight between these; beyond them the shore falls away to the west */
+/** the quay runs straight between these. North of it the shore falls away to the west; south of it lies the beach (see beach/shore.ts) */
 const QUAY_NORTH = -107;
-const QUAY_SOUTH = 104;
+const QUAY_SOUTH = 96;
 /** the paved ways north of the campus */
-const WAYS = [L.north.concourse, L.north.avenue, ...L.north.paths, L.northWalk];
+const WAYS = [L.north.concourse, L.north.avenue, ...L.north.paths, L.northWalk, L.beachWalk, L.beachPath];
 /** True on the ground of a hall or on the paved ways to it (with a margin in metres): no campus grass or trees grow there. */
 export function onHallGround(x: number, z: number, margin = 0): boolean {
   return [...L.halls.map((h) => h.area), ...WAYS].some((a) => x > a.minX - margin && x < a.maxX + margin && z > a.minZ - margin && z < a.maxZ + margin);
@@ -45,9 +49,16 @@ export function makeHeight(noise: (x: number, z: number, oct?: number) => number
     for (const f of FLATS) d = Math.min(d, Math.hypot(Math.max(f.minX - x, 0, x - f.maxX), Math.max(f.minZ - z, 0, z - f.maxZ)));
     let h = smooth(2, 75, d) * (2.4 + 6 * noise(x * 0.016 + 40, z * 0.016 + 40));
     // the drop to the sea bed is inside the quay wall's thickness, so no bank shows at its foot
-    const coast = QUAY_X - Math.max(0, z - QUAY_SOUTH, QUAY_NORTH - z) * 0.8;
-    h = lerp(h, -3.4, smooth(coast - 0.05, coast - 0.4, x));
-    return h;
+    if (z < QUAY_SOUTH) {
+      const coast = QUAY_X - Math.max(0, QUAY_NORTH - z) * 0.8;
+      return lerp(h, -3.4, smooth(coast - 0.05, coast - 0.4, x));
+    }
+    // the headland that closes the beach, and the shore beyond it
+    const coast = shoreX(z);
+    h += 2.7 * smooth(150, 160, z) * smooth(coast - 2, coast + 14, x) * smooth(-30, -46, x) * smooth(235, 185, z);
+    h = lerp(h, -3.4, smooth(coast - 1, coast - 9, x));
+    const beach = shaped(x, z);
+    return beach > 0 ? lerp(h, sandAt(x, z, noise), beach) : h;
   };
 }
 
@@ -60,8 +71,13 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   /** nine widening cells from an edge out to the horizon */
   const outward = (edge: number, far: number): number[] => Array.from({ length: 9 }, (_, i) => edge + (far - edge) * Math.pow((i + 1) / 9, 2.2));
   // two lines close together at the quay make the drop to the sea bed a step, hidden in the quay wall
-  const xs = [...outward(QUAY_X - 0.4, -400).reverse(), QUAY_X - 0.4, ...even(QUAY_X - 0.05, 40, 3.6), ...even(40, 178, 7.3).slice(1), ...outward(178, 440)];
-  const zs = [...outward(-183, -440).reverse(), ...even(-183, -40, 7.2), ...even(-40, 40, 3.6).slice(1), ...even(40, 128, 7.333).slice(1), ...outward(128, 460)];
+  // (and seven more over the water, for the beach and its headland)
+  const xs = [...outward(-112, -400).reverse(), ...even(-112, QUAY_X - 0.4, 7.8), ...even(QUAY_X - 0.05, 40, 3.6), ...even(40, 178, 7.3).slice(1), ...outward(178, 440)];
+  const zs = [...outward(-183, -440).reverse(), ...even(-183, -40, 7.2), ...even(-40, 40, 3.6).slice(1), ...even(40, 128, 7.333).slice(1), ...even(128, 176, 6).slice(1), ...outward(176, 460)];
+  // (and two close together along the land edges of the beach's sheet of sand, so that the terrain dips under it at once)
+  xs.push(SHAPED.maxX - 0.6, SHAPED.maxX);
+  zs.push(SHAPED.minZ, SHAPED.minZ + 0.6, SHAPED.maxZ - 0.6, SHAPED.maxZ);
+  for (const list of [xs, zs]) list.sort((a, b) => a - b);
   const NX = xs.length - 1;
   const NZ = zs.length - 1;
   const pos: number[] = [];
@@ -69,13 +85,18 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   const col: number[] = [];
   const idx: number[] = [];
   const c = new THREE.Color();
-  for (const z of zs)
-    for (const x of xs) {
-      pos.push(x, k.heightAt(x, z), z);
+  // under the beach's own sheet of sand the terrain lies lower, wherever the cells round a corner are all covered
+  const S = SHAPED;
+  const under = (i: number, j: number): boolean =>
+    zs[j] > S.minZ && zs[j + 1] <= S.maxZ && xs[i] > S.minX && (xs[i] < QUAY_X || (zs[j - 1] >= S.minZ && xs[i + 1] <= S.maxX));
+  zs.forEach((z, j) =>
+    xs.forEach((x, i) => {
+      pos.push(x, k.heightAt(x, z) - (under(i, j) ? 0.4 : 0), z);
       uv.push(x / 5, z / 5);
       tintAt(k, x, z, c);
       col.push(c.r, c.g, c.b);
-    }
+    }),
+  );
   for (let j = 0; j < NZ; j++)
     for (let i = 0; i < NX; i++) {
       const a = j * (NX + 1) + i;
@@ -94,8 +115,12 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
   parent.add(tiled(terrain, 48).mesh);
   tg.dispose();
   // the walkable ground is one flat slab under the campus, every hall on land, the concourse, the avenue and the
-  // fun fair. It stops at the quay: the dock and the mangrove build their own floors over the water.
+  // fun fair. It stops at the quay: the dock and the mangrove build their own floors over the water, and the beach
+  // slopes down into it.
   k.colliders.push(boxCollider(58.3, -0.5, -28, 231.4, 1, 306));
+  const shore = buildShore(k.ctx, mats, k.noise, k.heightAt, (x, z, out) => tintAt(k, x, z, out));
+  parent.add(shore.sand, shore.sea);
+  k.colliders.push(...shore.colliders);
 
   /* ---- paving ---- */
   const flat = (b: Kit['slabs'], minX: number, maxX: number, minZ: number, maxZ: number, y: number, colour: number) => {
@@ -211,11 +236,12 @@ export function buildGround(k: Kit, mats: Materials, parent: THREE.Object3D): vo
 
   /* ---- the quay wall and the sea to the west; the dock itself belongs to the Deep sea dock hall ---- */
   // (it stands a kerb's height proud along the dock; north of the dock it is flush, where the concourse meets the mangrove deck)
-  k.stone.box(0.7, 3.8, 136, QUAY_X - 0.1, -1.65, 36, 0x9c978d);
+  k.stone.box(0.7, 3.8, 128.4, QUAY_X - 0.1, -1.65, 32.2, 0x9c978d);
   k.stone.box(0.7, 3.55, 76, QUAY_X - 0.1, -1.78, -70, 0x9c978d);
-  const sea = new THREE.PlaneGeometry(470, 900, 1, 1);
-  sea.rotateX(-Math.PI / 2);
-  k.water.add(place(sea, QUAY_X - 235, SEA_Y, 2), 0x2f6474);
+  // the open sea, but for the bay of the beach, whose water is clear enough to see the sand through
+  const [far, near, south] = [QUAY_X - 470, S.minX, S.maxZ - 1];
+  for (const [x0, x1, z0, z1] of [[far, near, -448, 452], [near, QUAY_X, -448, S.minZ + 0.3], [near, QUAY_X, south, 452]])
+    k.water.add(place(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), (x0 + x1) / 2, SEA_Y, (z0 + z1) / 2), 0x2f6474);
 }
 
 /** Lawn tint: broad patches of lighter, darker and drier grass, drier still on the rise beyond the museum's edge. */

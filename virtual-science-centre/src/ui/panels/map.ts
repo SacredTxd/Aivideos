@@ -6,6 +6,7 @@ import { clamp } from '../../core/math';
 import { QUESTS } from '../../game/data';
 import { currentStep, questStatus } from '../../game/quests';
 import type { SaveData } from '../../progress/store';
+import { shoreX } from '../../world/beach/shore';
 import { LAYOUT } from '../../world/campus/layout';
 import { fill, h, icon } from '../dom';
 import { ICON as HUD_ICON } from '../icons';
@@ -17,13 +18,18 @@ import { ICON, initialOf, svg } from './parts';
 
 const L = LAYOUT;
 const B = L.building;
-/** the land ends at the quay and the sea lies west of it */
+/** the land ends at the quay and the sea lies west of it; only the beach runs on past that line, down to the water's edge */
 const QUAY_X: number = L.quayX;
 const BUILDING: Rect = { minX: B.x - B.width / 2, maxX: B.x + B.width / 2, minZ: B.front - B.depth, maxZ: B.front };
 const LINK: Rect = { minX: L.garden.maxX, maxX: L.playground.minX, minZ: L.linkZ - 1.2, maxZ: L.linkZ + 1.2 };
 
+/** how far down a part's ground its label for the sea stands */
+const seaZ = (part: Part): number => part.area.minZ + (part.area.maxZ - part.area.minZ) * (part.id === 'beach' ? 0.5 : 0.86);
 const pad = (r: Rect, m: number): Rect => ({ minX: r.minX - m, maxX: r.maxX + m, minZ: r.minZ - m, maxZ: r.maxZ + m });
 const union = (rs: Rect[]): Rect => ({ minX: Math.min(...rs.map((r) => r.minX)), maxX: Math.max(...rs.map((r) => r.maxX)), minZ: Math.min(...rs.map((r) => r.minZ)), maxZ: Math.max(...rs.map((r) => r.maxZ)) });
+
+/** where the water of a part that reaches past the quay begins, at a place along it */
+const waterAt = (part: Part, z: number): number => (part.id === 'beach' ? shoreX(z) : QUAY_X);
 
 /** What a closer look at one part shows: its ground with a margin, and for the main building the court it stands in. */
 const viewOf = (part: Part): Rect => pad(part.id === 'main' ? L.court : part.area, part.id === 'campus' ? 2 : 3);
@@ -60,7 +66,7 @@ const NORTH: Rect[] = [L.northWalk, ...L.north.paths, L.north.concourse, L.north
 /** the grounds that lie on the campus itself */
 const ON_LAWN: Rect[] = L.halls.filter((g) => g.from === 'lawn').map((g) => g.area);
 const onLawn = (x: number, z: number): boolean => ON_LAWN.some((r) => inside(r, x, z));
-const PATHS: Rect[] = [L.promenade, L.mainPath, L.southWalk, L.domeWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), LINK, ...NORTH, ...WAYS.map((w) => w.paving)];
+const PATHS: Rect[] = [L.promenade, L.mainPath, L.southWalk, L.domeWalk, L.courtStep, L.courtPass, L.beachWalk, L.beachPath, ...Object.values(L.shortcuts), LINK, ...NORTH, ...WAYS.map((w) => w.paving)];
 
 /** Where the student is, in words. */
 export function placeName(x: number, z: number): string {
@@ -120,6 +126,13 @@ function plan(view: Rect, whole: Rect, parts: Part[]): SVGElement {
     // a hall that reaches past the quay stands partly on the water: that piece keeps the sea's colour, with the hall's edge around it
     if (a.minX < QUAY_X) out.push(tintOf(rect({ ...a, maxX: Math.min(a.maxX, QUAY_X) }, 'vsc-map-water', 1.2), p));
     if (a.maxX > QUAY_X) out.push(tintOf(rect({ ...a, minX: Math.max(a.minX, QUAY_X) }, 'vsc-map-ground', 1.2), p));
+    if (p.id === 'beach') {
+      // the sand, down to the water's edge
+      const edge = Array.from({ length: 24 }, (_, i) => a.minZ + 0.4 + ((a.maxZ - a.minZ - 0.8) * i) / 23).map((z) => `${Math.max(a.minX, shoreX(z)).toFixed(1)} ${z.toFixed(1)}`);
+      out.push(tintOf(svg('path', { d: `M${QUAY_X + 1} ${a.minZ}L${edge.join('L')}L${QUAY_X + 1} ${a.maxZ}Z`, class: 'vsc-map-ground' }), p));
+      out.push(svg('path', { d: `M${edge.join('L')}`, class: 'vsc-map-quay', fill: 'none' }));
+      return out;
+    }
     if (a.minX < QUAY_X && a.maxX > QUAY_X) out.push(svg('line', { x1: QUAY_X, y1: a.minZ, x2: QUAY_X, y2: a.maxZ, class: 'vsc-map-quay' }));
     return out;
   });
@@ -260,7 +273,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
             label((L.playground.minX + L.playground.maxX) / 2, L.playground.minZ - 1.5, 'Playground'),
           );
         }
-        if (close && chosen.area.minX < QUAY_X) markers.push(label((Math.max(view.minX, chosen.area.minX) + QUAY_X) / 2, chosen.area.minZ + (chosen.area.maxZ - chosen.area.minZ) * 0.86, 'Sea'));
+        if (close && chosen.area.minX < QUAY_X) markers.push(label((Math.max(view.minX, chosen.area.minX) + waterAt(chosen, seaZ(chosen))) / 2, seaZ(chosen), 'Sea'));
         if (!close) markers.push(...parts.map(partButton));
         else {
           let beyond = false;

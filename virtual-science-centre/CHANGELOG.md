@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 4 (in progress)
+
+- Sunset beach (place 19), a new part of the museum south of the Oceanarium. A boardwalk leads down to it from the dock's quay, a sandy walk behind the launch pad joins it to the Stargazers' camp, and the launch pad's bank can be crossed as before. The sand slopes into the sea and the student can wade out to a line of buoys, waist deep. Coconut palms, a beached sailing boat, deck chairs, a lifeguard's chair, crabs that run off, and granite boulders at both ends (`src/world/beach/`).
+- The wind on the beach turns round with the clock. Flags, kites, palms, parasols and the campfire's smoke stream to the land by day and, more weakly, out to sea at night, and hang slack in between. They follow the same model as the station's tank (`src/world/beach/breeze.ts`).
+- New station, "Why does the wind at the beach turn round at night?": swing the lamp for the Sun round a hoop of 24 hours, read the thermometers in the sand and in the water, follow the smoke with a smoke stick, and hang arrows on the pictures of the day and the night.
+- The campfire, the choir's stage, Campfire choir, Aisyah and Mr Zain have moved from the camp to the beach. The station is now `beach-campfire`; a stamp earned as `camp-campfire` is carried over on the device and in the sign-in service (`carryOver` in `shared/progress.ts`). Mr Zain has a new quest, The wind turns round.
+- Stargazers' camp: a ring of loungers round a low red lantern where the fire was, and seven stations. "Come back after dark" is now given by Dr Lin Wei.
+
 ## Version 3, second round (3.1.0, 24 December 2026)
 
 - One numbering for the sixteen places, kept in `src/world/campus/order.ts`: the Arrival plaza is 1 and the main building 2. The map, the plans on the boards and the banners in the main building all take their numbers from it.

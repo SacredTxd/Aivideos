@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { cylinderCollider } from '../../../core/geo';
 import type { Exhibit } from '../../../core/types';
 import { direction, earthBead, LONDON, longitudeAt, PLANETS, SINGAPORE, sunBall, TILT, type Planet } from '../../../stations/sims/camp/camp-planets.model';
-import { ANCHORS, FIRE } from '../../camp/layout';
+import { ANCHORS, REST } from '../../camp/layout';
 import { makeGlobe } from '../../camp/earth';
 import { lit, litParts, SIGN, signsAt, type LitPiece } from '../../camp/glow';
 import { BODY, FONT } from '../../campus/base/signs';
@@ -25,10 +25,10 @@ const ORBIT: Record<Planet, number> = { mercury: 0.3, venus: 0.46, earth: 0.66, 
 const GLOBE: Record<Planet, number> = { mercury: 0.028, venus: 0.05, earth: 0.07, mars: 0.036, jupiter: 0.105, saturn: 0.082 };
 const CRANK = { x: 1.3, y: 1.0, z: 1.2, r: 0.17 };
 
-/** the Sun ball is the one thing to scale: with the campfire as the place of the Earth, this is how wide it has to be */
+/** the Sun ball is the one thing to scale: with the red lantern among the loungers as the place of the Earth, this is how wide it has to be */
 const A = ANCHORS['camp-planets'];
-export const TO_FIRE = Math.hypot(A.x - FIRE.x, A.z - FIRE.z);
-export const SUN_WIDTH = sunBall(TO_FIRE);
+export const TO_LANTERN = Math.hypot(A.x - REST.x, A.z - REST.z);
+export const SUN_WIDTH = sunBall(TO_LANTERN);
 
 type Part = 'sun' | 'crank' | Planet | `arm-${Planet}`;
 
@@ -111,7 +111,7 @@ export function build(kit: ExhibitKit): Exhibit<PlanetsRig> {
     c.fillStyle = SIGN.pale;
     c.font = `600 ${h * 0.19}px ${BODY}`;
     fitText(c, `If the Sun were this ball, ${cm} cm wide, the Earth would be`, w / 2, h * 0.54, w * 0.94);
-    fitText(c, `a bead ${mm} mm wide at the campfire, ${Math.round(TO_FIRE)} m away.`, w / 2, h * 0.79, w * 0.94);
+    fitText(c, `a bead ${mm} mm wide at the red lantern, ${Math.round(TO_LANTERN)} m away.`, w / 2, h * 0.79, w * 0.94);
   }, { px: 520 });
 
   /* ---------------------------------------------------------------- what moves */

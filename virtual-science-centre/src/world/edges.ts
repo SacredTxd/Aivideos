@@ -104,10 +104,13 @@ export function closed(g: Ground): Closed[] {
 }
 let edge: Edge[] | null = null;
 
-/** The shore: west of the quay line the dock, the mangrove and the oceanarium stand in the water, each on a deck of its own, with water between them. */
+/**
+ * The shore: west of the quay line the dock, the mangrove and the oceanarium stand in the water, each on a deck of its own, with
+ * water between them. South of the oceanarium a groyne of boulders runs out to sea, with the beach on its far side.
+ */
 export const SHORE: Edge[] = (() => {
   const area = (id: string): Ground => LAYOUT.halls.find((h) => h.id === id)!.area;
-  const [dock, swamp, tank] = [area('ocean'), area('mangrove'), area('aqua')];
+  const [dock, swamp, tank, beach] = [area('ocean'), area('mangrove'), area('aqua'), area('beach')];
   const west = LAYOUT.quayX;
   // (open where the footbridge from the boardwalk comes ashore)
   const bridge = LAYOUT.shortcuts.bridge;
@@ -116,5 +119,7 @@ export const SHORE: Edge[] = (() => {
     { side: 's', minX: dock.minX, maxX: west - 0.4, minZ: dock.maxZ, maxZ: tank.minZ },
     { side: 'e', minX: swamp.maxX, maxX: swamp.maxX + 0.6, minZ: swamp.minZ, maxZ: bridge.minZ },
     { side: 'e', minX: swamp.maxX, maxX: swamp.maxX + 0.6, minZ: bridge.maxZ, maxZ: LAYOUT.north.concourse.minZ },
+    { side: 'n', minX: beach.minX - 1, maxX: west - 0.4, minZ: beach.minZ - 1, maxZ: beach.minZ },
+    { side: 'w', minX: west - 1.4, maxX: west - 0.4, minZ: tank.maxZ - 6.6, maxZ: beach.minZ },
   ];
 })();

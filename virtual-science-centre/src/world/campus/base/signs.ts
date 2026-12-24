@@ -228,7 +228,7 @@ export function drawMap(southUp: boolean) {
     rect(B, '#b9d3a0');
     rect(L.court, '#b9d3a0');
     rect(L.green, '#b9d3a0');
-    const paths = [L.promenade, L.mainPath, L.southWalk, L.courtWalk, L.domeWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), L.northWalk, ...L.north.paths, L.north.concourse, L.north.avenue];
+    const paths = [L.promenade, L.mainPath, L.southWalk, L.courtWalk, L.domeWalk, L.courtStep, L.courtPass, ...Object.values(L.shortcuts), L.northWalk, ...L.north.paths, L.north.concourse, L.north.avenue, L.beachWalk, L.beachPath];
     for (const r of paths) rect(r, '#e2cfae');
     rect(L.plaza, '#d9d3c5');
     rect(L.garden, '#7fae62');

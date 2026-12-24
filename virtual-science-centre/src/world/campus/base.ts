@@ -57,7 +57,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   ];
   names.forEach(([key, text], i) => (labels[key] = atlas.patch(1040 + (i % 2) * 500, 870 + Math.floor(i / 2) * 100, 496, 93, drawFinger(text))));
   // the way north: finger labels and the name band of each gateway, in the free band above the maps
-  const more: [string, string][] = [['campus', 'Campus'], ['concourse', 'North concourse'], ...NORTH_PARTS.map((g): [string, string] => [g.id, g.short]), ['tcm', 'Chinese medicine'], ['dome', 'Dome theatre']];
+  const more: [string, string][] = [['campus', 'Campus'], ['concourse', 'North concourse'], ...NORTH_PARTS.map((g): [string, string] => [g.id, g.short]), ['tcm', 'Chinese medicine'], ['dome', 'Dome theatre'], ['beach', 'Beach']];
   more.forEach(([key, text], i) => (labels[key] = atlas.patch(10 + (i % 4) * 508, 500 + Math.floor(i / 4) * 100, 496, 93, drawFinger(text))));
   // the places south of the promenade, in the band along the top
   const south: [string, string][] = [['gate', 'Arrival plaza'], ['aqua', 'Oceanarium'], ['hotel', 'Hotel'], ['camp', 'Night camp']];

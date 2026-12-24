@@ -7,7 +7,7 @@ import type { Station } from '../../types';
 export const station: Station = {
   id: 'camp-dark-matter',
   hall: 'camp',
-  number: 7,
+  number: 6,
   title: 'What holds a galaxy together?',
   position: ringOf(ANCHORS['camp-dark-matter']),
   syllabus: [{ subject: 'Physics', code: 'K323', topic: 3, note: 'beyond the syllabus: gravity as the force that keeps stars in their orbits, and the mass it needs' }],

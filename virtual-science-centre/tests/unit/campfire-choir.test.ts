@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { minigames, quests, visits } from '../../src/game/halls/camp';
+import { minigames, quests, visits } from '../../src/game/halls/beach';
 import { BARS, ChoirModel, HZ, INTERVALS, makeRounds, POINTS, TUNES } from '../../src/minigames/games/campfire-choir.model';
 
 const RULE = minigames.find((g) => g.id === 'campfire-choir')!;
@@ -139,6 +139,9 @@ describe('a game', () => {
 });
 
 describe('the hall', () => {
+  it('opens the game once the campfire station is done', () => {
+    expect(RULE.requires).toBe('beach-campfire');
+  });
   it('says that the game is best with sound, and lists what its quests visit', () => {
     expect(RULE.rules.join(' ')).toMatch(/best with (the )?sound on/i);
     for (const q of quests) for (const s of q.steps) if (s.kind === 'visit') for (const t of s.targets) expect(visits).toContain(t);

@@ -3,7 +3,7 @@
 // (src/account) keeps in step with the sign-in service. Settings belong to the device, not the player.
 // The data is versioned so later builds can convert older saves, and the store works in memory when
 // storage is missing or blocked.
-import { LOOK_KEYS, type CloudSave, type QuestSave } from '../../shared/progress';
+import { carryOver, LOOK_KEYS, type CloudSave, type QuestSave } from '../../shared/progress';
 import type { QualityName } from '../core/types';
 import type { Look } from '../player/avatarTypes';
 
@@ -69,6 +69,7 @@ export function sanitise(raw: unknown): SaveData {
       if (!q || (q.status !== 'active' && q.status !== 'done')) continue;
       out.quests[k] = { status: q.status, step: typeof q.step === 'number' ? Math.max(0, Math.floor(q.step)) : 0, got: Array.isArray(q.got) ? q.got.filter((g) => typeof g === 'string') : [] };
     }
+  carryOver(out);
   if (typeof r.xp === 'number' && r.xp >= 0) out.xp = Math.floor(r.xp);
   if (Array.isArray(r.badges)) out.badges = [...new Set(r.badges.filter((b): b is string => typeof b === 'string'))];
   if (Array.isArray(r.halls)) out.halls = [...new Set(r.halls.filter((b): b is string => typeof b === 'string'))];

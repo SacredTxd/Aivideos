@@ -53,7 +53,7 @@ export const LAYOUT = {
   /** the swing and the two benches of the hot bench station (the exhibits stand at their anchors below; the plain campus uses these) */
   swing: { x: 23.4, z: 18.6 },
   hotBench: { x: 8.1, z: 8.6 },
-  /** the land ends at the quay, a straight line from z = -107 to z = 100; the sea lies west of it */
+  /** the land ends at the quay, a straight line from z = -107 to z = 96, where the beach begins; the sea lies west of it */
   quayX: -57,
   /**
    * The way north. Two paths 4 m wide run from the promenade to the north concourse, one each side of the square and
@@ -102,7 +102,13 @@ export const LAYOUT = {
     // east of the hangar: the dome theatre at the end of the walk across the green, and north of it the flying field at the end of the concourse
     { id: 'dome', name: 'Dome theatre', short: 'Dome theatre', from: 'campus', side: 'w', gap: 6, x: 113.3, z: 32, yaw: -Math.PI / 2, area: { minX: 113.6, maxX: 159.6, minZ: 10, maxZ: 54 } },
     { id: 'sky', name: 'Flying field', short: 'Flying field', from: 'concourse', side: 'w', gap: 6, x: 113.3, z: -35.5, yaw: -Math.PI / 2, area: { minX: 113.6, maxX: 169.6, minZ: -66, maxZ: 9.4 } },
+    // on the coast south of the oceanarium: sand on the land side, and as far out as one can wade
+    { id: 'beach', name: 'Sunset beach', short: 'Beach', from: 'aqua', side: 'n', gap: 2.2, x: -37.7, z: 96.3, yaw: Math.PI, area: { minX: -84, maxX: -36.6, minZ: 96.6, maxZ: 152 } },
   ],
+  /** the beach walk: the strip behind the launch pad's south bank, from the stargazers' camp to the beach */
+  beachWalk: { minX: -36.6, maxX: 39.2, minZ: 105.6, maxZ: 121 },
+  /** the boardwalk that leads down to the beach from the dock's quay, between the oceanarium and the launch pad's west bank */
+  beachPath: { minX: -38.9, maxX: -36.5, minZ: 35.2, maxZ: 100.4 },
   /** the path to the Chinese medicine hall's court, along the herb garden's south side */
   courtPath: { minX: -12.4, maxX: -2, minZ: 24.5, maxZ: 26.9 },
   /**
@@ -151,11 +157,11 @@ export interface Ground {
   maxZ: number;
 }
 /**
- * Everything the student may walk on, laid side by side: the campus, the court, the green, the concourse, the avenue and the ground
- * of every part. The student walks freely from each to the next. Only the outer edge of all of it together is closed (see
+ * Everything the student may walk on, laid side by side: the campus, the court, the green, the concourse, the avenue, the beach walk
+ * and the ground of every part. The student walks freely from each to the next. Only the outer edge of all of it together is closed (see
  * `src/world/edges.ts`).
  */
-export const GROUNDS: Ground[] = [LAYOUT.bounds, LAYOUT.court, LAYOUT.green, LAYOUT.north.concourse, LAYOUT.north.avenue, ...LAYOUT.halls.map((h) => h.area)];
+export const GROUNDS: Ground[] = [LAYOUT.bounds, LAYOUT.court, LAYOUT.green, LAYOUT.north.concourse, LAYOUT.north.avenue, LAYOUT.beachWalk, ...LAYOUT.halls.map((h) => h.area)];
 
 /**
  * Where each outdoor exhibit stands, by station id (the seesaw is older than this list and has its own

@@ -7,7 +7,7 @@ import type { Station } from '../../types';
 export const station: Station = {
   id: 'camp-planets',
   hall: 'camp',
-  number: 4,
+  number: 3,
   title: 'What makes a day, a year and a season?',
   position: ringOf(ANCHORS['camp-planets']),
   syllabus: [{ subject: 'Physics', code: 'K323', topic: 2, note: 'beyond the syllabus: the rotation and the orbits of the planets, and the seasons' }],

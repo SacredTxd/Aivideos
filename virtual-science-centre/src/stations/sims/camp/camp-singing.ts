@@ -397,7 +397,7 @@ export function createSim(ctx: SimContext): StationSim {
       if (!model.octave) {
         const h = model.heard;
         if (h && Math.abs(h.hz - frequency(lengthAt(OPEN))) > 1) return `${hz(h.hz)} is ${h.hz < 220 ? 'less' : 'more'} than twice 110 Hz. Move the clamp and pluck again.`;
-        return 'Aisyah wants the note one octave higher, with twice the frequency. Slide the orange clamp down the neck to shorten the string, and pluck again.';
+        return 'The next note of the song is one octave higher, with twice the frequency. Slide the orange clamp down the neck to shorten the string, and pluck again.';
       }
       return 'Half the length gives twice the frequency: one octave higher.';
     },

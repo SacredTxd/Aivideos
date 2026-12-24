@@ -7,7 +7,7 @@ import type { Station } from '../../types';
 export const station: Station = {
   id: 'camp-singing',
   hall: 'camp',
-  number: 2,
+  number: 1,
   title: 'How does a song get across the camp?',
   position: ringOf(ANCHORS['camp-singing']),
   syllabus: [{ subject: 'Physics', code: 'K323', topic: 10, note: 'Sound: vibrating sources, longitudinal waves, compressions and rarefactions, pitch, loudness and echoes; the frequency of a string is beyond the syllabus' }],
@@ -24,7 +24,7 @@ export const station: Station = {
   checks: [
     {
       kind: 'mcq',
-      prompt: 'Someone by the fire hears a singer 30 m away. What travels all the way from the singer to the listener?',
+      prompt: 'Someone at the tents hears a singer 30 m away. What travels all the way from the singer to the listener?',
       options: [
         'The air that the singer breathes out',
         'Energy, passed on by air particles that vibrate to and fro along the way',

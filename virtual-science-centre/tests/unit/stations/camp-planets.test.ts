@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { station } from '../../../src/stations/data/camp/camp-planets';
 import { daylightHours, declination, direction, earthBead, FACTS, localTime, LONDON, longitudeAt, longitudeOf, noonSun, OrreryModel, PER_TURN, rounds, SINGAPORE, solarDay, startLongitude, sunBall } from '../../../src/stations/sims/camp/camp-planets.model';
-import { ANCHORS, FIRE } from '../../../src/world/camp/layout';
+import { ANCHORS, REST } from '../../../src/world/camp/layout';
 
 const text = [...station.explain, ...station.checks.map((c) => c.feedback)].join(' ');
 
@@ -76,9 +76,9 @@ describe('seasons', () => {
 });
 
 describe('the ball that is to scale', () => {
-  it('fits the distance to the campfire', () => {
+  it('fits the distance to the red lantern', () => {
     const a = ANCHORS['camp-planets'];
-    const d = Math.hypot(a.x - FIRE.x, a.z - FIRE.z);
+    const d = Math.hypot(a.x - REST.x, a.z - REST.z);
     expect(Math.round(d)).toBe(22);
     expect(Math.round(sunBall(d) * 100)).toBe(21);
     expect(earthBead(sunBall(d)) * 1000).toBeCloseTo(1.9, 1);

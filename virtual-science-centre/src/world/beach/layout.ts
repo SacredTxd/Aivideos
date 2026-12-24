@@ -1,0 +1,52 @@
+// Where everything on the beach stands, in metres. Plain numbers only: station data files read the anchors.
+//
+// The beach lies between the Oceanarium and a low granite headland, and faces west over the sea. The student comes down a
+// boardwalk between the Oceanarium's east wall and the launch pad's bank, or along the beach walk from the stargazers'
+// camp. The upper beach is level: the breeze tank stands near the boardwalk, the campfire in the middle and the choir's
+// stage south of it. From x = -57 the sand slopes down to the water's edge at about x = -66 and on under the water to a line
+// of buoys, where it is as deep as a student's waist.
+import type { Anchor, Area } from '../../core/types';
+import { LAYOUT } from '../campus/layout';
+
+const SITE = LAYOUT.halls.find((h) => h.id === 'beach')!;
+export const NAME = SITE.name;
+export const AREA: Area = SITE.area;
+export const ENTRANCE = { x: -38.2, z: 99.4 };
+/** the walk that runs behind the launch pad to the camp */
+export const WALK = LAYOUT.beachWalk;
+
+/** the sea's surface, and the line of buoys where wading ends */
+export const SEA = -0.9;
+export const BUOYS = AREA.minX;
+
+/** the breeze tank, its sea side to the west like the real sea: the visitor stands south of it and looks north */
+export const TANK = { x: -47.6, z: 107.4 } as const;
+
+/**
+ * The campfire. Whoever sits at the open side of the ring looks over the flames to the west-south-west, where the Sun sets in
+ * December. The log benches stand on a circle of radius `benches`, and a bed of embers for the poker runs out `bed` metres
+ * to one side.
+ */
+export const FIRE = { x: -51, z: 125, yaw: 1.93, benches: 5.2, circle: 6.4, bed: 0.95 } as const;
+
+/** the choir's stage south of the fire: a low timber platform whose top is one easy step up */
+export const STAGE = { minX: -53.4, maxX: -44.6, minZ: 137.4, maxZ: 141.6, y: 0.2 } as const;
+/** the frame of eight hanging chime bars on the stage; the visitor stands on its north side and looks south */
+export const CHIMES = { x: -48.7, z: 139.7, yaw: Math.PI } as const;
+
+/** Where each exhibit stands, by station id. */
+export const ANCHORS: Record<string, Anchor> = {
+  /** 1. on a low round slab near the end of the boardwalk */
+  'beach-breeze': { x: TANK.x, y: 0.045, z: TANK.z, yaw: 0, ring: [0, 3.1] },
+  /** 2. the fire itself */
+  'beach-campfire': { x: FIRE.x, y: 0.045, z: FIRE.z, yaw: FIRE.yaw },
+};
+
+/** the challenge post of Campfire choir, beside the stage */
+export const CHOIR = { id: 'campfire-choir', x: -43.4, z: 136.2, yaw: Math.PI } as const;
+
+/** the people of the beach */
+export const KEEPER = { id: 'camp-leader', name: 'Mr Zain', role: 'Beach keeper', x: -42.4, z: 119.0, yaw: -2.1 } as const;
+/** his hut, whose counter faces the sea */
+export const HUT = { x: -39.7, z: 118.2 } as const;
+export const SINGER = { id: 'camp-singer', name: 'Aisyah', role: 'Choir singer', x: -51.0, z: 139.5, yaw: Math.PI + 0.3 } as const;

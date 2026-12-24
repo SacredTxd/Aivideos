@@ -63,11 +63,14 @@ test('across the grass, over the bank and the low fence, and by the three short 
   await place(page, -52, -35.5, 0);
   await reach(-52, -20);
   expect(await hallNow(page)).toBe('ocean');
-  // the outer edge holds: the green's east side, and the top of the bank
+  // over the launch pad's south bank and down to the beach walk behind it
+  await place(page, -20, 94, 0);
+  await reach(-20, 112);
+  // the outer edge holds: the green's east side, and the hedge along the beach walk
   await place(page, 108, 38, Math.PI / 2);
   expect((await go(page, 118, 38, true)).left).toBeGreaterThan(4);
-  await place(page, -20, 94, 0);
-  expect((await go(page, -20, 112, true)).left).toBeGreaterThan(5);
+  await place(page, -20, 112, 0);
+  expect((await go(page, -20, 128, true)).left).toBeGreaterThan(5);
   expect(errors).toEqual([]);
 });
 

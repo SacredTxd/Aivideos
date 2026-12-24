@@ -5,7 +5,7 @@ import { campusStations } from './data/campus';
 import { StationSchema, type Station } from './types';
 
 const FILES = import.meta.glob('./data/*/*.ts', { eager: true }) as Record<string, { station?: Station }>;
-const HALL_ORDER: Station['hall'][] = ['campus', 'plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm', 'main', 'gate', 'aqua', 'hotel', 'camp', 'dome', 'sky'];
+const HALL_ORDER: Station['hall'][] = ['campus', 'plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm', 'main', 'gate', 'aqua', 'hotel', 'camp', 'dome', 'sky', 'beach'];
 
 const all: Station[] = [...campusStations, ...Object.values(FILES).flatMap((m) => (m.station ? [m.station] : []))];
 
