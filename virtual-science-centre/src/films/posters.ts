@@ -159,7 +159,44 @@ function dinosaurScene(c: C, w: number, h: number): void {
   outline(c, TRI, w * 0.02, h * 0.808, w * 0.36);
 }
 
-const SCENES: Record<FilmId, (c: C, w: number, h: number) => void> = { aurora: auroraScene, dinosaurs: dinosaurScene };
+/** a hand on a cave wall, with paint blown round it, and the walkers small in the light of the evening below */
+function handScene(c: C, w: number, h: number): void {
+  c.fillStyle = fill(c, 0, 0, w * 0.4, h, [[0, '#a87a50'], [0.45, '#8a5f3d'], [1, '#3a2216']]);
+  c.fillRect(0, 0, w, h);
+  const r = scatter(61);
+  for (let i = 0; i < 260; i++) {
+    c.fillStyle = r() < 0.5 ? 'rgba(60,32,18,0.10)' : 'rgba(236,196,146,0.10)';
+    c.beginPath();
+    c.ellipse(r() * w, r() * h, w * (0.02 + 0.12 * r()), w * (0.01 + 0.03 * r()), r() * 3, 0, 7);
+    c.fill();
+  }
+  const [x, y, s] = [w * 0.5, h * 0.62, w * 0.56];
+  const spray = c.createRadialGradient(x, y - s * 0.42, s * 0.1, x, y - s * 0.42, s * 0.98);
+  spray.addColorStop(0, 'rgba(126,38,18,0.95)');
+  spray.addColorStop(0.55, 'rgba(126,38,18,0.72)');
+  spray.addColorStop(1, 'rgba(126,38,18,0)');
+  c.fillStyle = spray;
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) {
+    const [a, d] = [r() * 7, s * (0.35 + 0.75 * r())];
+    c.fillStyle = `rgba(${96 + 50 * r()},${28 + 20 * r()},14,${0.55 * (1 - d / (s * 1.15))})`;
+    c.beginPath();
+    c.arc(x + Math.cos(a) * d, y - s * 0.42 + Math.sin(a) * d, w * (0.002 + 0.005 * r()), 0, 7);
+    c.fill();
+  }
+  c.fillStyle = '#b98a5e';
+  c.strokeStyle = '#b98a5e';
+  c.lineCap = 'round';
+  for (const [x1, y1, x2, y2, k] of [[0, 0.27, 0, 0.36, 0.19], [0, -0.3, 0, 0.12, 0.13], [-0.12, 0.48, -0.2, 0.86, 0.047], [-0.035, 0.52, -0.045, 0.98, 0.048], [0.055, 0.5, 0.105, 0.92, 0.046], [0.13, 0.44, 0.25, 0.76, 0.041], [-0.13, 0.2, -0.34, 0.5, 0.056]] as const) {
+    c.lineWidth = k * 2 * s;
+    c.beginPath();
+    c.moveTo(x - x1 * s, y - y1 * s);
+    c.lineTo(x - x2 * s, y - y2 * s);
+    c.stroke();
+  }
+}
+
+const SCENES: Record<FilmId, (c: C, w: number, h: number) => void> = { aurora: auroraScene, dinosaurs: dinosaurScene, humans: handScene };
 
 /** The picture alone, to fill a box of any shape. */
 export function drawScene(id: FilmId, c: C, w: number, h: number): void {

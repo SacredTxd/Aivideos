@@ -1,0 +1,338 @@
+{
+ "a1": {
+  "hash": "32ce90658fae2c02",
+  "seconds": 4.02,
+  "starts": [
+   0,
+   1.45
+  ],
+  "words": "Somebody once stood here, with one hand pressed against the rock."
+ },
+ "a2": {
+  "hash": "a141bea5cd8224d9",
+  "seconds": 3.65,
+  "starts": [
+   0,
+   1.73
+  ],
+  "words": "They blew paint all around it, and took the hand away."
+ },
+ "a3": {
+  "hash": "38032629ff1bd33f",
+  "seconds": 9.64,
+  "starts": [
+   0,
+   2.9,
+   6.38
+  ],
+  "words": "That was more than sixty-seven thousand years ago, on an island beside Sulawesi, in Indonesia. No older rock art has been found anywhere."
+ },
+ "a4": {
+  "hash": "3df1ad4dd6d1e26f",
+  "seconds": 5.32,
+  "starts": [
+   0,
+   2.89
+  ],
+  "words": "It was probably somebody like you and me. But where do people like us come from?"
+ },
+ "a5": {
+  "hash": "a89238aad92bb60d",
+  "seconds": 3.23,
+  "starts": [
+   0
+  ],
+  "words": "To find out, we have to go back a very long way."
+ },
+ "b1": {
+  "hash": "a43cad5d7a4cb6d4",
+  "seconds": 6.62,
+  "starts": [
+   0,
+   3.44
+  ],
+  "words": "Seven million years ago, there were no people on the Earth. But in the forests of Africa, there were apes."
+ },
+ "b2": {
+  "hash": "e0d7199f21b66d89",
+  "seconds": 8.9,
+  "starts": [
+   0,
+   3.66,
+   6.7
+  ],
+  "words": "One kind of ape had descendants that went two different ways. Some became the chimpanzees and the bonobos. The others became us."
+ },
+ "b3": {
+  "hash": "124843c07d9c6862",
+  "seconds": 5,
+  "starts": [
+   0,
+   3.3
+  ],
+  "words": "So we did not come from the chimpanzees that live today. They are our cousins."
+ },
+ "b4": {
+  "hash": "741bc9266ca84bf7",
+  "seconds": 4.49,
+  "starts": [
+   0,
+   1.82
+  ],
+  "words": "And in the family tree of life, we are still one of the great apes."
+ },
+ "c1": {
+  "hash": "c010cb7d75e5b441",
+  "seconds": 6.71,
+  "starts": [
+   0,
+   2.08
+  ],
+  "words": "Slowly, Africa grew drier. The forests broke up, and between them spread open woodland and grass."
+ },
+ "c2": {
+  "hash": "08f739ab5c374145",
+  "seconds": 8.2,
+  "starts": [
+   0,
+   2.86,
+   6.09
+  ],
+  "words": "Some of the apes began to walk on two legs. Perhaps it helped them to gather food, and to carry it. Nobody knows for certain."
+ },
+ "c3": {
+  "hash": "f6e5b3ae568369d6",
+  "seconds": 9.36,
+  "starts": [
+   0,
+   3.5,
+   5.98,
+   7.45
+  ],
+  "words": "Then, more than three and a half million years ago, in Tanzania, a volcano covered the land with ash. Rain made it wet. And somebody walked by."
+ },
+ "c4": {
+  "hash": "4dbf652bee8367bd",
+  "seconds": 10.15,
+  "starts": [
+   0,
+   1.9,
+   5.7
+  ],
+  "words": "Their footprints are still there. Look at the big toe: it points forwards, like yours. An ape’s big toe stands out to the side, to hold on to branches."
+ },
+ "d1": {
+  "hash": "5896c7b455d559b2",
+  "seconds": 5.09,
+  "starts": [
+   0,
+   2.63
+  ],
+  "words": "The walkers were probably Australopithecus. The most famous of them is called Lucy."
+ },
+ "d2": {
+  "hash": "39a31a3c38932eae",
+  "seconds": 8.39,
+  "starts": [
+   0,
+   4.06
+  ],
+  "words": "She was fully grown, and about as tall as a child in kindergarten. Her legs were made for walking, but her long arms could still climb."
+ },
+ "d3": {
+  "hash": "fd9ffd2528734fea",
+  "seconds": 7.32,
+  "starts": [
+   0,
+   3.51
+  ],
+  "words": "And her brain was only about a third of the size of yours. Walking came first. The big brain came much later."
+ },
+ "e1": {
+  "hash": "367db393bcf61a08",
+  "seconds": 5.92,
+  "starts": [
+   0,
+   3.74
+  ],
+  "words": "More than three million years ago, somebody struck one stone with another, and made a sharp edge."
+ },
+ "e2": {
+  "hash": "fa5ad904889691fa",
+  "seconds": 5.97,
+  "starts": [
+   0,
+   2.29
+  ],
+  "words": "With an edge, you can cut meat. With a heavy stone, you can break a bone for the marrow inside."
+ },
+ "e3": {
+  "hash": "a1814137a972bcd8",
+  "seconds": 6.2,
+  "starts": [
+   0,
+   3.17
+  ],
+  "words": "Almost two million years ago came Homo erectus, with long legs, and a body much like ours."
+ },
+ "e4": {
+  "hash": "a4fd307647703bb7",
+  "seconds": 4.35,
+  "starts": [
+   0,
+   2.45
+  ],
+  "words": "They walked out of Africa and across Asia, as far as Java."
+ },
+ "e5": {
+  "hash": "69ae75ac6807977d",
+  "seconds": 12.15,
+  "starts": [
+   0,
+   5.34,
+   8.45
+  ],
+  "words": "In a cave in South Africa lie the ashes of fires that burned a million years ago. Early humans had probably learned to look after a fire. It gave them light and warmth, and it could cook their food."
+ },
+ "f1": {
+  "hash": "f223be9be37c1b4c",
+  "seconds": 7.41,
+  "starts": [
+   0,
+   2.98,
+   4.71
+  ],
+  "words": "Now imagine that you are holding your mother’s hand, and she is holding her mother’s hand, and so on, back through time."
+ },
+ "f2": {
+  "hash": "895e9767aedb7c8b",
+  "seconds": 8.34,
+  "starts": [
+   0,
+   1.7,
+   5.79
+  ],
+  "words": "With one metre for each of them, the line would run from Singapore nearly all the way to Kuala Lumpur. And at the far end stands an ape."
+ },
+ "f3": {
+  "hash": "7a178847676d4efa",
+  "seconds": 6.3,
+  "starts": [
+   0,
+   2.97
+  ],
+  "words": "Every daughter in the line looks like her own mother. Yet from one end to the other, everything has changed."
+ },
+ "f4": {
+  "hash": "e5f7a585e5f5cf16",
+  "seconds": 9.04,
+  "starts": [
+   0,
+   2.77,
+   6.46
+  ],
+  "words": "Brothers and sisters are never all the same. Those whose differences helped them to survive had more children, and passed those differences on."
+ },
+ "f5": {
+  "hash": "ca269873e0a37124",
+  "seconds": 1.75,
+  "starts": [
+   0
+  ],
+  "words": "This is natural selection."
+ },
+ "f6": {
+  "hash": "3d1fb83339da155b",
+  "seconds": 11.82,
+  "starts": [
+   0,
+   1.47,
+   5.7,
+   8.71
+  ],
+  "words": "Look at the brain. Lucy’s had a volume of about 450 cubic centimetres. In Homo erectus, it was about twice that. In us, it is about three times as big."
+ },
+ "g1": {
+  "hash": "a529b23e7872e24e",
+  "seconds": 6.39,
+  "starts": [
+   0,
+   4.67
+  ],
+  "words": "By three hundred thousand years ago, people of our own kind, Homo sapiens, were living in Africa."
+ },
+ "g2": {
+  "hash": "84ef98f283231475",
+  "seconds": 11.82,
+  "starts": [
+   0,
+   2,
+   6.14
+  ],
+  "words": "They were not the only humans. There were Neanderthals in Europe, and Denisovans in Asia. And on the Indonesian island of Flores lived people who stood just over one metre tall."
+ },
+ "g3": {
+  "hash": "0c4de813ef344404",
+  "seconds": 6.53,
+  "starts": [
+   0,
+   2.76
+  ],
+  "words": "Some of our own kind left Africa too. When they came this way, the sea was lower than it is today."
+ },
+ "g4": {
+  "hash": "5073975ddeadfa91",
+  "seconds": 7.13,
+  "starts": [
+   0,
+   2.11
+  ],
+  "words": "Singapore was not an island then. It was a few hills in a wide land that reached as far as Java and Borneo."
+ },
+ "g5": {
+  "hash": "8374ec73009ad167",
+  "seconds": 8.11,
+  "starts": [
+   0,
+   3.83
+  ],
+  "words": "On the way they met other humans, and had children with them. Many people today still carry a little Neanderthal DNA."
+ },
+ "g6": {
+  "hash": "34985cccf099d3e5",
+  "seconds": 7.78,
+  "starts": [
+   0,
+   3.95,
+   5.49
+  ],
+  "words": "Then, one after another, the other humans disappeared. Nobody is sure why. Today, only our kind is left."
+ },
+ "h1": {
+  "hash": "4099d36bec3e5283",
+  "seconds": 3.98,
+  "starts": [
+   0,
+   1.68
+  ],
+  "words": "And somebody put a hand on a wall, and left it there for us to find."
+ },
+ "h2": {
+  "hash": "04fd4094bb26ae27",
+  "seconds": 7.32,
+  "starts": [
+   0,
+   2.21
+  ],
+  "words": "There are more than eight billion of us now. Yet the DNA of any two people is about 99.9 per cent the same."
+ },
+ "h3": {
+  "hash": "28605f13a8325275",
+  "seconds": 3.98,
+  "starts": [
+   0,
+   1.59
+  ],
+  "words": "Look at your own hand. It was seven million years in the making."
+ }
+}

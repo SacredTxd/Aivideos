@@ -201,7 +201,7 @@ export function plantStuff(env: Env): { mat: THREE.MeshStandardMaterial; depth: 
 }
 
 /* ---- the shapes ---- */
-class Build {
+export class Build {
   private pos: number[] = [];
   private nor: number[] = [];
   private uv: number[] = [];
@@ -285,7 +285,7 @@ class Build {
     return g;
   }
 }
-const unit = (x: number, y: number, z: number): number[] => {
+export const unit = (x: number, y: number, z: number): number[] => {
   const l = Math.hypot(x, y, z) || 1;
   return [x / l, y / l, z / l];
 };

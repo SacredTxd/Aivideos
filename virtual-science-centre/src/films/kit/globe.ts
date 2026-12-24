@@ -92,8 +92,8 @@ function paintEarth(low: boolean): { land: THREE.CanvasTexture; ground: THREE.Da
       const warm = 1 - smooth(8, 34, Math.abs(lat) + (n - 0.5) * 14);
       col.setRGB(0.16, 0.24, 0.09).lerp(other.setRGB(0.07, 0.2, 0.06), warm).lerp(other.setRGB(0.3, 0.29, 0.2), cold * 0.75);
       let dry = 0;
-      for (const [x, y, a, b] of DESERTS) dry = Math.max(dry, 1 - smooth(0.55, 1.15, Math.hypot((lon - x) / a, (lat - y) / b) + (n - 0.5) * 0.9));
-      col.lerp(other.setRGB(0.62, 0.47, 0.28), dry);
+      for (const [x, y, a, b] of DESERTS) dry = Math.max(dry, 1 - smooth(0.55, 1.15, Math.hypot((lon - x) / a, (lat - y) / b) + (n - 0.5) * 1.7));
+      col.lerp(other.setRGB(0.43, 0.3, 0.16), dry);
       // ice: Greenland and Antarctica
       const ice = Math.max(1 - smooth(0.75, 1.1, Math.hypot((lon + 41) / 21, (lat - 72) / 12.5)), 1 - smooth(-66, -62, lat), smooth(74, 80, lat));
       col.lerp(other.setRGB(0.86, 0.9, 0.95), ice);

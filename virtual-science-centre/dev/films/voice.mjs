@@ -20,7 +20,7 @@ const { SCRIPT } = await vite.ssrLoadModule(`/src/films/${film}/script.ts`);
 await vite.close();
 
 /** how a line is read out: numbers with a space in them are said as words */
-const SAID = [[/20 000/g, 'twenty thousand'], [/40 000/g, 'forty thousand'], [/11 000/g, 'eleven thousand']];
+const SAID = [[/20 000/g, 'twenty thousand'], [/40 000/g, 'forty thousand'], [/11 000/g, 'eleven thousand'], [/67 000/g, 'sixty-seven thousand'], [/300 000/g, 'three hundred thousand']];
 const spoken = (s) => SAID.reduce((a, [from, to]) => a.replace(from, to), s);
 const text = (l) => (l ? l.say.map(spoken).join(' ') : undefined);
 let paid = 0;

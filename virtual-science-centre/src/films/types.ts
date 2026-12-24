@@ -6,7 +6,7 @@
 import type * as THREE from 'three';
 import type { Quality } from '../core/types';
 
-export type FilmId = 'aurora' | 'dinosaurs';
+export type FilmId = 'aurora' | 'dinosaurs' | 'humans';
 
 /** 'dome': all round, the student looks where they like. 'flat': one picture, and the film's own camera decides. */
 export type FilmView = 'dome' | 'flat';
