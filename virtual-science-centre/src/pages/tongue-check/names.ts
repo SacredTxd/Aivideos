@@ -3,7 +3,8 @@
 //
 // Sources for the traditional readings: PMC8757883 (principles of tongue diagnosis), PMC3515809; for what a coat is
 // made of: Mayo Clinic "White tongue", Cleveland Clinic "White tongue", PubMed 40833644; for the doctors' side: NHS
-// "Leukoplakia", Mayo Clinic "Geographic tongue", Cleveland Clinic "Fissured tongue".
+// "Leukoplakia", Mayo Clinic "Geographic tongue", Cleveland Clinic "Fissured tongue"; for the words of the tradition
+// (WORDS): PMC12683809 and PMC8485712 (damp and its heaviness), PMC5481792 (heat and cold are judged from sets of signs), WHO international standard terminologies on TCM, 2022 (yin cools and moistens).
 export type Body = 'pale' | 'lightred' | 'red' | 'purple';
 export type Coat = 'thin' | 'thick' | 'yellow' | 'peeled';
 export type Shape = 'plain' | 'marks' | 'cracks' | 'swollen';
@@ -22,7 +23,7 @@ export interface Name {
   name: string;
   /** how to tell it */
   see: string;
-  /** what tradition reads from it, to follow "Tradition reads it as" */
+  /** what tradition reads from it, to follow "Tradition reads it as" or "Tradition:" */
   reads: string;
 }
 
@@ -41,6 +42,31 @@ export const NAMES: Record<Feature, Name> = {
   swollen: { name: 'Swollen', see: 'So broad that it fills the mouth.', reads: 'damp' },
 };
 
+/** What tradition reads from a feature, as a sentence: the picture book and the mirror both say it like this. */
+export const tradition = (f: Feature): string => `Tradition: ${NAMES[f].reads}.`;
+
+/** The words of the tradition that mean something else in daily life, or nothing at all, each in one sentence. */
+export type Word = 'qi' | 'heat' | 'cold' | 'damp' | 'yin' | 'spleen';
+export const WORDS: Record<Word, string> = {
+  qi: 'Qi is the body’s vital energy in this tradition.',
+  heat: '“Heat” here is a group of signs, such as thirst, and not a temperature.',
+  cold: '“Cold” here is a group of signs, such as feeling chilly, and not a temperature.',
+  damp: '“Damp” here stands for too much moisture, which is said to make the body feel heavy.',
+  yin: 'Yin is the side of the body that cools and moistens in this tradition.',
+  spleen: 'The word “spleen” in Chinese medicine stands for a set of functions, such as digestion, and not only for the organ.',
+};
+/** The words that a reading uses. */
+export const wordsIn = (f: Feature): Word[] => (Object.keys(WORDS) as Word[]).filter((w) => new RegExp(`\\b${w}\\b`).test(NAMES[f].reads));
+
+/** What doctors and scientists say about a feature: in the notes of the picture book, and beside a result of the mirror. */
+export const FACTS: Partial<Record<Feature, string>> = {
+  pale: 'A very pale tongue can go with anaemia, but only a blood test can tell.',
+  purple: 'A blue tongue in somebody who is short of breath is an emergency: call 995.',
+  peeled: 'Bare patches that move about from day to day are called a geographic tongue, which is harmless.',
+  marks: 'A tongue that presses against the teeth keeps their marks for a while.',
+  cracks: 'Many healthy people have cracks in their tongue.',
+};
+
 export const BODIES: readonly Body[] = ['pale', 'lightred', 'red', 'purple'];
 export const COATS: readonly Coat[] = ['thin', 'thick', 'yellow', 'peeled'];
 export const SHAPES: readonly Shape[] = ['plain', 'marks', 'cracks', 'swollen'];
@@ -51,19 +77,19 @@ export const GROUPS = [
     id: 'body',
     tab: 'Colour',
     list: BODIES,
-    note: 'Blood in many tiny vessels gives a tongue its colour. A very pale tongue can go with anaemia, but only a blood test can tell. In one study of 729 tongues the average colours of the classes differed only a little. A blue tongue in somebody who is short of breath is an emergency: call 995. The drawings here use stronger colours than life.',
+    note: `Blood in many tiny vessels gives a tongue its colour. ${FACTS.pale} In one study of 729 tongues the average colours of the classes differed only a little. ${FACTS.purple} The drawings here use stronger colours than life.`,
   },
   {
     id: 'coat',
     tab: 'Coat',
     list: COATS,
-    note: 'The coat is made of dead cells, bits of food and bacteria, caught between the tiny bumps on the tongue. Coffee, tea and sweets stain it for a while. Bare patches that move about from day to day are called a geographic tongue, which is harmless.',
+    note: `The coat is made of dead cells, bits of food and bacteria, caught between the tiny bumps on the tongue. Coffee, tea and sweets stain it for a while. ${FACTS.peeled}`,
   },
   {
     id: 'shape',
     tab: 'Shape',
     list: SHAPES,
-    note: 'A tongue that presses against the teeth keeps their marks for a while. Many healthy people have cracks in their tongue. A tongue that swells up suddenly can be an allergic reaction, which is an emergency: call 995. The word “spleen” in Chinese medicine stands for a set of functions, such as digestion, and not only for the organ.',
+    note: `${FACTS.marks} ${FACTS.cracks} A tongue that swells up suddenly can be an allergic reaction, which is an emergency: call 995. ${WORDS.spleen}`,
   },
 ] as const;
 

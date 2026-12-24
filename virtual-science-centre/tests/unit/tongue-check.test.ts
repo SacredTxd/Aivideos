@@ -1,67 +1,16 @@
 // The tongue reader: the matching game's rules, and the camera mirror's arithmetic on made-up tongues of every class in
 // daylight, in warm, cool and dim light, with the noise of a phone camera.
 import { describe, expect, it } from 'vitest';
-import { rng } from '../../src/core/math';
 import { MatchGame, MOST, RULES, deal, quick } from '../../src/pages/tongue-check/match.model';
 import {
-  MEASURED, OUTLINE, PAPER, SIZE, apart, fromLab, halfWidth, hue, likeBody, likeCoat, readPaper, readTongue, sureness, toLab, toLinear, toSrgb, type Lab, type Pixels, type Reading, type Rgb,
+  MEASURED, OUTLINE, PAPER, SIZE, apart, fromLab, halfWidth, hue, likeBody, likeCoat, readPaper, readTongue, sureness, toLab, toLinear, toSrgb, type Lab, type Pixels, type Reading, type Rgb, type Seen,
 } from '../../src/pages/tongue-check/model';
-import { ASK, BODIES, COATS, GROUPS, NAMES, SHAPES, both, tell, type Body, type Coat } from '../../src/pages/tongue-check/names';
+import { ASK, BODIES, COATS, FACTS, GROUPS, NAMES, SHAPES, WORDS, both, tell, tradition, wordsIn, type Coat, type Feature } from '../../src/pages/tongue-check/names';
+import { Kept, findings, inShort } from '../../src/pages/tongue-check/result';
+import { LIGHTS, SKIN, picture, sheet, type Made } from '../tongues';
 
-/* ---------------- made-up pictures ---------------- */
 const { w: W, h: H } = SIZE;
-const LIGHTS: Record<string, Rgb> = { day: [1, 1, 1], warm: [1.05, 0.8, 0.45], cool: [0.72, 0.9, 1.15], dim: [0.36, 0.33, 0.27] };
-const SKIN: Lab = [64, 12, 19];
-const COATS_LAB: Record<'white' | 'yellow', Lab> = { white: [68, 4, 5], yellow: [64, 6, 26] };
 
-interface Made {
-  body: Body;
-  coat: Coat;
-  light: Rgb;
-  marks?: boolean;
-  cracks?: boolean;
-  noise?: number;
-  seed?: number;
-}
-const mix = (a: Lab, b: Lab, t: number): Lab => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as Lab;
-/** a colour in white light, as the camera sees it in another light */
-const seen = (lab: Lab, light: Rgb, wobble: () => number): Rgb => fromLab(lab).map((c, i) => toSrgb(c * light[i]) + wobble()) as Rgb;
-
-function picture(m: Made): { tongue: Pixels; paper: Pixels } {
-  const r = rng(m.seed ?? 5);
-  const noise = m.noise ?? 5;
-  const wobble = () => (r() + r() - 1) * noise;
-  const data = new Uint8ClampedArray(W * H * 4);
-  const body = MEASURED[m.body];
-  for (let y = 0; y < H; y++) {
-    const v = (y + 0.5) / H;
-    // tooth marks: a row of dents along both edges
-    const wave = m.marks && v > 0.24 && v < 0.72 ? 0.022 * Math.sin(v * 72) : 0;
-    const half = halfWidth(v) ? halfWidth(v) + wave : 0;
-    for (let x = 0; x < W; x++) {
-      const u = (x + 0.5) / W - 0.5;
-      const side = half ? Math.abs(u) / half : 9;
-      let lab: Lab = SKIN;
-      if (side < 1) {
-        lab = body;
-        // the coat lies in the middle and at the back, and thins out towards the edges
-        const lies = Math.max(0, Math.min(1, (0.74 - side) / 0.12)) * Math.max(0, Math.min(1, (0.72 - v) / 0.1));
-        const cover = { thin: 0.42, thick: 0.92, yellow: 0.8, peeled: 0.06 }[m.coat];
-        lab = mix(lab, m.coat === 'yellow' ? COATS_LAB.yellow : COATS_LAB.white, lies * cover);
-        if (Math.abs(u) < 0.008 && v < 0.75) lab = [lab[0] - 12, lab[1], lab[2]];
-        if (m.cracks) for (const k of [0.3, 0.42, 0.55, 0.66]) if (Math.abs(u) < half * 0.62 && Math.abs(v - k - Math.abs(u) * 0.35) < 0.007) lab = [lab[0] - 20, lab[1], lab[2]];
-        lab = [lab[0] - 5 * side ** 4, lab[1], lab[2]];
-      }
-      data.set([...seen(lab, m.light, wobble), 255], (y * W + x) * 4);
-    }
-  }
-  return { tongue: { data, width: W, height: H }, paper: sheet(m.light, noise, r) };
-}
-function sheet(light: Rgb, noise = 5, r = rng(9), part = PAPER): Pixels {
-  const data = new Uint8ClampedArray(30 * 30 * 4);
-  for (let i = 0; i < 900; i++) data.set([...light.map((l) => toSrgb(part * l) + (r() + r() - 1) * noise), 255], i * 4);
-  return { data, width: 30, height: 30 };
-}
 const read = (m: Made): Reading => {
   const p = picture(m);
   const got = readTongue(p.tongue, readPaper(p.paper));
@@ -197,6 +146,83 @@ describe('the words', () => {
     expect(both('red', 'yellow')).toBe('Red, yellow coat');
     expect(NAMES.lightred.reads).toBe('healthy');
     expect(ASK).toBe('If something worries you, ask a doctor or a registered TCM physician.');
+  });
+});
+
+describe('the meaning beside each finding', () => {
+  const guesses = <T>(list: readonly T[]) => list.flatMap((best) => list.filter((next) => next !== best).flatMap((next) => [0.9, 0.5, 0.2].map((sure) => ({ best, next, sure }))));
+  const seen: Seen[] = ['yes', 'no', 'unclear'];
+  const reading = (part: Partial<Reading>): Reading => ({ body: { best: 'lightred', next: 'pale', sure: 0.9 }, coat: { best: 'thin', next: 'thick', sure: 0.9 }, marks: 'no', cracks: 'no', colour: MEASURED.lightred, bleached: false, ...part });
+  const every: Reading[] = [
+    ...guesses(BODIES).flatMap((body) => [true, false].map((bleached) => reading({ body, bleached }))),
+    ...guesses(COATS).map((coat) => reading({ coat })),
+    ...seen.flatMap((marks) => seen.map((cracks) => reading({ marks, cracks }))),
+    ...guesses(BODIES).flatMap((body) => guesses(COATS).map((coat) => reading({ body, coat, marks: 'yes', cracks: 'yes' }))),
+  ];
+  const words = (got: Reading): string[] => findings(got).flatMap((f) => [f.name, ...f.saw, ...f.means.flatMap((m) => [m.tradition, ...m.words]), ...f.also]);
+
+  it('covers everything the mirror can report, in the words of the picture book', () => {
+    const met = new Set<Feature>();
+    for (const got of every) {
+      const list = findings(got);
+      expect(list.map((f) => f.part).filter((p, i, all) => all.indexOf(p) === i)).toEqual(['Colour', 'Coat', 'Edges and top']);
+      for (const f of list) {
+        expect(f.name && f.saw.length && f.means.length, f.part).toBeTruthy();
+        for (const m of f.means) {
+          met.add(m.feature);
+          expect(m.tradition).toBe(`Tradition: ${NAMES[m.feature].reads}.`);
+          expect(m.tradition).toBe(tradition(m.feature));
+          // what doctors say about it stands with it
+          if (FACTS[m.feature]) expect(f.also).toContain(FACTS[m.feature]);
+        }
+      }
+      expect(list[0].means[0].feature).toBe(got.body.best);
+      expect(list[1].means[0].feature).toBe(got.coat.best);
+      // a name that is only just the nearest is told together with the next one
+      expect(list[0].means).toHaveLength(got.body.sure > 0.66 ? 1 : 2);
+      expect(inShort(got)).toHaveLength(list.length);
+    }
+    // everything but a swollen tongue, which the mirror says it cannot tell
+    expect([...met].sort()).toEqual([...BODIES, ...COATS, ...SHAPES].filter((f) => f !== 'swollen').sort());
+    for (const got of every) expect(words(got).filter((w) => w === 'The mirror cannot tell whether a tongue is swollen.')).toHaveLength(1);
+  });
+  it('explains each word of the tradition once, in the result that uses it', () => {
+    for (const got of every) {
+      const used = new Set(findings(got).flatMap((f) => f.means.flatMap((m) => wordsIn(m.feature))));
+      const told = findings(got).flatMap((f) => f.means.flatMap((m) => m.words));
+      expect(told.slice().sort()).toEqual([...used].map((w) => WORDS[w]).sort());
+    }
+    expect(wordsIn('marks')).toEqual(['qi', 'damp', 'spleen']);
+    expect(wordsIn('lightred')).toEqual([]);
+  });
+  it('is written in plain, short sentences', () => {
+    for (const text of new Set(every.flatMap(words))) {
+      expect(text).not.toMatch(/[;—]/);
+      for (const sentence of text.split(/(?<=[.!?]) /)) expect(sentence.split(' ').length, sentence).toBeLessThanOrEqual(22);
+    }
+  });
+  it('is the one source of the notes in the picture book', () => {
+    const notes = GROUPS.map((g) => g.note).join(' ');
+    for (const f of Object.values(FACTS)) expect(notes).toContain(f);
+    expect(notes).toContain(WORDS.spleen);
+  });
+  it('a look is kept until the next one or until it is wiped, and then its pixels are gone too', () => {
+    const kept = new Kept();
+    const take = (body: Made['body']) => {
+      const p = picture({ body, coat: 'thin', light: LIGHTS.day });
+      const paper = readPaper(p.paper);
+      return { got: readTongue(p.tongue, paper) as Reading, zone: p.tongue, paper };
+    };
+    const [first, second] = [take('red'), take('pale')];
+    kept.take(first);
+    expect(kept.taken).toBe(first);
+    expect(findings(kept.taken!.got)[0].name).toBe('Red');
+    kept.take(second);
+    expect(kept.taken).toBe(second);
+    expect(first.zone.data.every((v) => v === 0)).toBe(true);
+    kept.forget();
+    expect(kept.taken).toBeNull();
+    expect(second.zone.data.every((v) => v === 0)).toBe(true);
   });
 });
 
