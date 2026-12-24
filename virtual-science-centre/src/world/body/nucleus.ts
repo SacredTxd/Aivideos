@@ -6,7 +6,7 @@
 // same idea underfoot: its two rails stand for the two strands and each step is one pair of bases. A model only: in
 // DNA the two strands lie at the same distance from the middle.
 import * as THREE from 'three';
-import { cylinderCollider } from '../../core/geo';
+import { boxCollider, cylinderCollider } from '../../core/geo';
 import { BODY as TEXT, FONT } from '../campus/base/signs';
 import type { Batches } from '../hall';
 import { BASE_COLOURS, BASE_PAIR, NUCLEUS, type Base } from './layout';
@@ -157,9 +157,9 @@ export function buildNucleus(model: Mesher, out: Batches, colliders: THREE.Buffe
   }
   model.add(new THREE.TorusGeometry((X.envelope + 0.03) * (0.12 + 0.88 * Math.cos(1.32)), 0.07, 7, 32).rotateX(Math.PI / 2).translate(X.x, TOP, X.z), 0xcfc0ea);
 
-  /* ---- a board beside the opening ---- */
-  const [bx, , bz] = at(-62, 4.75);
-  const yaw = 0.35;
+  /* ---- a board beside the opening, clear of the envelope ---- */
+  const [bx, , bz] = at(-58, 5.1);
+  const yaw = -0.3;
   out.steel.cyl(0.05, 0.05, 1.0, bx, 0, bz, STEEL, 8);
   const plate = new THREE.BoxGeometry(1.7, 0.05, 1.08).rotateX(0.6).rotateY(yaw).translate(bx, 1.06, bz);
   out.paint.add(plate, 0xf4eee6);
@@ -193,5 +193,5 @@ export function buildNucleus(model: Mesher, out: Batches, colliders: THREE.Buffe
       c.fillText(b, w * (0.676 + i * 0.085), h * 0.112);
     });
   }, { rx: -Math.PI / 2 + 0.6, ry: yaw, px: 330 });
-  colliders.push(cylinderCollider(bx, bz, 0.32, 1.1));
+  colliders.push(boxCollider(bx, 0.65, bz, 1.7, 1.3, 0.85, yaw));
 }

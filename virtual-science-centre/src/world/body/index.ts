@@ -90,7 +90,7 @@ export function buildBodyHall(h: HallCtx): Zone {
   // the nucleus in the far corner, on its own so that it is drawn only when it is in the picture
   const model = new Mesher();
   buildNucleus(model, out, colliders);
-  buildWindows(model);
+  buildWindows(model, colliders);
   standSigns(OUTSIDE, out.paint, out.steel, out.plates, colliders);
   hallChallengePost(out.paint, colliders, CHALLENGE);
   const body = giant.mesh.build('body-skin', skin, 1.6);
@@ -136,7 +136,7 @@ export function buildBodyHall(h: HallCtx): Zone {
   const rooms = carve();
   dress(rooms);
   colliders.push(...rooms.colliders);
-  standSigns(INSIDE, inn.paint, inn.steel, inn.plates, null);
+  standSigns(INSIDE, inn.paint, inn.steel, inn.plates, colliders);
   const indoors = placeExhibits('body', ANCHORS, h, inn, colliders, (id) => INDOORS.includes(id));
   hallChallengePost(inn.paint, colliders, RIDE_POST);
   hallChallengePost(inn.paint, colliders, BEAT_POST);

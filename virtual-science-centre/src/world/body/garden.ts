@@ -1,6 +1,7 @@
 // The ground round the giant: a paved plaza before the face, a path right round the body, lawns, hedges and flower
 // beds, lamp-posts, and the pieces on the body's outside that show what lies under the skin at the stations there.
 import * as THREE from 'three';
+import { boxCollider } from '../../core/geo';
 import { Batch } from '../campus/base/kit';
 import { flowerTree, hedge } from '../campus/base/plants';
 import { bloom, shrub, sprig, type Green } from '../gate/green';
@@ -153,7 +154,7 @@ export function buildGarden(h: HallCtx, out: Batches, green: Green, colliders: T
 }
 
 /** What lies under the skin where a station stands outside: a kidney in a round window, and the big muscle of the upper arm. */
-export function buildWindows(model: Mesher): void {
+export function buildWindows(model: Mesher, colliders: THREE.BufferGeometry[]): void {
   const at = (b: number, y: number, v: number): [number, number, number] => [MIDDLE + b, y, -v];
   const line = (list: [number, number, number, number][]): [number, number, number, number][] => list.map(([b, y, v, r]) => [...at(b, y, v), r]);
   // the kidney, on the left side of the waist
@@ -165,6 +166,8 @@ export function buildWindows(model: Mesher): void {
   model.add(branch(line([[kb + 0.14, 1.92, kv - 0.1, 0.07], [kb + 0.14, 1.98, kv + 0.45, 0.075], [kb + 0.1, 2.0, kv + 0.95, 0.075]]), 8, 7), 0xc8322f);
   model.add(branch(line([[kb + 0.14, 1.76, kv - 0.1, 0.07], [kb + 0.14, 1.76, kv + 0.45, 0.085], [kb + 0.1, 1.76, kv + 0.98, 0.085]]), 8, 7), 0x3f67b8);
   model.add(branch(line([[kb + 0.14, 1.6, kv - 0.1, 0.09], [kb + 0.14, 1.45, kv + 0.25, 0.07], [kb + 0.12, 1.05, kv + 0.36, 0.055], [kb + 0.1, 0.85, kv + 0.38, 0.05]]), 10, 7), 0xe8c56a);
+  // (it bulges out at the height of the student's chest)
+  colliders.push(boxCollider(MIDDLE + kb + 0.2, 1.3, -kv, 0.6, 2.6, 1.5));
   // the muscle at the back of the left upper arm, with its tendons
   model.add(branch(line([[13.1, 3.0, 56.4, 0.09], [13.5, 2.95, 55.4, 0.3], [13.75, 2.6, 54.0, 0.44], [13.8, 2.15, 52.7, 0.36], [13.75, 1.95, 51.6, 0.13], [13.72, 1.8, 50.9, 0.08]]), 18, 10), 0xb8413a, (_x, _y, z, c) => {
     const t = Math.abs(z + 53.7) > 2.2 ? 1 : 0;
