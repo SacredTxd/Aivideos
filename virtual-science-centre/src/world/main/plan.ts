@@ -37,10 +37,16 @@ export function drawPlan(c: C, x: number, y: number, w: number, h: number, here:
   rect(L.playground, '#d98f6c', 1);
   c.textAlign = 'center';
   c.textBaseline = 'middle';
+  // where a number would lie under the reader's mark, it moves aside along the plan (metres, like the plan itself)
+  const aside = (x: number, z: number, half: number): number => {
+    const gap = half + 4.6 + 1.8;
+    return here && Math.hypot(here.x - x, here.z - z) < gap ? here.x + (x < here.x ? -gap : gap) : x;
+  };
   // the campus has its number on a disc of its colour in the square, since its own ground is drawn as it is
   for (const g of PLACES) {
     if (g.id === 'campus') {
-      const [cx, cz] = [px(0), pz((L.plaza.minZ + L.plaza.maxZ) / 2)];
+      const mid = (L.plaza.minZ + L.plaza.maxZ) / 2;
+      const [cx, cz] = [px(aside(0, mid, 8.6)), pz(mid)];
       c.fillStyle = g.colour.main;
       c.beginPath();
       c.arc(cx, cz, 8.6 * k, 0, Math.PI * 2);
@@ -54,7 +60,9 @@ export function drawPlan(c: C, x: number, y: number, w: number, h: number, here:
     const size = Math.min(15 * k, (g.area.maxZ - g.area.minZ) * k * 0.92);
     c.font = `800 ${size}px ${FONT}`;
     c.fillStyle = '#ffffff';
-    c.fillText(String(g.number), px((g.area.minX + g.area.maxX) / 2), pz((g.area.minZ + g.area.maxZ) / 2) + size * 0.05);
+    const mid = (g.area.minZ + g.area.maxZ) / 2;
+    const half = c.measureText(String(g.number)).width / 2 / k;
+    c.fillText(String(g.number), px(aside((g.area.minX + g.area.maxX) / 2, mid, half)), pz(mid) + size * 0.05);
   }
   if (here) {
     c.fillStyle = '#d6332a';

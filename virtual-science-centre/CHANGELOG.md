@@ -10,6 +10,9 @@
 - The names that float over places and stations are left out while a building or a wall stands in front of them (`shutOff` in `src/world/sight.ts`).
 - Seesaw: the student can sit on the beam and be one of the loads. They type their mass, the station works out the weight (mass × 10 N/kg), and they move themselves and one or two 250 N sandbags by hand until the beam is level. The number stays in the station: it is not saved, sent or shown to others.
 - Tongue mirror: the result stays when the student looks at another tab, and the meaning of each finding, in the tradition and to doctors, stands beside it. It is wiped when the page closes.
+- Body hall: the giant's tongue sinks as the student comes up to it. They step up on to its tip and walk in along its top, and it rises again when nobody is near (`src/world/body/tongue.ts`). The lips, teeth, cheeks and roof of the mouth are new and solid, and so are the giant's arms.
+- Body hall: every board stands clear of the tubes, ribs and walls. The camera of a student outside stays outside the skin.
+- The number of a place on a plan moves aside for the mark that shows where the reader is, and the names under the plan in the square are all of one size.
 - No more words that are cut off, pressed together or run into each other on boards, signs and screens, starting with the pond's food chain. `dev/board-text-check.mjs` looks at every painted text in the museum and lists the faults.
 
 ## Version 3 (3.0.0, 24 December 2026)

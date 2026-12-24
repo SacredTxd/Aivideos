@@ -3,6 +3,7 @@
 // The weights printed on the crates and the spacing of the marks come from the station data; nothing here
 // decides any science.
 import * as THREE from 'three';
+import { fitText } from '../../../core/lettering';
 import { clamp, rng } from '../../../core/math';
 import { canvasTex } from '../../../core/textures';
 import type { SeesawRig } from '../../../core/types';
@@ -215,7 +216,7 @@ function paintCrate(c: CanvasRenderingContext2D, s: CrateSpec, text: string): vo
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `800 ${Math.round(cap / 0.72)}px ${FONT}`;
-    c.fillText(text, x0 + wPx / 2, fy + (S / 2 - fy) * 0.56, wPx - fx * 2 - 22);
+    fitText(c, text, x0 + wPx / 2, fy + (S / 2 - fy) * 0.56, wPx - fx * 2 - 22);
   };
   face(0, S, s.w, true);
   face(S, S * 2 * PLAIN, s.d, false);

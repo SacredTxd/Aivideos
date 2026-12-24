@@ -237,10 +237,10 @@ export interface Errand {
   done?(): void;
 }
 
-/** What the halls may ask of the game: the student, the camera and short notes. */
 /** How far the camera may hang from the student's head on the side `dir`; `far` is as far as it would like. */
 export type CameraLimit = (head: THREE.Vector3, dir: THREE.Vector3, far: number) => number;
 
+/** What the halls may ask of the game: the student, the camera and short notes. */
 export interface Host {
   /**
    * The student. Set `kinematic` to carry them yourself (a lift, a vehicle): the controller then leaves

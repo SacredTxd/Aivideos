@@ -3,6 +3,7 @@
 // (see sundial.model.ts), because the sun's shadow map is too coarse for a rod 5 cm thick.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place } from '../../core/geo';
+import { breakLines } from '../../core/lettering';
 import { smooth } from '../../core/math';
 import { BODY, FONT } from '../campus/base/signs';
 import { LATITUDE, sunAt } from '../daylight';
@@ -182,9 +183,16 @@ export function buildSundial(b: Batches, colliders: THREE.BufferGeometry[]): Sun
       c.font = `800 ${h * 0.17}px ${FONT}`;
       c.fillText('Sundial', w * 0.05, h * 0.2);
       c.fillStyle = '#14213a';
-      c.font = `600 ${h * 0.088}px ${BODY}`;
-      const lines = ['The rod is parallel to the Earth’s axis. The Earth', 'turns 15° in an hour, so the shadow moves 15°', 'along the scale in an hour.', 'The Sun is highest at about 1 pm, not at noon:', 'Singapore’s clocks are set by the Sun at 120° E,', 'and Singapore is at 104° E.', 'The scale is set for late December.'];
-      lines.forEach((t, i) => c.fillText(t, w * 0.05, h * (0.325 + i * 0.1)));
+      const says = ['The rod is parallel to the Earth’s axis. The Earth turns 15° in an hour, so the shadow moves 15° along the scale in an hour.', 'The Sun is highest at about 1 pm, not at noon: Singapore’s clocks are set by the Sun at 120° E, and Singapore is at 104° E.', 'The scale is set for late December.'];
+      // the largest letters at which all of it stands on the plaque
+      let size = h * 0.088;
+      const broken = (): string[] => {
+        c.font = `600 ${size}px ${BODY}`;
+        return says.flatMap((t) => breakLines(c, t, w * 0.9));
+      };
+      while (broken().length * size * 1.16 > h * 0.7 && size > 6) size *= 0.98;
+      const lines = broken();
+      lines.forEach((t, i) => c.fillText(t, w * 0.05, h * 0.325 + i * size * 1.16));
     },
     { rx: -Math.PI / 2 + 0.62, px: 560 },
   );

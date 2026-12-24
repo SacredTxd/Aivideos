@@ -234,11 +234,18 @@ export function drawMap(southUp: boolean) {
     rect(L.garden, '#7fae62');
     rect(L.playground, '#d98f6c');
     // every hall and outdoor part in its colour, with its number from the key
-    c.font = `800 ${h * 0.036}px ${FONT}`;
+    const dot = h * 0.013;
     for (const g of PLACES) {
       // (the campus is drawn as it is, with its number on a disc in the square)
       const at = g.id === 'campus' ? L.plaza : g.area;
-      const [x, y] = [px((at.minX + at.maxX) / 2), pz((at.minZ + at.maxZ) / 2)];
+      let x = px((at.minX + at.maxX) / 2);
+      const y = pz((at.minZ + at.maxZ) / 2);
+      const size = Math.min(h * 0.036, g.id === 'campus' ? h : (at.maxZ - at.minZ) * k * 0.95);
+      c.font = `800 ${size}px ${FONT}`;
+      // a number that would lie under the reader's mark moves aside
+      const [hx, hy] = [px(L.totem.x), pz(L.totem.z)];
+      const gap = dot + 6 + (g.id === 'campus' ? h * 0.024 : c.measureText(String(g.number)).width / 2);
+      if (Math.hypot(hx - x, hy - y) < gap) x = hx + (x < hx ? -gap : gap);
       if (g.id === 'campus') {
         c.fillStyle = g.colour.main;
         c.beginPath();
@@ -251,31 +258,32 @@ export function drawMap(southUp: boolean) {
     // you are here
     c.fillStyle = '#d6332a';
     c.beginPath();
-    c.arc(px(L.totem.x), pz(L.totem.z), h * 0.013, 0, Math.PI * 2);
+    c.arc(px(L.totem.x), pz(L.totem.z), dot, 0, Math.PI * 2);
     c.fill();
     c.strokeStyle = '#ffffff';
     c.lineWidth = 2.5;
     c.stroke();
 
-    // key: three columns, numbered like the plan
-    const keyTop = top + mh + h * 0.035;
-    const rows = Math.ceil(PLACES.length / 3);
-    c.textAlign = 'left';
+    // key: two columns, numbered like the plan, every name in letters of one size
+    const keyTop = top + mh + h * 0.03;
+    const rows = Math.ceil(PLACES.length / 2);
+    const row = (h * 0.985 - keyTop) / rows;
+    const r = row * 0.43;
     PLACES.forEach((g, i) => {
-      const x = w * (0.03 + 0.325 * Math.floor(i / rows));
-      const y = keyTop + (i % rows) * h * 0.043;
+      const x = w * (0.03 + 0.48 * Math.floor(i / rows));
+      const y = keyTop + ((i % rows) + 0.5) * row;
       c.fillStyle = g.colour.main;
       c.beginPath();
-      c.arc(x + h * 0.017, y, h * 0.017, 0, Math.PI * 2);
+      c.arc(x + r, y, r, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = '#ffffff';
       c.textAlign = 'center';
-      c.font = `800 ${h * 0.024}px ${FONT}`;
-      c.fillText(String(g.number), x + h * 0.017, y + 1);
+      c.font = `800 ${r * 1.35}px ${FONT}`;
+      c.fillText(String(g.number), x + r, y + 1);
       c.fillStyle = '#14213a';
       c.textAlign = 'left';
-      fitText(c, g.short, 700, h * 0.027, w * 0.235, BODY);
-      c.fillText(g.short, x + h * 0.045, y + 1);
+      c.font = `700 ${row * 0.74}px ${BODY}`;
+      c.fillText(g.short, x + r * 2.6, y + 1);
     });
   };
 }

@@ -7,6 +7,7 @@
 // DNA the two strands lie at the same distance from the middle.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider } from '../../core/geo';
+import { fitText } from '../../core/lettering';
 import { BODY as TEXT, FONT } from '../campus/base/signs';
 import type { Batches } from '../hall';
 import { BASE_COLOURS, BASE_PAIR, NUCLEUS, type Base } from './layout';
@@ -171,7 +172,8 @@ export function buildNucleus(model: Mesher, out: Batches, colliders: THREE.Buffe
     c.textAlign = 'left';
     c.textBaseline = 'middle';
     c.font = `800 ${h * 0.115}px ${FONT}`;
-    c.fillText('Inside a cell nucleus', w * 0.05, h * 0.11);
+    // (as far as the four letters beside it)
+    fitText(c, 'Inside a cell nucleus', w * 0.05, h * 0.11, w * 0.565);
     c.fillStyle = '#14213a';
     c.font = `500 ${h * 0.074}px ${TEXT}`;
     const lines = [

@@ -2,6 +2,7 @@
 // on and the sea beyond the quay, with the student, the characters, every station, the things found for quests
 // and the mini-game posts. It has two levels: the whole museum, and a closer look at one part of it. What stands
 // where comes from the game (its stations and the places it can label), so nothing here names a station or a person.
+import { clamp } from '../../core/math';
 import { QUESTS } from '../../game/data';
 import { currentStep, questStatus } from '../../game/quests';
 import type { SaveData } from '../../progress/store';
@@ -401,8 +402,12 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
             if (d < 0.5) [dx, dz] = [1, 0];
             shift = (clear - d) / Math.hypot(dx, dz);
           }
-          n.el.style.marginLeft = `${(dx * shift).toFixed(1)}px`;
-          n.el.style.marginTop = `${(dz * shift).toFixed(1)}px`;
+          // by the edge of the sheet the marker steps in, so that its "!" is whole
+          const half = n.el.offsetWidth / 2;
+          const [x, z] = [(n.x - view.minX) * perMetre, (n.z - view.minZ) * perMetre];
+          const [mx, mz] = [clamp(x + dx * shift, half + 2, sheet.clientWidth - half - 11) - x, clamp(z + dz * shift, half + 11, sheet.clientHeight - half - 2) - z];
+          n.el.style.marginLeft = `${mx.toFixed(1)}px`;
+          n.el.style.marginTop = `${mz.toFixed(1)}px`;
         }
       };
       // keep the arrow on the student (they stand still while the map is open, but the facing may still settle)
