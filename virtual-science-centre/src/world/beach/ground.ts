@@ -39,6 +39,9 @@ const ASH = new THREE.Vector3(FIRE.x, FIRE.z, 2.5);
 /** where the student wades (x, z) and how much they stir up the water, 0 to 1 */
 export const WADER = { value: new THREE.Vector3(0, 0, 0) };
 
+/** the two sheets, for the beach to put away while buildings and banks stand before them */
+export const SHEETS: THREE.Object3D[] = [];
+
 export interface Shore {
   sand: THREE.Mesh;
   sea: THREE.Mesh;
@@ -139,9 +142,11 @@ export function buildShore(ctx: Ctx, mats: Materials, noise: Noise, heightAt: (x
         // the last wave leaves the sand darker for a while, and shining
         vec2 w = swash(vPlace.y);
         sandFilm = smoothstep(w.x + 0.9, w.x - 0.4, vShore) * step(-0.5, vShore);
-        vec3 dry = mix(vec3(0.50, 0.375, 0.225), vec3(0.635, 0.505, 0.335), broad.g * 0.75 + fine.r * 0.35 - 0.05);
-        dry *= 0.86 + 0.28 * fine.r;
-        dry = mix(dry, vec3(0.80, 0.72, 0.60), smoothstep(0.70, 0.78, fine.b) * 0.55);
+        vec3 dry = mix(vec3(0.505, 0.368, 0.205), vec3(0.680, 0.532, 0.330), broad.g * 0.75 + fine.r * 0.35 - 0.05);
+        // (the hollows of the trodden sand lie darker, whatever the light)
+        dry *= (0.86 + 0.28 * fine.r) * (0.80 + 0.40 * clump.g) * (0.90 + 0.2 * fine.g);
+        // a few bits of shell, in some places more than in others
+        dry = mix(dry, vec3(0.80, 0.70, 0.55), smoothstep(0.76, 0.84, fine.b) * smoothstep(0.42, 0.66, clump.b) * 0.5);
         // a line of weed and shell grit where the last high water stood
         float line = smoothstep(0.5, 0.0, abs(s - 4.25 - 0.5 * sin(vPlace.y * 0.37))) * smoothstep(0.5, 0.62, fine.g * 0.6 + fine.b * 0.5);
         dry = mix(dry, vec3(0.17, 0.12, 0.065), line * 0.6);
@@ -267,5 +272,6 @@ export function buildShore(ctx: Ctx, mats: Materials, noise: Noise, heightAt: (x
     boxCollider((-57.4 + S.maxX) / 2, -0.7, (124 + S.maxZ) / 2, S.maxX + 57.4, 1, S.maxZ - 124),
     boxCollider((S.minX - 57.4) / 2, -3.4, (S.minZ + S.maxZ) / 2, -57.4 - S.minX, 1.6, S.maxZ - S.minZ),
   ];
+  SHEETS.splice(0, SHEETS.length, sand, seaMesh);
   return { sand, sea: seaMesh, colliders };
 }

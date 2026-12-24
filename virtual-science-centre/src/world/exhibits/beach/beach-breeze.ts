@@ -38,6 +38,12 @@ const RISE = { w: 0.13, h: 0.29 } as const;
 export const lampAngle = (minutes: number): number => ((minutes - SUNRISE) / (24 * 60)) * TAU;
 const level = (celsius: number): number => clamp((celsius - GAUGE.min) / (GAUGE.max - GAUGE.min), 0, 1);
 
+interface Look {
+  position: [number, number, number];
+  target: [number, number, number];
+  fov: number;
+}
+
 export interface BreezeRig {
   root: THREE.Object3D;
   /** the time on the real beach, in minutes since midnight: the beach fills this in when the game has started */
@@ -65,8 +71,9 @@ export interface BreezeRig {
     /** the top of each thermometer */
     gauge: { sand: THREE.Vector3; sea: THREE.Vector3 };
   };
-  /** a closer look at the board */
-  board: { position: [number, number, number]; target: [number, number, number]; fov: number };
+  /** a closer look at the board; and the whole hoop from nearer by, for a phone held sideways, where the panel stands beside it */
+  board: Look;
+  beside: Look;
 }
 
 /* ------------------------------------------------------------------ what is printed */
@@ -593,7 +600,8 @@ export function build(kit: ExhibitKit): Exhibit<BreezeRig> {
       grips.arrows[a].position.set(x, y, z);
     },
     places,
-    board: { position: [0, 1.06, 3.1], target: [0, 0.8, 0.3], fov: 34 },
+    board: { position: [0, 1.12, 3.1], target: [0, 0.89, 0.3], fov: 34 },
+    beside: { position: [0, 1.85, 4.7], target: [0, 1.56, 0], fov: 34 },
   };
   rig.setStick(places.stick.rest.x, places.stick.rest.y, false);
   for (const a of ARROWS) {
@@ -607,8 +615,8 @@ export function build(kit: ExhibitKit): Exhibit<BreezeRig> {
   return {
     object,
     rig,
-    // (the title of the station lies over the top of the picture and its panel over the foot: the whole hoop shows between them)
-    shot: { position: [0, 1.95, 8.0], target: [0, 0.9, 0], fov: 34 },
+    // (the game centres the target over the station's panel; the hoop stands a little lower, clear of the title at the top)
+    shot: { position: [0, 2.25, 8.6], target: [0, 1.68, 0], fov: 34 },
     update(_dt, t) {
       if (rig.busy) return;
       const m = rig.clock();

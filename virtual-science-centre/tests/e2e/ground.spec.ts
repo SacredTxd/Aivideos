@@ -65,6 +65,7 @@ test('across the grass, over the bank and the low fence, and by the three short 
   expect(await hallNow(page)).toBe('ocean');
   // over the launch pad's south bank and down to the beach walk behind it
   await place(page, -20, 94, 0);
+  expect((await reach(-20, 104, true)).top).toBeGreaterThan(7);
   await reach(-20, 112);
   // the outer edge holds: the green's east side, and the hedge along the beach walk
   await place(page, 108, 38, Math.PI / 2);

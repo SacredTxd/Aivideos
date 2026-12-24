@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { breeze } from '../../src/stations/sims/beach/beach-breeze.model';
 import { BREEZE, setBreeze } from '../../src/world/beach/breeze';
 import { fireAt } from '../../src/world/beach/fire';
-import { ANCHORS, AREA, BUOYS, CHOIR, ENTRANCE, FIRE, KEEPER, SEA, SINGER, STAGE, WALK } from '../../src/world/beach/layout';
+import { ANCHORS, AREA, BUOYS, CHOIR, ENTRANCE, FIRE, inSight, KEEPER, SEA, SINGER, STAGE, WALK } from '../../src/world/beach/layout';
 import { bareSand, profile, sandAt, shoreX } from '../../src/world/beach/shore';
 import { makeNoise } from '../../src/world/campus/base/kit';
 import { SEA_Y } from '../../src/world/campus/base/ground';
@@ -120,5 +120,16 @@ describe('the wind on the beach', () => {
     expect(fireAt(15 * 60)).toBe(0);
     expect(fireAt(18 * 60 + 52)).toBe(1);
     expect(fireAt(19 * 60)).toBe(1);
+  });
+});
+
+describe('what can be seen of the beach', () => {
+  it('is not drawn from the campus and the quay, where buildings and banks stand before it', () => {
+    for (const [x, z] of [[-41, 29], [-46, 27], [0, 0], [-30, 30], [30, 20]]) expect(inSight({ x, y: 3, z }), `${x}, ${z}`).toBe('none');
+  });
+
+  it('shows its end from the boardwalk, and all of it from everywhere near and from above', () => {
+    expect(inSight({ x: -37.7, y: 3, z: 60 })).toBe('path');
+    for (const [x, y, z] of [[-37.7, 3, 90], [-60, 3, 120], [-20, 3, 112], [60, 3, 100], [-35, 5, 60], [-60, 3, 20], [0, 9, 0]]) expect(inSight({ x, y, z }), `${x}, ${y}, ${z}`).toBe('all');
   });
 });

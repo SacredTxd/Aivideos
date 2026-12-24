@@ -68,6 +68,8 @@ export function buildCamp(h: HallCtx): Zone {
     othersWithin: 8,
     campus: 'far',
     entrance: ENTRANCE,
+    // from the beach walk
+    alsoFrom: [{ x: 45.5, z: 113 }],
     rigs: placed.rigs,
     shots: placed.shots,
     npcs: [

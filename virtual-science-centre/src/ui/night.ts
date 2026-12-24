@@ -46,7 +46,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
             'ul',
             { class: 'vsc-clock-day' },
             line('Day', 'Every hall is open, all day and all night.', m < EVENING),
-            line('7 pm', 'It gets dark. The night stations at the camp open.', m >= EVENING && m < BEDTIME),
+            line('7 pm', 'It gets dark. The night stations at the camp and the campfire on the beach open.', m >= EVENING && m < BEDTIME),
             line('8 pm', 'The beds at the hotel are ready.', m >= BEDTIME),
             line('12 am', 'Be in bed by now, or you will fall asleep where you stand.', false),
           ),

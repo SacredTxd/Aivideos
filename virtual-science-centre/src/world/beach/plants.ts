@@ -14,6 +14,7 @@ import { blowMaterial } from './breeze';
 import { AREA, WALK } from './layout';
 import { bareSand, shoreX } from './shore';
 import { groundY, noise } from './terrain';
+import { offTrack } from './walk';
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -23,6 +24,8 @@ export interface Plants {
   /** the low growth, only drawn from nearby */
   low: THREE.Group;
   setQuality(q: Quality): void;
+  /** from far off, plainer crowns with fewer leaves */
+  setFar(far: boolean): void;
   dispose(): void;
 }
 
@@ -119,11 +122,11 @@ export function buildPlants(h: HallCtx, colliders: THREE.BufferGeometry[]): Plan
       const old = near && k > 0.9 ? 1 : 0;
       fronds.push({ m, c: old ? new THREE.Color(1.25, 0.86, 0.42).multiplyScalar(0.8) : new THREE.Color(t * 1.02, t, t * 0.72) });
     }
-    mass(top.x, top.y + 0.12, top.z, 0.26, 0.42, 0.26, 7, 5, new THREE.Color(0.75, 0.8, 0.4));
+    mass(top.x, top.y + 0.12, top.z, 0.26, 0.42, 0.26, 6, 4, new THREE.Color(0.75, 0.8, 0.4));
     if (near) {
       for (let i = 0; i < 7; i++) {
         const b = R() * TAU;
-        bark.add(place(new THREE.SphereGeometry(0.14, 8, 6), top.x + Math.cos(b) * 0.27, top.y - 0.12 - R() * 0.2, top.z + Math.sin(b) * 0.27, 0, 0, 0, [1, 1.2, 1]), [0x9fae52, 0xb7a45a, 0x8a6b3c][i % 3]);
+        bark.add(place(new THREE.SphereGeometry(0.14, 7, 5), top.x + Math.cos(b) * 0.27, top.y - 0.12 - R() * 0.2, top.z + Math.sin(b) * 0.27, 0, 0, 0, [1, 1.2, 1]), [0x9fae52, 0xb7a45a, 0x8a6b3c][i % 3]);
       }
       // (as far up as anyone can bump into it, the trunk leans: three short posts)
       for (const t of [0.02, 0.16, 0.3]) colliders.push(cylinderCollider(at(t).x, at(t).z, 0.24, 1.7, at(t).y));
@@ -155,7 +158,7 @@ export function buildPlants(h: HallCtx, colliders: THREE.BufferGeometry[]): Plan
         for (const [d, w] of [[0.94, 0.95], [0.56, 0.9]] as const) {
           if (i === 3 && d < 0.6) continue;
           const c = from.clone().lerp(tip, d);
-          mass(c.x, c.y + 0.14 * s, c.z, w * 0.7 * s, 0.24 * s, w * 0.7 * s, 7, 5, (red && d < 0.6 ? new THREE.Color(tone, tone * 1.05, tone * 0.72) : colour.clone()).multiplyScalar(1.25));
+          mass(c.x, c.y + 0.14 * s, c.z, w * 0.7 * s, 0.24 * s, w * 0.7 * s, 7, 4, (red && d < 0.6 ? new THREE.Color(tone, tone * 1.05, tone * 0.72) : colour.clone()).multiplyScalar(1.25));
           for (let m = 0; m < 17; m++) {
             // over the top, round the rim and hanging a little below it, so that no smooth outline is left
             const b = R() * TAU;
@@ -172,7 +175,8 @@ export function buildPlants(h: HallCtx, colliders: THREE.BufferGeometry[]): Plan
   };
   almond(-41.2, 130.6, 1.0);
   almond(-40.6, 150.0, 1.1);
-  almond(-40.9, 97.6, 0.72);
+  // (well to the side of the boardwalk, so that its leaves do not hang before the camera of whoever comes down it)
+  almond(-52.8, 98.5, 0.8);
 
   /* ---- the wood behind the beach walk and on the headland ---- */
   const tree = (x: number, z: number, s: number): void => {
@@ -218,7 +222,7 @@ export function buildPlants(h: HallCtx, colliders: THREE.BufferGeometry[]): Plan
     const y = groundY(x, z);
     const tone = 0.95 + R() * 0.3;
     const c = new THREE.Color(tone * 1.12, tone * 1.18, tone * 0.62);
-    mass(x, y + s * 0.34, z, s * 0.8, s * 0.5, s * (0.68 + R() * 0.24), 7, 5, c.clone().multiplyScalar(1.15));
+    mass(x, y + s * 0.34, z, s * 0.8, s * 0.5, s * (0.68 + R() * 0.24), 6, 4, c.clone().multiplyScalar(1.15));
     for (let i = 0; i < 20; i++) {
       // over the top and down the sides to the ground
       const a = R() * TAU;
@@ -258,8 +262,19 @@ export function buildPlants(h: HallCtx, colliders: THREE.BufferGeometry[]): Plan
       grass.push({ m, c: c.clone() });
     }
 
+  // tufts along both edges of the track behind the launch pad
+  for (let x = -34; x < 38.5; x += 0.17) {
+    const z = 113 + (R() < 0.5 ? -1 : 1) * (0.9 + R() * 1.6);
+    const d = offTrack(x, z);
+    if (d < -0.12 || d > 0.5 + R() * 0.5) continue;
+    const s = 0.7 + R() * 0.7;
+    tintAt(bed, x, z, c).multiplyScalar(0.92 + R() * 0.3);
+    c.lerp(new THREE.Color(1.75, 1.5, 0.95), 0.25 * smooth(20, -30, x));
+    grass.push({ m: new THREE.Matrix4().compose(v3(x, groundY(x, z) - 0.02, z), q.setFromEuler(e.set((R() - 0.5) * 0.25, R() * TAU, (R() - 0.5) * 0.25)), v3(s, s, s)), c: c.clone() });
+  }
+
   /* ---- beach morning glory: creepers with round leaves and pink flowers that run out over the sand ---- */
-  for (const [cx, cz, r] of [[-42.6, 123.4, 1.7], [-42.8, 128.2, 1.5], [-42.2, 135.2, 1.8], [-43.0, 147.6, 1.9], [-49.4, 147.9, 1.6], [-42.9, 103.7, 1.3], [-56.4, 149.6, 1.7], [-45.7, 98.0, 1.4], [-50.6, 97.8, 1.2]] as const) {
+  for (const [cx, cz, r] of [[-42.6, 123.4, 1.7], [-42.8, 128.2, 1.5], [-42.2, 135.2, 1.8], [-43.0, 147.6, 1.9], [-49.4, 147.9, 1.6], [-42.9, 103.7, 1.3], [-56.4, 149.6, 1.7], [-44.6, 98.2, 1.4], [-50.8, 97.8, 1.2]] as const) {
     for (let i = 0; i < 46 * r; i++) {
       // runners from the middle outwards
       const a = Math.floor(R() * 7) * (TAU / 7) + R() * 0.24 + cx;
@@ -290,24 +305,40 @@ export function buildPlants(h: HallCtx, colliders: THREE.BufferGeometry[]): Plan
     m.computeBoundingSphere();
     m.frustumCulled = true;
   }
+  let masses: THREE.Mesh | null = null;
   for (const b of [bark, leaf]) {
     const mesh = b.build();
     if (mesh) tall.add(mesh);
+    if (mesh && b === leaf) masses = mesh;
   }
   tall.add(frondMesh, crownMesh, cardMesh);
   low.add(lowCardMesh, grassMesh, flowerMesh);
+
+  let now: Quality | null = null;
+  let distant = false;
+  const show = (): void => {
+    if (!now) return;
+    const d = now.density;
+    const least = now.name === 'low';
+    crownMesh.geometry = least || distant ? plain : fine;
+    // (at low the trunks, branches and fronds are shade enough)
+    if (masses) masses.castShadow = !least;
+    frondMesh.count = Math.floor(fronds.length * (least ? 0.7 : 0.8 + 0.2 * d));
+    cardMesh.count = Math.floor(cards.length * (0.45 + 0.55 * d) * (distant ? 0.5 : 1));
+    lowCardMesh.count = Math.floor(lowCards.length * (0.3 + 0.7 * d));
+    grassMesh.count = Math.floor(grass.length * (0.15 + 0.85 * d));
+  };
 
   return {
     tall,
     low,
     setQuality(quality) {
-      const d = quality.density;
-      const least = quality.name === 'low';
-      crownMesh.geometry = least ? plain : fine;
-      frondMesh.count = Math.floor(fronds.length * (least ? 0.7 : 0.8 + 0.2 * d));
-      cardMesh.count = Math.floor(cards.length * (0.45 + 0.55 * d));
-      lowCardMesh.count = Math.floor(lowCards.length * (0.3 + 0.7 * d));
-      grassMesh.count = Math.floor(grass.length * (0.15 + 0.85 * d));
+      now = quality;
+      show();
+    },
+    setFar(far) {
+      distant = far;
+      show();
     },
     dispose() {
       fine.dispose();

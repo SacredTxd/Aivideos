@@ -49,6 +49,8 @@ function boulder(detail: number): THREE.BufferGeometry {
 export interface Rocks {
   mesh: THREE.InstancedMesh;
   setQuality(q: Quality): void;
+  /** from far off, a plainer boulder */
+  setFar(far: boolean): void;
   dispose(): void;
 }
 
@@ -129,10 +131,18 @@ export function buildRocks(h: HallCtx, colliders: THREE.BufferGeometry[]): Rocks
   const mesh = instanced('beach-rocks', fine, material, list, R, { cast: true });
   mesh.computeBoundingSphere();
   mesh.frustumCulled = true;
+  let low = false;
+  let distant = false;
   return {
     mesh,
     setQuality(quality) {
-      mesh.geometry = quality.name === 'low' ? plain : fine;
+      low = quality.name === 'low';
+      mesh.castShadow = !low;
+      mesh.geometry = low || distant ? plain : fine;
+    },
+    setFar(far) {
+      distant = far;
+      mesh.geometry = low || distant ? plain : fine;
     },
     dispose() {
       fine.dispose();

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { boxCollider } from '../core/geo';
 import { damp, smooth } from '../core/math';
-import type { Area, Atmosphere, CameraShot, Ctx, HallId, Host, Lamp, Quality, SeesawRig, ViewInfo, World, WorldPart, Zone } from '../core/types';
+import type { CampusView, Area, Atmosphere, CameraShot, Ctx, HallId, Host, Lamp, Quality, SeesawRig, ViewInfo, World, WorldPart, Zone } from '../core/types';
 import { buildOceanarium } from './aqua';
 import { buildBeach } from './beach';
 import { buildBodyHall } from './body';
@@ -47,8 +47,8 @@ const SHELL_WITHIN = 150;
 
 /** how high the unseen walls along the outer edge stand: over anything the student can climb or jump from */
 const EDGE_HEIGHT = 16;
+const SITE_OF_BEACH = LAYOUT.halls.find((h) => h.id === 'beach')!.area;
 
-type Lod = 'full' | 'lean' | 'far' | 'hidden';
 
 const inArea = (a: Area, p: THREE.Vector3): boolean =>
   p.x >= a.minX && p.x <= a.maxX && p.z >= a.minZ && p.z <= a.maxZ && (a.minY === undefined || p.y >= a.minY) && (a.maxY === undefined || p.y <= a.maxY);
@@ -216,14 +216,18 @@ export function buildWorld(ctx: Ctx): World {
   }
 
   // the parts are open to one another; only the outer edge of the whole museum and the water's edge are closed
-  const edge = [...outline(), ...SHORE].map((w) => boxCollider((w.minX + w.maxX) / 2, EDGE_HEIGHT / 2, (w.minZ + w.maxZ) / 2, w.maxX - w.minX, EDGE_HEIGHT, w.maxZ - w.minZ));
+  const edge = [...outline(), ...SHORE].map((w) => {
+    // (off the beach a student stands on the seabed, so there it reaches down to that)
+    const foot = w.minX < LAYOUT.quayX && w.maxZ > SITE_OF_BEACH.minZ - 1.5 ? -4 : 0;
+    return boxCollider((w.minX + w.maxX) / 2, (EDGE_HEIGHT + foot) / 2, (w.minZ + w.maxZ) / 2, w.maxX - w.minX, EDGE_HEIGHT - foot, w.maxZ - w.minZ);
+  });
   const collision = buildCollision([...edge, ...campus.flatMap((p) => p.colliders ?? []), ...zones.flatMap((z) => z.colliders)]);
   scene.add(collision);
   const rim = buildRim(mats);
   if (rim) scene.add(rim);
 
   const L = LAYOUT;
-  let lod: Lod = 'full';
+  let lod: CampusView = 'full';
   // the campus by distance: the two yards each on their own, the rest by how far the student is from the campus as a whole
   const yards = [
     { part: garden, area: L.garden as Area, shown: true, cast: true, casters: new Casters(garden.object) },
@@ -240,7 +244,7 @@ export function buildWorld(ctx: Ctx): World {
   const showCampus = () => {
     base.object.visible = lod !== 'hidden';
     const whole = lod === 'full' || lod === 'lean';
-    base.setLod(whole && grassy ? 'full' : 'far');
+    base.setLod(whole && grassy ? 'full' : lod === 'bare' ? 'bare' : 'far');
     for (const y of yards) y.part.object.visible = whole && y.shown;
     outdoor.object.visible = campusLayer.visible = whole && lively;
   };
@@ -270,7 +274,7 @@ export function buildWorld(ctx: Ctx): World {
     shots,
     npcs: [...L.npcs.map((n) => ({ id: n.id, name: n.name, role: n.role, position: v(n.x, n.z), yaw: n.yaw, hall: 'campus' as const })), ...zones.flatMap((z) => z.npcs.map((n) => ({ ...n, hall: z.id })))],
     finds: [...[...L.herbs, ...L.kitchen].map((f) => ({ id: f.id, name: f.name, position: v(f.x, f.z) })), ...zones.flatMap((z) => z.finds ?? [])],
-    visits: zones.map((z) => ({ id: z.id, name: z.name, position: v(z.entrance.x, z.entrance.z), nameAt: z.nameAt && new THREE.Vector3(z.nameAt.x, z.nameAt.y, z.nameAt.z) })),
+    visits: zones.map((z) => ({ id: z.id, name: z.name, position: v(z.entrance.x, z.entrance.z), nameAt: z.nameAt && new THREE.Vector3(z.nameAt.x, z.nameAt.y, z.nameAt.z), alsoFrom: z.alsoFrom?.map((p) => v(p.x, p.z)) })),
     interactables: zones.flatMap((z) => z.interactables ?? []),
     bed: zones.find((z) => z.bed)?.bed ?? null,
     setTime: (minutes) => base.sky.setTime(minutes),

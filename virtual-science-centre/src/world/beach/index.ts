@@ -16,8 +16,8 @@ import { buildChimes, CHIMES_RIG } from './chimes';
 import { buildCloth } from './cloth';
 import { buildFlames, FIRE_LEVEL, fireAt } from './fire';
 import { buildFireside } from './fireside';
-import { WADER } from './ground';
-import { ANCHORS, AREA, CHOIR, ENTRANCE, FIRE, KEEPER, NAME, SEA, SINGER, STAGE, WALK } from './layout';
+import { SHEETS, WADER } from './ground';
+import { ANCHORS, AREA, CHOIR, ENTRANCE, FIRE, inSight, KEEPER, NAME, SEA, SINGER, STAGE, WALK } from './layout';
 import { buildBuoys, buildCrabs, buildSmoke, depthAt } from './life';
 import { buildPlants } from './plants';
 import { buildRocks } from './rocks';
@@ -28,6 +28,8 @@ import { buildTrack } from './walk';
 
 /** how far above the water the camera stays while the student wades */
 const DRY = 0.3;
+/** from this many metres away (with a few metres' slack) the plants and the boulders are drawn plainer */
+const FAR = { from: 40, back: 36 };
 
 export function buildBeach(h: HallCtx): Zone {
   const { ctx } = h;
@@ -83,6 +85,7 @@ export function buildBeach(h: HallCtx): Zone {
   let first = true;
   const was = new THREE.Vector3();
   let wading = false;
+  let far = false;
   const inside = (p: THREE.Vector3): boolean => p.x > AREA.minX && p.x < AREA.maxX && p.z > AREA.minZ && p.z < AREA.maxZ;
 
   // while the student wades, the camera stays over the water
@@ -106,8 +109,11 @@ export function buildBeach(h: HallCtx): Zone {
     colliders,
     inside: [AREA],
     othersWithin: 12,
-    campus: 'far',
+    // the oceanarium and the launch pad's banks stand before the campus's trees, but for a glimpse along the boardwalk
+    campus: (view) => (view.camera.position.x < -44 && view.camera.position.y < 6 ? 'bare' : 'far'),
     entrance: ENTRANCE,
+    // from the beach walk
+    alsoFrom: [{ x: -41.5, z: 113 }],
     rigs: { ...placed.rigs, [CHIMES_RIG]: chimes.rig },
     shots: placed.shots,
     npcs: [
@@ -165,7 +171,17 @@ export function buildBeach(h: HallCtx): Zone {
       }
       flames.update(dt);
       smoke.update();
+      const sight = inSight(view.camera.position);
+      if (sight === 'none') shell.visible = false;
+      for (const sheet of SHEETS) sheet.visible = sight !== 'none';
       if (!shell.visible) return;
+      rocks.mesh.visible = buoys.mesh.visible = sight === 'all';
+      const away = Math.hypot(Math.max(AREA.minX - p.x, 0, p.x - AREA.maxX), Math.max(AREA.minZ - p.z, 0, p.z - AREA.maxZ));
+      if (far ? away < FAR.back : away > FAR.from) {
+        far = !far;
+        plants.setFar(far);
+        rocks.setFar(far);
+      }
       flags.setDay(1 - NIGHT.value);
       flags.update(dt, t);
       buoys.update(t);

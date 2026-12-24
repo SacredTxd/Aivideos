@@ -70,9 +70,12 @@ export function bareSand(x: number, z: number, noise: Noise): number {
   const n = noise(x * 0.32 + 11, z * 0.32 + 5, 3) - 0.5;
   // (it comes further in where the boardwalk ends, and runs in along the beach walk)
   const edge = lerp(-41.4, -39.4, smooth(96, 100, z)) - 1.8 * smooth(119, 127, z) + 1.1 * Math.sin(z * 0.17) + 3.6 * smooth(98, 101, z) * smooth(110, 105, z);
-  const walk = clamp((1.75 - Math.abs(z - 113)) / 1.2 + 0.5 + n * 1.2, 0, 1);
+  // (narrower towards the end of the sheet of sand, where the trodden track takes over)
+  const walk = clamp((1.75 - 0.75 * smooth(-37.5, -34.5, x) - Math.abs(z - 113)) / 1.2 + 0.5 + n * 1.2, 0, 1);
   const back = clamp((edge - x) / 2.6 + 0.5 + n * 1.5, 0, 1);
   const south = clamp((148.5 - z) / 2.6 + 0.5 + n * 1.5, 0, 1);
-  return Math.max(Math.min(back, south), walk);
+  // a fringe of grass along the foot of the oceanarium's wall, as far as the boulders
+  const north = Math.max(smooth(-56, -59, x), clamp((z - 98.2) / 2.2 + 0.5 + n * 1.6, 0, 1));
+  return Math.max(Math.min(back, south, north), walk);
 }
 export const BEACH: { minX: number; maxX: number; minZ: number; maxZ: number } = A;

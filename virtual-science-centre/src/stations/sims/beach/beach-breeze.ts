@@ -100,7 +100,10 @@ export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as BreezeRig;
   const model = new BreezeModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
-  const views = new Views<'all' | 'board'>(ctx.camera, { all: { shot: ctx.shot, halfWidth: 1.62 }, board: { shot: localView(rig.root, rig.board), halfWidth: 1.08 } }, 'all');
+  // (on a phone held sideways the panel stands beside the exhibit, which then has the whole height of the screen)
+  const whole = (): 'all' | 'beside' => (ctx.canvas.clientHeight < 480 && ctx.camera.aspect > 1.5 ? 'beside' : 'all');
+  const views = new Views<'all' | 'beside' | 'board'>(ctx.camera, { all: { shot: ctx.shot, halfWidth: 1.62 }, beside: { shot: localView(rig.root, rig.beside), halfWidth: 1.62 }, board: { shot: localView(rig.root, rig.board), halfWidth: 1.2 } }, whole());
+  const atBoard = (): boolean => views.view === 'board';
   rig.root.updateWorldMatrix(true, false);
   const toWorld = (v: THREE.Vector3): THREE.Vector3 => v.clone().applyMatrix4(rig.root.matrixWorld);
   const inverse = rig.root.matrixWorld.clone().invert();
@@ -141,7 +144,7 @@ export function createSim(ctx: SimContext): StationSim {
   hands.add({
     object: rig.grips.lamp,
     hint: true,
-    enabled: () => views.view === 'all',
+    enabled: () => !atBoard(),
     onGrab(ray) {
       going = 0;
       turner.grab(ray);
@@ -152,7 +155,7 @@ export function createSim(ctx: SimContext): StationSim {
   hands.add({
     object: rig.grips.stick,
     hint: true,
-    enabled: () => views.view === 'all',
+    enabled: () => !atBoard(),
     onGrab(ray) {
       stick.held = true;
       stick.to = null;
@@ -251,7 +254,7 @@ export function createSim(ctx: SimContext): StationSim {
         if (stick.at.distanceTo(stick.to) < 0.004) stick.to = null;
       }
       // the smoke has to be in view to count as watched, and the lamp left alone for a moment
-      model.step(dt, stick.lit && views.view === 'all');
+      model.step(dt, stick.lit && !atBoard());
       if (model.allSeen && !wasSeen) {
         wasSeen = true;
         ctx.sound('find');
@@ -267,6 +270,8 @@ export function createSim(ctx: SimContext): StationSim {
         if (!c.held) c.at.lerp(h ? rig.places.hook(h) : rig.places.rack(a), 1 - Math.exp(-dt * 9));
         rig.setArrow(a, c.at.x, c.at.y, c.at.z + (c.held ? 0.05 : 0));
       }
+      // (the phone may be turned round while the student works)
+      if (!atBoard()) views.look(whole());
       views.update(dt, ctx.reducedMotion);
       hands.update(dt);
     },
@@ -298,36 +303,36 @@ export function createSim(ctx: SimContext): StationSim {
       ];
     },
     controls() {
-      const look = { id: 'look', label: views.view === 'all' ? 'See the pictures' : 'See the tank', icon: views.view === 'all' ? ('down' as const) : ('up' as const), run: () => views.look(views.view === 'all' ? 'board' : 'all') };
+      const look = { id: 'look', label: atBoard() ? 'See the tank' : 'See the pictures', icon: 'none' as const, run: () => views.look(atBoard() ? whole() : 'board') };
       if (model.allSeen) {
         const a = model.next;
         if (!a) return [look];
         if (a === 'sea' || a === 'land')
           return [
-            { id: 'day', label: `${ARROW_NAME[a]}: by day`, run: () => hang(a, 'day-wind') },
-            { id: 'night', label: `${ARROW_NAME[a]}: by night`, run: () => hang(a, 'night-wind') },
+            { id: 'day', label: `${ARROW_NAME[a]}: day`, icon: 'none' as const, run: () => hang(a, 'day-wind') },
+            { id: 'night', label: `${ARROW_NAME[a]}: night`, icon: 'none' as const, run: () => hang(a, 'night-wind') },
             look,
           ];
         // the two red arrows: the picture by day first, then the one by night
         const when = a === 'rise1' ? 'day' : 'night';
         return [
-          { id: 'sea', label: `By ${when}: over the sea`, icon: 'up' as const, run: () => hang(a, `${when}-sea`) },
-          { id: 'land', label: `By ${when}: over the land`, icon: 'up' as const, run: () => hang(a, `${when}-land`) },
+          { id: 'sea', label: `${when === 'day' ? 'Day' : 'Night'}: over the sea`, icon: 'none' as const, run: () => hang(a, `${when}-sea`) },
+          { id: 'land', label: `${when === 'day' ? 'Day' : 'Night'}: over the land`, icon: 'none' as const, run: () => hang(a, `${when}-land`) },
           look,
         ];
       }
       const spots: [number, number][] = [[0, S.minY + 0.06], [0.55, S.minY + 0.2], [0.1, S.maxY - 0.04], [-0.6, S.minY + 0.25]];
       const m = missing();
       return [
-        { id: 'back', label: '3 hours back', disabled: going > 0, run: () => (views.look('all'), turnLamp(-180)) },
-        { id: 'on', label: '3 hours on', disabled: going > 0, run: () => (views.look('all'), swing(model.minutes + 180)) },
+        { id: 'back', label: '3 hours back', disabled: going > 0, run: () => (views.look(whole()), turnLamp(-180)) },
+        { id: 'on', label: '3 hours on', disabled: going > 0, run: () => (views.look(whole()), swing(model.minutes + 180)) },
         {
           id: 'smoke',
           label: stick.lit ? 'Move the smoke' : 'Smoke in the tank',
           icon: 'none' as const,
           main: !!m && !stick.lit && model.warmed,
           run() {
-            views.look('all');
+            views.look(whole());
             if (stick.lit) {
               const i = spots.findIndex(([x, y]) => Math.hypot(x - (stick.to ?? stick.at).x, y - (stick.to ?? stick.at).y) < 0.06);
               stick.to = new THREE.Vector3(...spots[(i + 1) % spots.length], S.z);
@@ -338,22 +343,24 @@ export function createSim(ctx: SimContext): StationSim {
       ];
     },
     labels(): SimLabel[] {
-      if (!running || views.view !== 'all') return [];
+      if (!running || atBoard()) return [];
       const g = rig.places.gauge;
       return [
         { id: 'sea', position: toWorld(g.sea), text: degrees(model.sea), sub: 'Water' },
         { id: 'sand', position: toWorld(g.sand), text: degrees(model.sand), sub: 'Sand' },
       ];
     },
+    // (nothing of its own on the panel; named here so that the panel draws the buttons again when they change)
+    panel: null,
     stop() {
       running = false;
       rig.busy = false;
       hands.dispose();
       smoke?.dispose();
       smoke = null;
-      // the exhibit goes back to how the next student will find it
+      // the stick goes back; the arrows stay where they hang once they are right, and the next start takes them down
       rig.setStick(S.rest.x, S.rest.y, false);
-      for (const a of ARROWS) {
+      if (!model.solved) for (const a of ARROWS) {
         const p = rig.places.rack(a);
         rig.setArrow(a, p.x, p.y, p.z);
       }

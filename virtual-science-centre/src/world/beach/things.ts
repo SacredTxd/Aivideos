@@ -1,23 +1,21 @@
-// What stands and lies on the beach: the boardwalk down to it, the lifeguard's chair, deck chairs under parasols, the
+// What stands and lies on the beach: its name over the two ways in, the lifeguard's chair, deck chairs under parasols, the
 // wooden boat, the keeper's hut with its kayaks, a sandcastle, driftwood and shells, and the lamps.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place, roundedBox } from '../../core/geo';
 import { clamp, rng, smooth, TAU } from '../../core/math';
 import type { Lamp } from '../../core/types';
 import { BODY, FONT } from '../campus/base/signs';
-import type { Batch, Colour } from '../campus/base/kit';
+import type { Batch } from '../campus/base/kit';
 import { lampPost, type Batches } from '../hall';
 import { dinghy, kayak } from './boat';
 import type { Pool } from '../lamplight';
 import { AREA, HUT, WALK } from './layout';
 import { HAMMOCK, PALMS } from './plants';
+import { drawBeachName } from './path';
 import { shoreX } from './shore';
 import { groundY, noise } from './terrain';
+import { bough, DARK_WOOD, DRIFT, ROPE, WOOD } from './wood';
 
-export const DRIFT = 0xb9ab98;
-export const WOOD = 0xb08a5e;
-export const DARK_WOOD = 0x6f5338;
-const ROPE = 0xc8b48c;
 const IRON = 0x2c3035;
 const WHITE = 0xf4f0e6;
 
@@ -51,41 +49,6 @@ export interface Things {
 }
 
 const frame = (x: number, y: number, z: number, yaw: number, pitch = 0, roll = 0): THREE.Matrix4 => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ')).setPosition(x, y, z);
-
-/** A bent, tapered log: pieces of one curve, each a shade of its own. */
-function bough(b: Batch, points: THREE.Vector3[], r0: number, r1: number, colour: Colour, sides = 8): void {
-  const curve = new THREE.CatmullRomCurve3(points);
-  const n = Math.max(3, points.length * 2);
-  const g = new THREE.TubeGeometry(curve, n, 1, sides, false);
-  const p = g.attributes.position;
-  const c = new THREE.Vector3();
-  for (let i = 0; i < p.count; i++) {
-    const k = Math.floor(i / (sides + 1)) / n;
-    curve.getPointAt(Math.min(1, k), c);
-    const r = r0 + (r1 - r0) * k;
-    const lump = 0.86 + noise(i * 3.1, k * 9, 1) * 0.28;
-    p.setXYZ(i, c.x + (p.getX(i) - c.x) * r * lump, c.y + (p.getY(i) - c.y) * r * lump, c.z + (p.getZ(i) - c.z) * r * lump);
-  }
-  g.computeVertexNormals();
-  b.add(g, colour, 'keep');
-  for (const [k, r] of [[0, r0], [1, r1]] as const) {
-    const at = curve.getPointAt(k);
-    const t = curve.getTangentAt(k).multiplyScalar(k ? 1 : -1);
-    b.add(new THREE.CircleGeometry(r * 0.96, sides).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), t)).translate(at.x, at.y, at.z), new THREE.Color(colour).multiplyScalar(1.15));
-  }
-}
-
-/** The boardwalk between two places along z: planks across two bearers, a kerb each side. */
-export function boardwalk(b: Batches, minX: number, maxX: number, z0: number, z1: number, y = 0.06): void {
-  const R = rng(311);
-  const step = 0.24;
-  const n = Math.round((z1 - z0) / step);
-  for (let i = 0; i < n; i++) {
-    const w = maxX - minX - 0.04 * R();
-    b.timber.box(w, 0.045, step - 0.018, (minX + maxX) / 2 + (R() - 0.5) * 0.03, y - 0.022, z0 + (i + 0.5) * step, new THREE.Color(0xbfa27a).multiplyScalar(0.74 + R() * 0.34));
-  }
-  for (const x of [minX + 0.03, maxX - 0.03]) b.timber.box(0.09, 0.07, z1 - z0, x, y + 0.03, (z0 + z1) / 2, 0x8d7150, 0, 'turn');
-}
 
 /** A sign of planks between two posts, with the text on both faces unless `one` side is asked for. */
 export function plankSign(b: Batches, near: Batches, colliders: THREE.BufferGeometry[], o: { x: number; z: number; yaw: number; w: number; h: number; y: number; one?: boolean; draw: (c: CanvasRenderingContext2D, w: number, h: number) => void; tall?: number; px?: number }): void {
@@ -127,27 +90,8 @@ export function buildThings(b: Batches, near: Batches, cloth: Batch, colliders: 
   const flags: FlagSpot[] = [];
   const parasols: Parasol[] = [];
 
-  /* ---- the way down: a boardwalk from the dock's quay, between the oceanarium and the launch pad's bank ---- */
-  const P = { minX: -38.9, maxX: -36.5, minZ: 35.2, maxZ: 100.4 };
-  boardwalk(b, P.minX, P.maxX, P.minZ, P.maxZ);
-  for (let z = 39; z < P.maxZ; z += 7.6) {
-    // a low lamp on a post every few steps, on the side of the bank
-    const x = P.maxX + 0.14;
-    b.timber.box(0.13, 0.62, 0.13, x, 0.31, z, DARK_WOOD);
-    b.timber.box(0.17, 0.05, 0.17, x, 0.65, z, WOOD);
-    b.lamp.box(0.134, 0.13, 0.134, x, 0.51, z, 0xffe2b0);
-    pools.push({ x: x - 0.6, y: 0.1, z, r: 2.1, colour: 0xffb868, strength: 0.13 });
-    lamps.push({ position: [x - 0.7, 1.0, z], colour: 0xffcf90, intensity: 5, distance: 7 });
-  }
-  const name = (c: CanvasRenderingContext2D, w: number, h: number): void => {
-    c.fillStyle = '#5b4128';
-    c.fillRect(0, 0, w, h);
-    c.fillStyle = '#ffe9bd';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = `800 ${h * 0.62}px ${FONT}`;
-    c.fillText('Sunset beach', w / 2, h * 0.54);
-  };
+  /* ---- the beach's name over the two ways in (the boardwalk itself is part of the grounds: see path.ts) ---- */
+  const name = drawBeachName(FONT);
   /** two leaning driftwood posts with the beach's name hung between them */
   const gate = (x: number, z: number, yaw: number, span: number): void => {
     const y0 = groundY(x, z);
@@ -164,7 +108,6 @@ export function buildThings(b: Batches, near: Batches, cloth: Batch, colliders: 
   };
   gate(-37.7, 97.2, Math.PI, 2.9);
   gate(-37.4, 113, Math.PI / 2, 4.4);
-  plankSign(b, near, colliders, { x: -39.55, z: 37.4, yaw: Math.PI, w: 1.15, h: 0.62, y: 1.25, one: true, draw: notice('To the beach', ['Boardwalk, 60 m']) });
 
   /* ---- the lifeguard's chair, white against the sea ---- */
   {
@@ -474,7 +417,7 @@ export function buildThings(b: Batches, near: Batches, cloth: Batch, colliders: 
   /* ---- shells and pebbles along the line of the last high water ---- */
   const shell = (() => {
     // a cockle: half a dome with ribs that run out from its hinge
-    const g = new THREE.SphereGeometry(1, 9, 4, 0, TAU, 0, Math.PI / 2);
+    const g = new THREE.SphereGeometry(1, 9, 3, 0, TAU, 0, Math.PI / 2);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * (0.72 + 0.28 * smooth(-1, 0.4, p.getZ(i))), p.getY(i) * 0.5 * (1 + 0.12 * (i % 2)), p.getZ(i) * 0.9);
     g.computeVertexNormals();

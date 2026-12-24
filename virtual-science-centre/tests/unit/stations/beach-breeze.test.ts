@@ -47,7 +47,7 @@ describe('the temperatures of the sand and the sea', () => {
     expect(Math.round(sandTemp(at(6, 55)))).toBe(26);
     expect(Math.round(Math.min(...sand))).toBe(26);
     expect(new Set(sea.map(Math.round))).toEqual(new Set([29, 30]));
-    expect(station.explain[0]).toContain('from 26 °C just before sunrise to 50 °C at 2 pm, and the sea only from 29 °C to 30 °C');
+    expect(station.explain[0]).toContain('from 26 °C just before sunrise to 50 °C at 2 pm, and the sea only from 29 to 30 °C');
     // the sand is hottest in the early afternoon, an hour or so after the Sun was highest
     const hottest = every(1).reduce((a, m) => (sandTemp(m) > sandTemp(a) ? m : a), 0);
     expect(hottest).toBeGreaterThan((SUNRISE + SUNSET) / 2);

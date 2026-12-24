@@ -50,3 +50,13 @@ export const KEEPER = { id: 'camp-leader', name: 'Mr Zain', role: 'Beach keeper'
 /** his hut, whose counter faces the sea */
 export const HUT = { x: -39.7, z: 118.2 } as const;
 export const SINGER = { id: 'camp-singer', name: 'Aisyah', role: 'Choir singer', x: -51.0, z: 139.5, yaw: Math.PI + 0.3 } as const;
+
+/**
+ * How much of the beach the eye can see. From the campus and the dock's quay the oceanarium and the launch pad's banks hide
+ * it; from the boardwalk between them only what stands at its end shows: no boulders, no buoys.
+ */
+export function inSight(eye: { x: number; y: number; z: number }): 'all' | 'path' | 'none' {
+  if (eye.y > 6 || eye.x < -56) return 'all';
+  if (eye.z < 46) return 'none';
+  return eye.z < 82 && eye.x > -42 && eye.x < -36.2 ? 'path' : 'all';
+}

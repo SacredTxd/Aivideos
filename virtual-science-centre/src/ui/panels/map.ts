@@ -395,6 +395,21 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
       const frameOf = h('div', { class: 'vsc-map' }, h('div', { class: 'vsc-map-bar' }, h('div', { class: 'vsc-map-says' }, where, hint), views), sheet, h('div', { class: 'vsc-map-key' }, places, legend));
       body.append(frameOf);
 
+      /** A way out near a corner of the sheet steps in until its name is whole, and the north arrow moves to the other corner if it lies there. */
+      const fitWays = (): void => {
+        const W = sheet.clientWidth;
+        let corner = false;
+        for (const el of sheet.querySelectorAll<HTMLElement>('.vsc-map-way')) {
+          const upDown = el.classList.contains('is-n') || el.classList.contains('is-s');
+          const half = el.offsetWidth / 2;
+          const x = el.offsetLeft - parseFloat(el.style.marginLeft || '0');
+          if (upDown) el.style.marginLeft = `${(clamp(x, half + 4, W - half - 4) - x).toFixed(1)}px`;
+          const right = el.offsetLeft + (upDown ? half : el.classList.contains('is-e') ? 0 : el.offsetWidth);
+          if (el.classList.contains('is-n') || el.offsetTop < 60) corner ||= right > W - 44;
+        }
+        sheet.classList.toggle('is-north-left', corner);
+      };
+
       /**
        * On a phone the map is a few pixels to the metre, so someone standing next to the student would sit
        * under the arrow. Their marker steps out along the line from the student, just far enough to clear it.
@@ -403,6 +418,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
         const key = `${px.toFixed(1)},${pz.toFixed(1)},${perMetre.toFixed(3)},${you.hidden}`;
         if (key === placed) return;
         placed = key;
+        fitWays();
         const mine = you.offsetWidth / 2;
         for (const n of shown) {
           let dx = (n.x - px) * perMetre;

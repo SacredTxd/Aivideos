@@ -17,9 +17,9 @@ import { groundY } from './terrain';
 /** The line of orange buoys where wading ends, with the rope that joins them. */
 export function buildBuoys(ctx: Ctx, near: Batches): { mesh: THREE.InstancedMesh; update(t: number): void; dispose(): void } {
   const g = merge([
-    tint(new THREE.SphereGeometry(0.27, 14, 9), 0xf06a1c),
-    tint(new THREE.CylinderGeometry(0.275, 0.275, 0.07, 14, 1, true), 0xf6efe0),
-    tint(place(new THREE.TorusGeometry(0.06, 0.02, 5, 10), 0, 0.29, 0), 0x2c3035),
+    tint(new THREE.SphereGeometry(0.27, 10, 6), 0xf06a1c),
+    tint(new THREE.CylinderGeometry(0.275, 0.275, 0.07, 10, 1, true), 0xf6efe0),
+    tint(place(new THREE.TorusGeometry(0.06, 0.02, 4, 7), 0, 0.29, 0), 0x2c3035),
   ]);
   const at: [number, number][] = [];
   for (let z = AREA.minZ + 1.6; z < AREA.maxZ - 0.5; z += 3.1) at.push([BUOYS + 0.12, z]);
@@ -65,7 +65,7 @@ function crabShape(): THREE.BufferGeometry {
   const body = new THREE.SphereGeometry(1, 10, 6);
   add(place(body, 0, 0.048, 0, 0, 0, 0, [0.046, 0.02, 0.036]), SAND);
   for (const s of [-1, 1]) {
-    add(place(new THREE.CylinderGeometry(0.0035, 0.0045, 0.03, 5), s * 0.018, 0.075, 0.026, 0.1, 0, -s * 0.12), SAND);
+    add(place(new THREE.CylinderGeometry(0.0035, 0.0045, 0.03, 5, 1, true), s * 0.018, 0.075, 0.026, 0.1, 0, -s * 0.12), SAND);
     add(place(new THREE.SphereGeometry(0.0085, 6, 5), s * 0.02, 0.094, 0.028), 0x1d1a17);
     // the claws, one larger than the other
     const k = s > 0 ? 1.25 : 0.9;
@@ -77,7 +77,7 @@ function crabShape(): THREE.BufferGeometry {
       const knee = new THREE.Vector3(s * 0.078, 0.075, z * 1.7);
       for (const [a, b] of [[new THREE.Vector3(s * 0.036, 0.045, z), knee], [knee, new THREE.Vector3(s * (out + 0.022), 0, z * 2.3)]]) {
         const d = b.clone().sub(a);
-        const leg = new THREE.CylinderGeometry(0.003, 0.0055, d.length(), 4);
+        const leg = new THREE.CylinderGeometry(0.003, 0.0055, d.length(), 4, 1, true);
         leg.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
         add(leg.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), DARK);
       }
@@ -101,13 +101,14 @@ export function buildCrabs(ctx: Ctx, near: Batches): { mesh: THREE.InstancedMesh
   // each burrow: a dark hole with the sand dug out of it thrown to one side
   for (const [x, z] of HOLES) {
     const y = groundY(x, z);
-    near.stone.add(place(new THREE.SphereGeometry(1, 10, 5, 0, TAU, 0, Math.PI / 2), x + 0.13, y - 0.012, z + 0.05, 0, R() * TAU, 0, [0.15, 0.05, 0.12]), 0xb8955f);
+    near.stone.add(place(new THREE.SphereGeometry(1, 9, 3, 0, TAU, 0, Math.PI / 2), x + 0.13, y - 0.012, z + 0.05, 0, R() * TAU, 0, [0.15, 0.05, 0.12]), 0xb8955f);
     near.stone.add(place(new THREE.CircleGeometry(0.045, 12).rotateX(-Math.PI / 2), x, y + 0.007, z), 0x2a2017);
-    near.stone.add(place(new THREE.TorusGeometry(0.05, 0.012, 5, 12).rotateX(-Math.PI / 2), x, y + 0.002, z), 0xb8955f);
+    near.stone.add(place(new THREE.TorusGeometry(0.05, 0.012, 3, 10).rotateX(-Math.PI / 2), x, y + 0.002, z), 0xb8955f);
   }
   const [m, q, e, p, s] = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Euler(), new THREE.Vector3(), new THREE.Vector3()];
   const calm = ctx.reducedMotion;
   const update = (dt: number, t: number, at: THREE.Vector3): void => {
+    let n = 0;
     crabs.forEach((c, i) => {
       const d = Math.hypot(at.x - c.x, at.z - c.z);
       if (d < SCARED) c.hide = true;
@@ -137,13 +138,16 @@ export function buildCrabs(ctx: Ctx, near: Batches): { mesh: THREE.InstancedMesh
         c.yaw += turn(want - c.yaw) * damp(12, dt);
         c.leg += go * 40;
       }
+      // (nobody can make one out from further off than this)
+      if (d > 16) return;
       const home = c.hide && left < 0.05;
       c.deep += ((home ? 1 : 0) - c.deep) * damp(home ? 9 : 2, dt);
       const step = calm ? 0 : Math.sin(c.leg) * 0.006;
       p.set(c.x, groundY(c.x, c.z) + Math.abs(step) - c.deep * 0.13, c.z);
       s.setScalar(1.35 * (1 - 0.9 * smooth(0.4, 1, c.deep)));
-      mesh.setMatrixAt(i, m.compose(p, q.setFromEuler(e.set(0, c.yaw, step * 9 + 0.02 * Math.sin(t + i))), s));
+      mesh.setMatrixAt(n++, m.compose(p, q.setFromEuler(e.set(0, c.yaw, step * 9 + 0.02 * Math.sin(t + i))), s));
     });
+    mesh.count = n;
     mesh.instanceMatrix.needsUpdate = true;
   };
   update(0.01, 0, new THREE.Vector3(0, 0, 0));
