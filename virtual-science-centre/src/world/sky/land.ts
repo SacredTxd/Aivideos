@@ -14,6 +14,8 @@ import { takeShade, type Shade } from './shade';
 /** how far the two pictures of the country reach from the museum, in metres */
 const FINE = 2048;
 const WIDE = 24000;
+/** squares of wood farther off than this many metres have plainer crowns */
+const PLAIN = 170;
 /** the clouds: where their flat undersides are, and how wide the hole in them over the flying field is */
 const CLOUD = { base: 820, tall: 210, clear: 330, from: { x: 141, z: -30 } };
 
@@ -60,6 +62,8 @@ export function buildLand(ctx: Ctx, mats: Materials, sun: THREE.Vector3, quality
   let ground: THREE.Mesh | null = null;
   let clouds: Clouds | null = null;
   const woods = new THREE.Group();
+  let full: THREE.BufferGeometry;
+  let plain: THREE.BufferGeometry;
 
   const jobs: (() => void)[] = [
     () => (near = picture(FINE, low ? 1024 : 2048, true)),
@@ -115,23 +119,29 @@ export function buildLand(ctx: Ctx, mats: Materials, sun: THREE.Vector3, quality
     },
     () => {
       // crowns: a rough ball, a few dozen triangles each, in squares of the map, so that only those in the picture are sent
-      const crown = low ? new THREE.SphereGeometry(1, 6, 3).toNonIndexed() : new THREE.IcosahedronGeometry(1, 1);
-      const p = crown.attributes.position;
-      const n = crown.attributes.normal;
-      const shades = new Float32Array(p.count * 3);
-      for (let i = 0; i < p.count; i++) {
-        const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
-        // the same bump and the same shade for every corner that shares this point
-        const bump = Math.sin(x * 9.1 + z * 6.3) * Math.cos(z * 7.7 - y * 5.9);
-        const b = 1 + 0.15 * bump;
-        p.setXYZ(i, x * b, 0.94 + y * b, z * b);
-        n.setXYZ(i, x, y + 0.25, z);
-        // dark below, where the crowns stand close together, and uneven all over
-        const shade = (0.42 + 0.58 * Math.min(1, Math.max(0, y * 0.75 + 0.55))) * (1 + 0.32 * bump);
-        shades.set([shade, shade, shade * 0.94], i * 3);
-      }
-      crown.normalizeNormals();
-      crown.setAttribute('color', new THREE.BufferAttribute(shades, 3));
+      const ball = (crown: THREE.BufferGeometry): THREE.BufferGeometry => {
+        const p = crown.attributes.position;
+        const n = crown.attributes.normal;
+        const shades = new Float32Array(p.count * 3);
+        for (let i = 0; i < p.count; i++) {
+          const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+          // the same bump and the same shade for every corner that shares this point
+          const bump = Math.sin(x * 9.1 + z * 6.3) * Math.cos(z * 7.7 - y * 5.9);
+          const b = 1 + 0.15 * bump;
+          p.setXYZ(i, x * b, 0.94 + y * b, z * b);
+          n.setXYZ(i, x, y + 0.25, z);
+          // dark below, where the crowns stand close together, and uneven all over
+          const shade = (0.42 + 0.58 * Math.min(1, Math.max(0, y * 0.75 + 0.55))) * (1 + 0.32 * bump);
+          shades.set([shade, shade, shade * 0.94], i * 3);
+        }
+        crown.normalizeNormals();
+        crown.setAttribute('color', new THREE.BufferAttribute(shades, 3));
+        trash.push(crown);
+        return crown;
+      };
+      // a plain one for the squares farther off, where a tree is a few points across
+      plain = ball(new THREE.SphereGeometry(1, 6, 3).toNonIndexed());
+      full = low ? plain : ball(new THREE.IcosahedronGeometry(1, 1));
       // clumps of leaves, light on dark, so that a crown close by is not a bare ball
       const leaves = canvasTex(
         256,
@@ -165,7 +175,7 @@ export function buildLand(ctx: Ctx, mats: Materials, sun: THREE.Vector3, quality
       const at = new THREE.Matrix4();
       const c = new THREE.Color();
       for (const list of squares.values()) {
-        const mesh = new THREE.InstancedMesh(crown, m, list.length);
+        const mesh = new THREE.InstancedMesh(full, m, list.length);
         list.forEach((t, i) => {
           at.makeRotationY(t.tone * TAU).scale(new THREE.Vector3(t.size, t.size * (0.9 + t.tone * 0.35), t.size)).setPosition(t.x, 0, t.z);
           mesh.setMatrixAt(i, at);
@@ -176,7 +186,7 @@ export function buildLand(ctx: Ctx, mats: Materials, sun: THREE.Vector3, quality
         trash.push(mesh);
         woods.add(mesh);
       }
-      trash.push(crown, m);
+      trash.push(m);
       object.add(woods);
     },
     () => {
@@ -220,6 +230,12 @@ export function buildLand(ctx: Ctx, mats: Materials, sun: THREE.Vector3, quality
       clouds?.update();
       // from high up the painted crowns are all that can be seen
       woods.visible = eye.y < 800;
+      if (woods.visible)
+        for (const w of woods.children as THREE.InstancedMesh[]) {
+          const s = w.boundingSphere!;
+          const away = Math.hypot(eye.x - s.center.x, eye.y - s.center.y, eye.z - s.center.z) - s.radius;
+          w.geometry = away > PLAIN ? plain : full;
+        }
     },
     dispose() {
       object.removeFromParent();

@@ -20,6 +20,8 @@ import { tiled } from './tiles';
 
 /** the net of points the model is simplified on, in metres, at high and at low quality */
 const CELL = { high: 0.3, low: 0.7 };
+/** the most triangles the model may have: a museum that has grown is drawn on a wider net instead */
+const MOST = { high: 270_000, low: 105_000 };
 /** what is not part of the museum's own fabric, or too fine to be seen from above */
 const NOT = /avatar|terrain|grass|flower|card|plates|butterfl|glow|marker|collision|lamps|shadow/i;
 /** in the air the camera sees from here to here, and the sky stands this many times farther off than on the ground */
@@ -219,6 +221,7 @@ export class FromTheAir {
   /** What has to be done before the first flight, in pieces of a few dozen milliseconds. */
   private plan(): (() => boolean)[] {
     const cell = this.quality.name === 'low' ? CELL.low : CELL.high;
+    let net: number = cell;
     const still = new THREE.Object3D();
     const land = (this.land = buildLand(this.ctx, this.mats, this.sky.light.sun, this.quality, this.shade));
     this.group.add(land.object);
@@ -234,6 +237,18 @@ export class FromTheAir {
         }
         return true;
       }),
+      () => {
+        // one step wider at each frame until it is light enough
+        const size = this.baked.reduce((n, g) => n + g.index!.count / 3, 0);
+        if (size <= (this.quality.name === 'low' ? MOST.low : MOST.high)) return true;
+        net *= 1.12;
+        this.baked = this.baked.map((g) => {
+          const wider = coarse(g, net);
+          g.dispose();
+          return wider;
+        });
+        return false;
+      },
       () => {
         this.model = this.join(this.baked);
         this.group.add(this.model);
