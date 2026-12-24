@@ -118,6 +118,10 @@
   .mg[data-game='dental-clinic'] .mg-ctls:has([data-test='mini-before']) .mg-ctl:not(.has-picture) { grid-column: span 2; }
   .mg[data-game='dental-clinic'].has-own > .mg-flash { left: 0.5rem; max-width: calc(100vw - 13rem); font-size: 0.86rem; padding: 0.35rem 0.6rem; }
 }
+/* a low window: of a long job only the steps round the one that is being done, so that none lies under the tray */
+@media (min-height: 481px) and (max-height: 660px) and (min-width: 821px) {
+  .dc-steps:has(> :nth-child(8)) > li:not(.is-now, .is-now + li, .is-now + li + li, .is-now + li + li + li, .is-now + li + li + li + li, :has(+ .is-now)) { display: none; }
+}
 @media (max-height: 480px) and (min-width: 600px) {
   :has(> .vsc-stage > .mg[data-game='dental-clinic'][data-phase='play']) > .vsc-toasts { top: 3.6rem; bottom: auto; left: auto; right: calc(0.5rem + var(--safe-r)); align-items: flex-end; }
   .mg[data-game='dental-clinic'] > .mg-own { width: 9.4rem; }
