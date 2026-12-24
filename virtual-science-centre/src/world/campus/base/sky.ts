@@ -37,6 +37,8 @@ export interface Sky {
   apply(a: Atmosphere): void;
   /** set the time of day, in minutes since midnight */
   setTime(minutes: number): void;
+  /** seen from the air: the sky and the hills move with the camera and stand this many times farther off (1 = as from the ground) */
+  aloft(eye: THREE.Vector3 | null, times: number): void;
   /** the light as it is now */
   readonly light: Daylight;
 }
@@ -157,6 +159,9 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
   };
   face();
   let shadows = true;
+  const hillTone = HILLS[0].clone();
+  /** 0 to 1: how much of the hills the haze has taken */
+  let far = 0;
 
   return {
     light,
@@ -166,7 +171,7 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
       uniforms.night.value = light.night;
       uniforms.dusk.value = light.dusk;
       sun.color.copy(light.tint);
-      hillMat.color.copy(HILLS[0]).lerp(HILLS[1], light.dusk).lerp(HILLS[2], light.night);
+      hillTone.copy(HILLS[0]).lerp(HILLS[1], light.dusk).lerp(HILLS[2], light.night);
       stars.set(skyTurn(minutes), light.night);
       setNight(light.night);
     },
@@ -181,6 +186,17 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
       }
       ctx.renderer.shadowMap.needsUpdate = true;
     },
+    aloft(eye, times) {
+      for (const o of [sky, hills, stars.object]) {
+        o.scale.setScalar(times);
+        if (eye) o.position.copy(eye);
+        else o.position.set(0, 0, 0);
+      }
+      // the hills reach up to the horizon from any height, so no gap shows beyond the edge of the land
+      if (eye) hills.position.y = eye.y * 0.72;
+      // …and so far off they are hardly more than a shade in the haze
+      far = eye ? 0.72 : 0;
+    },
     follow(at: THREE.Vector3) {
       const texel = (SHADOW_HALF * 2) / sun.shadow.mapSize.x;
       const x = at.dot(right);
@@ -194,6 +210,7 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
       fog.color.setHex(a.fog);
       fog.density = a.fogDensity;
       background.setHex(a.background);
+      hillMat.color.copy(hillTone).lerp(fog.color, far);
       sun.intensity = a.sun;
       // without shadows the fill carries a little more of the light
       fill.intensity = a.fill * (shadows ? 1 : 1.36);

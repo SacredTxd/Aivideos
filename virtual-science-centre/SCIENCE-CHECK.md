@@ -1,6 +1,6 @@
 # Science check list for the owner
 
-All 118 stations are built and listed here; the 36 of version 3 and the one of version 4 are marked as new. Each one's science was checked twice during the build: once by its builder, with every number it shows worked in a unit test, and once by a reviewer who had not built it and worked the figures again. This file lists what is left for the owner's one check at the end: the places where a station goes beyond the brief, the numbers that were invented to make an exhibit work, and the simplifications a teacher may want to know about. Nothing here is known to be wrong.
+All 119 stations are built and listed here; the 36 of version 3 and the two of version 4 are marked as new. Each one's science was checked twice during the build: once by its builder, with every number it shows worked in a unit test, and once by a reviewer who had not built it and worked the figures again. The flying field (version 4) has had the first of these two checks only. This file lists what is left for the owner's one check at the end: the places where a station goes beyond the brief, the numbers that were invented to make an exhibit work, and the simplifications a teacher may want to know about. Nothing here is known to be wrong.
 
 ## Look at these first
 
@@ -19,7 +19,7 @@ All 118 stations are built and listed here; the 36 of version 3 and the one of v
 
 - Sliders in the brief have become things to handle (wheels, levers, pumps, cranks, stoppers, tiles). The science is the brief's; the handling is new.
 - Where the brief gives no check question, both checks were written for the station. These are marked "checks are new" below.
-- Multiple-choice checks are shown with their options in a fixed shuffled order, the same for every student (`src/stations/order.ts`). As written in the station files the right option comes first in 73 of 141 checks, so "pick A" would have worked half the time; shown shuffled, the right option is first in 39, second in 36, third in 28 and fourth in 38. The station files and the answers are unchanged.
+- Multiple-choice checks are shown with their options in a fixed shuffled order, the same for every student (`src/stations/order.ts`). As written in the station files the right option comes first in 74 of 143 checks, so "pick A" would have worked half the time; shown shuffled, the right option is first in 39, second in 37, third in 29 and fourth in 38. The station files and the answers are unchanged.
 - g = 10 N/kg and seawater 1025 kg/m³ throughout. Atmospheric pressure is 101 kPa, except in two launch pad rigs that use a round 100 kPa: the exhaust chamber's gauge and the hydrogen cylinder (so its hardest squeeze reads 500 kPa).
 - Twelve independent science reviews have been run and their findings applied: five on the stations of versions 1 and 2, and seven on everything new in version 3 (stations, games, pages, posters and quests). They found no marked answer wrong. They did find false or misleading lines in hints, labels and explanations, which are corrected. The items below marked "review" are the judgement calls they raised that are worth your eye.
 
@@ -359,6 +359,25 @@ None of this part is in the brief: the building, the stations, the wording, the 
 
 **Zodiac.** Real borders of the constellations and the Sun's path for 2026: Ophiuchus 30 November to 18 December, Scorpius only six days. Astrology is told as an old way of giving the sky a meaning, with the 1985 test in which astrologers were right about one time in three. Only Western astrology ties its signs to the seasons, and the text says so. The birthday a student turns to is not kept.
 
+## Flying field (new in version 4)
+
+**Drag (station `sky-drag`; checks are new).** Drag = ½ × 1.2 kg/m³ × speed² × Cd × area, with Cd 1.2 for a plate, 0.5 for a ball and 0.1 for a teardrop. At 20 m/s that is 28.8 N (plate, 0.10 m²), 12 N (ball), 2.4 N (teardrop) and 57.6 N (plate, 0.20 m²); the plate at 10 m/s has 7.2 N. NASA's teaching page gives 1.28 for a flat plate, 0.07 to 0.5 for a sphere and 0.045 for a typical aerofoil, so the teardrop's 0.1 is a cautious round figure. The formula itself is not shown. "Twice the speed gives four times the drag" goes a little beyond the syllabus and stands as a finding of the model. The real helicopter's own rush of air (the downwash) is left out.
+
+**Skydive (model).** Mass 80 kg with kit, weight 800 N. Air resistance R = b × speed², with b = 0.32 falling flat (terminal velocity 50 m/s) and b = 32 under the open parachute (5 m/s). Published figures: about 55 m/s belly to earth, and 50.6 m/s in a worked example for 90 kg; round parachutes come down at 4.8 to 5.5 m/s. No source was found for the rate of the square parachute that is drawn. Speeds in the model: 38 m/s after 5 s, 48 m/s after 10 s, 49.5 m/s (within 1%) after 13 s. The parachute takes 4 s to fill, during which b grows by the same factor every second; opened at 500 m the air resistance peaks at about 2260 N, and the diver has fallen about 110 m by the time they are down to 6 m/s. Opened at 120 m or higher, the landing is at 5 m/s; at 100 m about 14 m/s, at 80 m 28 m/s, at 40 m 45 m/s.
+
+- Simplified: the density of the air is the same at every height, and the debrief says so; only the downward motion is worked out, so steering changes nothing in the graph; the diver is always flat; a real skydiver opens higher than 500 m, and a real landing is slowed further by pulling both brakes.
+- Chosen for the game: a safe landing is 6 m/s or less; the climb is 7.5 m/s shown five times faster than it is, and the screen says so; under the parachute the student can let time run faster, and the axis of the graph shows the true seconds.
+- The words never say that the diver goes up when the parachute opens. The caption is "You slow down, but still move down", and at terminal velocity the forces are called balanced.
+- A resultant force under 20 N is written as "about 0 N".
+
+**Hot air balloon (model).** 2500 m³; air outside 27 °C and 1.20 kg/m³ at the ground, thinner by a factor of e over 8500 m; balloon, basket, burner, gas and people 500 kg (5000 N). Upthrust 30 000 N at the ground. It just floats at 87 °C, when the hot air weighs 25 000 N, and has about 870 N to spare at 100 °C. Moving mass = 500 kg + the hot air inside; air resistance 70 × speed². Upthrust falls by about 3% at 300 m and hardly changes with the burner; what changes is the weight of the air inside, because hot air expands and some leaves at the bottom. The graph shows the two lines, upthrust and total weight, on an axis that does not begin at zero.
+
+- Invented: the burner warms the air by 2.5 °C each second, the open vent cools it by 4 °C each second, and it loses 0.4% of the difference with the air outside each second by itself; the four winds (up to about 5 m/s), and the height at which each one blows; the 30 m rope; the crash limit of 4 m/s. The limit of 120 °C for the fabric is in a balloon maker's flight manual.
+- Simplified: the air outside stays at 27 °C at every height, and the debrief says so; the mass of the gas that is burnt is left out; the added mass of the air that the envelope pushes along is left out.
+- The arrows are drawn beside the balloon, upthrust up, the weight of the hot air and the weight of the balloon down, one below the other. Air resistance and the push of the ground are far smaller and stand as numbers.
+
+**Sources.** Terminal velocity: Wikipedia, "Terminal velocity"; FAI, speed skydiving. Drag: NASA Glenn Research Center, "Shape effects on drag". Parachutes: USPA Skydiver's Information Manual, section 4-3 (round reserves up to 18 ft/s); US Naval Institute *Proceedings*, July 2004 (15.75 ft/s). Balloon: Cameron Balloons flight manual (120 °C); FAA *Balloon Flying Handbook*, FAA-H-8083-11B; NASA Glenn, Archimedes' principle. They were read as search results, not as whole documents.
+
 ## Mini-games
 
 They use their station's science and add none, but the rounds are made up, so their numbers want the same check.
@@ -373,6 +392,8 @@ They use their station's science and add none, but the rounds are made up, so th
 
 **New in version 3.** *Moon landing*: 2000 kg, g = 1.6 N/kg, so 3200 N holds the lander level; the mass of the burnt fuel is left out, and the rules say so. *Beam maze*: mirrors in steps of 22.5°, equal angles from the normal. *Keep the lights on*: every figure in megawatts is invented, and frequency (Hz) = 50 + 5 × (supply − demand) ÷ demand is a rule of the game. *Museum dash*: average speed = distance ÷ time from the student's own run, without the penalties for hurdles touched. *Mangrove spotter*: photographs of animals, no figures. *Name that constellation*: real star positions, no figures. *End point*: end-points between 12 and 28 cm³, one drop is 0.05 cm³, and the tap runs faster than a real burette's. *Campfire choir*: equal temperament from A = 440 Hz, bars whose length goes as 1 ÷ √frequency.
 
+**New in version 4.** *Skydive*: the call 300 points, less for calling early or long after, opening at 500 m or higher 300, a safe landing 200, the rings up to 200. *Hot air balloon*: 200 for each kite, 200 for a landing at 2 m/s or slower, 200 for coming down on the field; the flight on the rope gives at most 250. Their science is under Flying field.
+
 ## Characters
 
-All are invented, and their lines repeat what the stations say and add no science: Auntie Mei (arrival plaza), Kai (centre square), Ms Devi (main building), Mr Rahim (garden), Ms Priya (hangar), Ms Farah (launch pad), Dr Kavitha (dock), Encik Farid and Hana (Oceanarium), Mr Arjun (Power station), Mr Daniel (Light and sound hall), Nurse Hui Min (Body hall), Mdm Siti (Chemistry works), Uncle Lim (fun fair), Ranger Nora (mangrove), Physician Koh and Mdm Lau (Chinese medicine hall), Mr Raj (hotel), Mr Zain, Dr Lin Wei and Aisyah (camp).
+All are invented, and their lines repeat what the stations say and add no science: Auntie Mei (arrival plaza), Kai (centre square), Ms Devi (main building), Mr Rahim (garden), Ms Priya (hangar), Ms Farah (launch pad), Dr Kavitha (dock), Encik Farid and Hana (Oceanarium), Mr Arjun (Power station), Mr Daniel (Light and sound hall), Nurse Hui Min (Body hall), Mdm Siti (Chemistry works), Uncle Lim (fun fair), Ranger Nora (mangrove), Physician Koh and Mdm Lau (Chinese medicine hall), Mr Raj (hotel), Mr Zain, Dr Lin Wei and Aisyah (camp), Captain Suri (flying field).

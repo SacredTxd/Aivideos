@@ -120,9 +120,13 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   }
 
   /** Slide the 3D view so the exhibit sits in the part of the screen between the top line and the dock. */
+  let framed = '';
   function frameScene(): void {
     if (phase !== 'play' || sim?.foot) {
-      game.setViewShift(0, 0);
+      const m = phase === 'play' ? sim?.foot?.middle?.() : null;
+      framed = m ? `${Math.round(m.x)} ${Math.round(m.y)} ${m.zoom}` : '';
+      if (m) game.setViewShift(root.clientWidth / 2 - m.x, root.clientHeight / 2 - m.y, m.zoom);
+      else game.setViewShift(0, 0);
       return;
     }
     const H = root.clientHeight;
@@ -247,7 +251,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     patch(r);
     // on foot the keys belong to the walk, and a dock with nothing on it is not drawn
     const foot = !!r.sim.foot;
-    shell.hud.classList.toggle('is-on-foot', foot);
+    shell.hud.classList.toggle('is-on-foot', foot && !r.sim.foot?.carried);
     dock.hidden = foot && !hud.controls.length && !hud.readout.length;
     if (foot) document.getElementById('view')?.focus({ preventScroll: true });
     else dock.focus({ preventScroll: true });
@@ -282,6 +286,11 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       task.textContent = units(hud.task);
       // a longer line pushes down what hangs under the top row
       if (task.offsetHeight !== tall) frameScene();
+    }
+    // a flight moves its picture by itself: smaller and lower once the parachute is open
+    if (r.sim.foot?.middle) {
+      const m = r.sim.foot.middle();
+      if ((m ? `${Math.round(m.x)} ${Math.round(m.y)} ${m.zoom}` : '') !== framed) frameScene();
     }
     hud.readout.forEach((line, i) => {
       const el = tileEls[i];
