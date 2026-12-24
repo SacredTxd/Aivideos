@@ -4,7 +4,7 @@
 //
 // Lengths are stretched and widths are not to scale: the stages have to last as long as they are played.
 import * as THREE from 'three';
-import { clamp, lerp, smooth, TAU } from '../../../core/math';
+import { clamp, lerp, smooth } from '../../../core/math';
 import { lengthOf, STAGES, type StageId } from '../../../minigames/games/digestive-defender.model';
 
 export type Organ = 'mouth' | 'throat' | 'oesophagus' | 'stomach' | 'pylorus' | 'intestine' | 'colon';
@@ -150,4 +150,3 @@ export const RUSH = { start: 4.5, throat: 5.5, drop: 17.5, gate: 7, home: 8.5 } 
 export const GENTLE = 0.6;
 /** metres between two waves of muscle in the oesophagus */
 export const WAVE = 24;
-export const TURN = TAU;

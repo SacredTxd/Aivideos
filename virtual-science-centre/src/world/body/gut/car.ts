@@ -10,7 +10,7 @@ import { TANK_COLOURS, type Larder } from './food';
 const CREAM = 0xf6ead2;
 const RED = 0xb02e55;
 const NAVY = 0x27324a;
-const STEEL = 0xb9c0c7;
+const STEEL = 0x98a1aa;
 const GOLD = 0xf2b81f;
 
 /** The tub, open at the top: rings from the keel up the outside, over the rim and down the inside. +z is ahead. */

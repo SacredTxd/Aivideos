@@ -78,6 +78,8 @@
   .dd-map figcaption strong { font-size: 0.8rem; }
   .dd-run { margin-top: 0.15rem; font-size: 0.62rem; }
   .dd-pips i { height: 0.42rem; }
+  /* what came of a spray is said at the side, clear of the names over the food */
+  .mg[data-game='digestive-defender'].has-own > .mg-flash { left: calc(0.5rem + var(--safe-l)); transform: none; animation-name: dd-in; max-width: 17.5rem; border-radius: var(--radius); }
   .dd-card { padding: 0.5rem 0.9rem 0.6rem; }
   .dd-card:not(.is-final) { width: 13.5rem; }
   .dd-title { font-size: 1.2rem; }

@@ -62,9 +62,15 @@ export const create: MiniFactory = (ctx, seed) => {
   let told = false;
   const voices = { rush: ctx.voice('noise', 300), belly: ctx.voice('sine', 48) };
 
-  // what is pressed to aim: the whole picture, except where a tank is. Nothing of it is drawn
+  // What is pressed to aim: the whole picture, except where a tank is. Nothing of it is drawn. It is in three parts,
+  // because a press is looked up by the box round a part, and one box round all of it would reach behind the camera
   const ghost = new THREE.MeshBasicMaterial({ visible: false });
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), ghost);
+  const sheet = new THREE.PlaneGeometry(1, 1);
+  const screens = [-1, 0, 1].map((side) => {
+    const m = new THREE.Mesh(sheet, ghost);
+    m.userData.side = side;
+    return m;
+  });
 
   const ride = (): GutRide => gut.ride!;
   const say = (tone: 'right' | 'wrong', text: string, long: number): void => {
@@ -162,6 +168,7 @@ export const create: MiniFactory = (ctx, seed) => {
         const y = game.tally[s.id];
         card.show(s.name, [{ label: 'Points', value: String(y.points) }], wentOn(s.id, game.left()));
         cardFor = CARD;
+        flash = null;
         nth++;
         go('roll');
       }
@@ -283,8 +290,11 @@ export const create: MiniFactory = (ctx, seed) => {
       map.row(game.run % RUN, RUN, BONUS);
       // the pressed surface stands across the picture, just in front of everything that can be aimed at
       const half = Math.tan((shot.fov! * Math.PI) / 360);
-      screen.position.set(0, 0, -12);
-      screen.scale.set(24 * half * Math.min(aspect(), 0.85 / half), 24 * half, 1);
+      for (const m of screens) {
+        const wide = (24 * half * aspect()) / 3;
+        m.position.set(m.userData.side * wide, 0, -12);
+        m.scale.set(wide, 24 * half, 1);
+      }
       for (const x of floats) {
         x.t += dt;
         x.at.y += dt * 1.1;
@@ -396,24 +406,25 @@ export const create: MiniFactory = (ctx, seed) => {
       go('board');
       hands = new Hands({ ...ctx, done: () => false }, ctx.world.dynamic);
       const r = ride();
-      r.cockpit.object.add(screen);
-      hands.add({
-        object: screen,
-        enabled: () => phase === 'stage',
-        onGrab: (ray) => {
-          held = true;
-          const lane = laneUnder(ray);
-          if (lane !== null) aim(lane);
-        },
-        onDrag: (ray) => {
-          const lane = laneUnder(ray);
-          if (lane !== null) aim(lane);
-        },
-        onRelease: () => {
-          held = false;
-          spray();
-        },
-      });
+      r.cockpit.object.add(...screens);
+      const follows = (ray: THREE.Ray): void => {
+        const lane = laneUnder(ray);
+        if (lane !== null) aim(lane);
+      };
+      for (const object of screens)
+        hands.add({
+          object,
+          enabled: () => phase === 'stage',
+          onGrab: (ray) => {
+            held = true;
+            follows(ray);
+          },
+          onDrag: follows,
+          onRelease: () => {
+            held = false;
+            spray();
+          },
+        });
       for (const jar of r.cockpit.jars) hands.add({ object: jar.press, enabled: () => phase === 'stage', onGrab: () => load(jar.tank) });
       hands.start();
       ctx.canvas.addEventListener('pointermove', onHover);
@@ -455,8 +466,8 @@ export const create: MiniFactory = (ctx, seed) => {
       hands = null;
       voices.rush.stop();
       voices.belly.stop();
-      screen.removeFromParent();
-      screen.geometry.dispose();
+      for (const m of screens) m.removeFromParent();
+      sheet.dispose();
       ghost.dispose();
       gut.leave();
       // the game eases its camera back from this view: from the plaza, not from under the ground

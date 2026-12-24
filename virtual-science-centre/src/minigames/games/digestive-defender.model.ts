@@ -182,7 +182,7 @@ export function outOfUse(tank: Tank, stage: StageId): string {
 /** What goes on from a stage, for its card. */
 export function wentOn(stage: StageId, left: { kind: Kind; count: number }[]): string {
   const n = left.reduce((sum, x) => sum + x.count, 0);
-  if (stage === 'intestine') return n ? `The fibre and ${n} other ${n === 1 ? 'piece' : 'pieces'} went on into the large intestine.` : 'Only the fibre went on into the large intestine.';
+  if (stage === 'intestine') return n ? `The fibre and ${n} other ${n === 1 ? 'piece' : 'pieces'} went on into the large intestine.` : 'The fibre went on into the large intestine. All the rest was digested.';
   const [what, made] = stage === 'mouth' ? ['starch', 'maltose'] : ['protein', 'polypeptides'];
   return n ? `${n} ${n === 1 ? 'piece' : 'pieces'} of ${what} went on undigested.` : `All the ${what} went on as ${made}.`;
 }

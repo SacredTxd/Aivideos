@@ -321,7 +321,7 @@ describe('the points', () => {
       // 8 steps in the mouth, 6 in the stomach and 18 in the small intestine
       expect([g.tally.mouth.did, g.tally.stomach.did, g.tally.intestine.did]).toEqual([8, 6, 18]);
       expect(g.tally.mouth.points + g.tally.stomach.points + g.tally.intestine.points).toBe(MAX_SCORE);
-      expect(wentOn('intestine', g.left())).toBe('Only the fibre went on into the large intestine.');
+      expect(wentOn('intestine', g.left())).toBe('The fibre went on into the large intestine. All the rest was digested.');
     }
   });
   it('need no enzyme before its place: the whole meal can be digested in the small intestine, for the same steps', () => {

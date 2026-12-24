@@ -11,7 +11,7 @@ import { LANES, STAGES, type Defender, type Kind, type Piece, type StageId, type
 import { Cockpit } from './car';
 import { Larder, TANK_COLOURS, type Unit } from './food';
 import { DRIFT, DROP, END, FLAP, GATE, GENTLE, GutTrack, makeFrame, organAt, PLAY, RUSH, shapeAt, START, WAVE, type Organ } from './track';
-import { col, makeDrive, tongueY, Walls, type C3 } from './walls';
+import { col, makeDrive, shutAt, tongueY, Walls, type C3 } from './walls';
 
 /** where the ride's own space lies in the world: far under the ground, away from the other ride's */
 export const DEPTH = new THREE.Vector3(260, -160, -80);
@@ -100,7 +100,7 @@ const BEADS: C3[] = [0x8d5bd8, 0xf2f0ff, 0xe05a9c, 0x35b39a, 0x6d7bea, 0xf5c04a]
 const WHITE: C3 = [1, 1, 1];
 const CRUMBS: Record<Kind, C3> = { starch: col(0xfbe9bf), protein: col(0xe0a070), fat: col(0xffd040), fibre: col(0x8cc84a), maltose: col(0xbfe2ff), polypeptide: col(0xb79af0), droplets: col(0xffd040) };
 /** enzyme pieces in one spray, and how many of a tank can be drawn at once */
-const SPRAYED = 11;
+const SPRAYED = 10;
 const TOKENS = 44;
 
 export interface RideOptions {
@@ -130,7 +130,8 @@ export class GutRide {
   private readonly work: Generator<void>;
   built = false;
   private t = 0;
-  private readonly shown: Shown[] = [];
+  /** every piece of the meal, by its number, and how it is drawn */
+  readonly shown: Shown[] = [];
   private readonly flying: Flying[] = [];
   private readonly jets: Jet[] = [];
   private readonly units = new Map<Unit, THREE.InstancedMesh>();
@@ -370,6 +371,34 @@ export class GutRide {
       const grow = f.pop < 0.45 ? 0.35 + 0.65 * smooth(0, 0.3, f.pop) + 0.16 * Math.sin(clamp(f.pop / 0.45, 0, 1) * Math.PI) : 1;
       f.mesh.scale.setScalar(Math.max(0.001, 1.06 * less * grow * (0.25 + 0.75 * f.here) * (f.here > 0 ? 1 : 0)));
     }
+    if (stage === 'mouth' && this.s > DROP.from - 12) this.fall();
+  }
+
+  /** What was swallowed goes down the oesophagus in front of the car: the car comes up to it, and falls behind again. */
+  private fall(): void {
+    const near = smooth(DROP.from - 8, DROP.from + 20, this.s) * (1 - smooth(DROP.to - 34, DROP.to - 12, this.s));
+    const spin = this.o.calm ? 0.25 : 1;
+    this.shown.forEach((f, i) => {
+      // every other piece is enough to see what went on
+      if (i % 2 || near <= 0.01) return;
+      const d = lerp(44, 8.5, near) + (i / 2) * 1.7;
+      const s = this.s + d;
+      if (s > DROP.to + 6) return;
+      if (f.kind !== f.piece.kind || !f.mesh.visible) {
+        const { geometry, material } = this.larder.piece(f.piece.base, f.piece.kind, f.piece.look, 'mouth');
+        f.mesh.geometry = geometry;
+        f.mesh.material = material;
+        f.kind = f.piece.kind;
+        f.stage = 'mouth';
+      }
+      const { wide, middle } = shapeAt(s);
+      const a = i * 2.4 + this.t * 0.35 * spin;
+      const r = (wide - 1.9) * (0.45 + 0.4 * Math.abs(Math.sin(i * 1.7))) * (1 - 0.7 * shutAt(this.drive, s));
+      this.track.place(s, Math.cos(a) * r, middle + Math.sin(a) * r, f.mesh.position);
+      f.mesh.rotation.set(this.t * (0.8 + 0.1 * i) * spin, i + this.t * 1.1 * spin, 0.4 * i);
+      f.mesh.scale.setScalar(0.8);
+      f.mesh.visible = true;
+    });
   }
 
   /** the middle of a food, in the world */
@@ -594,7 +623,7 @@ export class GutRide {
     const short = !tall && this.o.height() < 480;
     const half = Math.tan(((n.fov / 2) * Math.PI) / 180);
     // the edge of the dock, as a part of half the height of the screen below the middle of the view
-    this.cockpit.fit(1.6, half * (tall ? 0.47 : short ? 0.5 : 0.55), tall ? 0.87 : short ? 0.94 : 0.92);
+    this.cockpit.fit(1.6, half * (tall ? 0.47 : short ? 0.45 : 0.55), tall ? 0.87 : short ? 0.94 : 0.92);
     this.cockpit.point(o.worldToLocal(this.target(this.tmp)));
     this.cockpit.update(dt, loaded, this.o.calm);
   }
@@ -615,7 +644,7 @@ export class GutRide {
       let n = count.get(j.tank) ?? 0;
       let alive = 0;
       for (let i = 0; i < SPRAYED && n < TOKENS; i++) {
-        const d = j.d - i * 0.55;
+        const d = j.d - i * 0.72;
         if (d < 0) {
           alive++;
           continue;
@@ -635,7 +664,7 @@ export class GutRide {
           p.y += 0.12 * past * (1 + Math.sin(i * 3.1));
           p.z += Math.sin(i * 1.7) * past * 0.16;
         }
-        const size = (0.5 + 0.35 * k) * (past > 0 ? 1 - smooth(2.5, 7, past) : 1) * smooth(0, 0.8, d + 0.2);
+        const size = (0.36 + 0.4 * k) * (past > 0 ? 1 - smooth(2.5, 7, past) : 1) * smooth(0, 0.8, d + 0.2);
         this.e.set(0.5 * Math.sin(i + j.t * 6), i * 1.1 + j.t * 4, a);
         mesh.setMatrixAt(n++, this.m.compose(p, this.q.setFromEuler(this.e), this.size.setScalar(Math.max(0.001, size))));
       }
@@ -706,7 +735,7 @@ export class GutRide {
   private light(dt: number): void {
     const organ = organAt(this.s);
     const A = AIR[organ];
-    const k = damp(2.4, dt);
+    const k = damp(3.4, dt);
     const n = this.now;
     const mix = (key: 'fog' | 'sky' | 'ground' | 'lamp'): number => {
       n[key].lerp(this.tint.setHex(A[key]), k);
@@ -730,9 +759,11 @@ export class GutRide {
     };
     const c = this.close;
     const top = shapeAt(this.s + 4);
-    at(this.lamps[0], this.s + lerp(1.5, 4, c), 0, lerp(Math.min(6, top.middle + top.high * 0.36), 2.6, c), n.bright * lerp(1, 0.55, c));
+    // a lamp in a narrow place is close to the walls
+    const narrow = (high: number): number => Math.min(1, (high / 6.4) ** 2);
+    at(this.lamps[0], this.s + lerp(1.5, 4, c), 0, lerp(Math.min(6, top.middle + top.high * 0.36), 2.6, c), n.bright * lerp(1, 0.55, c) * narrow(top.high));
     const next = shapeAt(this.s + 19);
-    at(this.lamps[1], this.s + lerp(19, 17, c), 0, next.middle + next.high * 0.4 * (1 - c), n.far);
+    at(this.lamps[1], this.s + lerp(19, 17, c), 0, next.middle + next.high * 0.4 * (1 - c), n.far * narrow(next.high));
     at(this.lamps[2], this.s - 3, 0, lerp(3.6, 3, c), n.bright * 0.12);
   }
   private readonly now = { fog: new THREE.Color(AIR.mouth.fog), sky: new THREE.Color(AIR.mouth.sky), ground: new THREE.Color(AIR.mouth.ground), lamp: new THREE.Color(AIR.mouth.lamp), density: AIR.mouth.density, fill: AIR.mouth.fill, bright: AIR.mouth.bright, far: AIR.mouth.far };

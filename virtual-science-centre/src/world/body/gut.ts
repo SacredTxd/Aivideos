@@ -175,8 +175,7 @@ export class GutCoaster {
       const k = clamp((0.5 * THRUST * this.run * this.run) / WAY.getLength(), 0, 1);
       WAY.getPointAt(k, this.car.position);
       WAY.getTangentAt(Math.min(0.999, k), this.dir);
-      const top = Math.max(0, tongueTop(this.car.position.x - east(0), -this.car.position.z));
-      this.car.position.y += (top - this.car.position.y) * 1;
+      this.car.position.y = Math.max(0, tongueTop(this.car.position.x - east(0), -this.car.position.z));
       this.car.rotation.set(0, Math.atan2(this.dir.x, this.dir.z), 0);
     }
     // the rest of the game goes by where the student is: beside the mouth, so that its skin stays on
