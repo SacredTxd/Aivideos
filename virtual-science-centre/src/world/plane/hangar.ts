@@ -6,6 +6,7 @@ import type { Batches } from '../hall';
 import { FONT, HALL_COLOURS } from '../campus/base/signs';
 import { ANCHORS, AREA, GATE, HANGAR as H, JET } from './layout';
 import { Surface, triangulate, type P3 } from './shapes';
+import { fitText } from '../../core/lettering';
 
 const WALL = 0xdfe3e7;
 const PLINTH = 0xa4a9af;
@@ -82,7 +83,7 @@ function sideDoor(b: Batches, colliders: THREE.BufferGeometry[], z: number): voi
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `800 ${high * 0.5}px ${FONT}`;
-    c.fillText(title, wide / 2, high * 0.54, wide * 0.92);
+    fitText(c, title, wide / 2, high * 0.54, wide * 0.92);
   };
   b.plates.add(4.6, 0.8, [x, D.height + 0.75, z + T / 2 + 0.02], name('Aviation hangar'), { px: 150 });
   b.plates.add(5.2, 0.7, [x, D.height + 0.6, z - T / 2 - 0.02], name('To the hotel and main building'), { ry: Math.PI, px: 150 });

@@ -10,6 +10,7 @@ import { BODY, FONT, HALL_COLOURS } from '../campus/base/signs';
 import type { Batches, HallCtx } from '../hall';
 import { AREA, BOWL, ROCKET, SCREEN, SIDE_TUNNEL, TUNNEL } from './layout';
 import { sheet, type P } from './shapes';
+import { fitText } from '../../core/lettering';
 
 export const CONCRETE = 0xcfcbc2;
 export const CONCRETE_DARK = 0x9b978f;
@@ -137,7 +138,7 @@ export function buildBowl(h: HallCtx, b: Batches, colliders: THREE.BufferGeometr
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.font = `800 ${hh * 0.56}px ${FONT}`;
-      g.fillText(title, w / 2, hh * 0.54, w * 0.92);
+      fitText(g, title, w / 2, hh * 0.54, w * 0.92);
     }, { ry: (dir * Math.PI) / 2, px: 150 });
   }
 
