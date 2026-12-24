@@ -68,6 +68,10 @@ export function createMassField(get: () => number, take: (kg: number) => boolean
     show();
   };
 
+  // a letter typed here (someone reaching for the A and D keys) does not push the number out
+  input.addEventListener('beforeinput', (e) => {
+    if (e.inputType === 'insertText' && e.data && /[^\d.,]/.test(e.data)) e.preventDefault();
+  });
   input.addEventListener('input', () => {
     // follow the typing as soon as it makes sense; a number that is not finished yet is left alone
     typed = true;
