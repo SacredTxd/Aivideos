@@ -25,6 +25,9 @@ import { tunnelFloor } from './tunnel.model';
 import { doorInSight, roomAt, tankThroughDoor, type Room } from './view.model';
 import { tickWater } from './water';
 
+/** At low quality the reef is drawn more simply through the door from farther out on the quay than this, in metres. */
+const AFAR = 16;
+
 export function buildOceanarium(h: HallCtx): Zone {
   const object = new THREE.Group();
   object.name = 'aqua';
@@ -102,6 +105,11 @@ export function buildOceanarium(h: HallCtx): Zone {
   ]);
   addBatches(out, outside);
   outside.add(...land.extra);
+  // while the lobby is not drawn, a dim panel behind the doorway keeps the lawn beyond the building from showing through it
+  const dim = new THREE.Mesh(new THREE.PlaneGeometry(HALL.door.to - HALL.door.from + 1.6, HALL.door.height + 0.6).rotateY(Math.PI).translate((HALL.door.from + HALL.door.to) / 2, HALL.door.height / 2 + 0.3, HALL.minZ + 1.4), new THREE.MeshBasicMaterial({ color: 0x0d2f42 }));
+  dim.name = 'aqua-dim';
+  dim.userData.live = true;
+  outside.add(dim);
   // seen from outdoors only: the name over the door and the printed boards. The timber is rails and seats: its shadow is too thin to matter.
   const boards = outside.children.filter((o) => o.name === 'aqua-name' || o.name === 'aqua-shell-plates');
   for (const o of outside.children) if (o.name === 'aqua-shell-timber') o.castShadow = false;
@@ -126,6 +134,7 @@ export function buildOceanarium(h: HallCtx): Zone {
   const hung = [LOBBY.minX, LOBBY.maxX].map((x) => box({ minX: x - 0.2, maxX: x + 0.2, minZ: LOBBY.minZ + 1, maxZ: LOBBY.maxZ - 1 }, 0.6, 4.8));
 
   let shadows = h.ctx.quality.shadows;
+  let plain = h.ctx.quality.name === 'low';
   let host: Host | null = null;
   let room: Room = 'outside';
   const song = new WhaleSong();
@@ -370,13 +379,16 @@ export function buildOceanarium(h: HallCtx): Zone {
       // deep inside, none of the outside can be seen; the shell stays for its shadow while there is sun indoors
       outside.visible = !indoors || light || shadows;
       for (const o of boards) o.visible = !indoors;
+      dim.visible = !indoors;
       if (!interior.visible) return;
       tickWater(t);
       const peep = !indoors && eye.z < HALL.minZ && inPicture(v.camera, doorway);
       const [front, down] = [seenFrom === 'lobby' || peep, seenFrom === 'whale' || seenFrom === 'tunnel'];
       const up = seenFrom === 'gallery' || seenFrom === 'life' || seenFrom === 'night';
       upper.visible = front || up || seenFrom === 'tunnel';
+      dim.visible = !indoors && !upper.visible;
       reef.object.visible = seenFrom === 'lobby' || (peep && tankThroughDoor(eye.x, eye.z)) || seenFrom === 'gallery' || seenFrom === 'life' || (seenFrom === 'tunnel' && eye.x > -71);
+      reef.setAfar(plain && peep && eye.z < HALL.minZ - AFAR);
       horses.object.visible = seenFrom === 'gallery' || (seenFrom === 'tunnel' && eye.x > -68);
       // the deep tank never shows together with the campus, whose flat sea would cut through it
       ocean.object.visible = !light && (seenFrom === 'gallery' || down || (seenFrom === 'lobby' && eye.x < -58));
@@ -406,6 +418,7 @@ export function buildOceanarium(h: HallCtx): Zone {
     },
     setQuality(q: Quality) {
       shadows = q.shadows;
+      plain = q.name === 'low';
       for (const k of tanks) k.setQuality(q);
       placed.setQuality(q);
     },

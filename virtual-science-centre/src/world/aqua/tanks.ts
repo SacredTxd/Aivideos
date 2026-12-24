@@ -6,6 +6,7 @@ import { NIGHT } from '../night';
 import { clamp, damp, lerp, rng, smooth, TAU } from '../../core/math';
 import type { Quality } from '../../core/types';
 import { Batch } from '../campus/base/kit';
+import { coarse } from '../coarse';
 import { blacktip, blueWhale, hammerhead, humpback, manta, turtle, whaleShark } from './big';
 import { anemoneStrands, dome, eelSpots, grassStrands, leafy, liner, reefScenery, sand, strands, table, type Strand } from './coral';
 import { blueTang, chromis, clownfish, emperorAngelfish, gardenEel, moray, parrotfish, seahorse, trevally } from './fish';
@@ -115,6 +116,8 @@ export interface ReefTank extends Tank {
   /** a handful of feed has landed */
   feed(t: number): void;
   readonly feeding: number;
+  /** seen from far off, through the door: coarser rocks, and the smallest animals left out */
+  setAfar(on: boolean): void;
 }
 
 const DIRTY = { deep: new THREE.Color(0x1d2410), shallow: new THREE.Color(0x5b5f22), density: 0.62 };
@@ -135,7 +138,10 @@ export function buildReef(): ReefTank {
   liner(b, cut(R.minZ, R.maxZ, 0.2, R.water, BACK_WINDOWS.map((w) => ({ from: w.from, to: w.to, bottom: 1.05, top: 3.0 }))), (u, y) => [R.maxX, y, u], [-1, 0, 0], lo, hi, 0.6, 3.4, 0.6);
   liner(b, [[R.minX, R.maxX, 0.2, R.water]], (u, y) => [u, y, R.maxZ], [0, 0, -1], lo, hi, 0.6, 3.4, 0.6);
   const corals = fine.build()!;
-  object.add(b.build()!, corals);
+  const rocks = b.build()!;
+  /** the rocks as they look from the quay: made when they are first wanted */
+  let coarser: THREE.Mesh | null = null;
+  object.add(rocks, corals);
 
   const top = new THREE.PlaneGeometry(R.maxX - R.minX, R.maxZ - R.minZ, 1, 1).rotateX(-Math.PI / 2).translate((R.minX + R.maxX) / 2, R.water, (R.minZ + R.maxZ) / 2);
   const under = mesh('reef-surface', top, surfaceMaterial(water, 1.1));
@@ -209,6 +215,14 @@ export function buildReef(): ReefTank {
     },
     get feeding() {
       return clamp(1 - (now - fedAt) / 14, 0, 1);
+    },
+    setAfar(on) {
+      if (on && !coarser) {
+        coarser = mesh('reef-rock-afar', coarse(rocks.geometry, 0.24), rock);
+        object.add(coarser);
+      }
+      if (coarser) coarser.visible = on;
+      rocks.visible = an.mesh.visible = small.kind.mesh.visible = clown.mesh.visible = eels.mesh.visible = mor.mesh.visible = !on;
     },
     step(dt, t, player) {
       now = t;

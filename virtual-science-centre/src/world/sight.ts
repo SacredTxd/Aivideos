@@ -90,6 +90,21 @@ function throughDoor(d: Door, e: Eye, box: Extent): boolean {
 /** From inside a closed building: can any of the box be seen through one of its doorways? */
 export const seenThroughDoors = (s: Solid, e: Eye, box: Extent): boolean => s.doors.some((d) => throughDoor(d, e, box));
 
+/** The doorways of a closed building that open towards an eye outside it and lie within `reach` metres of it. */
+export const opensTo = (s: Solid, e: Eye, reach: number): Door[] =>
+  insideSolid(s, e)
+    ? []
+    : s.doors.filter((d) => {
+        const [lx, lz] = [d.bx - d.ax, d.bz - d.az];
+        const [mx, mz] = [(d.ax + d.bx) / 2, (d.az + d.bz) / 2];
+        // the eye and the middle of the building lie on opposite sides of the doorway's line
+        const eye = cross(lx, lz, e.x - mx, e.z - mz);
+        const middle = cross(lx, lz, (s.minX + s.maxX) / 2 - mx, (s.minZ + s.maxZ) / 2 - mz);
+        if (eye * middle >= 0) return false;
+        const k = Math.max(0, Math.min(1, ((e.x - d.ax) * lx + (e.z - d.az) * lz) / (lx * lx + lz * lz || 1)));
+        return Math.hypot(e.x - d.ax - lx * k, e.z - d.az - lz * k) <= reach;
+      });
+
 /**
  * From outside a closed building: is the whole of the box behind it and below the line of its roof? Sight
  * lines are tried at even steps of bearing across the box; each must enter the building's walls before it

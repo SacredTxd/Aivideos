@@ -42,6 +42,12 @@ export function buildDome(h: HallCtx): Zone {
   green.into(shell);
   shell.add(buildName(), machine.screen);
 
+  // while the hall is not drawn, a dim panel behind the doors keeps the grass and the sky beyond it from showing through them
+  const dim = new THREE.Mesh(new THREE.PlaneGeometry(DOOR.half * 2 + 1.4, DOOR.height + 0.8).rotateY(-Math.PI / 2).translate(DOOR.wall + 1.2, DOOR.height / 2 + 0.4, DOME.z), new THREE.MeshBasicMaterial({ color: 0x24161b }));
+  dim.name = 'dome-dim';
+  dim.userData.live = true;
+  shell.add(dim);
+
   /* ---- inside ---- */
   const inn = { ...makeBatches(h.mats, 'dome-hall', { cast: false }), paint: new Batch('dome-hall-paint', new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), { cast: false }) };
   const hall = buildHall(inn, colliders, h.ctx.reducedMotion);
@@ -168,12 +174,13 @@ export function buildDome(h: HallCtx): Zone {
       const film = host?.film.now() ?? null;
       const cam = view.camera.position;
       inHall = inRound(cam);
-      const looksIn = !inHall && cam.x < DOOR.wall && view.player.x > 113 && doorInView(view.camera);
+      const looksIn = !inHall && cam.x < DOOR.wall && doorInView(view.camera);
       indoor.visible = inHall || inRound(view.player) || looksIn;
       hall.screen.visible = !film;
       hall.leaves.visible = !!film;
       // the dome's own skin is behind the screen
       for (const o of shell.children) o.visible = !film;
+      dim.visible = !film && !(interior.visible && indoor.visible);
       slow -= dt;
       if (slow <= 0) {
         slow = 0.5;

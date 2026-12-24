@@ -8,7 +8,7 @@
 //   court    the exhibits in the court; drawn while the student is south of the laboratory's north third
 //   indoor   the laboratory's furniture and its exhibits; drawn while the student or the camera is in the
 //            laboratory, or one of its two doors is on the screen from outside (the front door from within
-//            45 m, or 16 m at low quality)
+//            60 m; the yard's doors from within 45 m, or 16 m at low quality: farther off the plant hides them)
 //   yard     the exhibits in the yard; drawn from the laboratory, the yard and the avenue
 import * as THREE from 'three';
 import { merge } from '../../core/geo';
@@ -165,9 +165,9 @@ export function buildChemHall(h: HallCtx): Zone {
   };
 
   let shadows = h.ctx.quality.shadows;
-  // how far from its two doors the laboratory's inside is still drawn: at low quality only from the court and from the
-  // near end of the yard, which keeps the frame light further off
-  const FAR_IN = { low: { front: 16, yard: 9 }, other: { front: 45, yard: 45 } };
+  // how far from its two doors the laboratory's inside is still drawn. An open door must never show an empty hall, so this
+  // reaches as far as anything can be made out through them (the furniture and the fixed parts are 25 000 triangles)
+  const FAR_IN = { low: { front: 60, yard: 16 }, other: { front: 60, yard: 45 } };
   let reach = FAR_IN[quality === 'low' ? 'low' : 'other'];
   const air: Partial<Atmosphere> = {};
 

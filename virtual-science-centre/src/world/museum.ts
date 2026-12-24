@@ -40,12 +40,16 @@ import { FromTheAir } from './aloft';
 import { outline, SHORE } from './edges';
 import { FarShell } from './far';
 import { NearShadows } from './shadows';
-import { outOfSight, type Extent } from './sight';
+import { opensTo, outOfSight, type Extent } from './sight';
 
 /** Every hall and outdoor part joined to the campus, in the order of `LAYOUT.halls`. A new part is one more line here. */
 const PARTS: ((h: HallCtx) => Zone)[] = [buildPlaneHall, buildRocketHall, buildOceanHall, buildBodyHall, buildChemHall, buildLightHall, buildPowerHall, buildFairHall, buildMangroveHall, buildTcmHall, buildMainHall, buildGatePlaza, buildOceanarium, buildHotel, buildCamp, buildDome, buildFlyingField, buildBeach];
 /** how far from a part's ground its shell is still drawn, unless the part says otherwise */
 const SHELL_WITHIN = 150;
+
+/** From how far what lies behind an open doorway can still be made out, in metres, and how high a doorway is taken to be. */
+const SEE_IN = 60;
+const DOOR_HIGH = 3;
 
 /** how high the unseen walls along the outer edge stand: over anything the student can climb or jump from */
 const EDGE_HEIGHT = 16;
@@ -207,6 +211,22 @@ export function buildWorld(ctx: Ctx): World {
     }
     return e;
   };
+  // an open doorway never shows an empty hall: wherever one is on the screen, what lies behind it is drawn
+  const frustum = new THREE.Frustum();
+  const lens = new THREE.Matrix4();
+  const doorway: Extent = { minX: 0, maxX: 0, minZ: 0, maxZ: 0, maxY: DOOR_HIGH };
+  const looksIn = (z: Zone, eye: THREE.Vector3): boolean =>
+    (z.solids ?? []).some((s) =>
+      opensTo(s, eye, SEE_IN).some((d) => {
+        doorway.minX = Math.min(d.ax, d.bx) - 0.1;
+        doorway.maxX = Math.max(d.ax, d.bx) + 0.1;
+        doorway.minZ = Math.min(d.az, d.bz) - 0.1;
+        doorway.maxZ = Math.max(d.az, d.bz) + 0.1;
+        box.min.set(doorway.minX, 0, doorway.minZ);
+        box.max.set(doorway.maxX, DOOR_HIGH, doorway.maxZ);
+        return frustum.intersectsBox(box) && !outOfSight(solids, z.solids ?? [], eye, doorway);
+      }),
+    );
   const layers = new Map<HallId, THREE.Object3D>([['campus', campusLayer]]);
   for (const z of zones) {
     scene.add(z.object);
@@ -342,10 +362,12 @@ export function buildWorld(ctx: Ctx): World {
       // what a wall hides is not drawn: from inside a closed building only what its doorways show, from
       // outside nothing that stands wholly behind one (never the part the student is in)
       const eye = view.camera.position;
+      view.camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(lens.copy(view.camera.matrixWorld).invert().premultiply(view.camera.projectionMatrix));
       for (const z of zones) {
         const seen = !high && (z === cur || !solids.length || !outOfSight(solids, z.solids ?? [], eye, extent(z)));
         z.shell.visible = !high && (z === cur || (seen && lod !== 'hidden' && !!near.get(z)));
-        z.interior.visible = seen && !!shown.get(z);
+        z.interior.visible = seen && (!!shown.get(z) || (lod !== 'hidden' && looksIn(z, eye)));
         // far off, the shell's plain surfaces are drawn as one mesh (only worked out for a shell that is on show)
         if (z.shell.visible) farShells.get(z)!.set(z !== cur && !!distant.get(z), t);
       }

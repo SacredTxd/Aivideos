@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hiddenBehind, insideSolid, outOfSight, seenThroughDoors, shutOff, through, type Solid } from '../../src/world/sight';
+import { hiddenBehind, insideSolid, opensTo, outOfSight, seenThroughDoors, shutOff, through, type Solid } from '../../src/world/sight';
 
 // a hall like the Body hall: 34 m by 47 m, 10 m to the eaves, one doorway 6 m wide in the south wall
 const hall: Solid = { minX: -54, maxX: -20, minZ: -92, maxZ: -45, height: 10, doors: [{ ax: -40, az: -45, bx: -34, bz: -45 }] };
@@ -105,5 +105,22 @@ describe('the name that floats over a place', () => {
     expect(shutOff([hall], at(-37, -60, 2), at(-37, -30))).toBe(false);
     expect(shutOff([hall], at(-37, -60, 2), at(0, -60))).toBe(true);
     expect(shutOff([hall], at(-25, -60, 2), at(-25, -30))).toBe(true);
+  });
+});
+
+describe('looking in at a doorway from outside', () => {
+  const twoDoors: Solid = { ...hall, doors: [...hall.doors, { ax: -20, az: -70, bx: -20, bz: -66 }] };
+  it('finds the doorway that opens towards the eye, as far as it can be made out', () => {
+    expect(opensTo(hall, { x: -37, y: 3, z: -30 }, 45)).toEqual(hall.doors);
+    expect(opensTo(hall, { x: -37, y: 3, z: 5 }, 45)).toEqual([]);
+    // measured to the nearest part of the opening, not to its middle
+    expect(opensTo(hall, { x: -34, y: 3, z: -0.5 }, 45)).toHaveLength(1);
+  });
+  it('never through the building: a door in the far wall does not count', () => {
+    expect(opensTo(hall, { x: -37, y: 3, z: -100 }, 80)).toEqual([]);
+    expect(opensTo(twoDoors, { x: -10, y: 3, z: -68 }, 45)).toEqual([twoDoors.doors[1]]);
+  });
+  it('and not from inside, where the doorways lead out', () => {
+    expect(opensTo(hall, { x: -30, y: 3, z: -82 }, 45)).toEqual([]);
   });
 });

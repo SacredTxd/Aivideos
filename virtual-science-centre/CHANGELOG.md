@@ -44,6 +44,7 @@
   - Digestive defender: the mouth and the stomach run at 1.6 times their speed.
   - Skydive and hot air balloon: the look back is one calm page. The graphs have most of the height, each number stands in one place only, two arrows lead from part to part of the dive, and the points have moved to the result card, which lists what each was for. A note that comes as a game ends waits until that card is gone.
   - Shaders never take the power of a number below zero, which has no value on many graphics cards: it left black dots with a white blot round them, on faces in the films above all.
+  - An open door shows what is really inside, from as far off as anything can be made out through it (60 m). The inside of a hall used to be drawn only once the student was close, so the Chemistry works, the Dome theatre, the Oceanarium and the Light and sound hall looked empty from a distance (`opensTo` in `src/world/sight.ts`).
   - Main building: a sign with theatre lights over the hall of honours says who brings the centre to its visitors, with the owner's logo. The view lifts to it by itself as the student walks up to the boards.
   - Two more checks for the developer: `dev/phone-stations.mjs` opens every station on a phone's screen, and `dev/moved-check.mjs` finds rules that move a student who is somewhere else.
 
