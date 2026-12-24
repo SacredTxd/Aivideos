@@ -187,7 +187,7 @@ export function buildSmoke(ctx: Ctx, noise: THREE.Texture): { mesh: THREE.Mesh; 
         vAge = t; vSeed = aSeed.y; vUv = uv;
         // it rises fast from the fire, more slowly as it cools, and is carried off faster the higher it is
         float hard = abs(uBreeze);
-        float up = 0.9 + (7.6 - 3.4 * hard) * (1.0 - pow(1.0 - t, 1.7));
+        float up = 0.9 + (7.6 - 3.4 * hard) * (1.0 - pow(abs(1.0 - t), 1.7));
         vec3 at = vec3(uBreeze * 9.5 * t * t + uBreeze * 1.2 * t, up, 0.0);
         at.x += sin(t * 7.0 + aSeed.y * 30.0) * 0.28 * t; at.z += cos(t * 6.0 + aSeed.y * 47.0) * 0.45 * t;
         float size = 0.55 + 3.1 * t;
@@ -202,9 +202,9 @@ export function buildSmoke(ctx: Ctx, noise: THREE.Texture): { mesh: THREE.Mesh; 
       void main(){
         float r = length(vUv - 0.5) * 2.0;
         float n = texture2D(noise, vUv * 0.55 + vSeed).r;
-        float a = smoothstep(1.0, 0.15, r + (n - 0.5) * 0.9) * smoothstep(0.0, 0.12, vAge) * pow(1.0 - vAge, 1.4) * 0.2 * uLevel;
+        float a = smoothstep(1.0, 0.15, r + (n - 0.5) * 0.9) * smoothstep(0.0, 0.12, vAge) * pow(abs(1.0 - vAge), 1.4) * 0.2 * uLevel;
         vec3 grey = mix(vec3(0.62, 0.62, 0.64), vec3(0.075, 0.08, 0.10), uNight);
-        vec3 lit = vec3(0.95, 0.42, 0.14) * pow(1.0 - vAge, 7.0) * 0.55;
+        vec3 lit = vec3(0.95, 0.42, 0.14) * pow(abs(1.0 - vAge), 7.0) * 0.55;
         gl_FragColor = vec4(grey + lit, a);
       }`,
   });

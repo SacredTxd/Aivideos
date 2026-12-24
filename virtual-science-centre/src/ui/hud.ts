@@ -17,6 +17,9 @@ import type { UiShell } from './shell';
 import type { SoundName } from './sound';
 import type { UiDeps } from './types';
 
+/** the quests under way that the list has room for; the passport has them all */
+const SHOWN = 3;
+
 const PROMPT_ICON: Record<Prompt['kind'], string> = { talk: ICON.talk, station: ICON.station, find: ICON.find, visit: ICON.map, use: ICON.find, game: ICON.station };
 
 export function mount(shell: UiShell, { game, store, input, account }: UiDeps): void {
@@ -28,29 +31,55 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   watchPicture(root.parentElement ?? document.body, game, store);
 
   /* ---------------- quest tracker (top-left) ---------------- */
-  const tracker = h('section', { class: 'hud-quests vsc-glass', attrs: { 'aria-label': 'Quests', 'data-test': 'hud-quests' } });
+  // its heading is a button that folds the list away and opens it again. The device remembers which, and while the
+  // list is folded a dot on the heading says that something in it has changed
+  const questsName = h('span', { class: 'hud-quests-name' });
+  const questsCount = h('b', { class: 'hud-quests-count vsc-num' });
+  const fold = h(
+    'button',
+    { class: 'hud-quests-head', attrs: { type: 'button', 'data-test': 'quests-fold', 'aria-controls': 'hud-quest-list' }, on: { click: () => { store.data.settings.foldQuests = !store.data.settings.foldQuests; store.save(); } } },
+    questsName,
+    questsCount,
+    icon(ICON.up, 16),
+  );
+  const list = h('div', { class: 'hud-quest-list', attrs: { id: 'hud-quest-list' } });
+  const tracker = h('section', { class: 'hud-quests vsc-glass', attrs: { 'aria-label': 'Quests', 'data-test': 'hud-quests' } }, fold, list);
+  /** what the list said when the student last saw it open */
+  let read = '';
 
   function drawTracker(save: SaveData): void {
     const active = activeQuests(save);
+    const folded = save.settings.foldQuests;
+    const waiting = !active.length && QUESTS.some((q) => questStatus(save, q) === 'available');
+    const steps = active.map((q) => ({ q, step: currentStep(save, q)! }));
+    questsName.textContent = waiting ? 'Explore' : 'Quests';
+    questsCount.hidden = !active.length;
+    questsCount.textContent = String(active.length);
     if (active.length) {
       fill(
-        tracker,
-        ...active.slice(0, 3).map((q) => {
-          const step = currentStep(save, q)!;
-          return h(
+        list,
+        ...steps.slice(0, SHOWN).map(({ q, step }) =>
+          h(
             'div',
             { class: 'hud-quest', attrs: { 'data-quest': q.id } },
-            h('span', { class: 'hud-eyebrow', text: 'Quest' }),
             h('strong', { class: 'hud-quest-title', text: q.title }),
             h('span', { class: 'hud-quest-step' }, h('i', { class: 'hud-box' }), h('span', { text: step.text }), step.need > 1 ? h('b', { class: 'vsc-num', text: `${step.got} of ${step.need}` }) : null),
-          );
-        }),
+          ),
+        ),
+        active.length > SHOWN ? h('span', { class: 'hud-quest-more vsc-num', text: `${active.length - SHOWN} more in your passport` }) : null,
       );
-    } else if (QUESTS.some((q) => questStatus(save, q) === 'available')) {
-      fill(tracker, h('div', { class: 'hud-quest' }, h('span', { class: 'hud-eyebrow', text: 'Explore' }), h('span', { class: 'hud-quest-step' }, h('i', { class: 'hud-bang', text: '!' }), h('span', { text: 'Find someone with a ! above their head.' }))));
+    } else if (waiting) {
+      fill(list, h('div', { class: 'hud-quest' }, h('span', { class: 'hud-quest-step' }, h('i', { class: 'hud-bang', text: '!' }), h('span', { text: 'Find someone with a ! above their head.' }))));
     } else {
-      fill(tracker, h('div', { class: 'hud-quest' }, h('span', { class: 'hud-eyebrow', text: 'Quests' }), h('span', { class: 'hud-quest-step' }, h('span', { text: 'All quests done. Every station is still open to try again.' }))));
+      fill(list, h('div', { class: 'hud-quest' }, h('span', { class: 'hud-quest-step' }, h('span', { text: 'All quests done. Every station is still open to try again.' }))));
     }
+    const says = steps.map(({ q, step }) => `${q.id} ${step.index} ${step.got}`).join(' | ');
+    if (!folded || !read) read = says || 'none';
+    tracker.classList.toggle('is-folded', folded);
+    tracker.classList.toggle('is-fresh', folded && read !== (says || 'none'));
+    list.hidden = folded;
+    fold.setAttribute('aria-expanded', String(!folded));
+    fold.title = folded ? 'Open the quest list' : 'Fold the quest list away';
   }
 
   // a figure a hall keeps on screen while the student is inside it, e.g. the depth in the Deep sea dock.
@@ -157,7 +186,17 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   }
 
   /* ---------------- touch-only jump button ---------------- */
-  const jump = touch ? h('button', { class: 'hud-jump vsc-glass', attrs: { type: 'button', 'aria-label': 'Jump', 'data-test': 'hud-jump' }, on: { click: () => input.emit('jump') } }, icon(ICON.jump, 26)) : null;
+  const jump = touch ? h('button', { class: 'hud-jump vsc-glass', attrs: { type: 'button', 'aria-label': 'Jump', 'data-test': 'hud-jump' } }, icon(ICON.jump, 26)) : null;
+  if (jump) {
+    // the jump comes as the finger lands, also while the other thumb is on the stick; the click that may follow is not a second jump
+    let landed = -1e9;
+    jump.addEventListener('pointerdown', () => {
+      landed = performance.now();
+      input.emit('jump');
+    });
+    jump.addEventListener('click', () => performance.now() - landed > 1000 && input.emit('jump'));
+    jump.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
 
   /* ---------------- touch-only rise and sink buttons, shown in place of the jump button while swimming ---------------- */
   const swimKey = (dir: 1 | -1, label: string, path: string) => {
@@ -184,7 +223,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     'div',
     { class: 'hud-hint vsc-glass', attrs: { 'data-test': 'hud-hint' } },
     ...(touch
-      ? [h('span', { text: 'Left thumb to walk' }), h('span', { text: 'Drag to look around' }), h('span', { text: 'Tap the ground to walk there' })]
+      ? [h('span', { text: 'Left thumb to run' }), h('span', { text: 'Drag to look around' }), h('span', { text: 'Tap the ground to go there' })]
       : [h('span', {}, key('W'), key('A'), key('S'), key('D'), ' walk'), h('span', {}, key('Shift'), ' run'), h('span', {}, key('Space'), ' jump'), h('span', {}, 'Drag, or ', key('Q'), key('R'), ' to look around'), h('span', {}, key('E'), ' interact')]),
   );
   const fresh = store.data.xp === 0 && !Object.keys(store.data.quests).length;
@@ -306,9 +345,16 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     queue.push({ eyebrow: '', title: a.name, tone: 'arrive', arrival: a });
     if (!bannerTimer) nextBanner();
   });
-  game.events.on('note', (n) => {
+  const tell = (n: { title: string; text: string }): void => {
     shell.toast({ tone: 'note', title: n.title, text: n.text, seconds: 3 });
     shell.sound('find');
+  };
+  // a note that comes as a game ends would lie over the points on its result card: it waits until the card is gone
+  const later: { title: string; text: string }[] = [];
+  game.events.on('note', (n) => queueMicrotask(() => (game.mini?.phase === 'result' ? void later.push(n) : tell(n))));
+  game.events.on('minigame', (r) => {
+    if (!r) later.splice(0).forEach(tell);
+    else if (r.phase === 'play') later.length = 0;
   });
   game.events.on('frame', () => {
     if (hintGone) return;

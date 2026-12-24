@@ -312,6 +312,8 @@ export interface MiniGame {
   camera?: { promise: string; byHand: string };
   /** played on a page of its own, a file of `src/pages`: the challenge post opens it, and the page reports the score */
   page?: string;
+  /** what the button beside it says; "Play" and the title if left out */
+  prompt?: string;
   /** length of a game in seconds, or null for a game with a set number of rounds and no clock */
   seconds: number | null;
   /** the number of rounds, in a game with no clock */

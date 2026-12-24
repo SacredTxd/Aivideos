@@ -46,7 +46,7 @@ export function glassMaterial(): THREE.MeshStandardMaterial {
     s.fragmentShader = s.fragmentShader.replace(
       '#include <normal_fragment_begin>',
       `#include <normal_fragment_begin>
-      float edgeG = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.7);
+      float edgeG = pow(abs(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)))), 1.7);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.12, 0.18), min(1.0, edgeG * 1.3));
       diffuseColor.a = min(0.92, diffuseColor.a + edgeG * 0.7);`,
     );

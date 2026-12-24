@@ -63,7 +63,7 @@ const FRAGMENT = `
       float m = texture2D(noise, vec2(vUv.x * 0.9 + vSeed * 1.7, up * 0.8 - t * 1.9)).r;
       // the flame leans about more the higher it is, and narrows to a ragged tip
       float x = (vUv.x - 0.5) * 2.0 + (n - 0.5) * 1.5 * up;
-      float wide = mix(0.78, 0.04, pow(up, 0.75)) * smoothstep(-0.05, 0.16, up);
+      float wide = mix(0.78, 0.04, pow(abs(up), 0.75)) * smoothstep(-0.05, 0.16, up);
       float body = wide - abs(x) + (m - 0.5) * 0.75 * (0.25 + up);
       float a = smoothstep(0.0, 0.34, body) * (1.0 - smoothstep(0.62, 0.98, up + (m - 0.5) * 0.5));
       float hot = smoothstep(0.1, 0.62, body) * (1.0 - up * 0.75);

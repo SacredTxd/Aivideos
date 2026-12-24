@@ -4,6 +4,7 @@ import type { Game } from '../app/game';
 import type { Input } from '../core/input';
 import { fill, h, icon } from './dom';
 import { play, type SoundName } from './sound';
+import { pressWithAnyFinger } from './touch';
 
 export type PanelId = 'start' | 'menu' | 'passport' | 'settings' | 'map' | 'designer' | 'help' | 'account' | 'boards' | 'teacher' | 'clock' | 'page';
 
@@ -74,6 +75,9 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
     if (pointed && !current && game.mode === 'explore' && root.contains(document.activeElement)) view()?.focus({ preventScroll: true });
   });
 
+  // someone who runs with one thumb can press a button with the other
+  pressWithAnyFinger();
+
   /** a panel that Esc does not close: the start screen, and a step that cannot be skipped */
   const stuck = (id: PanelId): boolean => !!panels.get(id)?.bare || !!panels.get(id)?.locked;
 
@@ -85,6 +89,7 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
     modal.hidden = true;
     fill(modal);
     root.classList.remove('vsc-paused');
+    game.covered = false;
     game.pause(false);
     (pointed || !lastFocus?.isConnected ? view() : lastFocus)?.focus({ preventScroll: true });
     listeners.forEach((fn) => fn(null));
@@ -101,6 +106,8 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
     } else lastFocus = document.activeElement as HTMLElement | null;
     current = id;
     game.pause(true);
+    // (the start screen and the character designer are looked through)
+    game.covered = !panel.bare && !panel.seeThrough;
     const body = h('div', { class: 'vsc-panel-body' });
     const frame = h(
       'section',

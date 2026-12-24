@@ -84,8 +84,8 @@ function chairGeometry(depth: number): THREE.BufferGeometry {
 function bagTexture(): THREE.CanvasTexture {
   const W = 512;
   const H = 256;
-  const r = rng(2504);
   return canvasTex(W, H, (c) => {
+    const r = rng(2504);
     c.fillStyle = '#d8ccad';
     c.fillRect(0, 0, W, H);
     for (let i = 0; i < 1500; i++) {

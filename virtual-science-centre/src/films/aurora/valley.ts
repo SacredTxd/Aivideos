@@ -249,7 +249,7 @@ export function makeValley(ctx: FilmCtx, mood: (t: number) => Mood): FilmSet & {
           float b = n3(vec3(q * 0.12 + 30.0, time * 0.3)) - 0.5;
           vec2 uv = vUv.xy / vUv.w + vec2(a * 0.012, (a * 0.03 + b * 0.05)) * min(1.0, 9.0 / d + 0.35);
           vec3 c = texture2D(tDiffuse, uv).rgb * 0.7 + texture2D(tDiffuse, uv + vec2(0.0, 0.012)).rgb * 0.3;
-          float f = 0.08 + 0.92 * pow(1.0 - up, 4.0);
+          float f = 0.08 + 0.92 * pow(abs(1.0 - up), 4.0);
           gl_FragColor = vec4(mix(deep, c * 0.8, f), 1.0);
         }`,
     },

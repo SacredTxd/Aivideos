@@ -10,9 +10,20 @@
 .hud-eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
 
 /* quest tracker */
-/* nothing in the tracker is pressed, so a finger dragging to look around goes straight through it */
+/* only the heading is pressed, to fold the list and to open it: a finger dragging to look around goes straight through the rest */
 .vsc-hud > .hud-quests { pointer-events: none; transition: opacity 0.2s ease; }
-.hud-quests { top: calc(var(--edge) + var(--safe-t)); left: calc(var(--edge) + var(--safe-l)); width: min(19rem, 46vw); padding: 0.65rem 0.9rem 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.hud-quests { --side: 0.9rem; top: calc(var(--edge) + var(--safe-t)); left: calc(var(--edge) + var(--safe-l)); width: min(19rem, 46vw); padding: 0 var(--side) 0.75rem; }
+.hud-quests-head { pointer-events: auto; display: flex; align-items: center; gap: 0.5rem; width: calc(100% + 2 * var(--side)); min-height: 2.9rem; margin-inline: calc(-1 * var(--side)); padding: 0 var(--side); border: 0; border-radius: inherit; background: none; color: var(--on-glass); cursor: pointer; }
+.hud-quests-head:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.hud-quests-head svg { margin-left: auto; transition: transform 0.2s; }
+.hud-quests-name { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.hud-quests-count { min-width: 1.4rem; padding: 0 0.4rem; border-radius: 1rem; background: rgba(255, 253, 246, 0.2); font-size: 0.85rem; line-height: 1.4rem; text-align: center; }
+.hud-quests-count[hidden], .hud-quest-list[hidden] { display: none; }
+.hud-quest-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.hud-quests.is-folded { width: max-content; padding-bottom: 0; }
+.hud-quests.is-folded .hud-quests-head svg { margin-left: 0.2rem; transform: rotate(180deg); }
+.hud-quests.is-fresh .hud-quests-name::after { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; margin-left: 0.4rem; border-radius: 50%; background: var(--gold); vertical-align: 0.05rem; }
+.hud-quest-more { padding-top: 0.55rem; border-top: 1px solid rgba(255, 253, 246, 0.2); font-size: 0.88rem; }
 .hud-quest { display: flex; flex-direction: column; gap: 0.1rem; }
 .hud-quest + .hud-quest { padding-top: 0.55rem; border-top: 1px solid rgba(255, 253, 246, 0.2); }
 .hud-quest-title { font-family: var(--display); font-weight: 800; font-size: 1.1rem; line-height: 1.15; }
@@ -89,13 +100,13 @@
 }
 /* phones held upright: the tracker sits under the top row, and steps back while a banner has the middle */
 @media (max-width: 560px) {
-  .hud-quests { top: calc(4.3rem + var(--safe-t)); width: min(15.5rem, 62vw); padding: 0.5rem 0.7rem 0.55rem; }
+  .hud-quests { --side: 0.7rem; top: calc(4.3rem + var(--safe-t)); width: min(15.5rem, 62vw); padding-bottom: 0.55rem; }
   .hud-quest-title { font-size: 0.98rem; }
-  .hud-quests .hud-eyebrow { display: none; }
   .hud-hint { font-size: 0.85rem; }
   .is-touch .hud-hint { flex-direction: column; align-items: center; max-width: calc(100% - 11rem); left: calc(50% - 1.2rem); }
   .is-touch .hud-hint > span { white-space: normal; text-align: center; }
   .vsc-hud.has-banner > .hud-quests { opacity: 0; }
+  .vsc-hud.has-banner .hud-quests-head { pointer-events: none; }
   .hud-banner { max-width: 100%; padding-inline: 1.2rem; }
   .hud-station { padding-inline: 1.6rem; }
   .hud-station-name { font-size: 1.15rem; }
@@ -118,13 +129,14 @@
 /* short screens (a phone on its side): one line per quest after the first, everything hugs the edges */
 @media (max-height: 480px) {
   .vsc-hud { --edge: 0.5rem; }
-  .hud-quests { width: min(17rem, 38vw); padding: 0.4rem 0.7rem 0.5rem; gap: 0.35rem; }
-  .hud-quests .hud-eyebrow { display: none; }
+  .hud-quests { --side: 0.7rem; width: min(17rem, 38vw); padding-bottom: 0.5rem; }
+  .hud-quest-list { gap: 0.35rem; }
   .hud-quest-title { font-size: 0.98rem; }
   .hud-quest-step { font-size: 0.85rem; }
   .hud-quest + .hud-quest { padding-top: 0.3rem; }
   .hud-quest + .hud-quest .hud-quest-step { display: none; }
   .vsc-hud.has-banner > .hud-quests { opacity: 0; }
+  .vsc-hud.has-banner .hud-quests-head { pointer-events: none; }
   .vsc-hud > .hud-action, .vsc-hud.is-touch > .hud-action { bottom: calc(0.8rem + var(--safe-b)); gap: 0.4rem; }
   .is-touch .hud-prompt { min-height: 3rem; }
   .hud-station { padding: 0.25rem 2.6rem 0.35rem; }
@@ -155,7 +167,7 @@
 /* a phone held upright: the tracker is under the top row too, so it leaves the gauge its corner */
 @media (max-width: 560px) {
   .hud-top > .hud-gauge { top: calc(100% + 0.6rem); max-width: 7.4rem; padding: 0.25rem 0.65rem 0.3rem; }
-  .vsc-hud.has-gauge > .hud-quests { width: min(15.5rem, 62vw, calc(100vw - 9.8rem - var(--safe-l) - var(--safe-r))); }
+  .vsc-hud.has-gauge > .hud-quests:not(.is-folded) { width: min(15.5rem, 62vw, calc(100vw - 9.8rem - var(--safe-l) - var(--safe-r))); }
 }
 /* a phone on its side: one line, so it stays clear of the middle of the picture */
 @media (max-height: 480px) {

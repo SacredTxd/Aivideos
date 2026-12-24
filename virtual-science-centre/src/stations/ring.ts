@@ -136,7 +136,7 @@ export class StationRings {
     }
     const n = places.length;
     this.glow = new Part('station-glow', new THREE.CircleGeometry(0.9, 48).rotateX(-Math.PI / 2), light('varying vec2 vUv;', 'vUv = uv;', 'float r = length(vUv - 0.5) * 2.0; float a = smoothstep(1.0, 0.55, r) * smoothstep(0.2, 0.7, r) * 0.16;', THREE.FrontSide), n, 2);
-    this.beam = new Part('station-beam', new THREE.CylinderGeometry(0.62, 0.72, 7, 40, 1, true).translate(0, 3.5, 0), light('varying float vH;', 'vH = position.y / 7.0;', 'float a = pow(1.0 - vH, 2.2) * 0.07;', THREE.DoubleSide), n, 2);
+    this.beam = new Part('station-beam', new THREE.CylinderGeometry(0.62, 0.72, 7, 40, 1, true).translate(0, 3.5, 0), light('varying float vH;', 'vH = position.y / 7.0;', 'float a = pow(abs(1.0 - vH), 2.2) * 0.07;', THREE.DoubleSide), n, 2);
     this.ring = new Part('station-ring', new THREE.RingGeometry(0.63, 0.75, 72).rotateX(-Math.PI / 2), flat(), n, 3);
     this.tick = new Part('station-tick', tickShape(), flat(), n, 3);
     this.object.add(this.glow.mesh, this.ring.mesh, this.tick.mesh, this.beam.mesh);

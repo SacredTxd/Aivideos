@@ -4,7 +4,9 @@ import * as THREE from 'three';
 import { Emitter } from '../core/events';
 import type { Input } from '../core/input';
 import { clamp, damp, lerpAngle } from '../core/math';
+import { PICTURES, tendPainted } from '../core/painted';
 import { QUALITY } from '../core/quality';
+import { Sharpness } from '../core/sharpness';
 import type { Engine, FrameInfo } from '../core/renderer';
 import type { CameraShot, Ctx, Errand, HallId, Host, Interactable, NpcSpot, Quality, QualityName, World } from '../core/types';
 import type { MeshBVH } from 'three-mesh-bvh';
@@ -16,7 +18,7 @@ import { openSound, Projector } from '../films/projector';
 import type { FilmId, FilmView } from '../films/types';
 import { completeStation, recordScore, report, talk, type Reward } from '../game/rules';
 import { MINI_SIMS } from '../minigames';
-import type { MiniGameSim, MiniMode } from '../minigames/types';
+import type { MiniGameSim, MiniMode, Points } from '../minigames/types';
 import { voice } from '../ui/sound';
 import { shutOff } from '../world/sight';
 import type { Avatar, AvatarModule, Look, NpcLook } from '../player/avatarTypes';
@@ -67,6 +69,8 @@ export interface MiniRun {
   before: number;
   /** what the score earned; filled in at the result */
   rewards: Reward[];
+  /** what the points were for, in a game that says so; filled in at the result */
+  points?: Points[];
   /** how it is played, in a game that can use the camera */
   how?: MiniMode;
 }
@@ -109,6 +113,8 @@ export interface Arrival {
 export interface PerfInfo extends FrameInfo {
   fps: number;
   quality: QualityName;
+  /** pixels drawn for each CSS pixel */
+  sharpness: number;
 }
 
 /** A place in the world that the interface can hang a name tag on. */
@@ -173,6 +179,8 @@ export interface GameDeps {
   ctx: Ctx;
   /** the time on the clock to start at, in minutes since midnight (tests and screenshots) */
   startAt?: number;
+  /** draw as finely as a preset begins with, whatever the frame rate (tests and screenshots) */
+  steady?: boolean;
 }
 
 interface Npc {
@@ -236,6 +244,7 @@ export class Game {
   /** the view the student chose last */
   private filmView: FilmView = 'dome';
   quality: Quality;
+  private readonly sharpness: Sharpness;
   /** seconds of game time since the start */
   time = 0;
   /** places the interface can label: characters, found herbs, gateways and stations */
@@ -249,6 +258,7 @@ export class Game {
   private viewMatrix = new THREE.Matrix4();
   private npcSphere = new THREE.Sphere(new THREE.Vector3(), 3);
   private rings: StationRings;
+  private ringed: { id: string; position: readonly [number, number, number]; hall: HallId }[];
   private interactables: Interactable[] = [];
   private nearest: Interactable | null = null;
   private visited = new Set<string>();
@@ -266,7 +276,7 @@ export class Game {
   private settle: { t: number; at: THREE.Vector3; face: THREE.Vector3; done: boolean } | null = null;
   private shotAspect = 0;
   /** sideways and upward slide of the picture, in CSS pixels: where it is and where it is heading */
-  private shift = { x: 0, y: 0, tx: 0, ty: 0, zoom: 1, tzoom: 1 };
+  private shift = { x: 0, y: 0, tx: 0, ty: 0, zoom: 1, tzoom: 1, moved: false };
   /** who the player is turning to face during a chat */
   private chatWith: Npc | null = null;
   /** a hall is holding the student still for a ride */
@@ -284,6 +294,7 @@ export class Game {
   constructor(private d: GameDeps) {
     const { hall, store, avatars } = d;
     this.quality = d.ctx.quality;
+    this.sharpness = new Sharpness(d.steady);
     this.clock = new Clock(d.startAt);
     hall.setTime?.(this.clock.minutes);
     this.player = new Player(hall.collision, this.camera);
@@ -315,8 +326,15 @@ export class Game {
     // a film waits for a student who has turned to another page
     document.addEventListener('visibilitychange', () => document.hidden && this.pauseFilm(true));
 
-    // station rings
-    this.rings = new StationRings(this.stations);
+    // the rings of the stations, and of the mini-games whose stand has one
+    this.ringed = [
+      ...this.stations.map((s) => ({ id: s.id, position: s.position, hall: s.hall })),
+      ...hall.minigames.flatMap((m) => {
+        const hallOf = d.stations.find((s) => s.id === MINIGAMES.find((g) => g.id === m.id)?.requires)?.hall;
+        return m.ring && hallOf ? [{ id: `game:${m.id}`, position: m.ring, hall: hallOf }] : [];
+      }),
+    ];
+    this.rings = new StationRings(this.ringed);
     hall.dynamic.add(this.rings.object);
     for (const s of this.stations) {
       this.rings.get(s.id)?.setComplete(!!store.data.stamps[s.id]);
@@ -357,7 +375,7 @@ export class Game {
     for (const m of hall.minigames) {
       const def = MINIGAMES.find((g) => g.id === m.id);
       if (!def || !(MINI_SIMS[m.id] || def.page)) continue;
-      this.interactables.push({ id: `game:${m.id}`, kind: 'game', position: m.position, radius: 2, prompt: `Play ${def.title}`, onInteract: () => this.beginMini(m.id) });
+      this.interactables.push({ id: `game:${m.id}`, kind: 'game', position: m.ring ? new THREE.Vector3(...m.ring) : m.position, radius: 2, prompt: def.prompt ?? `Play ${def.title}`, onInteract: () => this.beginMini(m.id) });
       this.anchors.push({ id: `game:${m.id}`, kind: 'game', title: def.title, sub: '', position: m.position.clone().setY(2.3), range: 11, visible: () => true });
     }
     if (hall.leaderboard) {
@@ -496,6 +514,7 @@ export class Game {
     for (const def of MINIGAMES) {
       const tag = this.anchors.find((a) => a.id === `game:${def.id}`);
       if (tag) tag.sub = def.open || this.d.store.data.stamps[def.requires] ? 'Mini-game' : 'Stamp the station to play';
+      this.rings.get(`game:${def.id}`)?.setComplete(!!this.d.store.data.scores[def.id]);
     }
   }
 
@@ -588,17 +607,20 @@ export class Game {
   /**
    * Slide the whole picture left by x and up by y CSS pixels, so the thing the camera looks at sits in the
    * middle of the screen area that panels leave free. (0, 0) puts it back. A zoom under 1 shows more round it,
-   * where that area is narrow.
+   * where that area is narrow; one over 1 looks closer. It glides there, or is there at once (`now`) under a moving finger.
    */
-  setViewShift(x: number, y: number, zoom = 1): void {
-    this.shift.tzoom = zoom;
-    this.shift.tx = Math.round(x);
-    this.shift.ty = Math.round(y);
+  setViewShift(x: number, y: number, zoom = 1, now = false): void {
+    const sh = this.shift;
+    sh.tzoom = zoom;
+    sh.tx = Math.round(x);
+    sh.ty = Math.round(y);
+    if (now) Object.assign(sh, { x: sh.tx, y: sh.ty, zoom, moved: true });
   }
 
   /** true once the picture has finished sliding */
   get viewSettled(): boolean {
-    return this.shift.x === this.shift.tx && this.shift.y === this.shift.ty && this.shift.zoom === this.shift.tzoom;
+    const sh = this.shift;
+    return !sh.moved && sh.x === sh.tx && sh.y === sh.ty && sh.zoom === sh.tzoom;
   }
 
   private slideView(frameSeconds: number): void {
@@ -611,6 +633,7 @@ export class Game {
     if (Math.abs(sh.ty - sh.y) < 0.5) sh.y = sh.ty;
     sh.zoom += (sh.tzoom - sh.zoom) * k;
     if (Math.abs(sh.tzoom - sh.zoom) < 0.002) sh.zoom = sh.tzoom;
+    sh.moved = false;
     this.camera.zoom = sh.zoom;
     const w = this.d.canvas.clientWidth;
     const h = this.d.canvas.clientHeight;
@@ -644,6 +667,9 @@ export class Game {
     else if (this.mode === 'film') this.leaveFilm();
     else this.setMode(this.mode === 'menu' ? 'explore' : 'menu');
   }
+
+  /** a panel or a page lies over the picture and hides it: it is then hardly drawn, and the device has its strength for the page (see main.ts) */
+  covered = false;
 
   /** For panels that are not the menu (passport, character designer): pause and resume exploring. */
   pause(on: boolean): void {
@@ -933,12 +959,14 @@ export class Game {
     this.events.emit('minigame', this.mini);
   }
 
-  /** Take the student straight to a challenge post and open its start card, wherever they are. */
-  returnToMini(id: string): void {
+  /** Take the student straight to a challenge post and open its start card, or its page at one of its parts, wherever they are. */
+  returnToMini(id: string, part?: string): void {
     const spot = this.d.hall.minigames.find((m) => m.id === id);
     if (!spot || this.mode !== 'explore') return;
     this.player.teleport(spot.position.x + 1.1, spot.position.z + 0.6, 0);
-    this.beginMini(id);
+    const page = MINIGAMES.find((g) => g.id === id)?.page;
+    if (page && part) this.events.emit('use', `${page}#${part}`);
+    else this.beginMini(id);
   }
 
   /** From the start card: the clock starts. */
@@ -974,6 +1002,7 @@ export class Game {
     const rewards = recordScore(store.data, id, score);
     if (score > 0) rewards.push(...report(store.data, { kind: 'visit', id: `mini-${id}` }));
     this.give(rewards);
+    this.refreshGames();
     return { best: store.data.scores[id] ?? 0, rewards };
   }
   /** Something done on a page that a quest may be waiting for (see Host.did). */
@@ -985,6 +1014,7 @@ export class Game {
     const m = this.mini;
     if (!m) return;
     const score = m.sim.score;
+    const points = m.sim.breakdown?.();
     m.sim.stop();
     const rewards = recordScore(this.d.store.data, m.game.id, score);
     if (score > 0) this.give(report(this.d.store.data, { kind: 'visit', id: `mini-${m.game.id}` }));
@@ -994,7 +1024,7 @@ export class Game {
       this.player.walkTo(null);
       this.d.input.enabled = this.d.input.walks = false;
     }
-    this.mini = { ...m, phase: 'result', score, rewards };
+    this.mini = { ...m, phase: 'result', score, rewards, points };
     this.events.emit('save', this.d.store.data);
     this.events.emit('minigame', this.mini);
   }
@@ -1272,7 +1302,7 @@ export class Game {
     if ((this.mode === 'explore' || this.onFoot) && !this.dark && !this.player.kinematic && frame.tap) {
       const r = this.d.canvas.getBoundingClientRect();
       const p = this.player.groundAt(((frame.tap.x - r.left) / r.width) * 2 - 1, -((frame.tap.y - r.top) / r.height) * 2 + 1);
-      if (p) this.player.walkTo(p);
+      if (p) this.player.walkTo(p, frame.tap.touch);
     }
     if (this.settle) this.settleIn(dt);
     if (this.chatWith) {
@@ -1444,7 +1474,7 @@ export class Game {
     const alone = me || (this.mini?.phase === 'play' && this.mini.sim.foot?.carried);
     const eye = this.camera.position;
     this.rings.update(this.time, this.reducedMotion, (i) => {
-      const s = this.stations[i];
+      const s = this.ringed[i];
       const [x, , z] = s.position;
       return { distance: alone || !this.shown(s.hall) ? Infinity : Math.hypot(x - pos.x, z - pos.z), eye: Math.hypot(x - eye.x, z - eye.z) };
     });
@@ -1484,8 +1514,9 @@ export class Game {
 
   /** Draw the current state. frameSeconds is the real time since the last draw, for the fps readout. */
   render(frameSeconds: number): void {
-    const { engine, hall } = this.d;
-    engine.resize(this.quality, this.camera);
+    const { engine, hall, canvas } = this.d;
+    const fine = this.sharpness.ratio(this.quality.name, window.devicePixelRatio || 1, canvas.clientWidth * canvas.clientHeight, this.mode === 'station');
+    engine.resize(this.quality, this.camera, fine);
     this.slideView(frameSeconds);
     const show = this.projector;
     if (show && this.film) {
@@ -1496,10 +1527,12 @@ export class Game {
       engine.renderer.toneMappingExposure = hall.exposure;
       engine.render(hall.scene, this.camera, this.quality.bloom ? hall.bloom : null);
     }
+    tendPainted(this.player.position, engine.renderer, PICTURES[this.quality.name], frameSeconds);
+    this.sharpness.sample(frameSeconds);
     this.fpsAcc += frameSeconds;
     this.fpsN += 1;
     if (this.fpsAcc >= 0.5) {
-      this.events.emit('perf', { ...engine.info(), fps: Math.round(this.fpsN / this.fpsAcc), quality: this.quality.name });
+      this.events.emit('perf', { ...engine.info(), fps: Math.round(this.fpsN / this.fpsAcc), quality: this.quality.name, sharpness: fine });
       this.fpsAcc = 0;
       this.fpsN = 0;
     }

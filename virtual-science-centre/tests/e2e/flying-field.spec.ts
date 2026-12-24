@@ -85,8 +85,8 @@ test('the skydive: opened in time it lands at 5 m/s, opened too late it is game 
   // the look back: the marker goes along the graph with the keys, and the words follow it
   await expect(page.locator('[data-test=fly-back]')).toBeVisible();
   await expect(page.locator('[data-test=fly-marker]')).toBeFocused();
-  await expect(page.locator('[data-test=fly-back]')).toContainText('Landed at 5.0');
-  await page.locator('[data-part=C]').click();
+  await page.locator('[data-test=fly-after]').click();
+  await page.locator('[data-test=fly-after]').click();
   await step(page, 0.1);
   await expect(page.locator('[data-test=fly-words]')).toContainText('The resultant force is zero');
   await page.locator('[data-test=fly-marker]').press('Home');
@@ -99,7 +99,13 @@ test('the skydive: opened in time it lands at 5 m/s, opened too late it is game 
   await page.keyboard.press('Enter');
   await step(page, 0.5);
   await expect(page.locator('[data-test=mini-result]')).toBeVisible();
-  expect((await save(page) as any).scores.skydive).toBeGreaterThan(700);
+  const total = (await save(page) as any).scores.skydive;
+  expect(total).toBeGreaterThan(700);
+  // the card says what the points were for, and they add up
+  const bill = page.locator('[data-test=mini-points] li');
+  await expect(bill).toHaveCount(4);
+  await expect(bill.nth(2)).toHaveText('Landed at 5.0\u00a0m/s200');
+  expect((await bill.locator('b').allTextContents()).reduce((sum, x) => sum + Number(x), 0)).toBe(total);
 
   // again, and this time too late
   await page.locator('[data-test=mini-again]').click();

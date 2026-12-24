@@ -52,7 +52,7 @@ async function hold(page: Page, m: Omit<Made, 'light'>): Promise<void> {
 }
 const tracks = (page: Page): Promise<string[]> => page.evaluate(() => (window as any).__streams.flatMap((s: MediaStream) => s.getTracks().map((t) => t.readyState)));
 const tab = (page: Page, name: string) => page.locator('.tc-tabs button', { hasText: name }).click();
-/** Walk up to the post on the porch and open the tongue reader. */
+/** Walk up to the stand on the porch and open tongue diagnosis. */
 async function openReader(page: Page): Promise<void> {
   await place(page, -22.9, 32.1, -Math.PI / 2);
   await expect(page.locator('[data-test=prompt]')).toBeVisible();
@@ -164,6 +164,34 @@ test('a camera that is refused leaves the notice, with the way back to the game'
   await expect(page.locator('.tc-note.is-warn')).toContainText('The camera was not allowed, and that is fine.');
   await tab(page, 'Learn');
   await expect(page.locator('.tc-kept')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('a page that is loaded again when the camera is allowed comes straight back to the mirror', async ({ page }) => {
+  await madeUpCamera(page);
+  // the first request is turned down, as on a host that then loads the page again; from then on the camera works
+  await page.addInitScript(() => ((window as any).__refuse = window.name !== 'allowed'));
+  const errors = await open(page);
+  await openReader(page);
+  await tab(page, 'Mirror');
+  await page.locator('.tc-main .vsc-btn.is-primary').click();
+  await expect(page.locator('.tc-note.is-warn')).toContainText('not allowed');
+  await page.evaluate(() => (window.name = 'allowed'));
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  await step(page, 0.4);
+  await expect(page.locator('.tc-main')).toContainText('The page was loaded again to let the camera in.');
+  await hold(page, { body: 'red', coat: 'yellow' });
+  await takeLook(page);
+  expect(await names(page)).toContain(NAMES.red.name);
+  // left by their own choice: next time the game opens as it always does
+  await page.keyboard.press('Escape');
+  await step(page, 0.4);
+  expect(await mode(page)).toBe('explore');
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.dataset.ready === '1');
+  await step(page, 0.4);
+  expect(await mode(page)).toBe('explore');
   expect(errors).toEqual([]);
 });
 

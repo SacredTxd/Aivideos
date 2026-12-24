@@ -11,6 +11,7 @@ const PANELS: PanelId[] = ['boards', 'designer', 'map', 'clock', 'passport'];
 
 export function register(shell: UiShell, { game, store }: UiDeps): void {
   let page: Page | null = null;
+  let part: string | null = null;
   shell.register('page', {
     get title() {
       return page?.title ?? '';
@@ -25,6 +26,7 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
       page?.render(body, {
         close: () => shell.close(),
         open: show,
+        part,
         sound: (name) => shell.sound(name),
         voice,
         note: (title, text) => shell.toast({ tone: 'note', title, text }),
@@ -43,11 +45,13 @@ export function register(shell: UiShell, { game, store }: UiDeps): void {
 
   function show(what: string): void {
     if ((PANELS as string[]).includes(what)) return shell.open(what as PanelId);
-    const next = PAGES.get(what);
+    const [name, at = null] = what.split('#');
+    const next = PAGES.get(name);
     if (!next) return console.warn(`There is no page called ${what}`);
     // one page may lead to another: the first has to close before the panel can open again
     if (shell.current === 'page') shell.close();
     page = next;
+    part = at;
     shell.open('page');
   }
 

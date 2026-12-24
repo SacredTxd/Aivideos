@@ -3,6 +3,7 @@
 // green points round the rim. Each is one unit across the bell.
 import * as THREE from 'three';
 import { rng } from '../../core/math';
+import { paintedTexture } from '../../core/painted';
 import { merged } from './shape';
 import { SWIM, WATER_TIME } from './water';
 
@@ -10,12 +11,7 @@ const TAU = Math.PI * 2;
 
 /** a bell seen from above on the left half of the picture; the fringe, hanging down, on the right half */
 function picture(draw: (c: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 512;
-  const c = canvas.getContext('2d')!;
-  draw(c);
-  const t = new THREE.CanvasTexture(canvas);
+  const t = paintedTexture('jelly', 1024, 512, draw);
   t.colorSpace = THREE.NoColorSpace;
   t.anisotropy = 4;
   return t;
@@ -222,7 +218,7 @@ export function jellyMaterial(map: THREE.Texture, lamp: { value: THREE.Color }, 
       void main() {
         vec3 t = texture2D(uMap, vUv).rgb;
         vec3 v = normalize(cameraPosition - vAt);
-        float rim = pow(1.0 - abs(dot(normalize(vNor), v)), 2.0);
+        float rim = pow(abs(1.0 - abs(dot(normalize(vNor), v))), 2.0);
         float isBell = step(vUv.x, 0.5);
         vec3 c = uLamp * (t.r * 0.75 + isBell * rim * 0.4) + uOwn * max(t.g - t.r * step(0.001, uOwn.g), 0.0) * 2.2;
         gl_FragColor = vec4(c * vBright, 1.0);

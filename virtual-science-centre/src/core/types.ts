@@ -7,8 +7,6 @@ export type QualityName = 'low' | 'medium' | 'high';
 
 export interface Quality {
   name: QualityName;
-  /** cap on the device pixel ratio */
-  pixelRatio: number;
   /** MSAA samples on the HDR render target */
   msaa: number;
   bloom: boolean;
@@ -280,6 +278,8 @@ export interface Host {
     speedScale: number;
     /** keeps the camera out of something that is not in the collision mesh, or null */
     cameraLimit?: CameraLimit | null;
+    /** while a place wants something high up to be seen: how steeply the view looks down (0 is level), from where the camera is; or null */
+    tilt?: number | null;
     /** the camera behind the student: its bearing from them (0 = south of them), how high it looks down from, and how far off it is */
     camYaw: number;
     camPitch: number;
@@ -369,6 +369,13 @@ export interface FindSpot {
   position: THREE.Vector3;
 }
 
+/** Where a mini-game starts. `ring`: the middle of a glowing ring on the floor, for a stand that is to be found as easily as a station. */
+export interface MiniSpot {
+  id: string;
+  position: THREE.Vector3;
+  ring?: [number, number, number];
+}
+
 /** A hall joined to the campus. The student walks in: there is no door to load behind. */
 export interface Zone {
   id: ZoneId;
@@ -420,7 +427,7 @@ export interface Zone {
   /** lamp-posts on the part's open ground, each where its light hangs: at night the three nearest the student light the ground */
   posts?: THREE.Vector3[];
   /** the challenge post of each mini-game played in this part; ids match MINIGAMES */
-  minigames?: { id: string; position: THREE.Vector3 }[];
+  minigames?: MiniSpot[];
   /** things to use that are not stations: a lift, a hatch, a launch lever */
   interactables?: Interactable[];
   /** light and air while the student is inside; anything left out stays as it is outdoors */
@@ -488,7 +495,7 @@ export interface World {
   /** where to put characters, rings and markers that belong to one part of the museum: hidden with that part */
   layer(hall: HallId): THREE.Object3D;
   /** where the player stands to start each mini-game (the world draws a challenge post there); ids match MINIGAMES */
-  minigames: { id: string; position: THREE.Vector3 }[];
+  minigames: MiniSpot[];
   /** the class leaderboard screen on the centre square, or null if this world has none */
   leaderboard: THREE.Vector3 | null;
   /** a figure the hall the student is in wants on screen, or null */

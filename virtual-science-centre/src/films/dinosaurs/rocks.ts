@@ -231,7 +231,7 @@ export function makeGrains(_ctx: FilmCtx, at: { from: number; quartz: number; to
   const glass = new THREE.ShaderMaterial({
     vertexShader: V,
     fragmentShader: `varying vec3 vN; varying vec3 vE; varying vec3 vP; ${NOISE} ${lit}
-      void main(){ vec3 n = normalize(vN), e = normalize(vE); float f = 0.05 + 0.95 * pow(1.0 - max(0.0, dot(n, e)), 4.0); vec3 t = refract(-e, n, 0.66); float sw = fbm(vP * 1.7 + vec3(0.0, fbm(vP * 2.3) * 2.0, 0.0));
+      void main(){ vec3 n = normalize(vN), e = normalize(vE); float f = 0.05 + 0.95 * pow(abs(1.0 - max(0.0, dot(n, e))), 4.0); vec3 t = refract(-e, n, 0.66); float sw = fbm(vP * 1.7 + vec3(0.0, fbm(vP * 2.3) * 2.0, 0.0));
         // dark glass, with streaks and small bubbles in it
         vec3 body = mix(vec3(0.02, 0.03, 0.018), vec3(0.3, 0.24, 0.09), smoothstep(0.35, 0.75, sw)) * (0.25 + 1.6 * pow(max(0.0, -t.z), 1.5) * max(0.0, dot(n, e))); float bub = smoothstep(0.76, 0.82, n3(vP * 5.0)); body += bub * 0.12;
         vec3 c = body + room(reflect(-e, n)) * f * 1.25; gl_FragColor = vec4(c, 1.0); }`,
@@ -273,7 +273,7 @@ export function makeGrains(_ctx: FilmCtx, at: { from: number; quartz: number; to
       vertexShader: V,
       fragmentShader: `uniform float marks; varying vec3 vN; varying vec3 vE; varying vec3 vP; ${NOISE} ${lit}
         float set_(vec3 n, float k){ float x = dot(vP, normalize(n)) * k + (n3(vP * 1.4) - 0.5) * 0.35; float w = fwidth(x); float a = abs(fract(x) - 0.5); return (1.0 - smoothstep(0.02, 0.02 + w * 1.5, a)) * smoothstep(0.25, 0.7, n3(vP * 1.8 + n * 5.0)); }
-        void main(){ vec3 n = normalize(vN), e = normalize(vE); float f = 0.05 + 0.95 * pow(1.0 - max(0.0, dot(n, e)), 4.0); vec3 t = refract(-e, n, 0.7);
+        void main(){ vec3 n = normalize(vN), e = normalize(vE); float f = 0.05 + 0.95 * pow(abs(1.0 - max(0.0, dot(n, e))), 4.0); vec3 t = refract(-e, n, 0.7);
           vec3 c = vec3(0.13, 0.14, 0.155) + room(t) * 0.5 + vec3(0.12, 0.13, 0.15) * fbm(vP * 2.2) + room(reflect(-e, n)) * (f + 0.06);
           float l = max(set_(vec3(0.9, 0.42, 0.25), 7.5), set_(vec3(-0.35, 0.9, 0.3), 6.5)); c = mix(c, vec3(0.95, 0.9, 0.82), l * marks * 0.7); gl_FragColor = vec4(c, 1.0); }`,
     }),

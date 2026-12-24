@@ -338,7 +338,7 @@ export const minigames: MiniGame[] = [
     seconds: null,
     rounds: 3,
     round: 'Stage',
-    length: '3 stages, about 2½ minutes',
+    length: '3 stages, about 2 minutes',
     ending: 'the meal has gone on into the large intestine',
     how: { touch: 'Tap a food or a lane to spray there. Tap a tank to load it, or use the buttons.', keys: 'Click a food or a lane to spray there. Or choose a lane with the arrow keys, a tank with 1 to 5, and press Space.' },
     noScore: 'Digest a food to score.',

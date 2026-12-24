@@ -256,14 +256,16 @@ export function buildShell(k: Batches, x: Extras, colliders: THREE.BufferGeometr
   line(place(new THREE.PlaneGeometry(I.maxX - I.minX, I.ceiling - LOW), MID, (I.ceiling + LOW) / 2, I.minZ + 0.012), PLASTER);
   k.paint.box(I.maxX - I.minX, 0.09, 0.3, MID, LOW + 0.03, I.minZ + 0.15, PLASTER);
   k.lamp.box(I.maxX - I.minX - 0.2, 0.025, 0.05, MID, LOW - 0.03, I.minZ + 0.24, 0xfff3d8);
-  // the two end walls: deep blue below, plaster above
+  // the two end walls: deep blue below, plaster above. The west one is blue to the ceiling, for the lit sign to stand out on
   for (const s of [-1, 1]) {
     const wx = s < 0 ? I.minX + 0.012 : I.maxX - 0.012;
     const ry = (-s * Math.PI) / 2;
     line(place(new THREE.PlaneGeometry(F0 - I.minZ, LOW), wx, LOW / 2, (I.minZ + F0) / 2, 0, ry, 0), NAVY);
-    line(place(new THREE.PlaneGeometry(F0 - I.minZ, I.ceiling - LOW), wx, (I.ceiling + LOW) / 2, (I.minZ + F0) / 2, 0, ry, 0), PLASTER);
-    k.paint.box(0.3, 0.09, F0 - I.minZ, wx - s * 0.14, LOW + 0.03, (I.minZ + F0) / 2, PLASTER);
-    k.lamp.box(0.05, 0.025, F0 - I.minZ - 0.4, wx - s * 0.23, LOW - 0.03, (I.minZ + F0) / 2, 0xfff3d8);
+    line(place(new THREE.PlaneGeometry(F0 - I.minZ, I.ceiling - LOW), wx, (I.ceiling + LOW) / 2, (I.minZ + F0) / 2, 0, ry, 0), s < 0 ? NAVY : PLASTER);
+    if (s > 0) {
+      k.paint.box(0.3, 0.09, F0 - I.minZ, wx - s * 0.14, LOW + 0.03, (I.minZ + F0) / 2, PLASTER);
+      k.lamp.box(0.05, 0.025, F0 - I.minZ - 0.4, wx - s * 0.23, LOW - 0.03, (I.minZ + F0) / 2, 0xfff3d8);
+    }
     // the back of the stone at the ends of the front, and of the window beside it
     const [a, b] = s < 0 ? [I.minX, GLASS.from - 2.1] : [GLASS.to + 2.1, I.maxX];
     line(place(new THREE.PlaneGeometry(b - a, I.ceiling), (a + b) / 2, I.ceiling / 2, I.maxZ - 0.012, 0, Math.PI, 0), PLASTER);

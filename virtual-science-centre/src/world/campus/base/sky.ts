@@ -63,9 +63,9 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
       void main(){
         vec3 d = normalize(vDir);
         float h = max(d.y, 0.0);
-        vec3 c = mix(vec3(0.55, 0.74, 0.98), vec3(0.12, 0.32, 0.82), pow(h, 0.42));
+        vec3 c = mix(vec3(0.55, 0.74, 0.98), vec3(0.12, 0.32, 0.82), pow(abs(h), 0.42));
         float s = max(dot(d, sunDir), 0.0);
-        c += vec3(1.0, 0.86, 0.62) * pow(s, 7.0) * 0.16;
+        c += vec3(1.0, 0.86, 0.62) * pow(abs(s), 7.0) * 0.16;
         // soft cumulus, lit on the sunward side
         vec2 uv = d.xz / (d.y + 0.14) * 0.085 + vec2(time * 0.0012, time * 0.0005);
         float n = cloud(uv);
@@ -74,7 +74,7 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
         c = mix(c, mix(vec3(0.58, 0.65, 0.78), vec3(1.04, 1.02, 0.98), lit), dens * 0.92);
         // haze low down, the sun and its glow
         c = mix(c, vec3(0.76, 0.85, 0.96), exp(-h * 10.0) * 0.72);
-        c += vec3(1.0, 0.93, 0.78) * (pow(s, 70.0) * 0.35 + pow(s, 1600.0) * 22.0) * (1.0 - dens * 0.7);
+        c += vec3(1.0, 0.93, 0.78) * (pow(abs(s), 70.0) * 0.35 + pow(abs(s), 1600.0) * 22.0) * (1.0 - dens * 0.7);
         c = mix(c, vec3(0.6, 0.68, 0.72), smoothstep(0.0, -0.06, d.y));
         if (dusk > 0.0) {
           // sunset: the sky deepens, and the low sky glows on the side where the Sun is
@@ -82,11 +82,11 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
           vec3 glow = mix(vec3(0.62, 0.46, 0.58), vec3(1.25, 0.52, 0.2), side);
           vec3 low = mix(vec3(0.16, 0.24, 0.5), glow, exp(-h * mix(5.0, 2.6, side)));
           low = mix(low, mix(vec3(0.42, 0.33, 0.45), vec3(1.3, 0.62, 0.42), side * lit), dens * 0.7);
-          low += vec3(1.0, 0.7, 0.4) * (pow(s, 70.0) * 0.35 + pow(s, 1600.0) * 14.0) * (1.0 - dens * 0.6);
+          low += vec3(1.0, 0.7, 0.4) * (pow(abs(s), 70.0) * 0.35 + pow(abs(s), 1600.0) * 14.0) * (1.0 - dens * 0.6);
           c = mix(c, low, dusk * 0.92);
         }
         if (night > 0.0) {
-          vec3 dark = mix(vec3(0.030, 0.048, 0.105), vec3(0.006, 0.011, 0.036), pow(h, 0.5));
+          vec3 dark = mix(vec3(0.030, 0.048, 0.105), vec3(0.006, 0.011, 0.036), pow(abs(h), 0.5));
           float m = dot(d, moonDir);
           dark += vec3(0.5, 0.62, 0.9) * (pow(max(m, 0.0), 24.0) * 0.05 + pow(max(m, 0.0), 260.0) * 0.12);
           float veil = dens * 0.55;

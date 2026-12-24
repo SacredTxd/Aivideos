@@ -38,6 +38,8 @@ export interface View {
   now?: string;
   /** a moment picked out by a line across all panes */
   cursor?: number;
+  /** only the lines and their names: the values of the moment stand in a list beside the graph */
+  plain?: boolean;
 }
 
 const INK = '#14213a';
@@ -71,6 +73,14 @@ const tick = (v: number): string => {
   const n = Math.round(Math.abs(v) * 100) / 100;
   return `${v < -1e-9 ? '−' : ''}${n >= 10000 ? `${Math.floor(n / 1000)}\u00a0${String(n % 1000).padStart(3, '0')}` : n}`;
 };
+
+/** The places in a row moved apart until each is at least `gap` from the next, all of them between two ends, as near to where they were as that allows. */
+export function apart(places: number[], gap: number, from: number, to: number): number[] {
+  const out = [...places];
+  for (let i = 0; i < out.length; i++) out[i] = Math.max(out[i], i ? out[i - 1] + gap : from);
+  for (let i = out.length - 1; i >= 0; i--) out[i] = Math.min(out[i], i < out.length - 1 ? out[i + 1] - gap : to);
+  return out;
+}
 
 export class Chart<M extends { t: number }> {
   readonly el = document.createElement('canvas');
@@ -112,17 +122,28 @@ export class Chart<M extends { t: number }> {
     this.left = Math.ceil(c.measureText('−50\u00a0000').width * (this.wide(samples) ? 1 : 0.68)) + 8;
     this.right = 8;
     const [x0, x1] = [this.left, W - this.right];
-    const foot = px * 2.5;
-    const bandHead = view.bands ? px * 1.45 : 0;
+    const X = (t: number): number => x0 + ((t - view.from) / (view.to - view.from)) * (x1 - x0);
+    // the numbers under the time axis, clear of the marker's knob, and the axis label: on one line where there is room for both
+    const under = view.cursor === undefined ? 4 : px * 0.85;
+    const step = stepFor(view.to - view.from, Math.max(2, Math.floor((x1 - x0) / (px * 4.2))));
+    const times: number[] = [];
+    for (let t = Math.ceil(view.from / step) * step; t <= view.to + 1e-6; t += step) times.push(Math.round(t * 100) / 100);
+    font(700);
+    const label = c.measureText('time / s').width;
+    const beside = !!view.plain && times.length > 0 && X(times[times.length - 1]) + px < x1 - label - px * 0.6;
+    const foot = under + px * (beside ? 1.2 : 2.3);
+    font();
+    const bandHead = view.bands ? px * 1.6 : 0;
     const now = view.cursor === undefined ? (samples[samples.length - 1] ?? null) : between(samples, view.cursor);
     // a pane with several lines has their names and values above it, beside the axis label, or below that where the graph is narrow
-    const heads = this.panes.map((p) => this.legend(c, p, now, W, px, font));
+    const heads = this.panes.map((p) => this.legend(c, p, now, W, px, font, !!view.plain));
     // room between the last number of one axis and the name of the next
     for (const [i, head] of heads.entries()) if (i) head.height += px * 0.55;
-    const plot = H - foot - heads.reduce((sum, h) => sum + h.height, 0) - bandHead;
-    const X = (t: number): number => x0 + ((t - view.from) / (view.to - view.from)) * (x1 - x0);
+    // the letters of the bands stand right over the first pane
+    if (heads[0]) heads[0].height += bandHead;
+    const plot = H - foot - heads.reduce((sum, h) => sum + h.height, 0);
     const tops: [number, number][] = [];
-    let y = bandHead;
+    let y = 0;
     this.panes.forEach((p, i) => {
       const h = plot * p.share;
       const head = heads[i].height;
@@ -132,31 +153,30 @@ export class Chart<M extends { t: number }> {
     const bottom = tops[tops.length - 1][1];
 
     /* ---- the bands behind everything ---- */
-    view.bands?.forEach((b, i) => {
-      const [a, z] = [Math.max(x0, X(b.from)), Math.min(x1, X(b.to))];
-      if (z <= a) return;
+    const bands = (view.bands ?? []).map((b, i) => ({ ...b, i, a: Math.max(x0, X(b.from)), z: Math.min(x1, X(b.to)) })).filter((b) => b.z > b.a);
+    const letters = apart(bands.map((b) => (b.a + b.z) / 2), px * 1.5, x0 + px * 0.4, x1 - px * 0.4);
+    bands.forEach((b, k) => {
       const on = b.label === view.now;
-      c.fillStyle = on ? 'rgba(245, 184, 0, 0.26)' : i % 2 ? 'rgba(11, 143, 179, 0.10)' : 'rgba(11, 143, 179, 0.03)';
-      for (const [top, foot] of tops) c.fillRect(a, top, z - a, foot - top);
+      c.fillStyle = on ? 'rgba(245, 184, 0, 0.26)' : b.i % 2 ? 'rgba(11, 143, 179, 0.10)' : 'rgba(11, 143, 179, 0.03)';
+      for (const [top, foot] of tops) c.fillRect(b.a, top, b.z - b.a, foot - top);
       font(800, 1.05);
       c.textAlign = 'center';
       c.textBaseline = 'alphabetic';
-      const m = Math.max(x0 + px * 0.4, Math.min(x1 - px * 0.4, (a + z) / 2));
+      const [m, head] = [letters[k], tops[0][0] - bandHead];
       if (on) {
         c.fillStyle = '#f5b800';
         c.beginPath();
-        c.roundRect(m - px * 0.68, 0, px * 1.36, px * 1.36, 4);
+        c.roundRect(m - px * 0.68, head, px * 1.36, px * 1.36, 4);
         c.fill();
       }
       c.fillStyle = INK;
-      c.fillText(b.label, m, px * 1.08);
+      c.fillText(b.label, m, head + px * 1.08);
     });
 
     /* ---- time axis ---- */
-    const step = stepFor(view.to - view.from, Math.max(2, Math.floor((x1 - x0) / (px * 4.2))));
     font();
     c.textBaseline = 'top';
-    for (let t = Math.ceil(view.from / step) * step; t <= view.to + 1e-6; t += step) {
+    for (const t of times) {
       const x = X(t);
       c.strokeStyle = GRID;
       c.lineWidth = 1;
@@ -168,12 +188,12 @@ export class Chart<M extends { t: number }> {
       c.stroke();
       c.fillStyle = INK2;
       c.textAlign = x > x1 - px ? 'right' : x < x0 + 2 ? 'left' : 'center';
-      c.fillText(String(Math.round(t * 100) / 100), x, bottom + 4);
+      c.fillText(String(t), x, bottom + under);
     }
     c.fillStyle = INK;
     font(700);
     c.textAlign = 'right';
-    c.fillText('time / s', x1, bottom + 4 + px * 1.12);
+    c.fillText('time / s', x1, bottom + under + (beside ? 0 : px * 1.12));
 
     /* ---- the panes ---- */
     const inView = this.within(samples, view);
@@ -259,7 +279,7 @@ export class Chart<M extends { t: number }> {
         c.arc(x, yy, 4.2, 0, Math.PI * 2);
         c.fill();
         c.stroke();
-        if (p.lines.length > 1) continue;
+        if (p.lines.length > 1 || view.plain) continue;
         const text = p.tell(v);
         font(700, 1.08);
         const w = c.measureText(text).width;
@@ -308,13 +328,13 @@ export class Chart<M extends { t: number }> {
     }
   }
 
-  /** Names and present values of a pane's lines, set out in rows; a pane with one line needs none. */
-  private legend(c: CanvasRenderingContext2D, p: Pane<M>, now: M | null, W: number, px: number, font: (weight?: number) => void): { height: number; items: { text: string; colour: string; dash: boolean; x: number; row: number }[] } {
+  /** Names and present values of a pane's lines, set out in rows; a pane with one line needs none. `plain`: the names alone. */
+  private legend(c: CanvasRenderingContext2D, p: Pane<M>, now: M | null, W: number, px: number, font: (weight?: number) => void, plain: boolean): { height: number; items: { text: string; colour: string; dash: boolean; x: number; row: number }[] } {
     const items: { text: string; colour: string; dash: boolean; x: number; row: number }[] = [];
     if (p.lines.length < 2 || !now) return { height: px * 2.05, items };
     font(700);
     // set out for the longest value, so that nothing moves while the numbers change
-    const wide = p.lines.map((l) => c.measureText(`${l.name} ${p.widest ?? p.tell(8888)}`).width + px * 2.7);
+    const wide = p.lines.map((l) => c.measureText(plain ? l.name : `${l.name} ${p.widest ?? p.tell(8888)}`).width + px * 2.7);
     let row = 0;
     let x = c.measureText(p.label).width + px * 1.4;
     if (x + wide.reduce((a, b) => a + b, 0) > W) {
@@ -326,7 +346,7 @@ export class Chart<M extends { t: number }> {
         row++;
         x = 2;
       }
-      items.push({ text: `${l.name} ${p.tell(l.value(now))}`, colour: l.colour, dash: !!l.dash, x, row });
+      items.push({ text: plain ? l.name : `${l.name} ${p.tell(l.value(now))}`, colour: l.colour, dash: !!l.dash, x, row });
       x += wide[i];
     });
     return { height: px * (2.05 + row * 1.32), items };

@@ -22,7 +22,8 @@ export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as WavesRig;
   const model = new WaveModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
-  const fitted = fittedShot(ctx.shot, ctx.camera, 2.6);
+  // on a narrow screen the camera stays under the ceiling
+  const fitted = fittedShot(ctx.shot, ctx.camera, 2.6, 4.6);
   const across = new Float32Array(WAVES.coils);
   const along = new Float32Array(WAVES.coils);
   const inv = new THREE.Matrix4();

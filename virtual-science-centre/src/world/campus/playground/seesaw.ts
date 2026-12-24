@@ -43,8 +43,8 @@ function beamTexture(): THREE.CanvasTexture {
   const W = 4096;
   const H = 512;
   const F = 256;
-  const r = rng(1203);
   return canvasTex(W, H, (c) => {
+    const r = rng(1203);
     const perM = W / (BEAM.half * 2);
     const mid = W / 2;
     const up = (m: number) => (m / BEAM.h) * F;
@@ -226,8 +226,9 @@ function paintCrate(c: CanvasRenderingContext2D, s: CrateSpec, text: string): vo
   c.fillRect(S * 2 - 32, S / 2, 32, S / 2);
 }
 
-function crateTexture(s: CrateSpec): THREE.CanvasTexture {
-  return canvasTex(CRATE_PX * 2, CRATE_PX, (c) => paintCrate(c, s, s.text));
+/** `text` gives the words on the crate now: the texture is painted anew when they change. */
+function crateTexture(s: CrateSpec, text: () => string): THREE.CanvasTexture {
+  return canvasTex(CRATE_PX * 2, CRATE_PX, (c) => paintCrate(c, s, text()));
 }
 
 function crateGeometry(s: CrateSpec): THREE.BufferGeometry {
@@ -338,13 +339,14 @@ export function buildSeesaw(): SeesawBuild {
   const makeCrate = (key: 'heavy' | 'light') => {
     const s = CRATES[key];
     // the glow of a crate that can be pushed keeps the crate's own hue: amber on the red crate, blue on the blue one
-    const material = new THREE.MeshStandardMaterial({ map: crateTexture(s), roughness: 0.74, emissive: key === 'heavy' ? 0xffa42a : 0x3f9fe0, emissiveIntensity: 0 });
+    const crate = { label: s.text as string };
+    const material = new THREE.MeshStandardMaterial({ map: crateTexture(s, () => crate.label), roughness: 0.74, emissive: key === 'heavy' ? 0xffa42a : 0x3f9fe0, emissiveIntensity: 0 });
     const mesh = new THREE.Mesh(crateGeometry(s), material);
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.name = `crate-${key}`;
     mesh.position.y = BEAM.h / 2;
     beam.add(mesh);
-    return { mesh, material, label: s.text as string };
+    return Object.assign(crate, { mesh, material });
   };
   const heavy = makeCrate('heavy');
   const light = makeCrate('light');
@@ -391,12 +393,8 @@ export function buildSeesaw(): SeesawBuild {
       const want = text ?? CRATES[which].text;
       if (crate.label === want) return;
       crate.label = want;
-      // the same canvas and texture are painted again, so there is nothing new to dispose
-      const map = crate.material.map as THREE.CanvasTexture;
-      const c = (map.image as HTMLCanvasElement).getContext('2d');
-      if (!c) return;
-      paintCrate(c, CRATES[which], want);
-      map.needsUpdate = true;
+      // the same texture is painted again, so there is nothing new to dispose
+      crate.material.map!.needsUpdate = true;
     },
     openRide: () => buildRide({ root, beam, crates: rig.crates, top: BEAM.h / 2, depth: BEAM.d, usable: BEAM.usable }),
   };

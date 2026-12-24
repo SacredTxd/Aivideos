@@ -21,9 +21,15 @@ const PUSH = { go: 17, gain: 9, stop: 13, air: 8 };
 const COME_ROUND = 13;
 const COME_ROUND_MAX = 11;
 const JUMP_SPEED = 6.4;
+/** a jump asked for this many seconds before the feet touch the ground is made as they do, so that no press is lost on the run */
+const JUMP_WAITS = 0.15;
+/** a tap of a finger on ground further off than this, in metres, sends the student there at a run */
+const RUN_THERE = 3;
 const LOOK_HEIGHT = 1.45;
 /** only what pushes up at least this much holds the student: at the top of a jump a wall is no floor to jump from again */
 const FLOOR = 0.35;
+/** ground that is no steeper than this (the upright part of what it pushes with: 41 degrees) is walked on: nobody slides down it standing still, and the feet keep to it on the way down */
+const GENTLE = 0.75;
 /** how far the view tilts, in radians: down on the student from above, and up at the sky */
 const PITCH_DOWN = 1.4;
 const PITCH_UP = -1.45;
@@ -81,6 +87,16 @@ export class Player {
   /** A hall may stop the camera at something that stops nobody on foot: how far it may hang from the head on that side. */
   cameraLimit: CameraLimit | null = null;
 
+  /**
+   * A place may lift the view to something high up, as the main building does to the lit sign over its hall of honours:
+   * the pitch to look with (0 is level), or null. The camera stays where it is and only looks up. Students who then tilt
+   * the view themselves have their way until the place lets go.
+   */
+  tilt: number | null = null;
+  /** how far the view is lifted now, in radians */
+  private lift = 0;
+  private ownTilt = false;
+
   camYaw = 0;
   camPitch = 0.3;
   camDist = 5.4;
@@ -98,8 +114,11 @@ export class Player {
   private swimCam = 0;
   private wasWater: SwimWater | null = null;
   private air = 0;
-  private wantJump = false;
+  /** seconds for which a jump that was asked for still counts */
+  private wantJump = 0;
   private goal: THREE.Vector3 | null = null;
+  /** the student runs to the goal */
+  private hurry = false;
   private stuck = 0;
   /** the corners of a way round something that stands before the goal, and how often one was looked for */
   private readonly round: THREE.Vector3[] = [];
@@ -160,9 +179,10 @@ export class Player {
     this.going = 0;
   }
 
-  /** Walk to a point on the ground (click or tap to move): straight there, and round a thing that stands in the way. */
-  walkTo(point: THREE.Vector3 | null): void {
+  /** Go to a point on the ground (click or tap to move), at a walk or, if it is some way off, at a run: straight there, and round a thing that stands in the way. */
+  walkTo(point: THREE.Vector3 | null, run = false): void {
     this.goal = point ? point.clone() : null;
+    this.hurry = run && !!point && point.distanceTo(this.position) > RUN_THERE;
     this.stuck = 0;
     this.round.length = 0;
     this.rounds = 0;
@@ -199,7 +219,7 @@ export class Player {
   }
 
   jump(): void {
-    if (!this.frozen) this.wantJump = true;
+    if (!this.frozen) this.wantJump = JUMP_WAITS;
   }
 
   /** Hand the camera to a fixed shot (a station view); null gives it back to the player. */
@@ -215,6 +235,16 @@ export class Player {
   /** true once the camera is so close behind the student's eyes that their own character must not be in the picture */
   get behindEyes(): boolean {
     return this.eyeMix > 0.35;
+  }
+
+  private easeTilt(dt: number, input: InputFrame): void {
+    if (this.tilt === null) this.ownTilt = false;
+    // a drag that goes up or down more than sideways is the student's own say
+    else if (Math.abs(input.lookY) > 2 + 1.5 * Math.abs(input.lookX)) this.ownTilt = true;
+    if (this.ownTilt) return;
+    const want = this.tilt === null || this.look.reducedMotion ? 0 : Math.max(0, this.camPitch - this.tilt);
+    this.lift += (want - this.lift) * damp(2.4, dt);
+    if (Math.abs(want - this.lift) < 0.002) this.lift = want;
   }
 
   /** Point on the ground under a screen position, or null if the ray misses the collision mesh. */
@@ -236,6 +266,7 @@ export class Player {
       this.camPitch = clamp(this.camPitch + input.lookY * k * (this.look.invert ? -1 : 1), this.swim ? -1.1 : PITCH_UP, PITCH_DOWN);
       if (this.eyes) this.eyes.fov = clamp(this.eyes.fov * (1 + input.zoom * 0.08), 35, 90);
       else this.camDist = clamp(this.camDist * (1 + input.zoom * 0.1), 2.2, 14);
+      this.easeTilt(dt, input);
     }
 
     if (this.swim && !this.kinematic) {
@@ -249,7 +280,8 @@ export class Player {
     let target = 0;
     const mag = Math.min(1, Math.hypot(input.moveX, input.moveY));
     const vel = this.velocity;
-    const pace = input.run ? RUN_SPEED : STROLL_SPEED + (WALK_SPEED - STROLL_SPEED) * smooth(PICK_UP[0], PICK_UP[1], this.going);
+    const run = input.run || (this.hurry && !!this.goal && mag <= 0.12);
+    const pace = run ? RUN_SPEED : STROLL_SPEED + (WALK_SPEED - STROLL_SPEED) * smooth(PICK_UP[0], PICK_UP[1], this.going);
     if (!this.frozen && mag > 0.12) {
       const fx = -Math.sin(this.camYaw);
       const fz = -Math.cos(this.camYaw);
@@ -289,12 +321,14 @@ export class Player {
     this.comeRound(dt, len > 1e-4 ? Math.atan2(mx, mz) : null);
 
     // --- move and collide in short steps
-    if (this.wantJump && this.grounded && !this.frozen) {
+    const jumps = this.wantJump > 0 && this.grounded && !this.frozen;
+    const onFeet = this.grounded && !jumps;
+    if (jumps) {
       this.vy = JUMP_SPEED;
       this.grounded = false;
       this.air = 1;
     }
-    this.wantJump = false;
+    this.wantJump = jumps || this.frozen ? 0 : Math.max(0, this.wantJump - dt);
     const before = this.tmp2.copy(this.position);
     if (this.kinematic) {
       this.vy = 0;
@@ -321,6 +355,7 @@ export class Player {
       this.collide(h);
     }
     const moved = Math.hypot(this.position.x - before.x, this.position.z - before.z);
+    if (onFeet && this.air > 0 && this.vy <= 0) this.keepToGround(moved);
     if (len > 1e-4 && this.goal) this.stuck = moved < v * dt * 0.3 ? this.stuck + dt : 0;
     // against a wall the feet stop too; a step or a slope that takes a little off does not show
     const real = dt > 1e-5 ? moved / dt : 0;
@@ -330,6 +365,27 @@ export class Player {
     if (this.position.y < -60) this.teleport(0, 0, this.facing, 2);
 
     this.updateCamera(dt);
+  }
+
+  /**
+   * On the way down a slope the ground falls away faster than a body begins to fall. A walker's feet keep to it, so they
+   * are set back on it; at a step or an edge, which drops more than a slope would on the way just made, the student falls.
+   */
+  private keepToGround(moved: number): void {
+    const p = this.position;
+    const up = 0.4;
+    this.ray.origin.set(p.x, p.y + up, p.z);
+    this.ray.direction.set(0, -1, 0);
+    const hit = this.bvh.raycastFirst(this.ray, THREE.DoubleSide, 0, up + PLAYER_RADIUS + moved);
+    const flat = Math.abs(hit?.face?.normal.y ?? 0);
+    if (!hit || flat < GENTLE) return;
+    // the round end of the capsule rests a little above the point of a slope that lies under its middle
+    const floor = hit.point.y + PLAYER_RADIUS * (1 / flat - 1);
+    if (p.y - floor > 0.02 + 1.1 * moved * Math.sqrt(1 / (flat * flat) - 1)) return;
+    p.y = Math.min(p.y, floor);
+    this.vy = 0;
+    this.air = 0;
+    this.grounded = true;
   }
 
   /** Turn the body to the way it goes, easing in and out of the turn; null: let a turn that is under way run out. */
@@ -349,7 +405,7 @@ export class Player {
   /** Swimming: movement in three dimensions with neutral buoyancy and drag, inside the water's own limits. */
   private updateSwim(dt: number, input: InputFrame, water: SwimWater): void {
     this.goal = null;
-    this.wantJump = false;
+    this.wantJump = 0;
     this.vy = 0;
     this.grounded = true;
     const v = this.swimV;
@@ -415,6 +471,8 @@ export class Player {
           const depth = PLAYER_RADIUS - dist;
           const dir = this.capPoint.sub(this.triPoint).normalize();
           support = Math.max(support, dir.y);
+          // ground that can be walked on lifts the student straight up: pushed square to a slope they would creep down it
+          if (dir.y > GENTLE) dir.set(0, 1 / dir.y, 0);
           seg.start.addScaledVector(dir, depth);
           seg.end.addScaledVector(dir, depth);
         }
@@ -422,7 +480,8 @@ export class Player {
       },
     });
     const delta = this.tmp.set(seg.start.x - p.x, seg.start.y - PLAYER_RADIUS - p.y, seg.start.z - p.z);
-    const onGround = support > FLOOR && delta.y > Math.abs(h * this.vy * 0.25);
+    // (however lightly the feet touch ground that can be walked on, they stand on it, unless a jump is taking them up)
+    const onGround = support > FLOOR && (delta.y > Math.abs(h * this.vy * 0.25) || (support > GENTLE && this.vy <= 0));
     const offset = Math.max(0, delta.length() - 1e-5);
     if (offset > 0) {
       delta.normalize();
@@ -485,11 +544,12 @@ export class Player {
       this.followPos.y = y + (this.followPos.y - y) * this.swimCam;
     }
     if (!this.swim && !aloft && this.followPos.y < this.position.y + CAMERA_CLEAR) this.followPos.y = this.position.y + CAMERA_CLEAR;
-    // the camera looks at the head; past its lowest place it turns up from there instead
+    // the camera looks at the head; past its lowest place, or where a place lifts the view, it turns up from there instead
     const aim = this.aim.copy(head);
-    if (low > this.camPitch) {
-      const c = Math.cos(this.camPitch);
-      aim.set(-Math.sin(this.camYaw) * c, -Math.sin(this.camPitch), -Math.cos(this.camYaw) * c).multiplyScalar(this.boom).add(this.followPos);
+    const pitch = this.camPitch - this.lift;
+    if (low > pitch) {
+      const c = Math.cos(pitch);
+      aim.set(-Math.sin(this.camYaw) * c, -Math.sin(pitch), -Math.cos(this.camYaw) * c).multiplyScalar(this.boom).add(this.followPos);
     }
 
     if (this.eyes) this.lastEyes = this.eyes;

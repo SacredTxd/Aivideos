@@ -3,6 +3,7 @@
 // that measures colour on this device. The rules are in tongue-check/match.model.ts, the drawings in draw.ts, the
 // arithmetic of the mirror in model.ts and its views in mirror.ts. No server and no key are needed for any of it.
 import './tongue-check.css';
+import { forget } from '../core/comeBack';
 import { MINIGAMES } from '../game/data';
 import { fill, h, icon } from '../ui/dom';
 import { drawTongue } from './tongue-check/draw';
@@ -29,7 +30,7 @@ const showing = (f: Feature): Look => {
 };
 
 export const page: Page = {
-  title: 'Tongue reader',
+  title: 'Tongue diagnosis',
   wide: true,
   render(body, api) {
     const main = h('div', { class: 'tc-main' });
@@ -37,6 +38,8 @@ export const page: Page = {
     const kept = new Kept();
     const line = h('div', { class: 'tc-line-up' });
     let at: Part = 'learn';
+    // the page was loaded again when the camera was allowed: straight to the mirror, which says so
+    let again = api.part === 'mirror';
     const tabs = PARTS.map(([id, text]) => h('button', { text, attrs: { type: 'button', 'aria-pressed': 'false' }, on: { click: () => open(id) } }));
     let leave: (() => void) | void;
     const open = (part: Part) => {
@@ -48,11 +51,12 @@ export const page: Page = {
       main.className = `tc-main is-${part}`;
       main.replaceChildren();
       main.scrollTop = 0;
-      leave = part === 'learn' ? learn(main, () => open('match')) : part === 'match' ? match(main, api, () => open('mirror')) : mirror(main, api, kept, () => open('match'));
+      leave = part === 'learn' ? learn(main, () => open('match')) : part === 'match' ? match(main, api, () => open('mirror')) : mirror(main, api, kept, () => open('match'), again);
     };
-    const frame = h('div', { class: 'tc' }, h('div', { class: 'vsc-seg tc-tabs', attrs: { role: 'group', 'aria-label': 'Parts of the tongue reader' } }, ...tabs), line, main);
+    const frame = h('div', { class: 'tc' }, h('div', { class: 'vsc-seg tc-tabs', attrs: { role: 'group', 'aria-label': 'Parts of tongue diagnosis' } }, ...tabs), line, main);
     fill(body, frame);
-    open('learn');
+    open(again ? 'mirror' : 'learn');
+    again = false;
     // gone for good when the page is closed, and when the browser goes to another address
     const wipe = () => {
       kept.forget();
@@ -63,6 +67,7 @@ export const page: Page = {
     addEventListener('pagehide', wipe);
     return () => {
       removeEventListener('pagehide', wipe);
+      forget();
       leave?.();
       kept.forget();
       line.replaceChildren();

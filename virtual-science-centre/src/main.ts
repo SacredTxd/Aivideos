@@ -4,6 +4,7 @@ import { createAccount } from './account';
 import type { AccountDeps } from './account/types';
 import { Game } from './app/game';
 import { Input } from './core/input';
+import { paintedNow, paintEvery } from './core/painted';
 import { AutoQuality, QUALITY, guessQuality, isQualityName } from './core/quality';
 import { createEngine } from './core/renderer';
 import type { Ctx, QualityName } from './core/types';
@@ -63,7 +64,8 @@ async function boot(saved: unknown): Promise<void> {
   const input = new Input(canvas, document.getElementById('stick'));
   const hour = Number(qs.get('time') || NaN);
   const startAt = hour >= 0 && hour < 24 ? hour * 60 : undefined;
-  const game = new Game({ canvas, engine, input, store, hall, avatars, stations: loadStations(), ctx, startAt });
+  const manual = qs.has('manual');
+  const game = new Game({ canvas, engine, input, store, hall, avatars, stations: loadStations(), ctx, startAt, steady: manual });
   game.setQuality(first);
 
   // sign-in: the service's address is fixed when the site is built (VITE_API_URL). A page served from this
@@ -93,7 +95,6 @@ async function boot(saved: unknown): Promise<void> {
     if (pose[5] !== undefined) game.player.camDist = pose[5];
   }
 
-  const manual = qs.has('manual');
   const autoQ = new AutoQuality();
   let last = performance.now();
   // In manual mode (tests) the picture is drawn only when something has moved: after a step, while the view slides,
@@ -109,7 +110,8 @@ async function boot(saved: unknown): Promise<void> {
     const real = Math.min(Math.max((now - last) / 1000, 0), 1); // the first frame's time stamp can be earlier than the start time
     last = now;
     if (!manual) game.tick(Math.min(real, 0.05));
-    if (manual && !stale && game.viewSettled && now - drawn < 1000) return;
+    // behind an open page the picture stands still: a phone needs its strength for the page, above all for one with the camera
+    if ((manual ? game.viewSettled : game.covered) && !stale && now - drawn < 1000) return;
     stale = false;
     drawn = now;
     game.render(real);
@@ -128,6 +130,7 @@ async function boot(saved: unknown): Promise<void> {
     account,
     hall,
     stations,
+    painted: { now: paintedNow, every: paintEvery },
     step(seconds: number, dt = 1 / 30) {
       for (let t = 0; t < seconds - 1e-9; t += dt) game.tick(dt);
       stale = true;

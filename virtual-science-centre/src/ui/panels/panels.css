@@ -84,7 +84,7 @@
 .vsc-pass-jump { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.45rem; min-width: 0; min-height: var(--tap); padding: 0.2rem 0.6rem; border: 2px solid var(--ink); border-radius: 1.4rem; background: var(--paper); font-weight: 700; line-height: 1.15; cursor: pointer; white-space: nowrap; }
 .vsc-pass-jump:hover { background: #fff; }
 .vsc-pass-jump b { font-size: 0.85rem; color: var(--ink-2); }
-.vsc-pass-jump:focus-visible, .vsc-stamp-group > summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.vsc-pass-jump:focus-visible, .vsc-stamp-group > summary:focus-visible, .vsc-giver-head:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 /* on a screen with the height for it they stay at the top of the panel while it scrolls */
 @media (min-width: 761px) and (min-height: 600px) {
   .vsc-pass-jumps { position: sticky; top: -1.1rem; z-index: 2; }
@@ -123,8 +123,13 @@
 @keyframes vsc-press { from { opacity: 0; transform: scale(1.35) rotate(-6deg); } }
 
 /* quests, one group for each character */
-.vsc-giver-list { display: flex; flex-direction: column; gap: 0.9rem; }
-.vsc-giver-head { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.4rem; }
+.vsc-giver-list { display: flex; flex-direction: column; gap: 0.35rem; }
+.vsc-giver-head { display: flex; align-items: center; gap: 0.5rem; min-height: 2.9rem; padding: 0.2rem 0.4rem 0.2rem 0; border-radius: var(--radius); cursor: pointer; list-style: none; }
+.vsc-giver-head::-webkit-details-marker { display: none; }
+.vsc-giver-head::before { content: ''; flex: none; width: 0.5rem; height: 0.5rem; margin-inline: 0.25rem 0.15rem; border-right: 2.5px solid var(--ink-2); border-bottom: 2.5px solid var(--ink-2); transform: rotate(-45deg); transition: transform 0.15s; }
+.vsc-giver > details[open] > .vsc-giver-head::before { transform: rotate(45deg); }
+.vsc-giver > details[open] { margin-bottom: 0.55rem; }
+.vsc-giver-head:hover { background: var(--paper-2); }
 .vsc-giver-token { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); font-weight: 700; line-height: 1; }
 .vsc-giver-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .vsc-giver-text .vsc-muted { font-size: 0.85rem; }

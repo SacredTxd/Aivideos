@@ -2,6 +2,7 @@
 // corner of white paper, a still that is read on this page (model.ts), and careful words, with the meaning beside each
 // finding (result.ts). Entirely optional. Nothing is stored, scored or sent. The last look stays while the page is
 // open, so that another tab does not lose it. Every view ends with the same line: whom to ask.
+import { forget, remember } from '../../core/comeBack';
 import { fill, h, icon } from '../../ui/dom';
 import type { PageApi } from '../types';
 import { MirrorCamera, TROUBLE, cameraOffered, type Trouble } from './camera';
@@ -21,7 +22,7 @@ const FAULTS: Record<Fault, { short: string; help: string }> = {
   tongue: { short: 'No tongue yet', help: 'Come closer, put your tongue out and fill the outline with it.' },
 };
 
-export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () => void): () => void {
+export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () => void, again = false): () => void {
   let camera: MirrorCamera | null = null;
   let frame = 0;
   let count: ReturnType<typeof setTimeout> | undefined;
@@ -73,16 +74,19 @@ export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () =
     off();
     const cam = new MirrorCamera();
     camera = cam;
+    // the page may be loaded again as the camera is allowed, and a phone short of memory may do so while it is on
+    remember('mirror');
     show(h('p', { class: 'tc-wait', text: 'Your browser now asks whether this page may use the camera.', attrs: { role: 'status' } }));
     const trouble: Trouble | null = await cam.open();
     if (gone || camera !== cam) return cam.close();
+    if (trouble && trouble !== 'blocked') forget();
     if (trouble) return rest(TROUBLE[trouble]);
     live(cam);
   };
 
   const live = (cam: MirrorCamera) => {
     const canvas = h('canvas', { class: 'tc-live', attrs: { width: STAGE, height: STAGE, role: 'img', 'aria-label': 'The picture of your camera, as a mirror' } });
-    const paint = canvas.getContext('2d', { willReadFrequently: true })!;
+    const paint = canvas.getContext('2d')!;
     const paperSays = h('b');
     const tongueSays = h('b');
     const help = h('p', { class: 'tc-help', attrs: { role: 'status', 'aria-live': 'polite' } });
@@ -101,7 +105,10 @@ export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () =
           h('p', { class: 'tc-check' }, h('span', { text: 'White paper' }), paperSays),
           h('p', { class: 'tc-check' }, h('span', { text: 'Tongue' }), tongueSays),
           help,
-          h('div', { class: 'tc-row' }, take, button('Turn the camera off', () => rest())),
+          h('div', { class: 'tc-row' }, take, button('Turn the camera off', () => {
+            forget();
+            rest();
+          })),
         ),
       ),
     );
@@ -114,7 +121,7 @@ export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () =
     };
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
-      if (!cam.ready) return;
+      if (!cam.fresh) return;
       cam.drawTo(paint);
       if (now < next || counting) return;
       next = now + 350;
@@ -149,6 +156,7 @@ export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () =
           api.sound('pop');
           // the still is all that is needed: the camera goes off at once
           off();
+          forget();
           kept.take({ got, zone, paper });
           result(kept.taken!);
           root.querySelector<HTMLElement>('.tc-result')?.focus({ preventScroll: true });
@@ -181,7 +189,7 @@ export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () =
           h('figure', {}, drawn, h('figcaption', { text: 'The nearest drawing' })),
         ),
         h('div', { class: 'tc-words' }, h('div', { class: 'tc-heads', attrs: { 'aria-hidden': 'true' } }, h('span', { text: 'What the mirror saw' }), h('span', { text: 'What it means' })), ...findings(got).map(said)),
-        h('div', { class: 'tc-acts' }, h('p', { class: 'tc-off', text: 'The camera is off. These pictures stay while you look at the other tabs. They are gone when you close the tongue reader.' }), h('div', { class: 'tc-row' }, again, button('Back to the game', toGame))),
+        h('div', { class: 'tc-acts' }, h('p', { class: 'tc-off', text: 'The camera is off. These pictures stay while you look at the other tabs. They are gone when you close this page.' }), h('div', { class: 'tc-row' }, again, button('Back to the game', toGame))),
         h(
           'div',
           { class: 'tc-note' },
@@ -211,7 +219,7 @@ export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () =
   };
   document.addEventListener('visibilitychange', hidden);
   addEventListener('pagehide', off);
-  rest();
+  rest(again ? 'The page was loaded again to let the camera in. Turn the camera on now, and the mirror starts.' : undefined);
   return () => {
     gone = true;
     off();

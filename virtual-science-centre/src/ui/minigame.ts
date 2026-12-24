@@ -438,6 +438,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
           h(
             'div',
             { class: 'mg-aside' },
+            r.points?.length ? h('ul', { class: 'mg-parts', attrs: { 'aria-label': 'Your points', 'data-test': 'mini-points' } }, ...r.points.map((p) => h('li', {}, h('span', { text: p.label }), h('b', { class: 'vsc-num', text: String(p.points) })))) : null,
             list.length ? h('ul', { class: 'mg-gains', attrs: { 'data-test': 'mini-gains' } }, ...list) : null,
             h('p', { class: 'mg-next vsc-num', text: next ? `${NAME[next]} medal at ${points(g.medals[next])}.` : 'You have all three medals.' }),
           ),

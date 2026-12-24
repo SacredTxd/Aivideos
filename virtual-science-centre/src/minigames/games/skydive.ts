@@ -13,7 +13,7 @@ import { buildDiverKit, spreadOf } from '../../world/sky/diver';
 import { AREA, JUMP, TARGET } from '../../world/sky/layout';
 import { h } from '../../ui/dom';
 import { Chart, timeEnd } from '../flight/chart';
-import { gameOver, Gauge, INK, Keys, lookBack, metres, newtons, paperArrow, roomBeside, speed, type Key } from '../flight/deck';
+import { gameOver, Gauge, INK, Keys, lookBack, metres, newtons, paperArrow, READING, roomBeside, speed, type Key } from '../flight/deck';
 import { FETCHED, floorBelow, placeOf, wallAhead, type Place } from '../flight/ground';
 import type { MiniFactory, MiniHud } from '../types';
 import {
@@ -454,12 +454,6 @@ export const create: MiniFactory = (ctx) => {
   }
 
   function showBack(): void {
-    const points = [
-      { label: called ? `Called at ${speed(called.v)}` : 'Terminal velocity not called', value: String(called?.points ?? 0) },
-      { label: `Opened at ${metres(model.openedAt!.h)}`, value: String(openPoints(model.openedAt!.h)) },
-      { label: `Landed at ${speed(model.v)}`, value: String(SOFT) },
-      { label: `${metres(landing!.metres)} from the middle`, value: String(landing!.points) },
-    ];
     const marks = phases(model);
     const opened = model.openedAt!.t;
     const last = model.samples[model.samples.length - 1].t;
@@ -474,7 +468,7 @@ export const create: MiniFactory = (ctx) => {
             { name: 'air resistance', colour: INK.drag, value: (m) => m.r },
           ],
         },
-      ]),
+      ], READING),
       samples: model.samples,
       bands: marks.map((p) => ({ label: p.phase, from: p.from, to: p.to })),
       at: marks[0].to / 2,
@@ -492,8 +486,7 @@ export const create: MiniFactory = (ctx) => {
           { label: 'Acceleration', value: accelerationText(m.r) },
       ],
       words: (m) => backText([...marks].reverse().find((p) => m.t >= p.from - 1e-6)?.phase ?? 'A', m),
-      points,
-      note: 'This model keeps the density of the air the same at every height. You and your kit have a mass of 80 kg.',
+      note: 'Model: the air is equally dense at every height. Mass with kit: 80 kg.',
       done: () => (over = true),
     });
     panel.append(back.el);
@@ -590,12 +583,15 @@ export const create: MiniFactory = (ctx) => {
       c.fillStyle = INK.plain;
       c.fillText(text, x, y);
     };
-    if (small) {
-      name('weight', cx - 12, cy + WEIGHT * per - 6, 'right');
-      name(newtons(WEIGHT), cx - 12, cy + WEIGHT * per + 9, 'right');
-    } else name(`weight ${newtons(WEIGHT)}`, cx - 14, cy + WEIGHT * per + 2, 'right');
-    if (m.r > 12) name('air resistance', cx + 14, Math.min(cy - 40, cy - m.r * per + 4), 'left');
-    if (m.r > 12) name(newtons(m.r), cx + 14, Math.min(cy - 25, cy - m.r * per + 19), 'left');
+    // (the values stand in the list beside it)
+    name('weight', Math.max(cx - 14, c.measureText('weight').width + 6), cy + WEIGHT * per + (small ? 8 : -2), 'right');
+    if (m.r <= 12) return;
+    const line = parseFloat(/([\d.]+)px/.exec(c.font)?.[1] ?? '12') * 1.15;
+    const whole = cx + 14 + c.measureText('air resistance').width < w - 5;
+    const y = Math.max(line * 0.8, Math.min(cy - 30 * s, cy - m.r * per + 6));
+    if (whole) return name('air resistance', cx + 14, y, 'left');
+    name('air', cx + 14, y, 'left');
+    name('resistance', cx + 14, y + line, 'left');
   }
 
   /** The diver stands in the middle of what the graph and the gauge leave free: with an open parachute lower down, and smaller. */
@@ -709,6 +705,15 @@ export const create: MiniFactory = (ctx) => {
     get score() {
       return score();
     },
+    breakdown: () =>
+      landing && model.openedAt
+        ? [
+            { label: called ? `Called at ${speed(called.v)}` : 'Terminal velocity not called', points: called?.points ?? 0 },
+            { label: `Opened at ${metres(model.openedAt.h)}`, points: openPoints(model.openedAt.h) },
+            { label: `Landed at ${speed(model.v)}`, points: SOFT },
+            { label: `${metres(landing.metres)} from the middle`, points: landing.points },
+          ]
+        : [],
     stop() {
       rig.ready = false;
       hands.dispose();
@@ -772,7 +777,7 @@ function buildBeacon(): { object: THREE.Group; update(t: number, on: boolean, he
     uniforms: { k: { value: 0 } },
     vertexShader: 'varying float y; varying vec3 n, e; void main(){ y = uv.y; n = normalMatrix * normal; e = (modelViewMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     // brightest in the middle and gone at its sides, so that it reads as light and not as a sheet
-    fragmentShader: 'uniform float k; varying float y; varying vec3 n, e; void main(){ float a = abs(dot(normalize(n), normalize(e))); gl_FragColor = vec4(vec3(1.0, 0.78, 0.2) * k * a * a * pow(1.0 - y, 1.6), 1.0); }',
+    fragmentShader: 'uniform float k; varying float y; varying vec3 n, e; void main(){ float a = abs(dot(normalize(n), normalize(e))); gl_FragColor = vec4(vec3(1.0, 0.78, 0.2) * k * a * a * pow(abs(1.0 - y), 1.6), 1.0); }',
   });
   const beam = new THREE.Mesh(g, m);
   beam.renderOrder = 5;

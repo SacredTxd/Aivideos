@@ -217,7 +217,7 @@ export function buildBalloon(h: HallCtx): Balloon {
         float y = vAt.y;
         vec3 c = mix(vec3(0.25, 0.5, 1.9), vec3(2.6, 1.25, 0.32), smoothstep(0.0, 0.22, y));
         c = mix(c, vec3(1.8, 0.42, 0.06), smoothstep(0.45, 1.0, y));
-        float a = pow(vEdge, 1.4) * smoothstep(1.0, 0.55, y) * smoothstep(0.0, 0.05, y);
+        float a = pow(abs(vEdge), 1.4) * smoothstep(1.0, 0.55, y) * smoothstep(0.0, 0.05, y);
         gl_FragColor = vec4(c * a * on, a * on);
       }`,
   });

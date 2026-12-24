@@ -17,6 +17,8 @@ import { ICON, heading, initialOf, svg } from './parts';
 
 /** the groups of stamps the student has unfolded; the part they stand in is added each time the passport opens */
 const unfolded = new Set<string>();
+/** the characters whose quests the student has opened (true) or folded away (false); the rest are open while a quest of theirs is under way */
+const opened = new Map<string, boolean>();
 
 /** "Physics · Turning effects of forces" from the station's first syllabus entry. */
 export function syllabusTag(station: Station): string {
@@ -141,12 +143,14 @@ function questCard(q: Quest, save: SaveData, giver: Giver): HTMLElement {
 
 const QUEST_ORDER = { active: 0, available: 1, done: 2, locked: 3 } as const;
 
-/** One character's quests: those in progress in full, finished ones as a line each, and those still to open as one line. */
+/** One character's quests, which fold away: those in progress in full, finished ones as a line each, and those still to open as one line. */
 function giverGroup(giver: Giver, quests: Quest[], save: SaveData): HTMLElement {
   const sorted = [...quests].sort((a, b) => QUEST_ORDER[questStatus(save, a)] - QUEST_ORDER[questStatus(save, b)]);
   const open = sorted.filter((q) => questStatus(save, q) !== 'locked');
   const locked = sorted.filter((q) => questStatus(save, q) === 'locked');
   const done = quests.filter((q) => questStatus(save, q) === 'done').length;
+  const active = quests.some((q) => questStatus(save, q) === 'active');
+  const waiting = quests.some((q) => questStatus(save, q) === 'available');
   const first = locked.length ? QUESTS.find((x) => x.id === locked[0].requires) : undefined;
   const more = locked.length
     ? h(
@@ -156,18 +160,20 @@ function giverGroup(giver: Giver, quests: Quest[], save: SaveData): HTMLElement 
         h('div', {}, h('strong', { class: 'vsc-num', text: locked.length === 1 ? 'One more job to come' : `${locked.length} more jobs to come` }), h('span', { class: 'vsc-muted', text: first ? `Finish “${first.title}” first.` : 'It opens later.' })),
       )
     : null;
-  return h(
-    'li',
-    { class: 'vsc-giver', attrs: { 'data-test': `giver-${giver.id}` } },
+  const group = h(
+    'details',
+    { attrs: { open: opened.get(giver.id) ?? active } },
     h(
-      'div',
-      { class: 'vsc-giver-head' },
+      'summary',
+      { class: 'vsc-giver-head', on: { click: () => opened.set(giver.id, !group.open) } },
       h('span', { class: 'vsc-giver-token', attrs: { 'aria-hidden': 'true' }, text: initialOf(giver.name) }),
       h('div', { class: 'vsc-giver-text' }, h('strong', { text: giver.name }), h('span', { class: 'vsc-muted', text: `${giver.role} · ${giver.where}` })),
+      active ? h('span', { class: 'vsc-chip is-cyan', text: 'In progress' }) : waiting ? h('span', { class: 'vsc-chip is-gold', text: 'New job' }) : null,
       h('span', { class: 'vsc-chip vsc-num', text: `${done} of ${quests.length}` }),
     ),
     h('ul', { class: 'vsc-quest-list' }, ...open.map((q) => questCard(q, save, giver)), more),
   );
+  return h('li', { class: 'vsc-giver', attrs: { 'data-test': `giver-${giver.id}` } }, group);
 }
 
 function badgeCard(id: string, title: string, text: string, earned: boolean): HTMLElement {

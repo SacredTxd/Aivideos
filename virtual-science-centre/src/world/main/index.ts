@@ -18,14 +18,15 @@ import { buildDirectory } from './directory';
 import { buildShell } from './front';
 import { buildHonours, makeHonours } from './honours';
 import { buildInside } from './inside';
-import { ANCHORS, AREA, BOARDS, DIRECTORY, DOME, DOOR, ENTRANCE, GLASS, HOST, INNER, MEDALS, MID, MIRROR, MODEL, NAME, OUTER, PORTRAITS } from './layout';
+import { ANCHORS, AREA, BOARDS, DIRECTORY, DOME, DOOR, ENTRANCE, GLASS, HOST, INNER, MEDALS, MID, MIRROR, MODEL, NAME, OUTER, PORTRAITS, SIGN } from './layout';
+import { buildMarquee, makeMarquee } from './marquee';
 import { buildMirrorCorner, makeMirror } from './mirror';
 import { buildPortraits, SITTERS } from './portraits';
 
 /** the polished floor: pale terrazzo, one tile of the picture is 2 m */
 function terrazzo(): THREE.CanvasTexture {
-  const R = rng(1887);
   const t = canvasTex(512, 512, (c, w, h) => {
+    const R = rng(1887);
     c.fillStyle = '#e9e4d8';
     c.fillRect(0, 0, w, h);
     const chips = ['#cfc6b4', '#b9b1a3', '#f7f3ea', '#d8b98f', '#9aa39f', '#c9a08a'];
@@ -100,6 +101,7 @@ export function buildMainHall(h: HallCtx): Zone {
   buildInside(green.kit, inn, lit, colliders);
   buildPortraits(inn, colliders);
   buildHonours(inn);
+  buildMarquee(inn);
   buildMirrorCorner(inn, lit, colliders);
   buildDirectory(inn, lit, colliders);
   const placed = placeExhibits('main', ANCHORS, h, inn, colliders);
@@ -117,15 +119,17 @@ export function buildMainHall(h: HallCtx): Zone {
   lamplit((room.children.find((o) => o.name === 'main-plates') as THREE.Mesh | undefined) ?? null, 0.1, 0.22);
   const loose = room.children.find((o) => o.name === 'main-leaf-cards');
   const honours = makeHonours();
+  const marquee = makeMarquee();
   // the glass shows this building and the student, nothing else
   const mirror = makeMirror(() => (object.parent ? [object, ...object.parent.children.filter((o) => o.name === 'dynamic')] : [object]));
-  room.add(honours.object, mirror.object, placed.object);
+  room.add(honours.object, marquee.object, mirror.object, placed.object);
   interior.add(room);
 
   let shadows = h.ctx.quality.shadows;
   let host: Host | null = null;
   let wait = 0;
   let wing = false;
+  let lifted = false;
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const indoors = (c: THREE.Vector3): boolean => c.x > OUTER.minX && c.x < OUTER.maxX && c.z > OUTER.minZ && c.z < GLASS.z;
   const refresh = (): void => {
@@ -256,13 +260,20 @@ export function buildMainHall(h: HallCtx): Zone {
     update(dt: number, t: number, view: ViewInfo) {
       // the faint panes are for whoever looks out: from outside the one-way glass is all there is
       if (panes) panes.visible = interior.visible && indoors(view.camera.position);
+      // whoever walks up to the hall of honours has the view lifted to the lit sign over it, until they stand before the boards
+      if (host) {
+        const see = indoors(view.player) && view.player.x > SIGN.x + 5 && view.player.x < MID - 1.5 && Math.sin(host.player.camYaw) > (lifted ? 0.6 : 0.75);
+        if (see !== lifted) host.player.tilt = see ? 0.02 : null;
+        lifted = see;
+      }
       if (!interior.visible) return;
       wing = Math.abs(view.camera.position.x - MID) > (wing ? 7 : 8);
       // the medals and the mirror hang round the corner from both doors, so nobody outside can see them, and the
       // loose leaves on the clipped bushes are too small to be missed from there
       const p = view.player;
       const near = p.x > AREA.minX && p.x < AREA.maxX && p.z > AREA.minZ - 1.5 && p.z < AREA.maxZ + 1.5;
-      honours.object.visible = mirror.object.visible = near;
+      honours.object.visible = mirror.object.visible = marquee.object.visible = near;
+      if (near) marquee.update(t, h.ctx.reducedMotion);
       if (loose) loose.visible = near;
       placed.update(dt, t, view);
       mirror.update(view);
@@ -282,6 +293,7 @@ export function buildMainHall(h: HallCtx): Zone {
     dispose() {
       placed.dispose();
       honours.dispose();
+      marquee.dispose();
       mirror.dispose();
       for (const m of [smooth, clear, polished, glow]) m.dispose();
       polished.map?.dispose();

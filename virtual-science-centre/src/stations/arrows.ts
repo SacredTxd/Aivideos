@@ -55,13 +55,21 @@ export class ForceArrow {
 /**
  * A station's shot as it is on a wide screen; on a narrow one a wider lens from further back and a little
  * higher, so `halfWidth` metres either side of the target stay in view.
+ * `top`: the height the camera must stay under, for an exhibit seen from above in a room with a ceiling or with
+ * something hung over it. The camera then steps back only as far as that allows, and the lens does the rest.
  */
-export function fitShot(base: CameraShot, aspect: number, halfWidth: number): CameraShot {
+export function fitShot(base: CameraShot, aspect: number, halfWidth: number, top = Infinity): CameraShot {
   const fov = base.fov ?? 60;
   const toCam = base.position.clone().sub(base.target);
   const dist = toCam.length();
   const t0 = Math.tan(THREE.MathUtils.degToRad(fov / 2));
   if (t0 * aspect * dist >= halfWidth) return base;
+  if (top < Infinity) {
+    const far = Math.max(1, Math.min(1.55, (top - base.target.y) / toCam.y));
+    const d = Math.min(far, halfWidth / (t0 * aspect * dist));
+    const t = Math.min(Math.tan(THREE.MathUtils.degToRad(47)), Math.max(t0, halfWidth / (aspect * dist * d)));
+    return { position: toCam.multiplyScalar(d).add(base.target), target: base.target, fov: THREE.MathUtils.radToDeg(Math.atan(t) * 2) };
+  }
   const t1 = Math.min(Math.tan(THREE.MathUtils.degToRad(31)), halfWidth / (aspect * dist));
   const d1 = Math.min(dist * 1.55, halfWidth / (t1 * aspect));
   const yaw = Math.atan2(toCam.x, toCam.z);
@@ -71,14 +79,14 @@ export function fitShot(base: CameraShot, aspect: number, halfWidth: number): Ca
 }
 
 /** Keeps a fitted shot up to date as the window changes shape: `get shot() { return fitted.get(); }`. */
-export function fittedShot(base: CameraShot, camera: THREE.PerspectiveCamera, halfWidth: number): { get(): CameraShot } {
+export function fittedShot(base: CameraShot, camera: THREE.PerspectiveCamera, halfWidth: number, top?: number): { get(): CameraShot } {
   let aspect = 0;
   let shot = base;
   return {
     get() {
       if (aspect !== camera.aspect) {
         aspect = camera.aspect;
-        shot = fitShot(base, aspect, halfWidth);
+        shot = fitShot(base, aspect, halfWidth, top);
       }
       return shot;
     },

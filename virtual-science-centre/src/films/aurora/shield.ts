@@ -125,7 +125,7 @@ export function makeShield(ctx: FilmCtx, T: ShieldTimes): FilmSet {
       // the edge of the field: about 10 radii out on the day side, opening into the tail
       float m = 25.0 * sqrt(clamp((x + 10.8) / 40.0, 0.0, 1.0)) * smoothstep(-13.0, -4.0, x);
       float q = sqrt(b * b + m * m * 1.02);
-      p = vec3(x + 1.5 * smoothstep(9.0, 0.0, b) * exp(-pow((x + 14.0) / 5.0, 2.0)), cos(a) * q, sin(a) * q);
+      p = vec3(x + 1.5 * smoothstep(9.0, 0.0, b) * exp(-pow(abs((x + 14.0) / 5.0), 2.0)), cos(a) * q, sin(a) * q);
       s = 0.34; float edge = smoothstep(-70.0, -52.0, x) * (1.0 - smoothstep(50.0, 80.0, x));
       c = mix(vec3(1.0, 0.6, 0.3), vec3(0.5, 0.75, 1.2), step(0.5, r.w)) * edge * 1.7 * on;`,
     least: 3,

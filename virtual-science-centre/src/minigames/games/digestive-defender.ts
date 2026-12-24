@@ -13,7 +13,7 @@ import { GutRide } from '../../world/body/gut/ride';
 import { DROP, END, FLAP, GATE, organAt, ORGANS, PLAY, START } from '../../world/body/gut/track';
 import type { MiniControl, MiniFactory, MiniHud } from '../types';
 import './digestive-defender.css';
-import { BONUS, Defender, FOODS, KIND_NAMES, LANES, lengthOf, LINES, RICH, outOfUse, RUN, SPRAY, STAGES, tankName, wentOn, type Happening, type Kind, type Piece, type Stage, type Tank } from './digestive-defender.model';
+import { BONUS, Defender, FOODS, KIND_NAMES, LANES, lengthOf, LINES, RICH, outOfUse, RUN, secondsOf, SPRAY, STAGES, tankName, wentOn, type Happening, type Kind, type Piece, type Stage, type Tank } from './digestive-defender.model';
 
 /** `board`: into the car; `launch`: over the tongue; `roll`: between two stages; `home`: into the dark; `end`: back on the plaza */
 type Phase = 'ready' | 'board' | 'launch' | 'roll' | 'stage' | 'home' | 'end' | 'over';
@@ -367,8 +367,9 @@ export const create: MiniFactory = (ctx, seed) => {
       case 'launch':
         return LINES.start;
       case 'stage': {
+        // each line has its share of the stage, and the last one a little more
         const lines = LINES[stage().id];
-        const long = stage().id === 'intestine' ? 9.4 : 11;
+        const long = (0.96 * secondsOf(stage())) / lines.length;
         return lines[Math.min(lines.length - 1, Math.floor(t / long))];
       }
       case 'roll':

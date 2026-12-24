@@ -8,8 +8,10 @@ import type { SoundName, Voice } from '../ui/sound';
 export interface PageApi {
   /** close the page; the student is back where they were */
   close(): void;
-  /** go to another page, or to a panel */
+  /** go to another page, or to a panel; `name#part` opens a page at one of its parts */
   open(page: string): void;
+  /** the part the page was asked to open at, if any */
+  readonly part: string | null;
   sound(name: SoundName): void;
   /** a steady tone of the page's own (see Host.voice); stop it when the page closes */
   voice(kind: OscillatorType | 'noise', freq: number): Voice;

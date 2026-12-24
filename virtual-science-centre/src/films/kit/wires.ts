@@ -55,7 +55,7 @@ export class Wires {
         void main(){
           float e = 1.0 - abs(vS.x); float core = smoothstep(0.0, 0.7, e);
           float k = 1.0;
-          if (run.z > 0.0) { float w = fract(vS.y * run.x - time * run.y + run.w); k += run.z * pow(w, 10.0) * 6.0; }
+          if (run.z > 0.0) { float w = fract(vS.y * run.x - time * run.y + run.w); k += run.z * pow(abs(w), 10.0) * 6.0; }
           gl_FragColor = vec4(vL.rgb * vL.a * core * k * bright, 1.0);
         }`,
       blending: o.additive === false ? THREE.NormalBlending : THREE.AdditiveBlending,

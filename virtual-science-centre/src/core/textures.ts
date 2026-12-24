@@ -1,6 +1,7 @@
 // Procedural textures. Until authored textures arrive (see ASSETS.md) every surface is drawn in code.
 import * as THREE from 'three';
 import { lerp, rng } from './math';
+import { paintedTexture } from './painted';
 
 export interface TexOptions {
   /** true for roughness, metalness and normal maps (no colour-space conversion) */
@@ -8,12 +9,9 @@ export interface TexOptions {
   repeat?: [number, number];
 }
 
+/** `draw` runs when the texture is first drawn, and may run again: it has to paint the same each time. */
 export function canvasTex(w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void, o: TexOptions = {}): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  draw(c.getContext('2d')!, w, h);
-  const t = new THREE.CanvasTexture(c);
+  const t = paintedTexture('', w, h, (c) => draw(c, w, h));
   t.colorSpace = o.data ? THREE.NoColorSpace : THREE.SRGBColorSpace;
   if (o.repeat) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping;

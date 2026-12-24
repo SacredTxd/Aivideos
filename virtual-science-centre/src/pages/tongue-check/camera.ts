@@ -6,7 +6,7 @@ export type Trouble = 'unavailable' | 'blocked' | 'none' | 'busy';
 
 export const TROUBLE: Record<Trouble, string> = {
   unavailable: 'This browser cannot open a camera here. The matching game needs none.',
-  blocked: 'The camera was not allowed, and that is fine. The matching game needs none. To allow it after all, use the camera sign beside the address of this page.',
+  blocked: 'The camera was not allowed, and that is fine. The matching game needs none. If you have just allowed it, this page may load again and bring you back here. To use the mirror after all, allow the camera with the sign beside the address of this page. Inside an app there may be no such sign: open the page in your browser instead.',
   none: 'No camera was found on this device. The matching game needs none.',
   busy: 'The camera is in use by another program. Close that one and try again.',
 };
@@ -27,7 +27,7 @@ export class MirrorCamera {
   async open(): Promise<Trouble | null> {
     if (!cameraOffered()) return 'unavailable';
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } } });
       if (this.closed) {
         // the page closed while the browser was still asking
         stream.getTracks().forEach((t) => t.stop());
@@ -46,6 +46,14 @@ export class MirrorCamera {
 
   get ready(): boolean {
     return this.video.readyState >= 2 && this.video.videoWidth > 0;
+  }
+
+  private shown = -1;
+  /** true once for each new picture of the camera */
+  get fresh(): boolean {
+    if (!this.ready || this.video.currentTime === this.shown) return false;
+    this.shown = this.video.currentTime;
+    return true;
   }
 
   /** Draw the picture as a mirror shows it: the middle of the frame, square, a little enlarged. */

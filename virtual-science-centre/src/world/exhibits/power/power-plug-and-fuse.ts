@@ -97,7 +97,7 @@ const EARTH_BITS = 5;
 export function build(kit: ExhibitKit): Exhibit<PlugRig> {
   const object = new THREE.Group();
   // the printed plates are on a texture of this exhibit's own: the hall's shared one is full
-  const plates = new OwnPlates('power-plug-and-fuse-plates', 1024, 384);
+  const plates = new OwnPlates('power-plug-and-fuse-plates');
   const zPlate = FACE + 0.002;
 
   /* ---- the board, on two posts in front of the wall ---- */

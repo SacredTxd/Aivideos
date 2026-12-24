@@ -48,8 +48,8 @@ function log(b: Batches, x0: number, z0: number, x1: number, z1: number, y: numb
 const CANVAS_U = 0.72;
 
 function tentTexture(lit: boolean): THREE.CanvasTexture {
-  const R = rng(lit ? 5 : 6);
   return canvasTex(512, 256, (c, w, h) => {
+    const R = rng(lit ? 5 : 6);
     const cu = w * CANVAS_U;
     if (lit) {
       // the light of a lantern inside: brightest a little above the ground, nearly nothing at the top

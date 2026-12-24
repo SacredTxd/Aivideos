@@ -1,7 +1,7 @@
 // The same slice on a tablet with touch: the on-screen interact button, the dialogue button and the station's own buttons.
 // Then a phone held on its side, the shortest screen the centre is laid out for: everything pressed must be in view.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { beamPoint, mode, open, phase, save, step, talkTo, walkToRing } from './helpers';
+import { beamPoint, heavyCrate, heavyDistance, mode, open, phase, save, settled, step, talkTo, walkToRing } from './helpers';
 
 test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
 
@@ -44,6 +44,37 @@ test('on a touch tablet the on-screen buttons run the quest and the station', as
   expect(errors).toEqual([]);
 });
 
+test('the quest list folds away at a tap, and says so when a quest has moved on meanwhile', async ({ page }) => {
+  const errors = await open(page);
+  await talkTo(page, 'guide', 'button');
+  const quests = page.locator('[data-test=hud-quests]');
+  const list = page.locator('#hud-quest-list');
+  const fold = page.locator('[data-test=quests-fold]');
+  await expect(list).toContainText('Balance the seesaw');
+  await expect(fold).toHaveAttribute('aria-expanded', 'true');
+  const opened = (await quests.boundingBox())!;
+  await fold.tap();
+  await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  await expect(list).toBeHidden();
+  const folded = (await quests.boundingBox())!;
+  expect(folded.height).toBeLessThan(opened.height * 0.6);
+  expect(folded.height).toBeGreaterThanOrEqual(44); // still big enough for a finger
+  await expect(fold).toContainText('1');
+  expect((await save(page)).settings.foldQuests).toBe(true);
+  await expect(quests).not.toHaveClass(/is-fresh/);
+  await page.evaluate(() => {
+    const { store } = (window as any).__vsc;
+    store.data.quests.balance.step = 1;
+    store.save();
+  });
+  await expect(quests).toHaveClass(/is-fresh/);
+  await expect(list).toBeHidden();
+  await fold.tap();
+  await expect(list).toBeVisible();
+  await expect(quests).not.toHaveClass(/is-fresh/);
+  expect(errors).toEqual([]);
+});
+
 test('in a game on foot the thumb stick walks, as it does outside', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => (window as any).__vsc.game.returnToMini('island-dash'));
@@ -57,13 +88,113 @@ test('in a game on foot the thumb stick walks, as it does outside', async ({ pag
   const thumb = (type: string, y: number) => page.evaluate(([t, py]) => document.getElementById('view')!.dispatchEvent(new PointerEvent(t as string, { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: 160, clientY: py as number, bubbles: true })), [type, y] as const);
   await thumb('pointerdown', 600);
   await thumb('pointermove', 550);
-  await expect(page.locator('#stick')).toBeVisible();
+  // (the stick itself has no size: its knob is what is seen)
+  await expect(page.locator('#stick i')).toBeVisible();
   await step(page, 1.5);
   await thumb('pointerup', 550);
   const to = await at();
   expect(Math.hypot(to.x - from.x, to.z - from.z)).toBeGreaterThan(2);
-  await expect(page.locator('#stick')).toBeHidden();
+  await expect(page.locator('#stick i')).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+test('with one thumb on the stick the student runs, and jumps when the other thumb taps the button', async ({ page }) => {
+  const errors = await open(page);
+  // real fingers, two at a time, as the screen reports them; a touchEnd lifts them all, one by one, the lowest number first
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: { x: number; y: number; id: number }[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  const player = () => page.evaluate(() => (({ speed, grounded, position }) => ({ speed, grounded, x: position.x, y: position.y, z: position.z }))((window as any).__vsc.game.player));
+  const middle = async (test: string, id: number) => {
+    const box = (await page.locator(`[data-test=${test}]`).boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2, id };
+  };
+  const thumb = { x: 160, y: 560, id: 5 };
+  const run = async () => {
+    await page.evaluate(() => (window as any).__vsc.game.player.teleport(0, 10, 0));
+    await step(page, 0.3);
+    await touch('touchStart', { ...thumb, y: 600 });
+    await touch('touchMove', thumb);
+    await step(page, 1.2);
+    return player();
+  };
+  const running = await run();
+  expect(running.speed).toBeGreaterThan(5);
+
+  await touch('touchStart', thumb, await middle('hud-jump', 1));
+  await step(page, 0.2);
+  const up = await player();
+  expect(up.grounded).toBe(false);
+  expect(up.y - running.y).toBeGreaterThan(0.5);
+  expect(up.speed).toBeGreaterThan(5);
+  await step(page, 0.8);
+  // one tap is one jump, and the run goes on
+  const down = await player();
+  expect(down.grounded).toBe(true);
+  expect(down.speed).toBeGreaterThan(5);
+  await touch('touchEnd');
+  await step(page, 1);
+  expect((await player()).grounded).toBe(true);
+
+  // any other button answers the second thumb as well
+  await run();
+  await touch('touchStart', thumb, await middle('hud-map', 1));
+  await touch('touchEnd');
+  await expect(page.locator('.vsc-modal')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test.describe('on a phone held upright', () => {
+  test.use({ hasTouch: true, viewport: { width: 411, height: 736 } });
+
+  test('two fingers look closer at an exhibit that can still be handled, and the button shows the whole of it again', async ({ page }) => {
+    const errors = await open(page);
+    await walkToRing(page, 'campus-seesaw');
+    await page.locator('[data-test=prompt]').tap();
+    await step(page, 2.5);
+    const closer = page.locator('[data-test=station-closer]');
+    const tip = page.locator('[data-test=station-tip]');
+    await expect(closer).toBeHidden(); // the question comes first
+    await page.locator('[data-test=station-next]').tap();
+    await step(page, 1.5);
+    await expect(closer).toBeVisible();
+    await expect(tip).toBeVisible();
+    await settled(page);
+    const metre = async () => Math.hypot(...(await Promise.all([beamPoint(page, 1), beamPoint(page, 2)]).then(([a, b]) => [a.x - b.x, a.y - b.y] as const)));
+    const whole = await metre();
+    const crate = await heavyCrate(page);
+
+    // two fingers come down on the crate and move apart: it grows between them, and is not moved itself
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: { x: number; y: number; id: number }[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    const two = (apart: number) => [{ x: crate.x - apart / 2, y: crate.y, id: 1 }, { x: crate.x + apart / 2, y: crate.y, id: 2 }];
+    await touch('touchStart', two(20)[0]);
+    await touch('touchStart', ...two(20));
+    for (let i = 1; i <= 5; i++) await touch('touchMove', ...two(20 + 6 * i));
+    await touch('touchEnd');
+    await step(page, 0.1);
+    await settled(page);
+    expect((await metre()) / whole).toBeGreaterThan(1.8);
+    const near = await heavyCrate(page);
+    expect(Math.hypot(near.x - crate.x, near.y - crate.y)).toBeLessThan(8);
+    expect(await heavyDistance(page)).toBeCloseTo(2, 5);
+    await expect(tip).toBeHidden();
+    expect((await save(page)).settings.knowsCloser).toBe(true);
+
+    // one finger on the crate still moves the crate
+    const [from, to] = [await beamPoint(page, 2), await beamPoint(page, 1)];
+    await touch('touchStart', { ...near, id: 1 });
+    for (let i = 1; i <= 6; i++) {
+      await touch('touchMove', { x: near.x + ((to.x - from.x) * i) / 6, y: near.y + ((to.y - from.y) * i) / 6, id: 1 });
+      await step(page, 0.05);
+    }
+    await touch('touchEnd');
+    expect(await heavyDistance(page)).toBeCloseTo(1, 5);
+
+    await closer.tap();
+    await settled(page);
+    expect(await metre()).toBeCloseTo(whole, 0);
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('on a phone held on its side', () => {

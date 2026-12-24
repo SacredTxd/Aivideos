@@ -189,7 +189,7 @@ export function makeLowSea(ctx: FilmCtx, at: SeaTimes): FilmSet {
           float w0 = n3(vec3(q * 9.0, time * 0.35)) + n3(vec3(q * 17.0 + 4.0, time * 0.5)); 
           vec3 water = mix(vec3(0.05, 0.3, 0.34), vec3(0.008, 0.055, 0.12), 1.0 - exp(-under / 38.0)) * (0.92 + 0.08 * w0);
           vec3 v = normalize(cameraPosition - vW); vec3 wn = normalize(vec3((w0 - 1.0) * 0.05, 1.0, (n3(vec3(q * 11.0, time * 0.3)) - 0.5) * 0.08));
-          water += vec3(1.0, 0.85, 0.6) * pow(max(0.0, dot(reflect(-L, wn), v)), 90.0) * 0.07 + vec3(0.07, 0.11, 0.16) * pow(1.0 - max(0.0, v.y), 3.0);
+          water += vec3(1.0, 0.85, 0.6) * pow(max(0.0, dot(reflect(-L, wn), v)), 90.0) * 0.07 + vec3(0.07, 0.11, 0.16) * pow(abs(1.0 - max(0.0, v.y)), 3.0);
           float foam = (1.0 - smoothstep(0.0, 2.6, abs(under - 0.4))) * step(0.02, under) * 0.35;
           vec3 c = mix(water + foam * vec3(0.7, 0.8, 0.8), ground, dry);
           // the table sinks into the dark at its edges

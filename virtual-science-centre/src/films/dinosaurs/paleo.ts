@@ -174,7 +174,7 @@ export function makeOldEarth(ctx: FilmCtx, sun: THREE.Vector3): OldEarth {
           float edge = m.r + (f2 - 0.47) * 0.5 + (f3 - 0.47) * 0.25;
           float l = smoothstep(0.42, 0.58, edge);
           float cold = smoothstep(0.62, 0.95, abs(p.y) + (m.g - 0.5) * 0.3), warm = 1.0 - smoothstep(0.2, 0.55, abs(p.y) + (m.g - 0.5) * 0.3);
-          float dry = smoothstep(0.5, 0.72, m.g + 0.22 * exp(-pow((abs(p.y) - 0.42) * 6.0, 2.0)));
+          float dry = smoothstep(0.5, 0.72, m.g + 0.22 * exp(-pow(abs((abs(p.y) - 0.42) * 6.0), 2.0)));
           vec3 g = mix(vec3(0.055, 0.13, 0.035), vec3(0.03, 0.12, 0.03), warm); g = mix(g, vec3(0.3, 0.21, 0.12), dry * 0.75); g = mix(g, vec3(0.13, 0.15, 0.09), cold);
           g *= 0.5 + 0.7 * f2 + 0.45 * f1 + 0.3 * f3;
           float shelf = max(m.a, smoothstep(0.2, 0.5, edge));
@@ -190,14 +190,14 @@ export function makeOldEarth(ctx: FilmCtx, sun: THREE.Vector3): OldEarth {
           vec3 o = c * lit * 1.5 + shine * lit * 0.55;
           // the glowing hole and the hot rock about it
           float r = d / 0.0141; // 1 is the edge of the crater, 90 km from its middle
-          float cr = fbm(p * 900.0 + 3.0), cr2 = fbm(p * 2600.0); float hot = hole * ((0.75 * exp(-pow(r * 1.1, 6.0)) + 0.5 * exp(-pow((r - 0.45) * 7.0, 2.0)) + 0.35 * exp(-pow((r - 0.97) * 9.0, 2.0))) * smoothstep(0.3, 0.62, cr * 0.7 + cr2 * 0.4) + 0.28 * exp(-r * 0.8) * f3 * smoothstep(0.42, 0.6, cr2)); o *= 1.0 - 0.8 * hole * exp(-pow(r * 0.95, 6.0));
+          float cr = fbm(p * 900.0 + 3.0), cr2 = fbm(p * 2600.0); float hot = hole * ((0.75 * exp(-pow(abs(r * 1.1), 6.0)) + 0.5 * exp(-pow(abs((r - 0.45) * 7.0), 2.0)) + 0.35 * exp(-pow(abs((r - 0.97) * 9.0), 2.0))) * smoothstep(0.3, 0.62, cr * 0.7 + cr2 * 0.4) + 0.28 * exp(-r * 0.8) * f3 * smoothstep(0.42, 0.6, cr2)); o *= 1.0 - 0.8 * hole * exp(-pow(abs(r * 0.95), 6.0));
           o += hot * mix(vec3(1.6, 0.32, 0.04), vec3(3.4, 1.7, 0.5), clamp(hot * 1.2 - 0.35, 0.0, 1.0));
-          o += exp(-pow((d - front) * 260.0, 2.0)) * step(0.0001, front) * vec3(1.3, 1.05, 0.8) * exp(-front * 9.0);
+          o += exp(-pow(abs((d - front) * 260.0), 2.0)) * step(0.0001, front) * vec3(1.3, 1.05, 0.8) * exp(-front * 9.0);
           o += flash * vec3(5.0, 4.4, 3.4) * exp(-d * 13.0) + flash * vec3(1.2, 0.9, 0.6) * exp(-d * 2.6);
           // dust and soot: brown at first, then a grey-brown pall over everything
           float cover = 0.0;
           if (pall > 0.0) { float w = fbm(p * 5.0 + vec3(time * 0.05, 0.0, 0.0)), w2 = fbm(p * 13.0 + vec3(time * 0.08, 2.0, w * 2.0)); float a = reach - d + (w - 0.47) * 1.3 + (w2 - 0.47) * 0.4; cover = pall * smoothstep(-0.12, 0.34, a) * (0.72 + 0.28 * w2 * 1.6); vec3 dirt = mix(vec3(0.15, 0.085, 0.048), vec3(0.036, 0.031, 0.029), smoothstep(0.1, 1.5, a)) * (0.55 + 0.9 * w2); o = mix(o, dirt * lit * 1.5, clamp(cover, 0.0, 0.985)); }
-          float rim = pow(1.0 - max(0.0, dot(n, e)), 3.0) * smoothstep(0.0, 0.6, away);
+          float rim = pow(abs(1.0 - max(0.0, dot(n, e))), 3.0) * smoothstep(0.0, 0.6, away);
           o += mix(vec3(0.16, 0.42, 1.0), vec3(0.45, 0.28, 0.16), clamp(cover, 0.0, 1.0)) * rim * 1.1 * smoothstep(-0.25, 0.35, day);
           gl_FragColor = vec4(o, 1.0);
         }`,

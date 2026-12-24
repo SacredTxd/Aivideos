@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import type { Input } from '../core/input';
 import { glowTex } from '../core/textures';
+import type { CameraShot } from '../core/types';
 
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
@@ -92,10 +93,14 @@ interface Held {
   x: number;
   y: number;
   moved: boolean;
+  /** it had not been taken hold of before */
+  first: boolean;
 }
 
 /** Turns presses and drags on the canvas into grabs of the handles an experiment registers. */
 export class Hands {
+  /** the hands at work, or null: only one experiment is on the screen at a time */
+  static working: Hands | null = null;
   /** the handle being held, or null */
   held: Handle | null = null;
   private handles: Handle[] = [];
@@ -182,27 +187,58 @@ export class Hands {
 
   private release(): void {
     const g = this.grip;
+    this.letGo();
+    if (g && !g.moved) g.handle.onTap?.();
+  }
+
+  /** Let go of what is held, as if the student had not meant to touch it: it is not a tap, and its hint ring stays. */
+  letGo(): void {
+    const g = this.grip;
     this.grip = null;
     this.held = null;
     this.ctx.canvas.style.cursor = '';
     if (!g) return;
+    if (g.first && !g.moved) this.used.delete(g.handle);
     g.handle.onRelease?.();
-    if (!g.moved) g.handle.onTap?.();
   }
 
   private onHover = (e: PointerEvent): void => {
     if (!this.grip) this.ctx.canvas.style.cursor = this.pick(e.clientX, e.clientY) ? 'grab' : '';
   };
 
+  /**
+   * How far across the picture the outermost thing to take hold of is, seen from this shot: 0 is the middle, 1 the edge.
+   * Counted are those no higher or lower than `tall` (1 is the top edge), and none further out than `most`: those belong to
+   * another view of the exhibit. For whoever frames the exhibit on a narrow screen (ui/station.ts).
+   */
+  span(shot: CameraShot, aspect: number, tall: number, most = 1.9): number {
+    const eye = new THREE.PerspectiveCamera(shot.fov ?? 60, aspect, 0.05, 500);
+    eye.position.copy(shot.position);
+    eye.lookAt(shot.target);
+    eye.updateMatrixWorld();
+    let out = 0;
+    for (const hd of this.handles) {
+      if (hd === this.held || (hd.enabled && !hd.enabled()) || !visibleInScene(hd.object)) continue;
+      const part = typeof hd.hint === 'object' ? hd.hint : hd.object;
+      part.updateWorldMatrix(true, true);
+      _box.setFromObject(part);
+      if (_box.isEmpty()) continue;
+      _box.getCenter(_v).project(eye);
+      if (_v.z < 1 && Math.abs(_v.y) <= tall && Math.abs(_v.x) <= most) out = Math.max(out, Math.abs(_v.x));
+    }
+    return out;
+  }
+
   /** Begin listening. Call from the simulation's start(). */
   start(): void {
     this.running = true;
+    Hands.working = this;
     for (const s of this.hints.values()) s.visible = true;
     this.ctx.input.grab = (type, x, y) => {
       if (type === 'down') {
         const hd = this.pick(x, y);
         if (!hd) return false;
-        this.grip = { handle: hd, x, y, moved: false };
+        this.grip = { handle: hd, x, y, moved: false, first: !this.used.has(hd) };
         this.held = hd;
         this.used.add(hd);
         this.ctx.canvas.style.cursor = 'grabbing';
@@ -242,6 +278,7 @@ export class Hands {
   /** Stop listening and let go. Call from the simulation's stop(). */
   stop(): void {
     this.running = false;
+    if (Hands.working === this) Hands.working = null;
     this.release();
     this.ctx.input.grab = null;
     this.ctx.canvas.removeEventListener('pointermove', this.onHover);

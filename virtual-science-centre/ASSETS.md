@@ -13,6 +13,7 @@ Every model, texture, sound and typeface that was not made in this project is li
 | Coastlines, 1:50 million and 1:10 million (`src/films/kit/coast.data.ts`, cut down by `tools/coast.py`, and `src/films/humans/isles.data.ts`) | the Earth and the map in the films | Natural Earth, through npm `world-atlas` | public domain; `world-atlas` ISC |
 | FluidR3 GM soundfont by Frank Wen, played by the scripts in `dev/films` | the instruments in the films' music, as recorded in `public/films/*.mp3`; the music itself is written for the films | Debian package `fluid-soundfont-gm` | MIT |
 | The narrator's voice in `public/films/*.mp3` | spoken words of the three films, written for them | made with ElevenLabs text to speech | ElevenLabs terms for the owner's account |
+| The chermistry logo (`src/world/main/brand/chermistry.webp`, enlarged from the site's own `logo.png`) and the name chermistry.com | the lit sign over the hall of honours | https://chermistry.com/logo.png | the owner's own mark, shown at the owner's request; not for other uses |
 
 The licence texts are in `public/third-party-licences.txt`, which every build puts beside `index.html`.
 

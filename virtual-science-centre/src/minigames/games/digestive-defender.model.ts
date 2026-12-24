@@ -115,8 +115,8 @@ export interface Stage {
   gap: number;
 }
 export const STAGES: Stage[] = [
-  { id: 'mouth', name: 'Mouth', tanks: ['amylase'], speed: 1.9, lead: 19, wave: 20, gap: 4.2 },
-  { id: 'stomach', name: 'Stomach', tanks: ['protease'], speed: 1.9, lead: 19, wave: 20, gap: 4.2 },
+  { id: 'mouth', name: 'Mouth', tanks: ['amylase'], speed: 3.04, lead: 19, wave: 20, gap: 4.2 },
+  { id: 'stomach', name: 'Stomach', tanks: ['protease'], speed: 3.04, lead: 19, wave: 20, gap: 4.2 },
   { id: 'intestine', name: 'Small intestine', tanks: ['amylase', 'maltase', 'protease', 'lipase', 'bile'], speed: 1.75, lead: 21, wave: 27, gap: 4.2 },
 ];
 /** rows of food in one mouthful */

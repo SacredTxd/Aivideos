@@ -56,8 +56,8 @@ export function makeAir(ctx: FilmCtx, T: AirTimes): FilmSet {
       vertexShader: 'attribute vec4 skin; varying vec3 vN; varying vec3 vE; varying vec4 vS; void main(){ vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0); vN = normalize(mat3(instanceMatrix) * normal); vE = normalize(cameraPosition - w.xyz); vS = skin; gl_Position = projectionMatrix * viewMatrix * w; }',
       // skin: the ball's own colour, and how excited it is
       fragmentShader: `varying vec3 vN; varying vec3 vE; varying vec4 vS; void main(){ vec3 n = normalize(vN), e = normalize(vE); float mu = max(0.0, dot(n, e)); float l = 0.25 + 0.75 * max(0.0, dot(n, normalize(vec3(-0.4, 0.8, 0.45))));
-        vec3 c = vS.rgb * l * 0.6 + vec3(0.25, 0.4, 0.6) * pow(1.0 - mu, 2.6) * 0.7 + pow(max(0.0, dot(reflect(-normalize(vec3(-0.4, 0.8, 0.45)), n), e)), 24.0) * 0.35;
-        c += vS.rgb * vS.a * (0.55 + 1.3 * pow(1.0 - mu, 1.6)); gl_FragColor = vec4(c, 1.0); }`,
+        vec3 c = vS.rgb * l * 0.6 + vec3(0.25, 0.4, 0.6) * pow(abs(1.0 - mu), 2.6) * 0.7 + pow(max(0.0, dot(reflect(-normalize(vec3(-0.4, 0.8, 0.45)), n), e)), 24.0) * 0.35;
+        c += vS.rgb * vS.a * (0.55 + 1.3 * pow(abs(1.0 - mu), 1.6)); gl_FragColor = vec4(c, 1.0); }`,
     }),
     balls,
   );
@@ -103,7 +103,7 @@ export function makeAir(ctx: FilmCtx, T: AirTimes): FilmSet {
   const letters = face(balls, 'uniform sampler2D map; varying vec4 vT; varying vec2 vUv; void main(){ float a = texture2D(map, vec2((vUv.x + vT.x) * 0.5, vUv.y)).r; gl_FragColor = vec4(vec3(0.02, 0.04, 0.08), a * vT.y); }', { map: { value: letterMap } }, {});
   letters.mesh.renderOrder = 3;
   // the flash: a soft burst and a ring of light that runs out from it
-  const halos = face(bits.length, 'varying vec4 vT; varying vec2 vUv; void main(){ float d = length(vUv - 0.5) * 2.0; float t = vT.a; float ring = exp(-pow((d - t * 0.95) * 13.0, 2.0)) * (1.0 - t); float core = exp(-d * 7.0) * (1.0 - t) * 2.4; gl_FragColor = vec4(vT.rgb * (ring * 0.75 + core) * smoothstep(1.0, 0.8, d), 1.0); }', {}, { blending: THREE.AdditiveBlending });
+  const halos = face(bits.length, 'varying vec4 vT; varying vec2 vUv; void main(){ float d = length(vUv - 0.5) * 2.0; float t = vT.a; float ring = exp(-pow(abs((d - t * 0.95) * 13.0), 2.0)) * (1.0 - t); float core = exp(-d * 7.0) * (1.0 - t) * 2.4; gl_FragColor = vec4(vT.rgb * (ring * 0.75 + core) * smoothstep(1.0, 0.8, d), 1.0); }', {}, { blending: THREE.AdditiveBlending });
   halos.mesh.renderOrder = 4;
   scene.add(letters.mesh, halos.mesh);
 
@@ -130,7 +130,7 @@ export function makeAir(ctx: FilmCtx, T: AirTimes): FilmSet {
     seed: 41,
     uniforms: { many: { value: 0 } },
     head: 'uniform float many;',
-    move: `float x = (r.x - 0.5) * 240.0; float h = -34.0 + 120.0 * pow(r.y, 1.7); float z = -58.0 + 13.0 * sin(x * 0.045 + 1.0) + 6.0 * sin(x * 0.11 + h * 0.02) + (r.z - 0.5) * 9.0;
+    move: `float x = (r.x - 0.5) * 240.0; float h = -34.0 + 120.0 * pow(abs(r.y), 1.7); float z = -58.0 + 13.0 * sin(x * 0.045 + 1.0) + 6.0 * sin(x * 0.11 + h * 0.02) + (r.z - 0.5) * 9.0;
       p = vec3(x + h * 0.12, h, z); float beat = fract(time * (0.35 + 0.5 * r2.x) + r2.y); float on = smoothstep(0.0, 0.04, beat) * exp(-beat * 7.0);
       s = 1.5 + 2.4 * many; float seen = step(r.w, many); vec3 g = mix(vec3(0.14, 1.0, 0.38), vec3(0.9, 0.12, 0.22), smoothstep(26.0, 66.0, h + 14.0 * r2.z)); g = mix(vec3(0.5, 0.25, 1.0), g, smoothstep(-31.0, -25.0, h));
       c = g * (on * 1.5 * (1.0 - 0.5 * many) + 0.2 * many) * seen;`,

@@ -30,7 +30,8 @@ export const visits: string[] = ['mini-baduanjin', 'mini-tongue-check', 'tcm-saw
 export const minigames: MiniGame[] = [
   {
     id: 'tongue-check',
-    title: 'Tongue reader',
+    title: 'Tongue diagnosis',
+    prompt: 'Start tongue diagnosis',
     blurb: 'Match drawn tongues to the names that Chinese medicine gives them.',
     rules: [
       'Six rounds, each with four drawn tongues and four names. Drag each tongue to its name.',
@@ -102,16 +103,16 @@ export const quests: Quest[] = [
     summary: 'Physician Koh examines with the eyes and the fingertips. Match the drawn tongues, then find a pulse and count it.',
     requires: 'tcm-pot-of-tea',
     steps: [
-      { text: 'Match the drawn tongues to their names at the post on the porch', kind: 'visit', targets: ['mini-tongue-check'] },
+      { text: 'Match the drawn tongues to their names at the tongue diagnosis stand, beside the front door', kind: 'visit', targets: ['mini-tongue-check'] },
       { text: 'Find and count the pulse at the pulse table, by the south wall', kind: 'station', targets: ['tcm-pulse'] },
       { text: 'Go back to Physician Koh inside the Chinese medicine hall', kind: 'talk', targets: ['tcm-physician'] },
     ],
     offer: [
       'When someone comes to me, I look first, and I put my fingers on the wrist later. Would you like to try both?',
-      'The post on the porch opens my book of drawn tongues. See if you can match all of them to their names.',
+      'The stand with the mirror, just outside the front door, opens my book of drawn tongues. See if you can match all of them to their names.',
       'Then come to the pulse table, just behind me. Bring a steady hand, and count every beat.',
     ],
-    reminder: ['The tongue reader is at the post on the porch, on the south side. The pulse table stands by the wall behind me.'],
+    reminder: ['The tongue diagnosis stand is on the porch, on your right as you go out by the front door. The pulse table stands by the wall behind me.'],
     thanks: ['Seventy-two at rest, and a hundred and thirty-two after the stairs. Your fingers found the right place.', 'And remember that two physicians may read the same tongue or the same pulse differently. That is why I count, and why I ask questions too. Thank you!'],
   },
   {

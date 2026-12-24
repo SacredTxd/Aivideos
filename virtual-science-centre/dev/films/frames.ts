@@ -16,7 +16,7 @@ let q = QUALITY.medium;
 Object.assign(window, {
   proj: () => p,
   async ready(id: FilmId, quality: keyof typeof QUALITY, msaa?: number) {
-    q = { ...QUALITY[quality], pixelRatio: 1, ...(msaa === undefined ? {} : { msaa }) };
+    q = { ...QUALITY[quality], ...(msaa === undefined ? {} : { msaa }) };
     await document.fonts.ready;
     p = new Projector(await loadFilm(id), { renderer: engine.renderer, quality: q, reducedMotion: false }, null);
     hall.add(p.backdrop);

@@ -553,7 +553,7 @@ export function buildReef(h: HallCtx): Reef {
       fragmentShader: `uniform float uTime; uniform float uGain; varying vec2 vUv; varying float vSeed; varying float vFar;
         void main() {
           float across = smoothstep(0.0, 0.35, vUv.x) * smoothstep(1.0, 0.65, vUv.x);
-          float down = pow(vUv.y, 1.6);
+          float down = pow(abs(vUv.y), 1.6);
           float flicker = 0.55 + 0.45 * sin(uTime * (0.5 + vSeed) + vSeed * 40.0);
           float a = across * down * flicker * exp(-vFar * 0.05) * smoothstep(0.6, 2.5, vFar);
           gl_FragColor = vec4(vec3(0.62, 0.95, 1.0) * a * 0.16 * uGain, 1.0);

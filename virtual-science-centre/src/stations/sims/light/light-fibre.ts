@@ -32,7 +32,8 @@ export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as FibreRig;
   const model = new FibreModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
-  const fitted = fittedShot(ctx.shot, ctx.camera, 2.05);
+  // on a narrow screen the camera stays under the ceiling
+  const fitted = fittedShot(ctx.shot, ctx.camera, 2.05, 4.6);
   const C = rig.centre;
   const O = rig.origin;
   /** where the fibre's bend begins: the free end is carried round this point */

@@ -70,7 +70,8 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   const beachName = atlas.patch(1022, 1700, 1000, 153, drawBeachName(FONT));
   // the leaderboard screen's picture, in the free space under the finger labels
   const board = atlas.patch(1040, 1180, Math.round((400 * BOARD_PICTURE.w) / BOARD_PICTURE.h), 400, drawBoard);
-  const signMat = new THREE.MeshStandardMaterial({ map: atlas.texture(), alphaTest: 0.5, roughness: 0.55, metalness: 0, vertexColors: true });
+  const signs = atlas.picture();
+  const signMat = new THREE.MeshStandardMaterial({ map: signs.texture, alphaTest: 0.5, roughness: 0.55, metalness: 0, vertexColors: true });
 
   const k: Kit = {
     ctx,
@@ -134,6 +135,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   for (const b of [k.slabs, k.pavers, k.stone, k.timber, k.steel, k.paint, k.glass, k.signs, k.leaf, k.leafLow!, k.bark, k.water, k.lamp]) {
     const mesh = b.build();
     if (!mesh) continue;
+    if (b === k.signs) signs.on(mesh);
     const part = roofed.find((r) => r.batch === b);
     if (!wide.has(b)) {
       object.add(mesh);

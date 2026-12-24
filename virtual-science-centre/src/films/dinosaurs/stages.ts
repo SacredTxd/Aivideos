@@ -45,7 +45,7 @@ export function makeWave(ctx: FilmCtx, at: { from: number; to: number }): FilmSe
           vec3 r = vec3(q * 0.09, time * 0.35), r2 = vec3(q * 0.5, time * 0.8);
           n.x += (n3(r) - n3(r + vec3(0.4, 0.0, 0.0))) * 1.6 * e * 0.35 + (n3(r2) - n3(r2 + vec3(0.4, 0.0, 0.0))) * near_ * 0.4; n.z += (n3(r) - n3(r + vec3(0.0, 0.4, 0.0))) * 1.6 * e * 0.35 + (n3(r2) - n3(r2 + vec3(0.0, 0.4, 0.0))) * near_ * 0.4;
           n = normalize(n);
-          float f = 0.03 + 0.97 * pow(1.0 - max(0.0, dot(n, v)), 5.0);
+          float f = 0.03 + 0.97 * pow(abs(1.0 - max(0.0, dot(n, v))), 5.0);
           vec3 m = reflect(-v, n); vec3 seen = mix(sky, top, smoothstep(0.0, 0.55, m.y));
           float up_ = smoothstep(25.0, 115.0, vW.y);
           // the thin top of the wave lets light through
@@ -462,7 +462,7 @@ export function makeWall(ctx: FilmCtx, cast: Partial<Record<Kind, THREE.Object3D
       uniforms: u,
       vertexShader: 'attribute vec4 at; attribute vec4 kind; varying vec2 vUv; varying vec4 vK; void main(){ vUv = vec2((kind.x + position.x + 0.5) / 4.0, 1.0 - (kind.y + 0.5 - position.y) / 4.0); vK = kind; vec3 p = at.xyz + vec3(cos(at.w), 0.0, sin(at.w)) * position.x * 1.55 + vec3(0.0, position.y * 1.55, 0.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
       fragmentShader: `uniform sampler2D map; uniform float t; uniform float show; varying vec2 vUv; varying vec4 vK;
-        void main(){ float a = texture2D(map, vUv).a; float off = (1.0 - vK.z) * smoothstep(vK.w, vK.w + 0.5, t); float flare = (1.0 - vK.z) * exp(-pow((t - vK.w) * 5.0, 2.0)); vec3 lit = mix(vec3(0.95, 0.68, 0.36), vec3(0.42, 0.95, 0.45), vK.z * smoothstep(2.8, 3.6, t)); vec3 c = mix(lit, vec3(0.045, 0.055, 0.075), off) + flare * vec3(1.4, 0.4, 0.1); if (a < 0.02) discard; gl_FragColor = vec4(c, a * show); }`,
+        void main(){ float a = texture2D(map, vUv).a; float off = (1.0 - vK.z) * smoothstep(vK.w, vK.w + 0.5, t); float flare = (1.0 - vK.z) * exp(-pow(abs((t - vK.w) * 5.0), 2.0)); vec3 lit = mix(vec3(0.95, 0.68, 0.36), vec3(0.42, 0.95, 0.45), vK.z * smoothstep(2.8, 3.6, t)); vec3 c = mix(lit, vec3(0.045, 0.055, 0.075), off) + flare * vec3(1.4, 0.4, 0.1); if (a < 0.02) discard; gl_FragColor = vec4(c, a * show); }`,
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,

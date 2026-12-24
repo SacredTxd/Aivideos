@@ -386,8 +386,8 @@ describe('the points', () => {
 });
 
 describe('the course of a ride', () => {
-  it('has three stages of 36, 36 and 49 seconds that end by themselves', () => {
-    expect(STAGES.map((s) => Math.round(secondsOf(s)))).toEqual([36, 36, 49]);
+  it('has three stages of 23, 23 and 49 seconds that end by themselves', () => {
+    expect(STAGES.map((s) => Math.round(secondsOf(s)))).toEqual([23, 23, 49]);
     const g = new Defender(1);
     for (const s of STAGES) {
       g.next();

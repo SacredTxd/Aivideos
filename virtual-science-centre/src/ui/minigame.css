@@ -95,6 +95,11 @@
 .mg-card-body.is-result .mg-main { align-items: center; }
 .mg-points { font-size: clamp(2.6rem, 9vw, 3.6rem); }
 .mg-newbest { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.9rem 0.35rem 0.7rem; border-radius: 999px; background: #ffefb8; color: var(--gold-ink); font-weight: 800; }
+/* what the points were for: a short bill under the sum */
+.mg-parts { list-style: none; margin: 0; padding: 0; text-align: left; }
+.mg-parts li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.32rem 0.2rem 0.38rem; border-bottom: 1px solid var(--line); }
+.mg-parts li:last-child { border-bottom: 0; }
+.mg-parts b { font-family: var(--display); font-size: 1.1rem; font-weight: 800; }
 .mg-gains { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; text-align: left; }
 .mg-gains li { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.8rem; border-radius: var(--radius-s); background: var(--paper-2); }
 .mg-gains b { font-weight: 800; }

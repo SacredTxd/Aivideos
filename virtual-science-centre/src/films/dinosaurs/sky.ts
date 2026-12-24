@@ -77,7 +77,7 @@ export function makeHeaven(): Heaven {
         void main(){
           vec3 d = normalize(vD); float h = max(d.y, 0.0); float s = max(0.0, dot(d, sun));
           vec3 c = mix(horizon, zenith, pow(smoothstep(0.0, 0.62, h), 0.62));
-          c += halo * (pow(s, 6.0) * 0.35 + pow(s, 60.0) * 0.7) + disc * smoothstep(0.99985, 0.99993, s) * 6.0;
+          c += halo * (pow(abs(s), 6.0) * 0.35 + pow(abs(s), 60.0) * 0.7) + disc * smoothstep(0.99985, 0.99993, s) * 6.0;
           // two layers of cloud on a flat sheet high above
           vec2 q = d.xz / (h + 0.09);
           float a = fbm(vec3(q * 0.85 + vec2(time * 0.004, 0.0), 3.0 + time * 0.002));
@@ -87,10 +87,10 @@ export function makeHeaven(): Heaven {
           float edge = 0.78 - cover * 0.62;
           float m = smoothstep(edge, edge + 0.17, k) * smoothstep(0.015, 0.14, d.y);
           float lit = clamp(0.5 + (a - b) * 5.0, 0.0, 1.0) * (1.0 - 0.55 * smoothstep(edge + 0.1, edge + 0.4, k));
-          vec3 w = mix(shade, cloud * (1.0 + 1.4 * pow(s, 8.0)), lit);
+          vec3 w = mix(shade, cloud * (1.0 + 1.4 * pow(abs(s), 8.0)), lit);
           c = mix(c, w, m * 0.93);
           // the rock that falls back glows in the high air, unevenly, over the whole sky
-          if (ember > 0.0) { float g = fbm(vec3(q * 1.7, time * 0.13)); c += ember * vec3(1.2, 0.24, 0.04) * (0.05 + 0.95 * pow(g, 3.0)) * smoothstep(0.0, 0.4, d.y + 0.1); }
+          if (ember > 0.0) { float g = fbm(vec3(q * 1.7, time * 0.13)); c += ember * vec3(1.2, 0.24, 0.04) * (0.05 + 0.95 * pow(abs(g), 3.0)) * smoothstep(0.0, 0.4, d.y + 0.1); }
           c = mix(fog, c, smoothstep(-0.01, 0.16, d.y));
           gl_FragColor = vec4(c, 1.0);
         }`,

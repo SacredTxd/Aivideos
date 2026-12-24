@@ -272,15 +272,14 @@ export function makeMaterials(ctx: Ctx) {
   const flowers = foliageMaterial(ctx, flowerTex, { normal: 'up', sway: { amount: 0.05, from: -2, to: -1.9 }, alphaTest: 0.4, roughness: 0.7 });
 
   /* ---- glass: reflects the sky, with a hint of lit rooms behind ---- */
+  const lit = Array.from({ length: 26 }, () => ({ x: R(), y: 0.12 + R() * 0.62, r: 8 + R() * 22, colour: `rgba(255,${190 + R() * 50},${120 + R() * 60},${0.25 + R() * 0.3})` }));
   const rooms = canvasTex(256, 128, (c, w, h) => {
     c.fillStyle = '#000';
     c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 26; i++) {
-      const x = R() * w;
-      const y = h * (0.12 + R() * 0.62);
-      const r = 8 + R() * 22;
+    for (const at of lit) {
+      const [x, y, r] = [at.x * w, at.y * h, at.r];
       const g = c.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(255,${190 + R() * 50},${120 + R() * 60},${0.25 + R() * 0.3})`);
+      g.addColorStop(0, at.colour);
       g.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = g;
       c.fillRect(x - r, y - r, r * 2, r * 2);

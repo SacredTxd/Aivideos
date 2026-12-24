@@ -162,7 +162,7 @@ export function build(kit: ExhibitKit): Exhibit<RadRig> {
   }
 
   /* ---- printed plates, on a texture of this exhibit's own: the hall's shared one is full ---- */
-  const plates = new OwnPlates('power-radiation-plates', 1032, 512);
+  const plates = new OwnPlates('power-radiation-plates', 1032);
   const INK = '#14213a';
   const zPlate = BOARD_Z;
   /** the two boards are printed at this many pixels a metre, so that they sit side by side on the texture */

@@ -154,7 +154,7 @@ export function makeGlobe(ctx: FilmCtx, o: { sun: THREE.Vector3; small?: boolean
           vec3 day3 = c * lit * 1.5 + shine * lit;
           // on the night side a little starlight, so that the land can still be told from the sea
           vec3 dark = (mix(vec3(0.004, 0.009, 0.02), vec3(0.016, 0.022, 0.026) * (0.6 + g.g), l) + cl * vec3(0.010, 0.013, 0.02)) * night;
-          float rim = pow(1.0 - max(0.0, dot(n, e)), 3.0);
+          float rim = pow(abs(1.0 - max(0.0, dot(n, e))), 3.0);
           vec3 air = vec3(0.16, 0.42, 1.0) * rim * (0.05 * night + 1.1 * smoothstep(-0.25, 0.35, day));
           gl_FragColor = vec4(day3 + dark + air, 1.0);
         }`,

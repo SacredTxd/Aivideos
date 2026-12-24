@@ -229,7 +229,7 @@ export function buildShore(ctx: Ctx, mats: Materials, noise: Noise, heightAt: (x
         float way = smoothstep(-15.0, -0.5, s);
         float p = fract(k - 0.02 + (1.0 - way) * 1.9);
         near = smoothstep(-13.0, -3.0, s) * (1.0 - smoothstep(-1.2, 0.3, s));
-        return pow(1.0 - min(1.0, min(p, 1.0 - p) * 6.5), 2.0) * near;
+        return pow(abs(1.0 - min(1.0, min(p, 1.0 - p) * 6.5)), 2.0) * near;
       }`;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec2 aShore; varying vec2 vShore; varying vec3 vPlace;\n${SWASH}\n${crest}`)
@@ -255,7 +255,7 @@ export function buildShore(ctx: Ctx, mats: Materials, noise: Noise, heightAt: (x
         foam = max(foam, lines.r * smoothstep(0.05, 0.5, up) * 0.7);
         // rings run out from the legs of whoever wades
         float r = distance(vPlace.xz, uWader.xy);
-        float ring = pow(0.5 + 0.5 * sin(r * 11.0 - uSea * 7.0), 3.0) * smoothstep(1.5, 0.3, r);
+        float ring = pow(abs(0.5 + 0.5 * sin(r * 11.0 - uSea * 7.0)), 3.0) * smoothstep(1.5, 0.3, r);
         foam = max(foam, uWader.z * (ring * 0.35 + smoothstep(0.42, 0.24, r) * 0.5 * smoothstep(0.35, 0.6, lines.b)));
         foam *= 0.94;
         vec3 clear = mix(vec3(0.33, 0.62, 0.58), vec3(0.08, 0.32, 0.36), smoothstep(0.05, 0.75, deep));

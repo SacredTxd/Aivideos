@@ -258,16 +258,17 @@ export interface Back<M extends { t: number }> {
   whole: string;
   /** draw the student at this moment, with the forces as arrows */
   figure(c: CanvasRenderingContext2D, w: number, h: number, m: M): void;
-  /** the numbers of this moment */
+  /** the numbers of this moment: they stand nowhere else on the page */
   rows(m: M): Row[];
   /** the sentence for this part of the graph */
   words(m: M): { title: string; text: string };
   moment(t: number): M;
-  /** what the points were for */
-  points: { label: string; value: string }[];
   note?: string;
   done(): void;
 }
+
+/** the size of the writing in a graph that is there to be read, not only glanced at */
+export const READING = (): number => Math.max(12, parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.8);
 
 /** The whole flight again, as a graph with a marker to drag. Everything beside it shows that moment. */
 export function lookBack<M extends { t: number }>(b: Back<M>): { el: HTMLElement; draw(): void; dispose(): void } {
@@ -278,7 +279,8 @@ export function lookBack<M extends { t: number }>(b: Back<M>): { el: HTMLElement
   let stale = true;
   const figure = h('canvas', { class: 'fl-figure', attrs: { 'aria-hidden': 'true' } });
   const rows = h('dl', { class: 'fl-rows' });
-  const title = h('h3');
+  const letter = h('b', { class: 'fl-letter' });
+  const title = h('span');
   const words = h('p', { attrs: { 'data-test': 'fly-words' } });
   const slider = h('div', { class: 'fl-back-chart', attrs: { role: 'slider', tabindex: 0, 'aria-label': 'Moment on the graph', 'data-test': 'fly-marker', 'aria-valuemin': Math.round(first), 'aria-valuemax': Math.round(last) } }, b.chart.el);
   const go = (to: number): void => {
@@ -303,12 +305,19 @@ export function lookBack<M extends { t: number }>(b: Back<M>): { el: HTMLElement
     e.stopPropagation();
     go(to);
   });
-  const jumps = h(
-    'div',
-    { class: 'fl-parts', attrs: { role: 'group', 'aria-label': 'Parts of the graph' } },
-    ...b.bands.map((x) => h('button', { class: 'fl-part', attrs: { type: 'button', 'data-part': x.label, 'aria-label': `Part ${x.label}` }, text: x.label, on: { click: () => ((near = near && !!b.close && x.from < b.close.to), go((x.from + Math.min(x.to, near ? b.close!.to : Infinity)) / 2)) } })),
-  );
-  const zoom = b.close ? h('button', { class: 'fl-zoom', attrs: { type: 'button', 'aria-pressed': 'false' }, text: b.close.label, on: { click: () => ((near = !near), go(t)) } }) : null;
+  /** which part of the graph the marker stands in */
+  const part = (): number => Math.max(0, b.bands.filter((x) => t >= x.from - 1e-6).length - 1);
+  /** to the middle of the part before or after */
+  const turn = (by: number): void => {
+    const x = b.bands[part() + by];
+    if (!x) return;
+    near = near && !!b.close && x.from < b.close.to;
+    go((x.from + Math.min(x.to, near ? b.close!.to : Infinity)) / 2);
+  };
+  const leaf = (by: number, path: string, name: string, test: string) => h('button', { class: 'fl-turn', attrs: { type: 'button', title: name, 'aria-label': name, 'data-test': test }, on: { click: () => turn(by) } }, icon(path, 20));
+  const before = leaf(-1, ICON.left, 'The part before', 'fly-before');
+  const after = leaf(1, ICON.right, 'The next part', 'fly-after');
+  const zoom = b.close ? h('button', { class: 'fl-zoom', attrs: { type: 'button', 'aria-pressed': 'false', 'data-test': 'fly-zoom' }, text: b.close.label, on: { click: () => ((near = !near), go(t)) } }) : null;
   const finish = h('button', { class: 'vsc-btn is-primary', attrs: { type: 'button', 'data-test': 'fly-finish' }, on: { click: b.done } }, h('span', { text: 'See your score' }), icon(ICON.next, 18));
   const el = h(
     'div',
@@ -316,20 +325,10 @@ export function lookBack<M extends { t: number }>(b: Back<M>): { el: HTMLElement
     h(
       'div',
       { class: 'fl-back-card vsc-card' },
-      h('header', { class: 'fl-back-head' }, h('h2', { class: 'vsc-display', text: b.title }), h('p', { text: 'Drag the marker along the graph.' })),
-      h(
-        'div',
-        { class: 'fl-back-body' },
-        h('div', { class: 'fl-back-graph' }, slider, b.bands.length || zoom ? h('div', { class: 'fl-back-tools' }, b.bands.length ? jumps : null, zoom) : null),
-        h('div', { class: 'fl-back-side' }, h('div', { class: 'fl-moment' }, figure, rows), h('div', { class: 'fl-words' }, title, words)),
-      ),
-      h(
-        'footer',
-        { class: 'fl-back-foot' },
-        h('ul', { class: 'fl-points' }, ...b.points.map((p) => h('li', {}, h('span', { text: p.label }), h('b', { class: 'vsc-num', text: p.value })))),
-        b.note ? h('p', { class: 'fl-note', text: b.note }) : null,
-        finish,
-      ),
+      h('header', { class: 'fl-back-head' }, h('h2', { class: 'vsc-display', text: b.title }), h('p', { text: 'Drag the marker along the graph.' }), zoom),
+      slider,
+      h('div', { class: 'fl-back-side' }, h('div', { class: 'fl-moment' }, figure, rows), h('div', { class: 'fl-words' }, h('h3', {}, b.bands.length ? letter : null, title), b.bands.length ? h('div', { class: 'fl-turns' }, before, after) : null, words)),
+      h('footer', { class: 'fl-back-foot' }, b.note ? h('p', { class: 'fl-note', text: b.note }) : null, finish),
     ),
   );
   // the arrow keys move the marker at once (and a key still held from the landing presses nothing)
@@ -344,16 +343,20 @@ export function lookBack<M extends { t: number }>(b: Back<M>): { el: HTMLElement
       if (!stale || !el.isConnected) return;
       stale = false;
       const m = b.moment(t);
-      const band = [...b.bands].reverse().find((x) => t >= x.from - 1e-6)?.label ?? b.bands[0]?.label ?? '';
+      const at = part();
+      const band = b.bands[at]?.label ?? '';
       const view = near && b.close ? { from: b.close.from, to: b.close.to } : { from: first, to: last };
-      b.chart.draw(b.samples, { ...view, bands: b.bands.length ? b.bands : undefined, now: band, cursor: t });
-      fill(rows, ...b.rows(m).flatMap((r) => [h('dt', {}, r.colour ? h('i', { attrs: { style: `background:${r.colour}` } }) : null, h('span', { text: r.label })), h('dd', { class: 'vsc-num', text: r.value })]));
+      b.chart.draw(b.samples, { ...view, bands: b.bands.length ? b.bands : undefined, now: band, cursor: t, plain: true });
+      fill(rows, ...b.rows(m).map((r) => h('div', {}, h('dt', {}, r.colour ? h('i', { attrs: { style: `background:${r.colour}` } }) : null, h('span', { text: r.label })), h('dd', { class: 'vsc-num', text: r.value }))));
       const say = b.words(m);
       if (say.text + say.title !== shown) {
         shown = say.text + say.title;
         title.textContent = say.title;
         words.textContent = say.text;
       }
+      letter.textContent = band;
+      before.disabled = at === 0;
+      after.disabled = at >= b.bands.length - 1;
       // drawn last: the numbers and the words decide how much room is left for it
       const [w, hh] = [figure.clientWidth, figure.clientHeight];
       if (w > 10 && hh > 10) {
@@ -363,10 +366,9 @@ export function lookBack<M extends { t: number }>(b: Back<M>): { el: HTMLElement
         const c = figure.getContext('2d')!;
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
         c.clearRect(0, 0, w, hh);
-        c.font = `700 ${Math.max(11, Math.min(14, w * 0.075))}px ${getComputedStyle(figure).fontFamily}`;
+        c.font = `700 ${Math.max(12, Math.min(14, w * 0.075))}px ${getComputedStyle(figure).fontFamily}`;
         b.figure(c, w, hh, m);
       }
-      for (const p of jumps.children) p.classList.toggle('is-on', (p as HTMLElement).dataset.part === band);
       zoom?.setAttribute('aria-pressed', String(near));
       if (zoom) zoom.textContent = near ? b.whole : b.close!.label;
       slider.setAttribute('aria-valuenow', String(Math.round(t * 10) / 10));

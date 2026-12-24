@@ -18,6 +18,10 @@ export interface Settings {
   largeText: boolean;
   /** null = follow the device setting */
   reducedMotion: boolean | null;
+  /** the quest list on the screen is folded away */
+  foldQuests: boolean;
+  /** the student has been told, or has found out, how to look closer at an exhibit */
+  knowsCloser: boolean;
 }
 
 export interface SaveData {
@@ -50,7 +54,7 @@ export const SETTINGS_KEY = 'vsc.settings';
 /** the slot that holds a signed-in player's progress on this device */
 export const accountSlot = (classCode: string, nickname: string): string => `${SAVE_KEY}.${classCode}.${nickname.replace(/\s+/g, '-')}`;
 
-export const defaultSettings = (): Settings => ({ quality: 'auto', volume: 0.7, muted: false, sensitivity: 1, invertLook: false, largeText: false, reducedMotion: null });
+export const defaultSettings = (): Settings => ({ quality: 'auto', volume: 0.7, muted: false, sensitivity: 1, invertLook: false, largeText: false, reducedMotion: null, foldQuests: false, knowsCloser: false });
 
 export const emptySave = (): SaveData => ({ v: 1, stamps: {}, quests: {}, xp: 0, badges: [], halls: [], seen: [], scores: {}, look: null, settings: defaultSettings() });
 
@@ -97,6 +101,8 @@ export function sanitiseSettings(raw: unknown): Settings {
   if (typeof s.invertLook === 'boolean') d.invertLook = s.invertLook;
   if (typeof s.largeText === 'boolean') d.largeText = s.largeText;
   if (typeof s.reducedMotion === 'boolean' || s.reducedMotion === null) d.reducedMotion = s.reducedMotion as boolean | null;
+  if (typeof s.foldQuests === 'boolean') d.foldQuests = s.foldQuests;
+  if (typeof s.knowsCloser === 'boolean') d.knowsCloser = s.knowsCloser;
   return d;
 }
 

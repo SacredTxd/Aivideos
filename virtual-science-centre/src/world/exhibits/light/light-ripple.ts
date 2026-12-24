@@ -119,7 +119,7 @@ const SHADER = `
     vec3 view = normalize(eye - vW);
     vec3 mirror = reflect(-view, normal);
     float glint = pow(max(dot(mirror, normalize(vec3(0.12, 1.0, -0.62))), 0.0), 40.0);
-    float edge = pow(1.0 - max(dot(view, normal), 0.0), 4.0);
+    float edge = pow(abs(1.0 - max(dot(view, normal), 0.0)), 4.0);
     col += vec3(0.95, 0.98, 1.0) * (glint * 0.2 + edge * 0.35);
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>

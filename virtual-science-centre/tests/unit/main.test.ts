@@ -13,6 +13,7 @@ import { along, FROM, metres, SIZES, TO } from '../../src/world/gate/mural.model
 import { HOURS, hourMark, READABLE, read, shadowAngle, timeAt } from '../../src/world/gate/sundial.model';
 import { hooks, PARTS } from '../../src/world/main/honours';
 import * as M from '../../src/world/main/layout';
+import { BLINK, bright, bulbs } from '../../src/world/main/marquee';
 import { SITTERS } from '../../src/world/main/portraits';
 
 const inside = (a: Area, x: number, z: number, margin = 0) => x > a.minX + margin && x < a.maxX - margin && z > a.minZ + margin && z < a.maxZ - margin;
@@ -86,6 +87,28 @@ describe('the hall of honours', () => {
       }
       expect(new Set(at.map((p) => `${p.x.toFixed(3)},${p.y.toFixed(3)}`)).size).toBe(n);
     }
+  });
+  it('has the lit sign above its boards, clear of their frames, of the ceiling and of the end walls', () => {
+    const [low, high] = [M.SIGN.y - M.SIGN.height / 2, M.SIGN.y + M.SIGN.height / 2];
+    for (const b of [M.MEDALS, M.STAMPS]) {
+      expect(low).toBeGreaterThan(b.y + b.height / 2 + 0.1);
+      expect(Math.abs(b.z - M.SIGN.z)).toBeLessThan(M.SIGN.width / 2);
+    }
+    expect(high).toBeLessThan(M.INNER.ceiling - 0.2);
+    expect(M.SIGN.z - M.SIGN.width / 2).toBeGreaterThan(M.INNER.minZ + 0.2);
+    expect(M.SIGN.z + M.SIGN.width / 2).toBeLessThan(M.INNER.maxZ - 0.2);
+  });
+  it('runs the light round the sign without a seam, and never faster than is safe to look at', () => {
+    const at = bulbs();
+    expect(at.length % 4).toBe(0);
+    const gaps = at.map(([x, y], i) => Math.hypot(x - at[(i + 1) % at.length][0], y - at[(i + 1) % at.length][1]));
+    expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.012);
+    for (const [x, y] of at) expect(Math.abs(x) < M.SIGN.width / 2 && Math.abs(y) < M.SIGN.height / 2).toBe(true);
+    // not more than three flashes in a second
+    expect(1 / BLINK).toBeLessThan(3);
+    // the brightest bulb hands on to its neighbour
+    const lead = (t: number) => [0, 1, 2, 3].reduce((a, b) => (bright(b, t) > bright(a, t) ? b : a));
+    expect([0, 1, 2, 3, 4].map((k) => lead((k * BLINK) / 4))).toEqual([0, 1, 2, 3, 0]);
   });
   it('lists every station once, under its own part', () => {
     const ids = PARTS.flatMap((p) => p.stations);

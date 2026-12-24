@@ -1,6 +1,7 @@
 // The museum as open ground: the student cuts straight across the grass, over the bank round the launch pad and over the
 // low fence of the ride, takes the three short ways between neighbours, and is stopped only at the outer edge. And the
-// names that float over the places are never drawn across a building.
+// names that float over the places are never drawn across a building. The one way that leads below the ground, the
+// oceanarium's tunnel, is walked too.
 import { expect, test, type Page } from '@playwright/test';
 import { open, place, step } from './helpers';
 
@@ -78,6 +79,46 @@ test('across the grass, over the bank and the low fence, and by the three short 
   expect(east).toBeLessThan(8);
   await place(page, -20, 112, 0);
   expect((await go(page, -20, 128, true)).left).toBeGreaterThan(5);
+  expect(errors).toEqual([]);
+});
+
+test('down the whale tunnel into the whale hall and up again', async ({ page }) => {
+  const errors = await open(page);
+  // from the middle of one stretch to the next, as the tunnel turns; the student is never anywhere but on its floor
+  const walk = (back: boolean) =>
+    page.evaluate(
+      async (back) => {
+        const { game, step } = (window as any).__vsc;
+        const p = game.player;
+        const way = [[-64, 83.2], [-68.5, 82.8], [-71.6, 80.7], [-73, 77.5], [-73.2, 70], [-73.2, 65], [-74.2, 61], [-77.5, 58.2], [-82, 57.6], [-87, 57.6]];
+        if (back) way.reverse();
+        let [jump, air] = [0, 0];
+        for (const [x, z] of way) {
+          const goal = p.position.clone().set(x, 0, z);
+          for (let t = 0; t < 12 && Math.hypot(p.position.x - x, p.position.z - z) > 0.5; t += 0.05) {
+            const was = p.position.clone();
+            p.walkTo(goal);
+            step(0.05, 0.05);
+            jump = Math.max(jump, was.distanceTo(p.position));
+            if (!p.grounded) air++;
+          }
+        }
+        p.walkTo(null);
+        return { at: p.position.toArray(), jump, air };
+      },
+      back,
+    );
+  await place(page, -61, 83.2, -Math.PI / 2);
+  const down = await walk(false);
+  expect(Math.hypot(down.at[0] + 87, down.at[2] - 57.6)).toBeLessThan(0.6);
+  expect(down.at[1]).toBeCloseTo(-6, 1);
+  expect(down.jump).toBeLessThan(0.4);
+  expect(down.air).toBe(0);
+  const up = await walk(true);
+  expect(Math.hypot(up.at[0] + 64, up.at[2] - 83.2)).toBeLessThan(0.6);
+  expect(up.at[1]).toBeCloseTo(0, 1);
+  expect(up.jump).toBeLessThan(0.4);
+  expect(up.air).toBe(0);
   expect(errors).toEqual([]);
 });
 

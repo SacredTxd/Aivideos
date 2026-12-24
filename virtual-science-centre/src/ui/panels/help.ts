@@ -19,11 +19,11 @@ const KEYBOARD: [string[], string][] = [
 ];
 
 const TOUCH: [string, string][] = [
-  ['Left thumb', 'Drag on the lower left of the screen to walk. Push further to run.'],
+  ['Left thumb', 'Drag on the lower left of the screen to run. Drag only a little to walk.'],
   ['Drag', 'Drag anywhere else to look around, all the way round and up at the sky.'],
   ['Pinch', 'Move the camera closer or further away.'],
-  ['Tap', 'Tap the ground to walk there.'],
-  ['Buttons', 'Use the buttons on the screen to jump, talk, start a station and open your passport, the map and the menu.'],
+  ['Tap', 'Tap the ground to go there.'],
+  ['Buttons', 'Use the buttons on the screen to jump (also while you run), talk, start a station and open your passport, the map and the menu.'],
 ];
 
 const STATION: [string, string][] = [

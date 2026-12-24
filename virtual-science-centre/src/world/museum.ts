@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { boxCollider } from '../core/geo';
 import { damp, smooth } from '../core/math';
+import { forgetPainted } from '../core/painted';
 import type { CampusView, Area, Atmosphere, CameraShot, Ctx, HallId, Host, Lamp, Quality, SeesawRig, ViewInfo, World, WorldPart, Zone } from '../core/types';
 import { buildOceanarium } from './aqua';
 import { buildBeach } from './beach';
@@ -380,6 +381,7 @@ export function buildWorld(ctx: Ctx): World {
       outdoorShell.dispose();
       above.dispose();
       for (const z of zones) z.dispose?.();
+      forgetPainted();
       env.dispose();
       const seen = new Set<THREE.Material>();
       scene.traverse((o) => {

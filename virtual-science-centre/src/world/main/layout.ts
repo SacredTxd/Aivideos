@@ -34,8 +34,10 @@ export const DESK = { x: x + 7.6, z: front - 2.3, yaw: -1.05, radius: 1.35 } as 
 export const HOST = { id: 'main-host', name: 'Ms Devi', role: 'Information desk', x: x + 7.85, z: front - 2.15, yaw: -1.05 } as const;
 
 /** the west wall: the student's own medals on hooks, and their stamps by part of the museum */
-export const MEDALS = { x: INNER.minX, z: front - 8.5, width: 5.7, height: 3.25, y: 2.55 } as const;
-export const STAMPS = { x: INNER.minX, z: front - 3.2, width: 3.9, height: 3.25, y: 2.55 } as const;
+export const MEDALS = { x: INNER.minX, z: front - 8.5, width: 5.7, height: 3.25, y: 2.3 } as const;
+export const STAMPS = { x: INNER.minX, z: front - 3.2, width: 3.9, height: 3.25, y: 2.3 } as const;
+/** the lit sign over both of them, with its row of theatre bulbs: as low as the boards let it, so that it is in the picture when they are */
+export const SIGN = { x: INNER.minX, z: front - 6.15, width: 10.2, height: 2.7, y: 5.5 } as const;
 /** the changing mirror on the north wall of the west wing */
 export const MIRROR = { x: x - 12.1, z: INNER.minZ, width: 1.5, height: 2.45 } as const;
 /** the lit directory on the east wall, and the model of the museum on its table before it */

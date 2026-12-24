@@ -1,10 +1,10 @@
 import type { Quality, QualityName } from './types';
 
 export const QUALITY: Record<QualityName, Quality> = {
-  // Low: no shadows or bloom, reduced pixel ratio and much thinner vegetation (section 11 of the brief).
-  low: { name: 'low', pixelRatio: 0.75, msaa: 0, bloom: false, shadows: false, shadowSize: 1024, density: 0.3 },
-  medium: { name: 'medium', pixelRatio: 1, msaa: 4, bloom: true, shadows: true, shadowSize: 1536, density: 0.65 },
-  high: { name: 'high', pixelRatio: 2, msaa: 4, bloom: true, shadows: true, shadowSize: 2048, density: 1 },
+  // Low: no shadows or bloom, fewer pixels (see sharpness.ts) and much thinner vegetation (section 11 of the brief).
+  low: { name: 'low', msaa: 0, bloom: false, shadows: false, shadowSize: 1024, density: 0.3 },
+  medium: { name: 'medium', msaa: 4, bloom: true, shadows: true, shadowSize: 1536, density: 0.65 },
+  high: { name: 'high', msaa: 4, bloom: true, shadows: true, shadowSize: 2048, density: 1 },
 };
 
 export const isQualityName = (v: unknown): v is QualityName => v === 'low' || v === 'medium' || v === 'high';

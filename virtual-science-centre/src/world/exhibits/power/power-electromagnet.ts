@@ -161,7 +161,7 @@ function clipShape(): THREE.BufferGeometry {
 export function build(kit: ExhibitKit): Exhibit<CraneRig> {
   const object = new THREE.Group();
   // the printed plates are on a texture of this exhibit's own: the hall's shared one is full
-  const plates = new OwnPlates('power-electromagnet-plates', 1024, 384);
+  const plates = new OwnPlates('power-electromagnet-plates');
 
   /* ---- the bench ---- */
   kit.stone.box(3.76, TOP - 0.08, 1.0, 0, (TOP - 0.08) / 2, 0, 0xb9b4a8);

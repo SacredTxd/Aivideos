@@ -270,7 +270,7 @@ export function makePlain(ctx: FilmCtx): Plain {
           vec2 uv = vUv.xy / vUv.w + n.xz * vec2(0.06, 0.22) * soft;
           uv = clamp(1.0 - abs(1.0 - abs(uv)), 0.004, 0.99);
           vec3 c = texture2D(tDiffuse, uv).rgb;
-          float f = 0.05 + 0.95 * pow(1.0 - clamp(dot(normalize(e), n), 0.0, 1.0), 4.0);
+          float f = 0.05 + 0.95 * pow(abs(1.0 - clamp(dot(normalize(e), n), 0.0, 1.0)), 4.0);
           vec3 h = normalize(normalize(e) + sunD);
           c = mix(deep, c * 0.9, clamp(f * 1.15, 0.0, 0.92)) + sunC * pow(max(0.0, dot(n, h)), 420.0) * 2.5;
           float a = 1.0 - exp(-thick * thick * d * d);
@@ -324,7 +324,7 @@ export function makePlain(ctx: FilmCtx): Plain {
           gl_Position = projectionMatrix * viewMatrix * vec4(p + cameraPosition, 1.0);
           if (on <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
         }`,
-      fragmentShader: 'varying vec2 vQ; varying vec3 vC; void main(){ float e = 1.0 - abs(vQ.x); gl_FragColor = vec4(vC * e * e * pow(1.0 - vQ.y, 2.2), 1.0); }',
+      fragmentShader: 'varying vec2 vQ; varying vec3 vC; void main(){ float e = 1.0 - abs(vQ.x); gl_FragColor = vec4(vC * e * e * pow(abs(1.0 - vQ.y), 2.2), 1.0); }',
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,

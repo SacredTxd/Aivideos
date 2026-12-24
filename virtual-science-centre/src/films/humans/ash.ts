@@ -234,8 +234,8 @@ export function makeAsh(ctx: FilmCtx, cast: Cast, at: AshTimes): FilmSet {
       uniforms: { time: u.time, peak: { value: PEAK }, lit: { value: new THREE.Color(0.62, 0.58, 0.55) }, dark: { value: new THREE.Color(0.14, 0.14, 0.155) }, fogC: { value: fog.color } },
       vertexShader: `attribute vec2 seed; uniform float time; uniform vec3 peak; varying vec2 vQ; varying float vA; varying float vS; varying float vT;
         void main(){ float a = fract(seed.x + time * 0.006); vA = a; vS = seed.y; vQ = uv * 2.0 - 1.0; vT = time;
-          vec3 c = peak + vec3(60.0 * a + 520.0 * a * a, 400.0 * pow(a, 0.62), 40.0 * (seed.y - 0.5)) + vec3(sin(seed.y * 40.0), cos(seed.y * 71.0), 0.0) * (8.0 + 60.0 * a);
-          float s = 60.0 + 380.0 * pow(a, 0.8);
+          vec3 c = peak + vec3(60.0 * a + 520.0 * a * a, 400.0 * pow(abs(a), 0.62), 40.0 * (seed.y - 0.5)) + vec3(sin(seed.y * 40.0), cos(seed.y * 71.0), 0.0) * (8.0 + 60.0 * a);
+          float s = 60.0 + 380.0 * pow(abs(a), 0.8);
           vec4 e = viewMatrix * vec4(c, 1.0); e.xy += (uv - 0.5) * s; gl_Position = projectionMatrix * e; }`,
       fragmentShader: `uniform vec3 lit, dark, fogC; varying vec2 vQ; varying float vA; varying float vS; varying float vT; ${NOISE}
         void main(){ float r = length(vQ); float n = fbm(vec3(vQ * 1.6 + vS * 9.0, vT * 0.05 + vS * 5.0)); float d = smoothstep(1.0, 0.35, r + (n - 0.5) * 1.15); float l = clamp(0.5 - vQ.x * -0.35 + vQ.y * 0.45 + (n - 0.5) * 1.6, 0.0, 1.0);

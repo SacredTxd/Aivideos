@@ -17,7 +17,7 @@ export function makeWind(ctx: FilmCtx, from: number, to: number): FilmSet {
       seed,
       uniforms: { calm: { value: ctx.reducedMotion ? 0.35 : 1 } },
       head: 'uniform float calm;',
-      move: `float way = 9.0 + r2.x * 16.0; float a = r.x * 6.28318; float q = 1.6 + pow(r.y, 0.6) * 26.0;
+      move: `float way = 9.0 + r2.x * 16.0; float a = r.x * 6.28318; float q = 1.6 + pow(abs(r.y), 0.6) * 26.0;
         // they gyrate round the magnetic field that the wind carries with it
         float turn = time * calm * (1.4 + r2.y * 2.0) * ${slow.toFixed(1)} + r2.z * 6.28;
         p = vec3(cos(a) * q + cos(turn) * 0.22, sin(a) * q + sin(turn) * 0.22, ${(L / 2).toFixed(1)} - mod(r.z * ${L.toFixed(1)} + time * calm * way, ${L.toFixed(1)}));

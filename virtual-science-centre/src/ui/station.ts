@@ -1,13 +1,16 @@
 // The station interface, one view for each phase of a run:
 // question (the why question over the scene) -> try (live figures and controls while the student works in the world)
 // -> explain (a side panel with the explanation and diagram) -> check (one question at a time) -> stamp.
+import type { Vector3 } from 'three';
 import type { StationRun } from '../app/game';
 import type { Reward } from '../game/rules';
 import type { SimControl, SimLabel } from '../stations/sims/types';
+import { Hands } from '../stations/hands';
 import { optionOrder } from '../stations/order';
 import type { Check, Station } from '../stations/types';
+import { Closer, PRESS, type Room } from './closer';
 import { spread, type Place } from './declutter';
-import { fill, h, icon } from './dom';
+import { fill, h, icon, isTouch } from './dom';
 import { ICON } from './icons';
 import { partOf, tintOf } from './places';
 import type { UiShell } from './shell';
@@ -20,11 +23,19 @@ const diagram = (file?: string): string | null => (file ? (Object.entries(DIAGRA
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 /** width over height of the picture that every exhibit fits in */
 const WIDE = 1.55;
+/** how much of an upright phone's height the panel may take while the student works, before the hint gives way */
+const PANEL_MOST = 0.46;
+/** on an upright phone: how near a side of the screen, in pixels, what the student takes hold of may be, and how far the picture shrinks at most to bring it in */
+const SIDE = 26;
+const LEAST = 0.55;
 
-/** The stamp's ink drawing: a double ring with the centre's name round the edge and a tick in the middle. */
+/** how long the tip on looking closer stays, in seconds */
+const TIP = 7;
+
 /** Keep each number on the same line as its unit, so a line never ends "300" with "N m" carried over. Only spaces change. */
 const units = (text: string): string => text.replace(/(\d) (?=\p{L})/gu, '$1\u00a0').replace(/\bN m\b/g, 'N\u00a0m');
 
+/** The stamp's ink drawing: a double ring with the centre's name round the edge and a tick in the middle. */
 function stampArt(station: Station): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
@@ -46,17 +57,22 @@ function stampArt(station: Station): SVGSVGElement {
   return svg;
 }
 
-export function mount(shell: UiShell, { game }: UiDeps): void {
+export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
   /* ---------------- the fixed pieces ---------------- */
   const eyebrow = h('span', { class: 'st-eyebrow' });
   const question = h('h2', { class: 'st-question vsc-display', attrs: { 'data-test': 'station-question' } });
   const caption = h('header', { class: 'st-cap' }, eyebrow, question);
   const leave = h('button', { class: 'st-leave vsc-glass', attrs: { type: 'button', 'data-test': 'station-leave', title: 'Leave the station (Esc)' }, on: { click: () => game.leaveStation() } }, icon(ICON.leave, 20), h('span', { text: 'Leave' }));
+  // looking closer: the button, for whoever cannot pinch or turn a wheel, and once a word on how it is done with the fingers
+  const closerText = h('span', { text: 'Look closer' });
+  const closerIcon = h('i', {}, icon(ICON.closer, 22));
+  const nearer = h('button', { class: 'st-closer vsc-glass', attrs: { type: 'button', hidden: true, 'data-test': 'station-closer' }, on: { click: () => press(), keydown: (e) => steer(e) } }, closerIcon, closerText);
+  const tip = h('p', { class: 'st-tip vsc-glass', attrs: { hidden: true, 'data-test': 'station-tip' }, text: 'Pinch to look closer, then drag to look about' });
   const tags = h('div', { class: 'st-tags', attrs: { 'aria-hidden': 'true' } });
   const dock = h('div', { class: 'st-dock vsc-card', attrs: { tabindex: -1 } });
   const side = h('aside', { class: 'st-side vsc-card', attrs: { tabindex: -1 } });
   const stamp = h('div', { class: 'st-stamp' });
-  const root = h('section', { class: 'st', attrs: { hidden: true, 'aria-label': 'Station', 'data-test': 'station' } }, tags, caption, leave, dock, side, stamp);
+  const root = h('section', { class: 'st', attrs: { hidden: true, 'aria-label': 'Station', 'data-test': 'station' } }, tags, caption, leave, nearer, tip, dock, side, stamp);
   shell.stage.append(root);
 
   root.addEventListener('keydown', (e) => {
@@ -86,9 +102,103 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   let beside = 0;
   /** the width the tags over the exhibit have: a longer one goes on to a second line */
   let room = 0;
+  /** the panel's height when the view was last framed, and the wait before a panel that has shrunk moves the view back */
+  let framed = 0;
+  let later = 0;
+  /** the height the hint needs, kept from when it was last on the page */
+  let hintNeeds = 0;
+  /** on an upright phone: how far the picture is shrunk for what is to be taken hold of (1 not at all), and when that was last looked at */
+  let drawnIn = 1;
+  let looked = 0;
+  /** how the picture lies when the whole exhibit is shown, how much closer the student looks, and the view of the exhibit when they began to */
+  let rest = { x: 0, y: 0, zoom: 1 };
+  const closer = new Closer();
+  let looking: { position: Vector3; target: Vector3 } | null = null;
+  let tipTimer = 0;
+  /** the part of the screen the panels leave free: its middle and half its size */
+  let free: Room = { x: 0, y: 0, w: 1, h: 1 };
 
   const button = (label: string, test: string, fn: () => void, cls = 'vsc-btn', path?: string, before = false) =>
     h('button', { class: cls, attrs: { type: 'button', 'data-test': test }, on: { click: fn } }, before && path ? icon(path, 18) : null, h('span', { text: label }), !before && path ? icon(path, 18) : null);
+
+  /** Put the picture where it belongs now: gliding, or at once under a finger. */
+  function lay(now = false): void {
+    const at = closer.lie(rest, root.clientWidth, root.clientHeight);
+    game.setViewShift(at.x, at.y, at.zoom, now);
+    const on = closer.on;
+    const shot = game.run?.sim?.shot;
+    if (!on) looking = null;
+    else if (!looking && shot) looking = { position: shot.position.clone(), target: shot.target.clone() };
+    if (nearer.classList.contains('is-on') !== on || !nearer.title) {
+      nearer.classList.toggle('is-on', on);
+      fill(closerIcon, icon(on ? ICON.wider : ICON.closer, 22));
+      closerText.textContent = on ? 'Whole exhibit' : 'Look closer';
+      nearer.title = on ? 'Show the whole exhibit again' : 'Look closer: pinch, turn the wheel or press here, then drag to look about';
+      nearer.setAttribute('aria-label', closerText.textContent);
+    }
+    if (on) known();
+  }
+
+  /** The student has found out how to look closer: the tip is not needed any more. */
+  function known(): void {
+    window.clearTimeout(tipTimer);
+    tip.hidden = true;
+    if (store.data.settings.knowsCloser) return;
+    store.data.settings.knowsCloser = true;
+    store.save();
+  }
+
+  function press(): void {
+    if (closer.on) closer.back();
+    else {
+      closer.back();
+      closer.grow(PRESS, free.x, free.y);
+    }
+    lay();
+  }
+
+  /** The same with the keys, while the button has the focus: the arrows look about, + and - go closer and back. */
+  function steer(e: KeyboardEvent): void {
+    const by = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
+    if (by) closer.slide(by[0], by[1]);
+    else if (e.key === '+' || e.key === '=') closer.grow(1.3, free.x, free.y);
+    else if (e.key === '-') closer.grow(1 / 1.3, free.x, free.y);
+    else return;
+    e.preventDefault();
+    lay();
+  }
+
+  /** While the student works, the scene also answers to two fingers, the wheel and a drag beside the parts. */
+  function offerCloser(on: boolean): void {
+    nearer.hidden = !on;
+    window.clearTimeout(tipTimer);
+    tip.hidden = !(on && isTouch() && !store.data.settings.knowsCloser);
+    if (!tip.hidden) tipTimer = window.setTimeout(known, TIP * 1000);
+    input.view = on
+      ? {
+          begin: () => Hands.working?.letGo(),
+          slide: (dx, dy) => {
+            if (!closer.on) return;
+            closer.slide(dx, dy);
+            lay(true);
+          },
+          grow: (by, x, y) => {
+            const r = root.getBoundingClientRect();
+            closer.grow(by, x - r.left, y - r.top);
+            lay(true);
+          },
+        }
+      : null;
+  }
+
+  /** The exhibit shows itself from somewhere else now (a sub-station, a close-up of its own): the student sees the whole of that first. */
+  function lookBack(): void {
+    const shot = game.run?.sim?.shot;
+    if (!looking || !shot) return;
+    if (looking.target.distanceTo(shot.target) < 0.35 && looking.position.distanceTo(shot.position) < 0.5) return;
+    closer.back();
+    lay();
+  }
 
   /** Slide the 3D view so the experiment stays in the part of the screen the panels leave free. */
   function frameScene(): void {
@@ -98,7 +208,10 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     let dy = 0;
     let zoom = 1;
     beside = 0;
+    window.clearTimeout(later);
     const phase = root.dataset.phase;
+    fitPanel();
+    framed = dock.offsetHeight;
     if (phase === 'explain' || phase === 'check') {
       const r = side.getBoundingClientRect();
       if (r.width < W * 0.7) dx = (W - r.left) / 2;
@@ -110,9 +223,55 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
         dx = (W - beside) / 2;
         // the exhibit's view was made for a wide picture: step back until its sides fit beside the panel
         zoom = Math.min(1, beside / H / WIDE);
+      } else if (phase === 'try' && H > W) {
+        // a screen held upright: the exhibit goes in the middle of what is free between the question and the panel, and
+        // is seen from further back where that is too low for it (places at rest, not where they slide in from)
+        const top = leave.offsetTop + caption.offsetHeight;
+        const free = dock.offsetTop - top;
+        dy = H / 2 - (top + free / 2);
+        drawnIn = drawIn();
+        looked = performance.now();
+        zoom = Math.min(drawnIn, Math.max(0.6, (free * WIDE) / W));
       } else dy = (H - r.top) / 2;
     }
-    game.setViewShift(dx, Math.min(dy, H * 0.3), zoom);
+    rest = { x: dx, y: Math.min(dy, H * 0.3), zoom };
+    // what the panels leave: beside the dock or above it, and below the question
+    const top = leave.offsetTop + caption.offsetHeight;
+    const foot = beside ? H : dock.offsetTop || H;
+    const wide = beside || W;
+    free = { x: wide / 2, y: (top + foot) / 2, w: wide / 2, h: Math.max(1, (foot - top) / 2) };
+    closer.fit(free);
+    lay();
+  }
+
+  /** How far the picture must shrink on an upright phone so that everything to take hold of is clear of its sides: 1 if it is so already. */
+  function drawIn(): number {
+    const W = root.clientWidth;
+    const H = root.clientHeight;
+    const shot = game.run?.sim?.shot;
+    if (!shot || !Hands.working) return 1;
+    const free = dock.offsetTop - leave.offsetTop - caption.offsetHeight;
+    const span = Hands.working.span(shot, W / H, (1.1 * free) / H);
+    return span ? Math.min(1, Math.max(LEAST, (1 - (2 * SIDE) / W) / span)) : 1;
+  }
+
+  /** Looked at now and then while the student works, for things to take hold of come and go: the picture shrinks at once, and grows again only for a good deal more. */
+  function keepIn(): void {
+    if (closer.on || root.clientHeight <= root.clientWidth || performance.now() - looked < 500) return;
+    looked = performance.now();
+    if (Hands.working?.held) return;
+    const z = drawIn();
+    if (z < drawnIn - 0.02 || z > drawnIn * 1.12) frameScene();
+  }
+
+  /** On an upright phone the panel must leave the exhibit its room: where the figures and the buttons need it all, the hint goes. */
+  function fitPanel(): void {
+    const H = root.clientHeight;
+    const upright = root.dataset.phase === 'try' && H > root.clientWidth;
+    const tight = dock.classList.contains('is-tight');
+    if (hint && !tight && hint.offsetHeight) hintNeeds = hint.offsetHeight + 8;
+    if (upright && !tight && dock.offsetHeight > H * PANEL_MOST) dock.classList.add('is-tight');
+    else if (tight && (!upright || dock.offsetHeight + hintNeeds < H * (PANEL_MOST - 0.03))) dock.classList.remove('is-tight');
   }
 
   /* ---------------- question ---------------- */
@@ -150,6 +309,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       h('div', { class: 'st-actions' }, ctls, hint, h('div', { class: 'st-last' }, go)),
     );
     wasSolved = false;
+    dock.classList.remove('is-tight');
     dock.focus({ preventScroll: true });
   }
 
@@ -157,6 +317,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     controls = list.map((c, i) => {
       const arrow = c.icon ?? (c.main ? 'none' : i === 0 ? 'left' : 'right');
       const b = button(c.label, `sim-${c.id}`, () => {}, c.main ? 'vsc-btn is-primary st-ctl is-main' : 'vsc-btn st-ctl', arrow === 'none' ? undefined : ICON[arrow], arrow === 'left');
+      b.classList.toggle('is-plain', !c.icon);
       hold(b, c.id);
       return { button: b, id: c.id, label: c.label };
     });
@@ -499,7 +660,10 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     controls = [];
     ctls = own = go = null;
     lastNote = null;
-    dock.classList.remove('is-solved');
+    dock.classList.remove('is-solved', 'is-tight');
+    offerCloser(false);
+    closer.back();
+    looking = null;
     game.setViewShift(0, 0);
   }
 
@@ -539,6 +703,8 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       else if (run.phase === 'explain') drawExplain(run);
       else if (run.phase === 'check') drawCheck(run);
       else drawStamp(run);
+      closer.back();
+      offerCloser(run.phase === 'try');
       frameScene();
     }
     if (run.phase === 'try') patchTry(run);
@@ -546,12 +712,25 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   // the tags follow the picture as drawn: placed again after every frame, so they keep up while the view slides
   game.events.on('frame', () => {
     const run = game.run;
-    if (!root.hidden && run?.phase === 'try' && run.sim) placeTags(run.sim.labels?.() ?? []);
+    if (root.hidden || run?.phase !== 'try' || !run.sim) return;
+    lookBack();
+    keepIn();
+    placeTags(run.sim.labels?.() ?? []);
   });
   // turning the device or opening a keyboard changes the room the panels leave: frame the experiment again
   const reframe = (): void => {
     if (!root.hidden) frameScene();
   };
   addEventListener('resize', reframe);
-  if (typeof ResizeObserver === 'function') new ResizeObserver(reframe).observe(root);
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(reframe).observe(root);
+    // the panel grows and shrinks as its words change. One that has grown would hide something, so the view moves at once;
+    // one that has shrunk may grow again with the next figure, so the view waits to see
+    new ResizeObserver(() => {
+      if (root.hidden || dock.offsetHeight === framed) return;
+      if (dock.offsetHeight > framed) return frameScene();
+      window.clearTimeout(later);
+      later = window.setTimeout(reframe, 1200);
+    }).observe(dock);
+  }
 }

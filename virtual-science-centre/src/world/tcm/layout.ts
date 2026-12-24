@@ -90,8 +90,8 @@ export const CLASS = {
 /** The challenge post of the exercise class: at the north edge of the court, by the end of the path. */
 export const CHALLENGE = { id: 'baduanjin', x: -15.6, z: 25.3, yaw: -Math.PI / 2 } as const;
 
-/** The post of the tongue reader: on the porch, in the bay on the physician's side. */
-export const TONGUE_POST = { id: 'tongue-check', x: -24.1, z: 32.1, yaw: Math.PI / 2 } as const;
+/** The stand for tongue diagnosis: on the porch just left of the way in, facing the court, w metres long; its ring lies `ring` metres in front. */
+export const TONGUE_STAND = { id: 'tongue-check', x: -24.42, z: 32.0, yaw: Math.PI / 2, w: 2.04, ring: 1.4 } as const;
 
 /** What can be read indoors: the open drawers, the acupuncture chart on the north wall, and the scroll on the west wall. */
 export const DRAWERS_AT = { x: -30.1, z: 25.9 } as const;
@@ -99,4 +99,4 @@ export const CHART = { x: -32.2, y: 1.78, w: 1.72, h: 1.92 } as const;
 export const SCROLL = { x: -36.9, z: 32.0 } as const;
 
 /** The board beside the stage with pictures of the eight movements. */
-export const BOARD = { x: -21.3, z: 33.2, w: 2.5, h: 1.5, yaw: Math.PI / 2 + 0.95 } as const;
+export const BOARD = { x: -20.95, z: 33.3, w: 2.5, h: 1.5, yaw: Math.PI / 2 + 1.25 } as const;

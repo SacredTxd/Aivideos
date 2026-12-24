@@ -100,7 +100,7 @@ const COPPER = 0xc9773a;
 export function build(kit: ExhibitKit): Exhibit<WallRig> {
   const object = new THREE.Group();
   // the printed plates are on a texture of this exhibit's own: the hall's shared one is full
-  const plates = new OwnPlates('power-circuit-wall-plates', 1024, 384);
+  const plates = new OwnPlates('power-circuit-wall-plates');
   const zWire = FACE + 0.01;
   const zPart = FACE + 0.05;
 

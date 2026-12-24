@@ -46,6 +46,12 @@ export interface MiniHud {
   flash: { tone: 'right' | 'wrong'; text: string } | null;
 }
 
+/** One reason for points, e.g. "Landed at 5.0 m/s": 200. */
+export interface Points {
+  label: string;
+  points: number;
+}
+
 export interface MiniGameSim {
   /** where the camera sits while the game runs; read again when the window changes shape */
   readonly shot: CameraShot;
@@ -62,6 +68,8 @@ export interface MiniGameSim {
   /** something of the game's own to show beside the controls, such as the class's mirror; null for nothing */
   readonly panel?: HTMLElement | null;
   readonly score: number;
+  /** what the points were for, listed on the result card under their sum */
+  breakdown?(): Points[];
   /**
    * For a game played on foot, such as a race round the grounds: the student walks, runs and jumps as always and the
    * camera follows, instead of standing still at `shot`. The game puts them down at `from` when the clock starts and

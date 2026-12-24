@@ -4,6 +4,7 @@ import { HALL_COLOURS } from '../colours';
 import { PLACES } from '../order';
 import * as THREE from 'three';
 import { place } from '../../../core/geo';
+import { Painted, type Stroke } from '../../../core/painted';
 import { LAYOUT } from '../layout';
 import type { Batch } from './kit';
 
@@ -22,34 +23,28 @@ export interface Patch {
 export { HALL_COLOURS };
 
 export class SignAtlas {
-  readonly canvas = document.createElement('canvas');
-  private c: CanvasRenderingContext2D;
+  private strokes: Stroke[] = [];
 
-  constructor() {
-    this.canvas.width = W;
-    this.canvas.height = H;
-    this.c = this.canvas.getContext('2d')!;
-  }
-
-  /** Draw into a patch of the atlas (the context is moved and clipped to it) and get its UVs back. */
+  /** Draw into a patch of the atlas (the context is moved and clipped to it) and get its UVs back. It is painted later, when a sign is about to be seen. */
   patch(x: number, y: number, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void): Patch {
-    const c = this.c;
-    c.save();
-    c.translate(x, y);
-    c.beginPath();
-    c.rect(0, 0, w, h);
-    c.clip();
-    draw(c, w, h);
-    c.restore();
+    this.strokes.push((c) => {
+      c.save();
+      c.translate(x, y);
+      c.beginPath();
+      c.rect(0, 0, w, h);
+      c.clip();
+      try {
+        draw(c, w, h);
+      } finally {
+        c.restore();
+      }
+    });
     const e = 1.5; // stay clear of the neighbours when the texture is filtered
     return { u0: (x + e) / W, u1: (x + w - e) / W, v0: 1 - (y + h - e) / H, v1: 1 - (y + e) / H };
   }
 
-  texture(): THREE.CanvasTexture {
-    const t = new THREE.CanvasTexture(this.canvas);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-    return t;
+  picture(): Painted {
+    return new Painted('signs', W, H, this.strokes);
   }
 }
 

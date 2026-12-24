@@ -1,5 +1,6 @@
 // The renderer and its HDR pipeline: scene -> half-float target (MSAA) -> bloom chain -> tone-mapped output.
 import * as THREE from 'three';
+import { paintingsLost } from './painted';
 import type { Quality } from './types';
 
 export interface Bloom {
@@ -16,8 +17,8 @@ export interface FrameInfo {
 
 export interface Engine {
   renderer: THREE.WebGLRenderer;
-  /** match the drawing buffer to the canvas size and the preset; call every frame */
-  resize(q: Quality, camera: THREE.PerspectiveCamera): void;
+  /** match the drawing buffer to the canvas size, the preset and the pixels wanted for each CSS pixel (see sharpness.ts); call every frame */
+  resize(q: Quality, camera: THREE.PerspectiveCamera, ratio?: number): void;
   /** `before` draws something the scene needs into a texture of its own first (a film), and counts towards the frame's figures */
   render(scene: THREE.Scene, camera: THREE.Camera, bloom: Bloom | null, before?: (renderer: THREE.WebGLRenderer) => void): void;
   envFromScene(scene: THREE.Scene, at: THREE.Vector3, size?: number): THREE.Texture;
@@ -35,6 +36,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.info.autoReset = false;
+  canvas.addEventListener('webglcontextrestored', paintingsLost);
 
   const tri = new THREE.BufferGeometry();
   tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
@@ -119,11 +121,9 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
 
   return {
     renderer,
-    resize(q, camera) {
-      const dpr = window.devicePixelRatio || 1;
-      const pr = q.name === 'low' ? q.pixelRatio * Math.min(dpr, 1) : Math.min(dpr, q.pixelRatio);
-      const w = Math.max(2, Math.floor(canvas.clientWidth * pr));
-      const h = Math.max(2, Math.floor(canvas.clientHeight * pr));
+    resize(q, camera, ratio = 1) {
+      const w = Math.max(2, Math.floor(canvas.clientWidth * ratio));
+      const h = Math.max(2, Math.floor(canvas.clientHeight * ratio));
       if (canvas.width !== w || canvas.height !== h) {
         renderer.setSize(w, h, false);
         camera.aspect = w / h;

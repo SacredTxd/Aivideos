@@ -9,10 +9,11 @@ import { FarShell } from '../far';
 import { addBatches, makeBatches, placeExhibits, Plates, type HallCtx } from '../hall';
 import { buildClass, CLASS_RIG } from './class';
 import { buildInterior } from './interior';
-import { ANCHORS, AREA, BOARD, CHALLENGE, ENTRANCE, HALL, LEADER, NAME, PHYSICIAN, STAGE, TONGUE_POST } from './layout';
+import { ANCHORS, AREA, BOARD, CHALLENGE, ENTRANCE, HALL, LEADER, NAME, PHYSICIAN, STAGE, TONGUE_STAND } from './layout';
 import { thingsToRead } from './reading';
 import { underRoof } from './roof';
 import { buildSigns, NAME_BOARD } from './signs';
+import { buildTongueStand } from './tongue';
 
 /** this many metres out from the middle of the open front, the inside of the hall is drawn as one mesh */
 const GLIMPSE = 5.5;
@@ -37,13 +38,13 @@ export function buildTcmHall(h: HallCtx): Zone {
   const inn = makeBatches(h.mats, 'tcm', { cast: false });
   buildInterior(inn, colliders);
 
-  /* ---- the picture board's stand, and the challenge posts ---- */
+  /* ---- the picture board's stand, the challenge post of the class, and the stand for tongue diagnosis ---- */
   const m = new THREE.Matrix4().makeRotationY(BOARD.yaw).setPosition(BOARD.x, 0, BOARD.z);
   court.paint.add(place(new THREE.BoxGeometry(BOARD.w + 0.1, BOARD.h + 0.1, 0.05), 0, 1.55, 0).applyMatrix4(m), 0x5b3423);
   for (const s of [-1, 1]) court.paint.add(place(new THREE.BoxGeometry(0.08, 2.4, 0.08), s * (BOARD.w / 2 + 0.06), 1.2, -0.02).applyMatrix4(m), 0x5b3423);
   colliders.push(boxCollider(BOARD.x, 1.2, BOARD.z, BOARD.w + 0.2, 2.4, 0.12, BOARD.yaw));
   hallChallengePost(court.paint, colliders, CHALLENGE);
-  hallChallengePost(court.paint, colliders, TONGUE_POST);
+  buildTongueStand(court, signs, colliders);
 
   // four exhibits stand indoors, and the tilting board and the moxa bench out in the court
   const outside = (id: string): boolean => id === 'tcm-baduanjin' || id === 'tcm-moxibustion';
@@ -138,7 +139,10 @@ export function buildTcmHall(h: HallCtx): Zone {
     ],
     interactables: reading.interactables,
     attach: reading.attach,
-    minigames: [CHALLENGE, TONGUE_POST].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
+    minigames: [
+      { id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) },
+      { id: TONGUE_STAND.id, position: new THREE.Vector3(TONGUE_STAND.x, 0, TONGUE_STAND.z), ring: [TONGUE_STAND.x + TONGUE_STAND.ring, 0, TONGUE_STAND.z] },
+    ],
     // at night the paper lamps over the moxa bench light the court
     posts: [new THREE.Vector3(ANCHORS['tcm-moxibustion'].x, 4.2, ANCHORS['tcm-moxibustion'].z + 1.2)],
     atmosphere(view: ViewInfo) {

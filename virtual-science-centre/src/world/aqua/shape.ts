@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clamp } from '../../core/math';
+import { paintedTexture } from '../../core/painted';
 
 /** [how far down the body from the nose (0..1), value] */
 export type Key = [number, number];
@@ -273,22 +274,18 @@ export interface Skin {
 
 /** Paint a skin. `eye`: colours of the pupil and of the ring round it. */
 export function skin(w: number, h: number, draw: (s: Skin) => void, eye: [string, string] = ['#0b0d10', '#cfc9b4']): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const c = canvas.getContext('2d')!;
   const flank = h * FLANK;
   const cell = (i: number): [number, number, number, number] => [(w * i) / 4, flank, w / 4, h - flank];
-  draw({ c, w, h: flank, cell });
-  // the eye's strip across the fourth cell, from the pupil out
-  const [x, y, cw, ch] = cell(3);
-  c.fillStyle = eye[1];
-  c.fillRect(x, y, cw, ch);
-  c.fillStyle = eye[0];
-  c.fillRect(x, y, cw * 0.36, ch);
-  c.fillRect(x + cw * 0.56, y, cw * 0.44, ch);
-  const t = new THREE.CanvasTexture(canvas);
-  t.colorSpace = THREE.SRGBColorSpace;
+  const t = paintedTexture('skin', w, h, (c) => {
+    draw({ c, w, h: flank, cell });
+    // the eye's strip across the fourth cell, from the pupil out
+    const [x, y, cw, ch] = cell(3);
+    c.fillStyle = eye[1];
+    c.fillRect(x, y, cw, ch);
+    c.fillStyle = eye[0];
+    c.fillRect(x, y, cw * 0.36, ch);
+    c.fillRect(x + cw * 0.56, y, cw * 0.44, ch);
+  });
   t.anisotropy = 4;
   return t;
 }

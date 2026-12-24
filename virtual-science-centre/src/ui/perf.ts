@@ -34,6 +34,7 @@ export function mount(_shell: UiShell, { game, input, root }: UiDeps): void {
       line('textures', String(last.textures)),
       line('geometries', String(last.geometries)),
       line('quality', last.quality),
+      line('pixels for each CSS pixel', last.sharpness.toFixed(2)),
     );
   };
   const show = (value: boolean): void => {

@@ -11,6 +11,7 @@ import { Batch } from '../campus/base/kit';
 import { HALL_COLOURS } from '../campus/base/signs';
 import type { Batches, HallCtx } from '../hall';
 import { GANTRY, ROCKET } from './layout';
+import { HIGH, LOW, SHAFT, heldAt } from './lift.model';
 
 const STEEL = 0x8d949c;
 const STEEL_DARK = 0x5a616b;
@@ -19,13 +20,8 @@ const PANEL = 0xe4e7ea;
 const ACCENT = new THREE.Color(HALL_COLOURS.rocket.main).getHex();
 const G = GANTRY;
 const L = G.lift;
-/** the shaft: the lift's bay in the west half of the tower */
-const SHAFT = { minX: L.x - L.half - 0.1, maxX: L.x + L.half, minZ: L.z - L.half - 0.1, maxZ: L.z + L.half + 0.1 };
 const FLOOR = 4;
 const RAIL = 1.15;
-/** where the car's floor is at each end of its travel */
-const LOW = 0.05;
-const HIGH = G.level;
 
 export interface Gantry {
   /** the moving parts: the lift car and its gate */
@@ -278,11 +274,8 @@ export function buildGantry(h: HallCtx, b: Batches, colliders: THREE.BufferGeome
             }
           }
         } else {
-          // the gates at the landings: nobody steps into the shaft while the car is away or moving
-          const here = Math.abs(p.y - y0) < 0.6 && !moving;
-          if (!here && p.x < SHAFT.maxX + 0.32 && p.z > SHAFT.minZ && p.z < SHAFT.maxZ && (p.y < 3 || Math.abs(p.y - HIGH) < 3)) host.player.position.x = SHAFT.maxX + 0.32;
-          // and nobody walks off the end of the arm while the rocket is away
-          if (!home && p.y > HIGH - 2 && p.x > G.arm.maxX - 0.6) host.player.position.x = G.arm.maxX - 0.6;
+          const back = heldAt(p, { y: y0, moving }, home);
+          if (back !== null) host.player.position.x = back;
         }
         if (moving && shut >= 1 && near) {
           hum ??= host.voice('triangle', 64);

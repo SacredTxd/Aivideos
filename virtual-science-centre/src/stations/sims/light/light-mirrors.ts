@@ -25,7 +25,8 @@ export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as MirrorsRig;
   const model = new MirrorsModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
-  const fitted = fittedShot(ctx.shot, ctx.camera, 1.8);
+  // on a narrow screen the camera stays under the laser room's own beams overhead
+  const fitted = fittedShot(ctx.shot, ctx.camera, 1.8, 3.6);
   const turners = BENCH.mirrors.map(() => new Turner(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()));
   /** each mirror's angle as the hand has turned it, before it settles on a whole degree */
   const raw = model.angles.slice();

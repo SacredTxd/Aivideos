@@ -44,8 +44,8 @@ function outline(c: C2, t: FilmTooth, grow: number): void {
 const grey = (v: number, o = 1): string => `rgba(${Math.round(v * 246)},${Math.round(v * 250)},${Math.round(v * 255)},${o})`;
 
 export function filmTexture(film: Film): THREE.CanvasTexture {
-  const r = rng(film.seed + 3);
   return canvasTex(W, H, (c) => {
+    const r = rng(film.seed + 3);
     c.fillStyle = '#05070a';
     c.fillRect(0, 0, W, H);
     // gums and cheek: they stop only a few of the rays

@@ -32,6 +32,20 @@
   - A film waits when the page is hidden or the device stops the sound, and its sound is started by the very tap that takes the seat, as phones ask. The controls have an "On 10 s" button.
   - What a quest may ask for later (films, rides, jobs, parts of the museum) is remembered (`seen` in the saved progress), so films count in any order and nobody is sent back to a place they know. The Explorer badge now waits for the last parts in the south and the east.
   - The balloon's burner stays lit while its button is held, a patient's raised hand no longer stops the keyboard for good, the sonar never says of the whale that it has not moved, and the buttons at the breeze tank and the drag station always lead on.
+- After the owner's first trial on a phone:
+  - The picture is drawn as finely as the device can manage, and finer still at a station, where there is a lot to read (`src/core/sharpness.ts`). It used to have fewer dots than the screen has.
+  - Look closer: at every station two fingers, the mouse wheel or the new magnifier button enlarge the exhibit up to four times, and a drag moves the picture. Everything on the exhibit can still be handled meanwhile (`src/ui/closer.ts`).
+  - On an upright phone the panel of a station takes less than half of the height, the exhibit stands in the middle of the part that stays free, and the picture shrinks just enough to show everything there is to take hold of. At the acupuncture station the point on the shin had been behind the panel.
+  - The student runs with the thumb stick, or walks when it is only leaned on, and can jump while running. A tap far away is a run too. Every button now answers a second finger; browsers make a click only for the first.
+  - The quest list folds away at a tap on its heading and stays so on this device; a dot on the heading says when a quest has moved on meanwhile. It names three quests at most, and the passport has them all.
+  - The tongue mirror: some hosts, claude.ai among them, load the page again when the camera is allowed. The game now comes straight back to the mirror, or to the morning class. And the boards and signs of the museum, 1.5 GB of pictures, are painted only when they are about to be seen, so a phone is far less likely to run out of memory (`src/core/painted.ts`).
+  - Tongue diagnosis has a stand of its own at the front door of the Chinese medicine hall, with six drawn tongues and a round mirror with lamps. It had been one tab of the wall chart inside.
+  - Whoever walked down the Oceanarium's whale tunnel was put into the floor of the launch pad, 56 m away: the gate of the gantry's lift had no limit on that side (`src/world/rocket/lift.model.ts`). Feet stay on the ground on every slope, and nobody creeps downhill while standing still.
+  - Digestive defender: the mouth and the stomach run at 1.6 times their speed.
+  - Skydive and hot air balloon: the look back is one calm page. The graphs have most of the height, each number stands in one place only, two arrows lead from part to part of the dive, and the points have moved to the result card, which lists what each was for. A note that comes as a game ends waits until that card is gone.
+  - Shaders never take the power of a number below zero, which has no value on many graphics cards: it left black dots with a white blot round them, on faces in the films above all.
+  - Main building: a sign with theatre lights over the hall of honours says who brings the centre to its visitors, with the owner's logo. The view lifts to it by itself as the student walks up to the boards.
+  - Two more checks for the developer: `dev/phone-stations.mjs` opens every station on a phone's screen, and `dev/moved-check.mjs` finds rules that move a student who is somewhere else.
 
 ## Version 3, second round (3.1.0, 24 December 2026)
 

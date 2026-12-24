@@ -4,6 +4,7 @@
 // cards share one printed sheet and one draw call, the stand and the Sun a second one.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider } from '../../../core/geo';
+import { paintedTexture } from '../../../core/painted';
 import type { Exhibit } from '../../../core/types';
 import { CARDS, DAYS, dayOf, MONTHS, SIGNS, SKY, sunAt } from '../../../stations/sims/camp/camp-zodiac.model';
 import { lit, litParts, SIGN, signsAt } from '../../camp/glow';
@@ -318,12 +319,7 @@ export function build(kit: ExhibitKit): Exhibit<ZodiacRig> {
   const sun = new THREE.Vector3(0, SUN_Y, RING.z - SUN_R);
   parts.pose('sun', sun.x, sun.y, sun.z);
 
-  const canvas = document.createElement('canvas');
-  canvas.width = SHEET.w;
-  canvas.height = SHEET.h;
-  drawSheet(canvas.getContext('2d')!);
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
+  const map = paintedTexture('zodiac', SHEET.w, SHEET.h, drawSheet);
   map.anisotropy = 4;
   map.wrapS = THREE.RepeatWrapping;
   // printed glass, lit from behind: no lamp and no shadow changes it

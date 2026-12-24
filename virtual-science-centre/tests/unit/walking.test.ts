@@ -1,7 +1,7 @@
 // How the character moves: the feet of the gait, the joints, and what the controller does with speed and direction.
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { InputFrame } from '../../src/core/input';
+import { stickAt, type InputFrame } from '../../src/core/input';
 import { boxCollider, cylinderCollider } from '../../src/core/geo';
 import { Animator, footAt } from '../../src/player/avatar/animate';
 import { gaitAt, landing, leaving, newGait, strideOf } from '../../src/player/avatar/gait';
@@ -194,6 +194,41 @@ describe('setting off, turning and stopping', () => {
     for (let t = 0; t < seconds - 1e-9; t += 1 / 60) p.update(1 / 60, { ...still, ...input });
   };
 
+  it('a place can lift the view to something high up, until the student tilts it or walks on', () => {
+    const p = stand();
+    const eye = (p as unknown as { camera: THREE.PerspectiveCamera }).camera;
+    /** how far the view looks down, in radians */
+    const down = (): number => -Math.asin(eye.getWorldDirection(new THREE.Vector3()).y);
+    go(p, 0.5, {});
+    const [before, height] = [down(), eye.position.y];
+    expect(before).toBeCloseTo(p.camPitch, 2);
+    p.tilt = 0.02;
+    go(p, 0.4, {});
+    expect(down()).toBeLessThan(before);
+    expect(down()).toBeGreaterThan(0.05); // it eases up, and does not jump
+    go(p, 3, {});
+    expect(down()).toBeCloseTo(0.02, 2);
+    expect(eye.position.y).toBeCloseTo(height, 2); // the camera stays where it is
+    // a turn to the side leaves it alone; a drag down is the student's own, and is not pulled back
+    go(p, 0.3, { lookX: 5, lookY: 1 });
+    go(p, 2, {});
+    expect(down()).toBeCloseTo(0.02, 2);
+    go(p, 0.5, { lookY: 3 });
+    const own = down();
+    expect(own).toBeGreaterThan(0.25);
+    go(p, 2, {});
+    expect(down()).toBeCloseTo(own, 2);
+    // the place lets go: the view is the student's again
+    p.tilt = null;
+    go(p, 4, {});
+    expect(down()).toBeCloseTo(p.camPitch, 2);
+    // nothing moves by itself for a student who asked for less movement
+    p.look.reducedMotion = true;
+    p.tilt = 0.02;
+    go(p, 2, {});
+    expect(down()).toBeCloseTo(p.camPitch, 2);
+  });
+
   it('the student walks first, and on a longer way picks up an easy jog; Shift is a run at once', () => {
     const p = stand();
     go(p, 0.4, { moveY: 1 });
@@ -254,6 +289,73 @@ describe('setting off, turning and stopping', () => {
     }
   });
 
+  it('with a finger they run: from a third of the way out on the thumb stick, and to ground more than three metres off', () => {
+    expect(stickAt(0, 0)).toEqual({ x: 0, y: 0, run: false });
+    // a small push is a walk, in the way the thumb went
+    const little = stickAt(0, -10);
+    expect(little.run).toBe(false);
+    expect(little.y).toBeCloseTo(-0.31, 2);
+    // past a third of the way it is a run, and from two thirds on it is as fast as it gets
+    expect(stickAt(0, -16).run).toBe(true);
+    for (const far of [33, 46, 200]) {
+      const s = stickAt(far * 0.6, far * 0.8);
+      expect(s.run).toBe(true);
+      expect(Math.hypot(s.x, s.y)).toBeCloseTo(1, 9);
+      expect(s.x).toBeCloseTo(0.6, 9);
+    }
+    const p = stand();
+    p.walkTo(new THREE.Vector3(0, 0, -14), true);
+    go(p, 1.2, {});
+    expect(p.speed).toBeCloseTo(5.6, 1);
+    go(p, 4, {});
+    expect(Math.hypot(p.position.x, p.position.z + 14)).toBeLessThan(0.25);
+    expect(p.speed).toBe(0);
+    // a step or two is walked
+    const near = stand();
+    near.walkTo(new THREE.Vector3(2.4, 0, 0), true);
+    let top = 0;
+    for (let i = 0; i < 120; i++) {
+      near.update(1 / 60, still);
+      top = Math.max(top, near.speed);
+    }
+    expect(top).toBeLessThan(3.3);
+  });
+
+  it('they jump on the run without losing their way, and a press just before the feet land is not lost', () => {
+    const p = stand();
+    go(p, 1.2, { moveY: -1, run: true });
+    const from = p.position.z;
+    p.jump();
+    let top = 0;
+    let air = 0;
+    do {
+      p.update(1 / 60, { ...still, moveY: -1, run: true });
+      top = Math.max(top, p.position.y);
+      air += 1 / 60;
+      expect(p.speed).toBeCloseTo(5.6, 1);
+    } while (!p.grounded && air < 2);
+    expect(top).toBeGreaterThan(0.7);
+    expect(Math.abs(p.position.z - from)).toBeGreaterThan(2.5);
+    // up again, and the next jump is asked for a tenth of a second before the landing
+    p.jump();
+    for (let t = 0; t < 0.45; t += 1 / 60) p.update(1 / 60, { ...still, moveY: -1, run: true });
+    expect(p.grounded).toBe(false);
+    p.jump();
+    let second = 0;
+    for (let t = 0; t < 0.4; t += 1 / 60) {
+      p.update(1 / 60, { ...still, moveY: -1, run: true });
+      if (t > 0.2) second = Math.max(second, p.position.y);
+    }
+    expect(second).toBeGreaterThan(0.7);
+    // one asked for long before is forgotten
+    const q = stand();
+    q.jump();
+    q.update(1 / 60, still);
+    q.jump();
+    go(q, 1, {});
+    expect(q.position.y).toBeLessThan(0.05);
+  });
+
   it('they go round a round thing that stands exactly in the way, and give up at a long wall', () => {
     const yard = buildCollision([boxCollider(0, -0.5, 0, 60, 1, 60), cylinderCollider(0, -5, 1.6, 0.6), boxCollider(0, 1.5, 10.25, 60, 3, 0.5)]);
     const p = new Player(yard, new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100));
@@ -266,5 +368,78 @@ describe('setting off, turning and stopping', () => {
     go(p, 3, {});
     expect(p.speed).toBe(0);
     expect(Math.abs(p.position.x)).toBeLessThan(0.1);
+  });
+});
+
+describe('on a slope', () => {
+  const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, zoom: 0, tap: null, rise: 0 };
+  // ground that falls towards the south by `slope` metres in every metre, made of 60 strips like the oceanarium's tunnel
+  const hill = (slope: number): Player => {
+    const g = new THREE.PlaneGeometry(8, 120, 1, 60).rotateX(-Math.PI / 2);
+    const at = g.attributes.position;
+    for (let i = 0; i < at.count; i++) at.setY(i, -at.getZ(i) * slope);
+    const p = new Player(buildCollision([g]), new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100));
+    p.teleport(0, 0, 0, 0.02);
+    for (let i = 0; i < 40; i++) p.update(1 / 60, still);
+    return p;
+  };
+  // the tunnel to the whales falls 0.155 m in a metre; the grass banks up to 0.9
+  const SLOPES = [0.1, 0.155, 0.5, 0.8];
+
+  it('a student who stands still does not creep down it', () => {
+    for (const slope of SLOPES)
+      for (const fps of [60, 30, 20]) {
+        const p = hill(slope);
+        const [x, y, z] = p.position.toArray();
+        for (let i = 0; i < fps * 10; i++) p.update(1 / fps, still);
+        expect(Math.hypot(p.position.x - x, p.position.y - y, p.position.z - z), `${slope} at ${fps} pictures a second`).toBeLessThan(0.005);
+        expect(p.grounded).toBe(true);
+      }
+  });
+
+  it('the feet keep to the ground all the way down and all the way up, walking and running', () => {
+    for (const slope of SLOPES)
+      for (const fps of [60, 30, 20])
+        for (const run of [false, true]) {
+          const p = hill(slope);
+          for (const way of [1, -1]) {
+            const from = p.position.z;
+            for (let i = 0; i < fps * 4; i++) {
+              p.update(1 / fps, { ...still, moveY: way, run });
+              const under = -p.position.z * slope;
+              expect(p.grounded, `${slope}, ${fps} a second, run ${run}, z ${p.position.z.toFixed(2)}`).toBe(true);
+              expect(p.position.y - under).toBeGreaterThan(-0.01);
+              // the round end of the body rests a little above the slope; more than that would be a hop
+              expect(p.position.y - under).toBeLessThan(0.3 * (Math.hypot(1, slope) - 1) + 0.03);
+            }
+            expect((p.position.z - from) * way).toBeGreaterThan(run ? 15 : 8);
+          }
+        }
+  });
+
+  it('but off a step or a ledge the student drops, and from a slope they can jump', () => {
+    const p = new Player(buildCollision([boxCollider(0, -0.5, -10, 20, 1, 20), boxCollider(0, -0.8, 10, 20, 1, 20)]), new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100));
+    p.teleport(0, -2, 0);
+    for (let i = 0; i < 10; i++) p.update(1 / 60, still);
+    let [air, biggest, was] = [0, 0, p.position.y];
+    for (let i = 0; i < 120; i++) {
+      p.update(1 / 60, { ...still, moveY: 1 });
+      if (p.position.y < -0.02 && p.position.y > -0.27) air++;
+      biggest = Math.max(biggest, was - p.position.y);
+      was = p.position.y;
+    }
+    expect(p.position.y).toBeCloseTo(-0.3, 1);
+    expect(air).toBeGreaterThan(3); // it takes a few pictures: nobody is set down in one
+    expect(biggest).toBeLessThan(0.1);
+    const j = hill(0.5);
+    const y0 = j.position.y;
+    j.jump();
+    let top = 0;
+    for (let i = 0; i < 40; i++) {
+      j.update(1 / 60, still);
+      top = Math.max(top, j.position.y - y0);
+    }
+    expect(top).toBeGreaterThan(0.75);
+    expect(j.grounded).toBe(true);
   });
 });

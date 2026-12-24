@@ -274,7 +274,7 @@ export function makeFire(ctx: FilmCtx, cast: Cast): FilmSet {
       side: THREE.BackSide,
       depthWrite: false,
       vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `varying vec3 vD; ${NOISE} void main(){ vec3 d = normalize(vD); float h = max(0.0, d.y); vec3 c = mix(vec3(0.1, 0.17, 0.3), vec3(0.012, 0.024, 0.07), smoothstep(0.0, 0.5, h)); c += vec3(0.1, 0.075, 0.06) * exp(-h * 14.0); float way = exp(-pow((d.x * 0.62 + d.y * 0.7 - 0.36) / 0.16, 2.0)); c += vec3(0.07, 0.075, 0.1) * way * (0.3 + fbm(d * 7.0)); float hill = 0.035 + 0.05 * fbm(vec3(d.x * 3.0, 2.0, d.z * 3.0)); c = mix(vec3(0.006, 0.009, 0.014), c, smoothstep(hill - 0.002, hill + 0.002, d.y)); gl_FragColor = vec4(c, 1.0); }`,
+      fragmentShader: `varying vec3 vD; ${NOISE} void main(){ vec3 d = normalize(vD); float h = max(0.0, d.y); vec3 c = mix(vec3(0.1, 0.17, 0.3), vec3(0.012, 0.024, 0.07), smoothstep(0.0, 0.5, h)); c += vec3(0.1, 0.075, 0.06) * exp(-h * 14.0); float way = exp(-pow(abs((d.x * 0.62 + d.y * 0.7 - 0.36) / 0.16), 2.0)); c += vec3(0.07, 0.075, 0.1) * way * (0.3 + fbm(d * 7.0)); float hill = 0.035 + 0.05 * fbm(vec3(d.x * 3.0, 2.0, d.z * 3.0)); c = mix(vec3(0.006, 0.009, 0.014), c, smoothstep(hill - 0.002, hill + 0.002, d.y)); gl_FragColor = vec4(c, 1.0); }`,
     }),
   );
   night.renderOrder = -10;

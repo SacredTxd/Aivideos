@@ -1,0 +1,152 @@
+// Fingers and the mouse on the scene: the thumb stick, turning the view, taking hold of a part, and looking closer.
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Input, stickAt, type ViewHand } from '../../src/core/input';
+
+class Canvas extends EventTarget {
+  focus(): void {}
+  setPointerCapture(): void {}
+}
+const send = (canvas: Canvas, type: string, id: number, x: number, y: number, more: object = {}): void => {
+  canvas.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { pointerId: id, pointerType: 'touch', isPrimary: id === 1, clientX: x, clientY: y, ...more }));
+};
+
+let canvas: Canvas;
+let input: Input;
+/** what the part under the finger and the picture were told */
+let told: string[];
+const part = (x: number, y: number): boolean => x < 100 && y < 100;
+
+beforeEach(() => {
+  vi.stubGlobal('addEventListener', () => {});
+  vi.stubGlobal('innerWidth', 400);
+  vi.stubGlobal('innerHeight', 700);
+  canvas = new Canvas();
+  input = new Input(canvas as unknown as HTMLCanvasElement);
+  told = [];
+});
+afterAll(() => vi.unstubAllGlobals());
+
+/** as at a station: a part in the corner can be held, and the picture enlarged */
+const station = (): void => {
+  input.enabled = false;
+  input.grab = (type, x, y) => {
+    if (type === 'down' && !part(x, y)) return false;
+    told.push(type);
+    return true;
+  };
+  const view: ViewHand = {
+    begin: () => told.push('let go'),
+    slide: (dx, dy) => told.push(`slide ${dx} ${dy}`),
+    grow: (by, x, y) => told.push(`grow ${by.toFixed(2)} at ${x} ${y}`),
+  };
+  input.view = view;
+};
+
+describe('the thumb stick', () => {
+  it('runs when it is pushed, and walks when it is only leaned on', () => {
+    expect(stickAt(0, 0)).toEqual({ x: 0, y: 0, run: false });
+    expect(stickAt(0, -10).run).toBe(false);
+    const full = stickAt(0, -40);
+    expect(full.y).toBeCloseTo(-1, 6);
+    expect(full.run).toBe(true);
+    send(canvas, 'pointerdown', 1, 80, 600);
+    send(canvas, 'pointermove', 1, 80, 560);
+    expect(input.frame()).toMatchObject({ moveX: 0, moveY: 1, run: true });
+    // the other thumb turns the view meanwhile, and does not pinch
+    send(canvas, 'pointerdown', 2, 300, 300);
+    send(canvas, 'pointermove', 2, 320, 300);
+    send(canvas, 'pointermove', 2, 330, 296);
+    expect(input.frame()).toMatchObject({ moveY: 1, lookX: 30, lookY: -4, zoom: 0 });
+    send(canvas, 'pointerup', 1, 80, 560);
+    expect(input.frame()).toMatchObject({ moveX: 0, moveY: 0, run: false });
+  });
+
+  it('is let go when a new touch begins and the end of the old one was never reported', () => {
+    send(canvas, 'pointerdown', 1, 80, 600);
+    send(canvas, 'pointermove', 1, 80, 560);
+    expect(input.frame().run).toBe(true);
+    send(canvas, 'pointerdown', 9, 300, 200, { isPrimary: true });
+    expect(input.frame()).toMatchObject({ moveY: 0, run: false });
+    send(canvas, 'pointermove', 9, 330, 200);
+    expect(input.frame()).toMatchObject({ lookX: 30, zoom: 0 }); // one finger: it turns the view
+  });
+});
+
+describe('outside the stations', () => {
+  it('two fingers pull the camera nearer, and the wheel goes in steps', () => {
+    send(canvas, 'pointerdown', 1, 250, 200);
+    send(canvas, 'pointerdown', 2, 350, 200);
+    send(canvas, 'pointermove', 2, 360, 200);
+    send(canvas, 'pointermove', 2, 410, 200);
+    expect(input.frame().zoom).toBeCloseTo(-1, 6);
+    canvas.dispatchEvent(Object.assign(new Event('wheel', { cancelable: true }), { deltaY: 120, deltaMode: 0, clientX: 0, clientY: 0 }));
+    expect(input.frame().zoom).toBe(1);
+  });
+});
+
+describe('at a station', () => {
+  it('a finger on a part holds it, and one beside the parts slides the picture', () => {
+    station();
+    send(canvas, 'pointerdown', 1, 50, 50);
+    send(canvas, 'pointermove', 1, 80, 50);
+    send(canvas, 'pointerup', 1, 80, 50);
+    expect(told).toEqual(['down', 'move', 'up']);
+    told = [];
+    send(canvas, 'pointerdown', 1, 200, 300);
+    send(canvas, 'pointermove', 1, 203, 300); // still a tap
+    send(canvas, 'pointermove', 1, 215, 310);
+    send(canvas, 'pointerup', 1, 215, 310);
+    expect(told).toEqual(['slide 12 10']);
+    expect(input.frame()).toMatchObject({ lookX: 0, lookY: 0, zoom: 0 });
+  });
+
+  it('two fingers enlarge the picture about their middle', () => {
+    station();
+    send(canvas, 'pointerdown', 1, 150, 300);
+    send(canvas, 'pointerdown', 2, 250, 300);
+    send(canvas, 'pointermove', 2, 250, 300);
+    send(canvas, 'pointermove', 2, 350, 300);
+    expect(told).toEqual(['slide 50 0', 'grow 2.00 at 250 300']);
+  });
+
+  it('two fingers that land on a part mean the picture: the part is let go untouched', () => {
+    station();
+    send(canvas, 'pointerdown', 1, 60, 60);
+    send(canvas, 'pointerdown', 2, 90, 60);
+    expect(told).toEqual(['down', 'let go']);
+    send(canvas, 'pointermove', 1, 60, 60);
+    send(canvas, 'pointermove', 2, 120, 60);
+    send(canvas, 'pointerup', 1, 60, 60);
+    send(canvas, 'pointerup', 2, 120, 60);
+    expect(told).toEqual(['down', 'let go', 'slide 15 0', 'grow 2.00 at 90 60']);
+  });
+
+  it('a part that is being moved stays with the finger that has it', () => {
+    station();
+    send(canvas, 'pointerdown', 1, 60, 60);
+    send(canvas, 'pointermove', 1, 90, 60);
+    send(canvas, 'pointerdown', 2, 70, 70);
+    send(canvas, 'pointermove', 2, 200, 200);
+    send(canvas, 'pointerup', 2, 200, 200);
+    send(canvas, 'pointermove', 1, 95, 60);
+    send(canvas, 'pointerup', 1, 95, 60);
+    expect(told).toEqual(['down', 'move', 'move', 'up']);
+  });
+
+  it('a finger beside the parts and one on a part look closer too', () => {
+    station();
+    send(canvas, 'pointerdown', 1, 200, 60);
+    send(canvas, 'pointerdown', 2, 60, 60);
+    expect(told).toEqual([]);
+  });
+
+  it('the wheel and a pinch on a touchpad enlarge it under the pointer', () => {
+    station();
+    const wheel = (more: object): boolean => canvas.dispatchEvent(Object.assign(new Event('wheel', { cancelable: true }), { deltaMode: 0, clientX: 120, clientY: 90, ...more }));
+    wheel({ deltaY: -100 });
+    wheel({ deltaY: 100 });
+    wheel({ deltaY: -10, ctrlKey: true });
+    expect(told).toEqual(['grow 1.20 at 120 90', 'grow 0.84 at 120 90', 'grow 1.11 at 120 90']);
+    expect(input.frame().zoom).toBe(0);
+  });
+});

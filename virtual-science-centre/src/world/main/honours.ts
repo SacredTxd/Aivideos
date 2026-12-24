@@ -55,9 +55,6 @@ export function buildHonours(k: Batches): void {
       k.timber.box(0.12, 0.09, w + 0.18, x + 0.01, y + s * (h / 2 + 0.045), z, 0x8a5a32);
       k.timber.box(0.12, h, 0.09, x + 0.01, y, z + s * (w / 2 + 0.045), 0x8a5a32, 0, 'turn');
     }
-    k.steel.box(0.05, 0.05, w * 0.9, x + 0.32, y + h / 2 + 0.28, z, BRASS);
-    k.lamp.box(0.035, 0.012, w * 0.88, x + 0.32, y + h / 2 + 0.25, z, 0xfff3d8);
-    for (const s of [-1, 1]) k.steel.box(0.34, 0.03, 0.03, x + 0.16, y + h / 2 + 0.29, z + s * w * 0.4, BRASS);
   };
   frame(MEDALS.z, MEDALS.width, MEDALS.y, MEDALS.height);
   frame(STAMPS.z, STAMPS.width, STAMPS.y, STAMPS.height);

@@ -114,9 +114,9 @@ export const SWIM: Record<Swim, string> = {
   wings: `
     float s = clamp(abs(p.x) / uSize.z, 0.0, 1.0);
     float w = aSwim.x - 1.5 * s - 0.35 * (uSize.y - p.z);
-    float lift = aSwim.y * uSize.z * 0.42 * pow(s, 1.7);
+    float lift = aSwim.y * uSize.z * 0.42 * pow(abs(s), 1.7);
     p.y += lift * sin(w) + 0.05 * uSize.z * s * s;
-    float slope = aSwim.y * 0.6 * pow(s, 0.7) * sin(w) * sign(p.x);
+    float slope = aSwim.y * 0.6 * pow(abs(s), 0.7) * sin(w) * sign(p.x);
     n = normalize(vec3(n.x - slope * n.y, n.y, n.z));`,
   flippers: `
     float s = max(abs(p.x) - uSize.z, 0.0);
@@ -127,7 +127,7 @@ export const SWIM: Record<Swim, string> = {
   // the head sways a little out of the hole, and the mouth opens and shuts as it breathes
   moray: `
     float t = clamp((uSize.y - p.z) / uSize.x, 0.0, 1.0);
-    float free = pow(1.0 - t, 1.6);
+    float free = pow(abs(1.0 - t), 1.6);
     p.x += free * uSize.x * 0.085 * sin(aSwim.x * 0.55);
     p.y += free * uSize.x * 0.03 * sin(aSwim.x * 0.4 + 1.0);
     float jaw = smoothstep(0.13, 0.0, t) * step(position.y, uSize.z);
@@ -278,7 +278,7 @@ export function topMaterial(w: Water): THREE.ShaderMaterial {
         float r = distance(vAt.xz, uSplash.xy);
         float age = uTime - uSplash.z;
         float ring = sin((r - age * 0.9) * 13.0) * exp(-r * 1.4 - max(age, 0.0) * 0.55) * step(r, age * 0.9 + 0.1) * step(0.0, age);
-        float slant = pow(1.0 - max(v.y, 0.0), 3.0);
+        float slant = pow(abs(1.0 - max(v.y, 0.0)), 3.0);
         float glint = min(a, b) * 1.1 + max(ring, 0.0) * 1.4;
         gl_FragColor = vec4(uShallow * 0.7 + uSun * glint * 0.55 + vec3(0.25, 0.32, 0.36) * slant, clamp(0.12 + slant * 0.4 + glint * 0.5, 0.0, 0.85));
         #include <tonemapping_fragment>
@@ -305,7 +305,7 @@ export function glassMaterial(w: Water | null, o: { tint?: number; strength?: nu
       void main() {
         vec3 v = cameraPosition - vAt; float far = length(v); v /= far;
         vec3 n = normalize(vNor);
-        float f = pow(1.0 - abs(dot(n, v)), 3.0);
+        float f = pow(abs(1.0 - abs(dot(n, v))), 3.0);
         vec3 r = reflect(-v, n);
         float streak = smoothstep(0.985, 1.0, sin(r.y * 9.0 + r.x * 2.0 + 1.0)) * 0.10;
         float shine = (0.03 + 0.28 * f + streak) * uStrength;

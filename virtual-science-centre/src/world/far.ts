@@ -37,8 +37,10 @@ const _nm = new THREE.Matrix3();
 export function meanOf(tex: THREE.Texture): Tone | null {
   if (tones.has(tex)) return tones.get(tex)!;
   let tone: Tone | null = null;
-  const img = tex.image as (CanvasImageSource & { width: number; height: number }) | { data: ArrayLike<number>; width: number; height: number } | null;
-  if (img && tex.wrapS === THREE.RepeatWrapping && tex.wrapT === THREE.RepeatWrapping && typeof document !== 'undefined') {
+  const tiles = tex.wrapS === THREE.RepeatWrapping && tex.wrapT === THREE.RepeatWrapping;
+  // (asking a painted texture for its picture has it painted, so only one that tiles is asked)
+  const img = tiles ? (tex.image as (CanvasImageSource & { width: number; height: number }) | { data: ArrayLike<number>; width: number; height: number } | null) : null;
+  if (img && typeof document !== 'undefined') {
     try {
       let data: ArrayLike<number> | null = null;
       if ('data' in img && img.data) {

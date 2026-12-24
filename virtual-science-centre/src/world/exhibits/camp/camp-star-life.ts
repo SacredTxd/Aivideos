@@ -118,7 +118,7 @@ export function build(kit: ExhibitKit): Exhibit<StarLifeRig> {
       void main(){ float m = max(0.0, dot(normalize(vN), normalize(-vP)));
         // slow cells of rising gas, and a darker edge
         float c = sin(vO.x * 9.0 + sin(vO.y * 7.0 + seed * 0.3)) * sin(vO.y * 11.0 + sin(vO.z * 8.0 - seed * 0.25)) * sin(vO.z * 10.0 + vO.x * 4.0);
-        gl_FragColor = vec4(colour * (0.55 + 0.75 * pow(m, 0.6)) * (1.0 + 0.16 * c), 1.0); }`,
+        gl_FragColor = vec4(colour * (0.55 + 0.75 * pow(abs(m), 0.6)) * (1.0 + 0.16 * c), 1.0); }`,
   });
   const star = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 22), starMaterial);
   star.name = 'star-life-star';

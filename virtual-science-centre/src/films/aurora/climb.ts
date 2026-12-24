@@ -46,12 +46,12 @@ export function makeClimb(ctx: FilmCtx, T: ClimbTimes): FilmSet {
         void main(){
           vec2 q = vW.xz * 0.006; float a = fbm(vec3(q * 1.6, 3.0)); float land = smoothstep(0.47, 0.5, a + 0.05 * n3(vec3(q * 22.0, 1.0)));
           float snow = land * (0.55 + 0.6 * fbm(vec3(q * 12.0, 7.0))); float cloud = smoothstep(0.5, 0.78, fbm(vec3(q * 2.6 + 9.0, 11.0 + time * 0.004)));
-          float d = length(vW.xz); float glow = exp(-pow((vW.z + 20.0) / 170.0, 2.0)) * lit;
+          float d = length(vW.xz); float glow = exp(-pow(abs((vW.z + 20.0) / 170.0), 2.0)) * lit;
           vec3 c = mix(vec3(0.0012, 0.0030, 0.0065), vec3(0.012, 0.017, 0.026), max(snow * 0.8, cloud));
           c += vec3(0.05, 0.42, 0.17) * glow * (0.12 + 0.5 * snow + 0.55 * cloud) * 0.32;
           // the air makes the far ground hazy, up to the horizon
           vec3 e = normalize(cameraPosition - vW); float mu = max(0.0, dot(normalize(vP), e));
-          c += vec3(0.014, 0.034, 0.055) * pow(1.0 - mu, 5.0) * 1.6;
+          c += vec3(0.014, 0.034, 0.055) * pow(abs(1.0 - mu), 5.0) * 1.6;
           gl_FragColor = vec4(c, 1.0);
         }`,
     }),
@@ -67,7 +67,7 @@ export function makeClimb(ctx: FilmCtx, T: ClimbTimes): FilmSet {
           // how close the line of sight comes to the ground
           vec3 c = cameraPosition + vec3(0.0, ${EARTH.toFixed(1)}, 0.0); vec3 d = normalize(vW - cameraPosition); float b = dot(c, d); if (b > 0.0) discard;
           float h = sqrt(max(0.0, dot(c, c) - b * b)) - ${EARTH.toFixed(1)}; if (h < -2.0) discard;
-          vec3 col = vec3(0.05, 0.13, 0.26) * exp(-max(h, 0.0) / 16.0) * 0.55 + vec3(0.05, 0.16, 0.07) * exp(-pow((h - 95.0) / 9.0, 2.0)) * 0.42; gl_FragColor = vec4(col, 1.0); }`,
+          vec3 col = vec3(0.05, 0.13, 0.26) * exp(-max(h, 0.0) / 16.0) * 0.55 + vec3(0.05, 0.16, 0.07) * exp(-pow(abs((h - 95.0) / 9.0), 2.0)) * 0.42; gl_FragColor = vec4(col, 1.0); }`,
       side: THREE.BackSide,
       transparent: true,
       depthWrite: false,

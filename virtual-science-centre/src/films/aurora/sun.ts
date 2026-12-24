@@ -38,8 +38,8 @@ export function makeSun(ctx: FilmCtx, burstAt: number): FilmSet {
           float k = 0.42 + 0.62 * big * big * 2.4 + 0.24 * (grain - 0.5) + busy * 0.7 * (0.6 + 0.4 * grain);
           k *= 1.0 - 0.85 * spot;
           vec3 c = mix(vec3(0.75, 0.13, 0.015), vec3(1.0, 0.55, 0.13), clamp(k, 0.0, 1.0)); c = mix(c, vec3(1.0, 0.86, 0.5), clamp(k - 0.85, 0.0, 1.0));
-          k *= 0.45 + 0.55 * pow(mu, 0.5);
-          float rim = pow(1.0 - mu, 3.5);
+          k *= 0.45 + 0.55 * pow(abs(mu), 0.5);
+          float rim = pow(abs(1.0 - mu), 3.5);
           gl_FragColor = vec4(c * k * 1.55 + vec3(1.0, 0.36, 0.07) * rim * 1.1, 1.0);
         }`,
     }),
@@ -55,7 +55,7 @@ export function makeSun(ctx: FilmCtx, burstAt: number): FilmSet {
       fragmentShader: `uniform float time; varying vec2 vQ; ${NOISE}
         void main(){
           float r = length(vQ); if (r < 0.96) discard; vec2 d = vQ / r;
-          float s = 0.35 + 1.3 * pow(n3(vec3(d * 2.3, time * 0.02)), 1.6) + 0.5 * n3(vec3(d * 9.0, r * 0.7 - time * 0.12));
+          float s = 0.35 + 1.3 * pow(abs(n3(vec3(d * 2.3, time * 0.02))), 1.6) + 0.5 * n3(vec3(d * 9.0, r * 0.7 - time * 0.12));
           float f = 0.62 * exp(-(r - 1.0) * 4.2) + 0.2 * s * exp(-(r - 1.0) * 1.35);
           f *= smoothstep(4.6, 2.6, r);
           gl_FragColor = vec4(mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.78, 0.55), smoothstep(1.0, 2.2, r)) * f, 1.0);
@@ -116,7 +116,7 @@ export function makeSun(ctx: FilmCtx, burstAt: number): FilmSet {
       float a = r.x * 6.28318; float kind = r.w;
       float g = max(0.0, burst); float grow = g * 1.8 + g * g * 0.1;
       // the bubble: a round front, thicker at the sides, with the loop's bright core behind it
-      float th = pow(r.y, 0.62) * 1.25;
+      float th = pow(abs(r.y), 0.62) * 1.25;
       float shell = kind < 0.66 ? 1.0 - 0.16 * r.z * r.z : 0.52 + 0.2 * (r.z - 0.5);
       if (kind >= 0.66) { th = (r.y - 0.5) * 2.2; a = r2.x < 0.5 ? 0.0 : 3.14159; a += (r2.y - 0.5) * 0.5; th = abs(th); }
       float lump = 0.85 + 0.35 * n3(vec3(cos(a) * th, sin(a) * th, kind) * 3.6 + 4.0);

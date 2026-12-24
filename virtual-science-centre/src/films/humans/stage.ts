@@ -105,7 +105,7 @@ export function makeStage(ctx: FilmCtx, cast: Cast, at: StageTimes): FilmSet {
       side: THREE.BackSide,
       depthWrite: false,
       vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'varying vec3 vD; void main(){ vec3 d = normalize(vD); float k = exp(-pow((d.y - 0.06) / 0.34, 2.0)) * (0.35 + 0.65 * smoothstep(0.1, -0.9, d.z)); gl_FragColor = vec4(mix(vec3(0.002, 0.003, 0.007), vec3(0.022, 0.044, 0.088), k), 1.0); }',
+      fragmentShader: 'varying vec3 vD; void main(){ vec3 d = normalize(vD); float k = exp(-pow(abs((d.y - 0.06) / 0.34), 2.0)) * (0.35 + 0.65 * smoothstep(0.1, -0.9, d.z)); gl_FragColor = vec4(mix(vec3(0.002, 0.003, 0.007), vec3(0.022, 0.044, 0.088), k), 1.0); }',
     }),
   );
   room.name = 'room';
@@ -206,7 +206,7 @@ export function makeStage(ctx: FilmCtx, cast: Cast, at: StageTimes): FilmSet {
       new THREE.ShaderMaterial({
         uniforms: { k: { value: 0 }, time: { value: 0 } },
         vertexShader: 'varying vec3 vN; varying vec3 vE; varying vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vP = position; vN = normalize(mat3(modelMatrix) * normal); vE = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
-        fragmentShader: 'uniform float k, time; varying vec3 vN; varying vec3 vE; varying vec3 vP; void main(){ vec3 n = normalize(vN); float f = max(0.0, dot(n, normalize(vE))); float l = 0.35 + 0.65 * max(0.0, dot(n, normalize(vec3(-0.45, 0.7, 0.55)))); vec3 c = mix(vec3(0.2, 0.035, 0.015), vec3(0.95, 0.4, 0.2), l * l * l) * (0.3 + 0.8 * f) + vec3(1.0, 0.45, 0.16) * pow(1.0 - f, 3.0) * 0.45; c *= 0.92 + 0.08 * sin(time * 2.0 + vP.z * 60.0); gl_FragColor = vec4(c, k); }',
+        fragmentShader: 'uniform float k, time; varying vec3 vN; varying vec3 vE; varying vec3 vP; void main(){ vec3 n = normalize(vN); float f = max(0.0, dot(n, normalize(vE))); float l = 0.35 + 0.65 * max(0.0, dot(n, normalize(vec3(-0.45, 0.7, 0.55)))); vec3 c = mix(vec3(0.2, 0.035, 0.015), vec3(0.95, 0.4, 0.2), l * l * l) * (0.3 + 0.8 * f) + vec3(1.0, 0.45, 0.16) * pow(abs(1.0 - f), 3.0) * 0.45; c *= 0.92 + 0.08 * sin(time * 2.0 + vP.z * 60.0); gl_FragColor = vec4(c, k); }',
         transparent: true,
         depthTest: true,
       }),

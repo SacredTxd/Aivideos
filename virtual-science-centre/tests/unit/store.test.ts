@@ -20,6 +20,7 @@ describe('progress store', () => {
     a.data.stamps['campus-seesaw'] = { firstTry: 2 };
     a.data.quests.balance = { status: 'active', step: 1, got: [] };
     a.data.settings.largeText = true;
+    a.data.settings.foldQuests = true;
     a.save();
     const b = new ProgressStore(storage);
     expect(b.data).toEqual(a.data);

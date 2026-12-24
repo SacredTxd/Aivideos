@@ -1,7 +1,9 @@
 // Keyboard, mouse and touch, folded into one small state the player controller reads each frame.
 // Laptop: W A S D or arrows to move, Shift to run, Space to jump, drag to look (or Q and R to turn), wheel to zoom,
 // click the ground to walk there.
-// Touch: left thumb joystick, drag elsewhere to look, pinch to zoom, tap the ground to walk there.
+// Touch: left thumb joystick (the student runs; pushed only a little, they walk), drag elsewhere to look, pinch to zoom,
+// tap the ground to go there.
+// At a station the picture stands still: there a drag beside the exhibit's parts, two fingers and the wheel look closer (see ViewHand).
 // Swimming adds Space to rise and C to sink; on touch the interface shows a button for each (see setRise).
 import { clamp } from './math';
 
@@ -20,13 +22,25 @@ export interface InputFrame {
   turn: number;
   /** zoom steps since the last frame (positive = further away) */
   zoom: number;
-  /** a tap or click on the scene since the last frame, in canvas client coordinates */
-  tap: { x: number; y: number } | null;
+  /** a tap or click on the scene since the last frame, in canvas client coordinates, and whether a finger made it */
+  tap: { x: number; y: number; touch: boolean } | null;
   /** while swimming: rise (1) or sink (-1). Space and C, or the two touch buttons */
   rise: number;
 }
 
+/** Looking closer at a picture that stands still, as at a station (see ui/closer.ts). */
+export interface ViewHand {
+  /** a second finger has come down: what the first has only just taken hold of is let go, untouched */
+  begin(): void;
+  /** the picture is dragged by this many CSS pixels */
+  slide(dx: number, dy: number): void;
+  /** the fingers have spread or the wheel has turned: larger by this factor about a point on the page */
+  grow(by: number, x: number, y: number): void;
+}
+
 interface Pointer {
+  /** 'touch', 'mouse' or 'pen' */
+  kind: string;
   x: number;
   y: number;
   sx: number;
@@ -37,6 +51,16 @@ interface Pointer {
 }
 
 const STICK_RADIUS = 46;
+/** the part of the thumb stick's way after which the student goes as fast as they can, and how fast (0..1) a walk becomes a run */
+const STICK_FULL = 0.7;
+const STICK_RUN = 0.4;
+
+/** How far the thumb stick is pushed, 0..1 each way, for a thumb that has moved this many pixels, and whether the student runs. */
+export function stickAt(dx: number, dy: number): { x: number; y: number; run: boolean } {
+  const m = Math.hypot(dx, dy);
+  const push = Math.min(1, m / (STICK_RADIUS * STICK_FULL));
+  return { x: m ? (dx / m) * push : 0, y: m ? (dy / m) * push : 0, run: push > STICK_RUN };
+}
 
 export class Input {
   /** false while a panel, dialogue or menu owns the keyboard */
@@ -47,17 +71,21 @@ export class Input {
   explores = true;
   /** pointers that started on the scene are offered here first; return true to take the gesture (used by station simulations) */
   grab: ((type: 'down' | 'move' | 'up', x: number, y: number) => boolean) | null = null;
+  /** set while the student may look closer at what is on the screen */
+  view: ViewHand | null = null;
 
   private keys = new Set<string>();
   private pointers = new Map<number, Pointer>();
-  private stick = { on: false, ox: 0, oy: 0, x: 0, y: 0 };
-  private pinch = 0;
+  private stick = { on: false, ox: 0, oy: 0, x: 0, y: 0, run: false };
+  /** two fingers on the picture: how far apart they are, and their middle */
+  private pinch: { d: number; x: number; y: number } | null = null;
   private lookX = 0;
   private lookY = 0;
   private zoom = 0;
-  private tap: { x: number; y: number } | null = null;
+  private tap: InputFrame['tap'] = null;
   private lift = 0;
-  private grabbed = new Set<number>();
+  /** the pointer that holds a part (see grab): one at a time, for the student has one pair of hands */
+  private grip: (Pointer & { id: number }) | null = null;
   private handlers = new Map<InputEvent, Set<() => void>>();
   private stickEl: HTMLElement | null;
 
@@ -72,7 +100,11 @@ export class Input {
     canvas.addEventListener('pointercancel', this.onUp);
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      if (this.enabled) this.zoom += Math.sign(e.deltaY);
+      if (this.view) {
+        // a notch of the wheel is about 100 pixels; a pinch on a touchpad comes as a wheel with Ctrl, in much smaller steps
+        const px = clamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), -240, 240);
+        this.view.grow(Math.exp(-px * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX, e.clientY);
+      } else if (this.enabled) this.zoom += Math.sign(e.deltaY);
     }, { passive: false });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   }
@@ -97,7 +129,7 @@ export class Input {
     const f: InputFrame = {
       moveX: on ? clamp((k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + this.stick.x, -1, 1) : 0,
       moveY: on ? clamp((k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - this.stick.y, -1, 1) : 0,
-      run: on && (k.has('ShiftLeft') || k.has('ShiftRight') || Math.hypot(this.stick.x, this.stick.y) > 0.92),
+      run: on && (k.has('ShiftLeft') || k.has('ShiftRight') || this.stick.run),
       lookX: this.lookX,
       lookY: this.lookY,
       turn: on ? (k.has('KeyR') ? 1 : 0) - (k.has('KeyQ') ? 1 : 0) : 0,
@@ -140,18 +172,46 @@ export class Input {
   private onDown = (e: PointerEvent): void => {
     this.canvas.focus({ preventScroll: true });
     try { this.canvas.setPointerCapture(e.pointerId); } catch {}
-    if (this.grab?.('down', e.clientX, e.clientY)) { this.grabbed.add(e.pointerId); return; }
-    const p: Pointer = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false, stick: false };
+    // the first finger of a new touch: no other can still be on the glass, even if its end was never reported
+    if (e.isPrimary) this.forget(e.pointerType);
+    const p: Pointer = { kind: e.pointerType, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false, stick: false };
+    if (this.grip) {
+      // a second finger: together they look closer, unless the first is moving a part already, which then stays in that hand
+      if (!this.view || this.grip.moved) return;
+      const { id, ...first } = this.grip;
+      this.grip = null;
+      this.view.begin();
+      this.pointers.set(id, first);
+    } else if (!(this.view && this.pointers.size) && this.grab?.('down', e.clientX, e.clientY)) {
+      this.grip = { ...p, id: e.pointerId };
+      return;
+    }
     if (this.enabled && this.walks && e.pointerType === 'touch' && !this.stick.on && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.4) {
       p.stick = true;
-      Object.assign(this.stick, { on: true, ox: e.clientX, oy: e.clientY, x: 0, y: 0 });
+      Object.assign(this.stick, { on: true, ox: e.clientX, oy: e.clientY, x: 0, y: 0, run: false });
     }
     this.pointers.set(e.pointerId, p);
-    this.pinch = 0;
+    this.pinch = null;
   };
 
+  private forget(kind: string): void {
+    if (this.grip?.kind === kind) {
+      const { x, y } = this.grip;
+      this.grip = null;
+      this.grab?.('up', x, y);
+    }
+    for (const [id, p] of this.pointers) if (p.kind === kind) this.leave(id, p);
+  }
+
   private onMove = (e: PointerEvent): void => {
-    if (this.grabbed.has(e.pointerId)) { this.grab?.('move', e.clientX, e.clientY); return; }
+    if (this.grip?.id === e.pointerId) {
+      const g = this.grip;
+      g.x = e.clientX;
+      g.y = e.clientY;
+      if (Math.hypot(g.x - g.sx, g.y - g.sy) > 9) g.moved = true;
+      this.grab?.('move', e.clientX, e.clientY);
+      return;
+    }
     const p = this.pointers.get(e.pointerId);
     if (!p) return;
     const dx = e.clientX - p.x;
@@ -164,8 +224,7 @@ export class Input {
       const my = e.clientY - this.stick.oy;
       const m = Math.hypot(mx, my);
       const k = m > STICK_RADIUS ? STICK_RADIUS / m : 1;
-      this.stick.x = (mx * k) / STICK_RADIUS;
-      this.stick.y = (my * k) / STICK_RADIUS;
+      Object.assign(this.stick, stickAt(mx, my));
       if (p.moved && this.stickEl) {
         this.stickEl.hidden = false;
         this.stickEl.style.left = this.stick.ox + 'px';
@@ -174,30 +233,42 @@ export class Input {
       }
       return;
     }
-    const free = [...this.pointers.values()].filter((q) => !q.stick);
-    if (free.length === 2) {
-      const d = Math.hypot(free[0].x - free[1].x, free[0].y - free[1].y);
-      if (this.pinch) this.zoom += (this.pinch - d) * 0.02;
-      this.pinch = d;
+    const [a, b] = [...this.pointers.values()].filter((q) => !q.stick);
+    if (b) {
+      const now = { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const was = this.pinch;
+      this.pinch = now;
+      if (!was) return;
+      if (this.view) {
+        this.view.slide(now.x - was.x, now.y - was.y);
+        this.view.grow(now.d / was.d, now.x, now.y);
+      } else this.zoom += (was.d - now.d) * 0.02;
       return;
     }
     if (!p.moved) return;
+    if (this.view) return this.view.slide(dx, dy);
     this.lookX += dx;
     this.lookY += dy;
   };
 
   private onUp = (e: PointerEvent): void => {
-    if (this.grabbed.delete(e.pointerId)) { this.grab?.('up', e.clientX, e.clientY); return; }
-    const p = this.pointers.get(e.pointerId);
-    if (!p) return;
-    this.pointers.delete(e.pointerId);
-    this.pinch = 0;
-    if (p.stick) {
-      this.stick.on = false;
-      this.stick.x = this.stick.y = 0;
-      if (this.stickEl) this.stickEl.hidden = true;
+    if (this.grip?.id === e.pointerId) {
+      this.grip = null;
+      this.grab?.('up', e.clientX, e.clientY);
       return;
     }
-    if (!p.moved && performance.now() - p.t < 450) this.tap = { x: e.clientX, y: e.clientY };
+    const p = this.pointers.get(e.pointerId);
+    if (!p) return;
+    this.leave(e.pointerId, p);
+    if (!p.stick && !p.moved && performance.now() - p.t < 450) this.tap = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' };
   };
+
+  /** A pointer that held nothing has left the scene. */
+  private leave(id: number, p: Pointer): void {
+    this.pointers.delete(id);
+    this.pinch = null;
+    if (!p.stick) return;
+    Object.assign(this.stick, { on: false, x: 0, y: 0, run: false });
+    if (this.stickEl) this.stickEl.hidden = true;
+  }
 }

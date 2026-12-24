@@ -6,6 +6,9 @@ import type { Anchor, CameraShot, Ctx, Exhibit, HallId, Quality, ViewInfo } from
 import { Batch } from './campus/base/kit';
 import type { Materials } from './campus/base/materials';
 import type { Lid } from './lid';
+import { Plates } from './plates';
+
+export { Plates };
 
 /** What a hall builder is handed: the shared services and the museum's one set of materials. */
 export interface HallCtx {
@@ -13,110 +16,6 @@ export interface HallCtx {
   mats: Materials;
   /** the roof of the Chinese medicine hall, which is drawn with the campus */
   tcmRoof?: Lid;
-}
-
-/**
- * Printed plates: labels, scales and dial faces, all on one texture and drawn as one mesh.
- * Leave pixels clear to cut a plate to a shape (a round dial).
- */
-export class Plates {
-  /** When set, every plate added is moved by this first (an exhibit being built at its anchor). */
-  xf: THREE.Matrix4 | null = null;
-  private canvas = document.createElement('canvas');
-  private c: CanvasRenderingContext2D;
-  private x = 0;
-  private y = 0;
-  private row = 0;
-  /** how tall the texture is now: it grows when a hall has more plates than fit */
-  private tall: number;
-  private pos: number[] = [];
-  private nor: number[] = [];
-  private uvs: number[] = [];
-
-  constructor(readonly name: string, private size = 2048) {
-    this.canvas.width = this.canvas.height = this.tall = size;
-    this.c = this.canvas.getContext('2d')!;
-  }
-
-  /**
-   * Add a plate `width` x `height` metres, centred at `at`, facing +z before the turns (rx tips it back, then ry
-   * turns it). `draw` paints it on a canvas w x h pixels, at about `px` pixels per metre (420 if left out).
-   */
-  add(width: number, height: number, at: [number, number, number], draw: (c: CanvasRenderingContext2D, w: number, h: number) => void, o: { ry?: number; rx?: number; px?: number } = {}): void {
-    const px = o.px ?? 420;
-    const w = Math.min(this.size, Math.max(8, Math.ceil(width * px)));
-    const h = Math.min(this.size, Math.max(8, Math.ceil(height * px)));
-    if (this.x + w > this.size) {
-      this.x = 0;
-      this.y += this.row + 2;
-      this.row = 0;
-    }
-    if (this.y + h > this.tall && !this.grow(this.y + h)) {
-      console.warn(`The plate texture of ${this.name} is full; a plate was left blank`);
-      return;
-    }
-    const c = this.c;
-    c.save();
-    c.translate(this.x, this.y);
-    c.beginPath();
-    c.rect(0, 0, w, h);
-    c.clip();
-    draw(c, w, h);
-    c.restore();
-    const e = 1;
-    const u0 = (this.x + e) / this.size;
-    const u1 = (this.x + w - e) / this.size;
-    // up the texture in pixels for now: the plates' final v is worked out in build(), when its height is known
-    const v0 = this.y + h - e;
-    const v1 = this.y + e;
-    this.x += w + 2;
-    this.row = Math.max(this.row, h);
-
-    const g = new THREE.PlaneGeometry(width, height).toNonIndexed();
-    if (o.rx) g.rotateX(o.rx);
-    if (o.ry) g.rotateY(o.ry);
-    g.translate(...at);
-    if (this.xf) g.applyMatrix4(this.xf);
-    const p = g.attributes.position;
-    const n = g.attributes.normal;
-    const t = g.attributes.uv;
-    for (let i = 0; i < p.count; i++) {
-      this.pos.push(p.getX(i), p.getY(i), p.getZ(i));
-      this.nor.push(n.getX(i), n.getY(i), n.getZ(i));
-      this.uvs.push(u0 + t.getX(i) * (u1 - u0), v0 + t.getY(i) * (v1 - v0));
-    }
-    g.dispose();
-  }
-
-  /** Make the texture taller, keeping what is painted on it. False when it is as tall as it may be. */
-  private grow(needed: number): boolean {
-    const tall = Math.ceil(needed / 512) * 512;
-    if (tall > 4096) return false;
-    const painted = document.createElement('canvas');
-    painted.width = this.size;
-    painted.height = this.tall;
-    painted.getContext('2d')!.drawImage(this.canvas, 0, 0);
-    this.canvas.height = this.tall = tall;
-    this.c.drawImage(painted, 0, 0);
-    return true;
-  }
-
-  build(): THREE.Mesh | null {
-    if (!this.pos.length) return null;
-    for (let i = 1; i < this.uvs.length; i += 2) this.uvs[i] = 1 - this.uvs[i] / this.tall;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uvs, 2));
-    const map = new THREE.CanvasTexture(this.canvas);
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = 8;
-    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 0.6, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-    mesh.name = this.name;
-    mesh.receiveShadow = true;
-    this.pos = this.nor = this.uvs = [];
-    return mesh;
-  }
 }
 
 /** One batch per shared material, and the plates. Each becomes a single draw call. */

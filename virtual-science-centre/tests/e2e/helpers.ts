@@ -12,6 +12,7 @@ export interface Save {
   stamps: Record<string, { firstTry: number }>;
   quests: Record<string, { status: string; step: number; got: string[] }>;
   halls: string[];
+  settings: { foldQuests: boolean; knowsCloser: boolean };
 }
 
 export async function open(page: Page): Promise<string[]> {

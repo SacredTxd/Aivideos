@@ -10,7 +10,7 @@ import { BASKET } from '../../world/sky/balloon';
 import { AREA, BALLOON } from '../../world/sky/layout';
 import { h } from '../../ui/dom';
 import { Chart, timeEnd } from '../flight/chart';
-import { gameOver, Gauge, INK, Keys, lookBack, metres, paperArrow, roomBeside, velocity, type Key } from '../flight/deck';
+import { gameOver, Gauge, INK, Keys, lookBack, metres, paperArrow, READING, roomBeside, velocity, type Key } from '../flight/deck';
 import { FETCHED, floorBelow, placeOf, wallAhead, type Place } from '../flight/ground';
 import { buildKites, buildSpill } from '../flight/kites';
 import type { MiniFactory, MiniHud } from '../types';
@@ -397,12 +397,10 @@ export const create: MiniFactory = (ctx) => {
     return reached.size * POINTS.kite + landing.points + (landing.place === 'field' ? POINTS.field : 0);
   }
   function showBack(): void {
-    const roped = model.rope !== null;
-    const speedDown = `Landed at ${landing!.speed.toFixed(1)}\u00a0m/s`;
     const samples = model.samples;
     back = lookBack<Flight>({
       title: 'Your flight',
-      chart: new Chart<Flight>(panes(0.56, 'velocity / m/s (up is positive)')),
+      chart: new Chart<Flight>(panes(0.56, 'velocity / m/s (up is positive)'), READING),
       samples,
       bands: [],
       at: samples.reduce((a, b) => (b.v > a.v ? b : a)).t,
@@ -415,19 +413,12 @@ export const create: MiniFactory = (ctx) => {
         { label: 'Velocity', value: Math.abs(m.v) < 0.05 ? '0.0\u00a0m/s' : `${Math.abs(m.v).toFixed(1)}\u00a0m/s ${m.v > 0 ? 'up' : 'down'}` },
         { label: 'Air inside', value: `${Math.round(m.temp)}\u00a0°C` },
         { label: 'Upthrust', value: tens(m.up), colour: INK.lift },
-        { label: 'Weight of the hot air', value: tens(m.air), colour: INK.weight },
-        { label: 'Weight of the balloon', value: tens(LOAD_WEIGHT), colour: '#e08a1a' },
+        { label: 'Weight of hot air', value: tens(m.air), colour: INK.weight },
+        { label: 'Weight of balloon', value: tens(LOAD_WEIGHT), colour: '#e08a1a' },
         m.hold ? { label: m.hold > 0 ? 'Push of the ground' : 'Pull of the rope', value: `${tens(m.hold)} ${m.hold > 0 ? 'up' : 'down'}` } : { label: 'Air resistance', value: dragText(m), colour: INK.drag },
         { label: 'Resultant force', value: resultantText(m) },
       ],
       words: (m) => BACK[stateOf(m)],
-      points: roped
-        ? [{ label: `${HOVER.seconds} s between ${HOVER.low} m and ${HOVER.high} m`, value: String(hovered ? POINTS.hover : 0) }, { label: speedDown, value: String(POINTS.roped) }]
-        : [
-            { label: `${reached.size} of ${KITES.length} kites`, value: String(reached.size * POINTS.kite) },
-            { label: speedDown, value: String(landing!.points) },
-            { label: landing!.place === 'field' ? 'On the field' : 'Not on the field', value: String(landing!.place === 'field' ? POINTS.field : 0) },
-          ],
       note: NOTE,
       done: () => (over = true),
     });
@@ -487,7 +478,9 @@ export const create: MiniFactory = (ctx) => {
     paperArrow(c, cx, cy, -m.up * per, INK.lift, 8);
     paperArrow(c, cx, cy, m.air * per, INK.weight, 8);
     paperArrow(c, cx, cy + m.air * per, LOAD_WEIGHT * per, '#e08a1a', 8);
-    const name = (text: string, x: number, y: number): void => {
+    const name = (text: string, right: number, y: number): void => {
+      // never over the edge of the picture
+      const x = Math.min(right, w - c.measureText(text).width - 5);
       c.textAlign = 'left';
       c.textBaseline = 'middle';
       c.lineWidth = 3.5;
@@ -599,6 +592,13 @@ export const create: MiniFactory = (ctx) => {
     },
     get score() {
       return score();
+    },
+    breakdown() {
+      if (!landing) return [];
+      const down = { label: `Landed at ${landing.speed.toFixed(1)}\u00a0m/s`, points: model.rope !== null ? POINTS.roped : landing.points };
+      if (model.rope !== null) return [{ label: `${HOVER.seconds} s between ${HOVER.low} m and ${HOVER.high} m`, points: hovered ? POINTS.hover : 0 }, down];
+      const field = landing.place === 'field';
+      return [{ label: `${reached.size} of ${KITES.length} kites`, points: reached.size * POINTS.kite }, down, { label: field ? 'On the field' : 'Not on the field', points: field ? POINTS.field : 0 }];
     },
     stop() {
       rig.ready = false;

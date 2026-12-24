@@ -19,7 +19,7 @@ import * as perf from './perf';
 import { createShell } from './shell';
 import { setVolume, type SoundName } from './sound';
 import * as station from './station';
-import { comingBack } from '../pose/comeBack';
+import { comingBack } from '../core/comeBack';
 import type { UiDeps } from './types';
 
 export function mountUi(deps: UiDeps): void {
@@ -55,6 +55,7 @@ export function mountUi(deps: UiDeps): void {
       if (current === null) queueMicrotask(() => !shell.current && !store.data.look && game.mode === 'explore' && shell.open('designer'));
     });
 
+  const back = comingBack();
   if (deps.teacherFirst) {
     shell.open('teacher');
     // closing the teacher page leads to the start screen, as for anyone else
@@ -64,8 +65,8 @@ export function mountUi(deps: UiDeps): void {
       led = true;
       if (!deps.skipIntro) queueMicrotask(() => shell.open('start'));
     });
-  } else if (comingBack()) {
-    // the page was loaded again because the student allowed the camera for the exercise class: straight back to it
-    queueMicrotask(() => game.returnToMini('baduanjin'));
+  } else if (back) {
+    // the page was loaded again because the student allowed the camera: straight back to where they wanted it
+    queueMicrotask(() => (back === 'class' ? game.returnToMini('baduanjin') : game.returnToMini('tongue-check', 'mirror')));
   } else if (!deps.skipIntro) shell.open('start');
 }
