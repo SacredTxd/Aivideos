@@ -7,6 +7,7 @@ import { W } from './details';
 import { east, north, UPPER } from './layout';
 import { egg, limb, Mesher } from './mesher';
 import { LINES } from './rooms';
+import { tongueTop } from './tongue';
 
 /* ------------------------------------------------------------------------------------------------ the heart */
 
@@ -120,7 +121,9 @@ export class Epiglottis {
     this.meal.visible = this.ring.visible = false;
     this.object.add(this.flap, this.meal, this.ring);
 
-    const pts = [W(0, 0.12, 48.2), W(0, 0.12, 50.5), W(0.5, 0.05, 52.6), W(1.6, 0.03, 54.4)].map((p) => new THREE.Vector3(...p));
+    // over the back of the tongue, and round into the oesophagus
+    const pts = [48.2, 49.4, 50.6, 51.6].map((v) => new THREE.Vector3(...W(0, tongueTop(0, v), v)));
+    pts.push(...[W(0.5, 0.06, 52.7), W(1.6, 0.03, 54.4)].map((p) => new THREE.Vector3(...p)));
     for (const [b, v, , y] of LINES.oesophagus) if (v > 55.6 && v < 66.6) pts.push(new THREE.Vector3(...W(b, Math.max(0, y ?? 0) + 0.02, v)));
     this.way = new THREE.CatmullRomCurve3(pts);
 

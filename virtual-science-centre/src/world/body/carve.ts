@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { Mesher, mixed, rgb, type P3 } from './mesher';
 import { east, north } from './layout';
+import { BEHIND, cheekRim, MOUTH_HIGH } from './mouth';
 import { AORTA, joined, found as blank, nearest, underSkin, type Found, type Layer, type Organ } from './rooms';
 
 /** the grid on the map, in metres */
@@ -58,7 +59,7 @@ const SHAPE: [s: number, h: number][] = [
   [0.44, 1.52],
 ];
 /** …in a tunnel, straight on up to the floor above */
-const TUNNEL: [number, number][] = [[-0.12, 0.03], [0.06, 0.16], [0.16, 0.7], [0.12, 1.4], [0.02, 2.1], [-0.1, 2.62]];
+const TUNNEL: [number, number][] = [[-0.12, 0.03], [0.05, 0.16], [0.11, 0.7], [0.1, 1.4], [0.1, 2.1], [0.09, 2.62]];
 
 export interface Carved {
   /** everything that stays still: what stands up, and the floors and the filling, which cast no shadow */
@@ -155,7 +156,7 @@ export function carve(): Carved {
     const organ = here.organ;
     const [wallTone, rimTone] = [tone(here, 'wall'), tone(here, 'rim')];
     const across = nearest(b, v, layer === 0 ? 1 : 0, other);
-    let crossing = across.d < (layer === 0 ? 0.35 : 0.16) && Math.abs(across.y - y) > 2;
+    let crossing = across.d < (layer === 0 ? 0.33 : 0.17) && Math.abs(across.y - y) > 2;
     // a raised way that only stands beside this one is no tunnel: it has to lie over the room itself
     if (crossing && layer === 0 && nearest(b - n[0] * 0.4, v - n[1] * 0.4, 1, other).d > 0.36) crossing = false;
     let reach = 0.05;
@@ -169,6 +170,21 @@ export function carve(): Carved {
     f = { b, v, n, reach: crossing && layer === 1 ? Math.min(reach, 0.3) : reach, y, organ, wall: wallTone, rim: rimTone, crossing };
     memo.set(key, f);
     return f;
+  };
+  /** a piece of wall that runs into a tunnel is cut just where the tunnel begins, so that no gap or edge shows there */
+  const halves = (p: Foot, q: Foot, layer: Layer): [Foot, Foot][] => {
+    if (p.crossing === q.crossing) return [[p, q]];
+    const at = (t: number): Foot => foot(p.b + (q.b - p.b) * t, p.v + (q.v - p.v) * t, layer);
+    let [lo, hi] = [0, 1];
+    while (hi - lo > 0.004) {
+      const t = (lo + hi) / 2;
+      if (at(t).crossing === p.crossing) lo = t;
+      else hi = t;
+    }
+    // (both sides of the cut reach equally far out)
+    const [a, z] = [at(lo), at(hi)];
+    const reach = Math.min(a.reach, z.reach);
+    return [[p, { ...a, reach }], [{ ...z, reach }, q]];
   };
   const wave = (b: number, v: number): number => Math.sin(b * 1.7 + Math.sin(v * 0.9)) * 0.5 + Math.sin(v * 2.1 + b * 0.6) * 0.5;
 
@@ -252,34 +268,37 @@ export function carve(): Carved {
           const cb = (pb + qb) / 2;
           const cv = (pv + qv) / 2;
           if (!underSkin(cb, 0.6, cv, 0.1)) continue;
+          // the front of the mouth has cheeks of its own (mouth.ts)
+          if (layer === 0 && cv < BEHIND) continue;
           const [ob, ov] = slope(cb, cv, layer);
           if (joined(cb, cv, layer, midY, ob, ov)) continue;
-          const P = foot(pb, pv, layer);
-          const Q = foot(qb, qv, layer);
-          const crossing = P.crossing && Q.crossing;
-          const shape = layer === 0 && crossing ? TUNNEL : SHAPE;
-          // the aorta leaves the left ventricle under the stomach: its rails run on through the wall there
-          const aorta = Math.abs(cb - AORTA.b) < AORTA.r && cv > AORTA.v - 0.4 && cv < AORTA.end;
-          const base = layer === 0 ? null : crossing || aorta ? -1 : 0;
-          const A = wall(P, shape, base === null ? null : base < 0 ? P.y - DECK : 0);
-          const B = wall(Q, shape, base === null ? null : base < 0 ? Q.y - DECK : 0);
-          const target = isHeart(organ) ? heart : still;
-          if (!(aorta && layer === 0)) for (let m = 0; m < A.length - 1; m++) target.quad([A[m].p, A[m + 1].p, B[m + 1].p, B[m].p], [A[m].n, A[m + 1].n, B[m + 1].n, B[m].n], [A[m].c, A[m + 1].c, B[m + 1].c, B[m].c]);
-          sheet(P, Q, SHEET, -0.1, layer === 0 && crossing ? 2.7 : WALL_HIGH);
-          // the raised base, seen and felt from the ground
-          if (layer === 1 && !crossing) {
-            const s = Math.min(P.reach, Q.reach);
-            const [a, c] = [world(P.b + P.n[0] * s, 0, P.v + P.n[1] * s), world(Q.b + Q.n[0] * s, 0, Q.v + Q.n[1] * s)];
-            sheets.push(...a, ...c, c[0], Q.y + OUTSIDE, c[2], ...a, c[0], Q.y + OUTSIDE, c[2], a[0], P.y + OUTSIDE, a[2]);
+          for (const [P, Q] of halves(foot(pb, pv, layer), foot(qb, qv, layer), layer)) {
+            const crossing = P.crossing && Q.crossing;
+            const shape = layer === 0 && crossing ? TUNNEL : SHAPE;
+            // the aorta leaves the left ventricle under the stomach: its rails run on through the wall there
+            const aorta = Math.abs(cb - AORTA.b) < AORTA.r && cv > AORTA.v - 0.4 && cv < AORTA.end;
+            const base = layer === 0 ? null : crossing || aorta ? -1 : 0;
+            const A = wall(P, shape, base === null ? null : base < 0 ? P.y - DECK : 0);
+            const B = wall(Q, shape, base === null ? null : base < 0 ? Q.y - DECK : 0);
+            const target = isHeart(organ) ? heart : still;
+            if (!(aorta && layer === 0)) for (let m = 0; m < A.length - 1; m++) target.quad([A[m].p, A[m + 1].p, B[m + 1].p, B[m].p], [A[m].n, A[m + 1].n, B[m + 1].n, B[m].n], [A[m].c, A[m + 1].c, B[m + 1].c, B[m].c]);
+            sheet(P, Q, SHEET, -0.1, layer === 0 && crossing ? 2.7 : layer === 0 && cv < 52 ? MOUTH_HIGH : WALL_HIGH);
+            // the raised base, seen and felt from the ground
+            if (layer === 1 && !crossing) {
+              const s = Math.min(P.reach, Q.reach);
+              const [a, c] = [world(P.b + P.n[0] * s, 0, P.v + P.n[1] * s), world(Q.b + Q.n[0] * s, 0, Q.v + Q.n[1] * s)];
+              sheets.push(...a, ...c, c[0], Q.y + OUTSIDE, c[2], ...a, c[0], Q.y + OUTSIDE, c[2], a[0], P.y + OUTSIDE, a[2]);
+            }
+            if (organ === 'intestine' || organ === 'duodenum') lining.push({ b: cb, v: cv, nb: -(P.n[0] + Q.n[0]) / 2, nv: -(P.n[1] + Q.n[1]) / 2, y: (P.y + Q.y) / 2, reach: Math.min(P.reach, Q.reach) });
           }
-          if (organ === 'intestine' || organ === 'duodenum') lining.push({ b: cb, v: cv, nb: -(P.n[0] + Q.n[0]) / 2, nv: -(P.n[1] + Q.n[1]) / 2, y: (P.y + Q.y) / 2, reach: Math.min(P.reach, Q.reach) });
         }
       }
     }
   }
 
-  /* the underside of the raised ways, over the two tunnels */
+  /* the underside of the raised ways, over the two tunnels: out to their walls there, and inside the solid base beside them */
   const dark = rgb(FLESH, 0.55);
+  const under = grid[1].map((d, k) => d + 0.28 * Math.min(1, Math.max(0, grid[0][k] / 0.2)));
   for (let j = 0; j < nv; j++)
     for (let i = 0; i < nb; i++) {
       const cb = B0 + (i + 0.5) * STEP;
@@ -288,7 +307,7 @@ export function carve(): Carved {
       if (g.d > 0.7) continue;
       const u = nearest(cb, cv, 1, other);
       if (u.d > 0.6 || u.y < 1.2 + Math.max(0, g.y)) continue;
-      const poly = cell(grid[1], i, j, 0.3);
+      const poly = cell(under, i, j, 0.3);
       if (!poly) continue;
       const at = poly.pts.map(([b, v]) => world(b, nearest(b, v, 1, other).y - DECK, v));
       for (let k = 1; k < at.length - 1; k++) {
@@ -303,8 +322,10 @@ export function carve(): Carved {
   /** is there filling here? It runs a little way under the rims, and right under the raised ways where they are high enough */
   const filled = (b: number, v: number): boolean => {
     if (!underSkin(b, FILL, v, -0.34) || nearest(b, v, 0, found).d < 0.24) return false;
+    if (v < 48.6 && Math.abs(b) < cheekRim(v) - 0.12) return false;
     const u = nearest(b, v, 1, other);
-    return u.d > 0.12 || (u.y > 1.75 && u.d > -0.7);
+    // (clear of the bulge of a wall that climbs past this height, and still under its rim)
+    return u.d > 0.3 || (u.y > 1.75 && u.d > -0.7);
   };
   for (let v = 45.2; v < 99.6; v += ROW) {
     // runs along a row, each one strip

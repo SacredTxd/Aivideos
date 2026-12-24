@@ -7,6 +7,8 @@
 //
 // How it is built:
 //   rooms.ts    every passage and chamber on plain numbers; carve.ts makes the walls, floors and colliders from them
+//   mouth.ts    the lips, teeth, cheeks and roof of the mouth (face.ts says where); tongue.ts the tongue, which sinks
+//               for whoever comes and is walked on
 //   skin.ts     the giant from outside; the skin of the back, the head and the legs is a lid (world/lid.ts) that is
 //               off while the student is inside, so that the camera looks down into the organs (open.ts says when)
 //   details.ts  what makes each room its organ; signs.ts the signs; play.ts what moves and can be worked
@@ -31,9 +33,11 @@ import { ANCHORS, AREA, BEAT_POST, CHALLENGE, ENTRANCE, east, MIDDLE, NAME, nort
 import { castFirst, Mesher } from './mesher';
 import { buildNucleus } from './nucleus';
 import { opened, within } from './open';
+import { outsideSkin } from './outside';
 import { Epiglottis, HEART_AT, HeartBeat, Places } from './play';
 import { INSIDE, OUTSIDE, standSigns } from './signs';
 import { buildSkin } from './skin';
+import { Tongue } from './tongue';
 
 /** the stations that stand inside the body; the others stand on the ground round it */
 export const INDOORS = ['body-heart', 'body-lungs', 'body-enzymes', 'body-villi', 'body-air-sacs'];
@@ -87,13 +91,14 @@ export function buildBodyHall(h: HallCtx): Zone {
   // the nucleus in the far corner, on its own so that it is drawn only when it is in the picture
   const model = new Mesher();
   buildNucleus(model, out, colliders);
-  buildWindows(model);
+  buildWindows(model, colliders);
   standSigns(OUTSIDE, out.paint, out.steel, out.plates, colliders);
   hallChallengePost(out.paint, colliders, CHALLENGE);
   const body = giant.mesh.build('body-skin', skin, 1.6);
   castFirst(body, giant.fineFrom);
   const nucleus = model.build('body-nucleus', skin, 1.6);
-  shell.add(body, nucleus);
+  const tongue = new Tongue(flesh);
+  shell.add(body, nucleus, tongue.mesh);
   // from far off, coarser copies of both: they are the most triangles of the whole view, and made only when first wanted
   const plainSkin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.66, metalness: 0, envMapIntensity: 0.5, side: THREE.DoubleSide });
   const copies = new Map<number, THREE.Mesh[]>();
@@ -132,7 +137,7 @@ export function buildBodyHall(h: HallCtx): Zone {
   const rooms = carve();
   dress(rooms);
   colliders.push(...rooms.colliders);
-  standSigns(INSIDE, inn.paint, inn.steel, inn.plates, null);
+  standSigns(INSIDE, inn.paint, inn.steel, inn.plates, colliders);
   const indoors = placeExhibits('body', ANCHORS, h, inn, colliders, (id) => INDOORS.includes(id));
   hallChallengePost(inn.paint, colliders, RIDE_POST);
   hallChallengePost(inn.paint, colliders, BEAT_POST);
@@ -232,6 +237,7 @@ export function buildBodyHall(h: HallCtx): Zone {
   const beat = new HeartBeat(heart, h.ctx.reducedMotion);
   const places = new Places(MIDDLE);
   let host: Host | null = null;
+  const cameraLimit = outsideSkin(body.geometry, (head) => coaster.riding || within(head, off ? 0.6 : 0));
   /** the low setting: fewer villi, simpler air sacs, and from inside the body nothing of the stations and the nucleus outside it */
   let low = false;
   const thin = (quality: Quality): void => {
@@ -272,8 +278,9 @@ export function buildBodyHall(h: HallCtx): Zone {
     minigames: [CHALLENGE, RIDE_POST, BEAT_POST].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
     interactables: [epiglottis.interactable],
     attach(to: Host) {
-      host = beat.host = coaster.host = to;
+      host = beat.host = coaster.host = tongue.host = to;
       epiglottis.attach(to);
+      to.player.cameraLimit = cameraLimit;
     },
     atmosphere(view: ViewInfo) {
       if (coaster.riding) return coaster.air;
@@ -292,6 +299,7 @@ export function buildBodyHall(h: HallCtx): Zone {
       // during the ride only the blood vessels are drawn
       object.visible = !coaster.riding;
       if (coaster.riding) return beat.quiet();
+      tongue.update(dt, view, h.ctx.reducedMotion);
       off = opened(view.player, view.camera.position, off, !!view.fixed);
       lid.update(off, dt);
       solid.height = lid.open ? 0 : SOLID_HIGH;
@@ -333,6 +341,7 @@ export function buildBodyHall(h: HallCtx): Zone {
       outdoors.setQuality(quality);
     },
     dispose() {
+      if (host?.player.cameraLimit === cameraLimit) host.player.cameraLimit = null;
       beat.quiet();
       coaster.dispose();
       indoors.dispose();

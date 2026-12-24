@@ -1,4 +1,4 @@
-// What makes each room of the body the organ it is: tongue and teeth, the rings of the windpipe, the bunches of
+// What makes each room of the body the organ it is: the salivary glands, the rings of the windpipe, the bunches of
 // alveoli, the valves of the heart with the platform of the red blood cell car, the pool in the stomach, the villi,
 // and the liver, the gall bladder and the pancreas beside the way. Places are written as b (metres to the body's
 // left, east) and v (metres north of z = 0), as in rooms.ts.
@@ -8,6 +8,7 @@ import { rng, TAU } from '../../core/math';
 import type { Carved } from './carve';
 import { ANCHORS, COASTER, east, north, UPPER } from './layout';
 import { egg, limb, Mesher, type P3 } from './mesher';
+import { buildCheeks } from './mouth';
 import { AORTA, found, nearest, type Found } from './rooms';
 
 export const W = (b: number, y: number, v: number): P3 => [east(b), y, north(v)];
@@ -49,32 +50,18 @@ export function atStation(b: number, v: number, more = 0): boolean {
 
 /** Everything that stands still goes into `still`, small things that need no shadow into `flat`, and what beats with the heart into `heart`. */
 export function dress({ still, flat, heart, colliders }: Carved): void {
-  mouth(flat);
+  buildCheeks(still);
+  salivary(flat);
   airways(still, flat);
   chest(still, flat, heart, colliders);
   glands(still, flat, colliders);
   stomach(flat);
 }
 
-/* ---------------------------------------------------------------------------------------------- the mouth */
+/* ------------------------------------------------------------------- beside the mouth (which is in mouth.ts) */
 
-function mouth(flat: Mesher): void {
-  const at: Found = found();
-  // the lower teeth, one row down each side, in a ridge of gum
+function salivary(flat: Mesher): void {
   for (const s of [-1, 1]) {
-    const gum: Line = [];
-    for (let i = 0; i <= 9; i++) {
-      const v = 46.0 + i * 0.46;
-      // where the wall of the mouth is at this v
-      let b = 1.6;
-      while (nearest(s * b, v, 0, at).d < 0 && b < 4) b += 0.05;
-      gum.push([s * (b + 0.02), 0.34, v, 0.24]);
-      if (i === 9) continue;
-      const wide = i > 5 ? 0.27 : 0.23;
-      const tooth = egg(...W(s * (b - 0.02), 0.74 + (i > 5 ? -0.04 : 0), v + 0.2), wide, 0.36, 0.225, { across: 8, up: 5 });
-      flat.add(tooth, 0xfbf6ec);
-    }
-    flat.add(pipe(gum, 18, 6), 0xc4566a);
     // a salivary gland beside the mouth, with its duct into the cheek
     const [gb, gv] = [s * 4.55, 51.4];
     for (const [db, dv, r] of [[0, 0, 0.62], [0.35, 0.5, 0.42], [-0.3, 0.55, 0.4], [0.15, -0.55, 0.42], [-0.35, -0.35, 0.36]] as const) flat.add(egg(...W(gb + db, 1.5 + r * 0.35, gv + dv), r, r * 0.8, r, { across: 9, up: 6 }), 0xe8b46f);

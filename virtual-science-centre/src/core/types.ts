@@ -238,6 +238,9 @@ export interface Errand {
 }
 
 /** What the halls may ask of the game: the student, the camera and short notes. */
+/** How far the camera may hang from the student's head on the side `dir`; `far` is as far as it would like. */
+export type CameraLimit = (head: THREE.Vector3, dir: THREE.Vector3, far: number) => number;
+
 export interface Host {
   /**
    * The student. Set `kinematic` to carry them yourself (a lift, a vehicle): the controller then leaves
@@ -263,6 +266,8 @@ export interface Host {
     swim: SwimWater | null;
     gravityScale: number;
     speedScale: number;
+    /** keeps the camera out of something that is not in the collision mesh, or null */
+    cameraLimit?: CameraLimit | null;
     teleport(x: number, z: number, yaw?: number, y?: number): void;
   };
   camera: THREE.PerspectiveCamera;
