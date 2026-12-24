@@ -41,6 +41,8 @@ const STICK_RADIUS = 46;
 export class Input {
   /** false while a panel, dialogue or menu owns the keyboard */
   enabled = true;
+  /** false while the student only looks about, as in a film: then no thumb stick appears */
+  walks = true;
   /** pointers that started on the scene are offered here first; return true to take the gesture (used by station simulations) */
   grab: ((type: 'down' | 'move' | 'up', x: number, y: number) => boolean) | null = null;
 
@@ -131,7 +133,7 @@ export class Input {
     try { this.canvas.setPointerCapture(e.pointerId); } catch {}
     if (this.grab?.('down', e.clientX, e.clientY)) { this.grabbed.add(e.pointerId); return; }
     const p: Pointer = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false, stick: false };
-    if (this.enabled && e.pointerType === 'touch' && !this.stick.on && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.4) {
+    if (this.enabled && this.walks && e.pointerType === 'touch' && !this.stick.on && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.4) {
       p.stick = true;
       Object.assign(this.stick, { on: true, ox: e.clientX, oy: e.clientY, x: 0, y: 0 });
     }

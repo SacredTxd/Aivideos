@@ -1,6 +1,7 @@
 import type { BodyPose } from '../pose/body';
 import type * as THREE from 'three';
 import type { NpcLook } from '../player/avatarTypes';
+import type { FilmId, FilmView } from '../films/types';
 
 export type QualityName = 'low' | 'medium' | 'high';
 
@@ -295,6 +296,18 @@ export interface Host {
   sleep(): boolean;
   /** put the student back at the start of the centre, where they first came in */
   respawn(): void;
+  /** The dome theatre: show a film to the student, and what is on now. */
+  film: {
+    /**
+     * The screen goes dark behind `title` and `text`, the clock moves on to `starts` (if that is still to come), and the film
+     * begins with the student on `seat` (facing its +z). `done` is called when they get up, with whether they saw it to the end.
+     */
+    show(id: FilmId, at: { seat: THREE.Object3D; starts: number; title: string; text: string; done: (seen: boolean) => void }): void;
+    /** the film that is on, with the light of its picture on the hall, or null */
+    now(): { view: FilmView; glow: THREE.Color; light: number; backdrop: THREE.Object3D } | null;
+  };
+  /** move the clock on by some minutes: a show in the dome theatre takes time */
+  passTime(minutes: number): void;
   /** Someone runs up to the student, says something and goes back to their place. */
   fetch(errand: Errand): void;
   /** true once a station has its stamp */

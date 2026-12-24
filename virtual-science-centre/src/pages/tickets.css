@@ -1,0 +1,54 @@
+/* The ticket machine of the Dome theatre (src/pages/tickets.ts). */
+.dt { display: grid; gap: 0.9rem; }
+.dt-now { font-size: 1.05rem; font-weight: 700; }
+.dt-now .vsc-muted { font-weight: 400; }
+.dt-films { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.dt-film { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1rem; padding: 0.9rem; border-radius: var(--radius); background: var(--paper-2); }
+.dt-film canvas { display: block; width: 100%; height: auto; border-radius: var(--radius-s); }
+.dt-times { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.dt-times h3 { font-size: 1.35rem; line-height: 1.1; }
+.dt-times p { font-size: 0.98rem; line-height: 1.35; }
+.dt-grid { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.dt-time { min-height: 2.9rem; padding: 0.35rem 0.4rem; border: 2px solid var(--line); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); font: 700 1.05rem var(--body); cursor: pointer; }
+.dt-time:hover:not(:disabled) { border-color: var(--ink); }
+.dt-time.is-next { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.dt-time:disabled { color: var(--ink-2); background: transparent; opacity: 0.6; text-decoration: line-through; cursor: default; }
+.dt-time:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+.dt-machine { display: grid; justify-items: center; gap: 0; padding: 0.4rem 0 0.2rem; }
+.dt-ask { font-weight: 700; font-size: 1.1rem; line-height: 1.35; text-align: center; max-width: 30rem; margin-bottom: 0.9rem; }
+.dt-slot { position: relative; z-index: 2; width: min(25rem, 100%); height: 2.1rem; border-radius: 0.7rem; background: linear-gradient(#8f959c, #c9ced3 40%, #83898f); }
+.dt-slot::before { content: ''; position: absolute; left: 1.2rem; right: 1.2rem; top: 0.85rem; height: 0.45rem; border-radius: 0.3rem; background: #0b0b0d; }
+.dt-light { position: absolute; right: 0.4rem; top: 0.78rem; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #57e08b; box-shadow: 0 0 0.6rem #57e08b; }
+/* the ticket comes out from under the slot; what is still inside is cut off */
+.dt-mouth { width: min(25rem, 100%); margin-top: -1.05rem; padding: 0 1.5rem 2.6rem; overflow: hidden; }
+.dt-mouth.is-open { margin-top: 0; padding-bottom: 1.2rem; }
+.dt-ticket { position: relative; display: grid; border-radius: 0 0 0.6rem 0.6rem; background: #fffaf0; color: #2a171d; box-shadow: 0 0.5rem 1.2rem rgba(20, 10, 15, 0.28); overflow: hidden; }
+.dt-mouth.is-open .dt-ticket { border-radius: 0.6rem; }
+.dt-ticket.is-new { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; animation: dt-print 1.3s steps(14) both; transition: transform 0.18s; }
+.dt-ticket.is-held { cursor: grabbing; transition: none; animation: none; }
+.dt-ticket.is-taken { transform: translateY(130%) rotate(4deg); opacity: 0; transition: transform 0.55s ease-in, opacity 0.55s ease-in; }
+.dt-shot canvas { display: block; width: 100%; height: auto; }
+.dt-print { display: grid; gap: 0.1rem; padding: 0.7rem 1rem 0.9rem; border-top: 3px dashed #d8c9b4; }
+.dt-print strong { font-size: 1.3rem; line-height: 1.1; }
+.dt-print small { font-size: 0.95rem; color: #6b5450; }
+.dt-when { font: 800 1.9rem/1.1 var(--display); color: #8c2f3c; }
+.dt-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+@keyframes dt-print { from { transform: translateY(-100%); } to { transform: none; } }
+.vsc-calm .dt-ticket.is-new { animation: none; }
+
+@media (max-width: 900px) {
+  .dt-film { grid-template-columns: 7rem minmax(0, 1fr); align-items: start; }
+  .dt-times h3 { font-size: 1.15rem; }
+}
+@media (max-width: 720px) {
+  .dt-films { grid-template-columns: 1fr; }
+  .dt-times p { display: none; }
+}
+@media (max-height: 480px) {
+  .dt { gap: 0.5rem; }
+  .dt-times p, .dt-shot { display: none; }
+  .dt-film { grid-template-columns: 5.5rem minmax(0, 1fr); padding: 0.6rem; gap: 0.7rem; }
+  .dt-time { min-height: 2.6rem; }
+  .dt-mouth { padding-bottom: 1rem; }
+}

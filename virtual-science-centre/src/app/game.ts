@@ -11,6 +11,9 @@ import type { MeshBVH } from 'three-mesh-bvh';
 import { BEDTIME, Clock, EARLY, LAST_CALL, LATE } from '../game/clock';
 import { MINIGAMES, QUESTS, type MiniGame } from '../game/data';
 import { currentStep, questStatus } from '../game/quests';
+import { loadFilm } from '../films';
+import { Projector } from '../films/projector';
+import type { FilmId, FilmView } from '../films/types';
 import { completeStation, recordScore, report, talk, type Reward } from '../game/rules';
 import { MINI_SIMS } from '../minigames';
 import type { MiniGameSim, MiniMode } from '../minigames/types';
@@ -26,7 +29,7 @@ import type { SimContext, StationSim } from '../stations/sims/types';
 import { markCheck, type Station } from '../stations/types';
 import { Runner } from './runner';
 
-export type Mode = 'explore' | 'dialogue' | 'station' | 'minigame' | 'menu';
+export type Mode = 'explore' | 'dialogue' | 'station' | 'minigame' | 'film' | 'menu';
 export type StationPhase = 'question' | 'try' | 'explain' | 'check' | 'stamp';
 
 export interface DialogueState {
@@ -66,6 +69,18 @@ export interface MiniRun {
   rewards: Reward[];
   /** how it is played, in a game that can use the camera */
   how?: MiniMode;
+}
+
+/** A film in the dome theatre, from sitting down to getting up. */
+export interface FilmRun {
+  id: FilmId;
+  view: FilmView;
+  playing: boolean;
+  /** seconds into the film, and how long it is */
+  time: number;
+  seconds: number;
+  /** what the narrator is saying, for the subtitles */
+  caption: string;
 }
 
 export interface Prompt {
@@ -134,6 +149,8 @@ export interface GameEvents extends Record<string, unknown> {
   taken: null;
   /** a figure the hall wants kept on screen, e.g. the depth, or null when there is none */
   gauge: { label: string; value: string } | null;
+  /** sent every frame while a film is on; null when it is over or the student leaves */
+  film: FilmRun | null;
   /** true when the student starts to swim, false when they are back on land: the interface shows the rise and sink buttons */
   swim: boolean;
   /** a short sound asked for by a hall or an experiment */
@@ -175,6 +192,8 @@ const VISITED = 'Visited';
 const OPENS = 'Opens at 7 pm';
 /** how long the dark takes to come, how long it stays, in seconds */
 const DARK = { come: 1, stay: 2.4 };
+/** the glow round the bright parts of a film */
+const FILM_BLOOM = { strength: 0.62, threshold: 0.85 };
 
 function markerTexture(glyph: string, colour: string): THREE.CanvasTexture {
   const c = document.createElement('canvas');
@@ -207,6 +226,13 @@ export class Game {
   dialogue: DialogueState | null = null;
   run: StationRun | null = null;
   mini: MiniRun | null = null;
+  film: FilmRun | null = null;
+  private projector: Projector | null = null;
+  /** what the hall wants to do once the student gets up: `seen` says whether the film ran to its end */
+  private filmDone: ((seen: boolean) => void) | null = null;
+  private filmBegun = false;
+  /** the view the student chose last */
+  private filmView: FilmView = 'dome';
   quality: Quality;
   /** seconds of game time since the start */
   time = 0;
@@ -251,7 +277,7 @@ export class Game {
   /** what the student has already been reminded of today */
   private reminded = { bed: false, last: false };
   /** the screen is dark: what happens meanwhile, once it is */
-  private dark: { t: number; then: (() => void) | null } | null = null;
+  private dark: { t: number; then: (() => void) | null; wait?: () => boolean } | null = null;
 
   constructor(private d: GameDeps) {
     const { hall, store, avatars } = d;
@@ -404,6 +430,11 @@ export class Game {
       sleep: () => this.sleep(),
       respawn: () => this.respawn(),
       fetch: (errand) => this.fetch(errand),
+      film: {
+        show: (id, at) => this.showFilm(id, at),
+        now: () => (this.film && this.projector ? { view: this.film.view, glow: this.projector.reel.glow, light: this.projector.reel.light, backdrop: this.projector.backdrop } : null),
+      },
+      passTime: (minutes) => this.clock.pass(minutes),
       stamped: (id) => !!this.d.store.data.stamps[id],
       badges: () => this.d.store.data.badges,
       did: (id) => this.give(report(this.d.store.data, { kind: 'visit', id })),
@@ -583,7 +614,8 @@ export class Game {
     if (this.mode === mode) return;
     this.mode = mode;
     this.player.frozen = mode !== 'explore' || this.held;
-    this.d.input.enabled = mode === 'explore';
+    this.d.input.enabled = mode === 'explore' || mode === 'film';
+    this.d.input.walks = mode === 'explore';
     if (mode !== 'explore') this.player.walkTo(null);
     this.events.emit('mode', mode);
   }
@@ -593,6 +625,7 @@ export class Game {
     if (this.mode === 'station') this.leaveStation();
     else if (this.mode === 'minigame') this.leaveMini();
     else if (this.mode === 'dialogue') this.endDialogue();
+    else if (this.mode === 'film') this.leaveFilm();
     else this.setMode(this.mode === 'menu' ? 'explore' : 'menu');
   }
 
@@ -948,6 +981,99 @@ export class Game {
     this.setMode('explore');
   }
 
+  /* ------------------------------------------------------------------ the dome theatre */
+
+  /**
+   * Dim the lights and show a film to the student, who sits on `seat`. Time passes on the clock until the show begins.
+   * `done` is called once they are up again, with whether they saw it to the end.
+   */
+  private showFilm(id: FilmId, at: { seat: THREE.Object3D; starts: number; title: string; text: string; done: (seen: boolean) => void }): void {
+    if (this.mode !== 'explore' || this.dark || this.film) return;
+    this.filmDone = at.done;
+    // the screen stays dark until the film is ready
+    let ready = false;
+    const manual = new URLSearchParams(location.search).has('manual');
+    const coming = loadFilm(id).then((film) => {
+      const p = new Projector(film, { renderer: this.d.engine.renderer, quality: this.quality, reducedMotion: this.reducedMotion }, manual ? null : { level: this.soundLevel });
+      p.view = this.filmView;
+      return p;
+    });
+    // (a phone lets the sound start later only if it is first touched off by the tap that began all this)
+    void coming.then((p) => p.unlock());
+    const p = this.player;
+    this.fade(at.title, at.text, () => {
+      this.clock.minutes = Math.max(this.clock.minutes, at.starts);
+      at.seat.getWorldPosition(p.position);
+      const way = at.seat.getWorldDirection(new THREE.Vector3());
+      p.facing = Math.atan2(way.x, way.z);
+      p.camYaw = p.facing + Math.PI;
+      p.camPitch = -0.2;
+      p.kinematic = true;
+      p.seat = at.seat;
+      p.eyes = { height: 1.22, fov: 72 };
+      this.held = true;
+      void coming
+        .then((projector) => {
+          projector.prepare(this.quality);
+          this.projector = projector;
+          this.film = { id, view: projector.view, playing: false, time: 0, seconds: projector.film.seconds, caption: '' };
+          this.d.hall.dynamic.add(projector.backdrop);
+          this.setMode('film');
+          this.filmBegun = false;
+          ready = true;
+        })
+        .catch((e) => {
+          console.error(e);
+          ready = true;
+          this.events.emit('note', { title: 'The film did not start', text: 'Please take your seat again.' });
+          this.getUp(false);
+        });
+    }, () => !ready);
+  }
+  private get soundLevel(): number {
+    const s = this.d.store.data.settings;
+    return s.muted ? 0 : s.volume;
+  }
+
+  pauseFilm(on: boolean): void {
+    if (!this.projector || !this.film) return;
+    if (on) this.projector.pause();
+    else this.projector.play();
+    this.film.playing = this.projector.playing;
+    this.events.emit('film', this.film);
+  }
+  setFilmView(view: FilmView): void {
+    this.filmView = view;
+    if (!this.projector || !this.film) return;
+    this.projector.view = this.film.view = view;
+    this.events.emit('film', this.film);
+  }
+  /** forwards or back by some seconds */
+  windFilm(seconds: number): void {
+    this.projector?.seek(this.projector.time + seconds);
+  }
+  /** Get up before the end. */
+  leaveFilm(): void {
+    if (this.film) this.getUp(!!this.projector?.over);
+  }
+  private getUp(seen: boolean): void {
+    if (!this.film && !this.filmDone) return;
+    this.projector?.dispose();
+    this.projector = null;
+    this.film = null;
+    this.events.emit('film', null);
+    this.held = false;
+    this.player.seat = null;
+    this.player.kinematic = false;
+    this.player.eyes = null;
+    this.player.camPitch = 0.25;
+    this.setMode('explore');
+    this.player.frozen = !!this.dark;
+    const done = this.filmDone;
+    this.filmDone = null;
+    done?.(seen);
+  }
+
   /* ------------------------------------------------------------------ night and morning */
 
   /** The clock runs while the student walks about. It stands still in the water, on a ride and while someone is fetching them. */
@@ -985,9 +1111,9 @@ export class Game {
     this.clock.toEvening();
   }
 
-  private fade(title: string, text: string, then: () => void): void {
+  private fade(title: string, text: string, then: () => void, wait?: () => boolean): void {
     if (this.dark) return;
-    this.dark = { t: 0, then };
+    this.dark = { t: 0, then, wait };
     this.player.frozen = true;
     this.player.walkTo(null);
     this.events.emit('dark', { title, text });
@@ -1027,6 +1153,7 @@ export class Game {
     if (this.run) this.leaveStation();
     if (this.mini) this.leaveMini();
     if (this.dialogue) this.endDialogue();
+    this.leaveFilm();
     this.held = false;
     this.player.seat = null;
     this.player.kinematic = false;
@@ -1082,7 +1209,7 @@ export class Game {
         k.then = null;
         then();
       }
-      if (k.t >= DARK.come + DARK.stay) {
+      if (k.t >= DARK.come + DARK.stay && !k.wait?.()) {
         this.dark = null;
         this.events.emit('dark', null);
         this.player.frozen = this.mode !== 'explore' || this.held;
@@ -1153,7 +1280,7 @@ export class Game {
       const off = Math.hypot(pos.x - (cam.x + tx * along), pos.z - (cam.z + tz * along));
       inTheWay = near || (along > 0 && along < 1.05 && off < 0.9);
     }
-    this.avatar.object.visible = !inTheWay;
+    this.avatar.object.visible = !inTheWay && !this.player.behindEyes;
 
     // characters turn to face a nearby player. One that is far off or out of the picture is neither drawn nor
     // moved (a character is never culled by the renderer itself, because it moves away from its resting shape;
@@ -1205,6 +1332,21 @@ export class Game {
       if (this.mini.sim.over) this.finishMini();
       // the clock and the score change all the time, so tell the interface every frame while the game runs
       else this.events.emit('minigame', this.mini);
+    }
+
+    if (this.film && this.projector) {
+      // the film begins as the dark lifts
+      if (!this.filmBegun && !this.dark) {
+        this.filmBegun = true;
+        this.pauseFilm(false);
+      }
+      this.projector.setSound({ level: this.soundLevel });
+      this.projector.tick(dt);
+      this.film.time = this.projector.time;
+      this.film.caption = this.projector.caption?.text ?? '';
+      this.film.playing = this.projector.playing;
+      this.events.emit('film', this.film);
+      if (this.projector.over && !this.dark) this.fade('The end', 'The lights come up. The doors are behind you.', () => this.getUp(true));
     }
 
     // nearest thing to interact with
@@ -1278,8 +1420,15 @@ export class Game {
     const { engine, hall } = this.d;
     engine.resize(this.quality, this.camera);
     this.slideView(frameSeconds);
-    engine.renderer.toneMappingExposure = hall.exposure;
-    engine.render(hall.scene, this.camera, this.quality.bloom ? hall.bloom : null);
+    const show = this.projector;
+    if (show && this.film) {
+      const flat = this.film.view === 'flat';
+      engine.renderer.toneMappingExposure = flat ? 1 : hall.exposure;
+      engine.render(flat ? show.flat : hall.scene, this.camera, this.quality.bloom ? FILM_BLOOM : null, (r) => show.draw(r, this.camera, this.quality));
+    } else {
+      engine.renderer.toneMappingExposure = hall.exposure;
+      engine.render(hall.scene, this.camera, this.quality.bloom ? hall.bloom : null);
+    }
     this.fpsAcc += frameSeconds;
     this.fpsN += 1;
     if (this.fpsAcc >= 0.5) {

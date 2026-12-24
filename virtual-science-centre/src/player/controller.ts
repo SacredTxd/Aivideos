@@ -69,6 +69,11 @@ export class Player {
   /** 1 on foot. A hall may slow the student down, e.g. wading under water. */
   speedScale = 1;
 
+  /**
+   * Looking through the student's own eyes, from a seat in the dome theatre: the height of the eyes over the feet and the
+   * lens in degrees. The wheel zooms the lens. Null: the camera follows from behind, as usual.
+   */
+  eyes: { height: number; fov: number } | null = null;
   /** A hall may stop the camera at something that stops nobody on foot: how far it may hang from the head on that side. */
   cameraLimit: CameraLimit | null = null;
 
@@ -100,6 +105,9 @@ export class Player {
   private shotOn = false;
   private shotMix = 0;
   private baseFov = 60;
+  /** 0 behind the student, 1 in their eyes; and the last pair of eyes, for the way back */
+  private eyeMix = 0;
+  private lastEyes = { height: 1.2, fov: 60 };
 
   private readonly seg = new THREE.Line3();
   private readonly box = new THREE.Box3();
@@ -199,6 +207,11 @@ export class Player {
     return this.shotOn;
   }
 
+  /** true once the camera is so close behind the student's eyes that their own character must not be in the picture */
+  get behindEyes(): boolean {
+    return this.eyeMix > 0.35;
+  }
+
   /** Point on the ground under a screen position, or null if the ray misses the collision mesh. */
   groundAt(ndcX: number, ndcY: number): THREE.Vector3 | null {
     this.ray.origin.setFromMatrixPosition(this.camera.matrixWorld);
@@ -216,7 +229,8 @@ export class Player {
     if (!this.inShot) {
       this.camYaw -= input.lookX * k + input.turn * TURN_SPEED * dt;
       this.camPitch = clamp(this.camPitch + input.lookY * k * (this.look.invert ? -1 : 1), this.swim ? -1.1 : PITCH_UP, PITCH_DOWN);
-      this.camDist = clamp(this.camDist * (1 + input.zoom * 0.1), 2.2, 14);
+      if (this.eyes) this.eyes.fov = clamp(this.eyes.fov * (1 + input.zoom * 0.08), 35, 90);
+      else this.camDist = clamp(this.camDist * (1 + input.zoom * 0.1), 2.2, 14);
     }
 
     if (this.swim && !this.kinematic) {
@@ -457,6 +471,9 @@ export class Player {
       aim.set(-Math.sin(this.camYaw) * c, -Math.sin(this.camPitch), -Math.cos(this.camYaw) * c).multiplyScalar(this.boom).add(this.followPos);
     }
 
+    if (this.eyes) this.lastEyes = this.eyes;
+    this.eyeMix = clamp(this.eyeMix + (this.eyes ? dt : -dt) * (this.look.reducedMotion ? 6 : 1.1), 0, 1);
+
     const rate = this.look.reducedMotion ? 6 : 1.4;
     this.shotMix = clamp(this.shotMix + (this.shotOn ? dt : -dt) * rate, 0, 1);
     if (this.shotMix === 0 && !this.shotOn) this.shot = null;
@@ -471,9 +488,20 @@ export class Player {
       }
     } else {
       cam.position.copy(this.followPos);
+      let fov = this.baseFov;
+      if (this.eyeMix > 0) {
+        const e = this.lastEyes;
+        const s = smooth(0, 1, this.eyeMix);
+        const c = Math.cos(this.camPitch);
+        // from the eyes the view goes straight along the look; on the way there it still leans on the head
+        const at = this.tmp2.set(this.position.x, this.position.y + e.height, this.position.z);
+        cam.position.lerp(at, s);
+        aim.lerp(at.add(this.tmp.set(-Math.sin(this.camYaw) * c, -Math.sin(this.camPitch), -Math.cos(this.camYaw) * c).multiplyScalar(4)), s);
+        fov += (e.fov - fov) * s;
+      }
       cam.lookAt(aim);
-      if (cam.fov !== this.baseFov) {
-        cam.fov = this.baseFov;
+      if (Math.abs(cam.fov - fov) > 0.01) {
+        cam.fov = fov;
         cam.updateProjectionMatrix();
       }
     }

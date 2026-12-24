@@ -44,6 +44,10 @@ export class Clock {
   tick(seconds: number): void {
     this.minutes = Math.min(MIDNIGHT, this.minutes + seconds * PACE);
   }
+  /** Time that went by while the student sat still, e.g. at a film. */
+  pass(minutes: number): void {
+    this.minutes = Math.min(MIDNIGHT, this.minutes + minutes);
+  }
   /** Let the afternoon pass: straight to the evening. Does nothing once it is evening. */
   toEvening(): void {
     this.minutes = Math.max(this.minutes, EVENING + 20);

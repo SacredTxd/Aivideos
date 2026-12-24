@@ -18,7 +18,8 @@ export interface Engine {
   renderer: THREE.WebGLRenderer;
   /** match the drawing buffer to the canvas size and the preset; call every frame */
   resize(q: Quality, camera: THREE.PerspectiveCamera): void;
-  render(scene: THREE.Scene, camera: THREE.Camera, bloom: Bloom | null): void;
+  /** `before` draws something the scene needs into a texture of its own first (a film), and counts towards the frame's figures */
+  render(scene: THREE.Scene, camera: THREE.Camera, bloom: Bloom | null, before?: (renderer: THREE.WebGLRenderer) => void): void;
   envFromScene(scene: THREE.Scene, at: THREE.Vector3, size?: number): THREE.Texture;
   /** figures for the last rendered frame, shadow and post passes included */
   info(): FrameInfo;
@@ -130,9 +131,10 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
       }
       size(w, h, q.msaa);
     },
-    render(scene, camera, bloom) {
+    render(scene, camera, bloom, before) {
       if (!rt) return;
       renderer.info.reset();
+      before?.(renderer);
       renderer.setRenderTarget(rt);
       renderer.render(scene, camera);
       if (bloom && bloom.strength > 0) {

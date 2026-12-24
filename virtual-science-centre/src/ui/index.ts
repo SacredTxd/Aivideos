@@ -1,5 +1,6 @@
 // The interface: a shell with layers and panels, and the parts that hang from it.
 import * as dialogue from './dialogue';
+import * as film from './film';
 import * as hud from './hud';
 import * as labels from './labels';
 import * as minigame from './minigame';
@@ -35,7 +36,7 @@ export function mountUi(deps: UiDeps): void {
   store.subscribe(apply);
   apply();
 
-  for (const part of [hud, night, dialogue, station, minigame, labels, perf]) part.mount(shell, deps);
+  for (const part of [hud, night, dialogue, station, minigame, film, labels, perf]) part.mount(shell, deps);
   for (const panel of [start, menu, passport, settings, map, designer, account, boards, teacher, pages]) panel.register(shell, deps);
 
   // short sounds asked for by a hall or an experiment

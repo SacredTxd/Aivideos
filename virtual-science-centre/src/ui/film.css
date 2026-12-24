@@ -1,0 +1,26 @@
+/* A film in the dome (src/ui/film.ts): the picture has the whole screen, so the head-up display steps back. */
+.vsc-hud[data-mode='film'] { opacity: 0; }
+.vsc-hud[data-mode='film'] > * { visibility: hidden; pointer-events: none; }
+.vsc-layer > .vf { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.7rem; padding: 1rem calc(1rem + var(--safe-r)) calc(0.8rem + var(--safe-b)) calc(1rem + var(--safe-l)); }
+.vsc-layer > .vf[hidden] { display: none; }
+.vf-words { max-width: 44rem; padding: 0.35rem 0.9rem 0.45rem; border-radius: 0.6rem; background: rgba(4, 7, 14, 0.62); color: #fffdf6; font-size: clamp(1.05rem, 0.8rem + 0.95vw, 1.6rem); font-weight: 600; line-height: 1.35; text-align: center; text-wrap: balance; }
+.vf-hint { position: absolute; top: calc(1rem + var(--safe-t)); left: 50%; translate: -50% 0; padding: 0.4rem 1rem; border-radius: 999px; background: rgba(4, 7, 14, 0.55); color: #fffdf6; font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity 0.8s; }
+.vf-hint.is-on { opacity: 1; }
+.vf-bar { position: relative; display: flex; gap: 0.15rem; padding: 0.3rem 0.4rem 0.5rem; border-radius: 1rem; background: rgba(10, 16, 30, 0.78); color: #fffdf6; opacity: 0; translate: 0 0.6rem; transition: opacity 0.35s, translate 0.35s; }
+.vf.is-awake .vf-bar { opacity: 1; translate: 0 0; pointer-events: auto; }
+.vf-btn { display: grid; justify-items: center; gap: 0.05rem; min-width: 5.4rem; min-height: var(--tap); padding: 0.3rem 0.5rem; border: 0; border-radius: 0.7rem; background: transparent; color: inherit; font-size: 0.86rem; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.vf-btn i { display: grid; }
+.vf-btn:hover { background: rgba(255, 253, 246, 0.14); }
+.vf-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: -2px; }
+.vf-line { position: absolute; left: 0.9rem; right: 0.9rem; bottom: 0.22rem; height: 0.18rem; border-radius: 1rem; background: rgba(255, 253, 246, 0.22); overflow: hidden; }
+.vf-line::before { content: ''; display: block; height: 100%; width: calc(var(--at, 0) * 100%); background: var(--gold); }
+@media (max-width: 560px) {
+  .vf-btn { min-width: 0; flex: 1; font-size: 0.78rem; padding: 0.3rem 0.35rem; }
+  .vf-bar { width: 100%; max-width: 26rem; }
+}
+@media (max-height: 480px) {
+  .vsc-layer > .vf { gap: 0.35rem; padding-bottom: calc(0.35rem + var(--safe-b)); }
+  .vf-btn span { display: none; }
+  .vf-btn { min-width: 3.4rem; align-content: center; }
+}
+.vsc-calm .vf-hint, .vsc-calm .vf-bar { transition: none; }
