@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 4 (in preparation)
+
+- Dome theatre, the seventeenth place: a round hall under a dome of white panels, with a red carpet, a ticket machine and a board of posters in front. The ticket machine shows the fixed times of the day's shows (`src/films/programme.ts`); the student touches a time and pulls the ticket out of the slot. In a seat they watch the film all round them and turn as they like, or change to the flat view. Jia Hao, the usher, has a quest for each film, and there is a badge for seeing all three.
+- Three films, made for the dome. They are not videos: each is a set of scenes in three dimensions, cut to a spoken commentary with subtitles, and any second of it can be drawn from any side (`src/films`). "Aurora borealis" (how it forms, its colours, where to see it), "The last day of the dinosaurs" (the asteroid, the dark, the clue in the rock, and who lived on) and "The long walk" (human evolution, from the last ancestor shared with chimpanzees to us). The tools that record, score, check and draw them are in `dev/films`; `dev/films/video.mjs` makes a flat video file of a film.
+- The museum's outer hedge is no longer drawn while the rest of the grounds is hidden.
+
 ## Version 3, second round (3.1.0, 24 December 2026)
 
 - One numbering for the sixteen places, kept in `src/world/campus/order.ts`: the Arrival plaza is 1 and the main building 2. The map, the plans on the boards and the banners in the main building all take their numbers from it.

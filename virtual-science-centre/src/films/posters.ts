@@ -184,10 +184,11 @@ function handScene(c: C, w: number, h: number): void {
     c.arc(x + Math.cos(a) * d, y - s * 0.42 + Math.sin(a) * d, w * (0.002 + 0.005 * r()), 0, 7);
     c.fill();
   }
-  c.fillStyle = '#b98a5e';
-  c.strokeStyle = '#b98a5e';
+  // the hand is bare rock; the arm below it is lost where the paint thins out
   c.lineCap = 'round';
-  for (const [x1, y1, x2, y2, k] of [[0, 0.27, 0, 0.36, 0.19], [0, -0.3, 0, 0.12, 0.13], [-0.12, 0.48, -0.2, 0.86, 0.047], [-0.035, 0.52, -0.045, 0.98, 0.048], [0.055, 0.5, 0.105, 0.92, 0.046], [0.13, 0.44, 0.25, 0.76, 0.041], [-0.13, 0.2, -0.34, 0.5, 0.056]] as const) {
+  const bare = fill(c, 0, y + s * 0.08, 0, y + s * 0.4, [[0, 'rgba(185,138,94,1)'], [1, 'rgba(185,138,94,0)']]);
+  c.strokeStyle = bare;
+  for (const [x1, y1, x2, y2, k] of [[0, 0.27, 0, 0.36, 0.19], [0, -0.42, 0, 0.12, 0.13], [-0.12, 0.48, -0.2, 0.86, 0.047], [-0.035, 0.52, -0.045, 0.98, 0.048], [0.055, 0.5, 0.105, 0.92, 0.046], [0.13, 0.44, 0.25, 0.76, 0.041], [-0.13, 0.2, -0.34, 0.5, 0.056]] as const) {
     c.lineWidth = k * 2 * s;
     c.beginPath();
     c.moveTo(x - x1 * s, y - y1 * s);
@@ -198,15 +199,18 @@ function handScene(c: C, w: number, h: number): void {
 
 const SCENES: Record<FilmId, (c: C, w: number, h: number) => void> = { aurora: auroraScene, dinosaurs: dinosaurScene, humans: handScene };
 
+/** which part of the tall picture a wide box shows, from 0 (the top) to 1 (the bottom): the horizon, or the hand */
+const FOCUS: Record<FilmId, number> = { aurora: 0.62, dinosaurs: 0.62, humans: 0.24 };
+
 /** The picture alone, to fill a box of any shape. */
 export function drawScene(id: FilmId, c: C, w: number, h: number): void {
   c.save();
   c.beginPath();
   c.rect(0, 0, w, h);
   c.clip();
-  // the pictures are painted for a tall sheet: a wide box shows the part round the horizon
+  // the pictures are painted for a tall sheet: a wide box shows a part of it
   const tall = Math.max(h, w * 1.1);
-  c.translate(0, -(tall - h) * 0.62);
+  c.translate(0, -(tall - h) * FOCUS[id]);
   SCENES[id](c, w, tall);
   c.restore();
 }

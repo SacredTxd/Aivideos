@@ -31,7 +31,7 @@ function picture(draw: (c: CanvasRenderingContext2D, w: number, h: number) => vo
   return c;
 }
 
-/** The first screen: both films with all their times. */
+/** The first screen: the films with all their times. */
 function films(root: HTMLElement, api: PageApi, late: boolean): void {
   const now = pocket.now();
   const left = PROGRAMME.some((s) => s.times.some((t) => bookable(t, now.minutes)));

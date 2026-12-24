@@ -58,5 +58,5 @@ export function seats(): Seat[] {
 /** the ticket machine, beside the walk, turned towards those who come along it */
 export const MACHINE = { x: 119.4, z: 28.9, yaw: -0.55 } as const;
 /** the board with the posters of the films, on the other side */
-export const POSTERS = { x: 119.6, z: 35.6, yaw: Math.PI + 0.55 } as const;
+export const POSTERS = { x: 119.4, z: 36.1, yaw: Math.PI + 0.5, wide: 4.7 } as const;
 export const USHER = { id: 'dome-usher', name: 'Jia Hao', role: 'Usher', x: 123, z: 29.4, yaw: -1.1 } as const;

@@ -2,14 +2,15 @@
 .dt { display: grid; gap: 0.9rem; }
 .dt-now { font-size: 1.05rem; font-weight: 700; }
 .dt-now .vsc-muted { font-weight: 400; }
-.dt-films { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.dt-film { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1rem; padding: 0.9rem; border-radius: var(--radius); background: var(--paper-2); }
+.dt-films { display: grid; gap: 0.7rem; }
+/* one row for each film: its poster, what it is about, and its times side by side */
+.dt-film { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: 1rem; padding: 0.7rem; border-radius: var(--radius); background: var(--paper-2); }
 .dt-film canvas { display: block; width: 100%; height: auto; border-radius: var(--radius-s); }
-.dt-times { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.dt-times { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .dt-times h3 { font-size: 1.35rem; line-height: 1.1; }
 .dt-times p { font-size: 0.98rem; line-height: 1.35; }
-.dt-grid { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-.dt-time { min-height: 2.9rem; padding: 0.35rem 0.4rem; border: 2px solid var(--line); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); font: 700 1.05rem var(--body); cursor: pointer; }
+.dt-grid { margin-top: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.dt-time { min-height: 2.9rem; padding: 0.35rem 0.4rem; border: 2px solid var(--line); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); font: 700 1.05rem var(--body); white-space: nowrap; cursor: pointer; }
 .dt-time:hover:not(:disabled) { border-color: var(--ink); }
 .dt-time.is-next { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
 .dt-time:disabled { color: var(--ink-2); background: transparent; opacity: 0.6; text-decoration: line-through; cursor: default; }
@@ -37,18 +38,24 @@
 @keyframes dt-print { from { transform: translateY(-100%); } to { transform: none; } }
 .vsc-calm .dt-ticket.is-new { animation: none; }
 
-@media (max-width: 900px) {
-  .dt-film { grid-template-columns: 7rem minmax(0, 1fr); align-items: start; }
-  .dt-times h3 { font-size: 1.15rem; }
-}
-@media (max-width: 720px) {
-  .dt-films { grid-template-columns: 1fr; }
+@media (max-width: 560px) {
+  .dt-films { gap: 0.6rem; }
+  .dt-film { grid-template-columns: 4.6rem minmax(0, 1fr); gap: 0.75rem; padding: 0.6rem; align-items: start; }
+  .dt-times { gap: 0.5rem; }
+  .dt-times h3 { font-size: 1.12rem; }
   .dt-times p { display: none; }
+  .dt-grid { grid-template-columns: 1fr 1fr; }
+  .dt-time { min-height: 2.75rem; font-size: 1rem; }
 }
 @media (max-height: 480px) {
   .dt { gap: 0.5rem; }
   .dt-times p, .dt-shot { display: none; }
-  .dt-film { grid-template-columns: 5.5rem minmax(0, 1fr); padding: 0.6rem; gap: 0.7rem; }
-  .dt-time { min-height: 2.6rem; }
+  .dt-films { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .dt-film { grid-template-columns: minmax(0, 1fr); padding: 0.6rem; }
+  .dt-film canvas { display: none; }
+  .dt-times { gap: 0.5rem; height: 100%; }
+  .dt-times h3 { font-size: 1.05rem; }
+  .dt-grid { grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .dt-time { min-height: 2.75rem; padding: 0.2rem; font-size: 0.95rem; }
   .dt-mouth { padding-bottom: 1rem; }
 }

@@ -142,6 +142,12 @@ function open(ctx: FilmCtx): Reel {
   /** in the open the dome's audience keeps its eyes nearly level, so that the horizon lies where it should */
   const land = (out: Pose, view: FilmView, x: number, y: number, z: number, ax: number, ay: number, az: number, fov: number): void => go(out, view, x, y, z, ax, view === 'dome' ? mix(ay, y, 0.6) : ay, az, fov);
 
+  /** on the dark stage: the dome shows a wider view, so there the audience is taken nearer */
+  const stand = (out: Pose, view: FilmView, x: number, y: number, z: number, ax: number, ay: number, az: number, fov: number): void => {
+    const k = view === 'dome' ? Math.min(1, Math.tan((fov * Math.PI) / 360) / Math.tan((50 * Math.PI) / 360)) : 1;
+    go(out, view, ax + (x - ax) * k, ay + (y - ay) * k, az + (z - az) * k, ax, ay, az, fov);
+  };
+
   const shots: Shot[] = [
     { from: 0, to: CUT.forest, set: caveSet, fade: [3, 0.9], camera: (out, u, s, view) => {
       // the hand on the rock; the one it belongs to; what is left there; and a face that could be one of ours
@@ -167,7 +173,7 @@ function open(ctx: FilmCtx): Reel {
       const out2 = smooth(T.at('b4') - 0.3, T.at('b4') + 2.8, t);
       const near = smooth(T.at('b3') - 0.6, T.at('b3') + 1.6, t) * (1 - out2);
       const y = mix(mix(2.1, 4.1, up), 4.55, near);
-      go(out, view, mix(mix(0, 0.1, near), -1.75, out2), mix(y, 4.0, out2) + 0.25, mix(mix(5.6, 4.7, near), 8.5, out2), mix(mix(-0.2, 0.0, near), -1.75, out2), mix(y, 4.05, out2), 0, 44);
+      stand(out, view, mix(mix(0, 0.1, near), -1.75, out2), mix(y, 4.0, out2) + 0.25, mix(mix(5.6, 4.7, near), 8.5, out2), mix(mix(-0.2, 0.0, near), -1.75, out2), mix(y, 4.05, out2), 0, 44);
     } },
     { from: CUT.dry, to: CUT.walkers, set: africaSet, fade: [0.8, 0.5], camera: (out, u, _s, view) => land(out, view, mix(-5, -2, u), mix(3.4, 2.7, ease(u)), mix(17, 14, u), mix(3, 4, u), mix(4.6, 3.4, u), -30, 56) },
     { from: CUT.walkers, to: CUT.ash, set: africaSet, fade: [0.5, 0.8], camera: (out, u, s, view) => {
@@ -187,12 +193,12 @@ function open(ctx: FilmCtx): Reel {
       const e = ease(u);
       land(out, view, mix(0.9, 0.55, e), mix(0.86, 0.9, e), mix(4.9, 3.75, e), mix(-0.25, 0, e), mix(0.6, 0.66, e), 1.5, 38);
     } },
-    { from: CUT.height, to: CUT.climb, set: stageSet, fade: [0.4, 0.4], camera: (out, u, _s, view) => go(out, view, PLACE.height + 0.12, 0.86, mix(3.4, 3.1, ease(u)), PLACE.height + 0.12, 0.78, 0, 32) },
+    { from: CUT.height, to: CUT.climb, set: stageSet, fade: [0.4, 0.4], camera: (out, u, _s, view) => stand(out, view, PLACE.height + 0.12, 0.86, mix(3.4, 3.1, ease(u)), PLACE.height + 0.12, 0.78, 0, 32) },
     { from: CUT.climb, to: CUT.third, set: africaSet, fade: [0.4, 0.4], camera: (out, u, _s, view) => {
       const e = ease(u);
       go(out, view, SEAT.x + mix(-1.0, -0.7, e), SEAT.y + mix(0.25, 0.4, e), mix(2.5, 2.2, e), SEAT.x, SEAT.y + 0.36, 0, 40);
     } },
-    { from: CUT.third, to: CUT.stones, set: stageSet, fade: [0.4, 0.8], camera: (out, u, _s, view) => go(out, view, PLACE.brains, 1.55, mix(1.28, 1.16, ease(u)), PLACE.brains, 1.55, 0, 34) },
+    { from: CUT.third, to: CUT.stones, set: stageSet, fade: [0.4, 0.8], camera: (out, u, _s, view) => stand(out, view, PLACE.brains, 1.55, mix(1.28, 1.16, ease(u)), PLACE.brains, 1.55, 0, 34) },
     { from: CUT.stones, to: CUT.edge, set: africaSet, fade: [0.8, 0.3], camera: (out, u, _s, view) => {
       const e = ease(u);
       go(out, view, 7 + mix(1.0, 0.45, e), mix(0.82, 0.66, e), 6 + mix(1.75, 1.15, e), 7 + 0.0, mix(0.5, 0.42, e), 6.36, mix(42, 38, e));
@@ -236,12 +242,12 @@ function open(ctx: FilmCtx): Reel {
     } },
     { from: CUT.select, to: CUT.brains, set: stageSet, fade: [0.7, 0.7], camera: (out, u, s, view) => {
       const up = smooth(stage.select.grow, stage.select.name, CUT.select + s);
-      go(out, view, PLACE.select, mix(1.0, 2.75, up), mix(4.3, 7.3, up), PLACE.select, mix(0.75, 2.7, up), 0, 44);
+      stand(out, view, PLACE.select, mix(1.0, 2.75, up), mix(4.3, 7.3, up), PLACE.select, mix(0.75, 2.7, up), 0, 44);
       void u;
     } },
-    { from: CUT.brains, to: CUT.people, set: stageSet, fade: [0.7, 0.9], camera: (out, u, _s, view) => go(out, view, PLACE.brains, 1.6, mix(1.66, 1.52, ease(u)), PLACE.brains, 1.6, 0, 34) },
+    { from: CUT.brains, to: CUT.people, set: stageSet, fade: [0.7, 0.9], camera: (out, u, _s, view) => stand(out, view, PLACE.brains, 1.6, mix(1.66, 1.52, ease(u)), PLACE.brains, 1.6, 0, 34) },
     { from: CUT.people, to: CUT.four, set: africaSet, fade: [0.9, 0.4], camera: (out, u, s, view) => land(out, view, mix(1.5, 0.9, u), 1.35, 5.2 + s * 0.5, 0.35, 1.15, -2.4 + s * 0.8, 42) },
-    { from: CUT.four, to: CUT.sea, set: stageSet, fade: [0.4, 0.7], camera: (out, u, _s, view) => go(out, view, PLACE.four + mix(-0.5, 0.3, ease(u)), 1.12, mix(4.9, 4.65, u), PLACE.four + mix(-0.2, 0.1, ease(u)), 1.05, 0, 36) },
+    { from: CUT.four, to: CUT.sea, set: stageSet, fade: [0.4, 0.7], camera: (out, u, _s, view) => stand(out, view, PLACE.four + mix(-0.5, 0.3, ease(u)), 1.12, mix(4.9, 4.65, u), PLACE.four + mix(-0.2, 0.1, ease(u)), 1.05, 0, 36) },
     { from: CUT.sea, to: CUT.meet, set: seaSet, fade: [0.7, 0.8], camera: (out, _u, s, view) => {
       const t = CUT.sea + s;
       const near = smooth(CUT.sea, T.at('g4') + 1.5, t);
@@ -255,14 +261,14 @@ function open(ctx: FilmCtx): Reel {
     } },
     { from: CUT.alone, to: CUT.wall, set: stageSet, fade: [0.7, 1], camera: (out, _u, s, view) => {
       const near = smooth(part('g6', 1), T.end('g6') + 0.6, CUT.alone + s);
-      go(out, view, PLACE.four + mix(0.2, -1.6, near), mix(1.12, 1.35, near), mix(4.7, 2.9, near), PLACE.four + mix(0.05, -1.95, near), mix(1.05, 1.2, near), 0, 36);
+      stand(out, view, PLACE.four + mix(0.2, -1.6, near), mix(1.12, 1.35, near), mix(4.7, 2.9, near), PLACE.four + mix(0.05, -1.95, near), mix(1.05, 1.2, near), 0, 36);
     } },
     { from: CUT.wall, to: SECONDS, set: caveSet, fade: [1, 1.2], camera: (out, _u, s, view) => {
       const t = CUT.wall + s;
       const wide = smooth(T.at('h2') - 0.8, T.at('h2') + 4.5, t);
       const near = smooth(T.at('h3') - 2.4, T.at('h3') + 0.4, t);
       const last = smooth(cave.lower + 0.7, CREDITS + 1.6, t);
-      go(out, view, mix(mix(mix(0.12, -0.15, wide), -0.07, near), 0, last), mix(mix(mix(1.47, 1.56, wide), 1.5, near), 1.55, last), mix(mix(mix(-0.72, -3.0, wide), -0.84, near), -3.1, last), mix(mix(0, 0.05, near), 0, last), mix(mix(1.45, 1.45, wide), 1.45, near), 0, 46);
+      go(out, view, mix(mix(mix(0.12, -0.15, wide), -0.07, near), 0, last), mix(mix(mix(1.47, 1.56, wide), 1.5, near), 1.55, last), mix(mix(mix(-0.72, -3.0, wide), -0.84, near), view === 'dome' ? -2.4 : -3.1, last), mix(mix(0, 0.05, near), 0, last), mix(mix(1.45, 1.45, wide), 1.45, near), 0, 46);
     } },
   ];
   void TODAY;
@@ -272,4 +278,4 @@ const _up = new THREE.Vector3();
 
 export const film: Film = { id: 'humans', seconds: SECONDS, sound: 'humans.mp3', captions: T.captions, open };
 /** the moments the music and the sounds follow (dev/films/humans_score.py) */
-export const marks = { line: T, cut: CUT, seconds: SECONDS, title: TITLE, credits: CREDITS, sprayFrom: cave.spray[0], sprayTo: cave.spray[1], rain: ash.rain, walk: ash.walk, blows: africa.stones + 0.3, boneHit: africa.bone + 0.35 + 1.25 * 0.8, dryFrom: africa.dry[0], dryTo: africa.dry[1], split: stage.tree.split, apes: stage.tree.apes, flyFrom: line.fly[0], flyTo: line.fly[1], out1: stage.alone.out[0], out2: stage.alone.out[1], out3: stage.alone.out[2], many: cave.many, yours: cave.yours };
+export const marks = { line: T, cut: CUT, stage, ash, cave, line2: line, seconds: SECONDS, title: TITLE, credits: CREDITS, sprayFrom: cave.spray[0], sprayTo: cave.spray[1], rain: ash.rain, walk: ash.walk, blows: africa.stones + 0.3, boneHit: africa.bone + 0.35 + 1.25 * 0.8, dryFrom: africa.dry[0], dryTo: africa.dry[1], split: stage.tree.split, apes: stage.tree.apes, flyFrom: line.fly[0], flyTo: line.fly[1], out1: stage.alone.out[0], out2: stage.alone.out[1], out3: stage.alone.out[2], many: cave.many, yours: cave.yours };

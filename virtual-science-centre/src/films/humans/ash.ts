@@ -90,7 +90,7 @@ export function makeAsh(ctx: FilmCtx, cast: Cast, at: AshTimes): FilmSet {
     const d = Math.hypot(x, z);
     return (noise(x * 0.05 + 4, z * 0.05, 3) - 0.5) * 1.6 * smooth(5, 40, d) + (noise(x * 0.7 + 9, z * 0.7, 2) - 0.5) * 0.05 * smooth(1, 3, Math.abs(z)) + smooth(120, 700, d) * (noise(x * 0.004, z * 0.004 + 7, 4) * 26 - 8);
   };
-  const [L, W, cell] = [3.9, 1.45, low ? 0.024 : 0.0135];
+  const [L, W, cell] = [3.9, 1.45, low ? 0.024 : 0.0125];
   const ash = new THREE.MeshStandardMaterial({ color: 0x8a8883, roughness: 0.62 });
   const u = { gone: { value: 0 }, ape: { value: 0 }, wet: { value: 0 }, time: { value: 0 } };
   ash.onBeforeCompile = (s) => {
@@ -127,7 +127,8 @@ export function makeAsh(ctx: FilmCtx, cast: Cast, at: AshTimes): FilmSet {
     const nor: number[] = [];
     const base = (x: number, z: number): number => {
       const edge = Math.min(smooth(0, 0.6, W - Math.abs(z)), smooth(0, 0.9, L - Math.abs(x)));
-      return mix(-0.055, 0.004, edge) + (noise(x * 2.1 + 5, z * 2.1, 3) - 0.5) * 0.022 + (noise(x * 14, z * 14, 2) - 0.5) * 0.003;
+      // at its edges the strip has the very height of the plain, so that no border shows
+      return plainY(x, z) + edge * (0.006 + (noise(x * 2.1 + 5, z * 2.1, 3) - 0.5) * 0.022 + (noise(x * 14, z * 14, 2) - 0.5) * 0.003);
     };
     /** the dent at a place, and which walker's step made it */
     const sunk = (x: number, z: number): [number, number] => {
@@ -155,14 +156,22 @@ export function makeAsh(ctx: FilmCtx, cast: Cast, at: AshTimes): FilmSet {
     const lay = (x0: number, x1: number, z0: number, z1: number, step: number, up: number, gap?: [number, number, number, number]): void => {
       const [mx, mz] = [Math.round((x1 - x0) / step), Math.round((z1 - z0) / step)];
       const first = pos.length / 3;
+      // where the steps are coarse the toes would come out as jags: there the shape is made softer
+      const dip = (x: number, z: number): [number, number] => {
+        const here = sunk(x, z);
+        if (step < 0.007) return here;
+        const s = step * 0.75;
+        const near = [sunk(x - s, z), sunk(x + s, z), sunk(x, z - s), sunk(x, z + s)];
+        return [(here[0] * 2 + near.reduce((a, b) => a + b[0], 0)) / 6, Math.min(here[1], ...near.map((n) => n[1]))];
+      };
       for (let j = 0; j <= mz; j++)
         for (let i = 0; i <= mx; i++) {
           const [x, z] = [x0 + ((x1 - x0) * i) / mx, z0 + ((z1 - z0) * j) / mz];
           pos.push(x, base(x, z) + up, z);
-          const e = Math.min(0.006, step);
+          const e = Math.max(0.003, step * 0.6);
           nor.push(...new THREE.Vector3((base(x - e, z) - base(x + e, z)) / (2 * e), 1, (base(x, z - e) - base(x, z + e)) / (2 * e)).normalize().toArray());
-          const [d, when] = sunk(x, z);
-          dents.push((sunk(x - e, z)[0] - sunk(x + e, z)[0]) / (2 * e), d, (sunk(x, z - e)[0] - sunk(x, z + e)[0]) / (2 * e), when);
+          const [d, when] = dip(x, z);
+          dents.push((dip(x - e, z)[0] - dip(x + e, z)[0]) / (2 * e), d, (dip(x, z - e)[0] - dip(x, z + e)[0]) / (2 * e), when);
           if (i && j && !(gap && x > gap[0] && x - step < gap[1] && z > gap[2] && z - step < gap[3])) {
             const k = first + j * (mx + 1) + i;
             index.push(k - mx - 2, k - 1, k - mx - 1, k - mx - 1, k - 1, k);
@@ -183,7 +192,7 @@ export function makeAsh(ctx: FilmCtx, cast: Cast, at: AshTimes): FilmSet {
       for (let i = 0; i <= round; i++) {
         const a = (i / round) * TAU;
         const [x, z] = [Math.sin(a) * r, Math.cos(a) * r];
-        const under = smooth(0.02, 0.5, W - Math.abs(z)) * smooth(0.02, 0.7, L - Math.abs(x));
+        const under = smooth(0.12, 0.4, W - Math.abs(z)) * smooth(0.12, 0.4, L - Math.abs(x));
         pos.push(x, plainY(x, z) - 0.07 * under, z);
         if (j && i) {
           const k = j * (round + 1) + i;

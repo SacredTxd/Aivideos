@@ -15,18 +15,25 @@ export interface Showing {
 
 const at = (h: number, m = 0): number => h * 60 + m;
 
+/** the films take turns: one begins every hour, and each comes round again after three */
 export const PROGRAMME: Showing[] = [
   {
     id: 'aurora',
     title: 'Aurora borealis',
     line: 'How the Sun, a planet-sized magnet and the air make the northern lights',
-    times: [at(10, 30), at(12, 30), at(14, 30), at(16, 30), at(18, 30), at(20, 30)],
+    times: [at(10, 30), at(13, 30), at(16, 30), at(19, 30)],
   },
   {
     id: 'dinosaurs',
     title: 'The last day of the dinosaurs',
     line: 'What ended the age of the dinosaurs, and who lived on',
-    times: [at(11, 30), at(13, 30), at(15, 30), at(17, 30), at(19, 30), at(21, 30)],
+    times: [at(11, 30), at(14, 30), at(17, 30), at(20, 30)],
+  },
+  {
+    id: 'humans',
+    title: 'The long walk',
+    line: 'Seven million years, from an ape in the forest to you',
+    times: [at(12, 30), at(15, 30), at(18, 30), at(21, 30)],
   },
 ];
 

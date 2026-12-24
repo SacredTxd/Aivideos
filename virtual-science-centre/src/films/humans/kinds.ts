@@ -16,7 +16,7 @@ export const GORILLA: Kind = { ...APE, thigh: 0.35, shin: 0.31, ankle: 0.07, foo
 export const ORANG: Kind = { ...APE, thigh: 0.24, shin: 0.23, torso: 0.52, upper: 0.36, fore: 0.37, hand: 0.24, shoulder: 0.18, ribs: 0.175, waist: 0.17, belly: 0.155, bulk: 1.2, face: 1.1, brow: 0.35, crown: 0.07, skin: 0x4a2a1a, bare: 0x3d2c25, hair: 0x7d3310 };
 /** Lucy's kind, Australopithecus afarensis: a grown woman of 1.05 m */
 export const LUCY: Kind = {
-  thigh: 0.225, shin: 0.215, ankle: 0.05, foot: 0.165, torso: 0.33, neck: 0.055, upper: 0.225, fore: 0.21, hand: 0.145,
+  thigh: 0.245, shin: 0.23, ankle: 0.05, foot: 0.17, torso: 0.345, neck: 0.055, upper: 0.225, fore: 0.21, hand: 0.145,
   shoulder: 0.128, hip: 0.083, ribs: 0.112, waist: 0.115, deep: 0.088, belly: 0.1, bulk: 0.8, stoop: 0.12,
   face: 0.86, brain: [0.056, 0.05, 0.064], crown: 0.064, back: 0.006, brow: 0.75, snout: 0.72, nose: 0.1, chin: 0, jaw: 0.8, grip: 0.06,
   hairy: 0.85, locks: 0, skin: 0x3a2a20, bare: 0x4c382b, hair: 0x2a1d14,
@@ -45,7 +45,7 @@ export const NEANDERTHAL: Kind = {
 export const DENISOVAN: Kind = { ...NEANDERTHAL, thigh: 0.4, shin: 0.37, jaw: 0.8, nose: 0.8, locks: 0.14, skin: 0x6d4a34, bare: 0x7a543b, hair: 0x120c09, cloth: { kind: 'tunic', top: 0x7b6a4b, low: 0x5e4c36 } };
 /** the small people of Flores: 1.06 m, with a brain no larger than Lucy's */
 export const FLORES: Kind = {
-  ...ERECTUS, thigh: 0.225, shin: 0.2, ankle: 0.055, foot: 0.19, torso: 0.34, neck: 0.05, upper: 0.23, fore: 0.2, hand: 0.145, shoulder: 0.132, hip: 0.08, ribs: 0.112, waist: 0.108, deep: 0.09, belly: 0.092, bulk: 0.84,
+  ...ERECTUS, thigh: 0.25, shin: 0.225, ankle: 0.055, foot: 0.195, torso: 0.36, neck: 0.055, upper: 0.23, fore: 0.2, hand: 0.145, shoulder: 0.132, hip: 0.08, ribs: 0.112, waist: 0.108, deep: 0.09, belly: 0.092, bulk: 0.84,
   face: 0.84, brain: [0.056, 0.05, 0.066], crown: 0.066, brow: 0.7, snout: 0.3, nose: 0.5, chin: 0, hairy: 0.1, locks: 0.06, skin: 0x5b3c29, bare: 0x67452f, cloth: { kind: 'tunic', top: 0x7d5c3a, low: 0x6a4c2f },
 };
 /** a student of today and her mother */

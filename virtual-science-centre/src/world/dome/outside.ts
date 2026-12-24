@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { boxCollider, place } from '../../core/geo';
 import { rng, TAU } from '../../core/math';
 import { drawPoster } from '../../films/posters';
+import { PROGRAMME } from '../../films/programme';
 import { FONT } from '../campus/base/signs';
 import type { Batches } from '../hall';
 import { lampPost } from '../hall';
@@ -138,20 +139,21 @@ export function buildName(): THREE.Mesh {
   return mesh;
 }
 
-/** The board with both posters, lit from its frame. */
+/** The board with the posters of all the films, lit from its frame. */
 export function buildPosters(b: Batches, colliders: THREE.BufferGeometry[]): void {
   const xf = new THREE.Matrix4().makeRotationY(POSTERS.yaw).setPosition(POSTERS.x, 0, POSTERS.z);
   for (const x of [b.paint, b.steel, b.stone, b.lamp, b.plates]) x.xf = xf;
-  b.stone.box(3.3, 0.16, 0.7, 0, 0.12, 0, 0x4a3a3c);
-  b.paint.box(3.1, 2.55, 0.16, 0, 1.5, 0, DARK);
-  b.steel.box(3.2, 0.07, 0.24, 0, 2.8, 0, BRASS);
-  b.steel.box(3.2, 0.07, 0.24, 0, 0.24, 0, BRASS);
-  b.lamp.box(3.0, 0.04, 0.05, 0, 2.7, 0.1, 0xfff0d0);
-  (['aurora', 'dinosaurs'] as const).forEach((id, i) => {
-    b.plates.add(1.4, 2.1, [i ? 0.76 : -0.76, 1.52, 0.09], (c, w, h) => drawPoster(id, c, w, h), { px: 470 });
+  const W = POSTERS.wide;
+  b.stone.box(W + 0.2, 0.16, 0.7, 0, 0.12, 0, 0x4a3a3c);
+  b.paint.box(W, 2.55, 0.16, 0, 1.5, 0, DARK);
+  b.steel.box(W + 0.1, 0.07, 0.24, 0, 2.8, 0, BRASS);
+  b.steel.box(W + 0.1, 0.07, 0.24, 0, 0.24, 0, BRASS);
+  b.lamp.box(W - 0.1, 0.04, 0.05, 0, 2.7, 0.1, 0xfff0d0);
+  PROGRAMME.forEach(({ id }, i, all) => {
+    b.plates.add(1.4, 2.1, [(i - (all.length - 1) / 2) * 1.52, 1.52, 0.09], (c, w, h) => drawPoster(id, c, w, h), { px: 470 });
   });
   for (const x of [b.paint, b.steel, b.stone, b.lamp, b.plates]) x.xf = null;
-  colliders.push(boxCollider(POSTERS.x, 1.4, POSTERS.z, 3.3, 2.8, 0.4, POSTERS.yaw));
+  colliders.push(boxCollider(POSTERS.x, 1.4, POSTERS.z, W + 0.2, 2.8, 0.4, POSTERS.yaw));
 }
 
 /** The forecourt and the planting round the dome. */

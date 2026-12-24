@@ -238,6 +238,7 @@ export function buildWorld(ctx: Ctx): World {
   let low = false;
   const showCampus = () => {
     base.object.visible = lod !== 'hidden';
+    if (rim) rim.visible = lod !== 'hidden';
     const whole = lod === 'full' || lod === 'lean';
     base.setLod(whole && grassy ? 'full' : 'far');
     for (const y of yards) y.part.object.visible = whole && y.shown;
