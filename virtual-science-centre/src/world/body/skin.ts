@@ -4,40 +4,20 @@
 // the student is inside; it is the last part of the mesh, as Lid wants it.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider } from '../../core/geo';
-import { egg, hem, limb, Mesher, rgb, sliced, type P3 } from './mesher';
+import { egg, hem, limb, Mesher, mixed, rgb, sliced, type P3 } from './mesher';
 import { FILL, WALL_HIGH } from './carve';
+import { face, lipside, swell, through } from './face';
 import { east, north } from './layout';
+import { buildMouth, cheekRim, CUT, MOUTH_HIGH, TEETH_LINE } from './mouth';
 import { HEAD, headAt, nearest, TALL, TRUNK, trunk, trunkAt, WIDE } from './rooms';
-import { FLANK_DOOR, MOUTH, WAY_OUT } from './ways';
+import { tongueCollider } from './tongue';
+import { FLANK_DOOR, WAY_OUT } from './ways';
 
-/** the skin is cut open at this height */
-export const CUT = 1.75;
 export const SKIN = 0xd49a72;
 export const SUIT = 0xb02e55;
 const TRIM = 0xf3d3dc;
 const HAIR = 0x2e2320;
-const LIP = 0xbe5f60;
 const FLESH = 0xe9a898;
-
-/** half the width of the open mouth at height y */
-export function gape(y: number): number {
-  const M = MOUTH;
-  if (y <= M.corner) return M.half + (M.wide - M.half) * Math.sin((Math.max(0, y) / M.corner) * (Math.PI / 2)) ** 0.9;
-  const t = (y - M.corner) / (M.high - M.corner);
-  return t >= 1 ? 0 : M.wide * (1 - t ** 1.7) ** (1 / 2.1);
-}
-
-/** v of the front of the face at a place on it (b, y) */
-export const face = (b: number, y: number): number => {
-  const k = headAt(y);
-  return HEAD.v - HEAD.rv * k * Math.sqrt(Math.max(0, 1 - (b / (HEAD.rb * Math.max(0.01, k))) ** 2)) - swell(b, y);
-};
-/** the cheeks and the brow swell, the eyes lie deeper */
-function swell(b: number, y: number): number {
-  const g = (x: number, s: number): number => Math.exp(-((x / s) ** 2));
-  const ab = Math.abs(b);
-  return 0.62 * g(ab - 3.6, 1.15) * g(y - 3.9, 1.15) - 0.35 * g(ab - 2.35, 1.1) * g(y - 6.5, 1.0) + 0.25 * g(ab - 2.3, 1.7) * g(y - 8.1, 0.7) - 0.18 * g(b, 1.6) * g(y - 1.0, 0.8);
-}
 
 export interface Skin {
   mesh: Mesher;
@@ -50,8 +30,11 @@ export interface Skin {
   colliders: THREE.BufferGeometry[];
 }
 
-/** A grid of points as one smooth surface, handed out piece by piece, so that parts of it can be left out or sorted. */
-function surface(rows: P3[][], closed: boolean, inside: P3, each: (row: number, col: number, middle: P3) => { into: Mesher; colour: (p: P3, m: P3) => P3 } | null): void {
+/**
+ * A grid of points as one smooth surface, handed out piece by piece, so that parts of it can be left out or sorted.
+ * @param keep cuts a clean edge: only what lies where this is above 0 is made
+ */
+function surface(rows: P3[][], closed: boolean, inside: P3, each: (row: number, col: number, middle: P3) => { into: Mesher; colour: (p: P3, m: P3) => P3 } | null, keep?: (p: P3) => number): void {
   const n = rows[0].length;
   const pos: number[] = rows.flat(2);
   const across = closed ? n : n - 1;
@@ -91,7 +74,20 @@ function surface(rows: P3[][], closed: boolean, inside: P3, each: (row: number, 
       const m: P3 = [0, 1, 2].map((i) => (p[0][i] + p[1][i] + p[2][i] + p[3][i]) / 4) as P3;
       const out = each(r, k, m);
       if (!out) continue;
-      out.into.quad(p, ids.map(nor) as [P3, P3, P3, P3], p.map((q) => out.colour(q, m)) as [P3, P3, P3, P3]);
+      const side = keep ? p.map(keep) : [1, 1, 1, 1];
+      if (side.every((x) => x < 0)) continue;
+      const normals = ids.map(nor) as [P3, P3, P3, P3];
+      if (side.every((x) => x >= 0)) {
+        out.into.quad(p, normals, p.map((q) => out.colour(q, m)) as [P3, P3, P3, P3]);
+        continue;
+      }
+      const left: { p: P3; n: P3 }[] = [];
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        if (side[i] >= 0) left.push({ p: p[i], n: normals[i] });
+        if (side[i] >= 0 !== side[j] >= 0) left.push({ p: mixed(p[i], p[j], side[i] / (side[i] - side[j])), n: mixed(normals[i], normals[j], side[i] / (side[i] - side[j])) });
+      }
+      for (let i = 1; i < left.length - 1; i++) for (const q of [left[0], left[i], left[i + 1]]) out.into.point(q.p, q.n, out.colour(q.p, m));
     }
 }
 
@@ -194,7 +190,12 @@ export function buildSkin(): Skin {
     for (let i = 0; i < pts.length - 1; i++) {
       const [p, q] = [pts[i], pts[i + 1]];
       if (skip((p.b + q.b) / 2, (p.v + q.v) / 2)) continue;
-      const at = (o: typeof p, s: number, y: number): P3 => world(o.b + o.nb * s, y, o.v + o.nv * s);
+      const at = (o: typeof p, s: number, y: number): P3 => {
+        const [b, v] = [o.b + o.nb * s, o.v + o.nv * s];
+        // (beside the mouth it ends at the rim of the cheek)
+        const least = v < 48.6 ? cheekRim(v) - 0.06 : 0;
+        return world(Math.sign(b) * Math.max(Math.abs(b), least), y, v);
+      };
       const up: P3 = [0, 1, 0];
       const line: [number, number, P3][] = [[0.12, CUT - 0.01, flesh], [0.6, CUT - 0.06, flesh], [0.95, FILL - 0.05, flesh]];
       for (let k = 0; k < line.length - 1; k++) {
@@ -259,74 +260,19 @@ export function buildSkin(): Skin {
     return [c[0] + (blush[0] - c[0]) * t, c[1] + (blush[1] - c[1]) * t, c[2] + (blush[2] - c[2]) * t];
   };
   surface(headRows, true, world(0, 4, HEAD.v), (r, _k, m) => {
-    const [b, y, v] = [m[0] - east(0), m[1], -m[2]];
-    if (v < HEAD.v && Math.abs(b) < gape(y)) return null;
     // (inside the neck nothing shows)
-    if (v > 55.3 && y < 4.2) return null;
+    if (-m[2] > 55.3 && m[1] < 4.2) return null;
     return { into: r < 4 ? low : lid, colour: skinAt };
-  });
+  }, (p) => (-p[2] < HEAD.v ? lipside(p[0] - east(0), p[1]) : 1));
   const cutK = headAt(CUT);
   const round = Array.from({ length: 121 }, (_, i) => {
     const a = -Math.PI / 2 + (i / 120) * Math.PI * 2;
     const [c, s] = [Math.cos(a), Math.sin(a)];
     return { b: HEAD.rb * cutK * c, v: HEAD.v + HEAD.rv * cutK * s, nb: -c, nv: -s };
   });
-  rim(round, (b, v) => v > 55.2 || (v < HEAD.v && Math.abs(b) < 3.2));
+  rim(round, (b, v) => v > 55.2 || (v < HEAD.v && lipside(b, CUT) < 0));
 
-  /* the lips, along the edge of the opening */
-  const edge: [number, number][] = [];
-  for (let i = 0; i <= 5; i++) edge.push([gape((MOUTH.corner * i) / 5), (MOUTH.corner * i) / 5]);
-  for (let i = 1; i <= 9; i++) {
-    const a = (i / 9) * (Math.PI / 2);
-    const y = MOUTH.corner + (MOUTH.high - MOUTH.corner) * Math.sin(a) ** 0.9;
-    edge.push([i === 9 ? 0 : gape(y), y - (i > 7 ? 0.04 * (i - 7) : 0)]);
-  }
-  const lipLine = [...edge.map(([b, y]) => [b, y]), ...edge.slice(0, -1).reverse().map(([b, y]) => [-b, y])];
-  const lip = limb(
-    lipLine.map(([b, y]) => [east(b), y, north(face(b, Math.max(0.05, y)) - 0.03), y < MOUTH.corner ? 0.25 : 0.25 + 0.1 * ((y - MOUTH.corner) / (MOUTH.high - MOUTH.corner))] as [number, number, number, number]),
-    64,
-    8,
-  );
-  const lips = sliced(lip, 1, CUT);
-  low.add(lips.below, LIP);
-  for (const side of [-1, 1]) low.add(egg(east(side * gape(CUT)), CUT - 0.01, north(face(gape(CUT), CUT) - 0.03), 0.25, 0.03, 0.25, { across: 12, up: 6 }), FLESH);
-  lips.face.dispose();
-  fine.add(lips.above, LIP);
-  // the inside of the mouth as seen from outside: a dark red dome with the throat at the back, and the upper teeth
-  const dome = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(-1, 1, 1);
-  const inwards = dome.attributes.normal as THREE.BufferAttribute;
-  for (let i = 0; i < inwards.count; i++) inwards.setXYZ(i, -inwards.getX(i), -inwards.getY(i), -inwards.getZ(i));
-  fine.add(dome.applyMatrix4(new THREE.Matrix4().makeScale(3.9, 3.35, 5.4)).translate(east(0), 0.75, north(50.6)), 0x8c2f3b, (_x, y, z, c) => {
-    // darker towards the throat
-    const k = 0.03 + 0.97 * Math.min(1, Math.max(0, (z + 54.2) / 7.4)) ** 1.6 * (0.7 + 0.3 * Math.min(1, (4.2 - y) / 2));
-    return [c[0] * k, c[1] * k, c[2] * k];
-  });
-  fine.add(limb([[east(0), 3.6, north(52.2), 0.42], [east(0), 2.7, north(52.1), 0.3], [east(0), 2.25, north(52.1), 0.27]], 8, 10), 0xa8434e);
-  for (let i = -4; i <= 4; i++) {
-    const b = i * 0.64;
-    const w = Math.abs(i) < 2 ? 0.32 : 0.29;
-    fine.add(egg(east(b), 2.86 - 0.012 * b * b, north(face(b, 3) + 0.4), w, 0.46, 0.22, { across: 8, up: 6 }), 0xfaf5ea);
-  }
-
-  /* the tongue is the carpet in: broad and soft, with its tip over the edge of the lips */
-  const TIP = 45.0;
-  const ROOT = 52.0;
-  const tongueRows: P3[][] = Array.from({ length: 19 }, (_, r) => {
-    const t = r / 18;
-    const v = TIP + (ROOT - TIP) * t;
-    const end = Math.min(1, (1 - t) / 0.16);
-    const half = (1.62 + 0.18 * t) * Math.sqrt(1 - (1 - Math.min(1, t / 0.24)) ** 2) * Math.sqrt(1 - (1 - end) ** 2) + 0.01;
-    return Array.from({ length: 13 }, (_2, k) => {
-      const x = (k - 6) / 6;
-      const y = 0.035 + 0.085 * (1 - x ** 6) * Math.min(1, t * 9) * end - 0.045 * Math.exp(-((x / 0.09) ** 2));
-      return world(half * x, y, v);
-    });
-  });
-  const pink = rgb(0xe0697b);
-  surface(tongueRows, false, world(0, -8, 48), () => ({ into: low, colour: (q) => {
-    const k = 0.84 + 0.05 * Math.sin(q[0] * 9) * Math.sin(q[2] * 8) - (Math.abs(q[0] - east(0)) < 0.12 ? 0.12 : 0);
-    return [pink[0] * k, pink[1] * k, pink[2] * k];
-  } }));
+  buildMouth(low, fine, flesh);
 
   /* what is seen through the round doors while the lid is on: a dark red inside. It comes off with the lid */
   const inside = (_x: number, y: number, _z: number, c: P3): P3 => {
@@ -439,11 +385,15 @@ export function buildSkin(): Skin {
     }
 
   /* ---- arms, hands, legs and feet ---- */
+  /** the arm from the shoulder to the wrist: b, height, v and radius */
+  const ARM: [number, number, number, number][] = [[9.8, 3.5, 61.0, 2.7], [11.5, 3.0, 57.9, 2.2], [12.3, 2.2, 54.2, 1.7], [12.6, 1.6, 51.0, 1.42], [12.45, 1.25, 48.2, 1.2], [12.2, 0.95, 46.0, 0.86]];
+  const armAt = [0, 1, 3].map((k) => through([...ARM].reverse().map((p) => [p[2], p[k]] as const)));
+  const stops: number[] = [];
   for (const s of [-1, 1]) {
     const arm = (list: [number, number, number, number][]) => list.map(([b, y, v, r]) => [...world(s * b, y, v), r] as [number, number, number, number]);
     // the arm is cut off where the trunk begins: the shoulder belongs to the lid
     const tone = (_x: number, y: number, _z: number, c: P3): P3 => shade(c, y);
-    const whole = sliced(limb(arm([[9.8, 3.5, 61.0, 2.7], [11.5, 3.0, 57.9, 2.2], [12.3, 2.2, 54.2, 1.7], [12.6, 1.6, 51.0, 1.42], [12.45, 1.25, 48.2, 1.2], [12.2, 0.95, 46.0, 0.86]]), 24, 16), 2, north(58.3));
+    const whole = sliced(limb(arm(ARM), 24, 16), 2, north(58.3));
     const sleeve = sliced(whole.above, 2, north(55.2));
     low.add(sleeve.above, skin, tone);
     low.add(sleeve.below, suit, tone);
@@ -474,13 +424,27 @@ export function buildSkin(): Skin {
     lid.add(limb(arm([[5.25, 11.2, 97.4 - f, 0.72], [5.25, 11.75, 98.4 - f, 0.82], [5.25, 12.5, 99.7 - f, 0.86], [5.25, 13.05, 100.5 - f, 0.62]]), 9, 10, { flat: 0.8 }), skin);
     for (let i = 0; i < 5; i++) fine.add(egg(...world(s * (4.67 + i * 0.29), 13.35 - i * 0.07, 100.98 - f - i * 0.05), i ? 0.17 : 0.24, i ? 0.2 : 0.27, i ? 0.22 : 0.3, { across: 7, up: 6 }), skin);
 
-    // what stops the student: the arm, the hand and the knee
-    colliders.push(boxCollider(east(s * 12.3), 1.6, north(51.6), 2.9, 3.2, 12.0), boxCollider(east(s * 12.0), 0.9, north(44.1), 2.4, 1.8, 3.4));
+    // what stops the student: an upright sheet along either side of the arm as wide as it is up to their shoulders,
+    // the hand, which is low enough to hop on to, and the knee
+    const sides: [number, number][] = [];
+    const back: [number, number][] = [];
+    for (let v = 46.0; v <= 61.01; v += 0.5) {
+      const [b, y, r] = armAt.map((f) => f(v));
+      const half = Math.sqrt(Math.max(0, r * r - Math.max(0, y - 1.5) ** 2));
+      sides.push([b - half, v]);
+      back.push([b + half, v]);
+    }
+    const round = [...sides.reverse(), [11.6, 45.3], [12.8, 45.3], ...back] as [number, number][];
+    for (let i = 0; i < round.length - 1; i++) {
+      const [a, c] = [round[i], round[i + 1]].map(([b, v]) => world(s * b, 0, v));
+      stops.push(a[0], 0, a[2], c[0], 0, c[2], c[0], 3.2, c[2], a[0], 0, a[2], c[0], 3.2, c[2], a[0], 3.2, a[2]);
+    }
+    colliders.push(boxCollider(east(s * 11.95), 0.42, north(44.3), 2.2, 0.84, 2.6), boxCollider(east(s * 12.2), 0.4, north(42.85), 1.7, 0.8, 0.5));
     colliders.push(cylinderCollider(east(s * 5.6), north(100.4), 2.35, 4));
   }
 
   /* ---- the outline on the ground, a sheet to stop the student outside; open at the three ways in and out ---- */
-  const sheets: number[] = [];
+  const sheets: number[] = [...stops];
   const fence = (b0: number, v0: number, b1: number, v1: number) => {
     const n = Math.max(1, Math.ceil(Math.hypot(b1 - b0, v1 - v0) / 0.35));
     for (let i = 0; i < n; i++) {
@@ -499,9 +463,15 @@ export function buildSkin(): Skin {
     if (v0 > 56 && v1 > 56) continue;
     fence(HEAD.rb * k * Math.cos(a), v0, HEAD.rb * k * Math.cos(c), v1);
   }
+  // …the lips and the lower teeth, and the tongue between them, which the student walks on
+  for (const s of [-1, 1])
+    for (let i = 0; i < TEETH_LINE.length - 1; i++) {
+      const [a, c] = [TEETH_LINE[i], TEETH_LINE[i + 1]].map(([b, v]) => world(s * b, 0, v));
+      sheets.push(a[0], 0, a[2], c[0], 0, c[2], c[0], MOUTH_HIGH, c[2], a[0], 0, a[2], c[0], MOUTH_HIGH, c[2], a[0], MOUTH_HIGH, a[2]);
+    }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(sheets, 3));
-  colliders.push(g);
+  colliders.push(g, tongueCollider());
 
   const lidFrom = low.vertices;
   low.append(lid);

@@ -13,6 +13,8 @@ const WALK_SPEED = 3.2;
 const RUN_SPEED = 5.6;
 const JUMP_SPEED = 6.4;
 const LOOK_HEIGHT = 1.45;
+/** only what pushes up at least this much holds the student: at the top of a jump a wall is no floor to jump from again */
+const FLOOR = 0.35;
 /** how far the view tilts, in radians: down on the student from above, and up at the sky */
 const PITCH_DOWN = 1.4;
 const PITCH_UP = -1.45;
@@ -290,6 +292,7 @@ export class Player {
     box.expandByPoint(seg.end);
     box.min.addScalar(-PLAYER_RADIUS);
     box.max.addScalar(PLAYER_RADIUS);
+    let support = 0;
     this.bvh.shapecast({
       intersectsBounds: (b: THREE.Box3) => b.intersectsBox(box),
       intersectsTriangle: (tri: ExtendedTriangle) => {
@@ -297,6 +300,7 @@ export class Player {
         if (dist < PLAYER_RADIUS) {
           const depth = PLAYER_RADIUS - dist;
           const dir = this.capPoint.sub(this.triPoint).normalize();
+          support = Math.max(support, dir.y);
           seg.start.addScaledVector(dir, depth);
           seg.end.addScaledVector(dir, depth);
         }
@@ -304,7 +308,7 @@ export class Player {
       },
     });
     const delta = this.tmp.set(seg.start.x - p.x, seg.start.y - PLAYER_RADIUS - p.y, seg.start.z - p.z);
-    const onGround = delta.y > Math.abs(h * this.vy * 0.25);
+    const onGround = support > FLOOR && delta.y > Math.abs(h * this.vy * 0.25);
     const offset = Math.max(0, delta.length() - 1e-5);
     if (offset > 0) {
       delta.normalize();
