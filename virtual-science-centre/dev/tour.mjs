@@ -57,6 +57,8 @@ const all = await page.evaluate(() => {
     ...v.hall.minigames.map((m) => ({ id: m.id, hall: '', kind: 'game', night: false })),
   ];
 });
+/** where the student stands beside a game's post, east and south of it, in metres: always on open ground */
+const BESIDE = { 'quick-catch': [-1.2, 0] };
 const mine = all.filter((x) => !only || only.split(',').some((o) => x.id === o || x.hall === o || x.id.startsWith(`${o}-`))).filter((_, i) => i % of === nth - 1);
 const faults = [];
 let worst = { calls: 0, triangles: 0, at: '' };
@@ -101,12 +103,15 @@ for (const x of mine) {
     await page.evaluate(() => window.__vsc.game.leaveStation());
     await run(0.3);
   } else {
-    await page.evaluate((id) => {
+    await page.evaluate(([id, side]) => {
       const v = window.__vsc;
       // the station each game asks for counts as done
       for (const s of v.stations) v.store.data.stamps[s.id] ??= { firstTry: 0 };
-      v.game.returnToMini(id);
-    }, x.id);
+      const m = v.hall.minigames.find((g) => g.id === id);
+      const [dx, dz] = side;
+      v.game.player.teleport(m.position.x + dx, m.position.z + dz, 0);
+      v.game.beginMini(id);
+    }, [x.id, BESIDE[x.id] ?? [1.1, 0.6]]);
     await run(2);
     const page2 = await page.evaluate(() => (window.__vsc.game.mini ? null : document.querySelector('[data-panel=page]')?.getAttribute('aria-label') ?? 'none'));
     if (page2 === 'none') { faults.push(`${x.id}: does not open`); continue; }
