@@ -19,7 +19,7 @@ export interface Look {
 export const DEFAULT_LOOK: Look = { skin: 2, hair: 1, hairColour: 0, headwear: 0, glasses: 0, outfit: 0, topColour: 0, bottomColour: 0 };
 
 export interface AvatarState {
-  /** horizontal speed in m/s: 0 = idle, about 3 = walk, above 4.5 = run */
+  /** horizontal speed in m/s: 0 = standing, up to 2 = walk, about 3 = jog, above 4.5 = run */
   speed: number;
   grounded: boolean;
   /** small hand and head movement while a character speaks */

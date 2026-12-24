@@ -2,13 +2,11 @@
 // The feet are planted where the stance says, the hips come down by the sink, and the knees follow from that.
 import * as THREE from 'three';
 import type { BodyPose } from '../../pose/body';
-import { ARM_OUT, type Rig } from './rig';
+import { ARM_OUT, BALL, type Rig } from './rig';
 
 const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
 const Z = new THREE.Vector3(0, 0, 1);
-/** from the heel's and the ankle's place to the ball of the foot, which stays down as the heel rises */
-const BALL = 0.125;
 const TOES = 0.62;
 
 const q = () => new THREE.Quaternion();
@@ -76,6 +74,7 @@ export function holdPose(rig: Rig, p: BodyPose, mix: number): void {
     turn(fore, a.invert().multiply(e));
     // hands lie flat in line with the arm, bent back when they push up at the sky
     turn(hand, about(T.a, X, -0.9 * Math.max(0, f[1] - 0.8) * 5 * Math.max(0, u[1])));
+    turn(side === 0 ? bone.fingL : bone.fingR, T.a.identity());
   }
 
   /* ---- legs: hip and ankle are fixed, so the knee is where the two lengths meet, pointing out over the toes ---- */
@@ -105,6 +104,8 @@ export function holdPose(rig: Rig, p: BodyPose, mix: number): void {
     const qs = along(T.shin, V.low, hinge);
     const qf = about(T.foot, Y, s * out).multiply(about(T.b, X, pitch));
     turn(foot, T.inv.copy(qs).invert().multiply(qf));
+    // the toes stay flat on the ground as the heel comes up
+    turn(side === 0 ? bone.toeL : bone.toeR, about(T.a, X, -pitch));
     turn(shin, T.inv.copy(ql).invert().multiply(qs));
     turn(leg, T.inv.copy(hips).invert().multiply(ql));
   }

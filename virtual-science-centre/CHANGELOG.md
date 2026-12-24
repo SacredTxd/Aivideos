@@ -15,6 +15,9 @@
 - A wall's top edge touched in a jump no longer counts as ground to jump from again, in every hall.
 - The number of a place on a plan moves aside for the mark that shows where the reader is, and the names under the plan in the square are all of one size.
 - No more words that are cut off, pressed together or run into each other on boards, signs and screens, starting with the pond's food chain. `dev/board-text-check.mjs` looks at every painted text in the museum and lists the faults.
+- Characters move like people (`src/player/avatar/gait.ts`, `animate.ts`): in a walk the foot lands on the heel, stays where it is on the ground, rolls and leaves by the ball, while the hips and shoulders turn against each other and the arms swing loosely. A jog and a run have a push-off, a flight and a proper knee lift. They lean into a start, a stop and a bend, step round when they turn on the spot, bend their knees for a landing, follow a slope with their feet, and shift their weight when they stand. Shoes bend at the ball, hands have fingers, and coats and skirts follow the legs.
+- The student sets off at a walk, which becomes an easy jog on a longer way; Shift is a run. Speed and direction change with a little momentum. A walk to a spot that was tapped goes round a thing that stands in the way.
+- The generator's view shows its whole meter and the lamp's name, and from the dock the herb garden is drawn with fewer leaves.
 
 ## Version 3 (3.0.0, 24 December 2026)
 

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { smooth } from '../../core/math';
 import type { ColourAt, MeshBuilder, Ring, W, WeightsAt } from './builder';
 import type { Spec } from './options';
-import { B, type Build } from './rig';
+import { B, BALL, KNUCKLES, type Build } from './rig';
 
 const CLOTH = 0.86;
 const SKIN = 0.6;
@@ -131,12 +131,12 @@ export function buildBody(mb: MeshBuilder, spec: Spec, build: Build): void {
     }
     return [[B.chest, 1]];
   };
-  /** cloth that hangs below the hips follows the legs part of the way */
+  /** cloth that hangs below the hips follows the legs, from just under the joint, so a knee does not come through it */
   const hangW = (y: number, most: number): WeightsAt => {
-    const f = smooth(0.87, 0.55, y) * most;
+    const f = smooth(0.875, 0.74, y) * most;
     if (f <= 0) return [[B.hips, 1]];
     return (_a, p) => {
-      const left = Math.min(1, Math.max(0, 0.5 + p.x / 0.09));
+      const left = smooth(-0.07, 0.07, p.x);
       return [[B.hips, 1 - f], [B.legL, f * left], [B.legR, f * (1 - left)]];
     };
   };
@@ -181,7 +181,7 @@ export function buildBody(mb: MeshBuilder, spec: Spec, build: Build): void {
     if (y > 1.33) grow *= 0.6;
     return { t, grow };
   };
-  const topW = (y: number) => (y < 0.87 ? hangW(y, 0.82) : torsoW(y));
+  const topW = (y: number) => (y < 0.87 ? hangW(y, 0.94) : torsoW(y));
   const topYs = stations(TORSO, hemFrom, 1.365, wear.coat ? [0.72, 0.915] : []);
   if (!wear.coat) {
     mb.loft(topYs.map((y, i) => {
@@ -288,11 +288,13 @@ export function buildBody(mb: MeshBuilder, spec: Spec, build: Build): void {
     rings.unshift(cap(0.034, 0.5), cap(0.02, 0.84));
     mb.loft(rings, { seg: 12, capStart: shoulder.clone().addScaledVector(d, -0.041 * thick).addScaledVector(out, -0.016) });
 
-    // hand: a relaxed mitt with a thumb
+    // hand: a palm with a thumb, and the fingers together as one piece that curls
     const wrist = side === 0 ? at.handL : at.handR;
     const lean = Math.asin(d.x);
     const HAND: W = [[hand, 1]];
-    mb.ellipsoid(wrist.clone().addScaledVector(d, 0.068 * k), [0.0135 * thick, 0.078 * k, 0.036 * thick], skin, HAND, { seg: 10, rings: 6, rot: new THREE.Euler(0, 0, lean), rough: SKIN });
+    const FINGERS: W = [[side === 0 ? B.fingL : B.fingR, 1]];
+    mb.ellipsoid(wrist.clone().addScaledVector(d, 0.044 * k), [0.0145 * thick, 0.053 * k, 0.036 * thick], skin, HAND, { seg: 10, rings: 6, rot: new THREE.Euler(0, 0, lean), rough: SKIN });
+    mb.ellipsoid(wrist.clone().addScaledVector(d, (KNUCKLES + 0.024) * k), [0.0125 * thick, 0.043 * k, 0.032 * thick], skin, FINGERS, { seg: 10, rings: 6, rot: new THREE.Euler(0, 0, lean), rough: SKIN });
     mb.ellipsoid(wrist.clone().addScaledVector(d, 0.05 * k).add(new THREE.Vector3(0, 0, 0.034 * thick)), [0.0105 * thick, 0.032 * k, 0.0115 * thick], skin, HAND, { seg: 8, rings: 5, rot: new THREE.Euler(-0.5, 0, lean), rough: SKIN });
   }
 
@@ -335,8 +337,11 @@ export function buildBody(mb: MeshBuilder, spec: Spec, build: Build): void {
 
     // shoe: flat underneath, with a darker sole
     const ankleY = build.ankle;
-    const SHOE: [number, number, number, number][] = [[-0.06, 0.036, 0.03, 0.034], [-0.022, 0.05, 0.039, 0.05], [0.03, 0.043, 0.043, 0.043], [0.082, 0.034, 0.046, 0.034], [0.128, 0.027, 0.043, 0.027], [0.162, 0.022, 0.031, 0.02]];
+    const SHOE: [number, number, number, number][] = [[-0.06, 0.036, 0.03, 0.034], [-0.022, 0.05, 0.039, 0.05], [0.03, 0.043, 0.043, 0.043], [0.076, 0.035, 0.046, 0.035], [0.105, 0.03, 0.0455, 0.03], [0.133, 0.026, 0.042, 0.026], [0.162, 0.022, 0.031, 0.02]];
     const FOOT: W = [[foot, 1]];
+    // the front of the shoe bends at the ball of the foot
+    const TOES: W = [[side === 0 ? B.toeL : B.toeR, 1]];
+    const BEND: W = [[foot, 0.5], [side === 0 ? B.toeL : B.toeR, 0.5]];
     const s = k * (build.adult ? 1.02 : 1);
     mb.loft(
       SHOE.map(([z, cy, rx, ry]) => ({
@@ -344,7 +349,7 @@ export function buildBody(mb: MeshBuilder, spec: Spec, build: Build): void {
         u: new THREE.Vector3(rx * s, 0, 0),
         v: new THREE.Vector3(0, ry * s, 0),
         colour: (a: number) => (Math.sin(a) < -0.45 ? sole : shoe),
-        w: FOOT,
+        w: z < BALL - 0.01 ? FOOT : z < BALL + 0.01 ? BEND : TOES,
         rough: 0.7,
         n: 2.6,
         warp: (p: THREE.Vector3) => void (p.y = Math.max(p.y, 0.004)),
@@ -358,7 +363,7 @@ export function buildBody(mb: MeshBuilder, spec: Spec, build: Build): void {
     const rows: [number, number, number][] = [[0.91, 0.136, 0.096], [0.872, 0.15, 0.108], [0.82, 0.168, 0.13], [0.7, 0.19, 0.154], [0.57, 0.206, 0.17], [0.475, 0.216, 0.18]];
     mb.loft(
       rows.map(([y, rx, rz], i) => ({
-        ...ring(y, rx * (build.adult ? 1.04 : 1), rz * thick, -0.002, (a: number) => bottom.clone().multiplyScalar(0.9 + 0.1 * Math.cos(a * 14)), hangW(y, 0.84), { n: 2.1 }),
+        ...ring(y, rx * (build.adult ? 1.04 : 1), rz * thick, -0.002, (a: number) => bottom.clone().multiplyScalar(0.9 + 0.1 * Math.cos(a * 14)), hangW(y, 0.93), { n: 2.1 }),
         warp: (p: THREE.Vector3, a: number) => {
           const f = 1 + Math.cos(a * 14) * 0.012 * i;
           p.x *= f;
@@ -397,7 +402,7 @@ export function buildBody(mb: MeshBuilder, spec: Spec, build: Build): void {
         u: new THREE.Vector3(0, 0, 0.005),
         v: new THREE.Vector3(half * (build.adult ? 1.04 : 1), 0, 0),
         colour: (a: number) => canvas.clone().multiplyScalar(0.93 + 0.07 * Math.cos(a * 2)),
-        w: y < 0.87 ? hangW(y, 0.5) : torsoW(y),
+        w: y < 0.87 ? hangW(y, 0.92) : torsoW(y),
         rough: 0.9,
         n: 3,
         warp: (p: THREE.Vector3, a: number) => void (p.z = lie(y, Math.abs(p.x)) + (Math.cos(a) > 0.01 ? 0.011 : 0.002)),

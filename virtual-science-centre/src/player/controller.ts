@@ -9,8 +9,17 @@ import type { CameraLimit, CameraShot, SwimWater } from '../core/types';
 export const PLAYER_RADIUS = 0.3;
 export const PLAYER_HEIGHT = 1.7;
 const GRAVITY = -24;
+/** Setting off, the student walks; on a longer way the walk becomes an easy jog, and Shift is a run. All in m/s. */
+const STROLL_SPEED = 1.9;
 const WALK_SPEED = 3.2;
 const RUN_SPEED = 5.6;
+/** seconds of walking after which the pace begins to pick up, and has picked up */
+const PICK_UP = [0.6, 1.5] as const;
+/** how fast the way and the speed can change, in m/s²: setting off or turning, gathering speed for a run, stopping, and off the ground */
+const PUSH = { go: 17, gain: 9, stop: 13, air: 8 };
+/** how fast the body comes round to the way it goes: the quickness of a spring that does not overshoot, and its limit in radians a second */
+const COME_ROUND = 13;
+const COME_ROUND_MAX = 11;
 const JUMP_SPEED = 6.4;
 const LOOK_HEIGHT = 1.45;
 /** only what pushes up at least this much holds the student: at the top of a jump a wall is no floor to jump from again */
@@ -39,7 +48,7 @@ export class Player {
   readonly position = new THREE.Vector3();
   /** which way the body faces, radians about y (0 = +z) */
   facing = 0;
-  /** horizontal speed in m/s, for the walk animation */
+  /** how fast the student really gets along the ground, in m/s, for the walk animation: nothing when a wall stops them */
   speed = 0;
   grounded = true;
   /** true while a panel, dialogue or station owns the player */
@@ -69,6 +78,12 @@ export class Player {
   look: LookSettings = { sensitivity: 1, invert: false, reducedMotion: false };
 
   private vy = 0;
+  /** where the student is heading and how fast, over the ground: it takes a moment to change */
+  private readonly velocity = { x: 0, z: 0 };
+  /** how fast the body turns, in radians a second */
+  private turnV = 0;
+  /** seconds since the student set off */
+  private going = 0;
   private readonly swimV = new THREE.Vector3();
   /** the camera eases between its land and its swimming rules: 0 on land, 1 in the water */
   private swimCam = 0;
@@ -77,6 +92,9 @@ export class Player {
   private wantJump = false;
   private goal: THREE.Vector3 | null = null;
   private stuck = 0;
+  /** the corners of a way round something that stands before the goal, and how often one was looked for */
+  private readonly round: THREE.Vector3[] = [];
+  private rounds = 0;
   private boom = 5.4;
   private shot: CameraShot | null = null;
   private shotOn = false;
@@ -112,7 +130,7 @@ export class Player {
     this.camYaw = yaw + Math.PI;
     this.vy = 0;
     this.goal = null;
-    this.speed = 0;
+    this.halt();
     // a teleport takes the student out of the water
     this.swim = null;
     this.swimV.set(0, 0, 0);
@@ -120,10 +138,51 @@ export class Player {
     this.wasWater = null;
   }
 
-  /** Walk in a straight line to a point on the ground (click or tap to move). */
+  /** Come to a stop at once. */
+  private halt(): void {
+    this.speed = 0;
+    this.velocity.x = 0;
+    this.velocity.z = 0;
+    this.turnV = 0;
+    this.going = 0;
+  }
+
+  /** Walk to a point on the ground (click or tap to move): straight there, and round a thing that stands in the way. */
   walkTo(point: THREE.Vector3 | null): void {
     this.goal = point ? point.clone() : null;
     this.stuck = 0;
+    this.round.length = 0;
+    this.rounds = 0;
+  }
+
+  /** Is there room to walk along a straight line? Looked at along both shoulders, at the height of the shins and of the chest. */
+  private roomTo(from: THREE.Vector3, x: number, z: number, length: number): boolean {
+    for (const side of [-0.24, 0.24])
+      for (const up of [0.4, 1.1]) {
+        this.ray.origin.set(from.x - z * side, from.y + up, from.z + x * side);
+        this.ray.direction.set(x, 0, z);
+        if (this.bvh.raycastFirst(this.ray, THREE.DoubleSide, 0, length)) return false;
+      }
+    return true;
+  }
+
+  /** Something stands before the goal: a few steps to the side and past it, on the side where that is shorter. */
+  private wayRound(goal: THREE.Vector3): void {
+    this.rounds++;
+    const p = this.position;
+    const d = Math.hypot(goal.x - p.x, goal.z - p.z);
+    const x = (goal.x - p.x) / d;
+    const z = (goal.z - p.z) / d;
+    // from a hand's breadth back, so that the thing touched now is not taken for one at the side
+    const back = this.tmp.set(p.x - x * 0.12, p.y, p.z - z * 0.12);
+    for (const off of [0.6, 1.1, 1.7, 2.4])
+      for (const side of [1, -1]) {
+        const corner = new THREE.Vector3(back.x - z * side * off, p.y, back.z + x * side * off);
+        const past = Math.min(d, 4.5);
+        if (!this.roomTo(back, -z * side, x * side, off + 0.3) || !this.roomTo(corner, x, z, past)) continue;
+        this.round.push(corner, new THREE.Vector3(corner.x + x * past, p.y, corner.z + z * past));
+        return;
+      }
   }
 
   jump(): void {
@@ -170,32 +229,45 @@ export class Player {
     let mz = 0;
     let target = 0;
     const mag = Math.min(1, Math.hypot(input.moveX, input.moveY));
+    const vel = this.velocity;
+    const pace = input.run ? RUN_SPEED : STROLL_SPEED + (WALK_SPEED - STROLL_SPEED) * smooth(PICK_UP[0], PICK_UP[1], this.going);
     if (!this.frozen && mag > 0.12) {
       const fx = -Math.sin(this.camYaw);
       const fz = -Math.cos(this.camYaw);
       mx = fx * input.moveY - fz * input.moveX;
       mz = fz * input.moveY + fx * input.moveX;
-      target = (input.run ? RUN_SPEED : WALK_SPEED) * mag;
+      target = pace * mag;
       this.goal = null;
     } else if (!this.frozen && this.goal) {
-      const dx = this.goal.x - this.position.x;
-      const dz = this.goal.z - this.position.z;
+      if (this.stuck > 0.15 && !this.round.length && this.rounds < 3) this.wayRound(this.goal);
+      const to = this.round[0] ?? this.goal;
+      const dx = to.x - this.position.x;
+      const dz = to.z - this.position.z;
       const d = Math.hypot(dx, dz);
-      if (d < 0.18 || this.stuck > 0.6) this.goal = null;
-      else {
+      // (a corner on the way is passed without stopping, and as soon as the goal is nearer than the corner it is left out)
+      if (to !== this.goal && (d < 0.35 || Math.hypot(this.goal.x - this.position.x, this.goal.z - this.position.z) < d)) this.round.shift();
+      else if ((d < 0.18 && to === this.goal) || this.stuck > 0.6) this.goal = null;
+      if (this.goal && d > 1e-4) {
         mx = dx / d;
         mz = dz / d;
-        target = Math.min(input.run ? RUN_SPEED : WALK_SPEED, d * 4 + 0.6);
+        target = to === this.goal ? Math.min(pace, d * 4 + 0.6) : pace;
       }
     }
     const len = Math.hypot(mx, mz);
     if (len > 1e-4) {
       mx /= len;
       mz /= len;
-      this.facing = lerpAngle(this.facing, Math.atan2(mx, mz), damp(12, dt));
     }
-    this.speed += (target - this.speed) * damp(target > this.speed ? 10 : 14, dt);
-    if (this.speed < 0.02) this.speed = 0;
+    this.going = target > 0 ? this.going + dt : 0;
+    // a person takes a step or two to get going, to stop and to go back the other way
+    const was = Math.hypot(vel.x, vel.z);
+    const push = !this.grounded ? PUSH.air : target === 0 ? PUSH.stop : target > was && was > STROLL_SPEED * 0.9 ? PUSH.gain : PUSH.go;
+    const ax = mx * target - vel.x;
+    const az = mz * target - vel.z;
+    const share = Math.min(1, (push * dt) / Math.max(1e-6, Math.hypot(ax, az)));
+    vel.x += ax * share;
+    vel.z += az * share;
+    this.comeRound(dt, len > 1e-4 ? Math.atan2(mx, mz) : null);
 
     // --- move and collide in short steps
     if (this.wantJump && this.grounded && !this.frozen) {
@@ -207,7 +279,7 @@ export class Player {
     const before = this.tmp2.copy(this.position);
     if (this.kinematic) {
       this.vy = 0;
-      this.speed = 0;
+      this.halt();
       this.grounded = true;
       // carried through the water (down a ladder, say): upright and still
       if (this.swim) {
@@ -221,21 +293,38 @@ export class Player {
     const steps = 3;
     const h = dt / steps;
     const g = GRAVITY * this.gravityScale;
-    const v = this.speed * this.speedScale;
+    const v = Math.hypot(vel.x, vel.z) * this.speedScale;
     for (let i = 0; i < steps; i++) {
       this.vy = this.grounded && this.vy <= 0 ? g * h : this.vy + g * h;
-      this.position.x += mx * v * h;
-      this.position.z += mz * v * h;
+      this.position.x += vel.x * this.speedScale * h;
+      this.position.z += vel.z * this.speedScale * h;
       this.position.y += this.vy * h;
       this.collide(h);
     }
-    if (len > 1e-4 && this.goal) {
-      const moved = Math.hypot(this.position.x - before.x, this.position.z - before.z);
-      this.stuck = moved < v * dt * 0.3 ? this.stuck + dt : 0;
-    }
+    const moved = Math.hypot(this.position.x - before.x, this.position.z - before.z);
+    if (len > 1e-4 && this.goal) this.stuck = moved < v * dt * 0.3 ? this.stuck + dt : 0;
+    // against a wall the feet stop too; a step or a slope that takes a little off does not show
+    const real = dt > 1e-5 ? moved / dt : 0;
+    const shown = real < v * 0.6 ? real : v;
+    this.speed += (shown - this.speed) * damp(shown < this.speed ? 14 : 30, dt);
+    if (this.speed < 0.03) this.speed = 0;
     if (this.position.y < -60) this.teleport(0, 0, this.facing, 2);
 
     this.updateCamera(dt);
+  }
+
+  /** Turn the body to the way it goes, easing in and out of the turn; null: let a turn that is under way run out. */
+  private comeRound(dt: number, to: number | null): void {
+    const n = Math.max(1, Math.ceil(dt * 90));
+    const h = dt / n;
+    for (let i = 0; i < n; i++) {
+      if (to === null) this.turnV *= Math.exp(-14 * h);
+      else {
+        const off = lerpAngle(0, to - this.facing, 1);
+        this.turnV = clamp(this.turnV + (off * COME_ROUND * COME_ROUND - 2 * COME_ROUND * this.turnV) * h, -COME_ROUND_MAX, COME_ROUND_MAX);
+      }
+      this.facing += this.turnV * h;
+    }
   }
 
   /** Swimming: movement in three dimensions with neutral buoyancy and drag, inside the water's own limits. */
@@ -277,6 +366,9 @@ export class Player {
     if (v.length() > water.fast) v.setLength(water.fast);
     const flat = Math.hypot(v.x, v.z);
     this.speed = flat;
+    // on the way out of the water the student keeps their way
+    this.velocity.x = v.x;
+    this.velocity.z = v.z;
     if (flat > 0.25) this.facing = lerpAngle(this.facing, Math.atan2(v.x, v.z), damp(5, dt));
     // lying forward when under way, upright when still; nose down to dive, more upright to rise
     const tilt = clamp(1.35 * smooth(0.1, water.speed * 0.8, flat) - 0.9 * Math.atan2(v.y, Math.max(flat, 0.6)), -0.15, 1.9);

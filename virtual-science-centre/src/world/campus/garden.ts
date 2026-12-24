@@ -324,10 +324,24 @@ export function buildGarden(ctx: Ctx): WorldPart {
   };
   fly(0, false);
 
+  // from over the hedge, some way off, half of the leaves make the same green, and nobody can see a butterfly
+  let density = 1;
+  let afar = false;
+  const thin = (): void => {
+    for (const l of [plantLeaves, climberLeaves]) l.setDensity(density * (afar ? 0.5 : 1));
+    wings.visible = !afar;
+  };
+
   return {
     object,
     colliders: parts.colliders,
-    update(_dt, t) {
+    update(_dt, t, view) {
+      const p = view.player;
+      const away = Math.hypot(Math.max(G.minX - p.x, 0, p.x - G.maxX), Math.max(G.minZ - p.z, 0, p.z - G.maxZ));
+      if (away > (afar ? 19 : 22) !== afar) {
+        afar = !afar;
+        thin();
+      }
       // with reduced motion the butterflies settle and stay put
       if (ctx.reducedMotion) {
         if (!still) fly(3, false);
@@ -338,8 +352,8 @@ export function buildGarden(ctx: Ctx): WorldPart {
       fly(t, true);
     },
     setQuality(q: Quality) {
-      plantLeaves.setDensity(q.density);
-      climberLeaves.setDensity(q.density);
+      density = q.density;
+      thin();
     },
   };
 }

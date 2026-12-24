@@ -251,7 +251,7 @@ export function build(kit: ExhibitKit): Exhibit<GeneratorRig> {
       needle.rotation.z = -Math.max(-1, Math.min(1, value)) * (Math.PI / 4);
     },
     drawTrace,
-    tags: { lamp: tag(1.08, 2.0, 0), coil: tag(0, AXLE_Y + 0.52, 0), meter: tag(-1.14, 2.26, 0) },
+    tags: { lamp: tag(1.08, 1.28, 0), coil: tag(0, AXLE_Y + 0.52, 0), meter: tag(-1.14, 0.98, 0) },
     setHighlight(on) {
       handleMat.emissive.setHex(on ? 0x5a3c00 : 0x000000);
     },
@@ -260,7 +260,7 @@ export function build(kit: ExhibitKit): Exhibit<GeneratorRig> {
   return {
     object,
     rig,
-    shot: { position: [1.5, 2.35, 4.7], target: [-0.05, 0.82, 0], fov: 40 },
+    shot: { position: [1.65, 2.6, 5.5], target: [-0.05, 1.12, 0], fov: 40 },
     dispose() {
       haloMap.dispose();
       screenMap.dispose();

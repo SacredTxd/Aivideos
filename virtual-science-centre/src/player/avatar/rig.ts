@@ -2,7 +2,7 @@
 // Bind pose: standing, facing +z, arms hanging a little out from the body. All bones start unrotated.
 import * as THREE from 'three';
 
-export const BONES = ['hips', 'spine', 'chest', 'neck', 'head', 'eyes', 'tail', 'clavL', 'armL', 'foreL', 'handL', 'clavR', 'armR', 'foreR', 'handR', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR'] as const;
+export const BONES = ['hips', 'spine', 'chest', 'neck', 'head', 'eyes', 'tail', 'clavL', 'armL', 'foreL', 'handL', 'clavR', 'armR', 'foreR', 'handR', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR', 'fingL', 'fingR', 'toeL', 'toeR'] as const;
 export type BoneName = (typeof BONES)[number];
 export const B = Object.fromEntries(BONES.map((n, i) => [n, i])) as Record<BoneName, number>;
 
@@ -11,10 +11,15 @@ const PARENT: Record<BoneName, BoneName | null> = {
   clavL: 'chest', armL: 'clavL', foreL: 'armL', handL: 'foreL',
   clavR: 'chest', armR: 'clavR', foreR: 'armR', handR: 'foreR',
   legL: 'hips', shinL: 'legL', footL: 'shinL', legR: 'hips', shinR: 'legR', footR: 'shinR',
+  fingL: 'handL', fingR: 'handR', toeL: 'footL', toeR: 'footR',
 };
 
 /** how far the arms hang out from straight down in the bind pose, in radians */
 export const ARM_OUT = 0.21;
+/** from under the ankle forward to the ball of the foot, where the toes bend: the sole turns about it as the heel rises */
+export const BALL = 0.105;
+/** from the wrist to the knuckles */
+export const KNUCKLES = 0.08;
 
 export interface Build {
   adult: boolean;
@@ -76,6 +81,10 @@ export function makeBuild(adult: boolean): Build {
     legR: v(-hipHalf, 0.835),
     shinR: v(-hipHalf, 0.455),
     footR: v(-hipHalf, 0.085),
+    fingL: arm(0, upperArm + foreArm + KNUCKLES * k),
+    fingR: arm(1, upperArm + foreArm + KNUCKLES * k),
+    toeL: v(hipHalf, 0.014, BALL * k),
+    toeR: v(-hipHalf, 0.014, BALL * k),
   };
   return { adult, k, wide, thick, headK, at, armDir, upperArm, foreArm, thigh: 0.38 * k, shin: 0.37 * k, ankle: 0.085 * k, hipHeight: 0.835 * k, hipHalf };
 }

@@ -1,8 +1,9 @@
 // The character: one rigged, procedurally built and animated body shared by the student's avatar and the
 // centre's own characters. A look (avatarTypes.ts) picks skin, hair, headwear, glasses, outfit and colours.
 import * as THREE from 'three';
+import { lerpAngle } from '../core/math';
 import { glowTex } from '../core/textures';
-import { Animator } from './avatar/animate';
+import { Animator, type Motion } from './avatar/animate';
 import { buildBody } from './avatar/body';
 import { MeshBuilder } from './avatar/builder';
 import { buildHair } from './avatar/hair';
@@ -73,6 +74,10 @@ export function createAvatar(look: NpcLook): Avatar {
   object.add(blob);
   let groundY = 0;
   let known = false;
+  /** where the character was a moment ago, to see how fast it turns and climbs */
+  let lastY = 0;
+  let lastYaw = 0;
+  const motion: Motion = { turn: 0, climb: 0 };
 
   function setLook(l: Look): void {
     const spec = resolve({ ...l, adult, extras });
@@ -104,7 +109,17 @@ export function createAvatar(look: NpcLook): Avatar {
     height,
     setLook,
     update(dt: number, state: AvatarState) {
-      animator.update(Math.min(dt, 0.1), state);
+      const yaw = object.rotation.y;
+      const by = lerpAngle(0, yaw - lastYaw, 1);
+      const rise = object.position.y - lastY;
+      // put down somewhere else, or facing another way: that is no movement of its own
+      const moved = known && dt > 0 && Math.abs(by) < 0.7 && Math.abs(rise) < 1;
+      motion.turn = moved ? by / dt : 0;
+      motion.climb = moved ? rise / dt : 0;
+      lastYaw = yaw;
+      lastY = object.position.y;
+      animator.update(Math.min(dt, 0.1), state, motion);
+      if (mesh) mesh.rotation.z = animator.bank;
       // keep the contact shadow on the ground while the character is in the air
       if (state.grounded || !known) {
         groundY = object.position.y;

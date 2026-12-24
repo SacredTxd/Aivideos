@@ -92,6 +92,7 @@ function slide(speed: number): { speed: number; maxSlide: number; meanSlide: num
   a.object.position.set(0, 0, 30);
   const mesh = a.object.getObjectByName('avatar-body') as THREE.SkinnedMesh;
   const feet = ['footL', 'footR'].map((n) => mesh.skeleton.getBoneByName(n)!);
+  const toes = ['toeL', 'toeR'].map((n) => mesh.skeleton.getBoneByName(n)!);
   const s: AvatarState = { speed, grounded: true };
   const dt = 1 / 240;
   for (let t = 0; t < 2; t += dt) a.update(dt, s);
@@ -108,7 +109,7 @@ function slide(speed: number): { speed: number; maxSlide: number; meanSlide: num
     a.object.updateMatrixWorld(true);
     feet.forEach((f, i) => {
       f.localToWorld(heel.set(0, -0.085, -0.05));
-      f.localToWorld(ball.set(0, -0.085, 0.125));
+      toes[i].localToWorld(ball.set(0, -0.014, 0));
       const low = heel.y < ball.y ? heel : ball;
       const part = low === heel ? 'heel' : 'ball';
       lowest = Math.min(lowest, low.y);
