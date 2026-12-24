@@ -63,9 +63,13 @@ test('across the grass, over the bank and the low fence, and by the three short 
   await place(page, -52, -35.5, 0);
   await reach(-52, -20);
   expect(await hallNow(page)).toBe('ocean');
-  // the outer edge holds: the green's east side, and the top of the bank
+  // from the green on to the Dome theatre's ground, which lies beside it
   await place(page, 108, 38, Math.PI / 2);
-  expect((await go(page, 118, 38, true)).left).toBeGreaterThan(4);
+  await reach(118, 38);
+  expect(await hallNow(page)).toBe('dome');
+  // the outer edge holds: the flying field's east side, and the top of the bank
+  await place(page, 160, -20, Math.PI / 2);
+  expect((await go(page, 180, -20, true)).left).toBeGreaterThan(4);
   await place(page, -20, 94, 0);
   expect((await go(page, -20, 112, true)).left).toBeGreaterThan(5);
   expect(errors).toEqual([]);

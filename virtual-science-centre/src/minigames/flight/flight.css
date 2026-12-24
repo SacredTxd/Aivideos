@@ -133,7 +133,7 @@
   .fl-gauge-mark::before { left: -0.75rem; width: 1.2rem; }
   .is-balloon .fl-gauge-scale { margin-left: 1.6rem; }
   .is-balloon .fl-gauge { padding-inline: 0.45rem; }
-  .is-heat .fl-gauge-mark { width: 2.3rem; padding-left: 0.6rem; font-size: 0.66rem; }
+  .is-heat .fl-gauge-mark { width: 3.1rem; padding-left: 0.85rem; font-size: 0.66rem; }
   .fl-wind { left: 0.85rem; }
   .fl-wind-title { left: 0.95rem; }
   .fl-layer { width: 2.6rem; }
@@ -142,7 +142,7 @@
   .fl-where { left: auto; right: calc(0.5rem + var(--safe-r)); top: var(--fl-under); }
   /* the balloon hangs between its two scales */
   .is-balloon .fl-gauge { width: 5.9rem; }
-  .is-balloon .fl-gauge.is-heat { left: auto; right: calc(0.5rem + var(--safe-r)); width: 5.4rem; }
+  .is-balloon .fl-gauge.is-heat { left: auto; right: calc(0.5rem + var(--safe-r)); width: 6.2rem; }
   .fl[data-stage='flight'].is-balloon .fl-where { top: calc(var(--fl-under) + min(15rem, 26vh) + 0.4rem); left: 0.5rem; right: auto; padding: 0.15rem 0.7rem 0.25rem 0.4rem; font-size: 0.9rem; }
   .is-balloon .fl-where i { width: 1.3rem; height: 1.3rem; }
   .is-balloon .fl-where b { font-size: 0.95rem; }
@@ -197,7 +197,7 @@
   .fl-gauge-mark::before { left: -0.75rem; width: 1.2rem; }
   .is-balloon .fl-gauge-scale { margin-left: 1.6rem; }
   .is-balloon .fl-gauge { padding-inline: 0.45rem; }
-  .is-heat .fl-gauge-mark { width: 2.3rem; padding-left: 0.6rem; font-size: 0.66rem; }
+  .is-heat .fl-gauge-mark { width: 3.1rem; padding-left: 0.85rem; font-size: 0.66rem; }
   .fl-wind { left: 0.85rem; }
   .fl-wind-title { left: 0.95rem; }
   .fl-layer { width: 2.6rem; }

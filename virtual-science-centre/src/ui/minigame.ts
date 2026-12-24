@@ -364,7 +364,30 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       }
     // on a narrow screen two crates near the pivot bring their tags together: each then moves aside just enough to stay clear
     if (tagEls.size) spread([...tagEls.values()].filter((t) => t.on), root.clientWidth);
+    if (tagEls.size) clear([...tagEls.values()].filter((t) => t.on));
     for (const t of tagEls.values()) if (t.on) t.el.style.transform = `translate(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px) translate(-50%, -100%)`;
+  }
+
+  /** What stands in front of the picture while a game with its own panel is played: measured now and then, for it seldom moves. */
+  let cards: DOMRect[] = [];
+  let measured = -1;
+  function clear(list: { x: number; y: number; w: number; h: number; el: HTMLElement }[]): void {
+    const own = root.querySelector('.mg-own');
+    if (!own?.firstElementChild) return;
+    if (performance.now() - measured > 300) {
+      measured = performance.now();
+      cards = [...own.firstElementChild.children, ...root.querySelectorAll('.mg-task, .mg-bar, .mg-quit, .mg-flash')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+    }
+    const under = (t: { x: number; y: number; w: number; h: number }): DOMRect | undefined => cards.find((r) => t.x + t.w / 2 > r.left - 3 && t.x - t.w / 2 < r.right + 3 && t.y > r.top - 3 && t.y - t.h < r.bottom + 3);
+    for (const t of list) {
+      const r = under(t);
+      if (!r) continue;
+      // a tag that slips under a card moves aside if it is a short way, else it is left out until it is clear again
+      const ways: [number, number][] = [[r.left - 4 - (t.x + t.w / 2), 0], [r.right + 4 - (t.x - t.w / 2), 0], [0, r.top - 4 - t.y], [0, r.bottom + 4 - (t.y - t.h)]];
+      const free = ways.filter(([x, y]) => Math.abs(x + y) < 56 && t.x + x - t.w / 2 > 0 && t.x + x + t.w / 2 < innerWidth && !under({ ...t, x: t.x + x, y: t.y + y })).sort((a, c) => Math.abs(a[0] + a[1]) - Math.abs(c[0] + c[1]))[0];
+      if (free) [t.x, t.y] = [t.x + free[0], t.y + free[1]];
+      else t.el.hidden = true;
+    }
   }
 
   /* ---------------- result card ---------------- */

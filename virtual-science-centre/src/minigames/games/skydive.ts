@@ -594,8 +594,8 @@ export const create: MiniFactory = (ctx) => {
       name('weight', cx - 12, cy + WEIGHT * per - 6, 'right');
       name(newtons(WEIGHT), cx - 12, cy + WEIGHT * per + 9, 'right');
     } else name(`weight ${newtons(WEIGHT)}`, cx - 14, cy + WEIGHT * per + 2, 'right');
-    if (m.r > 12) name('air resistance', cx + 14, cy - m.r * per + 4, 'left');
-    if (m.r > 12) name(newtons(m.r), cx + 14, cy - m.r * per + 19, 'left');
+    if (m.r > 12) name('air resistance', cx + 14, Math.min(cy - 40, cy - m.r * per + 4), 'left');
+    if (m.r > 12) name(newtons(m.r), cx + 14, Math.min(cy - 25, cy - m.r * per + 19), 'left');
   }
 
   /** The diver stands in the middle of what the graph and the gauge leave free: with an open parachute lower down, and smaller. */

@@ -253,7 +253,7 @@ export interface Back<M extends { t: number }> {
 export function lookBack<M extends { t: number }>(b: Back<M>): { el: HTMLElement; draw(): void; dispose(): void } {
   const first = b.samples[0].t;
   const last = b.samples[b.samples.length - 1].t;
-  let t = Math.min(last, Math.max(first, b.at));
+  let t = Math.min(last, Math.max(first, Math.round(b.at * 10) / 10));
   let near = false;
   let stale = true;
   const figure = h('canvas', { class: 'fl-figure', attrs: { 'aria-hidden': 'true' } });
@@ -263,7 +263,8 @@ export function lookBack<M extends { t: number }>(b: Back<M>): { el: HTMLElement
   const slider = h('div', { class: 'fl-back-chart', attrs: { role: 'slider', tabindex: 0, 'aria-label': 'Moment on the graph', 'data-test': 'fly-marker', 'aria-valuemin': Math.round(first), 'aria-valuemax': Math.round(last) } }, b.chart.el);
   const go = (to: number): void => {
     const [from, end] = near && b.close ? [b.close.from, b.close.to] : [first, last];
-    t = Math.min(end, Math.max(from, to));
+    // the clock beside it shows tenths of a second, so the marker keeps to them: the velocity is then the one of the time that is read
+    t = Math.min(end, Math.max(from, Math.round(to * 10) / 10));
     stale = true;
   };
   let held = false;

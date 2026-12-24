@@ -1,6 +1,6 @@
 # Science check list for the owner
 
-All 119 stations are built and listed here; the 36 of version 3 and the two of version 4 are marked as new. Each one's science was checked twice during the build: once by its builder, with every number it shows worked in a unit test, and once by a reviewer who had not built it and worked the figures again. The flying field (version 4) has had the first of these two checks only. This file lists what is left for the owner's one check at the end: the places where a station goes beyond the brief, the numbers that were invented to make an exhibit work, and the simplifications a teacher may want to know about. Nothing here is known to be wrong.
+All 119 stations are built and listed here; the 36 of version 3 and the two of version 4 are marked as new. Each one's science was checked twice during the build: once by its builder, with every number it shows worked in a unit test, and once by a reviewer who had not built it and worked the figures again. This file lists what is left for the owner's one check at the end: the places where a station goes beyond the brief, the numbers that were invented to make an exhibit work, and the simplifications a teacher may want to know about. Nothing here is known to be wrong.
 
 ## Look at these first
 
@@ -358,6 +358,43 @@ None of this part is in the brief: the building, the stations, the wording, the 
 **Dark matter.** A model galaxy whose stars all move at 225 km/s; the matter we see would hold only 217, 178, 128 and 92 km/s at the four marks. The universe is about 5% ordinary matter, 27% dark matter and 68% dark energy (Planck, 2018).
 
 **Zodiac.** Real borders of the constellations and the Sun's path for 2026: Ophiuchus 30 November to 18 December, Scorpius only six days. Astrology is told as an old way of giving the sky a meaning, with the 1985 test in which astrologers were right about one time in three. Only Western astrology ties its signs to the seasons, and the text says so. The birthday a student turns to is not kept.
+
+## Dome theatre (new in version 4)
+
+Three films with a spoken commentary. None of them is in the brief: every sentence is new. The words are in `src/films/*/script.ts`, line by line, and the sums below are worked in `tests/unit/films.test.ts`. The sources were read as search results and extracts, not as whole papers. Each film says in its credits that its scenes are models made by a computer.
+
+**Aurora borealis.** What is said, and where it comes from:
+
+- The Sun is 150 million km away and its corona is hotter than a million °C (NASA, eclipse and Heliopedia pages). There atoms are torn apart into electrons and positive ions, and the solar wind of these charged particles streams out (NASA; University of Chicago, "What is the solar wind"). A coronal mass ejection carries billions of tonnes (NOAA Space Weather Prediction Center).
+- About 400 km/s, so 150 000 000 ÷ 400 = 375 000 s, or 4.3 days: "about four days" (NOAA SWPC for the speed).
+- Liquid iron moving in the outer core makes the Earth's magnetic field; the wind squeezes it on the day side and draws it out into a tail on the night side; reconnection in the tail drives electrons back along the field lines (NASA, "Magnetic reconnection"; THEMIS; Imperial College, 2019). So the film does not say that particles from the Sun fall straight in at the poles, which is a common mistake.
+- 20 000 km/s or faster: 45 million miles an hour, measured for electrons that ride Alfvén waves (University of Iowa and US Department of Energy, 2021).
+- Green (557.7 nm) from oxygen atoms, mostly at 100 to 200 km; red (630 nm) from oxygen above about 200 km, where the excited atom keeps its energy for 110 s on average and is not bumped first; blue and purple from nitrogen, often along the lower edge (NOAA SWPC aurora tutorial; Canadian Space Agency; US National Park Service).
+- The oval round the magnetic pole, and where, when and at what hour to look (Geophysical Institute, University of Alaska; Australian Bureau of Meteorology; Space.com). The eleven-year cycle (NASA and NOAA, October 2024).
+- "A neon sign shines in the same way": both are atoms excited by electrons that give the energy out as light.
+- Simplified: the curtains of light are drawn as bright as a long photograph shows them. To the eye a weak aurora can look almost grey. The dance is a little faster than most.
+
+**The last day of the dinosaurs.** What is said, and where it comes from:
+
+- 66 million years ago, in the west of North America: *Edmontosaurus* (9 to 13 m, "about as long as a bus"; Natural History Museum dinosaur directory, Canadian Encyclopedia), *Triceratops* and *Tyrannosaurus rex* lived together at the end (Smithsonian Magazine on the Hell Creek Formation). Dinosaurs lived for about 165 million years (US Geological Survey; the Natural History Museum gives a similar span).
+- The asteroid: about 10 km across, faster than 40 000 km/h (11.1 km/s; estimates of the impact speed are about 20 km/s, Collins 2020, Imperial College). Singapore is about 50 km long: 50 ÷ 11.1 = 4.5 s, "less than five seconds". The crater is about 180 km wide, 3.6 times the length of Singapore (*Nature Reviews Earth & Environment* 2022, s43017-022-00283-y).
+- Ground shaking about ten minutes later at 3000 km: seismic waves reached the Tanis site in North Dakota, about 3050 km away, within 6 to 13 minutes (DePalma 2019, PNAS, PMC6486721). Glass beads in the same place. The wave more than 100 m high in the open Gulf (Range 2022, *AGU Advances*; Eos).
+- Dust, soot and sulfur in the air, cold and dark; photosynthesis stopped for up to about 620 days in one model, "almost two years" (Senel 2023, *Nature Geoscience*, s41561-023-01290-4). The film says "computer models suggest" and "may have".
+- Three out of every four species (Natural History Museum). The layer of clay with iridium, beads of glass and shocked quartz (Alvarez 1980; Lawrence Berkeley Laboratory; Schulte 2010). The Deccan volcanoes in India, and that their share is still debated (National Geographic; UCL; Natural History Museum).
+- Why small animals had a better chance (Science News; Penn State; Live Science). Ferns first (PMC3524134; New York Botanical Garden). Birds are the dinosaurs that lived on, more than ten thousand species today (Natural History Museum; Australian Museum). Chickens descend from the red junglefowl (NParks; NLB Infopedia).
+- Simplified: skin colours, sounds and behaviour are guesses, as they must be. The sky full of falling beads and the fires are drawn from the models; how far the fires spread is still discussed, so the film only says that soot tells us that forests burned.
+
+**The long walk.** What is said, and where it comes from:
+
+- The hand on the rock: at least 67 800 years old, Liang Metanduno, on Muna island beside Sulawesi (*Nature*, January 2026, s41586-025-09968-y; Smithsonian Magazine). "No older rock art has been found anywhere" is true of what is known in 2026 and may need changing one day. "Probably somebody like you and me": the makers are thought to be *Homo sapiens*, but no bones were found with it.
+- The last ancestor shared with chimpanzees and bonobos lived about 8 to 6 million years ago, and the film says seven (Smithsonian Human Origins; American Museum of Natural History). It says plainly that we do not descend from the chimpanzees of today and that we are ourselves great apes. In the tree the branches part at 14 (orang-utan), 9 (gorilla), 7 (chimpanzee and bonobo) and 1.8 million years (chimpanzee from bonobo), without numbers on the screen (PMC3465451; PMC3752010; de Manuel 2016).
+- The footprints at Laetoli, 3.66 million years old, in wet ash, with the big toe in line (Smithsonian Human Origins). Lucy: 3.2 million years, about 1.05 m, fully grown, a brain about a third of ours (Natural History Museum; Smithsonian; Australian Museum).
+- Stone tools 3.3 million years old at Lomekwi (Smithsonian Magazine). *Homo erectus* from about 1.9 million years ago, brain 550 to 1250 cm³, as far as Java (Natural History Museum). Ash about a million years old in Wonderwerk Cave, South Africa (Berna 2012, PNAS); the film says "had probably learned to look after a fire", because making fire is known only from much later, about 400 000 years ago (Natural History Museum, 2025).
+- The line of mothers: 7 000 000 years ÷ 25 years for each generation = 280 000 mothers; at 1 m each, 280 km. Singapore to Kuala Lumpur is about 310 km: "nearly all the way". Real generations were between about 20 and 30 years (Langergraber 2012, PMC3465451), so the line could be 230 to 350 km long.
+- Brains: 450, 900 and 1350 cm³ (Natural History Museum; Australian Museum). Natural selection is said as the syllabus says it: variation, survival, passing on.
+- *Homo sapiens* by 300 000 years ago (Jebel Irhoud, 315 000 ± 34 000 years, *Nature* 2017). Neanderthals, Denisovans and the people of Flores, just over 1 m tall (Natural History Museum; Smithsonian). A little Neanderthal DNA, 1 to 4%, in many people today (Smithsonian; Max Planck Institute for Evolutionary Anthropology). Two people share about 99.9% of their DNA (Smithsonian).
+- The lower sea: about 120 m lower at the coldest time, and 30 to 40 m is enough to join Singapore to Sumatra, Java and Borneo (Field Museum, sea level maps). The coastline of that time on the map is drawn by hand and is not a survey.
+- Simplified: skin, hair, clothes and faces leave no fossils from so long ago, and the credits say that here they are a guess. The line of mothers is drawn as one smooth change; the real tree had many side branches, as the later part of the film shows.
 
 ## Flying field (new in version 4)
 
