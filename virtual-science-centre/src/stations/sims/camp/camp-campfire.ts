@@ -18,7 +18,7 @@ const capital = (text: string): string => text[0].toUpperCase() + text.slice(1);
 const TAG_NAME: Record<Tag, string> = { conduction: 'Conduction', convection: 'Convection', radiation: 'Radiation', face: 'Your face' };
 const PLACES: Evidence[] = ['beads', 'spiral', 'cards'];
 const NOT_THERE: Record<Tag, string> = {
-  conduction: 'Conduction passes heat on through a material, from its hot end. Which evidence showed heat creeping along something?',
+  conduction: 'Conduction passes thermal energy on through a material, from its hot end. Which evidence showed thermal energy moving along something?',
   convection: 'Convection is hot fluid rising while cooler fluid takes its place. Which evidence moved only above the fire?',
   radiation: 'Radiation travels out in all directions and needs nothing to carry it. Which evidence got warm beside the fire, with nothing touching it?',
   face: 'Your face is beside the fire. The hot air goes up past it, and nothing solid joins it to the fire. Which evidence was warmed in the same place?',
@@ -428,7 +428,7 @@ export function createSim(ctx: SimContext): StationSim {
     },
     hint() {
       if (noteFor > 0) return note;
-      if (model.solved) return 'All four tags hang where they belong. Beside the fire, radiation brings you the heat.';
+      if (model.solved) return 'All four tags hang where they belong. Beside the fire, radiation brings you the thermal energy.';
       if (!model.seen('beads')) {
         const [s, w] = [model.rods.steel.inside, model.rods.wood.inside];
         if (!s && !w) return 'Five beads are stuck to each rod with wax. Take the poker and the stick by their handles and push their ends into the embers.';
@@ -442,7 +442,7 @@ export function createSim(ctx: SimContext): StationSim {
         return c ? 'Hang the three cards on the stands beside the fire. All three stands are the same distance from it.' : 'Wait until the three thermometers behind the cards stop rising, then compare them.';
       }
       const t = model.next!;
-      if (t === 'face') return 'Last tag: you sit on a bench beside the fire. Which evidence shows how the heat reaches your face?';
+      if (t === 'face') return 'Last tag: you sit on a bench beside the fire. Which evidence shows how the thermal energy reaches your face?';
       return `Now hang the tags on the left where they belong. Where does “${TAG_NAME[t]}” go: at the beads, the spiral or the cards?`;
     },
     readout() {

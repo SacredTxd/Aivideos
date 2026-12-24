@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="ctl-title ctl-desc" font-family="inherit" font-size="12">
+  <title id="ctl-title">A thin-layer plate in its closed jar and under a UV lamp</title>
+  <desc id="ctl-desc">Left: a plate coated with silica gel stands in a closed jar. The solvent is below the start line and climbs through the silica gel. Right: under a UV lamp the plate glows green and each colourless medicine shows as a dark spot. The tablet has two spots. The upper one is level with the paracetamol reference and the lower one is level with the caffeine reference. The aspirin reference is higher than both.</desc>
+  <!-- 1: the closed jar -->
+  <path d="M19 214 L125 214 L125 231 Q125 236 120 236 L24 236 Q19 236 19 231 z" fill="#a9d3e2"/>
+  <rect x="35" y="78" width="74" height="156" fill="#fbfaf4" stroke="#8d8671"/>
+  <rect x="35.500" y="130" width="73" height="84" fill="#dbe6e8"/>
+  <rect x="35.500" y="214" width="73" height="19.500" fill="#c4e0e9"/>
+  <line x1="35" y1="130" x2="109" y2="130" stroke="#2b6f8a" stroke-width="1.500"/>
+  <line x1="40" y1="202" x2="104" y2="202" stroke="#5d6268" stroke-width="1.500"/>
+  <g stroke="#2b6f8a" stroke-width="1.500" fill="#2b6f8a">
+    <path d="M52 194 L52 166 M92 194 L92 166"/>
+    <path d="M52 158 L48.500 166 L55.500 166 z M92 158 L88.500 166 L95.500 166 z" stroke="none"/>
+  </g>
+  <path d="M18 54 L18 231 Q18 237 24 237 L120 237 Q126 237 126 231 L126 54" fill="none" stroke="#14213a" stroke-width="1.500"/>
+  <rect x="12" y="47" width="120" height="7" rx="2" fill="#d5e4ea" stroke="#14213a"/>
+  <path d="M68 47 L68 41 L64 41 L64 36 L80 36 L80 41 L76 41 L76 47 z" fill="#3f4a55"/>
+  <!-- 2: under the lamp -->
+  <rect x="214" y="22" width="104" height="13" rx="3" fill="#2b3038"/>
+  <rect x="222" y="35" width="88" height="4" fill="#9a7cf0"/>
+  <path d="M224 40 L308 40 L318 224 L214 224 z" fill="#9a7cf0" opacity="0.16"/>
+  <rect x="222" y="52" width="88" height="166" fill="#8bee92" stroke="#5d6268"/>
+  <line x1="227" y1="66" x2="305" y2="66" stroke="#5d6268" stroke-width="1.500"/>
+  <line x1="227" y1="196" x2="305" y2="196" stroke="#5d6268" stroke-width="1.500"/>
+  <g fill="#1f3d3a">
+    <circle cx="235" cy="163.500" r="5"/>
+    <circle cx="235" cy="183" r="5"/>
+    <circle cx="256" cy="163.500" r="5"/>
+    <circle cx="277" cy="137.500" r="5"/>
+    <circle cx="298" cy="183" r="5"/>
+  </g>
+  <g stroke="#5b2fb0" stroke-width="1.200" stroke-dasharray="3 2.500">
+    <path d="M241 163.500 L250 163.500 M241 183 L292 183"/>
+  </g>
+  <g fill="#14213a">
+    <text x="4" y="14" font-weight="700" fill="#5b49b5">1 In the closed jar</text>
+    <text x="196" y="14" font-weight="700" fill="#5b49b5">2 Under the UV lamp</text>
+    <text x="137" y="54">lid</text>
+    <text x="137" y="84">vapour of</text>
+    <text x="137" y="98">the solvent</text>
+    <text x="137" y="124" fill="#2b6f8a" font-weight="700">solvent</text>
+    <text x="137" y="138" fill="#2b6f8a">climbs</text>
+    <text x="137" y="166">silica gel</text>
+    <text x="137" y="180">stays put</text>
+    <text x="137" y="206">start line</text>
+    <text x="137" y="230">solvent</text>
+    <text x="235" y="211" text-anchor="middle" font-size="11">T</text>
+    <text x="256" y="211" text-anchor="middle" font-size="11">P</text>
+    <text x="277" y="211" text-anchor="middle" font-size="11">A</text>
+    <text x="298" y="211" text-anchor="middle" font-size="11">C</text>
+    <text x="108" y="250">T tablet, P paracetamol, A aspirin, C caffeine</text>
+  </g>
+</svg>

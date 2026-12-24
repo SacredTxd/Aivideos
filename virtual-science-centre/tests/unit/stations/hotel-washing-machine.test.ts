@@ -121,7 +121,7 @@ describe('the washing machine: the station', () => {
 
   it('writes and marks the figures of the model', () => {
     const [soap, , spin, energy] = station.explain;
-    for (const t of [`${Math.round(removed(25))} %`, `${ENOUGH} ml removed ${AT_BEST} %`]) expect(soap).toContain(t);
+    for (const t of [`${Math.round(removed(25))} %`, `${ENOUGH} ml removes ${AT_BEST} %`]) expect(soap).toContain(t);
     for (const t of [`${omega(1200).toFixed(1)} rad/s`, `${Math.round(acceleration(1200))} m/s²`, `${Math.round(timesG(1200))} times g`, `${RADIUS} m`, `${SLOWER} times slower`]) expect(spin).toContain(t);
     for (const t of [`${LATENT} MJ`, `${(LEFT[1200] - LEFT[1400]).toFixed(2)} kg more`, `0.85 × ${LATENT} = ${drying(0.85).toFixed(1)} MJ`, `${spinEnergy.toFixed(2)} MJ (${SPIN.power} W for ${SPIN.minutes} minutes)`]) expect(energy).toContain(t);
     expect(station.tryIt).toContain(`${GOAL} kg`);

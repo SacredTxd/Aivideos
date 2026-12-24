@@ -29,7 +29,7 @@
 
   <!-- Hubble's law: x = 150 + 0.55 d, y = 268 - 0.0119 v -->
   <path d="M150 192V268H352" fill="none" stroke="#14213a" stroke-width="1.8"/>
-  <path d="M150 268L343 191.8" stroke="#c8452a" stroke-width="2.2"/>
+  <path d="M150 268L322 191.1" stroke="#c8452a" stroke-width="2.2"/>
   <g fill="#c8452a"><circle cx="205" cy="243.4" r="4"/><circle cx="260" cy="218.8" r="4"/><circle cx="315" cy="194.2" r="4"/></g>
   <g fill="#14213a">
     <text x="205" y="283" text-anchor="middle">100</text><text x="260" y="283" text-anchor="middle">200</text><text x="315" y="283" text-anchor="middle">300</text>

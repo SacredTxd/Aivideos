@@ -37,6 +37,10 @@ describe('the charts', () => {
     expect(brightest('Sco')).toBe('Antares');
     expect(brightest('Leo')).toBe('Regulus');
     expect(brightest('Lyr')).toBe('Vega');
+    // Alpheratz, a corner of the Square of Pegasus, belongs to Andromeda; the other two have no one star that is always the brightest
+    expect(brightest('Peg')).toBe('Enif');
+    expect(brightest('Ara')).toBeNull();
+    expect(brightest('Cas')).toBeNull();
   });
   it('can all be seen from Singapore', () => {
     // a star rises at 1.35 degrees north if it lies less than 88.65 degrees from the equator of the sky

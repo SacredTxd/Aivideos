@@ -19,7 +19,7 @@ export const station: Station = {
     'The Earth rotates once a day from west to east, so the whole sky seems to turn the other way: stars rise in the east and set in the west. A full turn is 360° in about 24 hours, which is 15° in each hour.',
     'The colour of a star shows how hot its surface is. A red star such as Betelgeuse is cool for a star, about 3600 K. A blue-white star such as Rigel is at about 12 000 K. The Sun lies in between, at about 5800 K.',
     'A light year is a distance: how far light travels in one year, about 9.5 million million kilometres. Sirius, the brightest star of the night sky, is 8.6 light years away, so the light you see tonight left it 8.6 years ago. Rigel is about 860 light years away, a hundred times as far.',
-    'Singapore lies almost on the equator, at 1.35° north. That is why nearly the whole sky passes overhead in the course of a year, the northern half and the southern half. The Pole Star stays only about 1° above the horizon, so it is lost in the haze. The sky in this centre is the real one for the evening of 23 December 2026.',
+    'Singapore lies almost on the equator, at 1.35° north. That is why nearly all of the sky can be seen from here in the course of a year, the northern half and the southern half. The Pole Star stays only about 1° above the horizon, so it is lost in the haze. The stars here stand where they really stand on the evening of 23 December 2026. The planets are left out: Saturn is up that evening too, almost overhead at 8 pm.',
   ],
   diagram: 'camp-stargazing.svg',
   checks: [

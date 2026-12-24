@@ -60,7 +60,7 @@
   <!-- the swinging axis -->
   <g transform="translate(66 256)">
     <ellipse cx="0" cy="-31" rx="19" ry="5.5" fill="none" stroke="#c8452a" stroke-width="1.8"/>
-    <path d="M-16.5 -28L-12.6 -24.5M-16.5 -28L-17.8 -33" stroke="#c8452a" stroke-width="1.8" fill="none"/>
+    <path d="M-3 -25.5L3 -29M-3 -25.5L3 -22" stroke="#c8452a" stroke-width="1.8" fill="none"/>
     <path d="M-15 24L19 -31" stroke="#14213a" stroke-width="2"/>
     <circle r="19" fill="#2f7fd0"/><path d="M-6 -14C2 -16 9 -9 6 -3C2 3 -6 -2 -6 -14M-14 4C-8 2 -4 8 -8 13C-12 13 -15 9 -14 4" fill="#4f9a55"/>
   </g>

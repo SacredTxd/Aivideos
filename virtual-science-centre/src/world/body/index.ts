@@ -23,9 +23,10 @@ import { makeGreen } from '../gate/green';
 import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { Lid } from '../lid';
 import { carve } from './carve';
+import { buildPump, Coaster, COASTER_RIG } from './coaster';
 import { airSacs, BIG_BUNCH, buildCar, capillaryNet, dress, POOL, villi, villus } from './details';
 import { buildGarden, buildWindows } from './garden';
-import { ANCHORS, AREA, CHALLENGE, ENTRANCE, GAP, east, MIDDLE, NAME, north, NUCLEUS, NURSE } from './layout';
+import { ANCHORS, AREA, BEAT_POST, CHALLENGE, ENTRANCE, GAP, east, MIDDLE, NAME, north, NUCLEUS, NURSE, RIDE_POST } from './layout';
 import { castFirst, Mesher } from './mesher';
 import { buildNucleus } from './nucleus';
 import { opened, within } from './open';
@@ -129,6 +130,9 @@ export function buildBodyHall(h: HallCtx): Zone {
   colliders.push(...rooms.colliders);
   standSigns(INSIDE, inn.paint, inn.steel, inn.plates, null);
   const indoors = placeExhibits('body', ANCHORS, h, inn, colliders, (id) => INDOORS.includes(id));
+  hallChallengePost(inn.paint, colliders, RIDE_POST);
+  hallChallengePost(inn.paint, colliders, BEAT_POST);
+  buildPump(inn, colliders);
   addBatches(inn, organs);
   // in two halves, the chest and the belly, so that the half behind the camera is not drawn. What lies flat casts no shadow
   const chest = (_x: number, _y: number, z: number): boolean => z > north(79.6);
@@ -182,8 +186,9 @@ export function buildBodyHall(h: HallCtx): Zone {
   pool.position.set(east(POOL.b), POOL.y, north(POOL.v));
   pool.scale.set(POOL.rb, 1, POOL.rv);
   const car = buildCar(flesh);
+  const coaster = new Coaster(h, car, flesh);
   const epiglottis = new Epiglottis(flesh);
-  organs.add(...halves, heart, ...alveoli, ...carpet.map((c) => c.mesh), pool, car, epiglottis.object, indoors.object);
+  organs.add(...halves, heart, ...alveoli, ...carpet.map((c) => c.mesh), pool, car, coaster.plunger, epiglottis.object, indoors.object);
 
   /* ---- the stations outside ---- */
   const yard = makeBatches(h.mats, 'body-yard');
@@ -232,9 +237,9 @@ export function buildBodyHall(h: HallCtx): Zone {
     inside: [AREA],
     othersWithin: 8,
     solids: [solid],
-    campus: (view: ViewInfo) => (within(view.player) ? 'far' : 'lean'),
+    campus: (view: ViewInfo) => (coaster.riding ? 'hidden' : within(view.player) ? 'far' : 'lean'),
     entrance: ENTRANCE,
-    rigs: { ...indoors.rigs, ...outdoors.rigs, [HEART_RIG]: beat },
+    rigs: { ...indoors.rigs, ...outdoors.rigs, [HEART_RIG]: beat, [COASTER_RIG]: coaster },
     shots: { ...indoors.shots, ...outdoors.shots },
     posts,
     npcs: [
@@ -247,13 +252,14 @@ export function buildBodyHall(h: HallCtx): Zone {
         look: { skin: 1, hair: 3, hairColour: 0, headwear: 0, glasses: 0, outfit: 0, topColour: 3, bottomColour: 1, adult: true, extras: ['lanyard'] },
       },
     ],
-    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
+    minigames: [CHALLENGE, RIDE_POST, BEAT_POST].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
     interactables: [epiglottis.interactable],
     attach(to: Host) {
-      host = beat.host = to;
+      host = beat.host = coaster.host = to;
       epiglottis.attach(to);
     },
     atmosphere(view: ViewInfo) {
+      if (coaster.riding) return coaster.air;
       if (!host?.clock().night || !within(view.player)) return null;
       // after dark lamps hang over the student's part of the body
       const p = view.player;
@@ -265,12 +271,18 @@ export function buildBodyHall(h: HallCtx): Zone {
       return air;
     },
     update(dt: number, t: number, view: ViewInfo) {
+      coaster.update(dt);
+      // during the ride only the blood vessels are drawn
+      object.visible = !coaster.riding;
+      if (coaster.riding) return beat.quiet();
       off = opened(view.player, view.camera.position, off, !!view.fixed);
       lid.update(off, dt);
       solid.height = lid.open ? 0 : SOLID_HIGH;
       organs.visible = lid.open;
       const bare = low && within(view.player);
       yardStations.visible = !bare;
+      // from the chest the villi are behind the stomach: the low setting leaves them out there
+      for (const c of carpet) c.mesh.visible = !low || view.player.z < north(79.6);
       // the sun's shadow map reaches 47 m round the student: from further off, nothing here is in it
       const p = view.player;
       const away = Math.hypot(Math.max(AREA.minX - p.x, 0, p.x - AREA.maxX), Math.max(AREA.minZ - p.z, 0, p.z - AREA.maxZ));
@@ -305,6 +317,7 @@ export function buildBodyHall(h: HallCtx): Zone {
     },
     dispose() {
       beat.quiet();
+      coaster.dispose();
       indoors.dispose();
       outdoors.dispose();
       for (const x of [flesh, skin, plainSkin, finger, sacSkin, net, juice, none, bigSac, sac, plainSac]) x.dispose();

@@ -181,7 +181,7 @@ export function createSim(ctx: SimContext): StationSim {
       return model.solved;
     },
     hint() {
-      if (model.solved) return 'The heavier star had far more fuel, and yet its life was at least a thousand times shorter. It shines so brightly that it uses up its fuel far faster.';
+      if (model.solved) return 'The heavier star had far more fuel, and yet it lived at most a thousandth as long. It shines so brightly that it uses up its fuel far faster.';
       switch (model.phase) {
         case 'gather':
           return `M${missing()}`;

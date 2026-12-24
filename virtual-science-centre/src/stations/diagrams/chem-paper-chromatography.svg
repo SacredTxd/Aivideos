@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="cpc-title cpc-desc" font-family="inherit" font-size="12">
+  <title id="cpc-title">Paper chromatography and the Rf value</title>
+  <desc id="cpc-desc">Left: a paper hangs from a rod in a beaker. Its bottom edge is in the solvent and the pencil start line, with four spots on it, is above the surface. Right: the finished chromatogram. The green ink has split into a blue spot 7.5 cm above the start line and a yellow spot 4.0 cm above it. The solvent front is 10.0 cm above the start line. The Rf value of the blue dye is 7.5 divided by 10.0, which is 0.75.</desc>
+  <!-- 1: the paper in the beaker -->
+  <path d="M27 200 L103 200 L103 233 Q103 236 100 236 L30 236 Q27 236 27 233 z" fill="#a9d3e2"/>
+  <rect x="38" y="62" width="54" height="152" fill="#fffdf4" stroke="#8d8671"/>
+  <rect x="38.500" y="200" width="53" height="13.500" fill="#cfe5ec"/>
+  <line x1="42" y1="188" x2="88" y2="188" stroke="#5d6268" stroke-width="1.500"/>
+  <g>
+    <circle cx="47" cy="188" r="3.600" fill="#2f8a3c"/>
+    <circle cx="59" cy="188" r="3.600" fill="#2f7fd6"/>
+    <circle cx="71" cy="188" r="3.600" fill="#e8b800"/>
+    <circle cx="83" cy="188" r="3.600" fill="#df3f58"/>
+  </g>
+  <path d="M50 62 L50 45 M80 62 L80 45" stroke="#4a515a" stroke-width="1.500"/>
+  <rect x="14" y="40" width="102" height="6" rx="3" fill="#d5e4ea" stroke="#14213a"/>
+  <path d="M22 47 L26 52 L26 232 Q26 237 31 237 L99 237 Q104 237 104 232 L104 52 L108 47" fill="none" stroke="#14213a" stroke-width="1.500"/>
+  <line x1="26" y1="200" x2="104" y2="200" stroke="#2b6f8a" stroke-width="1.500"/>
+  <!-- 2: the chromatogram -->
+  <g transform="translate(196 0)">
+    <rect x="0" y="34" width="82" height="196" fill="#fffdf4" stroke="#8d8671"/>
+    <line x1="4" y1="50" x2="78" y2="50" stroke="#5d6268" stroke-width="1.500"/>
+    <line x1="4" y1="200" x2="78" y2="200" stroke="#5d6268" stroke-width="1.500"/>
+    <g>
+      <ellipse cx="13" cy="87.500" rx="5" ry="6" fill="#3f93ea"/>
+      <ellipse cx="13" cy="140" rx="5" ry="5.500" fill="#f2c417"/>
+      <ellipse cx="32" cy="87.500" rx="5" ry="6" fill="#3f93ea"/>
+      <ellipse cx="51" cy="140" rx="5" ry="5.500" fill="#f2c417"/>
+      <ellipse cx="70" cy="117.500" rx="5" ry="6" fill="#df3f58"/>
+    </g>
+    <g stroke="#b3261e" stroke-width="1.300" fill="#b3261e">
+      <line x1="94" y1="56" x2="94" y2="194"/>
+      <path d="M94 50 L90.500 58 L97.500 58 z M94 200 L90.500 192 L97.500 192 z" stroke="none"/>
+    </g>
+    <g stroke="#1d62b4" stroke-width="1.300" fill="#1d62b4">
+      <line x1="-10" y1="93.500" x2="-10" y2="194"/>
+      <path d="M-10 87.500 L-13.500 95.500 L-6.500 95.500 z M-10 200 L-13.500 192 L-6.500 192 z" stroke="none"/>
+      <path d="M-14 87.500 L7 87.500 M-14 200 L3 200" stroke-dasharray="3 2.500" stroke-width="1"/>
+    </g>
+  </g>
+  <g fill="#14213a">
+    <text x="4" y="14" font-weight="700" fill="#5b49b5">1 In the beaker</text>
+    <text x="172" y="14" font-weight="700" fill="#5b49b5">2 The chromatogram</text>
+    <text x="110" y="174">start line,</text>
+    <text x="110" y="188">in pencil</text>
+    <text x="110" y="206" fill="#1f5d76" font-weight="700">solvent</text>
+    <text x="110" y="220" fill="#1f5d76">below the</text>
+    <text x="110" y="234" fill="#1f5d76">start line</text>
+    <text x="110" y="80">paper</text>
+    <text x="296" y="106" fill="#b3261e" font-weight="700">10.0 cm</text>
+    <text x="296" y="42">solvent</text>
+    <text x="296" y="56">front</text>
+    <text x="296" y="204">start line</text>
+    <text x="136" y="134" fill="#1d62b4" font-weight="700">7.5 cm</text>
+    <text x="205" y="218" font-size="11">G</text>
+    <text x="224" y="218" font-size="11">B</text>
+    <text x="243" y="218" font-size="11">Y</text>
+    <text x="262" y="218" font-size="11">R</text>
+    <text x="142" y="250" font-weight="700" fill="#1d62b4">Rf of the blue dye = 7.5 ÷ 10.0 = 0.75</text>
+  </g>
+</svg>

@@ -433,7 +433,7 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
       lines.forEach((l, i) => c.fillText(l, w * 0.06, hh * (0.4 + i * 0.165)));
     }, { ry: yaw, px: 360 });
   };
-  board(72.9, 70.6, -0.75 + Math.PI, 'Open at night', ['The stations at the camp', 'open at 7 pm, when the', 'fire is lit and the first', 'stars come out.']);
+  board(72.9, 70.6, -0.75 + Math.PI, 'Open at night', ['The stations at the camp', 'open at 7 pm. The Sun sets', 'soon after, and then the', 'first stars come out.']);
   board(81.8, 86.9, -Math.PI / 2 - 0.35, 'Star hill: red light', ['Eyes need up to half an hour', 'to get used to the dark.', 'Dim red light keeps them so.', 'White light undoes it.']);
 
   /* ---- challenge posts ---- */

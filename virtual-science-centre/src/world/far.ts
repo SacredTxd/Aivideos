@@ -9,6 +9,7 @@
 // is replaced by its mean colour. Anything with a picture on it (name plates, painted signs), anything that
 // glows, sways, moves or lets light through stays as it is and is drawn beside the baked mesh.
 import * as THREE from 'three';
+import { coarse } from './coarse';
 import { tiled } from './tiles';
 
 /** A layer no camera draws: where the batches wait while the baked mesh stands in for them. */
@@ -217,6 +218,9 @@ export class FarShell {
   private done = false;
   private since = 0;
 
+  /** the side in metres of the small cubes the baked mesh is simplified on (see coarse.ts); 0 keeps every point */
+  cell = 0;
+
   constructor(private shell: THREE.Object3D, private name: string) {}
 
   set(far: boolean, now = 0): void {
@@ -299,7 +303,9 @@ export class FarShell {
     }
     for (const [side, pieces] of bySide) {
       // one draw call still, but only for the tiles of it that are in view
-      const whole = new THREE.Mesh(bake(pieces, this.shell), materialFor(side));
+      const baked = bake(pieces, this.shell);
+      const whole = new THREE.Mesh(this.cell ? coarse(baked, this.cell) : baked, materialFor(side));
+      baked.dispose();
       const { mesh } = tiled(whole);
       whole.geometry.dispose();
       mesh.name = `${this.name}-far-shell`;

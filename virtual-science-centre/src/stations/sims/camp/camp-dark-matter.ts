@@ -135,10 +135,10 @@ export function createSim(ctx: SimContext): StationSim {
       if (!weighing()) return `${MEASURED} km/s everywhere. That is a surprise: the outer stars ought to be slower.`;
       if (model.solved) return 'Five times as much dark matter as visible matter holds the whole galaxy together. Nobody has seen it. We know it by its gravity.';
       const n = model.dark;
-      if (n === 0) return 'Now only the matter we can see pulls on the stars. It cannot hold the fast ones far out, and they fly off. Hang dark weights round the galaxy.';
+      if (n === 0) return 'Now only the matter we can see pulls on the stars. It cannot hold the fast ones far out, and they fly off. Hang dark masses round the galaxy.';
       if (n < 3) return 'Still not enough: the outermost stars are lost. Add more.';
       if (n < NEEDED) return 'Now nothing flies off, but the stars swing far out and the galaxy does not keep its shape. Add more.';
-      if (n > NEEDED) return 'Too much: the stars are pulled inwards. Take a weight off again.';
+      if (n > NEEDED) return 'Too much: the stars are pulled inwards. Take a mass off again.';
       return 'Watch the rim. Does the galaxy keep its shape?';
     },
     readout() {
@@ -164,8 +164,8 @@ export function createSim(ctx: SimContext): StationSim {
       const last = Math.max(-1, ...model.added);
       return [
         { id: 'one', label: 'Slide the ring outwards', disabled: busy || model.step !== 'measure', run: () => (auto = 1) },
-        { id: 'two', label: 'Add a dark weight', disabled: busy || !hold || free < 0, run: () => hang(free, true) },
-        { id: 'three', label: 'Take one weight away', disabled: busy || !hold || last < 0, run: () => hang(last, false) },
+        { id: 'two', label: 'Add a dark mass', disabled: busy || !hold || free < 0, run: () => hang(free, true) },
+        { id: 'three', label: 'Take one mass away', disabled: busy || !hold || last < 0, run: () => hang(last, false) },
       ];
     },
     labels(): SimLabel[] {

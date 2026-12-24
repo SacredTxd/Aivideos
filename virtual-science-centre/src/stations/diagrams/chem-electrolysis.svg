@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-labelledby="cel-title cel-desc" font-family="inherit" font-size="12">
+  <title id="cel-title">Electrolysis of dilute and of concentrated sodium chloride solution</title>
+  <desc id="cel-desc">Two cells side by side, each with a cathode joined to the negative terminal and an anode joined to the positive terminal. In dilute solution hydrogen collects at the cathode and half as much oxygen at the anode. In concentrated solution hydrogen collects at the cathode and about the same volume of chlorine at the anode, and the solution becomes alkaline.</desc>
+  <text x="92" y="16" text-anchor="middle" font-weight="700" fill="#5b49b5">Dilute NaCl(aq)</text>
+  <rect x="65" y="130" width="54" height="10" fill="#a9d3e6" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="88" y="56" width="8" height="74" fill="#a9d3e6" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="82" y="38" width="20" height="20" rx="4" fill="#a9d3e6" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="43" y="42" width="22" height="108" fill="#a9d3e6"/>
+  <rect x="43" y="42" width="22" height="48" fill="#ffffff"/>
+  <rect x="51" y="116" width="6" height="34" fill="#23262b"/>
+  <path d="M43 150 L43 42 L65 42 L65 150 z" fill="none" stroke="#14213a" stroke-width="1.6"/>
+  <rect x="41" y="150" width="26" height="7" fill="#8c4a35"/>
+  <rect x="119" y="42" width="22" height="108" fill="#a9d3e6"/>
+  <rect x="119" y="42" width="22" height="24" fill="#ffffff"/>
+  <rect x="127" y="116" width="6" height="34" fill="#23262b"/>
+  <path d="M119 150 L119 42 L141 42 L141 150 z" fill="none" stroke="#14213a" stroke-width="1.6"/>
+  <rect x="117" y="150" width="26" height="7" fill="#8c4a35"/>
+  <path d="M54 157 L54 172 L83 172 M130 157 L130 172 L101 172" fill="none" stroke="#14213a" stroke-width="1.6"/>
+  <path d="M83 166 L83 178" stroke="#14213a" stroke-width="3"/><path d="M101 162 L101 182" stroke="#14213a" stroke-width="1.6"/>
+  <text x="54" y="36" text-anchor="middle" font-weight="700" fill="#14213a">hydrogen</text>
+  <text x="130" y="36" text-anchor="middle" font-weight="700" fill="#14213a">oxygen</text>
+  <text x="30" y="168" text-anchor="middle" font-size="11" fill="#14213a">cathode</text><text x="30" y="181" text-anchor="middle" font-size="11" fill="#14213a">(−)</text>
+  <text x="154" y="168" text-anchor="middle" font-size="11" fill="#b3261e">anode</text><text x="154" y="181" text-anchor="middle" font-size="11" fill="#b3261e">(+)</text>
+  <text x="268" y="16" text-anchor="middle" font-weight="700" fill="#5b49b5">Concentrated NaCl(aq)</text>
+  <rect x="241" y="130" width="54" height="10" fill="#a9d3e6" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="264" y="56" width="8" height="74" fill="#a9d3e6" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="258" y="38" width="20" height="20" rx="4" fill="#a9d3e6" stroke="#14213a" stroke-width="1.4"/>
+  <rect x="219" y="42" width="22" height="108" fill="#a9d3e6"/>
+  <rect x="219" y="42" width="22" height="48" fill="#ffffff"/>
+  <rect x="227" y="116" width="6" height="34" fill="#23262b"/>
+  <path d="M219 150 L219 42 L241 42 L241 150 z" fill="none" stroke="#14213a" stroke-width="1.6"/>
+  <rect x="217" y="150" width="26" height="7" fill="#8c4a35"/>
+  <rect x="295" y="42" width="22" height="108" fill="#a9d3e6"/>
+  <rect x="295" y="42" width="22" height="44" fill="#d9e58f"/>
+  <rect x="303" y="116" width="6" height="34" fill="#23262b"/>
+  <path d="M295 150 L295 42 L317 42 L317 150 z" fill="none" stroke="#14213a" stroke-width="1.6"/>
+  <rect x="293" y="150" width="26" height="7" fill="#8c4a35"/>
+  <path d="M230 157 L230 172 L259 172 M306 157 L306 172 L277 172" fill="none" stroke="#14213a" stroke-width="1.6"/>
+  <path d="M259 166 L259 178" stroke="#14213a" stroke-width="3"/><path d="M277 162 L277 182" stroke="#14213a" stroke-width="1.6"/>
+  <text x="230" y="36" text-anchor="middle" font-weight="700" fill="#14213a">hydrogen</text>
+  <text x="306" y="36" text-anchor="middle" font-weight="700" fill="#5f7000">chlorine</text>
+  <text x="206" y="168" text-anchor="middle" font-size="11" fill="#14213a">cathode</text><text x="206" y="181" text-anchor="middle" font-size="11" fill="#14213a">(−)</text>
+  <text x="330" y="168" text-anchor="middle" font-size="11" fill="#b3261e">anode</text><text x="330" y="181" text-anchor="middle" font-size="11" fill="#b3261e">(+)</text>
+  <line x1="180" y1="8" x2="180" y2="190" stroke="#b9c4cc"/>
+  <line x1="8" y1="194" x2="352" y2="194" stroke="#b9c4cc"/>
+  <g fill="#14213a">
+    <text x="8" y="213" font-weight="700">Cathode, both solutions</text><text x="180" y="213">2H⁺(aq) + 2e⁻ → H₂(g)</text>
+    <text x="8" y="234" font-weight="700" fill="#b3261e">Anode, dilute</text><text x="118" y="234">4OH⁻(aq) → O₂(g) + 2H₂O(l) + 4e⁻</text>
+    <text x="8" y="255" font-weight="700" fill="#b3261e">Anode, concentrated</text><text x="180" y="255">2Cl⁻(aq) → Cl₂(g) + 2e⁻</text>
+    <text x="8" y="280" font-size="11">Dilute: 2 volumes of hydrogen to 1 of oxygen.</text>
+    <text x="8" y="294" font-size="11">Concentrated: Na⁺ and OH⁻ are left, so the solution becomes alkaline.</text>
+  </g>
+</svg>

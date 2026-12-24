@@ -76,6 +76,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
     glass: new Batch('glass', mats.glass, { cast: false }),
     signs: new Batch('signs', signMat, { cast: false }),
     leaf: new Batch('leaves', mats.leafSolid, { uvScale: 1.3 }),
+    leafLow: new Batch('leaves-low', mats.leafSolid, { uvScale: 1.3, cast: false }),
     bark: new Batch('bark', mats.bark),
     slabs: new Batch('slabs', mats.slabs, { cast: false, uvScale: 2.4 }),
     pavers: new Batch('pavers', mats.pavers, { cast: false, uvScale: 1.92 }),
@@ -106,9 +107,11 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   buildMedicineRoof(k);
 
   // the batches with the most triangles are drawn tile by tile, so that what is behind the camera costs nothing
-  const wide = new Set([k.stone, k.timber, k.steel, k.paint, k.leaf, k.bark]);
+  const wide = new Set([k.stone, k.timber, k.steel, k.paint, k.leaf, k.leafLow!, k.bark]);
   const roof: LidPiece[] = [];
-  for (const b of [k.slabs, k.pavers, k.stone, k.timber, k.steel, k.paint, k.glass, k.signs, k.leaf, k.bark, k.water, k.lamp]) {
+  /** the crowns and hedges, in full and with fewer faces: one of the two is drawn */
+  const leaves: Partial<Record<string, THREE.Object3D>> = {};
+  for (const b of [k.slabs, k.pavers, k.stone, k.timber, k.steel, k.paint, k.glass, k.signs, k.leaf, k.leafLow!, k.bark, k.water, k.lamp]) {
     const mesh = b.build();
     if (!mesh) continue;
     const part = roofed.find((r) => r.batch === b);
@@ -121,6 +124,8 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
     // (a material of its own: one that is drawn both ways has its shader looked up again at every draw)
     tiles.material = (mesh.material as THREE.Material).clone();
     object.add(tiles);
+    if (b === k.leaf || b === k.leafLow) leaves[b.name] = tiles;
+    tiles.visible = b !== k.leafLow;
     if (part) roof.push({ mesh, from: part.from, show: (on) => tail.forEach((id) => tiles.setVisibleAt(id, on)) });
   }
   const over = new THREE.Box3(new THREE.Vector3(TCM.roofs[1].back, 2, TCM.minZ - 1), new THREE.Vector3(TCM.roofs[0].front, 6, TCM.maxZ + 1));
@@ -173,7 +178,10 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
       sky.setQuality(q);
       tcmRoof.setShadows(q.shadows);
       // at low the plants give up the most: triangles run out there before anything else does
-      const less = q.name === 'low' ? 0.7 : 1;
+      const low = q.name === 'low';
+      const less = low ? 0.7 : 1;
+      leaves.leaves!.visible = !low;
+      leaves['leaves-low']!.visible = low;
       grass.count = Math.floor(grass.userData.full * q.density * less);
       flowers.count = Math.floor(flowers.userData.full * (0.4 + 0.6 * q.density) * less);
       cards.count = Math.floor(cards.userData.full * (0.55 + 0.45 * q.density) * less);

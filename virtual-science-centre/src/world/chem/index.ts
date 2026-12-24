@@ -15,10 +15,12 @@ import { merge } from '../../core/geo';
 import type { Area, Atmosphere, Quality, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
 import type { Materials } from '../campus/base/materials';
+import { hallChallengePost } from '../campus/playground/challenge';
 import { type Batches, type HallCtx, Plates, addBatches, boundary, placeExhibits } from '../hall';
 import { buildCourt } from './court';
 import { buildLabInside, buildLabShell } from './lab';
-import { ANCHORS, AREA, CHEMIST, ENTRANCE, GAP, LAB, NAME } from './layout';
+import { ANCHORS, AREA, CHALLENGE, CHEMIST, ENTRANCE, GAP, LAB, NAME } from './layout';
+import { hangInside, hangOutside } from './walls';
 import { buildYard } from './yard';
 
 type Where = 'court' | 'lab' | 'yard';
@@ -101,6 +103,7 @@ export function buildChemHall(h: HallCtx): Zone {
   const near = makeSet(h.mats, 'chem-near', false, 1024);
   const paved = buildCourt(near, quality);
   colliders.push(...paved.colliders, ...buildLabShell(far, near), ...buildYard(far, near, detail));
+  hangOutside(near);
   addBatches(far, shell);
   addBatches(near, nearby);
   nearby.add(paved.floor);
@@ -112,7 +115,10 @@ export function buildChemHall(h: HallCtx): Zone {
     yard: makeSet(h.mats, 'chem-yard', false, 1024),
   };
   const inside = buildLabInside(sets.lab, detail);
+  const walls = hangInside(sets.lab, quality);
+  indoor.add(walls.mesh);
   colliders.push(...inside.colliders);
+  hallChallengePost(sets.lab.paint, colliders, CHALLENGE);
   const route = (key: 'stone' | 'timber' | 'steel' | 'paint' | 'glass' | 'slabs' | 'pavers' | 'lamp') => new Routed({ court: sets.court[key], lab: sets.lab[key], yard: sets.yard[key] });
   const routed: Batches = {
     stone: route('stone'),
@@ -131,6 +137,18 @@ export function buildChemHall(h: HallCtx): Zone {
   const lamps = new THREE.Mesh(merge(inside.glow), lit);
   lamps.name = 'chem-lamps';
   indoor.add(lamps);
+  // while the inside is left out, a plain floor and a screen across the middle keep the grass and the sky from showing through the doors
+  const bare = new THREE.Mesh(
+    merge([
+      new THREE.PlaneGeometry(LAB.maxX - LAB.minX, LAB.maxZ - LAB.minZ).rotateX(-Math.PI / 2).translate((LAB.minX + LAB.maxX) / 2, 0.012, (LAB.minZ + LAB.maxZ) / 2),
+      new THREE.PlaneGeometry(LAB.maxX - LAB.minX, LAB.height).translate((LAB.minX + LAB.maxX) / 2, LAB.height / 2, (LAB.minZ + LAB.maxZ) / 2),
+    ]),
+    new THREE.MeshStandardMaterial({ color: 0xaeb4bb, roughness: 0.9, side: THREE.DoubleSide }),
+  );
+  bare.name = 'chem-bare-floor';
+  bare.userData.live = true;
+  bare.visible = false;
+  shell.add(bare);
   // the moving parts of each exhibit go the same way as its fixed parts
   for (const part of [...placed.object.children]) places[whereIs(part.position.z)].add(part);
 
@@ -147,9 +165,10 @@ export function buildChemHall(h: HallCtx): Zone {
   };
 
   let shadows = h.ctx.quality.shadows;
-  // how far south of its front door the laboratory's inside is still drawn: at low quality only from the court,
-  // which keeps the frame from the concourse light
-  let reach = quality === 'low' ? 16 : 45;
+  // how far from its two doors the laboratory's inside is still drawn: at low quality only from the court and from the
+  // near end of the yard, which keeps the frame light further off
+  const FAR_IN = { low: { front: 16, yard: 9 }, other: { front: 45, yard: 45 } };
+  let reach = FAR_IN[quality === 'low' ? 'low' : 'other'];
   const air: Partial<Atmosphere> = {};
 
   return {
@@ -185,6 +204,11 @@ export function buildChemHall(h: HallCtx): Zone {
     entrance: ENTRANCE,
     rigs: placed.rigs,
     shots: placed.shots,
+    interactables: walls.interactables,
+    attach: (host) => walls.attach(host),
+    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
+    // the strip light under the roof of the cell house in the yard
+    posts: [new THREE.Vector3(ANCHORS['chem-electrolysis'].x, 2.7, ANCHORS['chem-electrolysis'].z + 0.5)],
     npcs: [
       {
         id: CHEMIST.id,
@@ -227,8 +251,9 @@ export function buildChemHall(h: HallCtx): Zone {
         indoor.visible =
           inLab(c, 0.3) ||
           inLab(p, 0.3) ||
-          (c.z > LAB.maxZ && c.z < LAB.maxZ + reach && doorOnScreen(LAB.door, LAB.maxZ + LAB.wall / 2)) ||
-          (c.z < LAB.minZ && doorOnScreen(LAB.yardDoor, LAB.minZ - LAB.wall / 2));
+          (c.z > LAB.maxZ && c.z < LAB.maxZ + reach.front && doorOnScreen(LAB.door, LAB.maxZ + LAB.wall / 2)) ||
+          (c.z < LAB.minZ && c.z > LAB.minZ - reach.yard && doorOnScreen(LAB.yardDoor, LAB.minZ - LAB.wall / 2));
+        bare.visible = !indoor.visible;
         court.visible = p.z > LAB.minZ + 7;
         // the avenue looks into the yard over its hedge
         yard.visible = p.z < LAB.maxZ + 2 || p.x > A.maxX;
@@ -237,7 +262,7 @@ export function buildChemHall(h: HallCtx): Zone {
     },
     setQuality(q: Quality) {
       shadows = q.shadows;
-      reach = q.name === 'low' ? 16 : 45;
+      reach = FAR_IN[q.name === 'low' ? 'low' : 'other'];
       placed.setQuality(q);
     },
     dispose() {

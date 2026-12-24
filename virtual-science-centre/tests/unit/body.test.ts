@@ -383,7 +383,8 @@ describe('what moves', () => {
 describe('quests and signs', () => {
   it('ask only for places that the hall reports', () => {
     const reported = [...PLACES.map((p) => p.id), 'body-epiglottis'];
-    expect([...visits].sort()).toEqual([...reported].sort());
+    // the mini-games are reported by the game itself, as `mini-` and their id
+    expect(visits.filter((v) => !v.startsWith('mini-')).sort()).toEqual([...reported].sort());
     for (const q of quests) for (const s of q.steps) if (s.kind === 'visit') for (const t of s.targets) expect(visits, q.id).toContain(t);
   });
   it('are done by a student who walks the two ways', () => {

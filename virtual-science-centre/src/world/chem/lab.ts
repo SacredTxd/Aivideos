@@ -235,7 +235,7 @@ export function buildLabInside(b: Batches, detail: boolean): LabInside {
   shelves(L.minX, -67.25, E, 2.6);
   shelves(L.maxX, -67.25, -E, 2.6);
   shelves(L.minX, -76.1, E, 2.6);
-  shelves(L.maxX, -76.1, -E, 2.6);
+  // (the flame tests stand in the north-east corner, against the east wall)
   shelves(7.9, L.minZ, 0, 2.6);
   shelves(10.6, L.minZ, 0, 2.6);
 

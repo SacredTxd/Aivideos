@@ -1,8 +1,8 @@
 # Virtual science centre
 
-A 3D science museum that students explore in the browser as a character. A campus with a herb garden and a playground opens onto ten more parts, all one connected place with no portals or loading doors. At 76 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
+A 3D science museum that students explore in the browser as a character. They arrive by tram at a plaza, and from there walk to a campus and fourteen more parts, all one connected place with no portals or loading doors. At 116 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Day turns to night: some stations open only after dark, and everybody has to be in bed at the hotel by midnight. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
 
-The plan this follows is the build brief (a Claude Doc, "Virtual science centre: Claude Code build brief"), extended with the owner's later decisions: hands-on exhibits rather than sliders, one connected museum, and seven more parts. The look is stylised realism; the reference pages are in `previews/`. `SCIENCE-CHECK.md` lists what the owner should look at when signing off the science.
+The plan this follows is the build brief (a Claude Doc, "Virtual science centre: Claude Code build brief"), extended with the owner's later decisions: hands-on exhibits rather than sliders, one connected museum, seven more parts in versions 1 and 2, and four more, with day and night, in version 3. The look is stylised realism; the reference pages are in `previews/`. `SCIENCE-CHECK.md` lists what the owner should look at when signing off the science.
 
 ## Run it
 
@@ -21,17 +21,22 @@ npm run build:single # one offline file in dist-single/index.html
 
 | Part | Stations | What the student finds |
 | --- | --- | --- |
-| Campus | 7 | forecourt with the hand generator, herb garden and pond, playground with the seesaw, swing and hot bench |
+| Arrival plaza | | the tram stop where a visit begins, a sundial that keeps the game's time, and a mural of sizes from the atom to the Sun |
+| Main building | 1 | an atrium with a great pendulum, the student's own badges and stamps on the wall, a mirror to change their look, a model of the site and six portraits |
+| Campus | 6 | forecourt with the hand generator, herb garden with a kitchen bed and a pond, playground with the seesaw, swing and hot bench |
 | Aviation hangar | 9 | a jet to board; stations along the cabin and on the hangar floor |
 | Launch pad | 7 | a rocket, a gantry with a lift, the crew capsule and a viewing deck |
-| Deep sea dock | 12 | a pier, a dive to the reef and a submarine that goes down to the vent field |
-| Power station | 7 | the turbine hall and a switchyard: static, circuits, the plug, magnets, the motor, the transformer, radiation |
-| Light and sound hall | 7 | a dark laser room, a gallery with a prism, and a sound gallery |
-| Body hall | 8 | organs, the gut, exercise, dialysis, the reflex arc, and a genes gallery |
-| Chemistry works | 7 | wet benches, a Periodic Table floor and a fractionating column to ride up |
+| Deep sea dock | 12 | a pier, a dive to the reef, a submarine that goes down to the vent field, and a small one of the student's own that can go too deep |
+| Oceanarium | 3 | a reef tank, a tunnel under sharks and rays, a whale hall, jellies in the dark, posters on conservation, and the life-support room behind the tank |
+| Power station | 10 | the turbine hall and a switchyard: static, circuits, the plug, magnets, the motor, the transformer, wind, radiation, half-life and the greenhouse effect |
+| Light and sound hall | 10 | a dark laser room, a gallery with prisms, a sound gallery, strings and a ripple tank |
+| Body hall | 11 | a giant human body to walk through: in at the mouth and on by the food pipe or the windpipe, or straight into the heart, where a red blood cell sets off on its round |
+| Chemistry works | 17 | wet benches, a laboratory of separation, metals and flames, a Periodic Table floor, a wall of chemists and a fractionating column to ride up |
 | Fun fair | 3 | a roller coaster and a drop tower to ride and watch, and three hands-on stalls |
-| Mangrove boardwalk and water works | 5 | the food web, osmosis, water treatment, distillation and the carbon cycle |
-| Chinese medicine hall 中医馆 | 4 | beside the herb garden: tuina 推拿, acupuncture 针灸 and herbs 中药 inside, and a court where a morning class does Baduanjin 八段锦 |
+| Mangrove boardwalk and water works | 8 | the food web, osmosis, water treatment, distillation, the carbon cycle, and animals and trees adapted to salt and mud |
+| Chinese medicine hall 中医馆 | 6 | beside the herb garden: tuina 推拿, acupuncture 针灸, herbs 中药, pulse and moxa inside, with a chart of points, a wall of herb drawers and a tongue check, and a court where a morning class does Baduanjin 八段锦 |
+| Stargazers' camp | 8 | a campfire, singing and the night sky: most of its stations open only after dark |
+| Infinity Hotel | 5 | a corridor that never ends, the science of a hotel room, and the student's bed |
 
 Every station can also be worked with buttons and keys alone. The game runs on a phone with an on-screen thumb stick.
 
@@ -51,13 +56,17 @@ What the service stores, and all it stores: class code, nickname, a salted hash 
 
 The teacher page (`?teacher=1`, or "For teachers" on the start screen) is behind one passphrase. It lists classes, shows each nickname's stamps, XP and bests, resets a PIN, removes a player and deletes a class with all its data. Five wrong PINs or passphrases in a row mean a one-minute wait.
 
-Mini-games are short scored games built from a station's experiment, open once that station is stamped (Morning class is open from the start). Each is worked by hand on the exhibit itself, keeps a personal best, pays XP once per medal, and has a class leaderboard beside the one for total XP. There are four: Balance rush at the seesaw (balance beams against the clock), Lamp striker at the high striker (raise the mallet so that the puck just reaches a lamp, against the clock), Quick catch at the reflex ruler (six falling rulers) and Morning class on the court of the Chinese medicine hall (follow eight slow exercises). A game is an entry in `MINIGAMES` (`src/game/data.ts`), a model and a play file in `src/minigames`, and a challenge post placed in its hall's layout.
+Mini-games are short scored games built from a station's experiment, open once that station is stamped (Morning class is open from the start). Each is worked by hand on the exhibit itself, keeps a personal best, pays XP once per medal, and has a class leaderboard beside the one for total XP. They are listed in `MINIGAMES` (`src/game/data.ts`) and in each hall's file: balancing beams, a mallet and lamps, a falling ruler, a Moon landing, mirrors in a maze, a town to keep lit, titrations against the clock, animals to photograph, a run through eighteen gates, tunes to play back, a submarine's sonar and ballast, a ride round the body in a red blood cell, a heart to keep beating, and Morning class on the court of the Chinese medicine hall. A game is an entry in one of those lists, a model and a play file in `src/minigames/games`, and a challenge post placed in its hall's layout.
+
+### Day and night
+
+A minute passes at the centre for every second the student walks about; the clock waits while they are at a station, in a panel or in a game. It gets dark at 7 pm. A station whose data say `hours: 'night'` can be visited at any time but works only in the dark. The beds in the hotel are made up from 8 pm, and whoever is still up at midnight is carried there and sleeps late. The clock on the screen can let the afternoon pass at once, so that a class can do a night station in any lesson.
 
 ### The exercise class and the camera
 
 In Morning class the student follows eight Baduanjin movements in front of the device's camera, and the closer the movements, the more points: up to 100 for each. Their character stands in the front row and moves as they do. Without a camera, or by choice, they keep a dot on a moving ring by hand, for up to 50 points a movement.
 
-The camera starts only after the student presses "Use my camera" and the browser asks them, and it goes off when the class ends or is left. The picture is worked on in the page itself, by a tracker served with the game (`public/pose/`, put there by `npm run pose`, which every build runs first). No picture or body position is recorded, kept or sent; only the score is saved. The camera needs a page served over `https` or from this computer, so the offline file opened from a folder has the way by hand only.
+The camera starts only after the student presses "Use my camera" and the browser asks them, and it goes off when the class ends or is left. The picture is worked on in the page itself, by a tracker served with the game (`public/pose/`, put there by `npm run pose`, which every build runs first). No picture or body position is recorded, kept or sent; only the score is saved. The camera needs a page served over `https` or from this computer, so the offline file opened from a folder has the way by hand only. The tongue check in the Chinese medicine hall uses the camera in the same way: only when asked, on the device alone, and with nothing kept or sent. It compares colours with a sheet of white paper in the picture and needs no outside service or key; without a camera it is a matching game with drawings.
 
 `src/pose` holds it: `routine.ts` (the eight movements), `camera.ts` and `worker.ts` (the camera and the tracker), `measure.ts` (from points on the picture to a body's pose), `judge.ts` (the marking) and `comeBack.ts`. `src/minigames/morningClass.ts` is the game.
 
@@ -68,15 +77,16 @@ To put the service on your own Cloudflare account, follow `api/README.md`.
 | Folder | What it holds |
 | --- | --- |
 | `src/core` | renderer and post-processing, input, quality presets, textures and geometry helpers, shared types |
-| `src/world` | the museum: `museum.ts` puts the parts together, `sight.ts` decides which are drawn, `far.ts` and `shadows.ts` keep the frame cheap, and `campus`, `plane`, `rocket`, `ocean`, `power`, `light`, `body`, `chem`, `fair`, `mangrove` and `tcm` hold one part each. `layout.ts` in each says where everything stands |
+| `src/world` | the museum: `museum.ts` puts the parts together, `sight.ts` decides which are drawn, `far.ts` and `shadows.ts` keep the frame cheap, `tiles.ts` and `coarse.ts` send the graphics card only what is in view, `night.ts`, `stars.ts` and `daylight.ts` make the sky, and `campus`, `gate`, `main`, `plane`, `rocket`, `ocean`, `aqua`, `power`, `light`, `body`, `chem`, `fair`, `mangrove`, `tcm`, `camp` and `hotel` hold one part each. `layout.ts` in each says where everything stands |
 | `src/world/exhibits` | the exhibits, one file for each station |
 | `src/player` | third-person controller with capsule collision, and the character: one rigged body with swappable hair, headwear, glasses and outfits (`avatar/`) |
 | `src/stations` | station content (`data/`), the simulations and their formulas (`sims/`, with the working in `*.model.ts`), the diagrams, and the grab, turn and tap toolkit (`hands.ts`) |
-| `src/game` | quests, XP, levels and badges: values in `data.ts`, each hall's characters, quests and badges in `halls/` |
+| `src/game` | quests, XP, levels and badges: values in `data.ts`, each hall's characters, quests, badges and mini-games in `halls/`; `clock.ts` keeps the time of day |
 | `src/progress` | saved progress (browser storage, no personal data): one slot for a guest, one for each signed-in player |
 | `src/account` | sign-in as the game sees it: the two ways to reach the service, and keeping progress in step with it |
 | `src/pose` | the exercise class: its movements, the camera, the tracker and the marking |
-| `src/minigames` | mini-games (the table of games and medals is in `src/game/data.ts`) |
+| `src/minigames` | mini-games: `games/` has one file for each, with its rules in `*.model.ts` |
+| `src/pages` | what opens over the 3D world: the deep dive, charts, animal pages, posters, the tongue check |
 | `shared` | rules used by both the game and the service: class codes, nicknames, PINs, the list of requests, and how two copies of a player's progress combine |
 | `api` | the sign-in service: `src/core.ts` (all the logic), storage for Cloudflare D1 and for tests, the Worker and a local server, `schema.sql` |
 | `src/app/game.ts` | the game loop and its modes (explore, dialogue, station, mini-game, menu) |
@@ -97,6 +107,7 @@ Start `npm run dev` first; each script's opening comment gives its options.
 - `node dev/station-shot.mjs`: works a station by its buttons and photographs each step.
 - `node dev/diagram-audit.mjs`: finds diagram labels that run off the picture or into each other.
 - `node dev/frame-cost.mjs`: draw calls and triangles around the museum, by part. `node dev/measure.mjs`: the same from fixed viewpoints at each quality preset.
+- `node dev/tour.mjs`: visits every station and mini-game, photographs each and lists what does not open, overlaps or goes over the drawing limits.
 - `node dev/world-shots.mjs`: screenshots from places round the museum. `node tools/shot.mjs <url> <out.png>`: one screenshot.
 - `node dev/phone-audit.mjs`, `node dev/touch-check.mjs`, `node dev/panels-check.mjs`, `node dev/account-check.mjs`, `node dev/sound-check.mjs`, `node dev/minigame-check.mjs`: checks of the interface.
 - `dev/avatar.html`: a line-up of characters and poses. `dev/pose.html`: the eight movements of the exercise class, to look at and to try the tracker on (open both through the dev server).
@@ -106,4 +117,4 @@ These use the Chromium that Playwright installs. In a headless container it rend
 
 ## Testing switches
 
-Add these to the address: `?q=low|medium|high`, `?world=grey` (plain blocks), `?avatar=stub`, `?ui=basic`, `?fresh=1` (ignore saved progress), `?skip=1` (no start screen), `?perf=1` (performance readout, also F3), `?pose=x,z,yaw` (start somewhere else), `?manual=1` (tests step the game themselves through `window.__vsc.step(seconds)`), `?intro=1` (keep the start screen even with `?manual`), `?teacher=1` (open the teacher page), `?account=fake` (a made-up class, TEST42, held in memory, for working on the panels), `?api=http://127.0.0.1:8787` (use a sign-in service on this computer; ignored unless the page itself is served from this computer).
+Add these to the address: `?q=low|medium|high`, `?world=grey` (plain blocks), `?avatar=stub`, `?ui=basic`, `?fresh=1` (ignore saved progress), `?skip=1` (no start screen), `?perf=1` (performance readout, also F3), `?pose=x,z,yaw` (start somewhere else), `?time=21` (the hour to start at), `?manual=1` (tests step the game themselves through `window.__vsc.step(seconds)`), `?intro=1` (keep the start screen even with `?manual`), `?teacher=1` (open the teacher page), `?account=fake` (a made-up class, TEST42, held in memory, for working on the panels), `?api=http://127.0.0.1:8787` (use a sign-in service on this computer; ignored unless the page itself is served from this computer).

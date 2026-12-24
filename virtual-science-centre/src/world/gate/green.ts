@@ -32,6 +32,7 @@ export function makeGreen(h: HallCtx, b: Batches, name: string, colliders: THREE
     // (nothing planted here writes on the campus's sign texture)
     signs: b.paint,
     leaf: new Batch(`${name}-leaves`, h.mats.leafSolid, { uvScale: 1.3, cast }),
+    leafLow: new Batch(`${name}-leaves-low`, h.mats.leafSolid, { uvScale: 1.3, cast: false }),
     bark: new Batch(`${name}-bark`, h.mats.bark, { cast }),
     slabs: b.slabs,
     pavers: b.pavers,
@@ -44,15 +45,20 @@ export function makeGreen(h: HallCtx, b: Batches, name: string, colliders: THREE
     flowers: [],
   };
   const made: { mesh: THREE.InstancedMesh; least: number }[] = [];
+  /** the shrubs and hedges, in full and with fewer faces: one of the two is drawn */
+  const leaves: { mesh: THREE.Object3D; low: boolean }[] = [];
   const thin = (q: Quality): void => {
+    for (const l of leaves) l.mesh.visible = l.low === (q.name === 'low');
     for (const { mesh, least } of made) mesh.count = Math.floor(mesh.userData.full * (least + (1 - least) * q.density));
   };
   return {
     kit,
     into(group) {
-      for (const batch of [kit.leaf, kit.bark, kit.water]) {
+      for (const batch of [kit.leaf, kit.leafLow!, kit.bark, kit.water]) {
         const mesh = batch.build();
-        if (mesh) group.add(mesh);
+        if (!mesh) continue;
+        group.add(mesh);
+        if (batch === kit.leaf || batch === kit.leafLow) leaves.push({ mesh, low: batch === kit.leafLow });
       }
       const add = (part: string, geo: () => THREE.BufferGeometry, mat: THREE.Material, list: Kit['cards'], least: number, o: { cast?: boolean; normals?: boolean } = {}): void => {
         if (!list.length) return;
@@ -97,10 +103,14 @@ export function sprig(k: Kit, x: number, y: number, z: number, size: number): vo
 /** A rounded shrub. */
 export function shrub(k: Kit, x: number, y: number, z: number, r: number): void {
   const tone = 0.85 + k.rnd() * 0.3;
-  const g = new THREE.SphereGeometry(1, 10, 7);
-  k.leaf.add(place(g, x, y + r * 0.55, z, 0, k.rnd() * TAU, 0, [r, r * 0.8, r]), 0xffffff, 'box', (v, c) => {
-    c.setRGB(tone * 0.9, tone, tone * 0.8).multiplyScalar(0.5 + 0.5 * THREE.MathUtils.smoothstep(v.y, y, y + r * 1.2));
-  });
+  const turn = k.rnd() * TAU;
+  const ball = (to: Batch | undefined, round: number, up: number): void => {
+    to?.add(place(new THREE.SphereGeometry(1, round, up), x, y + r * 0.55, z, 0, turn, 0, [r, r * 0.8, r]), 0xffffff, 'box', (v, c) => {
+      c.setRGB(tone * 0.9, tone, tone * 0.8).multiplyScalar(0.5 + 0.5 * THREE.MathUtils.smoothstep(v.y, y, y + r * 1.2));
+    });
+  };
+  ball(k.leaf, 10, 7);
+  ball(k.leafLow, 7, 5);
   for (let i = 0; i < 14; i++) {
     const a = k.rnd() * TAU;
     const e = k.rnd() * 1.2;
@@ -113,9 +123,11 @@ export function mast(k: Kit, x: number, z: number, size: number): void {
   const profile = [[0.05, 0.45], [0.75, 0.9], [1.08, 2.6], [1.02, 5.2], [0.74, 7.1], [0.32, 8.3], [0, 8.8]] as const;
   const g = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 9);
   const tone = 0.8 + k.rnd() * 0.25;
-  k.leaf.add(place(g, x, 0, z, 0, k.rnd() * TAU, 0, size), 0xffffff, 'box', (v, c) => {
-    c.setRGB(tone * 0.86, tone, tone * 0.82).multiplyScalar(0.55 + 0.45 * THREE.MathUtils.smoothstep(v.y, 0, 4));
-  });
+  place(g, x, 0, z, 0, k.rnd() * TAU, 0, size);
+  for (const to of [k.leaf, k.leafLow])
+    to?.add(g, 0xffffff, 'box', (v, c) => {
+      c.setRGB(tone * 0.86, tone, tone * 0.82).multiplyScalar(0.55 + 0.45 * THREE.MathUtils.smoothstep(v.y, 0, 4));
+    });
   k.bark.cyl(0.1, 0.15, 0.9, x, 0, z, 0x8a7460, 6);
 }
 

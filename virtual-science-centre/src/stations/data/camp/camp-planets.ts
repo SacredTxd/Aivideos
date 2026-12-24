@@ -18,7 +18,7 @@ export const station: Station = {
   explain: [
     'The Earth moves in two ways at once. It rotates, which means it turns about its own axis: one turn takes a day, and as each place is carried from the lit side to the dark side it has day and night. It also orbits the Sun: one orbit takes a year of 365.25 days.',
     'The closer a planet is to the Sun, the sooner it completes an orbit. Mercury takes 88 days, Venus 225 days, Mars 687 days, Jupiter 11.9 years and Saturn 29.5 years. A planet close to the Sun has a shorter path, and it also moves faster along it.',
-    'Seasons come from the tilt of the Earth’s axis, 23.4°. The axis points the same way all year. In June the northern half leans towards the Sun, so London has about 16 hours of daylight and a noon Sun 62° high. In December it leans away: about 8 hours, and a noon Sun only 15° high. Singapore lies almost on the equator. Its days are about 12 hours long all year and its noon Sun is never lower than 65°, so it has no summer or winter.',
+    'Seasons come from the tilt of the Earth’s axis, 23.4°. The axis points the same way all year. In June the northern half leans towards the Sun, so London has more than 16 hours of daylight and a noon Sun 62° high. In December it leans away: about 8 hours, and a noon Sun only 15° high. Singapore lies almost on the equator. Its days are about 12 hours long all year and its noon Sun is never lower than 65°, so it has no summer or winter.',
     'Venus rotates backwards, from east to west, and one turn takes 243 days. On the table the periods and the tilt of the Earth are true, but the sizes and distances are not, and the orbits are drawn as circles.',
   ],
   diagram: 'camp-planets.svg',

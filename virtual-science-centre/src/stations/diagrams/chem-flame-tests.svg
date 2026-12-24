@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 290" role="img" aria-labelledby="cft-title cft-desc" font-family="inherit" font-size="12">
+  <title id="cft-title">A flame test, the colours of six metals, and where the light comes from</title>
+  <desc id="cft-desc">A loop of wire that carries a powder is held at the edge of a blue Bunsen flame. Lithium gives crimson red, sodium yellow, potassium lilac, calcium orange-red, copper blue-green and barium pale green. An electron takes in energy in the hot flame and moves to a higher energy level. It falls back and gives the energy out as light.</desc>
+  <g stroke="#14213a" stroke-width="1.4">
+    <path d="M38 158 L82 158 L74 150 L46 150 z" fill="#343a43"/>
+    <rect x="54" y="96" width="12" height="54" fill="#cdb97e"/>
+    <circle cx="60" cy="138" r="3" fill="#14213a"/>
+  </g>
+  <path d="M60.0 50.0 C65.8 67.5 76.6 75.3 71.9 89.6 Q67.5 96.0 60.0 96.0 Q52.5 96.0 48.1 89.6 C43.4 75.3 54.2 67.5 60.0 50.0 z" fill="#5b8df0" opacity="0.9"/>
+  <path d="M63.0 16.0 C70.8 39.6 85.3 50.1 79.1 69.3 Q73.0 78.0 63.0 78.0 Q53.0 78.0 46.9 69.3 C40.7 50.1 55.2 39.6 63.0 16.0 z" fill="#e0103a" opacity="0.85"/>
+  <circle cx="69" cy="74" r="4" fill="#ffffff" stroke="#14213a" stroke-width="1.6"/>
+  <path d="M72 71 L98 47" stroke="#14213a" stroke-width="1.6"/><path d="M98 47 L122 25" stroke="#4d9ccc" stroke-width="6" stroke-linecap="round"/>
+  <g fill="#14213a" font-size="11">
+    <text x="94" y="76">clean wire</text><text x="94" y="89">with powder</text>
+    <text x="94" y="117">blue flame</text><path d="M91 113 L70 91" stroke="#14213a" stroke-width="1"/>
+    <text x="94" y="142">air hole open</text><path d="M91 138 L65 138" stroke="#14213a" stroke-width="1"/>
+  </g>
+  <rect x="176" y="8" width="178" height="150" rx="8" fill="#10151d"/>
+  <path d="M206.0 14.0 C210.3 26.9 218.2 32.7 214.8 43.2 Q211.5 48.0 206.0 48.0 Q200.5 48.0 197.2 43.2 C193.8 32.7 201.7 26.9 206.0 14.0 z" fill="#e0103a"/>
+  <text x="206" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">lithium</text>
+  <text x="206" y="73" text-anchor="middle" font-size="10" fill="#e6ebf2">crimson red</text>
+  <path d="M265.0 14.0 C269.3 26.9 277.2 32.7 273.8 43.2 Q270.5 48.0 265.0 48.0 Q259.5 48.0 256.2 43.2 C252.8 32.7 260.7 26.9 265.0 14.0 z" fill="#ffb400"/>
+  <text x="265" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">sodium</text>
+  <text x="265" y="73" text-anchor="middle" font-size="10" fill="#e6ebf2">yellow</text>
+  <path d="M324.0 14.0 C328.3 26.9 336.2 32.7 332.8 43.2 Q329.5 48.0 324.0 48.0 Q318.5 48.0 315.2 43.2 C311.8 32.7 319.7 26.9 324.0 14.0 z" fill="#b98cf0"/>
+  <text x="324" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">potassium</text>
+  <text x="324" y="73" text-anchor="middle" font-size="10" fill="#e6ebf2">lilac</text>
+  <path d="M206.0 86.0 C210.3 98.9 218.2 104.7 214.8 115.2 Q211.5 120.0 206.0 120.0 Q200.5 120.0 197.2 115.2 C193.8 104.7 201.7 98.9 206.0 86.0 z" fill="#f4531c"/>
+  <text x="206" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">calcium</text>
+  <text x="206" y="145" text-anchor="middle" font-size="10" fill="#e6ebf2">orange-red</text>
+  <path d="M265.0 86.0 C269.3 98.9 277.2 104.7 273.8 115.2 Q270.5 120.0 265.0 120.0 Q259.5 120.0 256.2 115.2 C252.8 104.7 260.7 98.9 265.0 86.0 z" fill="#17c3a0"/>
+  <text x="265" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">copper</text>
+  <text x="265" y="145" text-anchor="middle" font-size="10" fill="#e6ebf2">blue-green</text>
+  <path d="M324.0 86.0 C328.3 98.9 336.2 104.7 332.8 115.2 Q329.5 120.0 324.0 120.0 Q318.5 120.0 315.2 115.2 C311.8 104.7 319.7 98.9 324.0 86.0 z" fill="#a4e36a"/>
+  <text x="324" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">barium</text>
+  <text x="324" y="145" text-anchor="middle" font-size="10" fill="#e6ebf2">pale green</text>
+  <line x1="8" y1="170" x2="352" y2="170" stroke="#b9c4cc"/>
+  <text x="8" y="188" font-weight="700" fill="#5b49b5">Where the light comes from</text>
+  <g stroke="#14213a" stroke-width="2"><path d="M20 210 L200 210 M20 268 L200 268"/></g>
+  <path d="M66 262 L66 222" stroke="#c2410c" stroke-width="2.4"/><path d="M66 214 L60 225 L72 225 z" fill="#c2410c"/>
+  <path d="M150 216 L150 254" stroke="#e0103a" stroke-width="5"/><path d="M150 265 L142 252 L158 252 z" fill="#e0103a"/>
+  <circle cx="66" cy="268" r="5" fill="#2f6fc0"/><circle cx="150" cy="210" r="5" fill="#2f6fc0"/>
+  <g fill="#14213a" font-size="11">
+    <text x="60" y="243" text-anchor="end">heat</text><text x="140" y="243" text-anchor="end">light</text>
+    <text x="208" y="214" font-weight="700">higher energy level</text><text x="208" y="272" font-weight="700">lower energy level</text>
+    <text x="208" y="236">An electron falls back and</text><text x="208" y="250">gives out energy as light.</text>
+  </g>
+</svg>

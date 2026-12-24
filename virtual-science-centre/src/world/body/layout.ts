@@ -65,11 +65,11 @@ export const ANCHORS: Record<string, Anchor> = {
   // 7 and 8, against the hedge beside the cell nucleus with the giant DNA helix, in the north-east corner of the garden
   'body-dna': at(18.9, 93.6, FACES.west),
   'body-punnett': at(18.9, 89.6, FACES.west),
-  // still to be built: on the landing of the small intestine, 1.5 m up, with its back to the landing's east wall
+  // 9, on the landing of the small intestine, 1.5 m up, with its back to the landing's east wall
   'body-villi': at(6.75, 92.3, FACES.west, LANDING),
-  // in the upper lobe of the right lung, against its outer (west) wall, among the alveoli
+  // 10, in the upper lobe of the right lung, against its outer (west) wall, among the alveoli
   'body-air-sacs': at(-10.4, 62.0, FACES.east),
-  // outside beside the face, under the left eye, on the plaza before the mouth
+  // 11, outside beside the face, under the left eye, on the plaza before the mouth
   'body-eye': at(8.3, 47.6, FACES.south),
 };
 
@@ -84,6 +84,12 @@ export const COASTER = {
   car: at(10.2, 77.3, FACES.north, 0.3),
   tunnel: at(10.2, 80.0, FACES.north, 0.3),
 } as const;
+
+/** The hand pump of the coaster, on the platform beside the fence, and the challenge post of the ride. */
+export const PUMP = { x: east(8.3), z: north(78.9) } as const;
+export const RIDE_POST = { id: 'blood-run', x: east(6.8), z: north(78.75), yaw: 0.5 } as const;
+/** The challenge post of Keep the beat, in the left atrium, where the whole heart is seen. */
+export const BEAT_POST = { id: 'keep-the-beat', x: east(9.5), z: north(73.55), yaw: 0 } as const;
 
 /** The hall's character, on the plaza at the corner of the mouth. */
 export const NURSE = { id: 'body-nurse', name: 'Nurse Hui Min', role: 'Nurse educator', x: east(4.1), z: north(43.6), yaw: -0.35 } as const;

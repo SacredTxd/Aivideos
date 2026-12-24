@@ -2,7 +2,7 @@
   <title id="orr-t">The tilted axis of the Earth in June and in December</title>
   <desc id="orr-d">The Sun is in the middle. On the left is the Earth in June, on the right the Earth in December. The axis leans to the right in both places. In June the north end leans towards the Sun and most of the circle of latitude of London is in daylight. In December it leans away and most of that circle is in the dark. The circle of Singapore is half in daylight in both. Not to scale.</desc>
   <defs>
-    <marker id="orr-k" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+    <marker id="orr-k" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
     <clipPath id="orr-c"><circle r="46"/></clipPath>
     <g id="orr-e">
       <!-- circles of latitude, seen from the side: straight lines square to the axis -->
@@ -40,10 +40,10 @@
 
   <path d="M8 196H372" stroke="#c9c2b2" stroke-width="1"/>
   <path d="M14 214H34" stroke="#b06a00" stroke-width="3"/>
-  <text x="42" y="218" fill="#14213a">London: about 16 h of daylight in June, 8 h in December</text>
+  <text x="42" y="218" fill="#14213a">London: over 16 h of daylight in June, about 8 h in December</text>
   <path d="M14 234H34" stroke="#c8452a" stroke-width="3"/>
   <text x="42" y="238" fill="#14213a">Singapore: about 12 h of daylight all year</text>
-  <path d="M24 262A9 9 0 1 1 33 253" fill="none" stroke="#14213a" stroke-width="2" marker-end="url(#orr-k)" transform="rotate(200 24 253)"/>
+  <path d="M20 245A8 8 0 1 0 28 252" fill="none" stroke="#14213a" stroke-width="2" marker-end="url(#orr-k)"/>
   <text x="42" y="258" fill="#14213a">one turn about the axis: a day</text>
   <path d="M8 278C14 270 34 270 40 278" fill="none" stroke="#7a8699" stroke-width="1.6" stroke-dasharray="4 3"/>
   <text x="48" y="280" fill="#14213a">once round the Sun: a year. Not to scale.</text>

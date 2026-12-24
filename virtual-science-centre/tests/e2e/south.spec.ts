@@ -26,7 +26,7 @@ async function walk(page: Page, x: number, z: number, near = 0.6): Promise<void>
 /** each leg: a name, the spots to walk through, and the part it must end in (null for the campus and the concourse) */
 const WAY: { name: string; via: [number, number][]; hall: string | null }[] = [
   { name: 'into the hotel', via: [[70, 47], [82, 47], [96, 47]], hall: 'hotel' },
-  { name: 'back to the plaza', via: [[88, 43.8], [81, 43.8], [78, 47], [70, 47]], hall: 'gate' },
+  { name: 'back to the plaza', via: [[88.6, 47], [85.6, 43.6], [81, 43.8], [78, 47], [70, 47]], hall: 'gate' },
   { name: 'into the camp', via: [[69, 60], [69, 69], [69, 74]], hall: 'camp' },
   { name: 'back to the plaza once more', via: [[69, 69], [69, 58]], hall: 'gate' },
   { name: 'under the arch and out to the campus', via: [[50, 43], [43, 32.6], [34, 32.2]], hall: null },
@@ -81,8 +81,11 @@ test('a station that opens at night only, and the bed in the hotel', async ({ pa
   await step(page, 0.5);
 
   // to bed, and up early the next day
-  const bed = await page.evaluate(() => (window as any).__vsc.hall.bed);
-  await place(page, bed.x, bed.z, bed.yaw + Math.PI);
+  const bed = await page.evaluate(() => {
+    const p = (window as any).__vsc.hall.interactables.find((i: any) => i.prompt === 'Go to bed').position;
+    return { x: p.x, z: p.z };
+  });
+  await place(page, bed.x - 1.9, bed.z + 0.6, Math.PI / 2);
   await expect(prompt).toContainText('Go to bed');
   await page.keyboard.press('KeyE');
   await step(page, 0.5);

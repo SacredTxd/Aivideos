@@ -63,7 +63,7 @@ export function build(kit: ExhibitKit): Exhibit<DarkMatterRig> {
     c.font = `700 ${h * 0.62}px ${BODY}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('Each weighs as much as all we can see', w / 2, h * 0.54, w * 0.96);
+    c.fillText('Each has as much mass as all we can see', w / 2, h * 0.54, w * 0.96);
   }, { px: 620 });
 
   /* ---------------------------------------------------------------- what moves */

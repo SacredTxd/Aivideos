@@ -103,6 +103,9 @@ export const CHEMIST = { id: 'chem-chemist', name: 'Mdm Siti', role: 'Works chem
 const EAST = Math.PI / 2;
 const WEST = -Math.PI / 2;
 
+/** The challenge post of the game "End point": against the west wall of the laboratory, just past the titration bench. */
+export const CHALLENGE = { id: 'end-point', x: -5.5, z: -66.5, yaw: EAST } as const;
+
 /**
  * Where each exhibit stands: its origin on the floor and the way it faces (yaw 0 faces south). An exhibit is
  * built round its own origin with the visitor on its +z side; its ring lies 2.6 m in front.
@@ -130,8 +133,12 @@ export const ANCHORS: Record<string, Anchor> = {
   'chem-tlc': { x: 5.9, y: 0, z: -65.65, yaw: WEST, ring: [0, 1.9] },
   'chem-separating-funnel': { x: 5.9, y: 0, z: -69.85, yaw: WEST, ring: [0, 1.9] },
   'chem-metals': { x: 5.9, y: 0, z: -72.15, yaw: WEST, ring: [0, 1.9] },
+  // on the east wall, facing west, in its north corner
+  'chem-flame-tests': { x: 11.35, y: 0, z: -76.6, yaw: WEST },
   // in the yard, 4 m south of the middle of the column, facing south
   'chem-fractions': { x: COLUMN.x, y: 0, z: COLUMN.z + 4, yaw: 0 },
+  // in the yard, level with the column station and west of the furnace, under a shelter of its own, facing south
+  'chem-electrolysis': { x: -5, y: 0, z: COLUMN.z + 4, yaw: 0 },
   // in the court, west of Group 1 of the floor table and level with sodium, facing east
   'chem-periodic-floor': { x: -11.9, y: 0, z: tileCentre(3, 1).z, yaw: EAST },
 };

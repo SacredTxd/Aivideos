@@ -5,7 +5,7 @@ import { boxCollider, cylinderCollider, place } from '../../../core/geo';
 import { TAU, clamp, smooth } from '../../../core/math';
 import { LAYOUT } from '../layout';
 import { QUAY_X, onHallGround, tintAt } from './ground';
-import { scaleUV, type Kit } from './kit';
+import { scaleUV, type Batch, type Kit } from './kit';
 
 const L = LAYOUT;
 const B = L.bounds;
@@ -21,6 +21,14 @@ const inRect = (r: { minX: number; maxX: number; minZ: number; maxZ: number }, x
 
 /** A clipped hedge between two points. `plain` is for long runs seen from a distance: fewer, larger faces. */
 export function hedge(k: Kit, x0: number, z0: number, x1: number, z1: number, h = 1.38, w = 1.0, collide = false, plain = false): void {
+  const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
+  const len = alongX ? Math.abs(x1 - x0) : Math.abs(z1 - z0);
+  run(k, k.leaf, x0, z0, x1, z1, h, w, plain);
+  if (k.leafLow) run(k, k.leafLow, x0, z0, x1, z1, h, w, true);
+  if (collide) k.colliders.push(boxCollider((x0 + x1) / 2, 1, (z0 + z1) / 2, alongX ? len : w, 2, alongX ? w : len));
+}
+
+function run(k: Kit, to: Batch, x0: number, z0: number, x1: number, z1: number, h: number, w: number, plain: boolean): void {
   const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
   const len = alongX ? Math.abs(x1 - x0) : Math.abs(z1 - z0);
   const g = plain ? new THREE.BoxGeometry(len, h, w, Math.max(2, Math.round(len / 2.4)), 2, 1) : new THREE.BoxGeometry(len, h, w, Math.max(2, Math.round(len / 1.1)), 3, 2);
@@ -42,11 +50,10 @@ export function hedge(k: Kit, x0: number, z0: number, x1: number, z1: number, h 
   const cx = (x0 + x1) / 2;
   const cz = (z0 + z1) / 2;
   place(g, cx, h / 2, cz, 0, alongX ? 0 : Math.PI / 2, 0);
-  k.leaf.add(g, 0xffffff, 'box', (v, c) => {
+  to.add(g, 0xffffff, 'box', (v, c) => {
     const t = 0.78 + k.noise(v.x * 0.35, v.z * 0.35, 2) * 0.4;
     c.setRGB(t * 0.92, t, t * 0.86).multiplyScalar(0.55 + 0.45 * smooth(0, 0.9, v.y));
   });
-  if (collide) k.colliders.push(boxCollider(cx, 1, cz, alongX ? len : w, 2, alongX ? w : len));
 }
 
 /** the opening the students come in by, in the campus's south-east corner */
@@ -113,7 +120,12 @@ function limb(k: Kit, a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number
 
 /** A lumpy solid mass of leaves, darker underneath. */
 function blob(k: Kit, x: number, y: number, z: number, rx: number, ry: number, rz: number, detail: number, tone: number): void {
-  const g = new THREE.SphereGeometry(1, [6, 10, 14][detail], [4, 7, 9][detail]);
+  leafBall(k, k.leaf, x, y, z, rx, ry, rz, [6, 10, 14][detail], [4, 7, 9][detail], tone);
+  if (k.leafLow) leafBall(k, k.leafLow, x, y, z, rx, ry, rz, [5, 7, 9][detail], [3, 5, 6][detail], tone);
+}
+
+function leafBall(k: Kit, to: Batch, x: number, y: number, z: number, rx: number, ry: number, rz: number, round: number, up: number, tone: number): void {
+  const g = new THREE.SphereGeometry(1, round, up);
   const p = g.attributes.position;
   const nr = g.attributes.normal;
   for (let i = 0; i < p.count; i++) {
@@ -125,7 +137,7 @@ function blob(k: Kit, x: number, y: number, z: number, rx: number, ry: number, r
     nr.setXYZ(i, _p.x, _p.y, _p.z);
   }
   g.translate(x, y, z);
-  k.leaf.add(g, 0xffffff, 'box', (v, c) => {
+  to.add(g, 0xffffff, 'box', (v, c) => {
     const up = smooth(-0.9, 0.7, (v.y - y) / ry);
     c.setRGB(tone * 0.9, tone, tone * 0.8).multiplyScalar(0.42 + 0.58 * up);
   });

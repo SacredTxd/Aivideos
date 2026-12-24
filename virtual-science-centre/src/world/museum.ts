@@ -89,8 +89,8 @@ const GRASS_SHOWN = 45;
 const GRASS_SHOWN_LOW = 30;
 /** beyond this distance from a part's ground its shell is drawn as one baked mesh (see `far.ts`) */
 const FAR_SHELL = 34;
-/** at low quality triangles run out before draw calls do, and one mesh draws its off-screen half too: so later */
-const FAR_SHELL_LOW = 50;
+/** at low quality triangles run out before draw calls do, so the one mesh is simplified on cubes of this size */
+const FAR_CELL_LOW = 0.12;
 /** at low quality every part's shell goes at this fraction of its usual distance (never nearer than SHELL_LEAST) */
 const SHELL_LOW = 0.45;
 const SHELL_LEAST = 40;
@@ -279,7 +279,7 @@ export function buildWorld(ctx: Ctx): World {
       for (const z of zones) {
         const d = z === cur ? 0 : distanceTo(z.inside, p);
         shown.set(z, reach(!!shown.get(z), d, Math.min(z.showWithin ?? 34, cur?.othersWithin ?? Infinity), cur?.othersWithin ? 1 : 4));
-        distant.set(z, !reach(!distant.get(z), d, low ? FAR_SHELL_LOW : lean ? LEAN.shell : FAR_SHELL, 2));
+        distant.set(z, !reach(!distant.get(z), d, lean || low ? LEAN.shell : FAR_SHELL, 2));
         // the shell goes when the part is too far away to matter (with a few metres' slack, so it does not flicker at the edge)
         near.set(z, reach(!!near.get(z), d, Math.max(SHELL_LEAST, (z.shellWithin ?? SHELL_WITHIN) * shellScale), 6));
         // and its shadows go sooner (the sun's shadow map only reaches some 45 m from the student anyway), the small ones soonest
@@ -330,8 +330,10 @@ export function buildWorld(ctx: Ctx): World {
       low = q.name === 'low';
       shellScale = low ? SHELL_LOW : 1;
       // a part may rebuild its shell for the new quality: the baked meshes are made afresh when next needed
-      for (const f of farShells.values()) f.reset();
-      outdoorShell.reset();
+      for (const f of [...farShells.values(), outdoorShell]) {
+        f.reset();
+        f.cell = low ? FAR_CELL_LOW : 0;
+      }
       for (const part of campus) part.setQuality?.(q);
       for (const z of zones) z.setQuality?.(q);
     },

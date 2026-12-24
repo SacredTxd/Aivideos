@@ -112,8 +112,14 @@ export const NAMES: Record<string, readonly [name: string, meaning: string]> = {
   Per: ['Perseus', 'the Hero'], Boo: ['Boötes', 'the Herdsman'], Aur: ['Auriga', 'the Charioteer'], Cap: ['Capricornus', 'the Sea Goat'], Oph: ['Ophiuchus', 'the Serpent Bearer'],
   Lyr: ['Lyra', 'the Lyre'], Phe: ['Phoenix', 'the Phoenix'], Ari: ['Aries', 'the Ram'],
 };
+/**
+ * Where the pattern's brightest star is not the constellation's own: a corner of Pegasus belongs to Andromeda; in the
+ * Altar two stars are equally bright; and one of Cassiopeia's changes, so that it is not always the brightest.
+ */
+const SPECIAL: Record<string, string | null> = { Peg: 'Enif', Ara: null, Cas: null };
 /** its brightest star, if that has a name of its own */
 export function brightest(abbr: string): string | null {
+  if (abbr in SPECIAL) return SPECIAL[abbr];
   const ids = new Set(linesOf(abbr).flat());
   let best = -1;
   for (const i of ids) if (best < 0 || STARS[i * 4 + 2] < STARS[best * 4 + 2]) best = i;

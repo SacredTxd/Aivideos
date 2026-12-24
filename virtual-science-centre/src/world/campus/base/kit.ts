@@ -272,6 +272,8 @@ export interface Kit {
   glass: Batch;
   signs: Batch;
   leaf: Batch;
+  /** the same leaves with fewer, larger faces, drawn in their place at low quality; left out by a kit that has only the one set */
+  leafLow?: Batch;
   bark: Batch;
   slabs: Batch;
   pavers: Batch;

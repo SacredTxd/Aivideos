@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="csu-title csu-desc" font-family="inherit" font-size="12">
+  <title id="csu-title">Separating iodine and sand by sublimation</title>
+  <desc id="csu-desc">An evaporating dish with a mixture of iodine and sand stands on a gauze and tripod over a small flame. A filter funnel stands upside down over the dish, with cotton wool in its stem. Violet iodine vapour rises from the dish and turns into solid crystals on the cold glass. The sand stays in the dish. Beside it: solid to gas is sublimation, gas to solid is deposition.</desc>
+  <!-- the vapour -->
+  <path d="M75 162 L107 97 L123 97 L155 162 z" fill="#b98be6" opacity="0.55"/>
+  <g stroke="#6a2fb0" stroke-width="1.500" fill="#6a2fb0">
+    <path d="M100 158 L100 138 M130 158 L130 138 M115 150 L115 122" fill="none"/>
+    <path d="M100 131 L96.500 139 L103.500 139 z M130 131 L126.500 139 L133.500 139 z M115 115 L111.500 123 L118.500 123 z" stroke="none"/>
+  </g>
+  <!-- crystals on the glass -->
+  <g fill="#35283f">
+    <path d="M104 104 l5 -3 l1 5 l-4 2 z M99 113 l5 -2 l1 4 l-4 3 z M95 121 l5 -1 l0 4 l-4 2 z M91 130 l4 -2 l1 4 l-4 2 z M121 101 l5 3 l-2 4 l-4 -2 z M126 111 l5 2 l-1 4 l-4 -2 z M130 119 l5 1 l-1 5 l-4 -2 z M135 129 l4 2 l-1 4 l-4 -2 z M109 98 l5 -1 l1 4 l-4 2 z"/>
+  </g>
+  <!-- the funnel, upside down -->
+  <path d="M69 170 L107 94 L107 38 M161 170 L123 94 L123 38" fill="none" stroke="#14213a" stroke-width="1.800"/>
+  <!-- cotton wool -->
+  <path d="M107.500 46 Q104 36 111 34 Q115 28 119 34 Q126 36 122.500 46 Q115 50 107.500 46 z" fill="#ffffff" stroke="#6b7480" stroke-width="1.200"/>
+  <!-- the dish with sand -->
+  <path d="M80 164 Q115 151 150 164 L146 170 L84 170 z" fill="#d2b06f"/>
+  <path d="M72 164 Q80 188 100 189 L130 189 Q150 188 158 164 L151 164 Q115 176 79 164 z" fill="#f4f3ee" stroke="#14213a" stroke-width="1.500"/>
+  <path d="M80 164 Q115 176 150 164 Q115 152 80 164 z" fill="#d2b06f"/>
+  <g fill="#35283f"><path d="M96 161 l5 1 l-2 3 l-4 -1 z M114 158 l5 1 l-2 3 l-4 -1 z M130 162 l5 1 l-2 3 l-4 -1 z"/></g>
+  <!-- gauze, tripod, burner -->
+  <line x1="58" y1="191" x2="172" y2="191" stroke="#4a515a" stroke-width="4"/>
+  <path d="M66 193 L60 240 M164 193 L170 240" stroke="#14213a" stroke-width="2.500"/>
+  <path d="M115 197 Q122 208 119 214 L111 214 Q108 208 115 197 z" fill="#4f86ea"/>
+  <path d="M110 214 L120 214 L120 233 L128 240 L102 240 L110 233 z" fill="#b7a26a" stroke="#14213a" stroke-width="1.200"/>
+  <line x1="8" y1="241" x2="222" y2="241" stroke="#14213a" stroke-width="2"/>
+  <!-- the change of state -->
+  <g transform="translate(236 0)">
+    <rect x="0" y="66" width="118" height="30" rx="6" fill="#e7d6f8" stroke="#6a2fb0"/>
+    <rect x="0" y="176" width="118" height="30" rx="6" fill="#35283f"/>
+    <g fill="#6a2fb0" stroke="#6a2fb0" stroke-width="2">
+      <line x1="16" y1="172" x2="16" y2="110"/>
+      <path d="M16 100 L11.500 111 L20.500 111 z" stroke="none"/>
+    </g>
+    <g fill="#1d62b4" stroke="#1d62b4" stroke-width="2">
+      <line x1="102" y1="100" x2="102" y2="162"/>
+      <path d="M102 172 L97.500 161 L106.500 161 z" stroke="none"/>
+    </g>
+  </g>
+  <g stroke="#6b7480" stroke-width="1">
+    <path d="M125 40 L138 40 M138 108 L131 111 M62 128 L88 128"/>
+  </g>
+  <g fill="#14213a">
+    <text x="140" y="37">cotton</text>
+    <text x="140" y="50">wool</text>
+    <text x="140" y="80">funnel, upside</text>
+    <text x="140" y="93">down</text>
+    <text x="142" y="112">solid iodine</text>
+    <text x="142" y="125">on cold glass</text>
+    <text x="4" y="118" fill="#6a2fb0" font-weight="700">violet</text>
+    <text x="4" y="132" fill="#6a2fb0">vapour</text>
+    <text x="4" y="164">sand and</text>
+    <text x="4" y="177">iodine</text>
+    <text x="4" y="214" font-weight="700">gentle</text>
+    <text x="4" y="228" font-weight="700">heat</text>
+    <text x="4" y="256">Sand does not sublime. It stays in the dish.</text>
+    <text x="295" y="85" text-anchor="middle" font-weight="700">iodine gas</text>
+    <text x="295" y="195" text-anchor="middle" font-weight="700" fill="#ffffff">iodine solid</text>
+    <text x="260" y="128" fill="#6a2fb0" font-weight="700">sublimation</text>
+    <text x="331" y="152" fill="#1d62b4" font-weight="700" text-anchor="end">deposition</text>
+  </g>
+</svg>

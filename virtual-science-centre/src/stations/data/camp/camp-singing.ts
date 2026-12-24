@@ -10,7 +10,7 @@ export const station: Station = {
   number: 2,
   title: 'How does a song get across the camp?',
   position: ringOf(ANCHORS['camp-singing']),
-  syllabus: [{ subject: 'Physics', code: 'K323', topic: 10, note: 'Sound: vibrating sources, longitudinal waves, compressions and rarefactions, pitch, loudness and echoes' }],
+  syllabus: [{ subject: 'Physics', code: 'K323', topic: 10, note: 'Sound: vibrating sources, longitudinal waves, compressions and rarefactions, pitch, loudness and echoes; the frequency of a string is beyond the syllabus' }],
   hours: 'night',
   sim: 'camp-singing',
   tryIt: 'Pluck the string softly and hard, and watch the air on the way to the owl. Shorten the string until the note is one octave higher. Then use an echo to find how far away the rock face is.',

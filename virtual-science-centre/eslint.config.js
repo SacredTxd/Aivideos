@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-single', 'node_modules', 'previews', 'test-results', 'shots'] },
+  { ignores: ['dist', 'dist-single', 'node_modules', 'previews', 'test-results', 'shots', 'public/pose'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

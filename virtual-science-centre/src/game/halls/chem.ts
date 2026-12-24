@@ -1,6 +1,6 @@
 // The Chemistry works' character, quests and badges. This file is also loaded by the sign-in service, so it
 // imports nothing but types: write station ids out as plain strings.
-import type { Badge, Character, Quest } from '../data';
+import type { Badge, Character, MiniGame, Quest } from '../data';
 
 export const characters: Character[] = [
   {
@@ -91,14 +91,14 @@ export const quests: Quest[] = [
       { text: 'Go back to Mdm Siti at the way in', kind: 'talk', targets: ['chem-chemist'] },
     ],
     offer: [
-      'Two benches are left, both on the right-hand wall of the laboratory.',
+      'The next two benches are both on the right-hand wall of the laboratory.',
       'At the first, marble reacts with acid and a gas syringe collects the carbon dioxide. Find out what makes the reaction go faster.',
       'At the second, a steel key is waiting for a coat of copper. Find out which way round it has to be connected.',
     ],
     reminder: ['Both benches are along the right-hand wall of the laboratory as you go in: the marble and acid first, then the key and the copper strip.'],
     thanks: [
       'Powder, more concentrated acid, a warmer flask: each one made the reaction faster. Yet the same mass of marble gave the same volume of gas every time.',
-      'And the key was plated only when it was the cathode, joined to the negative terminal. You have worked every bench in the works. Thank you!',
+      'And the key was plated only when it was the cathode, joined to the negative terminal. Both benches are done. Thank you!',
     ],
   },
   {
@@ -127,13 +127,108 @@ export const quests: Quest[] = [
       'The fractionating column told ethanol from water by their boiling points, and the funnel let the denser layer out first. The right method for each mixture. Thank you!',
     ],
   },
+  {
+    id: 'chem-apart-2',
+    giver: 'chem-chemist',
+    title: 'Spots and vapours',
+    summary: 'Three more mixtures to separate: two on paper and plates, and one with gentle heat.',
+    requires: 'chem-apart',
+    steps: [
+      { text: 'Separate the dyes at the first island bench on the right of the laboratory', kind: 'station', targets: ['chem-paper-chromatography'] },
+      { text: 'Run the thin plate at the other end of the same bench', kind: 'station', targets: ['chem-tlc'] },
+      { text: 'Separate the two solids at the far end of the second island bench on the left', kind: 'station', targets: ['chem-sublimation'] },
+      { text: 'Go back to Mdm Siti at the way in', kind: 'talk', targets: ['chem-chemist'] },
+    ],
+    offer: [
+      'Three mixtures are left, and each needs a method you have not used yet.',
+      'Two are on the first island bench on the right. The third is a mixture of two solids, at the far end of the second bench on the left.',
+    ],
+    reminder: ['The island benches are in the middle of the laboratory. Two of the stations share the first bench on the right, and the last is at the far end of the second bench on the left.'],
+    thanks: ['Every mixture in the stores has been separated, each by the method that suits it. Thank you!'],
+  },
+  {
+    id: 'chem-metals-by-hand',
+    giver: 'chem-chemist',
+    title: 'Which metal is it?',
+    summary: 'Four metals to put in order, and two jars of powder that have to be named.',
+    requires: 'chem-apart',
+    steps: [
+      { text: 'Put four metals in order of reactivity at the far end of the second island bench on the right', kind: 'station', targets: ['chem-metals'] },
+      { text: 'Name the metals in powders X and Y at the flame bench in the far right corner of the laboratory', kind: 'station', targets: ['chem-flame-tests'] },
+      { text: 'Go back to Mdm Siti at the way in', kind: 'talk', targets: ['chem-chemist'] },
+    ],
+    offer: [
+      'I have two jobs about metals for you, both in the laboratory.',
+      'On the second island bench on the right, at its far end, four metals are waiting beside a bottle of dilute acid. Find out which of them reacts fastest, and put all four in order.',
+      'Then go on to the far right corner. Two jars of powder there have no labels, only the letters X and Y. A burner and a clean wire will tell you which metal is in each.',
+    ],
+    reminder: ['The four metals are at the far end of the second island bench on the right. The flame bench is in the far right corner of the laboratory, after the key and the copper strip.'],
+    thanks: ['Four metals in order, and each one put to the test by your own hand. I can hang that list on the wall.', 'And both powders have their names back. A clean wire every time: that is the way to do it. Thank you!'],
+  },
+  {
+    id: 'chem-current',
+    giver: 'chem-chemist',
+    title: 'The cell house',
+    summary: 'A cell in the yard is waiting for a current, and there is a clock to beat at the titration bench.',
+    requires: 'chem-metals-by-hand',
+    steps: [
+      { text: 'Pass a current through salt water in the cell house, on the left of the yard behind the laboratory', kind: 'station', targets: ['chem-electrolysis'] },
+      { text: 'Play “End point” at the stopwatch beside the titration bench', kind: 'visit', targets: ['mini-end-point'] },
+      { text: 'Go back to Mdm Siti at the way in', kind: 'talk', targets: ['chem-chemist'] },
+    ],
+    offer: [
+      'There is a small shelter in the yard that we call the cell house. Inside it stands a cell with two electrodes, and two bottles of salt water to try in it.',
+      'Pass a current through each, collect the gases and find out what they are. Only one thing is different about the two bottles.',
+      'And on your way back, stop at the titration bench. Three flasks and a stopwatch: let us see how steady your hand has become.',
+    ],
+    reminder: ['The cell house is in the yard: go through the laboratory, out of the big doors at the back, and turn left. The stopwatch for “End point” is beside the titration bench, on the left wall of the laboratory.'],
+    thanks: ['You named the gas at each electrode by its test, for both bottles of salt water. That is careful work.', 'And three flasks against the clock! Come back and beat your own score whenever you like. Thank you!'],
+  },
 ];
 
 export const badges: Badge[] = [
   {
     id: 'works-chemist',
     title: 'Works chemist',
-    text: 'Complete all seven stations in the Chemistry works.',
+    text: 'Complete the titration, the metal ions, the gases, the marble and the copper key in the laboratory, the floor table in the court and the column in the yard.',
     stations: ['chem-titration', 'chem-periodic-floor', 'chem-ion-tests', 'chem-gas-tests', 'chem-rates', 'chem-electroplating', 'chem-fractions'],
+  },
+  {
+    id: 'separator',
+    title: 'Separation expert',
+    text: 'Complete all seven separation stations in the laboratory.',
+    stations: ['chem-filtration', 'chem-simple-distillation', 'chem-fractional-distillation', 'chem-separating-funnel', 'chem-paper-chromatography', 'chem-tlc', 'chem-sublimation'],
+  },
+  {
+    id: 'metals-and-ions',
+    title: 'Metals and ions',
+    text: 'Complete the metals and the flame tests in the laboratory, and the cell house in the yard.',
+    stations: ['chem-metals', 'chem-flame-tests', 'chem-electrolysis'],
+  },
+];
+
+/** what a step of a quest above may ask for besides stations: a game played to its end */
+export const visits: string[] = ['mini-end-point'];
+
+export const minigames: MiniGame[] = [
+  {
+    id: 'end-point',
+    title: 'End point',
+    blurb: 'Stop three titrations at just the right moment, against the clock.',
+    rules: [
+      'Each flask holds hydrochloric acid and phenolphthalein, and each needs a different volume of sodium hydroxide.',
+      'Turn the tap of the burette to run it in: the further you open it, the faster it flows. Swirl the flask as you go.',
+      'Shut the tap at the first pale pink that stays, then press End point. The closer you stop, the more points: up to 250 for each flask.',
+      'If all three flasks score, every second left on the clock adds 3 points, up to 250.',
+    ],
+    requires: 'chem-titration',
+    seconds: 120,
+    round: 'Flask',
+    length: 'Three flasks in 120 seconds',
+    ending: 'the game is over',
+    how: { touch: 'Drag the blue handle of the tap round, and drag the flask to swirl it, or use the buttons.', keys: 'Drag the tap and the flask, or use the arrow keys: up and down for the tap, left and right to swirl, E for one drop. Space is End point.' },
+    noScore: 'Stop a flask at its end-point to score.',
+    medals: { bronze: 400, silver: 650, gold: 850 },
+    maxScore: 1000,
   },
 ];

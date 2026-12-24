@@ -1,6 +1,6 @@
 // The Body hall's character, quests and badges. This file is also loaded by the sign-in service, so it
 // imports nothing but types: write station ids out as plain strings.
-import type { Badge, Character, Quest } from '../data';
+import type { Badge, Character, MiniGame, Quest } from '../data';
 
 export const characters: Character[] = [
   {
@@ -29,6 +29,8 @@ export const visits: string[] = [
   'body-windpipe',
   'body-alveoli',
   'body-heart-hall',
+  'mini-blood-run',
+  'mini-keep-the-beat',
 ];
 
 export const quests: Quest[] = [
@@ -72,6 +74,26 @@ export const quests: Quest[] = [
     ],
     reminder: ['Take the windpipe from the throat. The right lung is on your left as you walk in, and the left lung is on your right, because the giant lies face down and you are walking towards the feet.'],
     thanks: ['Windpipe, bronchi, bronchioles, alveoli, and on to the heart with the oxygen. Thank you!', 'Now you know both ways through the body.'],
+  },
+  {
+    id: 'body-close-look',
+    giver: 'body-nurse',
+    title: 'A closer look',
+    summary: 'Three enlarged models show how food and oxygen get into the blood, and how the eye focuses.',
+    requires: 'body-airway',
+    steps: [
+      { text: 'Build up the wall of the small intestine, on the landing half way down it', kind: 'station', targets: ['body-villi'] },
+      { text: 'Keep the blood and the breath going at the alveolus in the right lung', kind: 'station', targets: ['body-air-sacs'] },
+      { text: 'Focus the giant eye beside the face, under the left eye', kind: 'station', targets: ['body-eye'] },
+      { text: 'Go back to Nurse Hui Min beside the mouth', kind: 'talk', targets: ['body-nurse'] },
+    ],
+    offer: [
+      'You have walked past things that are far too small to see in a real body. Would you like a closer look?',
+      'Half way down the small intestine is a flat piece of its wall. Build it up, and find out what that does for the food. In the right lung, among the alveoli, one alveolus is cut open.',
+      'The third model is close by: a giant eye beside the face. Get a book and a tree into focus for me.',
+    ],
+    reminder: ['The wall of the small intestine is on the landing past the stomach. The cut-open alveolus is in the right lung, against the outer wall. The eye is outside, beside the face, under the left eye.'],
+    thanks: ['Folds, villi and microvilli for the food, and walls one cell thick for the oxygen.', 'And the eye contracts its ciliary muscles for a book and relaxes them for a tree. Thank you for looking so closely!'],
   },
   {
     id: 'body-round-trip',
@@ -174,17 +196,84 @@ export const quests: Quest[] = [
     reminder: ['The Punnett board is on the path near the left knee, beside the cell nucleus and next to the DNA bench.'],
     thanks: [
       'Both tall parents were Tt, so each could pass on a t. The short plant got a t from each of them.',
-      'And the test cross showed that the mystery plant was Tt as well. You have worked every model in the Body hall. Thank you!',
+      'And the test cross showed that the mystery plant was Tt as well. Thank you for all your help!',
     ],
+  },
+  {
+    id: 'body-one-red-cell',
+    giver: 'body-nurse',
+    title: 'One red blood cell',
+    summary: 'A coaster leaves from a platform inside the heart. Ride round the body in a red blood cell, then keep the beat of the heart.',
+    steps: [
+      { text: 'Go in at the round door in the left side of the body, to the heart', kind: 'visit', targets: ['body-heart-hall'] },
+      { text: 'Ride the red blood cell from the platform in the left ventricle: Blood run', kind: 'visit', targets: ['mini-blood-run'] },
+      { text: 'Work the heart model on the wall of the right ventricle', kind: 'station', targets: ['body-heart'] },
+      { text: 'Squeeze the heart in time at the post in the left atrium: Keep the beat', kind: 'visit', targets: ['mini-keep-the-beat'] },
+      { text: 'Go back to Nurse Hui Min beside the mouth', kind: 'talk', targets: ['body-nurse'] },
+    ],
+    offer: [
+      'Would you like to travel as a red blood cell?',
+      'There is a platform inside the heart. Sit down in the red blood cell and push the pump. On the way you load and unload it by hand, and a map shows you where in the body you are.',
+      'Afterwards work the heart model on the wall. Then you can squeeze the big heart yourself and keep its beat through a sprint.',
+    ],
+    reminder: ['Follow the path past the left arm to the round door. The platform with the red blood cell is at the far end of the left ventricle, and the post for Keep the beat stands in the left atrium.'],
+    thanks: ['Twice through the heart in every full round: once on the way to the lungs, and once on the way to the rest of the body.', 'And you kept the heart in time right through the sprint. Thank you!'],
+    badge: 'body-red-cell',
+  },
+];
+
+/** the coaster and the beating heart, both in the heart hall (src/minigames/games/) */
+export const minigames: MiniGame[] = [
+  {
+    id: 'blood-run',
+    title: 'Blood run',
+    blurb: 'Ride twice round the body in a red blood cell, and move what the blood carries to where it belongs.',
+    rules: [
+      'Push the pump and your cell shoots into the aorta. Choose an organ where the aorta branches. The body has many circuits, and no blood cell visits every organ in one round.',
+      'At each capillary, drag the oxygen, carbon dioxide, food and urea to the right place: your red blood cell, the plasma beside it, or the tissue.',
+      'You earn points for each right place, and more if you are quick. After a wrong place you can try again for fewer points.',
+      'A real red blood cell is about 0.008 mm across, and at rest it goes round the body in about one minute. It gives up only part of its oxygen on the way. Nothing here is drawn to scale.',
+    ],
+    requires: 'body-heart',
+    open: true,
+    seconds: null,
+    rounds: 2,
+    round: 'Round',
+    length: '2 rounds of the body',
+    ending: 'you are back at the platform',
+    how: { touch: 'Drag the pump down and drag the particles, or use the buttons.', keys: 'Drag the pump down and drag the particles, or use the buttons. Space works the pump, and the arrow keys move a particle.' },
+    noScore: 'Deliver a particle to score.',
+    medals: { bronze: 500, silver: 750, gold: 900 },
+    maxScore: 1000,
+  },
+  {
+    id: 'keep-the-beat',
+    title: 'Keep the beat',
+    blurb: 'Squeeze the ventricles in time, from rest through a sprint and back.',
+    rules: [
+      'Marks run along the pulse trace. Squeeze the heart each time a mark reaches the gold line.',
+      'The pulse starts at 70 beats per minute, speeds up to 155 in the sprint, and slows down again. A real heart takes minutes to slow down after a sprint.',
+      'The closer to the line you squeeze, the more points you earn. Each extra squeeze loses 10 points.',
+    ],
+    requires: 'body-heart',
+    seconds: 40,
+    round: 'Trace',
+    length: '40 seconds',
+    ending: 'the sprint is over',
+    how: { touch: 'Tap the heart, or use the button.', keys: 'Click the heart, or press Space.' },
+    noScore: 'Squeeze on a mark to score.',
+    medals: { bronze: 500, silver: 750, gold: 900 },
+    maxScore: 1000,
   },
 ];
 
 export const badges: Badge[] = [
+  { id: 'body-red-cell', title: 'Red blood cell', text: 'Ride Blood run round the body and keep the beat of the heart.' },
   { id: 'body-right-through', title: 'Right through', text: 'Follow a meal and a breath through the giant body.' },
   {
     id: 'body-explorer',
     title: 'Body explorer',
-    text: 'Complete all eight stations in the Body hall.',
-    stations: ['body-heart', 'body-lungs', 'body-enzymes', 'body-exercise', 'body-dialysis', 'body-reflex', 'body-dna', 'body-punnett'],
+    text: 'Complete all eleven stations in the Body hall.',
+    stations: ['body-heart', 'body-lungs', 'body-enzymes', 'body-exercise', 'body-dialysis', 'body-reflex', 'body-dna', 'body-punnett', 'body-villi', 'body-air-sacs', 'body-eye'],
   },
 ];

@@ -18,7 +18,7 @@ export const station: Station = {
   explain: [
     'Almost every galaxy is moving away from us, and one that is twice as far recedes twice as fast. This is Hubble’s law, also called the Hubble-Lemaître law. We are not at the centre: from any other galaxy it looks the same. Space itself expands, and it carries the galaxies along. The galaxies themselves do not grow.',
     'We can tell because of light. While light travels, its wavelength is stretched together with space, so light from distant galaxies arrives redder than it set out. This is called redshift. On the sheet, light that starts out violet at 420 nm arrives red at 700 nm.',
-    'Run the expansion backwards and all distances shrink to almost nothing about 13.8 billion years ago. The young universe was hot and glowed. That glow still fills the sky, stretched into microwaves as if from something at only 2.7 K. A small part of the noise in old radios and television sets came from it. The first minutes also explain why the early gas was about three quarters hydrogen and one quarter helium by mass.',
+    'Run the expansion backwards and all distances shrink to almost nothing about 13.8 billion years ago. The young universe was hot and glowed. That glow still fills the sky, stretched into microwaves as if from something at only 2.7 K. A small part of the “snow” on an old television set, tuned between two stations, came from it. The first minutes also explain why the early gas was about three quarters hydrogen and one quarter helium by mass.',
     'The big bang was not an explosion at one place in an empty space. It happened everywhere, and it has no centre. The sheet has an edge, but no edge of the universe has ever been found. Nobody knows yet what came before, or why it began. The speeds here use 67.4 km/s for every 3.26 million light years, the value measured by the Planck satellite. Other methods give up to about 73.',
   ],
   diagram: 'camp-big-bang.svg',
@@ -41,7 +41,7 @@ export const station: Station = {
         'At the edge of the universe',
       ],
       answer: 2,
-      feedback: 'Every galaxy sees the others recede, and the leftover glow comes from every direction with the same strength. Both fit a beginning that happened everywhere at once. Neither points to a centre.',
+      feedback: 'Every galaxy sees the others recede, and the leftover glow comes from every direction with almost exactly the same strength. Both fit a beginning that happened everywhere at once. Neither points to a centre.',
     },
   ],
 };

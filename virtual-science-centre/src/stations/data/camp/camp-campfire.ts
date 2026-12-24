@@ -16,7 +16,7 @@ export const station: Station = {
   tryIt: 'Push the two rods into the embers, swing the spiral over the fire and hang the three cards beside it. Then hang each tag at the evidence it belongs to.',
   explain: [
     'Conduction passes thermal energy on through a material, while the material itself stays where it is. Particles at the hot end vibrate more and pass energy on to the particles next to them. A metal also has free electrons, which move through it and carry energy quickly from the hot end to the cold end. Wood has no free electrons, so the stick is a poor conductor and kept its beads.',
-    'Convection is the movement of a heated fluid. Air over the fire is heated, expands and becomes less dense than the air around it, so it rises. Cooler, denser air flows in along the ground to take its place. This convection current turned the spiral over the fire, and left it still beside the fire. The water in the pot is heated through by the same kind of current.',
+    'Convection is the transfer of thermal energy by the movement of a heated fluid, a liquid or a gas. Air over the fire is heated, expands and becomes less dense than the air around it, so it rises. Cooler, denser air flows in along the ground to take its place. This convection current turned the spiral over the fire, and left it still beside the fire. The water in the pot is heated through by the same kind of current.',
     'Radiation is the transfer of thermal energy by infrared waves. It needs no medium, and it goes out from the fire in all directions. Dull black surfaces are good absorbers and good emitters of infrared. Shiny silver surfaces are poor absorbers and poor emitters, and reflect most of it. So the black card got warmest and the foil stayed coolest.',
     'Beside the fire the hot air rises past you, and air is a poor conductor, so it is radiation that warms your face. In this model the embers are at 700 °C and the wax melts at 60 °C. The black, white and foil surfaces absorb 95 %, 60 % and 10 % of the infrared that reaches them. The slow burning of the stick is left out.',
   ],
@@ -38,7 +38,7 @@ export const station: Station = {
       kind: 'number',
       prompt: 'The pot on the tripod holds 1.0 kg of water at 28 °C. How much thermal energy, in kJ, does the water need to reach 100 °C? The specific heat capacity of water is 4200 J/(kg °C).',
       answer: 302.4,
-      tolerance: 0.6,
+      tolerance: 2.5,
       unit: 'kJ',
       feedback: 'E = mcΔθ = 1.0 kg × 4200 J/(kg °C) × (100 − 28) °C = 302 400 J, which is 302.4 kJ. The fire has to give out much more than this, because it also heats the pot, the air and everyone on the benches.',
     },

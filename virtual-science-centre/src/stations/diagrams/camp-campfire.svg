@@ -45,6 +45,6 @@
   <path d="M258 170L314 150" fill="none" stroke="#14213a" stroke-width="2.4" marker-end="url(#cfire-k)"/>
   <text x="300" y="92" text-anchor="middle" font-weight="700" fill="#14213a">Conduction</text>
   <text x="300" y="107" text-anchor="middle" fill="#14213a">vibrating particles and</text>
-  <text x="300" y="121" text-anchor="middle" fill="#14213a">free electrons pass heat</text>
+  <text x="300" y="121" text-anchor="middle" fill="#14213a">free electrons pass energy</text>
   <text x="300" y="135" text-anchor="middle" fill="#14213a">along the metal</text>
 </svg>
