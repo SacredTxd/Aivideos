@@ -402,8 +402,9 @@ export function createSeesawSim(ctx: SimContext): StationSim {
       return ride ? `${push} Or take the yellow seat and be one of the loads yourself.` : push;
     },
     readout(): SimReadout[] {
+      // (one line while seated: the panel must not grow over the spare sandbag)
       const beam = (balanced: boolean, resultant: number): SimReadout =>
-        balanced ? { label: 'Beam', value: 'Balanced: the moments are equal', tone: 'ok' } : { label: 'Beam', value: resultant > 0 ? 'Turns clockwise' : 'Turns anticlockwise' };
+        balanced ? { label: 'Beam', value: seated ? 'Balanced: equal moments' : 'Balanced: the moments are equal', tone: 'ok' } : { label: 'Beam', value: resultant > 0 ? 'Turns clockwise' : 'Turns anticlockwise' };
       if (seated)
         return [
           { label: 'Anticlockwise moment', value: `${rider.weight} N × ${fmt(rider.seat)} m = ${nm(rider.anticlockwise)} N m` },

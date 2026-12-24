@@ -68,6 +68,7 @@ test('the student sits on the seesaw, types a mass and balances it by hand; the 
   const stood = await page.evaluate(() => (window as any).__vsc.game.player.position.toArray());
   await page.keyboard.type('a d w s ');
   await step(page, 0.5);
+  await expect(mass).toHaveValue('50');
   await expect(readout(page)).toContainText('× 1.5 m');
   expect(await page.evaluate(() => (window as any).__vsc.game.player.position.toArray())).toEqual(stood);
   // a number the seesaw does not take is turned down kindly, and the last good one comes back
