@@ -88,7 +88,7 @@ export const station: Station = {
         'One whale swimming away',
       ],
       answer: 0,
-      feedback: 'A shoal is many small reflectors spread through the water, so its echo is weaker, spread out and flickering. Steel and rock are large, hard surfaces and give a strong echo. A whale that swims away would be further off at the next ping.',
+      feedback: 'A shoal is many small reflectors spread through the water, so its echo is usually weaker, spread out and flickering. Steel and rock are large, hard surfaces and give a strong echo. A whale that swims away would be further off at the next ping.',
     },
   ],
 };
