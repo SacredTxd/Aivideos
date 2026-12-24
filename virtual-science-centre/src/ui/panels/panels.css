@@ -307,8 +307,12 @@
 .vsc-map-you path { fill: var(--gold); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
 @keyframes vsc-here { from { transform: scale(0.5); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
 .vsc-map-sheet > .vsc-map-north { left: auto; right: 0.5rem; top: 0.45rem; bottom: auto; transform: none; display: grid; place-items: end center; width: 1.9rem; height: 2.5rem; padding-bottom: 0.12rem; border-radius: 0.5rem; font-weight: 700; font-size: 0.8rem; line-height: 1; color: var(--ink); background: linear-gradient(var(--ink), var(--ink)) 50% 0.35rem / 0.14rem 0.85rem no-repeat, rgba(255, 253, 246, 0.86); pointer-events: none; }
+/* a way out in that corner has the place */
+.vsc-map-sheet.is-north-left > .vsc-map-north { left: 0.5rem; right: auto; }
 .vsc-map-north::before { content: ''; position: absolute; top: 0.2rem; left: 50%; width: 0.5rem; height: 0.5rem; border-left: 0.14rem solid var(--ink); border-top: 0.14rem solid var(--ink); transform: translateX(-50%) rotate(45deg); transform-origin: center; margin-top: 0.15rem; }
 .vsc-map-sheet > .vsc-map-scale { left: 0.6rem; bottom: 0.5rem; top: auto; transform: none; box-sizing: content-box; min-width: max-content; padding: 0.2rem 0.15rem 0.15rem; border-bottom: 0.2rem solid var(--ink); border-inline: 0.12rem solid var(--ink); border-radius: 0.2rem 0.2rem 0 0; background: rgba(255, 253, 246, 0.86); font-size: 0.7rem; font-weight: 700; text-align: center; line-height: 1; pointer-events: none; }
+/* the whole museum: the beach lies in the bottom left corner, and nothing in the right one */
+.vsc-map-sheet.is-all > .vsc-map-scale { left: auto; right: 0.6rem; }
 .vsc-map-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 0.35rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.88rem; }
 .vsc-map-legend li { display: flex; align-items: center; gap: 0.5rem; min-height: 1.9rem; }
 .vsc-map-legend i { font-style: normal; }

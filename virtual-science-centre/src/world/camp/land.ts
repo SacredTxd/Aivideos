@@ -1,4 +1,4 @@
-// The camp's ground: the star hill, the trodden paths, the circle round the fire, and how high the ground is at any
+// The camp's ground: the star hill, the trodden paths, the patch round the loungers, and how high the ground is at any
 // point. The lawn itself is drawn with the campus.
 import * as THREE from 'three';
 import { place } from '../../core/geo';
@@ -6,7 +6,7 @@ import { smooth, TAU } from '../../core/math';
 import { tintAt } from '../campus/base/ground';
 import { makeNoise, type Kit } from '../campus/base/kit';
 import type { Batches, HallCtx } from '../hall';
-import { FIRE, HILL, LOOP } from './layout';
+import { HILL, LOOP, REST } from './layout';
 
 /** the campus's own noise, so that the grass on the hill is tinted like the lawn it rises from */
 export const noise = makeNoise(77);
@@ -91,8 +91,8 @@ const earth = (v: THREE.Vector3, c: THREE.Color): void => {
   c.multiplyScalar(0.78 + noise(v.x * 0.6, v.z * 0.6, 2) * 0.42);
 };
 
-/** a flat round patch with a ragged edge, darker towards the middle when `ash` is given */
-function patch(b: Batches, x: number, z: number, r: number, lift: number, ash = 0): void {
+/** a flat round patch with a ragged edge */
+function patch(b: Batches, x: number, z: number, r: number, lift: number): void {
   const SEG = 40;
   const rings = [0, 0.25, 0.6, 1];
   const pos: number[] = [];
@@ -114,28 +114,28 @@ function patch(b: Batches, x: number, z: number, r: number, lift: number, ash = 
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  b.stone.add(g, EARTH, 'box', (v, c) => {
-    earth(v, c);
-    if (ash) c.multiplyScalar(0.55 + 0.45 * smooth(0.8, ash, Math.hypot(v.x - x, v.z - z)));
-  });
+  b.stone.add(g, EARTH, 'box', earth);
 }
 
 /** the paths as lines on the map; the grass keeps off them */
 const PATHS: { points: [number, number][]; width: number }[] = [
   { points: [[69, 81.25], [69, 82.5], [69.2, 86], [68.8, 90], [69, 94]], width: 3.0 },
-  { points: [[69, 103], [69.1, 106], [69, 109.8]], width: 2.2 },
   // to the singing place and the tents
-  { points: [[63.6, 101.4], [60.4, 103], [56.5, 103.3], [52, 102.6], [48.6, 98.5], [48.2, 93], [51.5, 88.8]], width: 1.8 },
-  { points: [[62.8, 95.6], [58, 93.5], [53.4, 93.2], [48.6, 93.6]], width: 1.6 },
+  { points: [[64.6, 100.4], [60.6, 102.9], [56.5, 103.3], [52, 102.6], [48.6, 98.5], [48.2, 93], [51.5, 88.8]], width: 1.8 },
+  { points: [[64.2, 96.2], [58, 93.5], [53.4, 93.2], [48.6, 93.6]], width: 1.6 },
+  // in from the beach walk, past the last tent
+  { points: [[39.4, 113.1], [43.5, 113.1], [47.6, 112.7], [50.5, 110.6], [51.6, 107.4], [52.4, 104.8], [54, 103.6]], width: 1.8 },
+  // to the picnic table
+  { points: [[69.6, 102.6], [70.6, 105.4], [70.4, 108]], width: 1.7 },
   // to the star hill, and up its west side to the deck
-  { points: [[75, 98.4], [79, 99.8], [83.0, 100.8], [85.3, 101]], width: 2.0 },
+  { points: [[73.8, 98.2], [79, 99.8], [83.0, 100.8], [85.3, 101]], width: 2.0 },
   { points: [[86.2, 101], [88, 101], [90, 101.1], [92.2, 101]], width: 1.7 },
 ];
 
 /** How far a point is from the nearest path or trodden patch (0 or less on one). */
 export function offPath(x: number, z: number): number {
   let best = Math.abs(Math.hypot(x - HILL.x, z - HILL.z) - LOOP.r) - LOOP.width / 2;
-  best = Math.min(best, Math.hypot(x - FIRE.x, z - FIRE.z) - FIRE.circle, Math.hypot(x - 56, z - 103.6) - 2.6);
+  best = Math.min(best, Math.hypot(x - REST.x, z - REST.z) - REST.circle, Math.hypot(x - 56, z - 103.6) - 2.6);
   for (const { points, width } of PATHS)
     for (let i = 0; i < points.length - 1; i++) {
       const [ax, az] = points[i];
@@ -167,15 +167,16 @@ export function buildLand(h: HallCtx, b: Batches, colliders: THREE.BufferGeometr
   colliders.push(place(new THREE.CylinderGeometry(DECK, DECK, 0.3, 24), HILL.x, HILL.y - 0.15, HILL.z));
 
   /* ---- paths ---- */
-  const [main, stage, south, west, east, up] = PATHS;
+  const [main, south, west, beach, table, east, up] = PATHS;
   track(b, main.points, main.width, 0.016);
-  track(b, stage.points, stage.width, 0.016);
+  track(b, beach.points, beach.width, 0.022);
+  track(b, table.points, table.width, 0.016);
   track(b, south.points, south.width, 0.016);
   track(b, west.points, west.width, 0.022);
   track(b, east.points, east.width, 0.016);
   track(b, Array.from({ length: 28 }, (_, i): [number, number] => [HILL.x + Math.cos((i / 28) * TAU) * LOOP.r, HILL.z + Math.sin((i / 28) * TAU) * LOOP.r]), LOOP.width, 0.022, true);
   track(b, up.points, up.width, 0.03);
-  patch(b, FIRE.x, FIRE.z, FIRE.circle, 0.028, 4.4);
+  patch(b, REST.x, REST.z, REST.circle, 0.028);
   patch(b, 56, 103.6, 2.6, 0.028);
 
   return hill;

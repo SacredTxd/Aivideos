@@ -10,7 +10,7 @@ import { FONT } from '../campus/base/signs';
 import { Ghosts } from '../campus/garden/handling';
 import type { Batches } from '../hall';
 import { CHIMES, STAGE } from './layout';
-import { Parts, shape } from './parts';
+import { Parts, shape } from '../camp/parts';
 
 export const CHIMES_RIG = 'campfire-choir';
 /** one colour for each bar, from low to high */
@@ -80,7 +80,7 @@ export function buildChimes(b: Batches, near: Batches, colliders: THREE.BufferGe
   near.plates.xf = null;
 
   const object = new THREE.Group();
-  object.name = 'camp-chimes';
+  object.name = 'beach-chimes';
   object.position.set(CHIMES.x, STAGE.y, CHIMES.z);
   object.rotation.y = CHIMES.yaw;
   const shapes = Object.fromEntries(

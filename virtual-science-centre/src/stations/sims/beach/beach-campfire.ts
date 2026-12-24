@@ -1,15 +1,15 @@
 // The campfire station: the student pushes a steel poker and a wooden stick into the embers and watches the beads
 // drop, swings a paper spiral over the fire and away from it, hangs three cards on stands beside the fire and reads
 // the thermometers behind them, and then hangs four wooden tags at the evidence they belong to. Everything is handled
-// on the exhibit; the buttons do the same. The model (camp-campfire.model.ts) holds the temperatures and the matches.
+// on the exhibit; the buttons do the same. The model (beach-campfire.model.ts) holds the temperatures and the matches.
 import * as THREE from 'three';
 import { clamp, TAU } from '../../../core/math';
-import { ARM, PULL, type CampfireRig } from '../../../world/exhibits/camp/camp-campfire';
+import { ARM, PULL, type CampfireRig } from '../../../world/exhibits/beach/beach-campfire';
 import { nearest } from '../../../world/camp/parts';
 import { localView, Views } from '../../../world/fair/views';
 import { alongLine, Hands, onPlane, type Handle } from '../../hands';
 import type { SimContext, SimLabel, StationSim } from '../types';
-import { AIR, BEADS, CampfireModel, CARDS, cardTemp, LAPSE, MELT, rodTemp, ROD_STOP, spin, TAGS, type Card, type Evidence, type Rod, type Tag } from './camp-campfire.model';
+import { AIR, BEADS, CampfireModel, CARDS, cardTemp, LAPSE, MELT, rodTemp, ROD_STOP, spin, TAGS, type Card, type Evidence, type Rod, type Tag } from './beach-campfire.model';
 
 const RODS: Rod[] = ['steel', 'wood'];
 const CARD_NAME: Record<Card, string> = { black: 'dull black', white: 'white', foil: 'shiny foil' };
@@ -138,7 +138,7 @@ export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as CampfireRig;
   const model = new CampfireModel();
   const hands = new Hands(ctx, ctx.world.dynamic);
-  const views = new Views<'all' | 'close'>(ctx.camera, { all: { shot: ctx.shot, halfWidth: 2.95 }, close: { shot: localView(rig.root, rig.close), halfWidth: 0.72 } }, 'all');
+  const views = new Views<'all' | 'close'>(ctx.camera, { all: { shot: ctx.shot, halfWidth: 3.35 }, close: { shot: localView(rig.root, rig.close), halfWidth: 0.72 } }, 'all');
   rig.root.updateWorldMatrix(true, false);
   const toWorld = (v: THREE.Vector3): THREE.Vector3 => v.clone().applyMatrix4(rig.root.matrixWorld);
   const inverse = rig.root.matrixWorld.clone().invert();

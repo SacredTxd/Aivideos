@@ -341,7 +341,8 @@ export class Game {
     }
     // the way into each hall: walking there counts for the grand tour
     for (const g of hall.visits) {
-      this.interactables.push({ id: g.id, kind: 'visit', position: g.position, radius: 5, prompt: g.name, auto: true, onInteract: () => this.visit(g.id, g.name) });
+      for (const [i, position] of [g.position, ...(g.alsoFrom ?? [])].entries())
+        this.interactables.push({ id: i ? `${g.id}@${i}` : g.id, kind: 'visit', position, radius: 5, prompt: g.name, auto: true, onInteract: () => this.visit(g.id, g.name) });
       this.anchors.push({ id: g.id, kind: 'hall', title: g.name, sub: store.data.halls.includes(g.id) ? VISITED : undefined, position: g.nameAt ?? g.position.clone().setY(3.4), range: 26, visible: () => true });
     }
     // lifts, hatches and other things the halls let the student use
@@ -1116,7 +1117,7 @@ export class Game {
     if (c.night !== this.wasNight) {
       this.wasNight = c.night;
       this.refreshHours();
-      if (c.night) this.events.emit('note', { title: 'Evening', text: 'The night stations at the camp are open until midnight.' });
+      if (c.night) this.events.emit('note', { title: 'Evening', text: 'The night stations at the camp and the campfire on the beach are open until midnight.' });
     }
     if (minute !== this.lastMinute) {
       this.lastMinute = minute;

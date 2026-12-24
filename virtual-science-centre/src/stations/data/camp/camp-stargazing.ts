@@ -7,7 +7,7 @@ import type { Station } from '../../types';
 export const station: Station = {
   id: 'camp-stargazing',
   hall: 'camp',
-  number: 3,
+  number: 2,
   title: 'Which stars are up tonight?',
   position: ringOf(ANCHORS['camp-stargazing']),
   syllabus: [{ subject: 'Physics', code: 'K323', topic: 11, note: 'beyond the syllabus: the light of the stars, their colour and temperature, and the turning of the sky' }],

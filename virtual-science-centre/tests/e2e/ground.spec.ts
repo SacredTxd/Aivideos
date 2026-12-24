@@ -67,11 +67,17 @@ test('across the grass, over the bank and the low fence, and by the three short 
   await place(page, 108, 38, Math.PI / 2);
   await reach(118, 38);
   expect(await hallNow(page)).toBe('dome');
-  // the outer edge holds: the flying field's east side, and the top of the bank
-  await place(page, 160, -20, Math.PI / 2);
-  expect((await go(page, 180, -20, true)).left).toBeGreaterThan(4);
+  // over the launch pad's south bank and down to the beach walk behind it
   await place(page, -20, 94, 0);
-  expect((await go(page, -20, 112, true)).left).toBeGreaterThan(5);
+  expect((await reach(-20, 104, true)).top).toBeGreaterThan(7);
+  await reach(-20, 112);
+  // the outer edge holds: the flying field's east side, and the hedge along the beach walk
+  await place(page, 162, -50, Math.PI / 2);
+  const east = (await go(page, 175, -50, true)).left;
+  expect(east).toBeGreaterThan(4.5);
+  expect(east).toBeLessThan(8);
+  await place(page, -20, 112, 0);
+  expect((await go(page, -20, 128, true)).left).toBeGreaterThan(5);
   expect(errors).toEqual([]);
 });
 

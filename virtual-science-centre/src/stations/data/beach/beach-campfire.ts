@@ -1,18 +1,18 @@
 // Campfire station: the three ways thermal energy is transferred, each found by hand at one fire. The temperatures,
-// times and absorbed shares are model values, worked in camp-campfire.model.ts.
+// times and absorbed shares are model values, worked in beach-campfire.model.ts.
 import { ringOf } from '../../../core/anchor';
-import { ANCHORS } from '../../../world/camp/layout';
+import { ANCHORS } from '../../../world/beach/layout';
 import type { Station } from '../../types';
 
 export const station: Station = {
-  id: 'camp-campfire',
-  hall: 'camp',
-  number: 1,
+  id: 'beach-campfire',
+  hall: 'beach',
+  number: 2,
   title: 'How does the heat of a fire reach you?',
-  position: ringOf(ANCHORS['camp-campfire']),
+  position: ringOf(ANCHORS['beach-campfire']),
   syllabus: [{ subject: 'Physics', code: 'K323', topic: 8, note: 'Thermal processes: conduction, convection and radiation' }],
   hours: 'night',
-  sim: 'camp-campfire',
+  sim: 'beach-campfire',
   tryIt: 'Push the two rods into the embers, swing the spiral over the fire and hang the three cards beside it. Then hang each tag at the evidence it belongs to.',
   explain: [
     'Conduction passes thermal energy on through a material, while the material itself stays where it is. Particles at the hot end vibrate more and pass energy on to the particles next to them. A metal also has free electrons, which move through it and carry energy quickly from the hot end to the cold end. Wood has no free electrons, so the stick is a poor conductor and kept its beads.',
@@ -20,7 +20,7 @@ export const station: Station = {
     'Radiation is the transfer of thermal energy by infrared waves. It needs no medium, and it goes out from the fire in all directions. Dull black surfaces are good absorbers and good emitters of infrared. Shiny silver surfaces are poor absorbers and poor emitters, and reflect most of it. So the black card got warmest and the foil stayed coolest.',
     'Beside the fire the hot air rises past you, and air is a poor conductor, so it is radiation that warms your face. In this model the embers are at 700 °C and the wax melts at 60 °C. The black, white and foil surfaces absorb 95 %, 60 % and 10 % of the infrared that reaches them. The slow burning of the stick is left out.',
   ],
-  diagram: 'camp-campfire.svg',
+  diagram: 'beach-campfire.svg',
   checks: [
     {
       kind: 'mcq',

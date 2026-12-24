@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { station } from '../../../src/stations/data/camp/camp-campfire';
-import { AIR, BEADS, CARDS, CARD_SETTLED, cardFinal, cardTemp, CampfireModel, erfc, LAPSE, MELT, meltTime, RODS, rodTemp, ROD_STOP, spin, steadyTemp, TAGS, WAX, waterEnergy } from '../../../src/stations/sims/camp/camp-campfire.model';
+import { station } from '../../../src/stations/data/beach/beach-campfire';
+import { AIR, BEADS, CARDS, CARD_SETTLED, cardFinal, cardTemp, CampfireModel, erfc, LAPSE, MELT, meltTime, RODS, rodTemp, ROD_STOP, spin, steadyTemp, TAGS, WAX, waterEnergy } from '../../../src/stations/sims/beach/beach-campfire.model';
 
 const run = (m: CampfireModel, seconds: number) => {
   for (let i = 0; i < seconds * 20; i++) m.step(0.05);

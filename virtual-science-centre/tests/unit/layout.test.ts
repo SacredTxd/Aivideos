@@ -17,8 +17,8 @@ type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
 const overlap = (a: Rect, b: Rect): boolean => a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ;
 
 describe('the museum layout', () => {
-  it('lists the campus and seventeen parts, each once, in the order the stations and the game data use', () => {
-    expect(ids).toEqual(['plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm', 'main', 'gate', 'aqua', 'hotel', 'camp', 'dome', 'sky']);
+  it('lists the campus and eighteen parts, each once, in the order the stations and the game data use', () => {
+    expect(ids).toEqual(['plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm', 'main', 'gate', 'aqua', 'hotel', 'camp', 'dome', 'sky', 'beach']);
     expect(StationSchema.shape.hall.options).toEqual(['campus', ...ids]);
     expect(HALL_DATA).toHaveLength(ids.length);
     // the registry sorts by part in the same order
@@ -148,7 +148,7 @@ describe('the numbers of the places', () => {
   it('give the arrival plaza 1 and the main building 2, and every place one number of its own', () => {
     expect(placeOf('gate').number).toBe(1);
     expect(placeOf('main').number).toBe(2);
-    expect(PLACES.map((p) => p.number)).toEqual(Array.from({ length: 18 }, (_, i) => i + 1));
+    expect(PLACES.map((p) => p.number)).toEqual(Array.from({ length: 19 }, (_, i) => i + 1));
     expect(PLACES.map((p) => p.id).sort()).toEqual(['campus', ...ids].sort());
   });
   it('are the ones the map, the passport and the tags use', () => {
@@ -159,7 +159,7 @@ describe('the numbers of the places', () => {
 
 describe('the edge of the museum', () => {
   const N = L.north;
-  const grounds: [string, Rect][] = [['campus', L.bounds], ['court', L.court], ['green', L.green], ['concourse', N.concourse], ['avenue', N.avenue], ...L.halls.map((h): [string, Rect] => [h.id, h.area])];
+  const grounds: [string, Rect][] = [['campus', L.bounds], ['court', L.court], ['green', L.green], ['concourse', N.concourse], ['avenue', N.avenue], ['beach walk', L.beachWalk], ...L.halls.map((h): [string, Rect] => [h.id, h.area])];
 
   it('closes no way from one ground to the next: every place can be walked to from the stop, straight across the grass', () => {
     // a grid of points 2 m apart on everything the edge leaves open, filled from the student's first steps
@@ -200,11 +200,15 @@ describe('the edge of the museum', () => {
   it('is marked all along on land: what no part marks with a hedge or fence of its own gets the hedge', () => {
     const own = bare();
     expect(own.length).toBeGreaterThan(5);
-    // the east side of the dome theatre and the flying field, the oceanarium's south side
+    // the east side of the dome theatre and the flying field, the south side of the beach walk
     for (const id of ['dome', 'sky']) {
       const a = L.halls.find((h) => h.id === id)!.area;
       expect(own.some((c) => c.side === 'e' && c.at === a.maxX && c.from <= a.minZ + 0.5 && c.to >= a.maxZ - 0.5), id).toBe(true);
     }
-    expect(own.some((c) => c.side === 's' && c.at === 96)).toBe(true);
+    const walk = L.beachWalk;
+    expect(own.some((c) => c.side === 's' && c.at === walk.maxZ && c.from <= walk.minX + 0.5 && c.to >= walk.maxX - 0.5)).toBe(true);
+    // the beach has its own dunes, boulders and buoys, so no hedge stands on the sand
+    const beach = L.halls.find((h) => h.id === 'beach')!.area;
+    expect(own.some((c) => (c.side === 's' && c.at === beach.maxZ && c.from < beach.maxX - 1) || (c.side === 'e' && c.at === beach.maxX) || c.at === beach.minX)).toBe(false);
   });
 });

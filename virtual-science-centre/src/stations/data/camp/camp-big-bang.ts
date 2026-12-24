@@ -7,7 +7,7 @@ import type { Station } from '../../types';
 export const station: Station = {
   id: 'camp-big-bang',
   hall: 'camp',
-  number: 6,
+  number: 5,
   title: 'How do we know the universe had a beginning?',
   position: ringOf(ANCHORS['camp-big-bang']),
   syllabus: [{ subject: 'Physics', code: 'K323', topic: 11, note: 'beyond the syllabus: light from distant galaxies, and microwaves from the early universe' }],

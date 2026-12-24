@@ -1,13 +1,13 @@
 // The campfire: a ring of stones with a bed of embers raked out to one side, a pot on a tripod, a steel poker and a
 // wooden stick with beads stuck on with wax, a paper spiral on a swinging arm, three stands for cards beside the fire,
-// each with a thermometer, and four wooden tags. The flames themselves belong to the camp (world/camp/fire.ts).
+// each with a thermometer, and four wooden tags. The flames themselves belong to the beach (world/beach/fire.ts).
 // Everything that moves is two draw calls: the parts, and the tags with their printed words.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place, roundedBox } from '../../../core/geo';
 import { rng, TAU } from '../../../core/math';
 import { canvasTex } from '../../../core/textures';
 import type { Exhibit } from '../../../core/types';
-import { BEADS, CARDS, TAGS, type Card, type Evidence, type Rod, type Tag } from '../../../stations/sims/camp/camp-campfire.model';
+import { BEADS, CARDS, TAGS, type Card, type Evidence, type Rod, type Tag } from '../../../stations/sims/beach/beach-campfire.model';
 import { BODY, FONT } from '../../campus/base/signs';
 import { Ghosts } from '../../campus/garden/handling';
 import { Parts, shape, type Piece } from '../../camp/parts';

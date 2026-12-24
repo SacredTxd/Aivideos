@@ -4,75 +4,39 @@ import type { Badge, Character, MiniGame, Quest } from '../data';
 
 export const characters: Character[] = [
   {
-    id: 'camp-leader',
-    name: 'Mr Zain',
-    role: 'Camp leader',
-    idle: [
-      'Welcome to the camp. The stage is behind the fire, the singing place is on the grass to the south-west, and the star hill is to the east.',
-      'We light the fire at dusk, and the stations open at 7 pm. By day it is a good place to sit.',
-    ],
-  },
-  {
     id: 'camp-astronomer',
     name: 'Dr Lin Wei',
     role: 'Astronomer',
     idle: [
+      'Lie down on one of the loungers round the red lantern, and look straight up. That is how the camp got its name.',
       'The telescope is on the deck on top of the hill. The path round the foot of the hill passes the other five stations.',
       'There are only red lamps on this side, and no white ones. Give your eyes some time, and you will see more and more stars.',
     ],
   },
-  {
-    id: 'camp-singer',
-    name: 'Aisyah',
-    role: 'Choir singer',
-    idle: ['We practise on this stage every evening. The eight chime bars go up from low do to high do.', 'Take the challenge at the post beside the stage if you want to sing along. It is best with the sound on.'],
-  },
 ];
 
-/** being at the camp once it is night, and the choir's game: a game is reported as `mini-` and its id */
-export const visits: string[] = ['camp-night', 'mini-campfire-choir'];
+/** being at the camp once it is night */
+export const visits: string[] = ['camp-night'];
 
 export const quests: Quest[] = [
   {
     id: 'camp-after-dark',
-    giver: 'camp-leader',
+    giver: 'camp-astronomer',
     title: 'Come back after dark',
-    summary: 'The camp wakes up at night. Mr Zain needs a hand at the fire and at the singing place.',
+    summary: 'The camp wakes up at night. Dr Lin Wei would like you to try the singing place while the hill gets dark.',
     steps: [
-      { text: 'Be at the Stargazers’ camp after 7 pm, when the fire is lit', kind: 'visit', targets: ['camp-night'] },
-      { text: 'Find out at the campfire how its heat reaches you', kind: 'station', targets: ['camp-campfire'] },
+      { text: 'Be at the Stargazers’ camp after 7 pm, when it gets dark', kind: 'visit', targets: ['camp-night'] },
       { text: 'Find out at the singing place how a song gets across the camp', kind: 'station', targets: ['camp-singing'] },
-      { text: 'Go back to Mr Zain by the fire', kind: 'talk', targets: ['camp-leader'] },
+      { text: 'Go back to Dr Lin Wei at the foot of the hill', kind: 'talk', targets: ['camp-astronomer'] },
     ],
     offer: [
-      'Hello, and welcome to the Stargazers’ camp. I am Mr Zain, and I look after the fire.',
+      'Hello, and welcome to the Stargazers’ camp. I am Dr Lin Wei, and I look after the telescope.',
       'By day this is a quiet place. Everything here happens after dark, so come back after 7 pm. You can set the clock at the top of your screen.',
-      'When the fire is burning, push the poker and the stick into the embers for me. Then go to the singing place, on the grass to the south-west.',
+      'Your eyes need some time to get used to the dark. While you wait, go to the singing place, on the grass past the loungers, and send a song across to the rock face.',
     ],
-    reminder: ['Our stations open at 7 pm. The first one is the fire itself, and the singing place is on the grass to the south-west, by the clap boards.'],
-    thanks: [
-      'So it is radiation that keeps us warm on these benches, while the hot air goes straight up.',
-      'And you found out how far away the rock face is without walking there. You did all that after dark, too. Thank you!',
-    ],
+    reminder: ['Our stations open at 7 pm. The singing place is on the grass to the south-west, by the clap boards.'],
+    thanks: ['I could hear you from here, and then I heard you again from the rock face.', 'And you found out how far away that rock is without walking there. You did it after dark, too. Thank you!'],
     badge: 'camp-night-owl',
-  },
-  {
-    id: 'camp-one-more-voice',
-    giver: 'camp-singer',
-    title: 'One more voice',
-    summary: 'The choir is one voice short tonight. Aisyah wants to hear you on the chime bars.',
-    requires: 'camp-after-dark',
-    steps: [
-      { text: 'Play Campfire choir at the challenge post beside the stage', kind: 'visit', targets: ['mini-campfire-choir'] },
-      { text: 'Tell Aisyah on the stage how it went', kind: 'talk', targets: ['camp-singer'] },
-    ],
-    offer: [
-      'Hi, I am Aisyah. One of our singers is away tonight, so we are one voice short.',
-      'Can you take their part on the chime bars? I sing, and you play the notes back to me.',
-      'Go to the post beside the stage when you are ready. If you cannot hear the notes, watch the bars. They light up and show you every tune.',
-    ],
-    reminder: ['The challenge post is beside the stage, on the side of the star hill.'],
-    thanks: ['That was lovely. The longer the bar, the lower the note: after a while your hand knows where to go.', 'You can join us any evening. Thank you!'],
   },
   {
     id: 'camp-first-look-up',
@@ -85,7 +49,7 @@ export const quests: Quest[] = [
       { text: 'Go back to Dr Lin Wei at the foot of the hill', kind: 'talk', targets: ['camp-astronomer'] },
     ],
     offer: [
-      'Good evening. I am Dr Lin Wei, and this hill is the darkest place in the centre. That is why we keep only red lamps here.',
+      'Good evening. This hill is the darkest place in the centre. That is why we keep only red lamps here.',
       'Start on the deck at the top, then come down and take the path round the foot of the hill to the planets.',
       'The stations open at 7 pm. If it is still light, wait for the night or set the clock.',
     ],
@@ -123,7 +87,7 @@ export const quests: Quest[] = [
 ];
 
 export const badges: Badge[] = [
-  { id: 'camp-night-owl', title: 'Night owl', text: 'Come back to the camp at night and help Mr Zain at the fire and at the singing place.' },
+  { id: 'camp-night-owl', title: 'Night owl', text: 'Come back to the camp at night and send a song across to the rock face.' },
   {
     id: 'camp-stargazer',
     title: 'Stargazer',
@@ -134,25 +98,6 @@ export const badges: Badge[] = [
 
 export const minigames: MiniGame[] = [
   {
-    id: 'campfire-choir',
-    title: 'Campfire choir',
-    blurb: 'Listen to the singer and play the notes back on eight chime bars, for 75 seconds.',
-    rules: [
-      'Best with sound on. First say whether the second note is higher or lower, then find single notes, then play back tunes of four and five notes.',
-      'Strike a chime bar to answer. The longer the bar, the lower its note.',
-      'After a miss the bars light up and show you the notes, so you can also learn every tune by eye. Then you have a second try for half the points.',
-      '5, 10 and 20 points for the three kinds of round, and a few more for a quick answer.',
-    ],
-    requires: 'camp-singing',
-    seconds: 75,
-    round: 'Round',
-    length: '75 seconds',
-    ending: 'time is up',
-    how: { touch: 'Tap a chime bar to strike it, or use the buttons.', keys: 'Click a chime bar to strike it, or choose one with the left and right arrow keys and press Space. The up arrow plays the notes again.' },
-    noScore: 'Play one round right to score.',
-    medals: { bronze: 30, silver: 80, gold: 150 },
-    maxScore: 420,
-  },  {
     id: 'star-names',
     title: 'Name that constellation',
     blurb: 'Join the stars of a constellation by hand, or name the one you see: eight charts of the real sky.',

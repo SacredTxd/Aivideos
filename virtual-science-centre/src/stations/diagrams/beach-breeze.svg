@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 256" role="img" aria-labelledby="bz-t bz-d" font-family="inherit" font-size="12.5">
+  <title id="bz-t">The sea breeze and the land breeze</title>
+  <desc id="bz-d">Two pictures of a beach, with the sea on the left and the land on the right. By day the sand is at 50 °C and the sea at 30 °C: warm air rises over the land, moves out over the sea higher up, sinks there, and cooler air flows in from the sea near the ground. This is the sea breeze. By night the sand is at 26 °C and the sea at 29 °C, and the loop runs the other way: air rises over the sea, sinks over the land, and near the ground cooler air flows from the land to the sea. This is the land breeze.</desc>
+  <defs>
+    <marker id="bz-r" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8452a"/></marker>
+    <marker id="bz-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6fb5"/></marker>
+    <marker id="bz-k" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a5d78"/></marker>
+    <marker id="bz-nr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff9a78"/></marker>
+    <marker id="bz-nb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9fd0ff"/></marker>
+    <marker id="bz-nk" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9d6f2"/></marker>
+  </defs>
+
+  <g transform="translate(4 0)">
+    <text x="91" y="15" text-anchor="middle" font-weight="700" fill="#14213a">By day: sea breeze</text>
+    <rect x="0" y="24" width="182" height="130" fill="#d8ecf8"/>
+    <circle cx="15" cy="39" r="9" fill="#f5b52e"/>
+    <path d="M0 150H92C98 150 100 146 108 146H182V188H0Z" fill="#ecd29c"/>
+    <path d="M0 150H94C90 160 86 172 84 188H0Z" fill="#2f86a8"/>
+    <path d="M54 137H130" stroke="#1f6fb5" stroke-width="4" fill="none" marker-end="url(#bz-b)"/>
+    <path d="M148 128V68" stroke="#c8452a" stroke-width="4" fill="none" marker-end="url(#bz-r)"/>
+    <path d="M140 52H46" stroke="#4a5d78" stroke-width="2.2" fill="none" marker-end="url(#bz-k)"/>
+    <path d="M36 66V126" stroke="#4a5d78" stroke-width="2.2" fill="none" marker-end="url(#bz-k)"/>
+    <text x="133" y="84" text-anchor="end" fill="#14213a">warm air</text>
+    <text x="133" y="99" text-anchor="end" fill="#14213a">rises</text>
+    <text x="45" y="118" fill="#14213a">air sinks</text>
+    <text x="40" y="174" text-anchor="middle" font-weight="700" fill="#ffffff">sea 30 °C</text>
+    <text x="136" y="174" text-anchor="middle" font-weight="700" fill="#14213a">sand 50 °C</text>
+    <text x="91" y="206" text-anchor="middle" fill="#1f6fb5">cooler air flows in</text>
+    <text x="91" y="221" text-anchor="middle" fill="#1f6fb5">from the sea</text>
+  </g>
+  <g transform="translate(194 0)">
+    <text x="91" y="15" text-anchor="middle" font-weight="700" fill="#14213a">By night: land breeze</text>
+    <rect x="0" y="24" width="182" height="130" fill="#1a2a52"/>
+    <path d="M170 33a9 9 0 1 0 5 14a8 8 0 0 1 -5 -14z" fill="#f4ecc8"/>
+    <g fill="#ffffff"><circle cx="16" cy="36" r="1"/><circle cx="58" cy="32" r="1"/><circle cx="104" cy="35" r="1.1"/><circle cx="132" cy="30" r="0.9"/></g>
+    <path d="M0 150H92C98 150 100 146 108 146H182V188H0Z" fill="#85765a"/>
+    <path d="M0 150H94C90 160 86 172 84 188H0Z" fill="#1d4a6b"/>
+    <path d="M128 137H50" stroke="#9fd0ff" stroke-width="4" fill="none" marker-end="url(#bz-nb)"/>
+    <path d="M36 128V68" stroke="#ff9a78" stroke-width="4" fill="none" marker-end="url(#bz-nr)"/>
+    <path d="M44 52H138" stroke="#c9d6f2" stroke-width="2.2" fill="none" marker-end="url(#bz-nk)"/>
+    <path d="M148 66V126" stroke="#c9d6f2" stroke-width="2.2" fill="none" marker-end="url(#bz-nk)"/>
+    <text x="51" y="84" fill="#ffffff">warm air</text>
+    <text x="51" y="99" fill="#ffffff">rises</text>
+    <text x="139" y="118" text-anchor="end" fill="#ffffff">air sinks</text>
+    <text x="40" y="174" text-anchor="middle" font-weight="700" fill="#ffffff">sea 29 °C</text>
+    <text x="136" y="174" text-anchor="middle" font-weight="700" fill="#ffffff">sand 26 °C</text>
+    <text x="91" y="206" text-anchor="middle" fill="#1f6fb5">cooler air flows in</text>
+    <text x="91" y="221" text-anchor="middle" fill="#1f6fb5">from the land</text>
+  </g>
+  <text x="190" y="247" text-anchor="middle" font-weight="700" fill="#14213a">A breeze is named after the place it comes from.</text>
+</svg>

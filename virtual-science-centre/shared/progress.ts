@@ -36,6 +36,28 @@ const LIMIT = { stamps: 400, quests: 100, badges: 100, halls: 40, scores: 50, go
 const isId = (v: unknown): v is string => typeof v === 'string' && ID.test(v);
 const int = (v: unknown, max: number): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : null);
 
+/** Stations that have moved to another part of the museum since saves were first made: the id they had, and the one they have now. */
+export const RENAMED: Record<string, string> = { 'camp-campfire': 'beach-campfire' };
+
+/**
+ * Brings the stamps and quests of an older save up to date, in place, so that nothing done under an old id is lost. Every
+ * save that is read goes through here, on the device and in the sign-in service. A save that is up to date is not changed.
+ */
+export function carryOver(save: Pick<CloudSave, 'stamps' | 'quests'>): void {
+  const { stamps, quests } = save;
+  // “Come back after dark” had the campfire as its second step, and now goes straight on to the singing place. An older save
+  // that is past the campfire (it holds that stamp under its old id) is one step less far along the quest as it is now.
+  const dusk = quests['camp-after-dark'];
+  if (stamps['camp-campfire'] && dusk?.status === 'active' && dusk.step >= 2) dusk.step -= 1;
+  for (const [was, now] of Object.entries(RENAMED)) {
+    if (stamps[was]) {
+      stamps[now] = { firstTry: Math.max(stamps[was].firstTry, stamps[now]?.firstTry ?? 0) };
+      delete stamps[was];
+    }
+    for (const q of Object.values(quests)) if (q.got.includes(was)) q.got = [...new Set(q.got.map((id) => (id === was ? now : id)))];
+  }
+}
+
 /**
  * Accepts anything (a stored save, a request body) and returns a valid CloudSave, dropping whatever it does
  * not recognise. XP and badges are worked out again from the rest, so they cannot be made up.
@@ -56,6 +78,7 @@ export function sanitiseCloud(raw: unknown): CloudSave {
       if (!isId(k) || !q || (q.status !== 'active' && q.status !== 'done')) continue;
       out.quests[k] = { status: q.status, step: int(q.step, LIMIT.step) ?? 0, got: Array.isArray(q.got) ? [...new Set(q.got.filter(isId))].slice(0, LIMIT.got) : [] };
     }
+  carryOver(out);
   if (Array.isArray(r.badges)) out.badges = [...new Set(r.badges.filter(isId))].slice(0, LIMIT.badges);
   if (Array.isArray(r.halls)) out.halls = [...new Set(r.halls.filter(isId))].slice(0, LIMIT.halls);
   if (r.scores && typeof r.scores === 'object')

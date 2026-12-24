@@ -1,4 +1,4 @@
-// The directory on the east wall: a lit plan of the museum with its eighteen places, a model of the grounds on a table
+// The directory on the east wall: a lit plan of the museum with its nineteen places, a model of the grounds on a table
 // before it, and the leaderboard screen on the wall beside the way in.
 import * as THREE from 'three';
 import { boxCollider, place, roundedBox } from '../../core/geo';
@@ -13,7 +13,7 @@ import { BOARDS, DIRECTORY, DOME, MODEL } from './layout';
 import { drawKey, drawPlan, EXTENT } from './plan';
 
 /** how tall each part stands on the model, in metres of the real thing (the grounds with no building of their own lie flat) */
-const TALL: Record<string, number> = { plane: 13, rocket: 3, ocean: 2, body: 9, chem: 9, light: 8, power: 11, fair: 3, mangrove: 2, tcm: 6, main: 9, gate: 1.5, aqua: 9, hotel: 18, camp: 1.5, dome: 2, sky: 1.5 };
+const TALL: Record<string, number> = { plane: 13, rocket: 3, ocean: 2, body: 9, chem: 9, light: 8, power: 11, fair: 3, mangrove: 2, tcm: 6, main: 9, gate: 1.5, aqua: 9, hotel: 18, camp: 1.5, dome: 2, sky: 1.5, beach: 1 };
 
 export function buildDirectory(k: Batches, lit: Plates, colliders: THREE.BufferGeometry[]): void {
   const D = DIRECTORY;
@@ -37,7 +37,7 @@ export function buildDirectory(k: Batches, lit: Plates, colliders: THREE.BufferG
       c.fillText('Find your way', w * 0.475, h * 0.095);
       c.fillStyle = '#cfd8f5';
       c.font = `600 ${h * 0.045}px ${BODY}`;
-      c.fillText('Eighteen places, all in one museum.', w * 0.477, h * 0.178);
+      c.fillText('Nineteen places, all in one museum.', w * 0.477, h * 0.178);
       drawPlan(c, w * 0.012, h * 0.025, w * 0.44, h * 0.95, { x: DOME.x, z: DOME.z });
       drawKey(c, w * 0.475, h * 0.235, w * 0.51, h * 0.65, 2, '#f6f1e4');
       c.fillStyle = '#e8453a';

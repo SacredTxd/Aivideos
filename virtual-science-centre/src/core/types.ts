@@ -40,6 +40,8 @@ export interface ViewInfo {
 }
 
 export type Aloft = 'ground' | 'ready' | 'low' | 'high';
+/** how much of the campus is drawn from inside a part: see `Zone.campus` */
+export type CampusView = 'full' | 'lean' | 'far' | 'bare' | 'hidden';
 
 /** A doorway in a wall, as the two ends of its opening on the map. */
 export interface Door {
@@ -149,7 +151,7 @@ export interface CameraShot {
   fov?: number;
 }
 
-export type HallId = 'campus' | 'plane' | 'rocket' | 'ocean' | 'body' | 'chem' | 'light' | 'power' | 'fair' | 'mangrove' | 'tcm' | 'main' | 'gate' | 'aqua' | 'hotel' | 'camp' | 'dome' | 'sky';
+export type HallId = 'campus' | 'plane' | 'rocket' | 'ocean' | 'body' | 'chem' | 'light' | 'power' | 'fair' | 'mangrove' | 'tcm' | 'main' | 'gate' | 'aqua' | 'hotel' | 'camp' | 'dome' | 'sky' | 'beach';
 export type ZoneId = Exclude<HallId, 'campus'>;
 
 /** A box on the map, in metres. The heights are optional, for places with more than one floor. */
@@ -395,10 +397,11 @@ export interface Zone {
   solids?: Solid[];
   /**
    * How much of the campus is drawn while the student is inside: 'lean' leaves out only what cannot be made out
-   * over the fence of a court on the campus itself, 'far' keeps its buildings, trees and ground,
+   * over the fence of a court on the campus itself, 'far' keeps its buildings, trees and ground, 'bare' leaves
+   * out the trees' leaves and fronds too (where other buildings stand before them),
    * 'hidden' draws none of it (only where no sight line reaches the campus).
    */
-  campus: 'full' | 'lean' | 'far' | 'hidden' | ((view: ViewInfo) => 'full' | 'lean' | 'far' | 'hidden');
+  campus: CampusView | ((view: ViewInfo) => CampusView);
   /** the insides of the other parts are drawn only within this many metres while the student is here (left out: as far as each part says) */
   othersWithin?: number;
   /** the hotel: where a student who stays out past midnight wakes up */
@@ -407,6 +410,8 @@ export interface Zone {
   entrance: { x: number; z: number };
   /** where the part's name floats, if not over the entrance: in front of its doors, y metres up */
   nameAt?: { x: number; y: number; z: number };
+  /** other ways in: whoever comes by one of these has been to the part as well */
+  alsoFrom?: { x: number; z: number }[];
   /** by station id: what each station's simulation drives, and its camera shot in world space */
   rigs: Record<string, unknown>;
   shots: Record<string, CameraShot>;
@@ -476,7 +481,7 @@ export interface World {
   /** things to find for quests, such as the herb beds */
   finds: FindSpot[];
   /** places the grand tour quest visits: the way into each hall */
-  visits: { id: string; name: string; position: THREE.Vector3; nameAt?: THREE.Vector3 }[];
+  visits: { id: string; name: string; position: THREE.Vector3; nameAt?: THREE.Vector3; alsoFrom?: THREE.Vector3[] }[];
   interactables: Interactable[];
   /** where the student's own character goes: always drawn */
   dynamic: THREE.Group;

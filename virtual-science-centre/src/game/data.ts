@@ -1,6 +1,7 @@
 // Quest, XP and badge values. The owner can tune every number and line here without touching the code.
 // Characters' lines carry no science beyond what the stations say (section 18 of the brief).
 import * as aqua from './halls/aqua';
+import * as beach from './halls/beach';
 import * as body from './halls/body';
 import * as camp from './halls/camp';
 import * as chem from './halls/chem';
@@ -53,7 +54,7 @@ export interface Character {
  * one, are also loaded by the sign-in service, so they import nothing but types.
  */
 /** what each hall and outdoor part adds, in the order of the layout's halls */
-export const HALL_DATA: { characters: Character[]; quests: Quest[]; badges: Badge[]; visits?: string[]; minigames?: MiniGame[] }[] = [plane, rocket, ocean, body, chem, light, power, fair, mangrove, tcm, main, gate, aqua, hotel, camp, dome, sky];
+export const HALL_DATA: { characters: Character[]; quests: Quest[]; badges: Badge[]; visits?: string[]; minigames?: MiniGame[] }[] = [plane, rocket, ocean, body, chem, light, power, fair, mangrove, tcm, main, gate, aqua, hotel, camp, dome, sky, beach];
 
 /**
  * Things other than halls that a 'visit' step may name: a ride finished, a dive made, something found on the
@@ -183,14 +184,14 @@ export const QUESTS: Quest[] = [
     id: 'south',
     giver: 'guide',
     title: 'Round the south side',
-    summary: 'Three parts of the museum lie south of the promenade, beyond the plaza and the dock.',
+    summary: 'Four parts of the museum lie south of the promenade, beyond the plaza and the dock.',
     requires: 'north',
     steps: [
-      { text: 'Walk to the Oceanarium, the hotel and the camp', kind: 'visit', targets: ['aqua', 'hotel', 'camp'] },
+      { text: 'Walk to the Oceanarium, the beach, the hotel and the camp', kind: 'visit', targets: ['aqua', 'beach', 'hotel', 'camp'] },
       { text: 'Go back to Kai at the centre square', kind: 'talk', targets: ['guide'] },
     ],
-    offer: ['There are three more parts to walk to, and two of them are at their best after dark.', 'The Oceanarium is along the quay, south of the Deep sea dock. The hotel and the camp are both next to the Arrival plaza, where you came in.'],
-    reminder: ['Follow the quay south from the Deep sea dock for the Oceanarium. The hotel is on the east side of the Arrival plaza and the camp is south of it.'],
+    offer: ['There are four more parts to walk to, and three of them are at their best after dark.', 'The Oceanarium is along the quay, south of the Deep sea dock, and the boardwalk beside it leads down to the beach. The hotel and the camp are both next to the Arrival plaza, where you came in.'],
+    reminder: ['Follow the quay south from the Deep sea dock for the Oceanarium, and take the boardwalk beside it for the beach. The hotel is on the east side of the Arrival plaza and the camp is south of it.'],
     thanks: ['Now you really have walked the whole museum. Your map shows every part of it, and your passport keeps count of the experiments you have done.'],
   },
   {

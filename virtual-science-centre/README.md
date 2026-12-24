@@ -1,8 +1,8 @@
 # Virtual science centre
 
-A 3D science museum that students explore in the browser as a character. They arrive by tram at a plaza, and from there walk to a campus and sixteen more parts, all one connected place with no portals or loading doors. At 119 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Day turns to night: some stations open only after dark, and everybody has to be in bed at the hotel by midnight. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
+A 3D science museum that students explore in the browser as a character. They arrive by tram at a plaza, and from there walk to a campus and eighteen more parts, all one connected place with no portals or loading doors. At 120 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Day turns to night: some stations open only after dark, and everybody has to be in bed at the hotel by midnight. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
 
-The plan this follows is the build brief (a Claude Doc, "Virtual science centre: Claude Code build brief"), extended with the owner's later decisions: hands-on exhibits rather than sliders, one connected museum, seven more parts in versions 1 and 2, four more, with day and night, in version 3, and the flying field in version 4. The look is stylised realism; the reference pages are in `previews/`. `SCIENCE-CHECK.md` lists what the owner should look at when signing off the science.
+The plan this follows is the build brief (a Claude Doc, "Virtual science centre: Claude Code build brief"), extended with the owner's later decisions: hands-on exhibits rather than sliders, one connected museum, seven more parts in versions 1 and 2, four more, with day and night, in version 3, and the dome theatre, the flying field and the beach in version 4. The look is stylised realism; the reference pages are in `previews/`. `SCIENCE-CHECK.md` lists what the owner should look at when signing off the science.
 
 ## Run it
 
@@ -35,8 +35,10 @@ npm run build:single # one offline file in dist-single/index.html
 | Fun fair | 3 | a roller coaster and a drop tower to ride and watch, and three hands-on stalls |
 | Mangrove boardwalk and water works | 8 | the food web, osmosis, water treatment, distillation, the carbon cycle, and animals and trees adapted to salt and mud |
 | Chinese medicine hall 中医馆 | 6 | beside the herb garden: tuina 推拿, acupuncture 针灸, herbs 中药, pulse and moxa inside, with a chart of points, a wall of herb drawers and a tongue check, and a court where a morning class does Baduanjin 八段锦 |
-| Stargazers' camp | 8 | a campfire, singing and the night sky: most of its stations open only after dark |
+| Stargazers' camp | 7 | a singing place with an echo, a ring of loungers under the stars and a hill with a telescope: its stations open only after dark |
+| Sunset beach | 2 | down the boardwalk beside the Oceanarium: a tank that makes the sea breeze and the land breeze, a wind that turns round with the clock, a campfire and a choir's stage after dark, and shallows to paddle in |
 | Infinity Hotel | 5 | a corridor that never ends, the science of a hotel room, and the student's bed |
+| Dome theatre | | a round hall under a dome, with a ticket machine in front and three films at fixed times: the aurora, the last day of the dinosaurs, and human evolution; the student looks round the whole dome or changes to a flat picture |
 | Flying field | 1 | a small airfield: a mini helicopter to skydive from, with a drag station at its open door, and a hot air balloon to fly; both flights draw their velocity and forces as they happen |
 
 Every station can also be worked with buttons and keys alone. The game runs on a phone with an on-screen thumb stick.

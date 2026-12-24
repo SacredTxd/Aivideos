@@ -59,11 +59,13 @@ export function bin(k: Kit, x: number, z: number): void {
 
 /** A post with fingers. Each finger: the label's patch and the direction it points, radians about y (0 = south). */
 export function signpost(k: Kit, x: number, z: number, fingers: { patch: Patch; dir: number }[]): void {
-  k.steel.cyl(0.05, 0.06, 3.15, x, 0, z, DARK, 10);
+  // (a ninth finger makes the post taller, so that the lowest one stays at eye height)
+  const more = Math.max(0, fingers.length - 8) * 0.25;
+  k.steel.cyl(0.05, 0.06, 3.15 + more, x, 0, z, DARK, 10);
   k.steel.cyl(0.1, 0.12, 0.06, x, 0, z, DARK, 10);
-  k.steel.cyl(0.075, 0.075, 0.06, x, 3.15, z, 0xe2a91a, 10);
+  k.steel.cyl(0.075, 0.075, 0.06, x, 3.15 + more, z, 0xe2a91a, 10);
   fingers.forEach((f, i) => {
-    const y = 2.95 - i * 0.25;
+    const y = 2.95 + more - i * 0.25;
     const sin = Math.sin(f.dir);
     const cos = Math.cos(f.dir);
     // the board lies along the pointing direction; its faces look to either side
@@ -106,6 +108,7 @@ export function buildFurniture(k: Kit, labels: Record<string, Patch>): void {
     { patch: labels.plane, dir: Math.PI / 2 },
     { patch: labels.ocean, dir: -Math.PI / 2 },
     { patch: labels.aqua, dir: -Math.PI / 2 },
+    { patch: labels.beach, dir: -Math.PI / 2 },
     { patch: labels.rocket, dir: 0 },
     { patch: labels.garden, dir: -0.9 },
     { patch: labels.tcm, dir: -0.4 },
@@ -138,6 +141,18 @@ export function buildFurniture(k: Kit, labels: Record<string, Patch>): void {
     { patch: labels.dome, dir: Math.PI / 2 },
     { patch: labels.hotel, dir: Math.PI / 2 },
     { patch: labels.gate, dir: 0 },
+  ]);
+  // the way down to the beach: at the dock's quay, where the boardwalk begins, and where the beach walk leaves the camp
+  signpost(k, -39.7, 34.1, [
+    { patch: labels.beach, dir: 0 },
+    { patch: labels.aqua, dir: -Math.PI / 2 },
+    { patch: labels.ocean, dir: Math.PI },
+    { patch: labels.campus, dir: Math.PI / 2 },
+  ]);
+  signpost(k, 38.4, 110.2, [
+    { patch: labels.beach, dir: -Math.PI / 2 },
+    { patch: labels.camp, dir: Math.PI / 2 },
+    { patch: labels.gate, dir: Math.PI * 0.75 },
   ]);
   // where the path to the Chinese medicine hall leaves the main path
   signpost(k, -2.7, 24.1, [{ patch: labels.tcm, dir: -Math.PI / 2 }]);

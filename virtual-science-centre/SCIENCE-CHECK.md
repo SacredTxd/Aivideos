@@ -1,6 +1,6 @@
 # Science check list for the owner
 
-All 119 stations are built and listed here; the 36 of version 3 and the two of version 4 are marked as new. Each one's science was checked twice during the build: once by its builder, with every number it shows worked in a unit test, and once by a reviewer who had not built it and worked the figures again. This file lists what is left for the owner's one check at the end: the places where a station goes beyond the brief, the numbers that were invented to make an exhibit work, and the simplifications a teacher may want to know about. Nothing here is known to be wrong.
+All 120 stations are built and listed here; the 36 of version 3 and the three of version 4 are marked as new. Each one's science was checked twice during the build: once by its builder, with every number it shows worked in a unit test, and once by a reviewer who had not built it and worked the figures again. This file lists what is left for the owner's one check at the end: the places where a station goes beyond the brief, the numbers that were invented to make an exhibit work, and the simplifications a teacher may want to know about. Nothing here is known to be wrong.
 
 ## Look at these first
 
@@ -19,7 +19,7 @@ All 119 stations are built and listed here; the 36 of version 3 and the two of v
 
 - Sliders in the brief have become things to handle (wheels, levers, pumps, cranks, stoppers, tiles). The science is the brief's; the handling is new.
 - Where the brief gives no check question, both checks were written for the station. These are marked "checks are new" below.
-- Multiple-choice checks are shown with their options in a fixed shuffled order, the same for every student (`src/stations/order.ts`). As written in the station files the right option comes first in 74 of 143 checks, so "pick A" would have worked half the time; shown shuffled, the right option is first in 39, second in 37, third in 29 and fourth in 38. The station files and the answers are unchanged.
+- Multiple-choice checks are shown with their options in a fixed shuffled order, the same for every student (`src/stations/order.ts`). As written in the station files the right option comes first in 75 of 144 checks, so "pick A" would have worked half the time; shown shuffled, the right option is first in 39, second in 37, third in 28 and fourth in 40. The station files and the answers are unchanged.
 - g = 10 N/kg and seawater 1025 kg/m³ throughout. Atmospheric pressure is 101 kPa, except in two launch pad rigs that use a round 100 kPa: the exhaust chamber's gauge and the hydrogen cylinder (so its hardest squeeze reads 500 kPa).
 - Twelve independent science reviews have been run and their findings applied: five on the stations of versions 1 and 2, and seven on everything new in version 3 (stations, games, pages, posters and quests). They found no marked answer wrong. They did find false or misleading lines in hints, labels and explanations, which are corrected. The items below marked "review" are the judgement calls they raised that are worth your eye.
 
@@ -343,8 +343,6 @@ None of this part is in the brief: the building, the stations, the wording, the 
 
 ## Stargazers' camp (new in version 3)
 
-**Campfire.** Beads fall from a steel rod one by one and never from a wooden one; a paper spiral turns in the rising air; black, white and shiny cards warm by radiation. All temperatures and times are a model (embers 700 °C; steel k = 50 and wood k = 0.3 W/(m °C); cards ending at 52, 43 and 30.5 °C), and one second on screen is one minute at the fire. Check: 1.0 × 4200 × 72 = 302 400 J; 300 kJ is accepted too.
-
 **Singing.** Speed of sound 340 m/s; a string of 1.32 m at 110 Hz, so half the length gives 220 Hz; an echo from a rock face 85 m away after 0.50 s. Check: 340 × 0.80 ÷ 2 = 136 m. The moving air is drawn 200 times slower than life.
 
 **Telescope and the turning sky (all six sky stations are enrichment).** The real sky of Singapore on 23 December 2026 from the game's own star list; it turns 15° an hour. No planets are drawn, and the text says that Saturn is up that evening. The station opens at 7 pm, a little before the game's sky is dark.
@@ -415,6 +413,12 @@ Three films with a spoken commentary. None of them is in the brief: every senten
 
 **Sources.** Terminal velocity: Wikipedia, "Terminal velocity"; FAI, speed skydiving. Drag: NASA Glenn Research Center, "Shape effects on drag". Parachutes: USPA Skydiver's Information Manual, section 4-3 (round reserves up to 18 ft/s); US Naval Institute *Proceedings*, July 2004 (15.75 ft/s). Balloon: Cameron Balloons flight manual (120 °C); FAA *Balloon Flying Handbook*, FAA-H-8083-11B; NASA Glenn, Archimedes' principle. They were read as search results, not as whole documents.
 
+## Sunset beach (new in version 4)
+
+**Sea breeze and land breeze.** A glass tank with a tray of sand and a tray of water, and a lamp for the Sun that goes round a hoop of 24 hours. The temperatures are model values, and the station says so: C dθ/dt = S − U(θ − θ₀), with the same sunshine S on both (a half sine from 7 am to 7 pm, 640 W/m² at its highest). Dry sand: c = 800 J/(kg °C), 1600 kg/m³, warmed 8 cm deep, U = 25 W/(m² °C), θ₀ = 25.5 °C. Sea: c = 4200 J/(kg °C), 1000 kg/m³, mixed 3 m deep, U = 42 W/(m² °C), θ₀ = 24.8 °C. That gives sand from 26 °C before dawn to 50 °C at 2 pm, and a sea of 29 to 30 °C. The breeze is tanh(difference ÷ 8 °C), half an hour behind the temperatures: from the sea from about 9 am to 8 pm, and from the land, less than half as strong, for the rest of the night. The flags, kites, palms and smoke on the beach follow the same function. The depths, the losses and the 8 °C are chosen, not measured. Simplified: the strengths are compared by temperature alone (at night the cooled layer of air is also thinner), and the wind of the weather is left out; the text says that clouds, rain and the monsoon winds can hide both breezes. The smoke is drawn faster than the air in so small a tank would move. Checks are new: fishing boats out before dawn and home in the afternoon; 16 000 ÷ (2.0 × 800) = 10 °C, and for water 1.9 °C.
+
+**Campfire (moved here from the camp).** Beads fall from a steel rod one by one and never from a wooden one; a paper spiral turns in the rising air; black, white and shiny cards warm by radiation. All temperatures and times are a model (embers 700 °C; steel k = 50 and wood k = 0.3 W/(m °C); cards ending at 52, 43 and 30.5 °C), and one second on screen is one minute at the fire. Check: 1.0 × 4200 × 72 = 302 400 J; 300 kJ is accepted too.
+
 ## Mini-games
 
 They use their station's science and add none, but the rounds are made up, so their numbers want the same check.
@@ -433,4 +437,4 @@ They use their station's science and add none, but the rounds are made up, so th
 
 ## Characters
 
-All are invented, and their lines repeat what the stations say and add no science: Auntie Mei (arrival plaza), Kai (centre square), Ms Devi (main building), Mr Rahim (garden), Ms Priya (hangar), Ms Farah (launch pad), Dr Kavitha (dock), Encik Farid and Hana (Oceanarium), Mr Arjun (Power station), Mr Daniel (Light and sound hall), Nurse Hui Min (Body hall), Mdm Siti (Chemistry works), Uncle Lim (fun fair), Ranger Nora (mangrove), Physician Koh and Mdm Lau (Chinese medicine hall), Mr Raj (hotel), Mr Zain, Dr Lin Wei and Aisyah (camp), Captain Suri (flying field).
+All are invented, and their lines repeat what the stations say and add no science: Auntie Mei (arrival plaza), Kai (centre square), Ms Devi (main building), Mr Rahim (garden), Ms Priya (hangar), Ms Farah (launch pad), Dr Kavitha (dock), Encik Farid and Hana (Oceanarium), Mr Arjun (Power station), Mr Daniel (Light and sound hall), Nurse Hui Min (Body hall), Mdm Siti (Chemistry works), Uncle Lim (fun fair), Ranger Nora (mangrove), Physician Koh and Mdm Lau (Chinese medicine hall), Mr Raj (hotel), Dr Lin Wei (camp), Captain Suri (flying field), Mr Zain and Aisyah (beach), Jia Hao (Dome theatre).

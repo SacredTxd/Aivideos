@@ -1,5 +1,5 @@
-// What stands on the camp's ground: the way in, the log benches and the woodpile, the tents, the choir's stage, the
-// fairy lights, the lamps, and the rock face far off to the south that sends the singing station's echo back.
+// What stands on the camp's ground: the way in, the loungers round their red lantern, the tents, the lamps, and the
+// rock face far off to the south that sends the singing station's echo back.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, merge, place, roundedBox, tint } from '../../core/geo';
 import { rng, TAU } from '../../core/math';
@@ -9,8 +9,9 @@ import { hallChallengePost } from '../campus/playground/challenge';
 import { BODY, FONT } from '../campus/base/signs';
 import { closed } from '../edges';
 import { lampPost, type Batches } from '../hall';
+import type { Pool } from '../lamplight';
 import { glowAtNight, NIGHT } from '../night';
-import { AREA, CHIMES, ECHO, FIRE, GAP, HILL, LOOP, POSTS, STAGE } from './layout';
+import { AREA, ECHO, GAP, HILL, LOOP, POSTS, REST } from './layout';
 import { groundAt, noise } from './land';
 
 const LOG = 0x9a7650;
@@ -18,9 +19,6 @@ const DARK_LOG = 0x6f5338;
 const CUT = 0xc4a67c;
 const IRON = 0x2c3035;
 const ROPE = 0xc8b48c;
-
-/** a pool of light on the ground, or a soft glow in the air: [x, y, z, radius, colour, strength] */
-export type Pool = { x: number; y: number; z: number; r: number; colour: number; strength: number };
 
 export interface Site {
   /** lamps that may light the ground near the student at night (the world lends three at a time) */
@@ -258,6 +256,78 @@ function rockFace(b: Batches): THREE.Mesh {
 }
 const ROCK_LAMPS = [-13, 1, 14];
 
+/* ------------------------------------------------------------------ the loungers */
+
+/** A reclining wooden lounger, 1.9 m long: slats on two rails, a back that leans well over, a cushion and a folded blanket. Its foot end points at `yaw` + a half turn, its head at `yaw`. */
+function lounger(b: Batches, near: Batches, colliders: THREE.BufferGeometry[], x: number, z: number, yaw: number, cloth: number): void {
+  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
+  // along: metres towards the head; across: metres to its right
+  const at = (across: number, y: number, along: number): [number, number, number] => [x + across * cos + along * sin, y, z - across * sin + along * cos];
+  const part = (w: number, h: number, d: number, across: number, y: number, along: number, tip: number, colour: number, round = 0) => {
+    const g = (round ? roundedBox(w, h, d, round, 2) : new THREE.BoxGeometry(w, h, d)).rotateX(tip).rotateY(yaw);
+    const [px, py, pz] = at(across, y, along);
+    (round ? near.paint : b.timber).add(g.translate(px, py, pz), colour, round ? undefined : 'turn');
+  };
+  const TIP = -0.6;
+  for (const s of [-1, 1]) {
+    part(0.05, 0.09, 1.16, s * 0.31, 0.32, -0.36, 0, DARK_LOG);
+    part(0.05, 0.08, 0.86, s * 0.31, 0.545, 0.53, TIP, DARK_LOG);
+    for (const [along, h] of [[-0.82, 0.32], [0.16, 0.32]]) part(0.06, h, 0.07, s * 0.31, h / 2, along, 0, DARK_LOG);
+    // the prop that holds the back
+    part(0.045, 0.74, 0.045, s * 0.31, 0.34, 0.66, 0.35, DARK_LOG);
+    // an arm rest
+    part(0.09, 0.035, 0.56, s * 0.37, 0.56, 0.0, 0, LOG);
+    part(0.045, 0.26, 0.045, s * 0.37, 0.43, -0.2, 0, DARK_LOG);
+  }
+  for (let i = 0; i < 8; i++) part(0.66, 0.026, 0.115, 0, 0.375, -0.87 + i * 0.142, 0, LOG);
+  for (let i = 0; i < 6; i++) part(0.66, 0.026, 0.115, 0, 0.425 + (i + 0.5) * 0.079, 0.215 + (i + 0.5) * 0.118, TIP, LOG);
+  part(0.42, 0.09, 0.24, 0, 0.88, 0.76, TIP, 0xe9dfc9, 0.035);
+  part(0.5, 0.06, 0.34, 0, 0.42, -0.62, 0, cloth, 0.025);
+  const [cx, , cz] = at(0, 0, -0.35);
+  const [hx, , hz] = at(0, 0, 0.56);
+  colliders.push(boxCollider(cx, 0.2, cz, 0.7, 0.4, 1.16, yaw), boxCollider(hx, 0.42, hz, 0.7, 0.84, 0.72, yaw));
+}
+
+/** the chart on the picnic table: a round map with some stars joined up, printed white on dark blue */
+function starChart(c: CanvasRenderingContext2D, w: number): void {
+  const R = rng(64);
+  c.fillStyle = '#e9e2d0';
+  c.fillRect(0, 0, w, w);
+  c.fillStyle = '#16264a';
+  c.beginPath();
+  c.arc(w / 2, w / 2, w * 0.46, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(200,215,255,0.35)';
+  c.lineWidth = w * 0.004;
+  for (const r of [0.15, 0.31]) {
+    c.beginPath();
+    c.arc(w / 2, w / 2, w * r, 0, TAU);
+    c.stroke();
+  }
+  const dot = (x: number, y: number, r: number) => {
+    c.beginPath();
+    c.arc(x * w, y * w, r * w, 0, TAU);
+    c.fill();
+  };
+  c.fillStyle = '#dfe8ff';
+  for (let i = 0; i < 90; i++) {
+    const [a, r] = [R() * TAU, Math.sqrt(R()) * 0.44];
+    dot(0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 0.002 + R() * 0.003);
+  }
+  // Orion, as it is on the sky: two shoulders, three stars in the belt, two feet
+  const O = [[0.4, 0.3], [0.56, 0.33], [0.465, 0.485], [0.49, 0.475], [0.515, 0.463], [0.43, 0.64], [0.585, 0.61]];
+  c.strokeStyle = '#ffd98a';
+  c.lineWidth = w * 0.006;
+  c.beginPath();
+  for (const [i, j] of [[0, 1], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]]) {
+    c.moveTo(O[i][0] * w, O[i][1] * w);
+    c.lineTo(O[j][0] * w, O[j][1] * w);
+  }
+  c.stroke();
+  c.fillStyle = '#ffffff';
+  for (const [x, y] of O) dot(x, y, 0.011);
+}
+
 /* ------------------------------------------------------------------ everything */
 
 export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeometry[], games: string[]): Site {
@@ -305,79 +375,32 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
       c.fillText('Stargazers’ camp', w / 2, hh * 0.54);
     }, { ry, px: 220 });
 
-  /* ---- lamp-posts: only by the way in, near the fire and by the tents, so that the hill stays dark ---- */
+  /* ---- lamp-posts: only by the way in and by the tents, so that the hill stays dark ---- */
   for (const [x, z, yaw] of [[65.2, 84.4, Math.PI / 2], [62.2, 91.6, Math.PI / 2 + 0.4], [55.6, 95.6, -2.2]] as const) lampPost(b, colliders, posts, x, z, yaw);
   for (const p of posts) {
     lamps.push({ position: [p.x, p.y, p.z], colour: 0xffd9a0, intensity: 24, distance: 16 });
     pools.push({ x: p.x, y: 0.05, z: p.z, r: 4.6, colour: 0xffc27a, strength: 0.1 });
   }
 
-  /* ---- log benches round the fire, open to the north-west, the north and the north-east ---- */
-  const BLANKETS = [0xb5523f, 0x3f6f7c, 0xd9a441];
-  [-0.12, 0.62, 1.32, 1.82, 2.52, 3.26].forEach((a, i) => {
-    const [cx, cz] = [FIRE.x + Math.cos(a) * FIRE.benches, FIRE.z + Math.sin(a) * FIRE.benches];
-    const len = i === 2 || i === 3 ? 1.5 : 2.1;
-    const [tx, tz] = [-Math.sin(a) * (len / 2), Math.cos(a) * (len / 2)];
-    log(b, cx - tx, cz - tz, cx + tx, cz + tz, 0.33, 0.21);
-    for (const s of [-0.6, 0.6]) b.timber.box(0.26, 0.2, 0.34, cx + tx * s, 0.08, cz + tz * s, DARK_LOG, -a);
-    colliders.push(boxCollider(cx, 0.28, cz, 0.42, 0.56, len, -a));
-    if (i % 2 === 0) b.paint.add(place(roundedBox(0.4, 0.09, 0.46, 0.04, 2), cx + tx * 0.45, 0.57, cz + tz * 0.45, 0, -a, 0), BLANKETS[(i / 2) % 3]);
-  });
+  /* ---- loungers round a low red lantern, feet to the middle; open to the way in and to the paths that lead on ---- */
+  const CLOTHS = [0x3f6f7c, 0xb5523f, 0xd9a441, 0x54678c];
+  [-0.62, 0.42, 1.94, 2.62, 3.36, 4.02].forEach((a, i) => lounger(b, near, colliders, REST.x + Math.cos(a) * REST.loungers, REST.z + Math.sin(a) * REST.loungers, Math.PI / 2 - a, CLOTHS[i % 4]));
 
-  /* ---- the woodpile and the chopping block ---- */
-  const W = { x: 61.6, z: 97.2 };
-  for (let row = 0; row < 4; row++)
-    for (let i = 0; i < 9 - (row % 2); i++) {
-      const z = W.z - 0.98 + (i + (row % 2) * 0.5) * 0.245;
-      const r = 0.105 + R() * 0.018;
-      log(b, W.x - 0.42 - R() * 0.05, z, W.x + 0.42 + R() * 0.05, z, 0.14 + row * 0.205, r, R() < 0.4 ? DARK_LOG : LOG, 9);
-    }
-  for (const s of [-1, 1]) for (const dx of [-0.3, 0.3]) b.timber.box(0.07, 1.05, 0.07, W.x + dx, 0.52, W.z + s * 1.2, DARK_LOG);
-  colliders.push(boxCollider(W.x, 0.5, W.z, 1.0, 1.0, 2.5));
-  b.timber.cyl(0.26, 0.28, 0.42, 62.4, 0, 99.4, LOG, 11);
-  b.timber.cyl(0.25, 0.25, 0.01, 62.4, 0.42, 99.4, CUT, 11);
-  colliders.push(cylinderCollider(62.4, 99.4, 0.28, 0.5));
-
-  /* ---- the choir's stage ---- */
-  const S = STAGE;
-  const sw = S.maxX - S.minX;
-  for (let i = 0; i < 14; i++) {
-    const z = S.minZ + (i + 0.5) * ((S.maxZ - S.minZ) / 14);
-    b.timber.box(sw, 0.05, (S.maxZ - S.minZ) / 14 - 0.012, (S.minX + S.maxX) / 2, S.y - 0.025, z, new THREE.Color(0xa98359).multiplyScalar(0.85 + R() * 0.3));
+  /* ---- a picnic table with log seats, for reading star maps ---- */
+  const T = { x: 70.4, z: 109.8 };
+  for (let i = -2; i <= 2; i++) b.timber.box(1.9, 0.05, 0.155, T.x, 0.735, T.z + i * 0.165, new THREE.Color(LOG).multiplyScalar(0.86 + R() * 0.28));
+  for (const s of [-1, 1]) {
+    for (const k of [-1, 1]) b.timber.beam([T.x + s * 0.68, 0, T.z + k * 0.46], [T.x + s * 0.68, 0.71, T.z + k * 0.2], 0.085, DARK_LOG);
+    b.timber.box(0.08, 0.08, 0.8, T.x + s * 0.68, 0.67, T.z, DARK_LOG);
+    log(b, T.x - 0.95, T.z + s * 0.95, T.x + 0.95, T.z + s * 0.95, 0.3, 0.2);
+    for (const k of [-0.6, 0.6]) b.timber.box(0.34, 0.18, 0.26, T.x + k, 0.07, T.z + s * 0.95, DARK_LOG);
   }
-  b.timber.box(sw - 0.1, 0.1, S.maxZ - S.minZ - 0.1, (S.minX + S.maxX) / 2, 0.05, (S.minZ + S.maxZ) / 2, 0x4a3826);
-  colliders.push(boxCollider((S.minX + S.maxX) / 2, S.y / 2, (S.minZ + S.maxZ) / 2, sw, S.y, S.maxZ - S.minZ));
-
-  /* ---- poles and fairy lights: over the circle by the fire, and along the back of the stage ---- */
-  const HIGH = 3.5;
-  const pole = (x: number, z: number, y = HIGH): [number, number, number] => {
-    b.timber.cyl(0.05, 0.065, y + 0.12, x, 0, z, DARK_LOG, 7);
-    colliders.push(cylinderCollider(x, z, 0.08, 3));
-    return [x, y, z];
-  };
-  const bulbs = (p: [number, number, number], q: [number, number, number], sag: number) => {
-    const len = Math.hypot(q[0] - p[0], q[2] - p[2]);
-    const n = Math.max(4, Math.round(len / 0.62));
-    const at = (k: number): [number, number, number] => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k - sag * 4 * k * (1 - k), p[2] + (q[2] - p[2]) * k];
-    const seg = Math.max(4, Math.round(n / 2));
-    for (let i = 0; i < seg; i++) b.steel.beam(at(i / seg), at((i + 1) / seg), 0.012, 0x20242a);
-    for (let i = 1; i < n; i++) {
-      const [x, y, z] = at(i / n);
-      b.lamp.add(place(new THREE.OctahedronGeometry(0.05), x, y - 0.06, z), [0xfff0cc, 0xffe2a4, 0xffd0a0][i % 3]);
-    }
-  };
-  const back = [S.minX + 0.1, 69, S.maxX - 0.1].map((x) => pole(x, S.maxZ - 0.15, x === 69 ? 3.9 : 3.4));
-  const front = [pole(S.minX - 0.25, 106.6), pole(S.maxX + 0.25, 106.6)];
-  const side = [pole(62.4, 102.9), pole(75.6, 102.9)];
-  bulbs(back[0], back[1], 0.35);
-  bulbs(back[1], back[2], 0.35);
-  bulbs(back[0], front[0], 0.4);
-  bulbs(back[2], front[1], 0.4);
-  bulbs(front[0], side[0], 0.3);
-  bulbs(front[1], side[1], 0.3);
-  bulbs(front[0], front[1], 0.7);
-  lamps.push({ position: [CHIMES.x, 3.0, CHIMES.z - 2.4], colour: 0xffd9a0, intensity: 17, distance: 13 });
-  pools.push({ x: 69, y: S.y + 0.04, z: 111.4, r: 4.2, colour: 0xffc27a, strength: 0.1 }, { x: 69, y: 0.05, z: 107.4, r: 3.6, colour: 0xffc27a, strength: 0.07 });
+  colliders.push(boxCollider(T.x, 0.38, T.z, 1.9, 0.76, 0.84), boxCollider(T.x, 0.26, T.z - 0.95, 1.9, 0.52, 0.4), boxCollider(T.x, 0.26, T.z + 0.95, 1.9, 0.52, 0.4));
+  // the map lies on it: a chart of stars that glows a little after dark, and a mug to hold it down
+  near.plates.add(0.62, 0.62, [T.x - 0.3, 0.764, T.z], (c, w) => starChart(c, w), { rx: -Math.PI / 2, ry: 0.2, px: 420 });
+  near.paint.cyl(0.04, 0.036, 0.09, T.x + 0.12, 0.76, T.z - 0.22, 0xd9a441, 14);
+  near.paint.add(place(new THREE.TorusGeometry(0.026, 0.007, 6, 12), T.x + 0.165, 0.805, T.z - 0.22), 0xd9a441);
+  near.paint.add(place(roundedBox(0.23, 0.035, 0.31, 0.01, 2), T.x + 0.55, 0.778, T.z + 0.1, 0, -0.35, 0), 0x3f6f7c);
 
   /* ---- a lantern beside the singing place ---- */
   b.timber.cyl(0.05, 0.06, 2.1, 59.9, 0, 104.6, DARK_LOG, 7);
@@ -398,6 +421,17 @@ export function buildSite(b: Batches, near: Batches, colliders: THREE.BufferGeom
     pools.push({ x, y: y + 0.05, z, r: 1.7, colour: 0xff2410, strength: 0.16 });
     return y;
   };
+  // the lantern in the middle of the loungers, larger than the others
+  const L = REST;
+  b.stone.cyl(0.42, 0.46, 0.12, L.x, 0, L.z, 0x8d8a84, 14);
+  b.steel.cyl(0.19, 0.21, 0.05, L.x, 0.12, L.z, IRON, 10);
+  b.steel.cyl(0.03, 0.2, 0.11, L.x, 0.5, L.z, IRON, 10);
+  near.steel.add(place(new THREE.TorusGeometry(0.06, 0.01, 6, 14), L.x, 0.67, L.z), IRON);
+  for (let i = 0; i < 6; i++) b.steel.box(0.014, 0.34, 0.014, L.x + Math.cos((i / 6) * TAU) * 0.165, 0.33, L.z + Math.sin((i / 6) * TAU) * 0.165, IRON, -(i / 6) * TAU);
+  caps.push(tint(place(new THREE.CylinderGeometry(0.13, 0.13, 0.33, 12, 1, true), L.x, 0.335, L.z), 0xffffff));
+  colliders.push(cylinderCollider(L.x, L.z, 0.44, 0.6));
+  pools.push({ x: L.x, y: 0.05, z: L.z, r: 5.2, colour: 0xff2a12, strength: 0.17 });
+  lamps.push({ position: [L.x, 1.0, L.z], colour: 0xff3a1e, intensity: 8, distance: 11 });
   const inner = LOOP.r - LOOP.width / 2 - 0.25;
   for (let i = 0; i < 9; i++) {
     const a = ((i + 0.5) / 9) * TAU + Math.PI;

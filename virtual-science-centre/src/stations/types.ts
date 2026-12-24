@@ -22,7 +22,7 @@ export const CheckSchema = z.discriminatedUnion('kind', [
 export const StationSchema = z
   .object({
     id: z.string().regex(/^[a-z]+(-[a-z0-9]+)+$/),
-    hall: z.enum(['campus', 'plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm', 'main', 'gate', 'aqua', 'hotel', 'camp', 'dome', 'sky']),
+    hall: z.enum(['campus', 'plane', 'rocket', 'ocean', 'body', 'chem', 'light', 'power', 'fair', 'mangrove', 'tcm', 'main', 'gate', 'aqua', 'hotel', 'camp', 'dome', 'sky', 'beach']),
     /** the station's number in its hall, as in the build brief; sets the order in the passport */
     number: z.number().int().min(1),
     /** the why question */

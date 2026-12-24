@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { rng } from '../../core/math';
 import type { Ctx, Quality, WorldPart } from '../../core/types';
+import { buildBeachPath, drawBeachName } from '../beach/path';
 import { buildArch } from './base/arch';
 import { BOARD_PICTURE, buildBoard, drawBoard } from './base/board';
 import { buildTotem } from './base/totem';
@@ -14,7 +15,7 @@ import { buildLife } from './base/life';
 import { NORTH_PARTS, buildNorth } from './base/north';
 import type { Materials } from './base/materials';
 import { buildPlants, frondGeometry, tuftGeometry } from './base/plants';
-import { SignAtlas, drawBand, drawFinger, drawMap, type Patch } from './base/signs';
+import { FONT, SignAtlas, drawBand, drawFinger, drawMap, type Patch } from './base/signs';
 import { buildSky, type Sky } from './base/sky';
 import { Plates } from '../hall';
 import { Lid, type LidPiece } from '../lid';
@@ -25,8 +26,8 @@ import { HALL as TCM } from '../tcm/layout';
 
 export interface CampusBase extends WorldPart {
   sky: Sky;
-  /** 'far' drops the grass, flowers and butterflies: what the campus looks like from inside a hall's grounds */
-  setLod(lod: 'full' | 'far'): void;
+  /** 'far' drops the grass, flowers and butterflies: what the campus looks like from inside a hall's grounds; 'bare' the trees' leaves and fronds as well */
+  setLod(lod: 'full' | 'far' | 'bare'): void;
   /** the share of the lawn's tufts that is drawn, 0 to 1: they go one by one, from all over the lawn */
   setGrass(share: number): void;
   /** the roof of the Chinese medicine hall, which the hall takes off while the student is under it */
@@ -57,7 +58,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   ];
   names.forEach(([key, text], i) => (labels[key] = atlas.patch(1040 + (i % 2) * 500, 870 + Math.floor(i / 2) * 100, 496, 93, drawFinger(text))));
   // the way north: finger labels and the name band of each gateway, in the free band above the maps
-  const more: [string, string][] = [['campus', 'Campus'], ['concourse', 'North concourse'], ...NORTH_PARTS.map((g): [string, string] => [g.id, g.short]), ['tcm', 'Chinese medicine'], ['dome', 'Dome theatre']];
+  const more: [string, string][] = [['campus', 'Campus'], ['concourse', 'North concourse'], ...NORTH_PARTS.map((g): [string, string] => [g.id, g.short]), ['tcm', 'Chinese medicine'], ['dome', 'Dome theatre'], ['beach', 'Beach']];
   more.forEach(([key, text], i) => (labels[key] = atlas.patch(10 + (i % 4) * 508, 500 + Math.floor(i / 4) * 100, 496, 93, drawFinger(text))));
   // the places south of the promenade, in the band along the top
   const south: [string, string][] = [['gate', 'Arrival plaza'], ['aqua', 'Oceanarium'], ['hotel', 'Hotel'], ['camp', 'Night camp']];
@@ -65,6 +66,8 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   // (six bands fit above the finger labels, any more go under the maps)
   const bands: Record<string, Patch> = {};
   NORTH_PARTS.forEach((g, i) => (bands[g.id] = atlas.patch(10 + (i % 2) * 1012, i < 6 ? 172 + Math.floor(i / 2) * 104 : 1610 + Math.floor((i - 6) / 2) * 104, 1000, 84, drawBand(g.id, g.name))));
+  // the beach's name, for the gate at the head of its boardwalk
+  const beachName = atlas.patch(1022, 1700, 1000, 153, drawBeachName(FONT));
   // the leaderboard screen's picture, in the free space under the finger labels
   const board = atlas.patch(1040, 1180, Math.round((400 * BOARD_PICTURE.w) / BOARD_PICTURE.h), 400, drawBoard);
   const signMat = new THREE.MeshStandardMaterial({ map: atlas.texture(), alphaTest: 0.5, roughness: 0.55, metalness: 0, vertexColors: true });
@@ -105,6 +108,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
   buildPlants(k);
   buildFurniture(k, labels);
   buildNorth(k, labels, bands);
+  buildBeachPath(k, beachName);
   buildBoard(k, board);
   const name = new Plates('arch-letters', 2048);
   buildArch(k, name);
@@ -183,6 +187,7 @@ export function buildBase(ctx: Ctx, scene: THREE.Scene, mats: Materials): Campus
     setLod(lod) {
       grass.visible = flowers.visible = lod === 'full';
       life.mesh.visible = lod === 'full';
+      cards.visible = fronds.visible = lod !== 'bare';
     },
     setGrass(to) {
       share = to;

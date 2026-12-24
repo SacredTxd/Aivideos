@@ -8,15 +8,16 @@ import type { Quality } from '../../core/types';
 import { makeHeight, tintAt } from '../campus/base/ground';
 import { Batch, boxUV, instanced, scaleUV, type Inst, type Kit } from '../campus/base/kit';
 import { frondGeometry, tuftGeometry } from '../campus/base/plants';
+import { LAYOUT } from '../campus/layout';
 import type { HallCtx } from '../hall';
-import { ANCHORS, AREA, ECHO, HILL, STAGE } from './layout';
+import { ANCHORS, AREA, ECHO, HILL } from './layout';
 import { groundAt, noise, offPath } from './land';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const heightAt = makeHeight(noise);
 
 /** One crown about 2 m across, round its own middle: a cluster of lumps, darker underneath. `fine` 2 is for near trees, 1 for far trees and bushes, and 0 for every tree at the lowest quality (560, 200 and 140 triangles). */
-function crownShape(R: () => number, fine: 0 | 1 | 2): THREE.BufferGeometry {
+export function crownShape(R: () => number, fine: 0 | 1 | 2): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
   const lumps: [number, number, number, number][] = [[0, 0.12, 0, 0.78]];
   for (let i = 0; i < 6; i++) {
@@ -140,7 +141,7 @@ export function buildTrees(h: HallCtx, colliders: THREE.BufferGeometry[]): Trees
   };
 
   /* ---- a few trees inside the camp, in its corners and between the tents: none near the hill, whose sky is kept open ---- */
-  for (const [x, z, s] of [[41.6, 84.4, 0.95], [41.2, 98.2, 0.85], [42.2, 113.6, 1.0], [48.6, 117.6, 0.8], [58.6, 83.8, 0.75], [76.4, 118.4, 0.95], [82.2, 117.8, 0.8], [77.4, 84.0, 0.8]] as const) tree(x, z, s, true);
+  for (const [x, z, s] of [[41.6, 84.4, 0.95], [41.2, 98.2, 0.85], [43.4, 117.4, 1.0], [48.6, 117.6, 0.8], [58.6, 83.8, 0.75], [76.4, 118.4, 0.95], [82.2, 117.8, 0.8], [77.4, 84.0, 0.8]] as const) tree(x, z, s, true);
 
   /* ---- the wood beyond the fence, thinning out up the rise; the east side stays lower, where the stars come up ---- */
   let made = 0;
@@ -170,7 +171,8 @@ export function buildTrees(h: HallCtx, colliders: THREE.BufferGeometry[]): Trees
   for (let z = AREA.minZ + 2; z < AREA.maxZ; z += 1.9) edge(AREA.maxX + 0.9 + R() * 1.6, z + R());
   for (let i = 0; i < 26; i++) {
     const [x, z] = i < 12 ? [AREA.minX + 1 + R() * 0.9, AREA.minZ + 3 + R() * 36] : [i < 18 ? AREA.minX + 2 + R() * 22 : 75 + R() * 36, AREA.minZ + 1 + R() * 0.8];
-    if (offPath(x, z) > 1) bush(x, z, 0.4 + R() * 0.5);
+    // (clear of the paths, and of the beach walk's end)
+    if (offPath(x, z) > 1 && !(x < AREA.minX + 2.5 && z > LAYOUT.beachWalk.minZ - 1)) bush(x, z, 0.4 + R() * 0.5);
   }
 
   /* ---- grass between the paths ---- */
@@ -183,7 +185,6 @@ export function buildTrees(h: HallCtx, colliders: THREE.BufferGeometry[]): Trees
       if (offPath(px, pz) < 0.12) continue;
       const onHill = Math.hypot(px - HILL.x, pz - HILL.z);
       if (onHill < HILL.top) continue;
-      if (px > STAGE.minX - 0.2 && px < STAGE.maxX + 0.2 && pz > STAGE.minZ - 0.2 && pz < STAGE.maxZ + 0.2) continue;
       if (Object.values(ANCHORS).some((a) => Math.hypot(px - a.x, pz - a.z) < 1.7)) continue;
       const tall = noise(px * 0.3, pz * 0.3, 2);
       if (tall < 0.34 && R() < 0.6) continue;

@@ -11,10 +11,10 @@ import { hedge } from './plants';
 const L = LAYOUT;
 const HEIGHT = 1.9;
 
-/** What the parts themselves put on the edge: hedges, fences, a rail along the top of a bank, a wall. */
+/** What the parts themselves put on the edge: hedges, fences, a rail along the top of a bank, a wall, dunes and boulders. */
 function marked(): Closed[] {
   const area = (id: string) => L.halls.find((h) => h.id === id)!.area;
-  const own = ['fair', 'camp', 'rocket'].flatMap((id) => closed(area(id)));
+  const own = ['fair', 'camp', 'rocket', 'beach'].flatMap((id) => closed(area(id)));
   own.push(...closed(area('body')).filter((c) => c.side === 'n'));
   // the back wall of the hotel
   own.push(...closed(area('hotel')).map((c) => ({ ...c, from: c.from + 0.8, to: c.to - 1.8 })));

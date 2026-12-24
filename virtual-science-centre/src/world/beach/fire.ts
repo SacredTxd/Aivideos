@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { smooth } from '../../core/math';
 
-/** 0: cold ash, 1: burning well. The camp sets it by the clock; the exhibit and the lamps follow it. */
+/** 0: cold ash, 1: burning well. The beach sets it by the clock; the exhibit and the lamps follow it. */
 export const FIRE_LEVEL = { value: 0 };
 
 /** the fire is lit at twenty to seven, before the night stations open */
@@ -129,7 +129,7 @@ export function buildFlames(noise: THREE.Texture, bed: number, calm: boolean): F
   const time = { value: 4 };
   const material = new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: { time, level: FIRE_LEVEL, noise: { value: noise } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   const mesh = new THREE.Mesh(g, material);
-  mesh.name = 'camp-flames';
+  mesh.name = 'beach-flames';
   mesh.renderOrder = 3;
   mesh.visible = false;
   return {
