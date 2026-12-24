@@ -35,10 +35,10 @@ export const SAPIENS: Kind = {
   thigh: 0.415, shin: 0.4, ankle: 0.076, foot: 0.245, torso: 0.475, neck: 0.082, upper: 0.29, fore: 0.245, hand: 0.18,
   shoulder: 0.168, hip: 0.086, ribs: 0.13, waist: 0.112, deep: 0.095, belly: 0.088, bulk: 0.94, stoop: 0,
   face: 0.99, brain: [0.0745, 0.082, 0.0935], crown: 0.092, back: 0.008, brow: 0.12, snout: 0.06, nose: 0.85, chin: 0.9, jaw: 0.12, grip: 0,
-  hairy: 0, locks: 0.035, skin: 0x4a3022, bare: 0x563829, hair: 0x0f0b09, cloth: { kind: 'tunic', top: 0x8a6440, low: 0x74502f },
+  hairy: 0, cheek: 0.8, smile: 0.4, locks: 0.035, skin: 0x4a3022, bare: 0x563829, hair: 0x0f0b09, cloth: { kind: 'tunic', top: 0x8a6440, low: 0x74502f },
 };
 export const NEANDERTHAL: Kind = {
-  ...SAPIENS, thigh: 0.385, shin: 0.35, torso: 0.48, neck: 0.07, upper: 0.285, fore: 0.225, shoulder: 0.19, hip: 0.098, ribs: 0.165, waist: 0.145, deep: 0.125, belly: 0.118, bulk: 1.16,
+  ...SAPIENS, cheek: 0, smile: 0, thigh: 0.385, shin: 0.35, torso: 0.48, neck: 0.07, upper: 0.285, fore: 0.225, shoulder: 0.19, hip: 0.098, ribs: 0.165, waist: 0.145, deep: 0.125, belly: 0.118, bulk: 1.16,
   face: 1.08, brain: [0.0775, 0.076, 0.1], crown: 0.086, back: 0.014, brow: 0.9, snout: 0.26, nose: 1.15, chin: 0.05, jaw: 0.5, locks: 0.13, skin: 0xa77b5c, bare: 0xb0825f, hair: 0x5b3418, cloth: { kind: 'tunic', top: 0x6d5439, low: 0x5a4430 },
 };
 /** known from a few bones, some teeth and their DNA: the shape of the body is a guess */
@@ -49,7 +49,7 @@ export const FLORES: Kind = {
   face: 0.84, brain: [0.056, 0.05, 0.066], crown: 0.066, brow: 0.7, snout: 0.3, nose: 0.5, chin: 0, hairy: 0.1, locks: 0.06, skin: 0x5b3c29, bare: 0x67452f, cloth: { kind: 'tunic', top: 0x7d5c3a, low: 0x6a4c2f },
 };
 /** a student of today and her mother */
-export const STUDENT: Kind = { ...SAPIENS, thigh: 0.395, shin: 0.38, torso: 0.45, shoulder: 0.152, ribs: 0.12, waist: 0.104, bulk: 0.86, face: 0.95, brow: 0.02, snout: 0.03, jaw: 0, nose: 0.6, locks: 0.24, skin: 0xa8734f, bare: 0xb37c58, hair: 0x17110e, cloth: { kind: 'today', top: 0x2f8f86, low: 0x2b3550 } };
+export const STUDENT: Kind = { ...SAPIENS, thigh: 0.395, shin: 0.38, torso: 0.45, shoulder: 0.152, ribs: 0.12, waist: 0.104, bulk: 0.86, face: 0.95, brow: 0.02, snout: 0.03, jaw: 0, nose: 0.6, cheek: 1, smile: 1, locks: 0.24, skin: 0xa8734f, bare: 0xb37c58, hair: 0x17110e, cloth: { kind: 'today', top: 0x2f8f86, low: 0x2b3550 } };
 export const MOTHER: Kind = { ...STUDENT, thigh: 0.405, shin: 0.39, torso: 0.465, waist: 0.114, locks: 0.12, cloth: { kind: 'today', top: 0xc9573f, low: 0x474250 } };
 /** a child of four and a half, as tall as Lucy */
 export const CHILD: Kind = { ...STUDENT, thigh: 0.235, shin: 0.215, ankle: 0.052, foot: 0.165, torso: 0.315, neck: 0.045, upper: 0.185, fore: 0.155, hand: 0.12, shoulder: 0.115, hip: 0.066, ribs: 0.098, waist: 0.096, deep: 0.08, belly: 0.084, bulk: 0.72, face: 0.8, brain: [0.071, 0.077, 0.087], crown: 0.082, chin: 0.5, locks: 0.09, cloth: { kind: 'today', top: 0xe0a83a, low: 0x3d6f8f } };

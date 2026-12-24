@@ -51,6 +51,9 @@ export interface Kind {
   bare: number;
   hair: number;
   cloth?: Cloth;
+  /** 0..1 each, for the people seen from near: fuller cheeks, and the corners of the mouth turned up */
+  cheek?: number;
+  smile?: number;
 }
 export type Cloth = { kind: 'wrap' | 'tunic' | 'today'; top: number; low?: number };
 
@@ -164,11 +167,13 @@ function headForms(k: Kind, j: Joints): Form[] {
     // the arch over the eye, and the cheekbone
     { a: at(0.008, 0.073 + 0.002 * k.brow, 0.084 + 0.012 * k.brow), b: at(0.044, 0.07, 0.064 + 0.008 * k.brow), r: (0.007 + 0.008 * k.brow) * f, r2: (0.006 + 0.006 * k.brow) * f, bone: HEAD, soft: 0.018, tag: Tag.face },
     { a: at(0.044, 0.032, 0.054 + push * 0.25), size: [0.02 * f, 0.016 * f, 0.026 * f], r: 0, bone: HEAD, soft: 0.03, tag: Tag.face },
+    ...(k.cheek ? [{ a: at(0.0315, 0.009, 0.047), size: [0.0205 * f, 0.0265 * f, 0.0225 * f] as P3, r: 0, bone: HEAD, soft: 0.03, tag: Tag.face }] : []),
     // the branch of the lower jaw
     { a: at(0.05 + 0.004 * k.jaw, 0.022, 0.006), b: at(0.043 + 0.006 * k.jaw, -0.02, 0.022), r: (0.014 + 0.006 * k.jaw) * f, bone: HEAD, soft: 0.03, tag: Tag.face },
     { a: at(0.043 + 0.006 * k.jaw, -0.02, 0.022), b: at(0.008, -0.034, 0.076 + push), r: (0.015 + 0.006 * k.jaw) * f, r2: 0.014 * f, bone: JAW, soft: 0.024, tag: Tag.face },
   ];
   const nose = 0.15 + 0.85 * k.nose;
+  const up = 0.0042 * (k.smile ?? 0);
   const parts: Form[] = [
     { a: [o.x, o.y + k.crown, o.z - k.back], size: k.brain, r: 0, bone: HEAD, soft: 0.03, tag: Tag.face },
     { a: at(0, 0.032, 0.036), size: [0.056 * f, 0.062 * f, 0.05 * f], r: 0, bone: HEAD, soft: 0.05, tag: Tag.face },
@@ -181,8 +186,15 @@ function headForms(k: Kind, j: Joints): Form[] {
     { a: at(0.0095, 0.023, 0.087 + 0.006 * nose + push * 0.8), r: 0.0085 * f, bone: HEAD, soft: 0.01, tag: Tag.face },
     { a: at(-0.0095, 0.023, 0.087 + 0.006 * nose + push * 0.8), r: 0.0085 * f, bone: HEAD, soft: 0.01, tag: Tag.face },
     // lips
-    { a: at(-0.017, -0.004, 0.083 + push * 1.18), b: at(0.017, -0.004, 0.083 + push * 1.18), r: 0.0058 * f, bone: HEAD, soft: 0.012, tag: Tag.lip },
-    { a: at(-0.015, -0.0145, 0.081 + push * 1.16), b: at(0.015, -0.0145, 0.081 + push * 1.16), r: 0.006 * f, bone: JAW, soft: 0.012, tag: Tag.lip },
+    ...(up
+      ? [1, -1].flatMap((s): Form[] => [
+          { a: at(0, -0.004, 0.0845 + push * 1.18), b: at(s * 0.019, -0.0045 + up * 0.8, 0.0765 + push * 1.18), r: 0.0056 * f, r2: 0.003 * f, bone: HEAD, soft: 0.011, tag: Tag.lip },
+          { a: at(0, -0.0145, 0.0825 + push * 1.16), b: at(s * 0.017, -0.0135 + up * 0.8, 0.0745 + push * 1.16), r: 0.006 * f, r2: 0.003 * f, bone: JAW, soft: 0.011, tag: Tag.lip },
+        ])
+      : [
+          { a: at(-0.017, -0.004, 0.083 + push * 1.18), b: at(0.017, -0.004, 0.083 + push * 1.18), r: 0.0058 * f, bone: HEAD, soft: 0.012, tag: Tag.lip } as Form,
+          { a: at(-0.015, -0.0145, 0.081 + push * 1.16), b: at(0.015, -0.0145, 0.081 + push * 1.16), r: 0.006 * f, bone: JAW, soft: 0.012, tag: Tag.lip } as Form,
+        ]),
     ...half,
     ...mirrored(half, partner),
   ];
@@ -193,7 +205,7 @@ function headForms(k: Kind, j: Joints): Form[] {
     cuts.push({ a: at(s * 0.006, 0.018, 0.092 + 0.008 * nose + push * 0.85), r: 0.0032 * f, cut: true, soft: 0.004 });
   }
   // the line of the mouth goes round the front of the jaws: an ape's is long
-  for (const s of [1, -1]) cuts.push({ a: at(0, -0.0095, 0.0915 + push * 1.3), b: at(s * (0.021 + 0.017 * k.snout), -0.0105, 0.0885 + push * 1.05 - 0.02 * k.snout), r: 0.0026 * f, cut: true, soft: 0.007 });
+  for (const s of [1, -1]) cuts.push({ a: at(0, -0.0095, 0.0915 + push * 1.3), b: at(s * (0.021 + 0.017 * k.snout), -0.0105 + up * 1.15, 0.0885 + push * 1.05 - 0.02 * k.snout), r: 0.0026 * f, cut: true, soft: 0.007 });
   return [...parts, ...cuts];
 }
 
@@ -311,6 +323,8 @@ export function model(k: Kind, fine = 1, o: { seed?: number; left?: Grip; right?
       c.copy(hairC).lerp(skinC, Math.max(1 - k.hairy, 0.15)).lerp(bareC, tag === Tag.ear ? 0.6 : face);
       // a little warmer round the eyes and the nose
       if (tag !== Tag.ear) c.lerp(lipC, (1 - smooth(0.55, 1.05, Math.hypot(x / 0.027, (y + 0.0095) / 0.0115))) * smooth(0.06, 0.075, z));
+      // eyebrows, for those who have no ridge of bone there
+      if (k.brow < 0.5 && k.hairy < 0.3) c.lerp(hairC, 0.72 * Math.exp(-(((y - 0.0755 + 0.12 * Math.max(0, Math.abs(x) - 0.034)) / 0.0042) ** 2)) * smooth(0.009, 0.016, Math.abs(x)) * (1 - smooth(0.043, 0.051, Math.abs(x))) * smooth(0.045, 0.06, z));
       c.multiplyScalar(1 - 0.2 * Math.exp(-(((Math.abs(x) - 0.031) / 0.014) ** 2) - ((y - 0.052) / 0.012) ** 2) * smooth(0.05, 0.07, z));
     } else c.copy(skinC).lerp(hairC, furry(tag) * 0.9);
     c.multiplyScalar(1 + w * 0.22 - 0.12 * smooth(0.2, 1, -n.y));
