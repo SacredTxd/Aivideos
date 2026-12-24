@@ -26,7 +26,7 @@ import { buildSub } from './sub';
 import { buildSwim } from './swim';
 
 const LAND_STATIONS = ['ocean-warming', 'ocean-coral', 'ocean-shells'];
-const PIER_STATIONS = ['ocean-depth-gauge', 'ocean-divers-air', 'ocean-seagrass'];
+const PIER_STATIONS = ['ocean-depth-gauge', 'ocean-divers-air', 'ocean-seagrass', 'ocean-detect'];
 
 /** the cabin's own lamps. The floodlights outside are not lamps of the hall: see floodlight.ts */
 const CABIN_LAMPS: Lamp[] = [

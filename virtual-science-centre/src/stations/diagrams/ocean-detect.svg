@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 262" role="img" aria-labelledby="dt-t dt-d" font-family="inherit" font-size="12">
+  <title id="dt-t">How a sonar finds which way, how far and what</title>
+  <desc id="dt-d">Seen from above, a sonar head sends a narrow beam of sound out on a bearing of 318 degrees, counted clockwise from north. A wreck reflects the sound and an echo comes back the same way. Range equals speed times time divided by 2: an echo after 1.20 seconds at 1500 metres per second means 900 metres. Below, three signals: a hard surface gives a strong echo, a shoal of fish gives a weaker echo that is spread out, and something that swims gives an echo at another time at the next ping.</desc>
+  <defs>
+    <marker id="dt-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6f8c"/></marker>
+    <marker id="dt-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5451b"/></marker>
+    <marker id="dt-n" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213a"/></marker>
+  </defs>
+
+  <!-- the sea from above -->
+  <rect x="4" y="6" width="190" height="172" rx="6" fill="#cfe9f4"/>
+  <path d="M150 146L48.9 55.0A136 136 0 0 1 70.1 36.0Z" fill="#5fd3ee" fill-opacity="0.45"/>
+  <path d="M150 146V30" stroke="#14213a" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#dt-n)"/>
+  <text x="158" y="34" font-weight="700" fill="#14213a">north</text>
+  <path d="M150 122A24 24 0 1 1 133.9 128.2" fill="none" stroke="#14213a" stroke-width="1.3" marker-end="url(#dt-n)"/>
+  <path d="M126.3 125.6L78.1 72.1" stroke="#0b6f8c" stroke-width="3" marker-end="url(#dt-a)"/>
+  <path d="M84.1 66.8L132.9 121.0" stroke="#b5451b" stroke-width="3" marker-end="url(#dt-b)"/>
+  <!-- the wreck -->
+  <g transform="translate(69.7 56.8) rotate(38)"><path d="M-26 0Q-18 -8 0 -8H16Q24 -8 28 0Q24 8 16 8H0Q-18 8 -26 0Z" fill="#7b4a34" stroke="#14213a" stroke-width="1.3"/><path d="M-6 -4H6V4H-6Z" fill="#a8674a" stroke="#14213a" stroke-width="1"/></g>
+  <circle cx="150" cy="146" r="6" fill="#d9ab52" stroke="#14213a" stroke-width="1.3"/>
+  <text x="12" y="25" fill="#14213a" font-weight="700">wreck</text>
+  <text x="72" y="118" text-anchor="end" fill="#0b6f8c" font-weight="700">pulse</text>
+  <text x="126" y="66" fill="#b5451b" font-weight="700" text-anchor="middle">echo</text>
+  <text x="112" y="152" text-anchor="end" fill="#14213a" font-size="11">bearing 318°,</text>
+  <text x="112" y="166" text-anchor="end" fill="#14213a" font-size="11">clockwise from north</text>
+
+  <g fill="#14213a">
+    <text x="206" y="24" font-weight="700" font-size="13">Which way?</text>
+    <text x="206" y="40" font-size="11.5">Where the head points</text>
+    <text x="206" y="55" font-size="11.5">when the echo comes back.</text>
+    <text x="206" y="79" font-weight="700" font-size="13">How far?</text>
+    <rect x="202" y="87" width="154" height="24" rx="6" fill="#eef4f8" stroke="#14213a"/>
+    <text x="279" y="103" text-anchor="middle" font-weight="700" font-size="11">range = speed × time ÷ 2</text>
+    <text x="206" y="130" font-size="11.5">Echo after 1.20 s:</text>
+    <text x="206" y="147" font-size="11.5" font-weight="700">1500 m/s × 1.20 s ÷ 2</text>
+    <text x="206" y="164" font-size="11.5" font-weight="700" fill="#1d8a4f">= 900 m</text>
+  </g>
+
+  <!-- what might it be? the signal against time -->
+  <g fill="#fffaf0" stroke="#14213a"><rect x="4" y="186" width="112" height="72" rx="6"/><rect x="124" y="186" width="112" height="72" rx="6"/><rect x="244" y="186" width="112" height="72" rx="6"/></g>
+  <g fill="none" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M12 208.0L13 204.7L14 205.5L15 215.2L16 217.6L17 201.2L18 192.5L19 208.4L20 220.2L21 211.7L22 203.3L23 205.5L24 208.8L25 208.7L26 208.0L27 208.0L28 208.0L29 208.0L30 208.0L31 208.0L32 208.0L33 208.0L34 208.0L35 208.0L36 208.0L37 208.0L38 208.0L39 208.0L40 208.0L41 208.0L42 208.0L43 208.0L44 208.0L45 208.0L46 208.0L47 208.0L48 208.0L49 208.0L50 208.0L51 208.0L52 208.0L53 208.0L54 208.0L55 208.0L56 208.0L57 208.0L58 208.0L59 208.0L60 208.0L61 208.0L62 208.0L63 208.0L64 208.0L65 208.0L66 208.0L67 208.0L68 208.0L69 208.0L70 208.0L71 208.1L72 208.2L73 207.6L74 206.6L75 208.7L76 213.5L77 209.8L78 197.4L79 199.4L80 217.6L81 220.5L82 205.1L83 199.5L84 207.0L85 210.9L86 208.9L87 207.5L88 207.8L89 208.0L90 208.0L91 208.0L92 208.0L93 208.0L94 208.0L95 208.0L96 208.0L97 208.0L98 208.0L99 208.0L100 208.0L101 208.0L102 208.0L103 208.0L104 208.0L105 208.0L106 208.0L107 208.0L108 208.0" stroke="#14213a"/>
+    <path d="M132 208.0L133 204.7L134 205.5L135 215.2L136 217.6L137 201.2L138 192.5L139 208.4L140 220.2L141 211.7L142 203.3L143 205.5L144 208.8L145 208.7L146 208.0L147 208.0L148 208.0L149 208.0L150 208.0L151 208.0L152 208.0L153 208.0L154 208.0L155 208.0L156 208.0L157 208.0L158 208.0L159 208.0L160 208.0L161 208.0L162 208.0L163 208.0L164 208.0L165 208.0L166 208.0L167 208.0L168 208.0L169 208.0L170 207.9L171 208.0L172 208.0L173 208.0L174 208.0L175 208.0L176 208.0L177 208.2L178 208.2L179 207.5L180 207.6L181 208.0L182 208.8L183 208.7L184 207.2L185 207.7L186 208.3L187 208.2L188 207.8L189 206.9L190 206.1L191 211.8L192 212.2L193 203.3L194 205.4L195 209.2L196 208.8L197 208.4L198 207.5L199 206.8L200 210.2L201 211.2L202 205.2L203 205.2L204 206.9L205 210.0L206 210.4L207 207.0L208 207.4L209 208.2L210 208.3L211 208.0L212 207.5L213 207.0L214 208.7L215 209.3L216 207.5L217 207.6L218 208.1L219 208.1L220 208.0L221 208.0L222 207.9L223 208.0L224 208.1L225 208.0L226 208.0L227 208.0L228 208.0" stroke="#14213a"/>
+    <path d="M252 199.0L253 197.2L254 197.6L255 203.0L256 204.4L257 195.2L258 190.3L259 199.2L260 205.9L261 201.1L262 196.3L263 197.6L264 199.4L265 199.4L266 199.0L267 199.0L268 199.0L269 199.0L270 199.0L271 199.0L272 199.0L273 199.0L274 199.0L275 199.0L276 199.0L277 199.0L278 199.0L279 199.0L280 199.0L281 199.0L282 199.0L283 199.0L284 199.0L285 199.0L286 199.0L287 199.0L288 199.0L289 199.0L290 199.0L291 199.0L292 199.1L293 199.3L294 198.9L295 197.3L296 198.2L297 203.0L298 203.2L299 194.6L300 191.6L301 200.3L302 205.2L303 200.2L304 196.4L305 197.9L306 199.5L307 199.3L308 199.0L309 198.9L310 199.0L311 199.0L312 199.0L313 199.0L314 199.0L315 199.0L316 199.0L317 199.0L318 199.0L319 199.0L320 199.0L321 199.0L322 199.0L323 199.0L324 199.0L325 199.0L326 199.0L327 199.0L328 199.0L329 199.0L330 199.0L331 199.0L332 199.0L333 199.0L334 199.0L335 199.0L336 199.0L337 199.0L338 199.0L339 199.0L340 199.0L341 199.0L342 199.0L343 199.0L344 199.0L345 199.0L346 199.0L347 199.0L348 199.0" stroke="#14213a"/>
+    <path d="M252 218.0L253 216.2L254 216.6L255 222.0L256 223.4L257 214.2L258 209.3L259 218.2L260 224.9L261 220.1L262 215.3L263 216.6L264 218.4L265 218.4L266 218.0L267 218.0L268 218.0L269 218.0L270 218.0L271 218.0L272 218.0L273 218.0L274 218.0L275 218.0L276 218.0L277 218.0L278 218.0L279 218.0L280 218.0L281 218.0L282 218.0L283 218.0L284 218.0L285 218.0L286 218.0L287 218.0L288 218.0L289 218.0L290 218.0L291 218.0L292 218.0L293 218.0L294 218.0L295 218.0L296 218.0L297 218.0L298 218.0L299 218.0L300 218.0L301 218.0L302 218.0L303 218.0L304 218.0L305 218.0L306 218.0L307 218.0L308 218.0L309 218.0L310 218.0L311 218.0L312 218.0L313 218.0L314 218.0L315 218.0L316 218.0L317 218.0L318 217.9L319 217.8L320 218.5L321 219.5L322 217.3L323 213.4L324 216.8L325 224.9L326 222.7L327 213.0L328 212.5L329 219.2L330 220.9L331 218.3L332 217.2L333 217.8L334 218.1L335 218.0L336 218.0L337 218.0L338 218.0L339 218.0L340 218.0L341 218.0L342 218.0L343 218.0L344 218.0L345 218.0L346 218.0L347 218.0L348 218.0" stroke="#14213a"/>
+  </g>
+  <g fill="#14213a" font-size="10.5" text-anchor="middle">
+    <text x="60" y="238" font-weight="700">strong echo:</text><text x="60" y="251">steel, rock</text>
+    <text x="180" y="238" font-weight="700">weaker, spread out:</text><text x="180" y="251">shoal of fish</text>
+    <text x="300" y="238" font-weight="700">moved by next ping:</text><text x="300" y="251">something that swims</text>
+  </g>
+</svg>

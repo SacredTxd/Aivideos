@@ -92,13 +92,15 @@ const EAST = Math.PI / 2;
  * ring lies 2.6 m in front unless `ring` moves it.
  */
 export const ANCHORS: Record<string, Anchor> = {
-  /* ---- on the pier and its bays: the sea is right behind each exhibit ---- */
+  /* ---- on the pier, its bays and the platform: the sea is right behind each exhibit ---- */
   /** 1. north edge of the pier, 8 m out from the quay. Faces south; the probe goes into the sea to the north. */
   'ocean-depth-gauge': { x: -65, y: DECK, z: -0.9, yaw: 0 },
   /** 4. north bay, at its outer edge. Faces south; open water behind for a tall tank or a hoist. */
   'ocean-divers-air': { x: -76, y: DECK, z: -6.8, yaw: 0 },
   /** 6. south bay, at its outer edge. Faces north; open water behind for a cage on a winch. */
   'ocean-seagrass': { x: -76, y: DECK, z: 8.8, yaw: Math.PI },
+  /** 13. west end of the platform's north arm, at the rail. Faces east, so the student looks west, over the open sea. */
+  'ocean-detect': { x: -102.9, y: DECK, z: -5.3, yaw: EAST, ring: [0, 2.3] },
 
   /* ---- the wet lab: under the veranda, backs to the north shed's west wall, 7.5 m apart. All face west. ---- */
   'ocean-warming': { x: -46.8, y: 0, z: -10, yaw: WEST },
