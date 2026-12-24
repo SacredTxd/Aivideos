@@ -16,6 +16,7 @@ import { ARROWS, COLOURS, PARTS, STRIP, THINGS, zoneOf } from '../../../stations
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 import { pictureQuad } from './light-refraction';
+import { fitText } from '../../../core/lettering';
 
 type Point = [number, number, number];
 
@@ -228,7 +229,7 @@ export function build(kit: ExhibitKit): Exhibit<SpectrumRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `700 ${h * 0.5}px ${BODY}`;
-    c.fillText('Lamp and prism', w / 2, h * 0.54, w * 0.92);
+    fitText(c, 'Lamp and prism', w / 2, h * 0.54, w * 0.92);
   }, { rx: -Math.PI / 2, px: 320 });
 
   /* ---- the picture: the chart, the screen with its band of colours, and the name tags ---- */
@@ -363,7 +364,7 @@ export function build(kit: ExhibitKit): Exhibit<SpectrumRig> {
       c.fillText(part.name, x + cell / 2, top + 166);
       c.font = `600 19px ${BODY}`;
       c.fillStyle = hung[p] ? '#bfe8c8' : 'rgba(255,255,255,0.45)';
-      c.fillText(hung[p] ? part.use : 'which object uses these?', x + cell / 2, top + 203, cell - 20);
+      fitText(c, hung[p] ? part.use : 'which object uses these?', x + cell / 2, top + 203, cell - 20);
     });
     c.restore();
     tex.needsUpdate = true;

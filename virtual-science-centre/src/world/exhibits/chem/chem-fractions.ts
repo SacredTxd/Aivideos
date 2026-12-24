@@ -10,6 +10,7 @@ import { FRACTIONS, USE_ORDER } from '../../../stations/data/chem/chem-fractions
 import { BODY, FONT } from '../../campus/base/signs';
 import { ANCHORS, COLUMN, FURNACE } from '../../chem/layout';
 import type { ExhibitKit } from '../../hall';
+import { fitText, paintStack } from '../../../core/lettering';
 
 /** What the board of uses shows. */
 export interface UsesView {
@@ -125,10 +126,7 @@ export function build(kit: ExhibitKit): Exhibit<ColumnRig> {
     c.fillStyle = colour;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    lines.forEach((t, i) => {
-      c.font = `${i === 0 ? 800 : 700} ${(h / lines.length) * 0.62}px ${i === 0 ? FONT : BODY}`;
-      c.fillText(t, w / 2, ((i + 0.55) / lines.length) * h, w * 0.94);
-    });
+    paintStack(c, lines, { w, h, max: 0.94, size: 0.62, at: 0.55, font: (i, size) => `${i === 0 ? 800 : 700} ${size}px ${i === 0 ? FONT : BODY}` });
   };
   kit.paint.box(1.0, 0.24, 0.04, WHEEL.x, WHEEL.y + 0.78, fz, DARK);
   kit.plates.add(0.94, 0.2, [WHEEL.x, WHEEL.y + 0.78, fz + 0.022], words(['FUEL VALVE'], '#ffffff', null), { px: 150 });
@@ -307,7 +305,7 @@ export function build(kit: ExhibitKit): Exhibit<ColumnRig> {
         g.fillStyle = '#8fe0a0';
         g.textAlign = 'left';
         g.font = `800 22px ${FONT}`;
-        g.fillText(FRACTIONS[f].name, r.x + 52, r.y + r.h - 24, r.w - 64);
+        fitText(g, FRACTIONS[f].name, r.x + 52, r.y + r.h - 24, r.w - 64);
       }
     });
     // the names of the flasks standing below
@@ -319,7 +317,7 @@ export function build(kit: ExhibitKit): Exhibit<ColumnRig> {
       g.font = `700 20px ${BODY}`;
       const name = v.collected[f] ? x.name : 'empty';
       const parts = name.split(' ');
-      parts.forEach((part, i) => g.fillText(part, cx, 372 - (parts.length - 1) * 11 + i * 22, 134));
+      parts.forEach((part, i) => fitText(g, part, cx, 372 - (parts.length - 1) * 11 + i * 22, 134));
       if (v.matched[f]) g.fillText('✓', cx, 330);
     });
     boardMap.needsUpdate = true;

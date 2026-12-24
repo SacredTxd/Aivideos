@@ -7,6 +7,7 @@ import { boxCollider, place } from '../../core/geo';
 import { BODY, FONT, HALL_COLOURS } from '../campus/base/signs';
 import type { Batches } from '../hall';
 import { LAB as L } from './layout';
+import { fitText } from '../../core/lettering';
 
 const WALL = 0xf1f2ee;
 const PLINTH = 0x9aa0a8;
@@ -92,7 +93,7 @@ export function buildLabShell(far: Batches, near: Batches): THREE.BufferGeometry
       c.font = `800 ${Math.round(h * 0.86)}px ${FONT}`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText('CHEMISTRY WORKS', w / 2, h * 0.55, w * 0.98);
+      fitText(c, 'CHEMISTRY WORKS', w / 2, h * 0.55, w * 0.98);
     },
     { px: 90 },
   );
@@ -261,7 +262,7 @@ export function buildLabInside(b: Batches, detail: boolean): LabInside {
       c.font = `800 ${Math.round(h * 0.6)}px ${FONT}`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText('FUME CUPBOARD', w / 2, h * 0.55, w * 0.96);
+      fitText(c, 'FUME CUPBOARD', w / 2, h * 0.55, w * 0.96);
     },
     { px: 260 },
   );
@@ -291,7 +292,7 @@ export function buildLabInside(b: Batches, detail: boolean): LabInside {
       c.fillText('In the laboratory', w * 0.05, h * 0.105);
       c.fillStyle = '#1c2233';
       c.font = `700 ${Math.round(h * 0.085)}px ${BODY}`;
-      ['Wear safety goggles.', 'Tie back long hair.', 'Never taste or smell a chemical directly.', 'Tell the teacher about every spill.', 'Wash your hands before you leave.'].forEach((t, i) => c.fillText(`${i + 1}.  ${t}`, w * 0.05, h * (0.31 + i * 0.14), w * 0.9));
+      ['Wear safety goggles.', 'Tie back long hair.', 'Never taste or smell a chemical directly.', 'Tell the teacher about every spill.', 'Wash your hands before you leave.'].forEach((t, i) => fitText(c, `${i + 1}.  ${t}`, w * 0.05, h * (0.31 + i * 0.14), w * 0.9));
     },
     { ry: Math.PI, px: 150 },
   );

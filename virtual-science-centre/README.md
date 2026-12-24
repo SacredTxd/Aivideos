@@ -106,6 +106,7 @@ Start `npm run dev` first; each script's opening comment gives its options.
 
 - `node dev/station-shot.mjs`: works a station by its buttons and photographs each step.
 - `node dev/diagram-audit.mjs`: finds diagram labels that run off the picture or into each other.
+- `node dev/board-text-check.mjs`: lists the words on boards, signs and screens in the museum that are cut off, pressed together or run into each other, with a picture of each board.
 - `node dev/frame-cost.mjs`: draw calls and triangles around the museum, by part. `node dev/measure.mjs`: the same from fixed viewpoints at each quality preset.
 - `node dev/tour.mjs`: visits every station and mini-game, photographs each and lists what does not open, overlaps or goes over the drawing limits.
 - `node dev/world-shots.mjs`: screenshots from places round the museum. `node tools/shot.mjs <url> <out.png>`: one screenshot.

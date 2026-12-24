@@ -13,6 +13,7 @@ import type { Exhibit } from '../../../core/types';
 import { ION_ORDER, IONS, KNOWN, LETTERS, type Look, REAGENT_ORDER, REAGENTS, SHADES, TUBES, excessWords, fewWords, ionIn, look } from '../../../stations/sims/chem/chem-ion-tests.model';
 import { BODY, FONT, HALL_COLOURS } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { fitText, paintStack } from '../../../core/lettering';
 
 /** What the chart shows. */
 export interface IonChartView {
@@ -122,10 +123,7 @@ export function build(kit: ExhibitKit): Exhibit<IonRig> {
     c.fillStyle = colour;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    lines.forEach((t, i) => {
-      c.font = `${i === 0 ? 800 : 700} ${(h / lines.length) * 0.68}px ${i === 0 ? FONT : BODY}`;
-      c.fillText(t, w / 2, ((i + 0.55) / lines.length) * h, w * 0.92);
-    });
+    paintStack(c, lines, { w, h, max: 0.92, size: 0.68, at: 0.55, font: (i, size) => `${i === 0 ? 800 : 700} ${size}px ${i === 0 ? FONT : BODY}` });
   };
   // labels on the front of the rack: the cation in each tube, and the letters of the bottles with no label
   for (let i = 0; i < TUBES; i++) kit.plates.add(0.18, 0.07, [tubeX(i), TOP + 0.0425, Z + 0.101], words([i < KNOWN ? IONS[ION_ORDER[i]].name : LETTERS[i - KNOWN]]), { px: 520 });
@@ -140,7 +138,7 @@ export function build(kit: ExhibitKit): Exhibit<IonRig> {
   // on the front of the bench: the question and the rules of the bench
   kit.plates.add(
     2.7,
-    0.3,
+    0.42,
     [0, 0.66, -0.405],
     words(['Which metal ion is in the bottle with no label?', 'Goggles on. Each test starts with a fresh sample. Each dropper goes back to its own bottle.'], '#1c2233', null),
     { px: 300 },
@@ -306,7 +304,7 @@ export function build(kit: ExhibitKit): Exhibit<IonRig> {
     g.fillStyle = '#ffffff';
     g.font = `800 26px ${FONT}`;
     g.fillText('Cation', 14, HEAD / 2 + 1);
-    REAGENT_ORDER.forEach((r, k) => g.fillText(`${REAGENTS[r].name[0].toUpperCase()}${REAGENTS[r].name.slice(1)}: a few drops, then in excess`, NAME + k * CELL + 12, HEAD / 2 + 1, CELL - 24));
+    REAGENT_ORDER.forEach((r, k) => fitText(g, `${REAGENTS[r].name[0].toUpperCase()}${REAGENTS[r].name.slice(1)}: a few drops, then in excess`, NAME + k * CELL + 12, HEAD / 2 + 1, CELL - 24));
     for (let row = 0; row <= KNOWN; row++) {
       const tube = row < KNOWN ? row : KNOWN + v.unknown;
       const ion = ionIn(tube);
@@ -327,10 +325,10 @@ export function build(kit: ExhibitKit): Exhibit<IonRig> {
       const given = row < KNOWN ? null : v.named[v.unknown];
       g.fillStyle = '#ffffff';
       g.font = `800 28px ${FONT}`;
-      g.fillText(row < KNOWN ? IONS[ion].name : given ? `${LETTERS[v.unknown]} = ${given}` : `${LETTERS[v.unknown]} (no label)`, 14, y + 18, NAME - 22);
+      fitText(g, row < KNOWN ? IONS[ion].name : given ? `${LETTERS[v.unknown]} = ${given}` : `${LETTERS[v.unknown]} (no label)`, 14, y + 16, NAME - 22);
       g.fillStyle = '#a9b8c9';
       g.font = `700 21px ${BODY}`;
-      g.fillText(row < KNOWN ? `${IONS[ion].formula}, ${SHADES[IONS[ion].solution].word} solution` : `${SHADES[IONS[ion].solution].word} solution`, 14, y + 41, NAME - 22);
+      fitText(g, row < KNOWN ? `${IONS[ion].formula}, ${SHADES[IONS[ion].solution].word} solution` : `${SHADES[IONS[ion].solution].word} solution`, 14, y + 42, NAME - 22);
       REAGENT_ORDER.forEach((r, k) => {
         const x = NAME + k * CELL;
         const stage = v.done[tube][k];
@@ -346,19 +344,19 @@ export function build(kit: ExhibitKit): Exhibit<IonRig> {
         if (stage === 0) {
           g.fillStyle = '#5f7188';
           g.font = `700 24px ${BODY}`;
-          g.fillText('not tested yet', tx, y + ROW / 2, width);
+          fitText(g, 'not tested yet', tx, y + ROW / 2, width);
           return;
         }
         g.fillStyle = '#ffffff';
         g.font = `800 26px ${BODY}`;
-        g.fillText(fewWords(ion, r), tx, y + 17, width);
+        fitText(g, fewWords(ion, r), tx, y + 17, width);
         g.font = `700 24px ${BODY}`;
         if (stage >= 2) {
           g.fillStyle = '#c9e6ff';
-          g.fillText(excessWords(ion, r), tx, y + 41, width);
+          fitText(g, excessWords(ion, r), tx, y + 41, width);
         } else {
           g.fillStyle = '#ffd66b';
-          g.fillText('add more: what happens in excess?', tx, y + 41, width);
+          fitText(g, 'add more: what happens in excess?', tx, y + 41, width);
         }
       });
     }

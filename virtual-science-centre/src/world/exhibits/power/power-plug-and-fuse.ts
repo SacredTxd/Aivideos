@@ -12,6 +12,7 @@ import { PLUG, costCents, energyKWh, type Terminal, type Wire } from '../../../s
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 import { OwnPlates } from './kit/own-plates';
+import { fitText } from '../../../core/lettering';
 
 type XY = [number, number];
 
@@ -190,7 +191,7 @@ export function build(kit: ExhibitKit): Exhibit<PlugRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `${weight} ${h * 0.66}px ${weight === 800 ? FONT : BODY}`;
-    c.fillText(text, w / 2, h * 0.55, w * 0.94);
+    fitText(c, text, w / 2, h * 0.55, w * 0.94);
   };
   const lines = (rows: string[], back: string, colour: string, bold = 0) => (c: CanvasRenderingContext2D, w: number, h: number) => {
     c.fillStyle = back;
@@ -200,7 +201,7 @@ export function build(kit: ExhibitKit): Exhibit<PlugRig> {
     c.textBaseline = 'middle';
     rows.forEach((row, i) => {
       c.font = i === bold ? `800 ${(h / rows.length) * 0.6}px ${FONT}` : `600 ${(h / rows.length) * 0.52}px ${BODY}`;
-      c.fillText(row, w / 2, (h * (i + 0.55)) / rows.length, w * 0.95);
+      fitText(c, row, w / 2, (h * (i + 0.55)) / rows.length, w * 0.95);
     });
   };
   // the terminals' letters, as on a real plug, and the fuse
@@ -220,9 +221,9 @@ export function build(kit: ExhibitKit): Exhibit<PlugRig> {
     c.textAlign = 'left';
     c.textBaseline = 'middle';
     c.font = `600 ${h * 0.25}px ${BODY}`;
-    c.fillText('Double insulation: with an', h * 1.1, h * 0.2, w - h * 1.2);
-    c.fillText('insulating case, an appliance', h * 1.1, h * 0.5, w - h * 1.2);
-    c.fillText('needs no earth wire', h * 1.1, h * 0.8, w - h * 1.2);
+    fitText(c, 'Double insulation: with an', h * 1.1, h * 0.2, w - h * 1.2);
+    fitText(c, 'insulating case, an appliance', h * 1.1, h * 0.5, w - h * 1.2);
+    fitText(c, 'needs no earth wire', h * 1.1, h * 0.8, w - h * 1.2);
   }, { px: 360 });
   // the switch
   plates.add(0.3, 0.09, [SWITCH.x, SWITCH.y + 0.27, zPlate], note('Switch'), { px: 360 });

@@ -13,6 +13,7 @@ import { Ghosts, makeScreen, partMaterial } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
 import { Loose, type Piece } from '../../mangrove/loose';
 import { fitSize, nameplate } from '../../mangrove/signs';
+import { fitText } from '../../../core/lettering';
 
 /** Where things are on the bench, in the exhibit's own space (metres). */
 export const BENCH = {
@@ -225,7 +226,7 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.font = `800 ${Math.round(h * 0.15)}px ${FONT}`;
-        c.fillText(LIQUID[b], w / 2, h * 0.11, w * 0.94);
+        fitText(c, LIQUID[b], w / 2, h * 0.11, w * 0.94);
         const my = h * (0.11 / 0.19);
         // a cell on the left, the liquid on the right
         c.strokeStyle = '#3d6b2c';
@@ -245,7 +246,7 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
         c.font = `700 ${Math.round(h * 0.115)}px ${BODY}`;
         c.fillText('cell', w * 0.15, h * 0.91);
         c.fillText('liquid', w * 0.85, h * 0.91);
-        c.fillText('no net movement', w / 2, h * 0.29, w * 0.7);
+        fitText(c, 'no net movement', w / 2, h * 0.29, w * 0.7);
         // the hub the arrow turns on
         c.fillStyle = '#d9d3bf';
         c.beginPath();
@@ -311,7 +312,7 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
       c.fillStyle = '#ffffff';
       c.textAlign = 'center';
       c.font = `800 27px ${FONT}`;
-      c.fillText(`In ${i === 0 ? 'distilled water' : i === 1 ? 'sugar solution' : 'seawater'}`, mid, 32, 232);
+      fitText(c, `In ${i === 0 ? 'distilled water' : i === 1 ? 'sugar solution' : 'seawater'}`, mid, 32, 232);
       const v = view.cells[b];
       if (!v.present) {
         c.fillStyle = '#1c332a';
@@ -326,7 +327,7 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
       cells(c, x + 40, 62, 172, 226, v);
       c.fillStyle = '#10201a';
       c.font = `700 28px ${BODY}`;
-      c.fillText(v.caption, mid, 317, 236);
+      fitText(c, v.caption, mid, 317, 236);
     });
     // the table of results
     const x0 = 848;
@@ -335,23 +336,23 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
     c.fillStyle = '#1f2a1c';
     c.textAlign = 'left';
     c.font = `800 26px ${FONT}`;
-    c.fillText('RESULTS (model values)', x0 + 12, 31, 350);
+    fitText(c, 'RESULTS (model values)', x0 + 12, 31, 350);
     const col = [x0 + 12, x0 + 122, x0 + 226, x0 + 302];
     // what the columns are: the last one is the change in mass, not in length
     c.fillStyle = '#5b6577';
     c.font = `700 18px ${BODY}`;
-    c.fillText('length', col[1], 62, 96);
-    c.fillText('mass', col[2], 62, 76);
-    c.fillText('of mass', col[3], 70, 62);
-    c.fillText('change', col[3], 52, 62);
+    fitText(c, 'length', col[1], 62, 96);
+    fitText(c, 'mass', col[2], 62, 76);
+    fitText(c, 'of mass', col[3], 70, 62);
+    fitText(c, 'change', col[3], 52, 62);
     c.font = `700 25px ${BODY}`;
     const line = (y: number, name: string, colour: string, l: string, m: string, ch: string) => {
       c.fillStyle = colour;
-      c.fillText(name, col[0], y, 106);
+      fitText(c, name, col[0], y, 106);
       c.fillStyle = '#1f2a1c';
-      c.fillText(l, col[1], y, 92);
-      c.fillText(m, col[2], y, 74);
-      c.fillText(ch, col[3], y, 62);
+      fitText(c, l, col[1], y, 92);
+      fitText(c, m, col[2], y, 74);
+      fitText(c, ch, col[3], y, 62);
     };
     line(98, 'Start', '#5b6577', view.start.length, view.start.mass, '');
     BEAKERS.forEach((b, i) => {
@@ -364,7 +365,7 @@ export function build(kit: ExhibitKit): Exhibit<RootsRig> {
     c.font = `700 22px ${BODY}`;
     c.fillText('BALANCE AND RULER', x0 + 22, 262);
     c.font = `800 38px ${FONT}`;
-    c.fillText(view.pan || 'nothing on it', x0 + 22, 302, 336);
+    fitText(c, view.pan || 'nothing on it', x0 + 22, 302, 336);
     screen.changed();
   };
   draw(IDLE_VIEW);

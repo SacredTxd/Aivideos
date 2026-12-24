@@ -60,6 +60,6 @@
 @media (max-height: 480px) {
   .tac { height: calc(var(--app-h, 100dvh) - 6.1rem); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
   .tac-left { gap: 0.35rem; }
-  .tac-tabs > button { min-height: 2.1rem; padding-inline: 0.5rem; }
+  .tac-tabs > button { min-height: 2.1rem; padding-inline: 0.3rem; }
   .tac-dot i { width: 24px; height: 24px; }
 }

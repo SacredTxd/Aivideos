@@ -10,6 +10,7 @@ import { EQUATION, SHELLS } from '../../../stations/data/ocean/ocean-shells';
 import { dissolving, nature, pHText, percentText } from '../../../stations/sims/ocean/ocean-shells.model';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { paintStack } from '../../../core/lettering';
 
 /** What the screen shows. */
 export interface ShellsView {
@@ -109,10 +110,7 @@ export function build(kit: ExhibitKit): Exhibit<ShellsRig> {
     c.fillStyle = colour;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    lines.forEach((t, i) => {
-      c.font = `${i === 0 && !even ? 800 : 700} ${(h / lines.length) * 0.66}px ${i === 0 && !even ? FONT : BODY}`;
-      c.fillText(t, w / 2, ((i + 0.55) / lines.length) * h, w * 0.96);
-    });
+    paintStack(c, lines, { w, h, max: 0.96, size: 0.66, at: 0.55, font: (i, size) => `${i === 0 && !even ? 800 : 700} ${size}px ${i === 0 && !even ? FONT : BODY}` });
   };
   kit.plates.add(0.6, 0.16, [TANK.x, 0.66, -0.467], words(['Seawater', `About pH ${SHELLS.seaPH} at the start`]));
   kit.plates.add(0.6, 0.16, [PUMP.x + 0.2, 0.66, -0.467], words(['Hand pump', 'Push down to send carbon dioxide'], '#ffd66b'));
@@ -300,16 +298,16 @@ export function build(kit: ExhibitKit): Exhibit<ShellsRig> {
     g.font = `800 32px ${FONT}`;
     if (v.solved) {
       g.fillStyle = '#ff9a85';
-      g.fillText('A fifth of the shell has dissolved', w - 24, 218);
+      g.fillText('A fifth of the shell has dissolved', w - 24, 229);
     } else if (dissolving(v.doses)) {
       g.fillStyle = '#ff9a85';
-      g.fillText('The shell is dissolving', w - 24, 218);
+      g.fillText('The shell is dissolving', w - 24, 229);
     } else if (v.doses > 0) {
       g.fillStyle = '#ffd66b';
-      g.fillText('Less carbonate: harder to build shells', w - 24, 218);
+      g.fillText('Less carbonate: harder to build shells', w - 24, 229);
     } else {
       g.fillStyle = '#8fe0a0';
-      g.fillText('Seawater as in the open sea', w - 24, 218);
+      g.fillText('Seawater as in the open sea', w - 24, 229);
     }
     screenMap.needsUpdate = true;
   };

@@ -9,6 +9,7 @@ import { ANCHORS } from '../../camp/layout';
 import { BODY, FONT } from '../../campus/base/signs';
 import { Ghosts } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 /** the tube turns about this point */
 const PIVOT = new THREE.Vector3(0, 1.45, 0);
@@ -62,11 +63,11 @@ export function build(kit: ExhibitKit): Exhibit<StargazingRig> {
     c.textBaseline = 'middle';
     c.fillStyle = SIGN.warm;
     c.font = `800 ${h * 0.19}px ${FONT}`;
-    c.fillText('Measure the sky by hand', w / 2, h * 0.22, w * 0.9);
+    fitText(c, 'Measure the sky by hand', w / 2, h * 0.22, w * 0.9);
     c.fillStyle = SIGN.pale;
     c.font = `600 ${h * 0.145}px ${BODY}`;
-    c.fillText('Horizon 0°, overhead 90°', w / 2, h * 0.5, w * 0.9);
-    c.fillText('Your fist at arm’s length: about 10°', w / 2, h * 0.74, w * 0.9);
+    fitText(c, 'Horizon 0°, overhead 90°', w / 2, h * 0.5, w * 0.9);
+    fitText(c, 'Your fist at arm’s length: about 10°', w / 2, h * 0.74, w * 0.9);
   }, { ry: 0.45, rx: -0.5, px: 480 });
 
   /* ---------------------------------------------------------------- what moves */

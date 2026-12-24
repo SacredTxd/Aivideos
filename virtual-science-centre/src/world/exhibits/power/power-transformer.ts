@@ -10,6 +10,7 @@ import { boxCollider, merge, place, tint } from '../../../core/geo';
 import type { Exhibit } from '../../../core/types';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 export interface TransformerPose {
   /** each loose coil (100, 200 then 400 turns): where it is along the bench, and how far it is lifted (0 seated, 1 carried, 2 held high) */
@@ -178,10 +179,10 @@ export function build(kit: ExhibitKit): Exhibit<TransformerRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `800 ${h * 0.62}px ${FONT}`;
-    c.fillText(text, w / 2, h * 0.54);
+    fitText(c, text, w / 2, h * 0.54, w * 0.94);
   };
   [100, 200, 400].forEach((turns, i) => kit.plates.add(0.34, 0.1, [PEGS[i], TOP + 0.003, 0.34], flat(`${turns} turns`), { rx: -Math.PI / 2 }));
-  kit.plates.add(0.5, 0.1, [LIMB_P, TOP + 0.003, 0.3], flat('Primary: 200 turns'), { rx: -Math.PI / 2 });
+  kit.plates.add(0.6, 0.1, [LIMB_P + 0.05, TOP + 0.003, 0.3], flat('Primary: 200 turns'), { rx: -Math.PI / 2 });
   kit.plates.add(0.38, 0.22, [SUPPLY.x, TOP + 0.13, SUPPLY.z + 0.152], (c, w, h) => {
     c.fillStyle = '#f4f1e8';
     c.fillRect(0, 0, w, h);
@@ -245,18 +246,21 @@ export function build(kit: ExhibitKit): Exhibit<TransformerRig> {
     c.textBaseline = 'middle';
     c.font = `800 ${h * 0.11}px ${FONT}`;
     c.fillStyle = '#8a2a22';
-    c.fillText('DIRECT', w * 0.2, h * 0.3);
+    c.textAlign = 'left';
+    c.fillText('DIRECT', w * 0.04, h * 0.3);
     c.fillStyle = '#2b62b8';
-    c.fillText(through, w * 0.8, h * 0.3);
+    c.textAlign = 'right';
+    fitText(c, through, w * 0.96, h * 0.3, w * 0.46);
+    c.textAlign = 'center';
     c.fillStyle = '#14213a';
     c.font = `800 ${h * 0.085}px ${FONT}`;
     c.fillText(end, w / 2, h * 0.93);
   };
-  kit.plates.add(0.6, 0.44, [A, TOP + 0.24, KNIFE.z], board('STATION END', 'STEP-UP'));
-  kit.plates.add(0.6, 0.44, [B, TOP + 0.24, KNIFE.z], board('TOWN END', 'STEP-DOWN'));
+  kit.plates.add(0.6, 0.44, [A, TOP + 0.24, KNIFE.z], board('STATION END', 'STEP-UP'), { px: 340 });
+  kit.plates.add(0.6, 0.44, [B, TOP + 0.24, KNIFE.z], board('TOWN END', 'STEP-DOWN'), { px: 340 });
   kit.plates.add(0.22, 0.09, [LINE.x[0], TOP + 0.003, LINE.z + 0.26], flat('1 : 10'), { rx: -Math.PI / 2 });
   kit.plates.add(0.22, 0.09, [LINE.x[4], TOP + 0.003, LINE.z + 0.26], flat('10 : 1'), { rx: -Math.PI / 2 });
-  kit.plates.add(0.4, 0.09, [0.15, TOP + 0.003, -0.08], flat('Station: 2000 W'), { rx: -Math.PI / 2 });
+  kit.plates.add(0.48, 0.09, [0.13, TOP + 0.003, -0.08], flat('Station: 2000 W'), { rx: -Math.PI / 2 });
 
   /* ---- the three loose coils: one spool, stretched to each coil's height ---- */
   const spool = merge([

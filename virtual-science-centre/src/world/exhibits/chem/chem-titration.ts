@@ -10,6 +10,7 @@ import { EQUATION, INDICATOR, TITRATION } from '../../../stations/data/chem/chem
 import { MENISCUS, type FlaskColour, type Run, cm3, sig } from '../../../stations/sims/chem/chem-titration.model';
 import { BODY, FONT, HALL_COLOURS } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { fitText, paintStack } from '../../../core/lettering';
 
 /** What the screen shows. */
 export interface TitrationView {
@@ -146,10 +147,7 @@ export function build(kit: ExhibitKit): Exhibit<TitrationRig> {
     c.fillStyle = colour;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    lines.forEach((t, i) => {
-      c.font = `${i === 0 ? 800 : 700} ${(h / lines.length) * 0.62}px ${i === 0 ? FONT : BODY}`;
-      c.fillText(t, w / 2, ((i + 0.55) / lines.length) * h, w * 0.94);
-    });
+    paintStack(c, lines, { w, h, max: 0.94, size: 0.62, at: 0.55, font: (i, size) => `${i === 0 ? 800 : 700} ${size}px ${i === 0 ? FONT : BODY}` });
   };
   kit.plates.add(0.22, 0.17, [-1.78, TOP + 0.2, -0.827], words(['Hydrochloric acid', '? mol/dm³']), { px: 360 });
   kit.plates.add(0.22, 0.17, [-1.44, TOP + 0.2, -0.877], words(['Sodium hydroxide', `${sig(TITRATION.alkaliConc, 3)} mol/dm³`]), { px: 360 });
@@ -160,8 +158,8 @@ export function build(kit: ExhibitKit): Exhibit<TitrationRig> {
   kit.plates.add(0.34, 0.07, [-1.6, TOP + 0.04, -0.42], words(['25.0 cm³ pipette']), { px: 360 });
   // on the front of the bench: what is in the burette and the flask, and the equation
   kit.plates.add(
-    3.3,
-    0.3,
+    3.6,
+    0.42,
     [0, 0.66, -0.405],
     words(['Burette: sodium hydroxide of known concentration.   Flask: 25.0 cm³ of hydrochloric acid with phenolphthalein.', `${EQUATION.words}      ${EQUATION.symbols}`], '#1c2233', null),
     { px: 300 },
@@ -363,7 +361,8 @@ export function build(kit: ExhibitKit): Exhibit<TitrationRig> {
       const half = t % 5 === 0;
       g.fillStyle = '#1c2233';
       g.fillRect(x0, y - (whole ? 2 : 1), whole ? 76 : half ? 56 : 36, whole ? 4 : 2);
-      if (half) {
+      // a number that would be cut by the edge of the close-up is left out
+      if (half && y > top + 14 && y < bottom - 14) {
         g.fillStyle = '#e8eef5';
         g.font = `${whole ? 800 : 700} ${whole ? 34 : 26}px ${whole ? FONT : BODY}`;
         g.fillText((t / 10).toFixed(whole ? 0 : 1), x0 - 10, y);
@@ -440,13 +439,13 @@ export function build(kit: ExhibitKit): Exhibit<TitrationRig> {
         g.fillStyle = '#ffd66b';
         g.fillText(`${i + 1}`, L, y);
         g.fillStyle = '#ffffff';
-        g.fillText(line, L + 30, y, w - L - 50);
+        fitText(g, line, L + 30, y, w - L - 50);
         y += 40;
       });
       if (v.result !== null) {
         g.fillStyle = '#8fe0a0';
         g.font = `800 30px ${FONT}`;
-        g.fillText(`The acid is ${sig(v.result, 3)} mol/dm³ (the bottle's hidden label: ${sig(TITRATION.acidConc, 3)}).`, L, h - 34, w - L - 20);
+        fitText(g, `The acid is ${sig(v.result, 3)} mol/dm³ (the bottle's hidden label: ${sig(TITRATION.acidConc, 3)}).`, L, h - 34, w - L - 20);
       }
     } else {
       const y = 262;

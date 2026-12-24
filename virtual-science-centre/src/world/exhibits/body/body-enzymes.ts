@@ -12,6 +12,7 @@ import { ENZYME } from '../../../stations/data/body/body-enzymes';
 import type { Iodine, Tube } from '../../../stations/sims/body/body-enzymes.model';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 /**
  * Several small moving parts drawn as one mesh. Each part keeps its own shape; `place` and `matrix` move
@@ -256,7 +257,7 @@ export function build(kit: ExhibitKit): Exhibit<EnzymeRig> {
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.font = `800 ${ch * 0.5}px ${FONT}`;
-      c.fillText(t === 'cold' ? `ICE: ${ENZYME.cold} °C` : t === 'warm' ? `BODY TEMPERATURE: ${ENZYME.optimum} °C` : `HOT: ${ENZYME.hot} °C`, cw / 2, ch * 0.54, cw * 0.94);
+      fitText(c, t === 'cold' ? `ICE: ${ENZYME.cold} °C` : t === 'warm' ? `BODY TEMPERATURE: ${ENZYME.optimum} °C` : `HOT: ${ENZYME.hot} °C`, cw / 2, ch * 0.54, cw * 0.94);
     }, { px: 300 });
   }
   // ice in the cold bath
@@ -305,7 +306,7 @@ export function build(kit: ExhibitKit): Exhibit<EnzymeRig> {
     g.fillStyle = '#ffffff';
     g.textAlign = 'center';
     g.font = `800 15px ${FONT}`;
-    g.fillText(text, x + w / 2, y + 1, w - 8);
+    fitText(g, text, x + w / 2, y + 1, w - 8);
   };
   const draw = (view: BoardView) => {
     g.fillStyle = '#f4efe6';
@@ -317,7 +318,7 @@ export function build(kit: ExhibitKit): Exhibit<EnzymeRig> {
     g.font = `800 22px ${FONT}`;
     g.fillText('SPOTTING TILE', 26, 24);
     g.font = `700 14.5px ${BODY}`;
-    g.fillText('Iodine in every well. Blue-black: starch is there. Yellow-brown: no starch.', 26, 50, 486);
+    fitText(g, 'Iodine in every well. Blue-black: starch is there. Yellow-brown: no starch.', 26, 50, 486);
     // the clock
     g.fillStyle = '#14213a';
     g.beginPath();
@@ -326,7 +327,7 @@ export function build(kit: ExhibitKit): Exhibit<EnzymeRig> {
     g.fillStyle = view.started ? '#7be0a0' : '#9fb3c8';
     g.textAlign = 'center';
     g.font = `800 17px ${FONT}`;
-    g.fillText(view.started ? `CLOCK ${view.minute} min${view.stopped ? ' · stopped' : ''}` : 'CLOCK not started', 431, 24, 148);
+    fitText(g, view.started ? `CLOCK ${view.minute} min${view.stopped ? ' · stopped' : ''}` : 'CLOCK not started', 431, 24, 148);
     g.fillStyle = '#ffffff';
     g.beginPath();
     g.roundRect(20, 64, 494, 134, 12);
@@ -344,7 +345,7 @@ export function build(kit: ExhibitKit): Exhibit<EnzymeRig> {
     g.fillText('min', 28, 184);
     g.fillStyle = '#5b6474';
     g.font = `700 14px ${BODY}`;
-    g.fillText(`A model: 1 minute passes every ${ENZYME.secondsPerMinute} s, and the times are model values.`, 26, 213, 486);
+    fitText(g, `A model: 1 minute passes every ${ENZYME.secondsPerMinute} s, and the times are model values.`, 26, 213, 486);
     // the second tile, once a tube has been lifted across
     if (view.tileMoved) {
       g.fillStyle = INK;
@@ -357,7 +358,7 @@ export function build(kit: ExhibitKit): Exhibit<EnzymeRig> {
       g.fillStyle = '#7be0a0';
       g.textAlign = 'center';
       g.font = `800 15px ${FONT}`;
-      g.fillText(`CLOCK ${view.minuteMoved} min${view.stoppedMoved ? ' · stopped' : ''}`, 431, 240, 148);
+      fitText(g, `CLOCK ${view.minuteMoved} min${view.stoppedMoved ? ' · stopped' : ''}`, 431, 240, 148);
       g.fillStyle = '#ffffff';
       g.beginPath();
       g.roundRect(20, 256, 494, 96, 12);
@@ -393,7 +394,7 @@ export function build(kit: ExhibitKit): Exhibit<EnzymeRig> {
     g.fillStyle = '#1f6f7a';
     g.fillText('AMYLASE', px(SITE_X.amylase), py(SITE_Y + 0.42));
     g.fillStyle = '#6f5446';
-    g.fillText('AMYLASE AFTER 80 °C', px(SITE_X.heated), py(SITE_Y + 0.46), 180);
+    fitText(g, 'AMYLASE AFTER 80 °C', px(SITE_X.heated), py(SITE_Y + 0.46), 180);
     g.font = `800 15px ${BODY}`;
     g.fillText('denatured', px(SITE_X.heated), py(SITE_Y + 0.385));
     g.fillStyle = INK;
@@ -409,10 +410,10 @@ export function build(kit: ExhibitKit): Exhibit<EnzymeRig> {
     }
     g.font = `800 15px ${BODY}`;
     g.fillStyle = '#1f6f7a';
-    g.fillText(view.note, px((SITE_X.amylase + SITE_X.heated) / 2), py(SITE_Y - 0.2), 440);
+    fitText(g, view.note, px((SITE_X.amylase + SITE_X.heated) / 2), py(SITE_Y - 0.2), 440);
     g.fillStyle = INK;
     g.font = `700 14.5px ${BODY}`;
-    g.fillText(`Starch molecules digested by the one amylase molecule: ${view.digested}`, px((SITE_X.amylase + SITE_X.heated) / 2), py(SITE_Y - 0.29), 440);
+    fitText(g, `Starch molecules digested by the one amylase molecule: ${view.digested}`, px((SITE_X.amylase + SITE_X.heated) / 2), py(SITE_Y - 0.29), 440);
     g.font = `800 15px ${BODY}`;
     g.fillText('starch', px(PIECE_HOME.starch.x), py(SHELF_Y - 0.075));
     g.fillText('protein', px(PIECE_HOME.protein.x), py(SHELF_Y - 0.075));

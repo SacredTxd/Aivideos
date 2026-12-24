@@ -11,6 +11,7 @@ import { FONT } from '../../campus/base/signs';
 import { Ghosts } from '../../campus/garden/handling';
 import { Parts, shape, type Piece } from '../../camp/parts';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 const DARK = 0x5a412c;
 const LOG = 0x9a7650;
@@ -76,7 +77,7 @@ function signTexture(): THREE.CanvasTexture {
       c.font = `800 ${row * 0.56}px ${FONT}`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(`${m} m`, w / 2, row * (i + 0.54), w * 0.85);
+      fitText(c, `${m} m`, w / 2, row * (i + 0.54), w * 0.85);
     });
   });
 }
@@ -152,7 +153,7 @@ export function build(kit: ExhibitKit): Exhibit<SingingRig> {
     c.font = `800 ${h * 0.6}px ${FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('To the rock face', w / 2, h * 0.54, w * 0.95);
+    fitText(c, 'To the rock face', w / 2, h * 0.54, w * 0.95);
   }, { px: 460 });
   for (const x of [RACK.x, HOOK.x]) kit.colliders.push(cylinderCollider(x, -1.05, 0.1, 1.6));
 

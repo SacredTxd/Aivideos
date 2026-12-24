@@ -11,6 +11,7 @@ import { ANCHORS } from '../../camp/layout';
 import { BODY, FONT } from '../../campus/base/signs';
 import { Ghosts } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 const RAIL = 0.86;
 /** the cloud and the star are here */
@@ -54,10 +55,10 @@ export function build(kit: ExhibitKit): Exhibit<StarLifeRig> {
     c.textBaseline = 'middle';
     c.fillStyle = SIGN.warm;
     c.font = `800 ${h * 0.34}px ${FONT}`;
-    c.fillText('Squeeze a cloud, light a star', w / 2, h * 0.32, w * 0.94);
+    fitText(c, 'Squeeze a cloud, light a star', w / 2, h * 0.32, w * 0.94);
     c.fillStyle = SIGN.pale;
     c.font = `600 ${h * 0.25}px ${BODY}`;
-    c.fillText('In space gravity does the squeezing. Sizes are not to scale.', w / 2, h * 0.74, w * 0.94);
+    fitText(c, 'In space gravity does the squeezing. Sizes are not to scale.', w / 2, h * 0.74, w * 0.94);
   }, { px: 460 });
   // the marks on the rail, the same to both sides
   for (const m of MASSES)
@@ -70,7 +71,7 @@ export function build(kit: ExhibitKit): Exhibit<StarLifeRig> {
         c.font = `700 ${h * 0.62}px ${BODY}`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText(m === 1 ? '1 Sun' : `${m} Suns`, w / 2, h * 0.62, w * 0.98);
+        fitText(c, m === 1 ? '1 Sun' : `${m} Suns`, w / 2, h * 0.62, w * 0.98);
       }, { px: 620 });
 
   /* ---------------------------------------------------------------- what moves */

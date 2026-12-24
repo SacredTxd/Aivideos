@@ -11,6 +11,7 @@ import { lit, litParts, SIGN, signsAt, type LitPiece } from '../../camp/glow';
 import { BODY, FONT } from '../../campus/base/signs';
 import { Ghosts } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 /** the middle of the table */
 const MID = { x: 0, z: 0.05 };
@@ -88,7 +89,7 @@ export function build(kit: ExhibitKit): Exhibit<PlanetsRig> {
       c.font = `700 ${h * 0.86}px ${BODY}`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(name, w / 2, h * 0.55, w);
+      fitText(c, name, w / 2, h * 0.55, w * 0.96);
     }, { rx: -Math.PI / 2, ry: x ? (x > 0 ? Math.PI / 2 : -Math.PI / 2) : 0, px: 420 });
   }
 
@@ -106,11 +107,11 @@ export function build(kit: ExhibitKit): Exhibit<PlanetsRig> {
     c.textBaseline = 'middle';
     c.fillStyle = SIGN.warm;
     c.font = `800 ${h * 0.25}px ${FONT}`;
-    c.fillText('The planets and their orbits are not to scale', w / 2, h * 0.24, w * 0.94);
+    fitText(c, 'The planets and their orbits are not to scale', w / 2, h * 0.24, w * 0.94);
     c.fillStyle = SIGN.pale;
     c.font = `600 ${h * 0.19}px ${BODY}`;
-    c.fillText(`If the Sun were this ball, ${cm} cm wide, the Earth would be`, w / 2, h * 0.54, w * 0.94);
-    c.fillText(`a bead ${mm} mm wide at the campfire, ${Math.round(TO_FIRE)} m away.`, w / 2, h * 0.79, w * 0.94);
+    fitText(c, `If the Sun were this ball, ${cm} cm wide, the Earth would be`, w / 2, h * 0.54, w * 0.94);
+    fitText(c, `a bead ${mm} mm wide at the campfire, ${Math.round(TO_FIRE)} m away.`, w / 2, h * 0.79, w * 0.94);
   }, { px: 520 });
 
   /* ---------------------------------------------------------------- what moves */

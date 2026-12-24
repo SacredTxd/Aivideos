@@ -9,6 +9,7 @@ import { REEF } from '../../../stations/data/ocean/ocean-coral';
 import { STATE_TEXT, percentText, tempText, type CoralState, type Inlet } from '../../../stations/sims/ocean/ocean-coral.model';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 /** What the screen shows. */
 export interface CoralView {
@@ -123,7 +124,7 @@ export function build(kit: ExhibitKit): Exhibit<CoralRig> {
     c.textBaseline = 'middle';
     lines.forEach((t, i) => {
       c.font = `${i === 0 ? 800 : 700} ${(h / lines.length) * 0.66}px ${i === 0 ? FONT : BODY}`;
-      c.fillText(t, w / 2, ((i + 0.55) / lines.length) * h);
+      fitText(c, t, w / 2, ((i + 0.55) / lines.length) * h, w * 0.96);
     });
   };
   kit.plates.add(0.5, 0.16, [-PIPE.x + 0.06, 0.62, -0.467], words(['Warm inlet', `${REEF.warmSupply} °C`], '#ffb9a8'));

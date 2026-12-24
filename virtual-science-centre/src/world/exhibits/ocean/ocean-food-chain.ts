@@ -10,6 +10,7 @@ import { FOOD } from '../../../stations/data/ocean/ocean-food-chain';
 import { CHAINS, NAMES, chainOf, pyramid, spaced, type ChainId, type Organism } from '../../../stations/sims/ocean/ocean-food-chain.model';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 /** What the board shows. */
 export interface BoardView {
@@ -240,7 +241,7 @@ export function build(kit: ExhibitKit): Exhibit<FoodChainRig> {
     a.textAlign = 'center';
     a.textBaseline = 'middle';
     a.font = `800 42px ${FONT}`;
-    a.fillText(FOOD.organisms[o].name, CELL / 2, 196);
+    fitText(a, FOOD.organisms[o].name, CELL / 2, 196, CELL - 40);
     a.fillStyle = '#33415c';
     a.font = `700 27px ${BODY}`;
     FOOD.organisms[o].does.forEach((line, k) => a.fillText(line, CELL / 2, 244 + k * 32));
