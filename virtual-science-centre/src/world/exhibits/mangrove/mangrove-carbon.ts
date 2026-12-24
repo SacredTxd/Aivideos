@@ -13,6 +13,7 @@ import { BODY, FONT } from '../../campus/base/signs';
 import { Ghosts, makeScreen, partMaterial } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
 import { Loose, type Piece } from '../../mangrove/loose';
+import { fitText } from '../../../core/lettering';
 
 /** how far the table leans back from upright, and where the middle of its bottom edge is */
 const TILT = Math.PI / 6;
@@ -159,7 +160,7 @@ export function build(kit: ExhibitKit): Exhibit<CarbonRig> {
       c.textAlign = align;
       c.textBaseline = 'middle';
       c.font = `${weight} ${Math.round(M(size))}px ${weight >= 700 ? FONT : BODY}`;
-      c.fillText(text, X(u), Y(v), max === undefined ? undefined : M(max));
+      fitText(c, text, X(u), Y(v), max === undefined ? undefined : M(max));
     };
     /** an arrow along a line of points, with its head at the last */
     const arrow = (points: [number, number][], ink: string, width = 0.022, dashed = false) => {
@@ -261,16 +262,16 @@ export function build(kit: ExhibitKit): Exhibit<CarbonRig> {
     for (const p of PROCESSES) track(p);
     // air to trees
     arrow([[hs.photosynthesis.u - 0.07, 0.835], [hs.photosynthesis.u - 0.07, 0.665]], ARROW_INK.photosynthesis);
-    words('PHOTOSYNTHESIS', hs.photosynthesis.u + 0.05, 0.75, 0.034, ARROW_INK.photosynthesis, 800, 'left', 0.25);
+    words('PHOTOSYNTHESIS', hs.photosynthesis.u + 0.05, 0.75, 0.034, ARROW_INK.photosynthesis, 800, 'left', 0.23);
     // trees to air, twice
     arrow([[hs['respire-tree'].u - 0.07, 0.665], [hs['respire-tree'].u - 0.07, 0.835]], ARROW_INK['respire-tree']);
-    words('RESPIRATION', hs['respire-tree'].u + 0.05, 0.75, 0.034, ARROW_INK['respire-tree'], 800, 'left', 0.2);
+    words('RESPIRATION', hs['respire-tree'].u + 0.05, 0.75, 0.034, ARROW_INK['respire-tree'], 800, 'left', 0.175);
     arrow([[hs.burn.u - 0.07, 0.665], [hs.burn.u - 0.07, 0.835]], ARROW_INK.burn);
     words('BURNING', hs.burn.u + 0.05, 0.765, 0.034, ARROW_INK.burn, 800, 'left', 0.2);
     words('(combustion)', hs.burn.u + 0.05, 0.728, 0.024, ARROW_INK.burn, 600, 'left', 0.2);
     // animals to air; and the step that does not happen
     arrow([[hs['respire-animal'].u - 0.07, 0.665], [hs['respire-animal'].u - 0.07, 0.835]], ARROW_INK['respire-animal']);
-    words('RESPIRATION', hs['respire-animal'].u + 0.05, 0.75, 0.034, ARROW_INK['respire-animal'], 800, 'left', 0.24);
+    words('RESPIRATION', hs['respire-animal'].u + 0.05, 0.75, 0.034, ARROW_INK['respire-animal'], 800, 'left', 0.175);
     arrow([[hs['air-animal'].u - 0.07, 0.835], [hs['air-animal'].u - 0.07, 0.665]], ARROW_INK['air-animal'], 0.016, true);
     words('FROM THE AIR?', hs['air-animal'].u + 0.05, 0.75, 0.03, ARROW_INK['air-animal'], 800, 'left', 0.22);
     // trees to animals
@@ -290,7 +291,7 @@ export function build(kit: ExhibitKit): Exhibit<CarbonRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `800 ${Math.round(M(0.032))}px ${FONT}`;
-    c.fillText('DECOMPOSITION', 0, 0, M(0.34));
+    fitText(c, 'DECOMPOSITION', 0, 0, M(0.34));
     c.restore();
     // burial: down into the mud, where it stays
     arrow([[hs.bury.u + 0.07, 0.225], [hs.bury.u + 0.07, 0.13]], '#f4e9d6', 0.018);
@@ -317,7 +318,7 @@ export function build(kit: ExhibitKit): Exhibit<CarbonRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `800 ${Math.round(M(0.027))}px ${FONT}`;
-    c.fillText('stays the same', 0, 0, M(0.22));
+    fitText(c, 'stays the same', 0, 0, M(0.22));
     c.restore();
     words('The numbers of balls', 1.235, 0.15, 0.027, '#2a2418', 600, 'center', 0.4);
     words('are the model’s own.', 1.235, 0.115, 0.027, '#2a2418', 600, 'center', 0.4);

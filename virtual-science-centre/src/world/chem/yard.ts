@@ -40,10 +40,10 @@ export function buildYard(far: Batches, near: Batches, detail: boolean): THREE.B
   ])
     near.paint.add(flat(w, d, x, z, 0.02), RAIL);
 
-  /* ---- fences from the laboratory's back corners to the edges of the ground ---- */
+  /* ---- fences out from the laboratory's back corners, each ending short of the edge of the ground like the walls in front ---- */
   for (const [x0, x1] of [
-    [A.minX - 0.5, west],
-    [east, A.maxX + 0.5],
+    [A.minX + 2.6, west],
+    [east, A.maxX - 2.6],
   ]) {
     const xc = (x0 + x1) / 2;
     near.stone.box(x1 - x0, 0.5, 0.3, xc, 0.25, back + 0.15, 0x9aa0a8);

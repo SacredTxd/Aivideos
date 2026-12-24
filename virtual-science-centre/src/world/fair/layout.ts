@@ -1,7 +1,7 @@
 // Where everything in the Fun fair stands, in metres. Plain numbers only: station data files read the anchors.
 //
-// The fair is a lawn at the head of the avenue. The roller coaster fills the north of it, behind a fence; its
-// platform is on the south side of that fence, facing the lawn. The drop tower stands in the south-east. The
+// The fair is a lawn at the head of the avenue. The roller coaster fills the north of it; its
+// platform is on the south side of the track, facing the lawn. The drop tower stands in the south-east. The
 // three hands-on stalls are on the lawn between them. The track itself is laid out in rides.model.ts.
 import type { Anchor, Area } from '../../core/types';
 import { LAYOUT } from '../campus/layout';
@@ -15,8 +15,9 @@ export const GAP = { side: 's', from: 22.35, to: 29.65 } as const;
 /** where the path arrives, a few steps inside the opening */
 export const ENTRANCE = { x: 26, z: -112 };
 
-/** the fence between the lawn and the roller coaster's ground runs along this line */
+/** the fence between the lawn and the low stretch of the roller coaster's track runs along this line, east as far as FENCE_END */
 export const FENCE_Z = -125.5;
+export const FENCE_END = 29;
 
 /** the roller coaster's platform: a deck beside the track, reached by a ramp from the east */
 export const PLATFORM = {

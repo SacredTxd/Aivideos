@@ -1,4 +1,4 @@
-// Hand generator, on the forecourt. This station is not in the build brief's tables: the owner asked for a
+// Hand generator, on the centre square. This station is not in the build brief's tables: the owner asked for a
 // hand-turned generator like the ones in science museums. The science is the simple a.c. generator of
 // Physics topic 19 and is waiting for the owner's check.
 import { ringOf } from '../../../core/anchor';

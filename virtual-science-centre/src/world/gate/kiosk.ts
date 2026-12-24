@@ -1,4 +1,4 @@
-// The welcome kiosk by the arch, and the board with the plan of the museum.
+// The welcome kiosk beside the avenue, and the board with the plan of the museum.
 import * as THREE from 'three';
 import { boxCollider, place } from '../../core/geo';
 import { BODY, FONT } from '../campus/base/signs';
@@ -93,16 +93,16 @@ export function buildPlanBoard(b: Batches, colliders: THREE.BufferGeometry[]): v
       c.textBaseline = 'middle';
       c.font = `800 ${h * 0.08}px ${FONT}`;
       c.fillText('Plan of the science centre', w * 0.03, h * 0.07);
-      drawPlan(c, w * 0.02, h * 0.15, w * 0.58, h * 0.83, { x: P.x, z: P.z });
-      drawKey(c, w * 0.63, h * 0.16, w * 0.36, h * 0.74, 1, '#14213a');
+      drawPlan(c, w * 0.01, h * 0.15, w * 0.43, h * 0.83, { x: P.x, z: P.z });
+      drawKey(c, w * 0.45, h * 0.17, w * 0.54, h * 0.7, 2, '#14213a');
       c.fillStyle = '#d6332a';
       c.beginPath();
-      c.arc(w * 0.645, h * 0.945, h * 0.02, 0, Math.PI * 2);
+      c.arc(w * 0.47, h * 0.935, h * 0.02, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = '#14213a';
       c.textAlign = 'left';
       c.font = `700 ${h * 0.045}px ${BODY}`;
-      c.fillText('You are here', w * 0.675, h * 0.948);
+      c.fillText('You are here', w * 0.5, h * 0.938);
     },
     { px: 300, ry: s > 0 ? 0 : Math.PI },
   );

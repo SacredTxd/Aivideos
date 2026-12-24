@@ -1,17 +1,19 @@
 // The camera mirror of the tongue reader: a notice, a live picture with an outline for the tongue and a box for a
-// corner of white paper, a still that is read on this page (model.ts), and careful words. Entirely optional. Nothing
-// is stored, scored or sent. Every view ends with the same line: whom to ask.
-import { fill, h } from '../../ui/dom';
+// corner of white paper, a still that is read on this page (model.ts), and careful words, with the meaning beside each
+// finding (result.ts). Entirely optional. Nothing is stored, scored or sent. The last look stays while the page is
+// open, so that another tab does not lose it. Every view ends with the same line: whom to ask.
+import { fill, h, icon } from '../../ui/dom';
 import type { PageApi } from '../types';
 import { MirrorCamera, TROUBLE, cameraOffered, type Trouble } from './camera';
 import { drawTongue } from './draw';
-import { OUTLINE, PAPER, SIZE, halfWidth, readPaper, readTongue, sureness, toLinear, toSrgb, type Fault, type Guess, type Paper, type Pixels, type Reading } from './model';
-import { ASK, NAMES, type Feature, type Look } from './names';
+import { OUTLINE, PAPER, SIZE, halfWidth, readPaper, readTongue, toLinear, toSrgb, type Fault, type Paper, type Pixels, type Reading } from './model';
+import { ASK, NAMES, type Look } from './names';
+import { findings, inShort, type Finding, type Kept, type Taken } from './result';
 
 /** the live picture is square; on it lie the zone of the tongue and the box for the paper, as parts of its side */
 const STAGE = 480;
-const ZONE = { x: 0.2, y: 0.17, w: 0.5, h: 0.625 } as const;
-const BOX = { x: 0.765, y: 0.5, w: 0.15, h: 0.15 } as const;
+export const ZONE = { x: 0.2, y: 0.17, w: 0.5, h: 0.625 } as const;
+export const BOX = { x: 0.765, y: 0.5, w: 0.15, h: 0.15 } as const;
 
 const FAULTS: Record<Fault, { short: string; help: string }> = {
   dark: { short: 'Too dark', help: 'There is too little light. Face a window or a lamp.' },
@@ -19,7 +21,7 @@ const FAULTS: Record<Fault, { short: string; help: string }> = {
   tongue: { short: 'No tongue yet', help: 'Come closer, put your tongue out and fill the outline with it.' },
 };
 
-export function mirror(root: HTMLElement, api: PageApi, toGame: () => void): () => void {
+export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () => void): () => void {
   let camera: MirrorCamera | null = null;
   let frame = 0;
   let count: ReturnType<typeof setTimeout> | undefined;
@@ -38,8 +40,13 @@ export function mirror(root: HTMLElement, api: PageApi, toGame: () => void): () 
   const button = (text: string, click: () => void, main = false) => h('button', { class: `vsc-btn${main ? ' is-primary' : ''}`, text, attrs: { type: 'button' }, on: { click } });
 
   /* ---------------- before the camera ---------------- */
-  const notice = (message?: string) => {
+  /** The camera is off: the last look if there is one, or what the mirror does. */
+  const rest = (message?: string) => {
     off();
+    if (kept.taken) result(kept.taken, message);
+    else notice(message);
+  };
+  const notice = (message?: string) => {
     show(
       h(
         'div',
@@ -69,7 +76,7 @@ export function mirror(root: HTMLElement, api: PageApi, toGame: () => void): () 
     show(h('p', { class: 'tc-wait', text: 'Your browser now asks whether this page may use the camera.', attrs: { role: 'status' } }));
     const trouble: Trouble | null = await cam.open();
     if (gone || camera !== cam) return cam.close();
-    if (trouble) return notice(TROUBLE[trouble]);
+    if (trouble) return rest(TROUBLE[trouble]);
     live(cam);
   };
 
@@ -94,7 +101,7 @@ export function mirror(root: HTMLElement, api: PageApi, toGame: () => void): () 
           h('p', { class: 'tc-check' }, h('span', { text: 'White paper' }), paperSays),
           h('p', { class: 'tc-check' }, h('span', { text: 'Tongue' }), tongueSays),
           help,
-          h('div', { class: 'tc-row' }, take, button('Turn the camera off', () => notice())),
+          h('div', { class: 'tc-row' }, take, button('Turn the camera off', () => rest())),
         ),
       ),
     );
@@ -142,7 +149,9 @@ export function mirror(root: HTMLElement, api: PageApi, toGame: () => void): () 
           api.sound('pop');
           // the still is all that is needed: the camera goes off at once
           off();
-          result(got, zone, paper);
+          kept.take({ got, zone, paper });
+          result(kept.taken!);
+          root.querySelector<HTMLElement>('.tc-result')?.focus({ preventScroll: true });
           return;
         }
         number.textContent = String(left--);
@@ -154,60 +163,55 @@ export function mirror(root: HTMLElement, api: PageApi, toGame: () => void): () 
   };
 
   /* ---------------- the words ---------------- */
-  const result = (got: Reading, zone: Pixels, paper: Paper) => {
-    const colour = sureness(got.body.sure);
-    const coat = sureness(got.coat.sure);
-    const like: Look = { body: got.body.best, coat: got.coat.best, shape: got.cracks === 'yes' ? 'cracks' : got.marks === 'yes' ? 'marks' : 'plain' };
+  const result = ({ got, zone, paper }: Taken, message?: string) => {
     const drawn = h('canvas', { attrs: { width: 240, height: 300, 'aria-hidden': 'true' } });
-    drawTongue(drawn, like, { seed: 4 });
-    const pictures = h(
-      'div',
-      { class: 'tc-pics' },
-      h('figure', {}, still(zone, null), h('figcaption', { text: 'As the camera saw it' })),
-      h('figure', {}, still(zone, paper), h('figcaption', { text: 'With the lamp\u2019s colour taken out' })),
-      h('figure', {}, drawn, h('figcaption', { text: 'The nearest drawing' })),
-    );
-    const row = (title: string, ...lines: (string | null)[]) => h('div', { class: 'tc-says' }, h('h4', { text: title }), ...lines.filter((l): l is string => !!l).map((l) => h('p', { text: l })));
-    const shapes =
-      got.marks !== 'yes' && got.cracks !== 'yes'
-        ? 'No clear tooth marks or cracks. The mirror cannot tell whether a tongue is swollen.'
-        : [got.marks === 'yes' ? 'The edges look wavy, like tooth marks. A tongue that presses against the teeth keeps their marks for a while.' : null, got.cracks === 'yes' ? 'There are dark lines beside the middle groove. They may be cracks, which many healthy people have, or only shadows.' : null].filter(Boolean).join(' ');
+    drawTongue(drawn, nearest(got), { seed: 4 });
+    const again = button('Look again', () => void begin(), true);
+    again.disabled = !cameraOffered();
     show(
+      message ? h('p', { class: 'tc-note is-warn', text: message, attrs: { role: 'status' } }) : null,
       h(
         'div',
         { class: 'tc-result', attrs: { tabindex: -1 } },
-        h('div', { class: 'tc-left' }, pictures, h('p', { class: 'tc-off', text: 'The camera is off. These pictures are gone when you leave this page.' }), h('div', { class: 'tc-row' }, button('Look again', () => void begin(), true), button('Back to the game', toGame))),
         h(
           'div',
-          { class: 'tc-words' },
-          row('Colour', words(got.body, colour), got.body.best === 'purple' ? 'A dim or bluish light makes any tongue look purple, so this says little.' : got.bleached ? 'The paper was very bright, so the colour is rough.' : null),
-          row('Coat', words(got.coat, coat), 'What you last ate or drank changes the coat.'),
-          row('Edges and top', shapes),
-          h(
-            'div',
-            { class: 'tc-note' },
-            h('p', {}, h('b', { text: 'This is not a diagnosis. ' }), 'The mirror gives the nearest name in a picture book, not a finding about your health. Light, sweets and coffee change the colour, and physicians who look at the same tongue often disagree.'),
-            h('p', { text: 'Doctors look at tongues too. A very pale one can go with anaemia, which a blood test shows. A white patch that does not wipe off is something to show a dentist or a doctor.' }),
-          ),
+          { class: 'tc-pics' },
+          h('figure', {}, still(zone, null), h('figcaption', { text: 'As the camera saw it' })),
+          h('figure', {}, still(zone, paper), h('figcaption', { text: 'With the lamp’s colour taken out' })),
+          h('figure', {}, drawn, h('figcaption', { text: 'The nearest drawing' })),
+        ),
+        h('div', { class: 'tc-words' }, h('div', { class: 'tc-heads', attrs: { 'aria-hidden': 'true' } }, h('span', { text: 'What the mirror saw' }), h('span', { text: 'What it means' })), ...findings(got).map(said)),
+        h('div', { class: 'tc-acts' }, h('p', { class: 'tc-off', text: 'The camera is off. These pictures stay while you look at the other tabs. They are gone when you close the tongue reader.' }), h('div', { class: 'tc-row' }, again, button('Back to the game', toGame))),
+        h(
+          'div',
+          { class: 'tc-note' },
+          h('p', {}, h('b', { text: 'This is not a diagnosis. ' }), 'The mirror gives the nearest name in a picture book, not a finding about your health. Light, sweets and coffee change the colour, and physicians who look at the same tongue often disagree.'),
+          h('p', { text: 'Doctors look at tongues too. A very pale one can go with anaemia, which a blood test shows. A white patch that does not wipe off is something to show a dentist or a doctor.' }),
         ),
       ),
     );
-    root.querySelector<HTMLElement>('.tc-result')?.focus({ preventScroll: true });
   };
-
-  const words = <T extends Feature>(g: Guess<T>, sure: ReturnType<typeof sureness>): string => {
-    if (sure === 'cannot tell') return `Between the classes, so the mirror cannot tell. “${NAMES[g.best].name}” and “${NAMES[g.next].name}” come nearest.`;
-    const also = sure === 'not very sure' ? ` “${NAMES[g.next].name}” is close too.` : '';
-    return `Most like “${NAMES[g.best].name}” (${sure}).${also} In the books of the tradition that name stands for ${NAMES[g.best].reads}.`;
-  };
+  /** One finding, with its meaning beside it (below it on a phone). */
+  const said = (f: Finding): HTMLElement =>
+    h(
+      'section',
+      { class: 'tc-says' },
+      h('div', {}, h('h4', {}, h('span', { text: f.part }), f.name), ...f.saw.map((text) => h('p', { text }))),
+      h(
+        'div',
+        {},
+        ...f.means.flatMap((m) => [h('p', { class: 'tc-reads', text: `${f.means.length > 1 ? `${NAMES[m.feature].name}. ` : ''}${m.tradition}` }), m.words.length ? h('p', { text: m.words.join(' ') }) : null]),
+        f.also.length ? h('p', { text: f.also.join(' ') }) : null,
+      ),
+    );
 
   /* ---------------- the camera never runs unseen ---------------- */
   const hidden = () => {
-    if (document.visibilityState === 'hidden' && camera) notice('The camera went off because this page was hidden.');
+    if (document.visibilityState === 'hidden' && camera) rest('The camera went off because this page was hidden.');
   };
   document.addEventListener('visibilitychange', hidden);
   addEventListener('pagehide', off);
-  notice();
+  rest();
   return () => {
     gone = true;
     off();
@@ -231,6 +235,21 @@ function cut(from: HTMLCanvasElement, part: { x: number; y: number; w: number; h
   g.imageSmoothingQuality = 'high';
   g.drawImage(from, part.x * from.width, part.y * from.height, part.w * from.width, part.h * from.height, 0, 0, w, h2);
   return g.getImageData(0, 0, w, h2);
+}
+
+/** The drawing in the picture book that comes nearest. */
+const nearest = (got: Reading): Look => ({ body: got.body.best, coat: got.coat.best, shape: got.cracks === 'yes' ? 'cracks' : got.marks === 'yes' ? 'marks' : 'plain' });
+
+/** A look in one line, for the other tabs: the still, and each finding with what tradition reads from it. */
+export function strip({ got, zone, paper }: Taken, open: () => void): HTMLElement {
+  return h(
+    'button',
+    { class: 'tc-kept', attrs: { type: 'button' }, on: { click: open } },
+    still(zone, paper),
+    h('span', { class: 'tc-kept-title', text: 'Your look in the mirror' }),
+    ...inShort(got).map((f) => h('span', { class: 'tc-kept-one' }, h('b', { text: f.name }), h('span', { text: f.reads }))),
+    icon('M9 5l7 7-7 7', 18),
+  );
 }
 
 /** The still, as it came or with the colour of the light divided out. */

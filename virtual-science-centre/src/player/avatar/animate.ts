@@ -1,5 +1,6 @@
 // Procedural animation: no clips, just a few rules. The legs are solved from where each foot should be
 // (planted on the ground while it bears weight, so feet do not slide), and the rest of the body follows.
+import { Quaternion, Vector3 } from 'three';
 import { clamp, damp, lerp, smooth } from '../../core/math';
 import type { AvatarState } from '../avatarTypes';
 import type { BodyPose } from '../../pose/body';
@@ -39,8 +40,11 @@ interface FootTarget {
   pitch: number;
 }
 
+const LONG = new Vector3(0, 0, 1);
 /** turn of the raised hand so the palm faces forwards in a wave */
 const WAVE_TWIST = 1.35;
+/** how far each thigh turns out from straight ahead when sitting astride: the feet then hang 0.26 m to either side, 0.335 m ahead */
+const ASTRIDE = 0.489;
 const HEEL = 0.05;
 const BALL = 0.125;
 
@@ -90,6 +94,7 @@ export class Animator {
   private talk = 0;
   private wave = 0;
   private sit = 0;
+  private spread = 0;
   private thrill = 0;
   private swimMix = 0;
   private swimPhase = 0;
@@ -103,6 +108,7 @@ export class Animator {
   private seed: number;
   private tail = 0;
   private tailV = 0;
+  private readonly turnOut = new Quaternion();
 
   constructor(private rig: Rig, seed = 0) {
     this.seed = seed;
@@ -294,6 +300,15 @@ export class Animator {
         shin.rotation.x = lerp(shin.rotation.x, Math.PI / 2, st);
         foot.rotation.x = lerp(foot.rotation.x, 0, st);
         foot.rotation.z = lerp(foot.rotation.z, 0, st);
+      }
+      // astride: the thighs turn out, and each knee takes that turn back so that the shins hang straight down
+      this.spread += ((state.astride ? 1 : 0) - this.spread) * damp(10, dt);
+      if (this.spread > 0.001) {
+        const out = ASTRIDE * this.spread * st;
+        for (const [s, leg, shin] of [[1, bone.legL, bone.shinL], [-1, bone.legR, bone.shinR]] as const) {
+          leg.rotation.z += s * out;
+          shin.quaternion.premultiply(this.turnOut.setFromAxisAngle(LONG, -s * out));
+        }
       }
       // hands rest on the lap bar unless they are in the air
       for (const side of [0, 1] as const) {

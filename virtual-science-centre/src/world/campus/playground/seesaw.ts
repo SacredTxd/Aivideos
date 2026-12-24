@@ -8,6 +8,7 @@ import { canvasTex } from '../../../core/textures';
 import type { SeesawRig } from '../../../core/types';
 import { SEESAW } from '../../../stations/data/campus';
 import { bar, solid } from '../garden/kit';
+import { buildRide } from './seesawRide';
 
 /** sizes in metres */
 const BEAM = { half: 2.65, usable: 2.5, h: 0.28, d: 0.2 };
@@ -396,6 +397,7 @@ export function buildSeesaw(): SeesawBuild {
       paintCrate(c, CRATES[which], want);
       map.needsUpdate = true;
     },
+    openRide: () => buildRide({ root, beam, crates: rig.crates, top: BEAM.h / 2, depth: BEAM.d, usable: BEAM.usable }),
   };
 
   return {

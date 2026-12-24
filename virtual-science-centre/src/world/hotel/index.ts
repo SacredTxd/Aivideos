@@ -8,10 +8,10 @@ import * as THREE from 'three';
 import { clamp } from '../../core/math';
 import type { Atmosphere, Door, Host, Lamp, Quality, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
-import { addBatches, boundary, makeBatches, placeExhibits, type HallCtx } from '../hall';
+import { addBatches, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { NIGHT } from '../night';
 import { buildInside } from './inside';
-import { ANCHORS, AREA, AXIS, BED, ENTRANCE, FOUNTAIN, FRONT, GAP, HOTEL, LOBBY, MANAGER, NAME, ROOMS, WINDOWS } from './layout';
+import { ANCHORS, AREA, AXIS, BED, ENTRANCE, FOUNTAIN, FRONT, HOTEL, LOBBY, MANAGER, NAME, ROOMS, WINDOWS } from './layout';
 import { buildOutlook, buildOutside } from './outside';
 import { LOOK_IN, plaster, warmFromOutside } from './parts';
 
@@ -31,7 +31,7 @@ export function buildHotel(h: HallCtx): Zone {
   indoor.name = 'hotel-indoor';
   object.add(shell, interior);
   interior.add(indoor);
-  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [GAP])];
+  const colliders: THREE.BufferGeometry[] = [];
 
   // the hotel's own pale plaster takes the place of the campus's paint, indoors and out
   const lime = plaster();
@@ -81,11 +81,11 @@ export function buildHotel(h: HallCtx): Zone {
   const CORRIDOR_LAMP: [number, number, number] = [103.2, 3.4, AXIS];
   const lampOf = (p: THREE.Vector3): [number, number, number] => {
     const R = ROOMS;
-    if (p.x < R.guest.maxX && p.z < R.guest.maxZ) return [94.8, 3.7, 36.4];
-    if (p.x < R.lounge.maxX && p.z > R.lounge.minZ) return [96, 3.7, 57];
-    if (p.x > R.service.minX && p.z < R.service.maxZ) return [p.x < 107 ? 104.6 : 109.4, 3.7, 38.6];
-    if (p.x > R.mattress.minX && p.z > 49.6) return [107, 3.8, 56.6];
-    return [97.2, 3.6, 49.4];
+    if (p.x < R.guest.maxX && p.z < R.guest.maxZ) return [94.8, 3.7, 52.4];
+    if (p.x < R.lounge.maxX && p.z > R.lounge.minZ) return [96, 3.7, 73];
+    if (p.x > R.service.minX && p.z < R.service.maxZ) return [p.x < 107 ? 104.6 : 109.4, 3.7, 54.6];
+    if (p.x > R.mattress.minX && p.z > 65.6) return [107, 3.8, 72.6];
+    return [97.2, 3.6, 65.4];
   };
   /** The court at night: the lobby's lamp, which shows the rooms behind the door and the windows, and the nearest lamp-post on either side. */
   const sides = [-1, 1].map((s) => outside.posts.filter((o) => Math.sign(o.z - AXIS) === s));

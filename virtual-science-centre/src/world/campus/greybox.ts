@@ -80,12 +80,14 @@ export function buildWorld(ctx: Ctx): World {
   const slab = (r: { minX: number; maxX: number; minZ: number; maxZ: number }, colour: number, y = 0.01) =>
     add(place(new THREE.BoxGeometry(r.maxX - r.minX, 0.02, r.maxZ - r.minZ), (r.minX + r.maxX) / 2, y, (r.minZ + r.maxZ) / 2), mat(colour), false);
 
-  // ground
-  add(place(new THREE.BoxGeometry(140, 1, 120), 0, -0.5, 8), mat(0x6f9a55), false);
-  colliders.push(boxCollider(0, -0.5, 8, 140, 1, 120));
+  // ground: the campus, and on to the plain main building and the place in front of it where the student starts
+  const G = { minX: B.minX - 27, maxX: 97, minZ: B.minZ - 20, maxZ: 82 };
+  const [gw, gd, gx, gz] = [G.maxX - G.minX, G.maxZ - G.minZ, (G.minX + G.maxX) / 2, (G.minZ + G.maxZ) / 2];
+  add(place(new THREE.BoxGeometry(gw, 1, gd), gx, -0.5, gz), mat(0x6f9a55), false);
+  colliders.push(boxCollider(gx, -0.5, gz, gw, 1, gd));
   slab(L.plaza, 0xcfc8ba);
   slab(L.promenade, 0xc2b9a8, 0.012);
-  slab(L.mainPath, 0xc2b9a8, 0.012);
+  for (const r of [L.mainPath, L.southWalk, L.courtWalk, L.courtPass]) slab(r, 0xc2b9a8, 0.012);
   slab({ minX: L.garden.maxX, maxX: L.playground.minX, minZ: L.linkZ - 1.2, maxZ: L.linkZ + 1.2 }, 0xc2b9a8, 0.013);
   slab(L.garden, 0x8f7d5c, 0.008);
   slab(L.playground, 0xb5654a, 0.008);
@@ -102,11 +104,10 @@ export function buildWorld(ctx: Ctx): World {
     add(place(new THREE.BoxGeometry(w, 1.3, d), x, 0.65, z), mat(0x3f6b3a));
     colliders.push(boxCollider(x, 2, z, w, 4, d));
   };
-  wall(B.minX - 0.5, (B.minZ + B.maxZ) / 2, 1, B.maxZ - B.minZ + 2);
-  wall(B.maxX + 0.5, (B.minZ + B.maxZ) / 2, 1, B.maxZ - B.minZ + 2);
-  wall(0, B.maxZ + 0.5, B.maxX - B.minX + 2, 1);
-  wall(-26.5, B.minZ - 0.5, 23, 1);
-  wall(26.5, B.minZ - 0.5, 23, 1);
+  wall(G.minX + 0.5, gz, 1, gd);
+  wall(G.maxX - 0.5, gz, 1, gd);
+  wall(gx, G.minZ + 0.5, gw, 1);
+  wall(gx, G.maxZ - 0.5, gw, 1);
 
   // totem
   add(place(new THREE.BoxGeometry(1.4, 2.4, 0.3), L.totem.x, 1.2, L.totem.z), mat(0x2b3a55, 0.5));
@@ -121,7 +122,7 @@ export function buildWorld(ctx: Ctx): World {
   add(place(new THREE.BoxGeometry(0.7, 0.7, 0.12), L.challenge.x, 1.65, L.challenge.z, 0, -1.2, 0), mat(0xe2a51f, 0.5));
   colliders.push(cylinderCollider(L.challenge.x, L.challenge.z, 0.2, 2.1));
 
-  // a coloured post where the path to each hall leaves the campus (the plain campus has no halls beyond its wall)
+  // a coloured post where the path to each hall leaves the campus (the plain campus has no halls beyond them)
   for (const g of L.halls.filter((x) => x.from === 'campus')) {
     const side = Math.abs(Math.sin(g.yaw)) > 0.5;
     for (const s of [-3.2, 3.2]) add(place(new THREE.BoxGeometry(0.5, 3.2, 0.5), g.x + (side ? 0 : s), 1.6, g.z + (side ? s : 0)), mat(g.id === 'plane' ? 0x1f8aa8 : g.id === 'rocket' ? 0xc4553b : 0x23507a, 0.6));

@@ -19,11 +19,11 @@ import { merge } from '../../core/geo';
 import type { Atmosphere, Quality, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
 import { hallChallengePost } from '../campus/playground/challenge';
-import { addBatches, boundary, makeBatches, placeExhibits, Plates, type Batches, type HallCtx } from '../hall';
+import { addBatches, makeBatches, placeExhibits, Plates, type Batches, type HallCtx } from '../hall';
 import { buildOutside } from './building';
 import { buildDesk } from './desk';
 import { buildInside, rotorGeometry } from './inside';
-import { ANCHORS, AREA, CHALLENGE, ENGINEER, ENTRANCE, GAP, HALL, NAME, TURBINE } from './layout';
+import { ANCHORS, AREA, CHALLENGE, ENGINEER, ENTRANCE, HALL, NAME, TURBINE } from './layout';
 
 /** Is the exhibit now being built (the batch has been moved to its anchor) out in the yard? */
 const outdoors = (xf: THREE.Matrix4 | null): boolean => !!xf && xf.elements[14] > HALL.maxZ;
@@ -73,7 +73,7 @@ export function buildPowerHall(h: HallCtx): Zone {
   object.add(shell, interior);
   shell.add(kitGroup);
   interior.add(indoor, yard);
-  const colliders: THREE.BufferGeometry[] = [...boundary(A, [GAP])];
+  const colliders: THREE.BufferGeometry[] = [];
   const detail = h.ctx.quality.name !== 'low';
 
   /* ---- shell: the shed, the chimney and the switchyard ---- */

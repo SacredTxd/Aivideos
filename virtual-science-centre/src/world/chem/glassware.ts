@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { merge, place, tint } from '../../core/geo';
 import { glowTex } from '../../core/textures';
+import { fitText, paintStack } from '../../core/lettering';
 
 /** height of the top of the island benches: the floor of every shape below when it stands on the bench */
 export const BENCH = 0.92;
@@ -636,10 +637,7 @@ export class Card {
     c.fillStyle = o.ink ?? '#33287a';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    lines.forEach((t, i) => {
-      c.font = `${i ? 700 : 800} ${(canvas.height / lines.length) * 0.62}px ${i ? TEXT : HEAD}`;
-      c.fillText(t, canvas.width / 2, ((i + 0.54) / lines.length) * canvas.height, canvas.width * 0.92);
-    });
+    paintStack(c, lines, { w: canvas.width, h: canvas.height, max: 0.92, size: 0.62, at: 0.54, font: (i, size) => `${i ? 700 : 800} ${size}px ${i ? TEXT : HEAD}` });
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 8;
@@ -682,7 +680,7 @@ export const ink = {
     g.font = `800 27px ${HEAD}`;
     g.textAlign = 'left';
     g.textBaseline = 'middle';
-    g.fillText(title, x + 16, y + 24, w - 32);
+    fitText(g, title, x + 16, y + 24, w - 32);
   },
   /** text that wraps at `width`; returns the y of the line after it */
   lines(s: BenchScreen, text: string, x: number, y: number, width: number, size = 28, o: { bold?: boolean; colour?: string } = {}): number {
@@ -734,7 +732,8 @@ export const ink = {
     for (let c = Math.ceil(centre - span); c <= centre + span; c++) {
       const five = c % 5 === 0;
       g.fillRect(x + 62, Y(c) - 1.2, five ? 26 : 14, 2.4);
-      if (five) g.fillText(`${c} °C`, x + 94, Y(c));
+      // a number that would be cut by the edge of the close-up is left out
+      if (five && Y(c) > y + 14 && Y(c) < y + h - 14) g.fillText(`${c} °C`, x + 94, Y(c));
     }
     g.restore();
   },

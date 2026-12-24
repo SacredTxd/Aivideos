@@ -19,10 +19,10 @@ import { boxCollider, collisionOnly, cylinderCollider, place } from '../../core/
 import type { Host, Lamp, ViewInfo, Zone } from '../../core/types';
 import { HALL_COLOURS } from '../campus/base/signs';
 import { hallChallengePost } from '../campus/playground/challenge';
-import { addBatches, boundary, makeBatches, placeExhibits, type Batches, type HallCtx } from '../hall';
+import { addBatches, makeBatches, placeExhibits, type Batches, type HallCtx } from '../hall';
 import { buildBowl, CONCRETE, CONCRETE_DARK } from './bowl';
 import { buildGantry, railing } from './gantry';
-import { ANCHORS, AREA, BAY_PAD, BAYS, BOWL, CHALLENGE, DECK, ENGINEER, ENTRANCE, GANTRY, ROCKET, SCREEN, TUNNEL } from './layout';
+import { ANCHORS, AREA, BAY_PAD, BAYS, BOWL, CHALLENGE, DECK, ENGINEER, ENTRANCE, GANTRY, ROCKET, SCREEN, SIDE_TUNNEL } from './layout';
 import { buildMoonYard } from './moon';
 import { ramp } from './shapes';
 import { buildPad, buildVehicle, capsuleColliders } from './vehicle';
@@ -107,6 +107,9 @@ function buildMasts(b: Batches, colliders: THREE.BufferGeometry[]): void {
   }
 }
 
+/** True up on the grass bank, near enough to the top to see over it. */
+const onBank = (p: THREE.Vector3): boolean => p.y > BOWL.height - 2.5 && p.y < BOWL.height + 1.5 && (Math.abs(p.x) > BOWL.sideKerb || p.z > BOWL.southKerb || p.z < BOWL.northWall);
+
 export function buildRocketHall(h: HallCtx): Zone {
   const object = new THREE.Group();
   object.name = 'rocket';
@@ -115,7 +118,7 @@ export function buildRocketHall(h: HallCtx): Zone {
   const interior = new THREE.Group();
   interior.name = 'rocket-interior';
   object.add(shell, interior);
-  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [{ side: 'n', from: -TUNNEL.halfWidth, to: TUNNEL.halfWidth }])];
+  const colliders: THREE.BufferGeometry[] = [];
 
   /* ---- the shell ---- */
   const out = makeBatches(h.mats, 'rocket-shell');
@@ -156,6 +159,7 @@ export function buildRocketHall(h: HallCtx): Zone {
     { position: [0, 3.3, BOWL.northFoot + 2.8], colour: 0xffe2b0, intensity: 26, distance: 11 },
     { position: [0, 3.3, BOWL.northWall - 2.8], colour: 0xffe2b0, intensity: 26, distance: 11 },
   ];
+  const sideLamp: Lamp = { position: [(BOWL.sideKerb + BOWL.outerX) / 2, 2.7, (SIDE_TUNNEL.minZ + SIDE_TUNNEL.maxZ) / 2], colour: 0xffe2b0, intensity: 22, distance: 10 };
   const capsuleLamp: Lamp = { position: [ROCKET.x - 0.4, ROCKET.capsuleFloor + 3.1, ROCKET.z], colour: 0xfff1d6, intensity: 16, distance: 8 };
 
   return {
@@ -168,7 +172,8 @@ export function buildRocketHall(h: HallCtx): Zone {
     inside: [AREA],
     // the bank hides the floor of the bowl from every place outside it, so the interior waits until the student is at the tunnel
     showWithin: 10,
-    campus: (view: ViewInfo) => (view.camera.position.z < SCREEN.maxZ + 0.3 ? 'full' : 'far'),
+    // from the top of the bank the student looks out over the whole museum
+    campus: (view: ViewInfo) => (view.camera.position.z < SCREEN.maxZ + 0.3 ? 'full' : onBank(view.player) ? 'lean' : 'far'),
     entrance: ENTRANCE,
     rigs,
     shots: placed.shots,
@@ -190,6 +195,7 @@ export function buildRocketHall(h: HallCtx): Zone {
       const p = view.player;
       lamps.length = 0;
       if (p.z < BOWL.northWall + 1.5) lamps.push(...tunnelLamps);
+      else if (p.x > BOWL.sideKerb - 2 && p.y < 2 && Math.abs(p.z - sideLamp.position[2]) < 5) lamps.push(sideLamp);
       else if (p.y > GANTRY.level - 1 && Math.hypot(p.x - ROCKET.x, p.z - ROCKET.z) < ROCKET.radius + 2.5 && vehicle.launcher.home) lamps.push(capsuleLamp);
       const glow = vehicle.lamp();
       if (glow) lamps.push(glow);

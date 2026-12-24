@@ -10,6 +10,7 @@ import type { Batch } from '../campus/base/kit';
 import { BODY, FONT, HALL_COLOURS } from '../campus/base/signs';
 import type { Batches } from '../hall';
 import { HALL as H, PRISM, ROOMS } from './layout';
+import { fitText } from '../../core/lettering';
 
 const BLACK = 0x0b0c10;
 const WHITE = 0xf1eee6;
@@ -53,11 +54,11 @@ export function buildInside(b: Batches, x: Extras, detail: boolean): { colliders
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `800 ${h * (sub ? 0.42 : 0.6)}px ${FONT}`;
-    c.fillText(label, w / 2, h * (sub ? 0.36 : 0.54));
+    fitText(c, label, w / 2, h * (sub ? 0.36 : 0.54), w * 0.92);
     if (sub) {
       c.font = `600 ${h * 0.24}px ${BODY}`;
       c.fillStyle = HALL_COLOURS.light.light;
-      c.fillText(sub, w / 2, h * 0.76);
+      fitText(c, sub, w / 2, h * 0.76, w * 0.92);
     }
   };
 

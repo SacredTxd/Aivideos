@@ -9,6 +9,7 @@ import { STOP } from '../../../stations/data/fair/fair-stopping-track';
 import { BODY, FONT } from '../../campus/base/signs';
 import { Pieces, grip } from '../../fair/pieces';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 export interface StopRig {
   /** the exhibit's own frame: x to the visitor's right, y up */
@@ -76,7 +77,7 @@ export function build(kit: ExhibitKit): Exhibit<StopRig> {
     c.font = `800 ${h * 0.5}px ${FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('BRAKES ON: 100 N', w / 2, h * 0.54, w * 0.92);
+    fitText(c, 'BRAKES ON: 100 N', w / 2, h * 0.54, w * 0.92);
   }, { px: 200 });
   // the height marks: a post behind the ramp at each, with its height on a plate
   for (const h of STOP.heights) {

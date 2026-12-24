@@ -15,6 +15,7 @@ import { completeStation, recordScore, report, talk, type Reward } from '../game
 import { MINI_SIMS } from '../minigames';
 import type { MiniGameSim, MiniMode } from '../minigames/types';
 import { voice } from '../ui/sound';
+import { shutOff } from '../world/sight';
 import type { Avatar, AvatarModule, Look, NpcLook } from '../player/avatarTypes';
 import { DEFAULT_LOOK } from '../player/avatarTypes';
 import { Player } from '../player/controller';
@@ -315,7 +316,7 @@ export class Game {
     // the way into each hall: walking there counts for the grand tour
     for (const g of hall.visits) {
       this.interactables.push({ id: g.id, kind: 'visit', position: g.position, radius: 5, prompt: g.name, auto: true, onInteract: () => this.visit(g.id, g.name) });
-      this.anchors.push({ id: g.id, kind: 'hall', title: g.name, sub: store.data.halls.includes(g.id) ? VISITED : undefined, position: g.position.clone().setY(3.4), range: 26, visible: () => true });
+      this.anchors.push({ id: g.id, kind: 'hall', title: g.name, sub: store.data.halls.includes(g.id) ? VISITED : undefined, position: g.nameAt ?? g.position.clone().setY(3.4), range: 26, visible: () => true });
     }
     // lifts, hatches and other things the halls let the student use
     this.interactables.push(...hall.interactables);
@@ -507,6 +508,35 @@ export class Game {
     out.y = (-v.y * 0.5 + 0.5) * this.d.canvas.clientHeight;
     return v.z < 1 && v.z > -1;
   }
+
+  /**
+   * Can a name that floats at a place be seen from the camera, or does a building or a wall stand before it? Three
+   * lines are tried, to the middle and the two ends of the name, which is w by h CSS pixels and stands on its place.
+   * A closed building may not cover any of it. Of other things in the way (a wall, an exhibit) two lines must meet
+   * one, so that a lamp post does not make a name blink.
+   */
+  inSight(world: THREE.Vector3, w: number, h: number): boolean {
+    const eye = this.camera.getWorldPosition(this.sightEye);
+    const metres = (eye.distanceTo(world) * 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / Math.max(1, this.d.canvas.clientHeight);
+    const e = this.camera.matrixWorld.elements;
+    const bvh = (this.d.hall.collision.geometry as THREE.BufferGeometry & { boundsTree?: MeshBVH }).boundsTree;
+    let met = 0;
+    for (const side of [0, -1, 1]) {
+      const at = this.sightAt.set(e[0], e[1], e[2]).multiplyScalar((side * w * metres) / 2).add(world);
+      at.y += (h * metres) / 2;
+      if (shutOff(this.d.hall.solids ?? [], eye, at)) return false;
+      this.ray.origin.copy(eye);
+      this.ray.direction.copy(at).sub(eye);
+      // (the last bit of the way is left out: names stand close to boards, posts and doorways of their own)
+      const len = this.ray.direction.length() - (side ? 1.2 : 0.5);
+      this.ray.direction.normalize();
+      const hit = len > 0.3 ? bvh?.raycastFirst(this.ray, THREE.DoubleSide) : null;
+      if (hit && hit.distance < len && ++met > 1) return false;
+    }
+    return true;
+  }
+  private readonly sightEye = new THREE.Vector3();
+  private readonly sightAt = new THREE.Vector3();
 
   /**
    * Slide the whole picture left by x and up by y CSS pixels, so the thing the camera looks at sits in the
@@ -1080,11 +1110,12 @@ export class Game {
     // keep the camera's matrices fresh for anything that casts rays before the next drawn frame
     this.camera.updateMatrixWorld();
     const pos = this.player.position;
-    const seat = this.player.seat;
+    // a seat on an experiment's own exhibit (the seesaw): the student sits there, and their place in the ring waits for them
+    const onExhibit = this.run?.sim?.seat ?? null;
+    const seat = this.player.seat ?? onExhibit;
     if (seat) {
       // on a ride the character belongs to its seat: place and tilt come from it
-      seat.updateWorldMatrix(true, false);
-      seat.matrixWorld.decompose(this.avatar.object.position, this.avatar.object.quaternion, this.seatScale);
+      this.sitOn(seat);
     } else if (this.player.swim) {
       // a swimmer lies forward, turning about the middle of the body
       const tilt = this.player.swimTilt;
@@ -1103,7 +1134,7 @@ export class Game {
       this.avatar.object.rotation.set(0, me.facing, 0, 'XYZ');
     }
     const afloat = !!seat || !!this.player.swim;
-    this.avatar.update(dt, { speed: afloat || me ? 0 : this.player.speed, grounded: afloat || me ? true : this.player.grounded, pose: me?.pose, seated: !!seat, armsUp: this.player.armsUp, swim: this.player.swim ? this.player.swimKick : undefined });
+    this.avatar.update(dt, { speed: afloat || me ? 0 : this.player.speed, grounded: afloat || me ? true : this.player.grounded, pose: me?.pose, seated: !!seat, astride: !!onExhibit, armsUp: this.player.armsUp, swim: this.player.swim ? this.player.swimKick : undefined });
     if (!!this.player.swim !== this.swimming) {
       this.swimming = !this.swimming;
       this.events.emit('swim', this.swimming);
@@ -1112,7 +1143,7 @@ export class Game {
     // during an experiment the student's own character must not stand in the picture: it is left out when it
     // is close under the camera, or anywhere on the line of sight from the camera to what the shot looks at
     let inTheWay = false;
-    if (staged && !me) {
+    if (staged && !me && !onExhibit) {
       const cam = this.camera.position;
       const near = Math.hypot(cam.x - pos.x, cam.z - pos.z) < 3 && cam.y - pos.y < 3.2;
       const tx = staged.shot.target.x - cam.x;
@@ -1162,6 +1193,8 @@ export class Game {
 
     if (this.run?.phase === 'try') {
       this.run.sim?.update(dt);
+      // the exhibit has just moved: so has anyone sitting on it
+      if (this.run.sim?.seat) this.sitOn(this.run.sim.seat);
       // the readout changes as the student works, so tell the interface every frame while the experiment runs
       this.events.emit('station', this.run);
     }
@@ -1216,6 +1249,12 @@ export class Game {
     }
   }
   private lastPrompt = '';
+
+  /** Put the student's character on a seat, at the seat's own tilt. */
+  private sitOn(seat: THREE.Object3D): void {
+    seat.updateWorldMatrix(true, false);
+    seat.matrixWorld.decompose(this.avatar.object.position, this.avatar.object.quaternion, this.seatScale);
+  }
 
   /** While a station starts: walk into the ring, stop, and turn to face the experiment. */
   private settleIn(dt: number): void {

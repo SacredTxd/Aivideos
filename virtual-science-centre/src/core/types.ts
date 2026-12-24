@@ -98,6 +98,29 @@ export interface SeesawRig {
    * station's own label back. The plain-blocks campus has no labels and leaves this out.
    */
   setLabel?(which: 'heavy' | 'light', text: string | null): void;
+  /** Bring out the seat and the sandbags that let the student be one of the loads. The plain-blocks campus has none. */
+  openRide?(): SeesawRide;
+}
+
+/**
+ * A seat and sandbags beside the seesaw, there only while a student uses the station. They wait on the ground in
+ * front of the beam until the student sits down; then they take the crates' places and the crates stand aside.
+ */
+export interface SeesawRide {
+  /** true: the seat and the sandbags are on the beam. false: the crates are */
+  setSeated(on: boolean): void;
+  /** slide the seat: metres from the pivot to its middle, on the west side */
+  setSeat(distance: number): void;
+  /** sandbags on the beam, and metres from the pivot to their middle, on the east side; the others lie on the ground */
+  setBags(count: number, distance: number): void;
+  /** show the spare sandbag in the student's hand, its middle at this place in the seesaw's own space, or put it down (null) */
+  carry(at: THREE.Vector3 | null): void;
+  /** where the student's character sits, facing the pivot (see Host.player.seat for what its origin is) */
+  readonly place: THREE.Object3D;
+  /** what the student takes hold of: the seat on the ground, themselves on the beam, the sandbags on the beam and the spare one */
+  readonly grips: { chair: THREE.Object3D; rider: THREE.Object3D; stack: THREE.Object3D; spare: THREE.Object3D };
+  /** put the crates back and take everything else away */
+  close(): void;
 }
 
 /** Something the player can walk up to and use with E or the Interact button. */
@@ -349,6 +372,8 @@ export interface Zone {
   bed?: { x: number; z: number; yaw: number };
   /** where the path from the campus arrives; the grand tour quest sends the student here */
   entrance: { x: number; z: number };
+  /** where the part's name floats, if not over the entrance: in front of its doors, y metres up */
+  nameAt?: { x: number; y: number; z: number };
   /** by station id: what each station's simulation drives, and its camera shot in world space */
   rigs: Record<string, unknown>;
   shots: Record<string, CameraShot>;
@@ -392,6 +417,8 @@ export interface World {
   scene: THREE.Scene;
   /** merged static collision mesh with a bounds tree, in world space */
   collision: THREE.Mesh;
+  /** the closed buildings, for what cannot be seen through them (see world/sight.ts) */
+  solids?: Solid[];
   spawn: { x: number; z: number; yaw: number };
   /** tone-mapping exposure; follows the atmosphere of where the student is */
   exposure: number;
@@ -410,7 +437,7 @@ export interface World {
   /** things to find for quests, such as the herb beds */
   finds: FindSpot[];
   /** places the grand tour quest visits: the way into each hall */
-  visits: { id: string; name: string; position: THREE.Vector3 }[];
+  visits: { id: string; name: string; position: THREE.Vector3; nameAt?: THREE.Vector3 }[];
   interactables: Interactable[];
   /** where the student's own character goes: always drawn */
   dynamic: THREE.Group;
@@ -418,7 +445,7 @@ export interface World {
   layer(hall: HallId): THREE.Object3D;
   /** where the player stands to start each mini-game (the world draws a challenge post there); ids match MINIGAMES */
   minigames: { id: string; position: THREE.Vector3 }[];
-  /** the class leaderboard screen on the forecourt, or null if this world has none */
+  /** the class leaderboard screen on the centre square, or null if this world has none */
   leaderboard: THREE.Vector3 | null;
   /** a figure the hall the student is in wants on screen, or null */
   gauge(): { label: string; value: string } | null;

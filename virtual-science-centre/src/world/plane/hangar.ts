@@ -6,6 +6,7 @@ import type { Batches } from '../hall';
 import { FONT, HALL_COLOURS } from '../campus/base/signs';
 import { ANCHORS, AREA, GATE, HANGAR as H, JET } from './layout';
 import { Surface, triangulate, type P3 } from './shapes';
+import { fitText } from '../../core/lettering';
 
 const WALL = 0xdfe3e7;
 const PLINTH = 0xa4a9af;
@@ -13,6 +14,10 @@ const FRAME = 0x8fa0b1;
 const TEAL = 0x1c7f9c;
 const YELLOW = 0xe2a51f;
 const T = 0.5; // wall thickness
+
+/** two more ways through the screen of trees, one on each side of the promenade: where along z, and how wide. What lies in line with them from inside the hangar is open lawn. */
+const SCREEN_GAPS = [-19, 25] as const;
+const SCREEN_GAP = 3.4;
 
 /** A wall standing in a plane of constant x: an outline in (z, y), given thickness. */
 function gable(outline: [number, number][], x: number): THREE.BufferGeometry {
@@ -56,6 +61,34 @@ export interface Hangar {
   glow: THREE.BufferGeometry[];
 }
 
+/** The side door in the south wall: the wall over it, a yellow frame, a leaf slid back on each side, and its name inside and out. */
+function sideDoor(b: Batches, colliders: THREE.BufferGeometry[], z: number): void {
+  const D = H.side;
+  const w = D.to - D.from;
+  const x = (D.from + D.to) / 2;
+  b.paint.box(w, H.eave - D.height, T, x, (H.eave + D.height) / 2, z, WALL);
+  colliders.push(boxCollider(x, (H.eave + D.height) / 2, z, w, H.eave - D.height, T));
+  for (const s of [-1, 1]) {
+    b.paint.box(0.16, D.height, T + 0.14, x + s * (w / 2 + 0.02), D.height / 2, z, YELLOW);
+    // the leaves hang on the outside and stay open
+    b.paint.box(w / 2, D.height, 0.1, x + s * (w * 0.75 + 0.1), D.height / 2, z + T / 2 + 0.1, 0xc9d2da);
+    b.glass.box(w / 2 - 0.7, 0.8, 0.12, x + s * (w * 0.75 + 0.1), 1.9, z + T / 2 + 0.1, 0x9fc4d8);
+  }
+  b.paint.box(w + 0.36, 0.16, T + 0.14, x, D.height + 0.06, z, YELLOW);
+  b.steel.box(w * 2 + 0.6, 0.12, 0.14, x, D.height + 0.12, z + T / 2 + 0.12, FRAME);
+  const name = (title: string) => (c: CanvasRenderingContext2D, wide: number, high: number) => {
+    c.fillStyle = HALL_COLOURS.plane.main;
+    c.fillRect(0, 0, wide, high);
+    c.fillStyle = '#ffffff';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = `800 ${high * 0.5}px ${FONT}`;
+    fitText(c, title, wide / 2, high * 0.54, wide * 0.92);
+  };
+  b.plates.add(4.6, 0.8, [x, D.height + 0.75, z + T / 2 + 0.02], name('Aviation hangar'), { px: 150 });
+  b.plates.add(5.2, 0.7, [x, D.height + 0.6, z - T / 2 - 0.02], name('To the hotel and main building'), { ry: Math.PI, px: 150 });
+}
+
 export function buildHangar(b: Batches, detail: boolean): Hangar {
   const colliders: THREE.BufferGeometry[] = [];
   const glow: THREE.BufferGeometry[] = [];
@@ -78,10 +111,16 @@ export function buildHangar(b: Batches, detail: boolean): Hangar {
 
   /* ---------------- walls ---------------- */
   for (const z of [H.minZ, H.maxZ]) {
-    b.stone.box(lenX + T, 1.2, T + 0.06, mx, 0.6, z, PLINTH);
-    b.paint.box(lenX + T, H.eave - 1.2, T, mx, (H.eave + 1.2) / 2, z, WALL);
+    // (the south wall has a side door)
+    const D = H.side;
+    const [w0, w1] = [mx - (lenX + T) / 2, mx + (lenX + T) / 2];
+    for (const [a, c] of z === H.maxZ ? [[w0, D.from], [D.to, w1]] : [[w0, w1]]) {
+      b.stone.box(c - a, 1.2, T + 0.06, (a + c) / 2, 0.6, z, PLINTH);
+      b.paint.box(c - a, H.eave - 1.2, T, (a + c) / 2, (H.eave + 1.2) / 2, z, WALL);
+      colliders.push(boxCollider((a + c) / 2, H.eave / 2, z, c - a, H.eave, T));
+    }
+    if (z === H.maxZ) sideDoor(b, colliders, z);
     b.paint.box(lenX + T, 0.8, T + 0.05, mx, 9.9, z, TEAL);
-    colliders.push(boxCollider(mx, H.eave / 2, z, lenX + T, H.eave, T));
     // a band of high windows
     for (let i = 0; i < 6; i++) b.glass.box(7.2, 1.7, T + 0.04, H.minX + 5.4 + i * 9.6, 7.6, z, 0x9fc4d8);
   }
@@ -185,20 +224,9 @@ export function buildHangar(b: Batches, detail: boolean): Hangar {
     },
     { ry: -Math.PI / 2, px: 60 },
   );
-  // fences from the hangar's front corners to the edge of the grounds
-  for (const [za, zb] of [
-    [A.minZ - 0.5, zn],
-    [zs, A.maxZ + 0.5],
-  ]) {
-    b.stone.box(0.3, 0.5, zb - za, H.minX, 0.25, (za + zb) / 2, PLINTH);
-    b.steel.box(0.08, 1.9, zb - za, H.minX, 1.45, (za + zb) / 2, 0x9aa6b2);
-    for (let z = za + 0.2; z < zb; z += 1.2) b.steel.box(0.14, 2.5, 0.14, H.minX, 1.25, z, FRAME);
-    colliders.push(boxCollider(H.minX, 2, (za + zb) / 2, 0.4, 4, zb - za));
-  }
-
   /* ---------------- screens of mast trees ---------------- */
   // Tall, narrow trees planted close in two rows, as they are along many roads in Singapore. One screen lines
-  // the front of the grounds and leaves a single gap, at the promenade. A shorter one runs out from the door
+  // the front of the grounds, with a wide gap at the promenade and a narrower one further along on each side. A shorter one runs out from the door
   // beside the way in. Between them they cut every line of sight from inside the hangar to the campus, so the
   // campus can be thinned out while the camera is indoors without anything being seen to change. Each screen
   // is solid to about 7 m, higher than any line from a camera in the hangar to the campus's lawns.
@@ -232,9 +260,14 @@ export function buildHangar(b: Batches, detail: boolean): Hangar {
     ]) {
       // the trees are counted from the gap outwards, so one always stands at its edge
       const n = Math.floor((zb - za - shift) / 1.7);
-      for (let i = 0; i <= n; i++) tree(x, za < 0 ? zb - shift - i * 1.7 : za + shift + i * 1.7);
+      for (let i = 0; i <= n; i++) {
+        const z = za < 0 ? zb - shift - i * 1.7 : za + shift + i * 1.7;
+        if (!SCREEN_GAPS.some((g) => Math.abs(z - g) < SCREEN_GAP / 2 + 0.95)) tree(x, z);
+      }
     }
-    colliders.push(boxCollider(A.minX + 1.7, 2, (za + zb) / 2, 3.2, 4, zb - za));
+    // solid on both sides of the gap in this half
+    const g = SCREEN_GAPS.find((v) => v > za && v < zb)!;
+    for (const [a, c] of [[za, g - SCREEN_GAP / 2], [g + SCREEN_GAP / 2, zb]]) colliders.push(boxCollider(A.minX + 1.7, 2, (a + c) / 2, 3.2, 4, c - a));
   }
   // the screen by the door: every line from the way in to the gap crosses z = openMinZ between x = 47 and the door
   for (const x of [46.3, 48.0, 49.7, 51.25]) tree(x, H.openMinZ - 0.5);

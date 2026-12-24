@@ -8,6 +8,7 @@ import type { Exhibit } from '../../../core/types';
 import { BODY, FONT, HALL_COLOURS } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 import type { Launcher } from '../../rocket/vehicle';
+import { fitText } from '../../../core/lettering';
 
 export interface LiftOffRig {
   /** the thrust lever: take hold of it and move it up its arc */
@@ -77,7 +78,7 @@ export function build(kit: ExhibitKit): Exhibit<Omit<LiftOffRig, 'launcher'>> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `800 ${h * 0.34}px ${FONT}`;
-    c.fillText('Launch control', w / 2, h * 0.36);
+    fitText(c, 'Launch control', w / 2, h * 0.36, w * 0.88);
     c.font = `600 ${h * 0.2}px ${BODY}`;
     c.fillText('Stand here', w / 2, h * 0.72);
   }, { rx: -Math.PI / 2, px: 260 });

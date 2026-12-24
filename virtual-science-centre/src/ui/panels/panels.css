@@ -235,25 +235,23 @@
 .vsc-map-part { position: absolute; padding: 0; border: 0; border-radius: 0.5rem; background: none; cursor: pointer; }
 .vsc-map-part:hover { background: color-mix(in srgb, var(--part) 14%, transparent); }
 .vsc-map-part:focus-visible { outline: 3px solid var(--part-dark); outline-offset: -4px; background: color-mix(in srgb, var(--part) 18%, transparent); }
-.vsc-map-part-name { position: absolute; z-index: 3; left: 50%; top: 0.3rem; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; width: max-content; max-width: calc(100% - 0.3rem); padding: 0.2rem 0.6rem 0.25rem; border-radius: 0.7rem; background: var(--part); color: #fff; line-height: 1.15; text-align: center; text-wrap: balance; box-shadow: 0 0.14rem 0 var(--part-dark); }
-.vsc-map-part-name b { font-family: var(--display); font-weight: 800; font-size: 0.86rem; }
-.vsc-map-part-name i { font-weight: 700; font-size: 0.72rem; }
-/* on a phone the whole museum is a few centimetres wide: the names alone, small, and the stamps are counted in the passport */
-.vsc-map-sheet.is-tiny .vsc-map-part-name { top: 0.2rem; max-width: 100%; padding: 0.14rem 0.32rem 0.18rem; border-radius: 0.45rem; box-shadow: none; }
-.vsc-map-sheet.is-tiny .vsc-map-part-name b { font-size: 0.66rem; letter-spacing: -0.01em; }
-.vsc-map-sheet.is-tiny .vsc-map-part-name i { display: none; }
-/* smaller still (all the parts on a phone): each part carries its number, and the key under the map names them */
-/* the hall that stands on the campus's own lawn: a small ground, so a small label */
+/* the number of a part, on its colour: at the corner of its ground on the map, and before its name in the list beside it */
+.vsc-map-part-no { display: grid; place-items: center; flex: none; min-width: 1.6rem; height: 1.6rem; padding-inline: 0.3rem; border-radius: 0.8rem; background: var(--part); color: #fff; font-family: var(--display); font-style: normal; font-weight: 800; font-size: 0.95rem; line-height: 1; }
+.vsc-map-part .vsc-map-part-no { position: absolute; z-index: 3; left: 0.2rem; top: 0.2rem; box-shadow: 0 0 0 1.5px #fff; }
+.vsc-map-sheet.is-tiny .vsc-map-part .vsc-map-part-no { left: 0; top: 0; min-width: 1.15rem; height: 1.15rem; padding-inline: 0.18rem; font-size: 0.72rem; }
+/* the hall that stands on the campus's own lawn: a small ground, so its number is over the middle */
 .vsc-map-part.is-inner { z-index: 4; }
-.vsc-map-part.is-inner .vsc-map-part-name { top: 50%; transform: translate(-50%, -50%); max-width: none; padding: 0.1rem 0.32rem 0.14rem; border-radius: 0.45rem; box-shadow: none; }
-.vsc-map-part.is-inner .vsc-map-part-name b { font-size: 0.62rem; letter-spacing: -0.01em; white-space: nowrap; }
-.vsc-map-part.is-inner .vsc-map-part-name i { display: none; }
-.vsc-map-part-no { display: none; font-style: normal; font-weight: 800; }
-.vsc-map-sheet.is-mini .vsc-map-part-name b { display: none; }
-.vsc-map-sheet.is-mini .vsc-map-part-name .vsc-map-part-no { display: block; min-width: 0.9rem; font-size: 0.78rem; }
-.vsc-map-legend li.vsc-map-key-part { display: none; }
-.vsc-map.is-mini .vsc-map-legend li.vsc-map-key-part { display: flex; }
-.vsc-map-key-part .vsc-map-part-no { display: grid; place-items: center; flex: none; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--part); color: #fff; font-size: 0.78rem; }
+.vsc-map-sheet .vsc-map-part.is-inner .vsc-map-part-no { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+
+.vsc-map-key { flex: 1 1 11rem; min-width: 0; }
+.vsc-map-places { display: none; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 0 0.6rem; margin: 0 0 0.7rem; padding: 0 0 0.6rem; border-bottom: 1px solid rgba(20, 33, 58, 0.16); list-style: none; }
+.vsc-map.is-all .vsc-map-places { display: grid; }
+.vsc-map-places button { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 2.1rem; padding: 0.15rem 0.4rem 0.15rem 0.2rem; border: 0; border-radius: 0.6rem; background: none; color: inherit; font: inherit; font-size: 0.92rem; line-height: 1.15; text-align: left; cursor: pointer; }
+.vsc-map-places button:hover { background: color-mix(in srgb, var(--part) 14%, transparent); }
+.vsc-map-places button:focus-visible { outline: 3px solid var(--part-dark); outline-offset: -2px; }
+.vsc-map-places b { flex: 1; font-weight: 700; }
+.vsc-map-places i { flex: none; font-style: normal; font-size: 0.8rem; color: var(--muted, #55617a); }
+@media (pointer: coarse) { .vsc-map-places button { min-height: 2.6rem; } }
 
 /* a closer look: at each opening, the part that lies through it, as a button that turns the map to it */
 .vsc-map-way { position: absolute; z-index: 3; display: grid; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -311,7 +309,7 @@
 .vsc-map-sheet > .vsc-map-north { left: auto; right: 0.5rem; top: 0.45rem; bottom: auto; transform: none; display: grid; place-items: end center; width: 1.9rem; height: 2.5rem; padding-bottom: 0.12rem; border-radius: 0.5rem; font-weight: 700; font-size: 0.8rem; line-height: 1; color: var(--ink); background: linear-gradient(var(--ink), var(--ink)) 50% 0.35rem / 0.14rem 0.85rem no-repeat, rgba(255, 253, 246, 0.86); pointer-events: none; }
 .vsc-map-north::before { content: ''; position: absolute; top: 0.2rem; left: 50%; width: 0.5rem; height: 0.5rem; border-left: 0.14rem solid var(--ink); border-top: 0.14rem solid var(--ink); transform: translateX(-50%) rotate(45deg); transform-origin: center; margin-top: 0.15rem; }
 .vsc-map-sheet > .vsc-map-scale { left: 0.6rem; bottom: 0.5rem; top: auto; transform: none; box-sizing: content-box; min-width: max-content; padding: 0.2rem 0.15rem 0.15rem; border-bottom: 0.2rem solid var(--ink); border-inline: 0.12rem solid var(--ink); border-radius: 0.2rem 0.2rem 0 0; background: rgba(255, 253, 246, 0.86); font-size: 0.7rem; font-weight: 700; text-align: center; line-height: 1; pointer-events: none; }
-.vsc-map-legend { flex: 1 1 11rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 0.35rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.88rem; }
+.vsc-map-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 0.35rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.88rem; }
 .vsc-map-legend li { display: flex; align-items: center; gap: 0.5rem; min-height: 1.9rem; }
 .vsc-map-legend i { font-style: normal; }
 .vsc-map-legend .is-sample { position: relative; flex: none; }
@@ -319,13 +317,22 @@
 .vsc-map-legend .vsc-map-you { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; }
 .vsc-map-legend .vsc-map-npc { margin-right: 0.45rem; }
 .vsc-map-sea-sample { flex: none; width: 1.5rem; height: 1rem; border-radius: 0.25rem; border: 1.5px solid rgba(20, 33, 58, 0.45); background: #a8cfe6; }
+/* the whole museum on a wide screen: it is taller than it is wide, so it takes the height there is and the rest sits beside it */
+@media (min-width: 761px) and (min-height: 481px) {
+  .vsc-map.is-all { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'sheet bar' 'sheet key'; grid-template-rows: auto 1fr; align-items: start; }
+  .vsc-map.is-all .vsc-map-bar { grid-area: bar; }
+  .vsc-map.is-all .vsc-map-key { grid-area: key; }
+  .vsc-map.is-all .vsc-map-sheet { grid-area: sheet; --tall: min(80vh, 100vh - 9.5rem); width: min(56vw, calc(var(--tall) * var(--shape, 1.4))); }
+}
+
 /* a phone on its side: the map takes the height there is, and what was above and below it sits beside it */
 @media (max-height: 480px) and (min-width: 640px) {
   .vsc-map { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'sheet bar' 'sheet key'; grid-template-rows: auto 1fr; gap: 0.5rem 1.1rem; align-items: start; }
   .vsc-map-bar { grid-area: bar; }
   .vsc-map-views > button { padding-inline: 0.6rem; }
   .vsc-map-sheet { grid-area: sheet; --tall: calc(100vh - 6.4rem); width: min(60vw, calc(var(--tall) * var(--shape, 1.4))); }
-  .vsc-map-legend { grid-area: key; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.1rem 0.8rem; font-size: 0.84rem; }
+  .vsc-map-key { grid-area: key; }
+  .vsc-map-legend { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.1rem 0.8rem; font-size: 0.84rem; }
   .vsc-map-legend li { min-height: 1.75rem; }
 }
 

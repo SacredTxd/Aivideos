@@ -16,10 +16,10 @@ import type { Area, Atmosphere, Quality, ViewInfo, Zone } from '../../core/types
 import { Batch } from '../campus/base/kit';
 import type { Materials } from '../campus/base/materials';
 import { hallChallengePost } from '../campus/playground/challenge';
-import { type Batches, type HallCtx, Plates, addBatches, boundary, placeExhibits } from '../hall';
+import { type Batches, type HallCtx, Plates, addBatches, placeExhibits } from '../hall';
 import { buildCourt } from './court';
 import { buildLabInside, buildLabShell } from './lab';
-import { ANCHORS, AREA, CHALLENGE, CHEMIST, ENTRANCE, GAP, LAB, NAME } from './layout';
+import { ANCHORS, AREA, CHALLENGE, CHEMIST, ENTRANCE, LAB, NAME } from './layout';
 import { hangInside, hangOutside } from './walls';
 import { buildYard } from './yard';
 
@@ -93,7 +93,7 @@ export function buildChemHall(h: HallCtx): Zone {
   object.add(shell, interior);
   shell.add(nearby);
   interior.add(court, indoor, yard);
-  const colliders: THREE.BufferGeometry[] = [...boundary(A, [GAP])];
+  const colliders: THREE.BufferGeometry[] = [];
 
   // lamps that glow
   const lit = new THREE.MeshBasicMaterial({ color: 0xfff8ea, toneMapped: false });

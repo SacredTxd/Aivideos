@@ -5,6 +5,7 @@ import { handAt, headAt, type BodyPose, type V3 } from '../../pose/body';
 import { BODY, FONT } from '../campus/base/signs';
 import type { Plates } from '../hall';
 import { BOARD, HALL } from './layout';
+import { fitText } from '../../core/lettering';
 
 /** the typeface for Chinese (a subset with only the characters the game shows: see tools/zh-font.py) */
 export const ZH = '"Noto Serif SC", "Songti SC", SimSun, serif';
@@ -155,7 +156,7 @@ export function buildSigns(plates: Plates): void {
         c.fillStyle = '#241a14';
         c.textAlign = 'center';
         c.font = `700 ${h * 0.04}px ${BODY}`;
-        c.fillText(m.name, x + cw / 2, y + ch * 0.92);
+        fitText(c, m.name, x + cw / 2, y + ch * 0.92, cw * 0.94);
       });
     },
     { ry: BOARD.yaw, px: 400 },

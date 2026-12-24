@@ -12,6 +12,7 @@ import { lightAt, percent, rateFor, type Reading } from '../../../stations/sims/
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 import { DECK, SEA } from '../../ocean/layout';
+import { fitText } from '../../../core/lettering';
 
 /** What the screen shows. */
 export interface SeagrassView {
@@ -96,7 +97,7 @@ export function build(kit: ExhibitKit): Exhibit<SeagrassRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `${weight} ${(h / lines.length) * 0.74}px ${FONT}`;
-    lines.forEach((t, i) => c.fillText(t, w / 2, ((i + 0.55) / lines.length) * h));
+    lines.forEach((t, i) => fitText(c, t, w / 2, ((i + 0.55) / lines.length) * h, w * 0.96));
   };
   kit.plates.add(0.6, 0.2, [AXLE.x, 1.22, -0.287], words(['Clockwise lowers', 'the cage'], '#ffffff', 700));
   kit.plates.add(0.24, 0.1, [BUTTON.x, BUTTON.y - 0.2, BUTTON.z + 0.132], words(['COUNT']));

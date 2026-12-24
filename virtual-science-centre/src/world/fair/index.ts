@@ -16,11 +16,11 @@
 import * as THREE from 'three';
 import type { Host, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
-import { addBatches, boundary, makeBatches, placeExhibits, type Batches, type HallCtx } from '../hall';
+import { addBatches, makeBatches, placeExhibits, type Batches, type HallCtx } from '../hall';
 import { buildCoaster } from './coaster';
 import { buildEdge, buildGround, RideBoards } from './ground';
 import { hallChallengePost } from '../campus/playground/challenge';
-import { ANCHORS, AREA, CHALLENGE, ENTRANCE, GAP, KEEPER, NAME } from './layout';
+import { ANCHORS, AREA, CHALLENGE, ENTRANCE, KEEPER, NAME } from './layout';
 import { buildTower } from './tower';
 
 export function buildFairHall(h: HallCtx): Zone {
@@ -31,18 +31,18 @@ export function buildFairHall(h: HallCtx): Zone {
   const interior = new THREE.Group();
   interior.name = 'fair-interior';
   object.add(shell, interior);
-  const colliders: THREE.BufferGeometry[] = [...boundary(AREA, [GAP])];
+  const colliders: THREE.BufferGeometry[] = [];
 
   const made = { out: makeBatches(h.mats, 'fair-shell'), inn: makeBatches(h.mats, 'fair') };
   const out: Batches = { ...made.out, stone: made.out.paint, timber: made.out.paint, steel: made.out.paint };
   const inn: Batches = { ...made.inn, stone: made.inn.paint, timber: made.inn.paint, steel: made.inn.paint };
-  const coaster = buildCoaster(h, out, inn, colliders, AREA);
+  const coaster = buildCoaster(h, out, inn, colliders);
   const tower = buildTower(h, out, inn, colliders);
   buildGround(inn, colliders);
   hallChallengePost(inn.paint, colliders, CHALLENGE);
   // the hedge and the trees round the edge: one more mesh of the shell
   const green = new Batch('fair-green', h.mats.leafSolid, { uvScale: 1.3, cast: false });
-  buildEdge(green, out.paint);
+  buildEdge(green, out.paint, colliders);
   const edge = green.build();
   if (edge) shell.add(edge);
   const boards = new RideBoards();

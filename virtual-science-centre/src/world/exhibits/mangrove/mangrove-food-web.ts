@@ -11,6 +11,7 @@ import { BODY, FONT } from '../../campus/base/signs';
 import { Ghosts, freeMesh, partMaterial, partsMesh } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
 import { nameplate } from '../../mangrove/signs';
+import { fitText } from '../../../core/lettering';
 
 /** Where things are on the board, in the exhibit's own space (metres). The ropes hang in the plane z = `z`. */
 export const BOARD = {
@@ -194,7 +195,7 @@ function face(o: Organism, bar: boolean) {
     c.font = `800 ${Math.round(h * 0.17)}px ${FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(NAMES[o], w * (bar ? 0.41 : 0.5), h * 0.84, w * (bar ? 0.76 : 0.92));
+    fitText(c, NAMES[o], w * (bar ? 0.41 : 0.5), h * 0.84, w * (bar ? 0.76 : 0.92));
     if (!bar) return;
     const B = BOARD.bar;
     const x = w * (0.5 + (B.dx - B.w / 2 - 0.006) / BOARD.pw);
@@ -279,7 +280,7 @@ export function build(kit: ExhibitKit): Exhibit<WebRig> {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `700 ${Math.round(h * 0.6)}px ${BODY}`;
-    c.fillText('Taken out of the web', w / 2, h / 2, w * 0.96);
+    fitText(c, 'Taken out of the web', w / 2, h / 2, w * 0.96);
   });
 
   /* ---- what moves ---- */

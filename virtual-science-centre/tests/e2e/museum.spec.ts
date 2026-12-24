@@ -1,10 +1,10 @@
-// The museum as one connected place: a walk from the forecourt into each hall and back, then north through both
-// openings to the concourse, the avenue, the fun fair and the mangrove, with no page load in between, the passport and the map opened inside a hall, and a station on the campus (the hand generator)
+// The museum as one connected place: a walk from the centre square into each hall and back, then north by both
+// paths to the concourse, the avenue, the fun fair and the mangrove, with no page load in between, the passport and the map opened inside a hall, and a station on the campus (the hand generator)
 // taken from its ring to its stamp.
 import { expect, test, type Page } from '@playwright/test';
 import { mode, open, phase, place, save, step, talkTo } from './helpers';
 
-/** the three openings in the campus hedge, in the order the walk takes them, with a spot a few steps inside each hall */
+/** the three halls next to the campus, in the order the walk takes them, with a spot a few steps inside each */
 const HALLS = [
   { id: 'plane', inside: { x: 47, z: 1 } },
   { id: 'rocket', inside: { x: 0, z: 42.5 } },
@@ -14,14 +14,14 @@ const HALLS = [
 const JUNCTION = { x: 0, z: 1 };
 
 /**
- * The way north, one leg after another: up the east path through its opening in the hedge to the concourse,
+ * The way north, one leg after another: up the east path to the concourse,
  * up the avenue into the fun fair and back, into a hall of the first row and back, west along the concourse
- * to the mangrove and back, then down the west path through the other opening to the promenade.
+ * to the mangrove and back, then down the west path to the promenade.
  * `hall` is where each leg must end: a part's id, or null for the campus, the concourse and the avenue.
  */
 const NORTH: { name: string; to: { x: number; z: number }; hall: string | null }[] = [
   { name: 'along the promenade to the east path', to: { x: 23.65, z: 1 }, hall: null },
-  { name: 'through the north-east opening', to: { x: 23.65, z: -24 }, hall: null },
+  { name: 'up the east path', to: { x: 23.65, z: -24 }, hall: null },
   { name: 'on to the concourse', to: { x: 23.65, z: -35.5 }, hall: null },
   { name: 'to the foot of the avenue', to: { x: 26, z: -35.5 }, hall: null },
   { name: 'up the avenue', to: { x: 26, z: -104 }, hall: null },
@@ -31,10 +31,10 @@ const NORTH: { name: string; to: { x: number; z: number }; hall: string | null }
   { name: 'into the Chemistry works', to: { x: 3, z: -46 }, hall: 'chem' },
   { name: 'back to the concourse', to: { x: 3, z: -35.5 }, hall: null },
   { name: 'west along the concourse', to: { x: -54, z: -35.5 }, hall: null },
-  { name: 'through the mangrove opening', to: { x: -64, z: -35.5 }, hall: 'mangrove' },
+  { name: 'on to the boardwalk', to: { x: -64, z: -35.5 }, hall: 'mangrove' },
   { name: 'back to the concourse', to: { x: -54, z: -35.5 }, hall: null },
   { name: 'to the head of the west path', to: { x: -23.65, z: -35.5 }, hall: null },
-  { name: 'through the north-west opening', to: { x: -23.65, z: -14 }, hall: null },
+  { name: 'down the west path', to: { x: -23.65, z: -14 }, hall: null },
   { name: 'down to the promenade', to: { x: -23.65, z: 1 }, hall: null },
 ];
 
@@ -80,7 +80,7 @@ test('one connected museum: a walk into every hall and back, with the passport a
     w.__kept = { canvas: document.getElementById('view'), game: w.__vsc.game, scene: w.__vsc.hall.scene };
   });
 
-  // from the forecourt, clear of the sign and the guide, down to the promenade
+  // from the centre square, clear of the sign and the guide, down to the promenade
   await place(page, 9, -4, 0);
   expect(await hallNow(page)).toBeNull();
   await walk(page, { x: 9, z: JUNCTION.z });
@@ -136,7 +136,7 @@ test('one connected museum: a walk into every hall and back, with the passport a
   await expect(page.locator('[data-test=map-where]')).toContainText('on the paths');
   await page.keyboard.press('Escape');
 
-  // the way north: both openings in the north hedge, the concourse, the avenue, the fun fair, a hall of the first row and the mangrove
+  // the way north: both paths, the concourse, the avenue, the fun fair, a hall of the first row and the mangrove
   await walk(page, JUNCTION);
   const seen = new Set<string>();
   for (const leg of NORTH) {

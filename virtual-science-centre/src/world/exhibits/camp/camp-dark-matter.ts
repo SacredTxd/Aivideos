@@ -11,6 +11,7 @@ import { ANCHORS } from '../../camp/layout';
 import { BODY } from '../../campus/base/signs';
 import { Ghosts, makeScreen } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
+import { fitText } from '../../../core/lettering';
 
 /** the middle of the galaxy, its rim in metres and its tilt towards the visitor */
 const HUB = new THREE.Vector3(-0.42, 1.36, 0);
@@ -63,7 +64,7 @@ export function build(kit: ExhibitKit): Exhibit<DarkMatterRig> {
     c.font = `700 ${h * 0.62}px ${BODY}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('Each has as much mass as all we can see', w / 2, h * 0.54, w * 0.96);
+    fitText(c, 'Each has as much mass as all we can see', w / 2, h * 0.54, w * 0.96);
   }, { px: 620 });
 
   /* ---------------------------------------------------------------- what moves */

@@ -6,6 +6,7 @@ import { boxCollider, merge, place, tint } from '../../core/geo';
 import { BODY, FONT, HALL_COLOURS } from '../campus/base/signs';
 import type { Batches } from '../hall';
 import { CRANE, DESK, HALL, LAB, TURBINE } from './layout';
+import { fitText, paintBlock } from '../../core/lettering';
 
 const FRAME = 0x3d4650;
 const YELLOW = 0xdba51e;
@@ -184,10 +185,10 @@ export function buildInside(b: Batches): { colliders: THREE.BufferGeometry[]; gl
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.font = `800 ${h * 0.4}px ${FONT}`;
-    g.fillText(text, w / 2, h * 0.36);
+    g.fillText(text, w / 2, h * 0.3);
     g.fillStyle = colour.light;
     g.font = `600 ${h * 0.22}px ${BODY}`;
-    g.fillText(sub, w / 2, h * 0.76);
+    paintBlock(g, sub, w / 2, h * 0.77, w * 0.94, h * 0.44, 1.12);
   };
   const face = T.z + T.depth / 2 + 0.012;
   b.plates.add(2.4, 0.36, [hpX + 1.6, top * 0.46, face], label('Steam turbine', 'Steam pushes on the blades and turns the shaft'), { px: 300 });
@@ -245,11 +246,15 @@ export function buildInside(b: Batches): { colliders: THREE.BufferGeometry[]; gl
     g.fillStyle = '#17212a';
     g.fillRect(0, 0, w, h);
     const names = ['Boiler', 'Turbine', 'Generator', 'Step-up\ntransformer', 'Power lines', 'Step-down\ntransformer', 'Town'];
-    const bw = w * 0.105;
+    const bw = w * 0.116;
     const y = h * 0.5;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.lineWidth = h * 0.022;
+    // one size of letters for all the boxes: the largest at which the longest name stays inside its box
+    g.font = `700 100px ${BODY}`;
+    const longest = Math.max(...names.flatMap((name) => name.split('\n')).map((line) => g.measureText(line).width)) / 100;
+    const size = Math.min(h * 0.075, (bw - h * 0.05) / longest);
     names.forEach((name, i) => {
       const x = w * (0.085 + i * 0.138);
       if (i + 1 < names.length) {
@@ -264,8 +269,8 @@ export function buildInside(b: Batches): { colliders: THREE.BufferGeometry[]; gl
       g.fillRect(x - bw / 2, y - h * 0.15, bw, h * 0.3);
       if (i !== 4) g.strokeRect(x - bw / 2, y - h * 0.15, bw, h * 0.3);
       g.fillStyle = '#ffffff';
-      g.font = `700 ${h * 0.075}px ${BODY}`;
-      name.split('\n').forEach((line, k, all) => g.fillText(line, x, y + (k - (all.length - 1) / 2) * h * 0.09));
+      g.font = `700 ${size}px ${BODY}`;
+      name.split('\n').forEach((line, k, all) => g.fillText(line, x, y + (k - (all.length - 1) / 2) * size * 1.2));
     });
     g.fillStyle = '#ffffff';
     g.font = `800 ${h * 0.11}px ${FONT}`;
@@ -311,10 +316,10 @@ export function buildInside(b: Batches): { colliders: THREE.BufferGeometry[]; gl
     g.textAlign = 'left';
     g.textBaseline = 'middle';
     g.font = `800 ${h * 0.2}px ${FONT}`;
-    g.fillText('Radiation', h * 1.0, h * 0.34);
-    g.fillText('laboratory', h * 1.0, h * 0.58);
+    fitText(g, 'Radiation', h * 0.94, h * 0.34, w - h * 1.04);
+    fitText(g, 'laboratory', h * 0.94, h * 0.58, w - h * 1.04);
     g.font = `600 ${h * 0.12}px ${BODY}`;
-    g.fillText('Shielded corner', h * 1.0, h * 0.82);
+    fitText(g, 'Shielded corner', h * 0.94, h * 0.82, w - h * 1.04);
   });
 
   return { colliders, glow };

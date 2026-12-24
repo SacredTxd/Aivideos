@@ -14,6 +14,7 @@ import { Ghosts, makeScreen, partMaterial } from '../../campus/garden/handling';
 import type { ExhibitKit } from '../../hall';
 import { Loose, type Piece } from '../../mangrove/loose';
 import { namesAlong } from '../../mangrove/signs';
+import { fitText } from '../../../core/lettering';
 
 /** the bench top, the raised board the set stands on, and the line everything stands on */
 const T = 0.8;
@@ -185,11 +186,11 @@ export function build(kit: ExhibitKit): Exhibit<StillRig> {
       c.textAlign = 'left';
       c.fillStyle = '#ffd66b';
       c.font = `800 ${Math.round(h * 0.2)}px ${FONT}`;
-      c.fillText('SIMPLE DISTILLATION', w * 0.02, h * 0.14, w * 0.96);
+      fitText(c, 'SIMPLE DISTILLATION', w * 0.02, h * 0.14, w * 0.96);
       c.fillStyle = '#f4efdf';
-      c.font = `600 ${Math.round(h * 0.15)}px ${BODY}`;
+      c.font = `600 ${Math.round(h * 0.125)}px ${BODY}`;
       const rows = ['1 Boil: the water turns to vapour, the salt stays behind', '2 Cool: the vapour condenses in the condenser', '3 Collect: the pure water is the distillate'];
-      rows.forEach((row, i) => c.fillText(row, w * 0.02, h * (0.42 + i * 0.22), w * 0.96));
+      rows.forEach((row, i) => fitText(c, row, w * 0.02, h * (0.42 + i * 0.22), w * 0.96));
     },
     { px: 640 },
   );
@@ -311,10 +312,10 @@ export function build(kit: ExhibitKit): Exhibit<StillRig> {
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.font = `800 38px ${FONT}`;
-      c.fillText(title, x + 160, 42, 308);
+      fitText(c, title, x + 160, 42, 308);
       c.fillStyle = '#8aa3ad';
       c.font = `600 27px ${BODY}`;
-      c.fillText(sub, x + 160, h - 36, 308);
+      fitText(c, sub, x + 160, h - 36, 308);
       return x;
     };
     // the thermometer
@@ -322,24 +323,24 @@ export function build(kit: ExhibitKit): Exhibit<StillRig> {
     c.fillStyle = '#0c1418';
     c.fillRect(x + 20, 120, 280, 130);
     c.fillStyle = '#ffffff';
-    c.font = `800 78px ${FONT}`;
-    c.fillText(view.reading, x + 160, 188, 264);
+    c.font = `800 66px ${FONT}`;
+    fitText(c, view.reading, x + 160, 188, 264);
     c.fillStyle = '#ffd66b';
     c.font = `700 32px ${BODY}`;
-    c.fillText(view.where, x + 160, 300, 308);
+    fitText(c, view.where, x + 160, 300, 308);
     c.fillStyle = '#f4efdf';
-    c.fillText(`it reads ${view.what}`, x + 160, 346, 308);
+    fitText(c, `it reads ${view.what}`, x + 160, 346, 308);
     // the salt probe
     x = panel(1, 'SALT PROBE', 'seawater at the start: 35 g/dm³');
     const row = (y: number, name: string, value: number | null) => {
       c.fillStyle = '#8aa3ad';
       c.font = `700 30px ${BODY}`;
-      c.fillText(name, x + 160, y, 308);
+      fitText(c, name, x + 160, y, 308);
       c.fillStyle = '#0c1418';
       c.fillRect(x + 40, y + 24, 240, 82);
       c.fillStyle = value === null ? '#4d646e' : '#ffffff';
       c.font = `800 54px ${FONT}`;
-      c.fillText(value === null ? '– –' : `${value} g/dm³`, x + 160, y + 68, 226);
+      fitText(c, value === null ? '– –' : `${value} g/dm³`, x + 160, y + 68, 226);
     };
     row(100, 'in the distillate', view.distillate);
     row(262, 'in the flask', view.flask);
@@ -348,12 +349,12 @@ export function build(kit: ExhibitKit): Exhibit<StillRig> {
     const line = (y: number, name: string, value: number, tint: string) => {
       c.textAlign = 'left';
       c.fillStyle = '#f4efdf';
-      c.font = `700 28px ${BODY}`;
-      c.fillText(name, x + 20, y, 158);
+      c.font = `700 24px ${BODY}`;
+      fitText(c, name, x + 20, y, 170);
       c.textAlign = 'right';
       c.fillStyle = tint;
-      c.font = `800 38px ${FONT}`;
-      c.fillText(`${value} cm³`, x + 304, y, 118);
+      c.font = `800 30px ${FONT}`;
+      fitText(c, `${value} cm³`, x + 304, y, 118);
       c.textAlign = 'center';
     };
     line(130, 'In the flask', view.left, '#ffffff');

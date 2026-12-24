@@ -1,4 +1,4 @@
-// The wall of sizes along the plaza's north side, in front of the hangar's plain south wall: fifteen things from an
+// The wall of sizes along the court behind the main building, in front of the hangar's plain south wall: fifteen things from an
 // atom to the Sun, each painted where its size falls on a scale on which every metre is a factor of ten.
 import * as THREE from 'three';
 import { boxCollider } from '../../core/geo';

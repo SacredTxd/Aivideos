@@ -23,7 +23,7 @@ npm run build:single # one offline file in dist-single/index.html
 | --- | --- | --- |
 | Arrival plaza | | the tram stop where a visit begins, a sundial that keeps the game's time, and a mural of sizes from the atom to the Sun |
 | Main building | 1 | an atrium with a great pendulum, the student's own badges and stamps on the wall, a mirror to change their look, a model of the site and six portraits |
-| Campus | 6 | forecourt with the hand generator, herb garden with a kitchen bed and a pond, playground with the seesaw, swing and hot bench |
+| Campus | 6 | centre square with the hand generator, herb garden with a kitchen bed and a pond, playground with the seesaw, swing and hot bench |
 | Aviation hangar | 9 | a jet to board; stations along the cabin and on the hangar floor |
 | Launch pad | 7 | a rocket, a gantry with a lift, the crew capsule and a viewing deck |
 | Deep sea dock | 12 | a pier, a dive to the reef, a submarine that goes down to the vent field, and a small one of the student's own that can go too deep |
@@ -66,7 +66,7 @@ A minute passes at the centre for every second the student walks about; the cloc
 
 In Morning class the student follows eight Baduanjin movements in front of the device's camera, and the closer the movements, the more points: up to 100 for each. Their character stands in the front row and moves as they do. Without a camera, or by choice, they keep a dot on a moving ring by hand, for up to 50 points a movement.
 
-The camera starts only after the student presses "Use my camera" and the browser asks them, and it goes off when the class ends or is left. The picture is worked on in the page itself, by a tracker served with the game (`public/pose/`, put there by `npm run pose`, which every build runs first). No picture or body position is recorded, kept or sent; only the score is saved. The camera needs a page served over `https` or from this computer, so the offline file opened from a folder has the way by hand only. The tongue check in the Chinese medicine hall uses the camera in the same way: only when asked, on the device alone, and with nothing kept or sent. It compares colours with a sheet of white paper in the picture and needs no outside service or key; without a camera it is a matching game with drawings.
+The camera starts only after the student presses "Use my camera" and the browser asks them, and it goes off when the class ends or is left. The picture is worked on in the page itself, by a tracker served with the game (`public/pose/`, put there by `npm run pose`, which every build runs first). No picture or body position is recorded, kept or sent; only the score is saved. The camera needs a page served over `https` or from this computer, so the offline file opened from a folder has the way by hand only. The tongue check in the Chinese medicine hall uses the camera in the same way: only when asked, on the device alone, and with nothing stored or sent. A result stays on the page while the student looks at its other tabs, and it is wiped when the page closes. It compares colours with a sheet of white paper in the picture and needs no outside service or key; without a camera it is a matching game with drawings.
 
 `src/pose` holds it: `routine.ts` (the eight movements), `camera.ts` and `worker.ts` (the camera and the tracker), `measure.ts` (from points on the picture to a body's pose), `judge.ts` (the marking) and `comeBack.ts`. `src/minigames/morningClass.ts` is the game.
 
@@ -106,6 +106,7 @@ Start `npm run dev` first; each script's opening comment gives its options.
 
 - `node dev/station-shot.mjs`: works a station by its buttons and photographs each step.
 - `node dev/diagram-audit.mjs`: finds diagram labels that run off the picture or into each other.
+- `node dev/board-text-check.mjs`: lists the words on boards, signs and screens in the museum that are cut off, pressed together or run into each other, with a picture of each board.
 - `node dev/frame-cost.mjs`: draw calls and triangles around the museum, by part. `node dev/measure.mjs`: the same from fixed viewpoints at each quality preset.
 - `node dev/tour.mjs`: visits every station and mini-game, photographs each and lists what does not open, overlaps or goes over the drawing limits.
 - `node dev/world-shots.mjs`: screenshots from places round the museum. `node tools/shot.mjs <url> <out.png>`: one screenshot.

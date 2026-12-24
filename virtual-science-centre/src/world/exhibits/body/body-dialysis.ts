@@ -13,6 +13,7 @@ import { BLOOD, BOTTLES, FLUIDS, KINDS, LINES, SOLUTES, net, passes, percentRemo
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 import { Movers, grip, makeScreen } from './body-enzymes';
+import { fitText } from '../../../core/lettering';
 
 export const BENCH_TOP = 0.99;
 const TOP = BENCH_TOP;
@@ -208,7 +209,7 @@ export function build(kit: ExhibitKit): Exhibit<DialysisRig> {
     g.textAlign = 'left';
     g.fillStyle = INK;
     g.font = `800 19px ${FONT}`;
-    g.fillText('THE WALL OF THE TUBING, MAGNIFIED', 16, 19, 400);
+    fitText(g, 'THE WALL OF THE TUBING, MAGNIFIED', 16, 19, 400);
     g.textAlign = 'right';
     g.font = `700 14px ${BODY}`;
     g.fillText('tap a lane', 532, 20);
@@ -244,7 +245,7 @@ export function build(kit: ExhibitKit): Exhibit<DialysisRig> {
       g.fillStyle = INK;
       g.textAlign = 'center';
       g.font = `800 16px ${FONT}`;
-      g.fillText(KIND_NAMES[kind], cx, LANE.top + 13, LANE.w - 8);
+      fitText(g, KIND_NAMES[kind], cx, LANE.top + 13, LANE.w - 8);
       if (small) {
         dots(kind, Math.round(BLOOD[kind] / DOT[kind]), i, LANE.blood, t, 0);
         if (view.bottle) dots(kind, Math.round(FLUIDS[view.bottle][kind] / DOT[kind]), i, LANE.fluid + 26, t + 5, 0);
@@ -264,7 +265,7 @@ export function build(kit: ExhibitKit): Exhibit<DialysisRig> {
       if (move) {
         g.fillStyle = INK;
         g.font = `800 13.5px ${BODY}`;
-        g.fillText(move === 'out' ? '↓ out of the blood' : move === 'in' ? '↑ into the blood' : move === 'none' ? 'no net movement' : 'cannot pass', cx, LANE.end - 10, LANE.w - 8);
+        fitText(g, move === 'out' ? '↓ out of the blood' : move === 'in' ? '↑ into the blood' : move === 'none' ? 'no net movement' : 'cannot pass', cx, LANE.end - 10, LANE.w - 8);
       }
       const seen = view.looked[kind];
       g.fillStyle = !seen ? '#8a8f99' : passes(kind) ? '#2f7d4f' : '#b5382d';
@@ -273,7 +274,7 @@ export function build(kit: ExhibitKit): Exhibit<DialysisRig> {
       g.fill();
       g.fillStyle = '#ffffff';
       g.font = `800 14px ${FONT}`;
-      g.fillText(!seen ? 'tap to look' : passes(kind) ? 'passes through' : 'too large', cx, LANE.end + 20, LANE.w - 18);
+      fitText(g, !seen ? 'tap to look' : passes(kind) ? 'passes through' : 'too large', cx, LANE.end + 20, LANE.w - 18);
       if (view.selected === kind) {
         g.lineWidth = 3;
         g.strokeStyle = '#0b6f8c';
@@ -289,7 +290,7 @@ export function build(kit: ExhibitKit): Exhibit<DialysisRig> {
     g.textAlign = 'left';
     g.fillStyle = INK;
     g.font = `800 19px ${FONT}`;
-    g.fillText('WHAT THE BLOOD HOLDS (units)', L, 19, 300);
+    fitText(g, 'WHAT THE BLOOD HOLDS (units)', L, 19, 300);
     g.font = `700 14px ${BODY}`;
     g.textAlign = 'center';
     g.fillText('from the arm', 722, 44);
@@ -317,7 +318,7 @@ export function build(kit: ExhibitKit): Exhibit<DialysisRig> {
         remark = gone === 0 ? (s === 'urea' ? 'none removed' : 'none lost') : `${gone} % ${s === 'urea' ? 'removed' : 'lost'}`;
       }
       g.fillStyle = view.back && s === 'glucose' && view.back.glucose < BLOOD.glucose ? '#b5382d' : INK;
-      g.fillText(remark, R - 8, y + 1, 118);
+      fitText(g, remark, R - 8, y + 1, 118);
     });
     // the pass of the blood through the tubing
     g.fillStyle = '#d9d3c7';
@@ -327,7 +328,7 @@ export function build(kit: ExhibitKit): Exhibit<DialysisRig> {
     g.textAlign = 'left';
     g.font = `800 17px ${FONT}`;
     g.fillStyle = view.tone === 'good' ? '#2f7d4f' : view.tone === 'bad' ? '#b5382d' : INK;
-    g.fillText(view.verdict, L, 166, R - L);
+    fitText(g, view.verdict, L, 166, R - L);
     // the three bottles
     BOTTLES.forEach((b, k) => {
       const y = 192 + k * 23;
@@ -343,15 +344,15 @@ export function build(kit: ExhibitKit): Exhibit<DialysisRig> {
       g.fillStyle = INK;
       g.textAlign = 'left';
       g.font = `${on ? 800 : 600} 15px ${BODY}`;
-      g.fillText(`${FLUID_SAYS[b]}${on ? '  ◀ in the holder' : ''}`, L + 36, y + 1, R - L - 38);
+      fitText(g, `${FLUID_SAYS[b]}${on ? '  ◀ in the holder' : ''}`, L + 36, y + 1, R - L - 38);
     });
     g.font = `800 15px ${FONT}`;
     g.fillStyle = '#0b6f8c';
-    g.fillText(view.flow === 'same' ? 'FLUID FLOWS THE SAME WAY AS THE BLOOD  → →' : 'FLUID FLOWS THE OPPOSITE WAY TO THE BLOOD  ← →', L, 264, R - L);
+    fitText(g, view.flow === 'same' ? 'FLUID FLOWS THE SAME WAY AS THE BLOOD  → →' : 'FLUID FLOWS THE OPPOSITE WAY TO THE BLOOD  ← →', L, 264, R - L);
     g.font = `600 13.5px ${BODY}`;
     g.fillStyle = '#4a5261';
-    g.fillText(`Fluid kept at ${DIALYSIS.temperature} °C: the blood is not cooled. Always fresh: urea does not build up in it.`, L, 286, R - L);
-    g.fillText('A model: its units and percentages are model values.', L, 304, R - L);
+    fitText(g, `Fluid kept at ${DIALYSIS.temperature} °C: the blood is not cooled. Always fresh: urea does not build up in it.`, L, 286, R - L);
+    fitText(g, 'A model: its units and percentages are model values.', L, 304, R - L);
     // a letter over each bottle on the rack (set a little wide, as the bottles stand in front of the board)
     g.textAlign = 'center';
     g.font = `800 24px ${FONT}`;

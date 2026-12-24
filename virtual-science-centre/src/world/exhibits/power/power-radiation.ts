@@ -12,6 +12,7 @@ import { ABSORBERS, HELD, RAD, SHEETS, SOURCES, shortRate, type Absorber, type H
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 import { OwnPlates } from './kit/own-plates';
+import { fitText } from '../../../core/lettering';
 
 type XY = [number, number];
 
@@ -177,7 +178,7 @@ export function build(kit: ExhibitKit): Exhibit<RadRig> {
     c.textBaseline = 'middle';
     c.textAlign = 'left';
     c.font = `800 ${0.075 * m}px ${FONT}`;
-    c.fillText('Counts in one minute', X(BARS.cx - CHART.w / 2 + 0.05), Y(2.45), 0.74 * m);
+    fitText(c, 'Counts in one minute', X(BARS.cx - CHART.w / 2 + 0.05), Y(2.45), 0.7 * m);
     // what was in the way, by colour
     ABSORBERS.forEach((a, i) => {
       const x = BARS.x1 - (4 - i) * 0.265;
@@ -186,7 +187,7 @@ export function build(kit: ExhibitKit): Exhibit<RadRig> {
       c.fillStyle = a === 'paper' || a === 'aluminium' ? INK : '#ffffff';
       c.textAlign = 'center';
       c.font = `700 ${0.048 * m}px ${BODY}`;
-      c.fillText(BAR_NAME[a], X(x + 0.125), Y(2.45), 0.23 * m);
+      fitText(c, BAR_NAME[a], X(x + 0.125), Y(2.45), 0.23 * m);
     });
     // the scale
     c.strokeStyle = '#c9cdd6';
@@ -213,13 +214,13 @@ export function build(kit: ExhibitKit): Exhibit<RadRig> {
     c.textAlign = 'center';
     c.font = `800 ${0.06 * m}px ${FONT}`;
     c.fillStyle = INK;
-    c.fillText('none', X(barX(0)), Y(1.535), 0.2 * m);
+    fitText(c, 'none', X(barX(0)), Y(1.535), 0.2 * m);
     c.font = `600 ${0.038 * m}px ${BODY}`;
-    c.fillText('(background)', X(barX(0) + 0.02), Y(1.47), 0.3 * m);
+    fitText(c, '(background)', X(barX(0) + 0.02), Y(1.47), 0.3 * m);
     SOURCES.forEach((s, g) => {
       c.fillStyle = CAPSULE_CSS[s];
       c.font = `800 ${0.06 * m}px ${FONT}`;
-      c.fillText(`${s} source`, X((barX(1 + g * 4) + barX(4 + g * 4)) / 2), Y(1.52), 0.44 * m);
+      fitText(c, `${s} source`, X((barX(1 + g * 4) + barX(4 + g * 4)) / 2), Y(1.52), 0.44 * m);
     });
   }, { px: CHART_PX });
   // the decay graph
@@ -233,7 +234,7 @@ export function build(kit: ExhibitKit): Exhibit<RadRig> {
     c.textBaseline = 'middle';
     c.textAlign = 'left';
     c.font = `800 ${0.07 * m}px ${FONT}`;
-    c.fillText('Short-lived sample: corrected count rate / counts per minute', X(GRAPH.cx - CHART.w / 2 + 0.05), Y(2.455), 1.8 * m);
+    fitText(c, 'Short-lived sample: corrected count rate / counts per minute', X(GRAPH.cx - CHART.w / 2 + 0.05), Y(2.455), 1.8 * m);
     c.strokeStyle = '#c9cdd6';
     c.lineWidth = Math.max(1, 0.004 * m);
     c.font = `600 ${0.05 * m}px ${BODY}`;
@@ -275,7 +276,7 @@ export function build(kit: ExhibitKit): Exhibit<RadRig> {
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.font = `700 ${h * 0.68}px ${BODY}`;
-      c.fillText(text, w / 2, h * 0.55, w * 0.96);
+      fitText(c, text, w / 2, h * 0.55, w * 0.96);
     }, { px: 360 });
   name('Counter', COUNTER.x, 0.36);
   name('paper', RACK.paper, 0.2, '#ffe9a8');
@@ -299,7 +300,7 @@ export function build(kit: ExhibitKit): Exhibit<RadRig> {
       c.fillRect(x - h * 1.25, h * 0.08, h * 2.5, h * 0.84);
       c.fillStyle = CAPSULE_CSS[s];
       c.font = `800 ${h * 0.6}px ${FONT}`;
-      c.fillText(s, x, h * 0.54, h * 2.3);
+      fitText(c, s, x, h * 0.54, h * 2.3);
     });
   }, { px: 360 });
   // the warning sign inside the lid: the radiation trefoil

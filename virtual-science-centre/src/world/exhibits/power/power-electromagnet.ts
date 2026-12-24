@@ -11,6 +11,7 @@ import { MAGNET } from '../../../stations/sims/power/power-electromagnet.model';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
 import { OwnPlates } from './kit/own-plates';
+import { fitText } from '../../../core/lettering';
 
 type XYZ = [number, number, number];
 
@@ -226,7 +227,7 @@ export function build(kit: ExhibitKit): Exhibit<CraneRig> {
     rows.forEach((row, i) => {
       const size = rows.length === 1 ? h * 0.62 : (h / rows.length) * (i === bold ? 0.74 : 0.64);
       c.font = i === bold ? `800 ${size}px ${FONT}` : `600 ${size}px ${BODY}`;
-      c.fillText(row, w / 2, (h * (i + 0.54)) / rows.length, w * 0.94);
+      fitText(c, row, w / 2, (h * (i + 0.54)) / rows.length, w * 0.94);
     });
   };
   plates.add(1.7, 0.26, [0, BEAM + 0.22, 0.027], lines(['Electromagnet crane', `Lift ${MAGNET.target} clips, then let them go`], '#17384a', '#ffffff'), { px: 300 });

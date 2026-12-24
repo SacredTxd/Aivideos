@@ -10,6 +10,7 @@ import { AIR } from '../../../stations/data/ocean/ocean-divers-air';
 import { depthText, kPaText, litres, totalKPa } from '../../../stations/sims/ocean/ocean-divers-air.model';
 import { BODY, FONT } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { paintBlock } from '../../../core/lettering';
 
 /** What the screen shows. */
 export interface AirView {
@@ -374,7 +375,7 @@ export function build(kit: ExhibitKit): Exhibit<DiversAirRig> {
       g.fillStyle = '#ffffff';
       g.textAlign = 'center';
       g.font = `800 ${text.length > 24 ? 32 : 40}px ${FONT}`;
-      g.fillText(text, tx + bw / 2, 488);
+      paintBlock(g, text, tx + bw / 2, 488, bw - 28, 84);
     };
     if (v.warning && !v.exhaling) banner('#b3261e', 'LUNGS FULL: BREATHE OUT');
     else if (v.exhaling) banner('#1f6f9c', 'Breathing out');

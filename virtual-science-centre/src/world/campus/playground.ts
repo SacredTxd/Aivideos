@@ -1,4 +1,4 @@
-// Playground, east of the main path: rubber safety surfacing, a low fence, the seesaw the moments station
+// Playground, east of the main path: rubber safety surfacing with a low edge that can be stepped over, the seesaw the moments station
 // uses, a slide, a spring rider and a sandpit. The swing and the two benches in the sun are exhibits: they are
 // built by src/world/exhibits/campus, and this part only lays the surfacing under them.
 // Everything stays inside LAYOUT.playground. The sun, the sky and the grass outside belong to the base part.
@@ -8,7 +8,7 @@ import { rng } from '../../core/math';
 import { fbm, fieldTex, normalTex } from '../../core/textures';
 import type { Ctx, Quality, SeesawRig, WorldPart } from '../../core/types';
 import { swayMaterial } from '../wind';
-import { fenceRun, gateway, newParts, signFaces } from './garden/furniture';
+import { edging, gateway, newParts, signFaces } from './garden/furniture';
 import { groundDisc, groundRect, kitFor, moved, solid, weather } from './garden/kit';
 import { LeafBatch, hedgeLeaves, leafMaterial } from './garden/plants';
 import { CAMPUS_ANCHORS, LAYOUT } from './layout';
@@ -72,22 +72,22 @@ export function buildPlayground(ctx: Ctx): WorldPart & { seesaw: SeesawRig } {
   const C = LAYOUT.challenge;
   challengePost(parts, C.x, C.z, -1.2);
 
-  /* ---------- fence, open to the link path on the west side ---------- */
+  /* ---------- edging, open to the link path on the west side: no fence, so the playground can be walked into from any side ---------- */
   const fx0 = P.minX + 0.25;
   const fx1 = P.maxX - 0.25;
   const fz0 = P.minZ + 0.25;
   const fz1 = P.maxZ - 0.25;
   const gateA = LAYOUT.linkZ - 1.8;
   const gateB = LAYOUT.linkZ + 1.8;
-  fenceRun(parts, fx0, fz0, fx1, fz0, 'rail', -1, r);
-  fenceRun(parts, fx0, fz1, fx1, fz1, 'rail', 1, r);
-  fenceRun(parts, fx1, fz0, fx1, fz1, 'rail', 1, r);
-  fenceRun(parts, fx0, fz0, fx0, gateA - 0.12, 'rail', -1, r);
-  fenceRun(parts, fx0, gateB + 0.12, fx0, fz1, 'rail', -1, r);
+  edging(parts, fx0, fz0, fx1, fz0, r);
+  edging(parts, fx0, fz1, fx1, fz1, r);
+  edging(parts, fx1, fz0, fx1, fz1, r);
+  edging(parts, fx0, fz0, fx0, gateA - 0.12, r);
+  edging(parts, fx0, gateB + 0.12, fx0, fz1, r);
   object.add(signFaces('Playground', gateway(parts, fx0, gateA, gateB, -1, -1, r), '#31495c', '#f2ead2'));
 
-  /* ---------- a clipped hedge inside the north fence: a calm backdrop for the seesaw station ---------- */
-  const hedge = { minX: 6.0, maxX: 23.4, minZ: fz0 + 0.22, maxZ: fz0 + 0.92, h: 1.55 };
+  /* ---------- a short clipped hedge behind the seesaw: a calm backdrop for its station ---------- */
+  const hedge = { minX: S.x - 4.4, maxX: S.x + 4.4, minZ: fz0 + 0.22, maxZ: fz0 + 0.92, h: 1.55 };
   parts.solid.push(solid(place(new THREE.BoxGeometry(hedge.maxX - hedge.minX - 0.12, hedge.h - 0.06, hedge.maxZ - hedge.minZ - 0.12), (hedge.minX + hedge.maxX) / 2, (hedge.h - 0.06) / 2, (hedge.minZ + hedge.maxZ) / 2), 0x2b5531, 1));
   parts.colliders.push(boxCollider((hedge.minX + hedge.maxX) / 2, hedge.h / 2, (hedge.minZ + hedge.maxZ) / 2, hedge.maxX - hedge.minX, hedge.h, hedge.maxZ - hedge.minZ));
   const batch = new LeafBatch();

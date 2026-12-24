@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hiddenBehind, insideSolid, outOfSight, seenThroughDoors, through, type Solid } from '../../src/world/sight';
+import { hiddenBehind, insideSolid, outOfSight, seenThroughDoors, shutOff, through, type Solid } from '../../src/world/sight';
 
 // a hall like the Body hall: 34 m by 47 m, 10 m to the eaves, one doorway 6 m wide in the south wall
 const hall: Solid = { minX: -54, maxX: -20, minZ: -92, maxZ: -45, height: 10, doors: [{ ax: -40, az: -45, bx: -34, bz: -45 }] };
@@ -83,5 +83,27 @@ describe('out of sight', () => {
   });
   it('is false where no building is in the way', () => {
     expect(outOfSight([hall], [], { x: 0, y: 3, z: 0 }, south)).toBe(false);
+  });
+});
+
+describe('the name that floats over a place', () => {
+  const at = (x: number, z: number, y = 3.4) => ({ x, y, z });
+  it('is not drawn across a building that the place lies behind, on the ground or half way up', () => {
+    expect(shutOff([hall], at(-60, -70, 2), at(-10, -70))).toBe(true);
+    expect(shutOff([hall], at(-37, -30, 2), at(-37, -100))).toBe(true);
+  });
+  it('is drawn beside the building, in front of it and over its roof', () => {
+    expect(shutOff([hall], at(-60, -30, 2), at(-10, -36))).toBe(false);
+    expect(shutOff([hall], at(-37, -20, 2), at(-37, -40))).toBe(false);
+    expect(shutOff([hall], at(-60, -70, 14), at(-10, -70, 16))).toBe(false);
+  });
+  it('is drawn if it hangs on the building itself, whose own walls then decide', () => {
+    expect(shutOff([hall], at(-37, -20, 2), at(-37, -45.2))).toBe(false);
+    expect(shutOff([hall], at(-37, -20, 2), at(-37, -60))).toBe(false);
+  });
+  it('is seen from inside only through a doorway', () => {
+    expect(shutOff([hall], at(-37, -60, 2), at(-37, -30))).toBe(false);
+    expect(shutOff([hall], at(-37, -60, 2), at(0, -60))).toBe(true);
+    expect(shutOff([hall], at(-25, -60, 2), at(-25, -30))).toBe(true);
   });
 });

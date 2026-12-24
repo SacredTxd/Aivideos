@@ -31,6 +31,8 @@ export interface AvatarState {
    * build's scale), the seat's top about 0.40 m up, and the feet rest flat about 0.38 m ahead.
    */
   seated?: boolean;
+  /** seated across a beam or a saddle: the knees go out to either side of it, and the feet hang clear of the ground */
+  astride?: boolean;
   /** both arms in the air, as on a ride's drop */
   armsUp?: boolean;
   /**

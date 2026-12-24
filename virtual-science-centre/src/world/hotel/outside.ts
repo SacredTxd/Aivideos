@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place } from '../../core/geo';
 import { TAU, rng } from '../../core/math';
 import { Batch, instanced, makeNoise, type Kit } from '../campus/base/kit';
-import { frondGeometry, hedge, palm } from '../campus/base/plants';
+import { frondGeometry, palm } from '../campus/base/plants';
 import { FONT } from '../campus/base/signs';
 import { lampPost, type Batches, type HallCtx } from '../hall';
 import { NIGHT, glowAtNight } from '../night';
@@ -87,7 +87,7 @@ export function buildOutside(h: HallCtx, out: Batches, colliders: THREE.BufferGe
 /* ------------------------------------------------------------------ walls */
 
 /** the middles of the arches and of the windows over them, in each wing */
-const BAYS = [33.7, 37, 40.3, 53.7, 57, 60.3];
+const BAYS = [49.7, 53, 56.3, 69.7, 73, 76.3];
 
 function building(b: Batches, colliders: THREE.BufferGeometry[], windows: PaintedWindows): void {
   const { paint, stone, steel } = b;
@@ -133,8 +133,8 @@ function building(b: Batches, colliders: THREE.BufferGeometry[], windows: Painte
   };
   wing(Z0, T.from, BAYS.slice(0, 3));
   wing(T.to, Z1, BAYS.slice(3));
-  arcade(paint, colliders, FRONT.arcade - 0.25, 0.6, T.from, T.to, F1 - 0.35, [{ from: 42.7, to: 44.5, spring: 2.5 }, { from: 45.05, to: 48.95, spring: 1.95 }, { from: 49.5, to: 51.3, spring: 2.5 }], WHITE);
-  for (const z of [44.78, 49.22]) {
+  arcade(paint, colliders, FRONT.arcade - 0.25, 0.6, T.from, T.to, F1 - 0.35, [{ from: 58.7, to: 60.5, spring: 2.5 }, { from: 61.05, to: 64.95, spring: 1.95 }, { from: 65.5, to: 67.3, spring: 2.5 }], WHITE);
+  for (const z of [60.78, 65.22]) {
     paint.box(0.7, 0.16, 0.5, FRONT.arcade + 0.05, 2.0, z, CREAM);
     // the two big lanterns beside the door's arch
     b.steel.box(0.3, 0.05, 0.06, FRONT.arcade - 0.38, 3.35, z, DARK);
@@ -162,7 +162,7 @@ function building(b: Batches, colliders: THREE.BufferGeometry[], windows: Painte
     paint.box(0.2, 0.12, 1.6, X0 - 0.08, F2 + 0.78, z, WHITE);
   }
   // flat pilasters between the bays, and mouldings that run right round
-  for (const z of [Z0 + 0.3, 35.35, 38.65, 55.35, 58.65, Z1 - 0.3]) paint.box(0.14, EAVES - F1, 0.42, X0 - 0.05, (EAVES + F1) / 2, z, WHITE);
+  for (const z of [Z0 + 0.3, 51.35, 54.65, 71.35, 74.65, Z1 - 0.3]) paint.box(0.14, EAVES - F1, 0.42, X0 - 0.05, (EAVES + F1) / 2, z, WHITE);
   const round = (y: number, tall: number, reach: number, colour: number) => {
     for (const x of [X0 - reach / 2, X1 + reach / 2]) paint.box(reach, tall, Z1 - Z0 + reach * 2, x, y, MZ, colour);
     for (const z of [Z0 - reach / 2, Z1 + reach / 2]) paint.box(X1 - X0, tall, reach, (X0 + X1) / 2, y, z, colour);
@@ -192,12 +192,12 @@ function tower(b: Batches, windows: PaintedWindows): void {
   const back = X0 + 3.4;
   const block = (z0: number, z1: number, y0: number, y1: number, inset: number, colour: number) => paint.box(back - face - inset, y1 - y0, z1 - z0, (back + face + inset) / 2, (y0 + y1) / 2, (z0 + z1) / 2, colour);
   block(T.from, T.to, F1, TOWER, 0, WHITE);
-  block(43.4, 50.6, TOWER, TOWER + 1.1, 0.25, WHITE);
-  block(45, 49, TOWER + 1.1, TOWER + 2, 0.5, WHITE);
-  for (const [z0, z1, y, i] of [[T.from, T.to, TOWER, 0], [43.4, 50.6, TOWER + 1.1, 0.25], [45, 49, TOWER + 2, 0.5]] as const) paint.box(back - face - i + 0.2, 0.16, z1 - z0 + 0.2, (back + face + i) / 2, y, (z0 + z1) / 2, PLUM);
+  block(59.4, 66.6, TOWER, TOWER + 1.1, 0.25, WHITE);
+  block(61, 65, TOWER + 1.1, TOWER + 2, 0.5, WHITE);
+  for (const [z0, z1, y, i] of [[T.from, T.to, TOWER, 0], [59.4, 66.6, TOWER + 1.1, 0.25], [61, 65, TOWER + 2, 0.5]] as const) paint.box(back - face - i + 0.2, 0.16, z1 - z0 + 0.2, (back + face + i) / 2, y, (z0 + z1) / 2, PLUM);
   // fins that rise between the windows and run on up past the roof line
-  for (const [z, top] of [[42.35, TOWER - 0.4], [45.62, TOWER + 0.8], [48.38, TOWER + 0.8], [51.65, TOWER - 0.4]] as const) paint.box(0.3, top - 6.9, 0.36, face - 0.1, (top + 6.9) / 2, z, CREAM);
-  for (const z of [44, AXIS, 50]) {
+  for (const [z, top] of [[58.35, TOWER - 0.4], [61.62, TOWER + 0.8], [64.38, TOWER + 0.8], [67.65, TOWER - 0.4]] as const) paint.box(0.3, top - 6.9, 0.36, face - 0.1, (top + 6.9) / 2, z, CREAM);
+  for (const z of [60, AXIS, 66]) {
     windows.window(1.5, 2.3, face - 0.02, 7.1, z, -Math.PI / 2);
     windows.window(1.5, 2.1, face - 0.02, 9.95, z, -Math.PI / 2);
     paint.box(0.16, 0.5, 1.7, face - 0.04, 9.66, z, PLUM);
@@ -345,12 +345,12 @@ export function buildOutlook(h: HallCtx): { group: THREE.Group; show(on: boolean
   const leaf = h.mats.leafSolid.clone();
   const ground = new Batch('hotel-outlook-ground', plain, { cast: false, uvScale: 6 });
   const crowns = new Batch('hotel-outlook-crowns', leaf, { cast: false, uvScale: 1.3 });
-  ground.add(flat(210, 230, -25, 55, -0.06), 0x5c7a45);
+  ground.add(flat(210, 230, -25, 71, -0.06), 0x5c7a45);
   ground.add(flat(46, 26, AREA.minX - 0.6 - 23, AXIS, -0.03), 0xb09c8a);
   // the far side of the plaza: plain white halls
-  for (const [w, tall, d, x, z] of [[14, 7, 26, -6, 30], [12, 9, 18, -10, 62], [10, 5, 60, -18, 47]] as const) ground.box(w, tall, d, x, tall / 2, z, 0xd8d3c8);
+  for (const [w, tall, d, x, z] of [[14, 7, 26, -6, 46], [12, 9, 18, -10, 78], [10, 5, 60, -18, 63]] as const) ground.box(w, tall, d, x, tall / 2, z, 0xd8d3c8);
   const r = rng(8);
-  for (const [x, z] of [[70, 36], [66, 58], [58, 30], [57, 66], [47, 40], [46, 56], [38, 28], [36, 68], [71, 68], [72, 26], [24, 38], [22, 58], [30, 43], [12, 52], [8, 45], [14, 34], [10, 64]] as const) {
+  for (const [x, z] of [[70, 52], [66, 74], [58, 46], [57, 82], [47, 56], [46, 72], [38, 44], [36, 84], [71, 84], [72, 42], [24, 54], [22, 74], [30, 59], [12, 68], [8, 61], [14, 50], [10, 80]] as const) {
     const tall = 2.4 + r() * 1.2;
     ground.add(place(new THREE.CylinderGeometry(0.16, 0.24, tall, 6), x, tall / 2, z), 0x6b4c36);
     for (let i = 0; i < 3; i++) crowns.add(place(new THREE.IcosahedronGeometry(1.7 + r() * 0.6, 1), x + (r() - 0.5) * 2.4, tall + 0.9 + r() * 0.8, z + (r() - 0.5) * 2.4, r() * 3, r() * 3), i % 2 ? 0xa8c486 : 0x8fb070);
@@ -384,13 +384,7 @@ function court(k: Kit, b: Batches, colliders: THREE.BufferGeometry[], posts: THR
   pavers.add(place(new THREE.CircleGeometry(4.1, 40).rotateX(-Math.PI / 2), F.x, 0.022, F.z), 0xe7c8d0);
   pavers.add(flat(X0 - FRONT.arcade, Z1 - Z0, (X0 + FRONT.arcade) / 2, MZ, 0.02), 0xd9b9a6);
 
-  /* ---- a low white wall along the plaza, with a hedge behind it, piers at the opening, and hedges on the two sides ---- */
-  for (const [a, c] of [[A.minZ, GAP.from], [GAP.to, A.maxZ]] as const) {
-    paint.box(0.3, 0.75, c - a, A.minX - 0.4, 0.375, (a + c) / 2, WHITE);
-    paint.box(0.42, 0.1, c - a, A.minX - 0.4, 0.8, (a + c) / 2, CREAM);
-    hedge(k, A.minX + 0.25, a, A.minX + 0.25, c, 1.15, 0.7, false, true);
-    for (let z = a + 2.2; z < c - 1; z += 3.3) paint.box(0.44, 1.05, 0.44, A.minX - 0.4, 0.52, z, WHITE);
-  }
+  /* ---- two piers with lamps where the paved way comes in from the plaza; the rest of the garden is open to the lawns round it ---- */
   for (const z of [GAP.from - 0.35, GAP.to + 0.35]) {
     paint.box(0.8, 2.5, 0.8, A.minX - 0.3, 1.25, z, WHITE);
     paint.box(1, 0.16, 1, A.minX - 0.3, 2.56, z, PLUM);
@@ -398,8 +392,6 @@ function court(k: Kit, b: Batches, colliders: THREE.BufferGeometry[], posts: THR
     b.lamp.add(place(new THREE.SphereGeometry(0.24, 12, 8), A.minX - 0.3, 2.98, z), 0xf2efe6);
     colliders.push(boxCollider(A.minX - 0.3, 1.3, z, 0.8, 2.6, 0.8));
   }
-  hedge(k, A.minX, A.minZ + 0.1, FRONT.arcade - 0.2, A.minZ + 0.1, 1.5, 0.9, true, true);
-  hedge(k, A.minX, A.maxZ - 0.1, FRONT.arcade - 0.2, A.maxZ - 0.1, 1.5, 0.9, true, true);
 
   /* ---- beds with palms and bougainvillea ---- */
   for (const s of [-1, 1]) {
@@ -409,12 +401,14 @@ function court(k: Kit, b: Batches, colliders: THREE.BufferGeometry[], posts: THR
     const [x0, x1] = [81.3, 86.2];
     stone.box(x1 - x0, 0.16, Math.abs(z1 - z0), (x0 + x1) / 2, 0.08, mid, 0xcfc8bb);
     leaf(k, x0 + 0.14, x1 - 0.14, Math.min(z0, z1) + 0.14, Math.max(z0, z1) - 0.14);
-    colliders.push(boxCollider((x0 + x1) / 2, 0.6, mid, x1 - x0, 1.2, Math.abs(z1 - z0)));
+    // (ankle high: one can walk through the leaves, round the palms and the bushes)
+    colliders.push(boxCollider((x0 + x1) / 2, 0.08, mid, x1 - x0, 0.16, Math.abs(z1 - z0)));
     palm(k, 83.9, AXIS + s * 6.9, 7.2, true, s > 0 ? 2.6 : 3.6, 0.92);
     palm(k, 83.2, AXIS + s * 12.3, 8.1, true, s > 0 ? 3.4 : 2.8, 0.95);
     // bougainvillea: mounds of leaves under a cloud of papery bracts, three to a flower
     for (const [x, d, r] of [[85, 5.9, 0.62], [82.3, 5.8, 0.56], [84.9, 10.1, 0.78], [82.4, 9.4, 0.62], [85.1, 13.6, 0.7]] as const) {
       const z = AXIS + s * d;
+      colliders.push(cylinderCollider(x, z, r * 0.7, 1.3));
       const heads: [number, number, number, number][] = [];
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * TAU + d;
@@ -436,7 +430,7 @@ function court(k: Kit, b: Batches, colliders: THREE.BufferGeometry[], posts: THR
     }
   }
   /* ---- pots with clipped balls either side of the arches ---- */
-  for (const z of [35.35, 38.65, 42.0, 44.78, 49.22, 52.0, 55.35, 58.65]) {
+  for (const z of [51.35, 54.65, 58, 60.78, 65.22, 68, 71.35, 74.65]) {
     const x = FRONT.arcade - 0.62;
     b.stone.add(place(new THREE.CylinderGeometry(0.3, 0.2, 0.46, 12), x, 0.23, z), 0x9d6f86);
     k.leaf.add(place(new THREE.IcosahedronGeometry(0.36, 2), x, 0.76, z), 0xdfeccc);
@@ -452,12 +446,12 @@ function court(k: Kit, b: Batches, colliders: THREE.BufferGeometry[], posts: THR
   colliders.push(cylinderCollider(F.x, F.z, 1.62, 1.6));
 
   /* ---- light ---- */
-  lampPost(b, colliders, posts, 80.6, 42.2, Math.PI / 4);
-  lampPost(b, colliders, posts, 80.6, 51.8, (Math.PI * 3) / 4);
-  lampPost(b, colliders, posts, 87, 41.4, -Math.PI / 3);
-  lampPost(b, colliders, posts, 87, 52.6, (-Math.PI * 2) / 3);
-  lampPost(b, colliders, posts, 87, 33.4, -Math.PI / 2);
-  lampPost(b, colliders, posts, 87, 60.6, -Math.PI / 2);
+  lampPost(b, colliders, posts, 80.6, 58.2, Math.PI / 4);
+  lampPost(b, colliders, posts, 80.6, 67.8, (Math.PI * 3) / 4);
+  lampPost(b, colliders, posts, 87, 57.4, -Math.PI / 3);
+  lampPost(b, colliders, posts, 87, 68.6, (-Math.PI * 2) / 3);
+  lampPost(b, colliders, posts, 87, 49.4, -Math.PI / 2);
+  lampPost(b, colliders, posts, 87, 76.6, -Math.PI / 2);
   // under the arcade, before the door
   posts.push(new THREE.Vector3(89.3, 3.5, AXIS));
 }

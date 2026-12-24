@@ -177,7 +177,7 @@ export function build(kit: ExhibitKit): Exhibit<DropRig> {
         c.fill();
         c.stroke();
         c.fillStyle = '#14213a';
-        c.font = `800 ${0.105 * px}px ${BODY}`;
+        c.font = `800 ${0.088 * px}px ${BODY}`;
         c.fillText(`${seconds.toFixed(2)} s`, x(cardX(i)), y(CARD.y));
       });
     },

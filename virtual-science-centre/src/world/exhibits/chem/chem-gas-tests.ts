@@ -15,6 +15,7 @@ import type { Exhibit } from '../../../core/types';
 import { DEMONSTRATION, GAS_ORDER, GASES, JARS, RESULTS, SOURCES, TOOL_ORDER, TUBES, gasIn } from '../../../stations/sims/chem/chem-gas-tests.model';
 import { BODY, FONT, HALL_COLOURS } from '../../campus/base/signs';
 import type { ExhibitKit } from '../../hall';
+import { fitText, paintStack } from '../../../core/lettering';
 
 /** What the chart shows. */
 export interface GasChartView {
@@ -149,10 +150,7 @@ export function build(kit: ExhibitKit): Exhibit<GasRig> {
     c.fillStyle = colour;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    lines.forEach((t, i) => {
-      c.font = `${i === 0 ? 800 : 700} ${(h / lines.length) * 0.68}px ${i === 0 ? FONT : BODY}`;
-      c.fillText(t, w / 2, ((i + 0.55) / lines.length) * h, w * 0.92);
-    });
+    paintStack(c, lines, { w, h, max: 0.92, size: 0.68, at: 0.55, font: (i, size) => `${i === 0 ? 800 : 700} ${size}px ${i === 0 ? FONT : BODY}` });
   };
   /** lines of text that fit a width, for a card */
   const wrapped = (c: CanvasRenderingContext2D, text: string, x: number, y: number, width: number, line: number): number => {
@@ -182,7 +180,7 @@ export function build(kit: ExhibitKit): Exhibit<GasRig> {
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.font = `800 ${h * 0.43}px ${BODY}`;
-        lines.forEach((line, i) => c.fillText(line, w / 2, h * (0.28 + 0.46 * i), w * 0.94));
+        lines.forEach((line, i) => fitText(c, line, w / 2, h * (0.28 + 0.46 * i), w * 0.94));
       },
       { px: 700 },
     ),
@@ -203,7 +201,7 @@ export function build(kit: ExhibitKit): Exhibit<GasRig> {
         c.textAlign = 'left';
         c.textBaseline = 'top';
         c.font = `800 ${h * 0.2}px ${FONT}`;
-        c.fillText(`${d.name}, ${d.formula}`, w * 0.03, h * 0.05, w * 0.94);
+        fitText(c, `${d.name}, ${d.formula}`, w * 0.03, h * 0.05, w * 0.94);
         c.font = `700 ${h * 0.142}px ${BODY}`;
         wrapped(c, `${cap(d.look)}, toxic. It ${d.test}.`, w * 0.03, h * 0.29, w * 0.94, h * 0.168);
       },
@@ -212,7 +210,7 @@ export function build(kit: ExhibitKit): Exhibit<GasRig> {
   );
   kit.plates.add(
     2.7,
-    0.3,
+    0.42,
     [0, 0.66, -0.405],
     words(['You cannot see it or smell it, so which gas is it?', 'Goggles on. Gases are made in small amounts and are never smelt or tasted.'], '#1c2233', null),
     { px: 300 },
@@ -430,7 +428,7 @@ export function build(kit: ExhibitKit): Exhibit<GasRig> {
     g2.fillStyle = '#ffffff';
     g2.font = `800 22px ${FONT}`;
     g2.fillText('Gas', 12, HEAD / 2 + 1);
-    HEADS.forEach((t, k) => g2.fillText(t, NAME + k * CELL + 10, HEAD / 2 + 1, CELL - 16));
+    HEADS.forEach((t, k) => fitText(g2, t, NAME + k * CELL + 10, HEAD / 2 + 1, CELL - 16));
     for (let s = 0; s < SOURCES; s++) {
       const y = HEAD + s * ROW;
       if (s === v.picked) {
@@ -450,10 +448,10 @@ export function build(kit: ExhibitKit): Exhibit<GasRig> {
       const live = s < TUBES ? v.made[s] : true;
       g2.fillStyle = live ? '#ffffff' : '#8fa3b8';
       g2.font = `800 23px ${FONT}`;
-      g2.fillText(s < TUBES ? cap(GASES[GAS_ORDER[s]].name) : given ? `Jar ${JARS[jar]} = ${given}` : `Jar ${JARS[jar]}`, 12, y + 14, NAME - 20);
+      fitText(g2, s < TUBES ? cap(GASES[GAS_ORDER[s]].name) : given ? `Jar ${JARS[jar]} = ${given}` : `Jar ${JARS[jar]}`, 12, y + 14, NAME - 20);
       g2.fillStyle = '#a9b8c9';
       g2.font = `700 17px ${BODY}`;
-      g2.fillText(s < TUBES ? GASES[GAS_ORDER[s]].from : given ? 'named from your tests' : 'a colourless gas: which?', 12, y + 34, NAME - 20);
+      fitText(g2, s < TUBES ? GASES[GAS_ORDER[s]].from : given ? 'named from your tests' : 'a colourless gas: which?', 12, y + 34, NAME - 20);
       TOOL_ORDER.forEach((tool, k) => {
         const x = NAME + k * CELL;
         g2.strokeStyle = '#2a3950';
@@ -464,7 +462,7 @@ export function build(kit: ExhibitKit): Exhibit<GasRig> {
         if (!v.tests[s][k]) {
           g2.fillStyle = '#42536b';
           g2.font = `700 19px ${BODY}`;
-          g2.fillText(live ? 'not tested' : 'no gas yet', x + 10, y + ROW / 2, CELL - 16);
+          fitText(g2, live ? 'not tested' : 'no gas yet', x + 10, y + ROW / 2, CELL - 16);
           return;
         }
         const r = RESULTS[gasIn(s)][tool];
@@ -472,11 +470,11 @@ export function build(kit: ExhibitKit): Exhibit<GasRig> {
         g2.fillStyle = r.positive && s < TUBES ? '#8fe0a0' : '#ffffff';
         g2.font = `800 21px ${BODY}`;
         const parts2 = r.seen.split(' ');
-        if (g2.measureText(r.seen).width <= CELL - 16 || parts2.length < 2) g2.fillText(r.seen, x + 10, y + ROW / 2, CELL - 16);
+        if (g2.measureText(r.seen).width <= CELL - 16 || parts2.length < 2) fitText(g2, r.seen, x + 10, y + ROW / 2, CELL - 16);
         else {
           const cut = Math.ceil(parts2.length / 2);
-          g2.fillText(parts2.slice(0, cut).join(' '), x + 10, y + 13, CELL - 16);
-          g2.fillText(parts2.slice(cut).join(' '), x + 10, y + 33, CELL - 16);
+          fitText(g2, parts2.slice(0, cut).join(' '), x + 10, y + 13, CELL - 16);
+          fitText(g2, parts2.slice(cut).join(' '), x + 10, y + 33, CELL - 16);
         }
       });
     }
