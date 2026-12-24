@@ -167,6 +167,8 @@ export function buildTcmHall(h: HallCtx): Zone {
       const away = Math.hypot(view.player.x - front.x, view.player.z - front.z);
       const within = open || indoors(view.player) || indoors(eye);
       indoor.visible = (within || (eye.x > HALL.maxX && away < far)) && inPicture(view.camera);
+      // through the lattice only what stands just behind it can be made out
+      placed.reach = within ? Infinity : 6;
       if (indoor.visible) placed.update(dt, t, view);
       if (indoor.visible) {
         const outThere = !within && away > GLIMPSE;

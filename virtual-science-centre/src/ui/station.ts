@@ -77,6 +77,8 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   let hintText = '';
   let go: HTMLButtonElement | null = null;
   const at = { x: 0, y: 0 };
+  /** where the figures and buttons begin when they stand beside the exhibit (a phone on its side), 0 when they lie below it */
+  let beside = 0;
 
   const button = (label: string, test: string, fn: () => void, cls = 'vsc-btn', path?: string, before = false) =>
     h('button', { class: cls, attrs: { type: 'button', 'data-test': test }, on: { click: fn } }, before && path ? icon(path, 18) : null, h('span', { text: label }), !before && path ? icon(path, 18) : null);
@@ -87,13 +89,17 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     const H = root.clientHeight;
     let dx = 0;
     let dy = 0;
+    beside = 0;
     const phase = root.dataset.phase;
     if (phase === 'explain' || phase === 'check') {
       const r = side.getBoundingClientRect();
       if (r.width < W * 0.7) dx = (W - r.left) / 2;
       else dy = (H - r.top) / 2;
     } else if (phase === 'question' || phase === 'try') {
-      dy = (H - dock.getBoundingClientRect().top) / 2;
+      const r = dock.getBoundingClientRect();
+      beside = (r.left + r.right) / 2 > W * 0.6 ? r.left - root.getBoundingClientRect().left : 0;
+      if (beside) dx = (W - beside) / 2;
+      else dy = (H - r.top) / 2;
     }
     game.setViewShift(dx, Math.min(dy, H * 0.3));
   }
@@ -115,7 +121,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     tiles = sim.readout().map((r) => {
       const value = h('strong', { class: 'st-tile-value vsc-num', text: units(r.value) });
       const label = h('span', { class: 'st-tile-label', text: r.label });
-      const box = h('div', { class: 'st-tile' }, label, value);
+      const box = h('div', { class: r.label === 'Your task' ? 'st-tile is-task' : 'st-tile' }, label, value);
       return { value, label, box, text: r.value, name: r.label, tone: '' };
     });
     controls = sim.controls().map((c, i) => {
@@ -130,7 +136,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     fill(
       dock,
       h('div', { class: 'st-tiles', attrs: { 'aria-live': 'polite', 'data-test': 'station-readout' } }, ...tiles.map((t) => t.box)),
-      h('div', { class: 'st-actions' }, h('div', { class: 'st-ctls' }, ...controls.map((c) => c.button)), hint, go),
+      h('div', { class: 'st-actions' }, h('div', { class: 'st-ctls' }, ...controls.map((c) => c.button)), hint, h('div', { class: 'st-last' }, go)),
     );
     wasSolved = false;
     dock.focus({ preventScroll: true });
@@ -240,7 +246,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
       t.y = y;
       shown.push(t);
     }
-    if (frame) spread(shown, frame.width);
+    if (frame) spread(shown, beside || frame.width);
     for (const t of tagEls.values()) if (!t.el.hidden) t.el.style.transform = `translate(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px) translate(-50%, -100%)`;
     for (const [id, t] of tagEls)
       if (!seen.has(id)) {

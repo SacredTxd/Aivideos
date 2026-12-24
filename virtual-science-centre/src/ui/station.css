@@ -27,6 +27,7 @@
 .st-try { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; }
 .st-tryit { font-size: 1.12rem; line-height: 1.4; text-wrap: pretty; }
 .st-actions { display: flex; align-items: center; gap: 0.6rem 0.9rem; flex-wrap: wrap; }
+.st-last { display: contents; }
 .st-go { min-width: 8.5rem; margin-left: auto; }
 .st-ctls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .st-ctl { touch-action: manipulation; }
@@ -187,6 +188,24 @@
   .st-ctls { flex: 0 1 auto; }
   .st-ctl { flex: 0 1 auto; }
   .st-hint { display: block; flex: 1 1 8rem; font-size: 0.8rem; }
+  /* while the student works, the figures and buttons stand beside the exhibit, which then has the whole height to be
+     handled in. What to do comes first, and Continue stays in view when the rest has to scroll */
+  .st { --beside: min(19rem, 38vw); }
+  .st[data-phase='try'] .st-cap { max-width: calc(100% - var(--beside) - 5.1rem - var(--safe-l) - var(--safe-r)); }
+  .st[data-phase='try'] .st-dock { top: calc(0.5rem + var(--safe-t)); left: auto; right: calc(0.5rem + var(--safe-r)); transform: none; width: var(--beside); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0.55rem 0.6rem 0; animation: none; }
+  .st[data-phase='try'] .st-actions { display: contents; }
+  .st[data-phase='try'] .st-hint { order: -1; flex: none; font-size: 0.82rem; line-height: 1.35; text-wrap: pretty; }
+  .st[data-phase='try'] .st-tiles { flex: none; grid-template-columns: 1fr; gap: 0.25rem; }
+  .st[data-phase='try'] .st-tile { flex-flow: row wrap; align-items: baseline; justify-content: space-between; gap: 0 0.6rem; padding: 0.2rem 0.5rem 0.25rem; }
+  .st[data-phase='try'] .st-tile.is-task { order: -1; }
+  .st[data-phase='try'] .st-tile-value { font-size: 0.86rem; }
+  .st[data-phase='try'] .st-ctls { flex: none; gap: 0.35rem; }
+  .st[data-phase='try'] .st-ctl { flex: 1 1 auto; padding-inline: 0.6rem; font-size: 0.84rem; }
+  .st[data-phase='try'] .st-last { position: sticky; bottom: 0; flex: none; display: block; margin: auto -0.6rem 0; padding: 0.4rem 0.6rem 0.55rem; background: var(--paper); box-shadow: 0 -0.3rem 0.5rem -0.3rem rgba(16, 26, 46, 0.25); }
+  .st[data-phase='try'] .st-go { width: 100%; margin: 0; }
+  /* the panels are on the right, so what pops up meanwhile goes to the bottom left */
+  .vsc-hud[data-mode='station'] ~ .vsc-toasts { top: auto; right: auto; bottom: calc(0.5rem + var(--safe-b)); left: calc(0.5rem + var(--safe-l)); align-items: flex-start; }
+  .vsc-hud[data-mode='station'] ~ .vsc-toasts .vsc-toast { max-width: 16rem; padding: 0.4rem 0.75rem; font-size: 0.9rem; }
 }
 /* any short screen wide enough for it: the stamp beside the words, so the card needs half the height */
 @media (max-height: 480px) and (min-width: 480px) {

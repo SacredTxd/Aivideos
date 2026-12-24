@@ -262,13 +262,13 @@ export function placeExhibits(hall: HallId, anchors: Record<string, Anchor>, h: 
     built.push(ex);
   }
   let usual = h.ctx.quality.name === 'low' ? FAR_LOW : FAR;
-  return {
+  const out: PlacedExhibits = {
     object,
     rigs,
     shots,
     reach: Infinity,
     update(dt, t, view) {
-      const far = Math.min(this.reach ?? Infinity, usual) ** 2;
+      const far = Math.min(out.reach ?? Infinity, usual) ** 2;
       for (const e of built) {
         // an exhibit's moving parts are small: from far away they are not worth their draw calls
         const dx = e.object.position.x - view.player.x;
@@ -299,4 +299,5 @@ export function placeExhibits(hall: HallId, anchors: Record<string, Anchor>, h: 
       for (const e of built) e.dispose?.();
     },
   };
+  return out;
 }

@@ -202,6 +202,8 @@ export function buildTrees(h: HallCtx, colliders: THREE.BufferGeometry[]): Trees
   const cardMesh = instanced('camp-leaves', new THREE.PlaneGeometry(1, 1), h.mats.cards, cards, R, { normals: true });
   const frondMesh = instanced('camp-fronds', frondGeometry(), h.mats.fronds, fronds, R);
   const grassMesh = instanced('camp-grass', tuftGeometry(), h.mats.grass, grass, R);
+  // the wood stands to one side of everything else: from most of the museum it is behind the camera
+  for (const mesh of [crownMesh, farMesh, bushMesh, cardMesh, frondMesh, grassMesh]) mesh.frustumCulled = true;
   object.add(crownMesh, farMesh, cardMesh, frondMesh);
   const trunks = bark.build();
   if (trunks) object.add(trunks);
@@ -216,8 +218,8 @@ export function buildTrees(h: HallCtx, colliders: THREE.BufferGeometry[]): Trees
       farMesh.geometry = bushMesh.geometry = low ? least : plain;
       grassMesh.count = Math.floor(grass.length * d);
       cardMesh.count = Math.floor(cards.length * (0.25 + 0.75 * d));
-      bushMesh.count = Math.floor(bushes.length * (0.4 + 0.6 * d));
-      frondMesh.count = Math.floor(fronds.length * (0.7 + 0.3 * d));
+      bushMesh.count = Math.floor(bushes.length * (low ? 0.15 : 0.4 + 0.6 * d));
+      frondMesh.count = Math.floor(fronds.length * (low ? 0.6 : 0.7 + 0.3 * d));
     },
     dispose() {
       for (const g of [full, plain, least]) g.dispose();

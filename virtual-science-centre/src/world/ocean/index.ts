@@ -200,6 +200,8 @@ export function buildOceanHall(h: HallCtx): Zone {
     // the dock's small things, its people and exhibits are drawn only from 12 m outside the hall, which is the
     // promenade in front of the entrance. From the garden and the forecourt only the shell is drawn.
     showWithin: 12,
+    // and from the dock the neighbours' small things are drawn from this near only
+    othersWithin: 14,
     campus: () => (dive.submerged || swim.under ? 'hidden' : far ? 'far' : 'full'),
     entrance: ENTRANCE,
     rigs,

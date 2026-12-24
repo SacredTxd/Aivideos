@@ -39,7 +39,7 @@ import { buildSkin } from './skin';
 export const INDOORS = ['body-heart', 'body-lungs', 'body-enzymes', 'body-villi', 'body-air-sacs'];
 /** the name under which the beating heart is among the hall's rigs */
 export const HEART_RIG = 'body-heart-beat';
-const SHADOWS_WITHIN = 55;
+const SHADOWS_WITHIN = 38;
 /** a mesh of fewer points than this casts no shadow outside: it would be a draw call for nothing */
 const WORTH_A_SHADOW = 6000;
 /** the skin and the nucleus are drawn from coarser copies, made on cubes of `cell` metres, when the student is `from` metres away from the giant */
@@ -48,7 +48,10 @@ const FROM_AFAR = {
     { from: 9, cell: 0.6 },
     { from: 38, cell: 1 },
   ],
-  other: [{ from: 50, cell: 0.42 }],
+  other: [
+    { from: 50, cell: 0.42 },
+    { from: 60, cell: 0.85 },
+  ],
 };
 /** …but the eyes keep all their small parts, and the front of the face its shape */
 const EYE = { within: 1.5, cell: 0.06 };

@@ -36,7 +36,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, dev
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 await page.route('**/@vite/client', (r) => r.fulfill({ contentType: 'application/javascript', body: CLIENT }));
-await page.goto(`${process.env.BASE ?? 'http://127.0.0.1:5173/'}?fresh=1&skip=1&manual=1&q=${q}`);
+await page.goto(`${process.env.BASE ?? 'http://127.0.0.1:5173/'}?fresh=1&skip=1&manual=1&q=${q}${process.env.MORE ?? ''}`);
 await page.waitForFunction(() => document.documentElement.dataset.ready === '1', null, { timeout: 180000 });
 // count every mesh as it is drawn, in the picture and in the shadow map
 await page.evaluate(() => {

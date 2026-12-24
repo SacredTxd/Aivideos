@@ -6,7 +6,7 @@ import { addBatches, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { CAMPUS_ANCHORS, LAYOUT } from './layout';
 import { hallChallengePost } from './playground/challenge';
 
-export function buildCampusExhibits(h: HallCtx): WorldPart & { rigs: Record<string, unknown>; shots: Record<string, CameraShot> } {
+export function buildCampusExhibits(h: HallCtx): WorldPart & { rigs: Record<string, unknown>; shots: Record<string, CameraShot>; setLean(on: boolean): void } {
   const object = new THREE.Group();
   object.name = 'campus-exhibits';
   const batches = makeBatches(h.mats, 'campus-exhibits');
@@ -15,5 +15,9 @@ export function buildCampusExhibits(h: HallCtx): WorldPart & { rigs: Record<stri
   const placed = placeExhibits('campus', CAMPUS_ANCHORS, h, batches, colliders);
   addBatches(batches, object);
   object.add(placed.object);
-  return { object, colliders, rigs: placed.rigs, shots: placed.shots, update: placed.update, setQuality: placed.setQuality, dispose: placed.dispose };
+  // over the fence of a court only the nearest moving parts can be made out
+  const setLean = (on: boolean): void => {
+    placed.reach = on ? 13 : Infinity;
+  };
+  return { object, colliders, setLean, rigs: placed.rigs, shots: placed.shots, update: placed.update, setQuality: placed.setQuality, dispose: placed.dispose };
 }

@@ -97,10 +97,10 @@ const SHELL_LEAST = 40;
 const CAMPUS_SHOWN = 90;
 /**
  * 'lean': the campus as seen from a fenced court that stands on it. Everything is there, but over the fence some
- * of it cannot be made out: the shadows inside the yards more than a few metres off; and the other parts' shells
- * become one mesh sooner. At low quality the grass and the further yard go too.
+ * of it cannot be made out: the shadows inside the yards more than a few metres off, those of the other parts,
+ * and the further exhibits' moving parts; and the other parts' shells become one mesh sooner. At low quality the grass and the further yard go too.
  */
-const LEAN = { shadows: 1.5, shell: 20, yard: 12 } as const;
+const LEAN = { shadows: 1.5, slack: 0.5, shell: 20, shellShadows: 14, yard: 12 } as const;
 
 /** Blends the light and air towards a target; colours and strengths glide, the rest follows at once. */
 class Air {
@@ -284,7 +284,7 @@ export function buildWorld(ctx: Ctx): World {
         near.set(z, reach(!!near.get(z), d, Math.max(SHELL_LEAST, (z.shellWithin ?? SHELL_WITHIN) * shellScale), 6));
         // and its shadows go sooner (the sun's shadow map only reaches some 45 m from the student anyway), the small ones soonest
         const sh = shadows.get(z)!;
-        const cast = reach(sh.cast, d, SHELL_SHADOWS);
+        const cast = reach(sh.cast, d, lean ? LEAN.shellShadows : SHELL_SHADOWS);
         if (cast) sh.near.update(p);
         else if (sh.cast) sh.near.none();
         sh.cast = cast;
@@ -294,13 +294,14 @@ export function buildWorld(ctx: Ctx): World {
       for (const y of yards) {
         const d = distanceTo([y.area], p);
         y.shown = reach(y.shown, d, lean && low ? LEAN.yard : yardShown);
-        y.cast = reach(y.cast, d, lean ? LEAN.shadows : YARD_SHADOWS, 3);
+        y.cast = reach(y.cast, d, lean ? LEAN.shadows : YARD_SHADOWS, lean ? LEAN.slack : 3);
         y.casters.set(y.cast);
       }
       const away = distanceTo(grounds, p);
       grassy = reach(grassy, away, grassShown) && !(lean && low);
       lively = reach(lively, away, CAMPUS_SHOWN);
       showCampus();
+      outdoor.setLean(lean);
       if (outdoor.object.visible) outdoorShell.set(lean, t);
       // what a wall hides is not drawn: from inside a closed building only what its doorways show, from
       // outside nothing that stands wholly behind one (never the part the student is in)

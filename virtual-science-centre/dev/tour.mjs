@@ -3,7 +3,7 @@
 // Each is walked up to, opened and photographed at the ring and in its "Try it" step. For each one it prints draw calls
 // and triangles, and it lists what is wrong: an exhibit whose station or game does not open, tags or signs of the
 // interface that are off the screen or over one another, a scene over the limits (section 11 of the brief), errors.
-// part/of runs a share of the list, so that three can run side by side: 1/3, 2/3, 3/3. `only` is a hall or an id.
+// part/of runs a share of the list, so that three can run side by side: 1/3, 2/3, 3/3. `only` is a hall or an id, or several with commas.
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 
@@ -57,7 +57,7 @@ const all = await page.evaluate(() => {
     ...v.hall.minigames.map((m) => ({ id: m.id, hall: '', kind: 'game', night: false })),
   ];
 });
-const mine = all.filter((x) => !only || x.id === only || x.hall === only || x.id.startsWith(`${only}-`)).filter((_, i) => i % of === nth - 1);
+const mine = all.filter((x) => !only || only.split(',').some((o) => x.id === o || x.hall === o || x.id.startsWith(`${o}-`))).filter((_, i) => i % of === nth - 1);
 const faults = [];
 let worst = { calls: 0, triangles: 0, at: '' };
 const note = (id, c) => {
