@@ -83,9 +83,13 @@ export interface Handle {
   onGrab?(ray: THREE.Ray): void;
   /** called as the pointer moves while the handle is held */
   onDrag?(ray: THREE.Ray): void;
-  onRelease?(): void;
-  /** a press and release without moving: for buttons, switches and things to pick */
-  onTap?(): void;
+  /**
+   * Called when the handle is let go. `meant` is false if the student turned out to want something else, as when a second
+   * finger comes down to look closer: a handle where a release alone sets something off then does nothing.
+   */
+  onRelease?(meant: boolean): void;
+  /** a press and release without moving, with the ray of the press: for buttons, switches and things to pick */
+  onTap?(ray: THREE.Ray): void;
 }
 
 interface Held {
@@ -137,7 +141,7 @@ export class Hands {
       s.material.dispose();
       this.hints.delete(handle);
     }
-    if (this.held === handle) this.release();
+    if (this.held === handle) this.letGo();
   }
 
   /** The pointer's ray into the scene, for a position on the page. The same object is reused on every call. */
@@ -186,20 +190,24 @@ export class Hands {
   }
 
   private release(): void {
-    const g = this.grip;
-    this.letGo();
-    if (g && !g.moved) g.handle.onTap?.();
+    const g = this.open(true);
+    if (g && !g.moved) g.handle.onTap?.(this.ray(g.x, g.y));
   }
 
   /** Let go of what is held, as if the student had not meant to touch it: it is not a tap, and its hint ring stays. */
   letGo(): void {
+    this.open(false);
+  }
+
+  /** The hand opens. What it held, or null. */
+  private open(meant: boolean): Held | null {
     const g = this.grip;
     this.grip = null;
     this.held = null;
     this.ctx.canvas.style.cursor = '';
-    if (!g) return;
-    if (g.first && !g.moved) this.used.delete(g.handle);
-    g.handle.onRelease?.();
+    if (!meant && g?.first && !g.moved) this.used.delete(g.handle);
+    g?.handle.onRelease?.(meant);
+    return g;
   }
 
   private onHover = (e: PointerEvent): void => {
@@ -234,6 +242,7 @@ export class Hands {
     this.running = true;
     Hands.working = this;
     for (const s of this.hints.values()) s.visible = true;
+    this.ctx.input.grips = (x, y) => !!this.pick(x, y);
     this.ctx.input.grab = (type, x, y) => {
       if (type === 'down') {
         const hd = this.pick(x, y);
@@ -279,8 +288,9 @@ export class Hands {
   stop(): void {
     this.running = false;
     if (Hands.working === this) Hands.working = null;
-    this.release();
+    this.letGo();
     this.ctx.input.grab = null;
+    this.ctx.input.grips = null;
     this.ctx.canvas.removeEventListener('pointermove', this.onHover);
     this.ctx.canvas.style.cursor = '';
     for (const s of this.hints.values()) s.visible = false;

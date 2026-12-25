@@ -134,7 +134,7 @@ export function createSim(ctx: SimContext): StationSim {
   hands.add({
     object: rig.grips.figure,
     enabled: atFigure,
-    onGrab(ray) {
+    onTap(ray) {
       const p = onPlane(toLocal(ray), rig.grips.figure.position, new THREE.Vector3(0, 0, 1), hit);
       if (!p) return;
       const at = rig.onFigure(p);
@@ -174,9 +174,10 @@ export function createSim(ctx: SimContext): StationSim {
       const wax = waxAt(aim.x, aim.y);
       if (wax) tipGoal.copy(wax);
     },
-    onRelease() {
+    onRelease(meant) {
       if (state !== 'stand' && state !== 'held') return;
       state = 'stand';
+      if (!meant) return void tipGoal.copy(spot().needleRest);
       const wax = atLimb() ? waxAt(aim.x, aim.y) : null;
       if (wax) return aimAt(wax);
       tipGoal.copy(spot().needleRest);

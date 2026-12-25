@@ -172,10 +172,9 @@ export function createSim(ctx: SimContext): StationSim {
       object,
       hint: true,
       enabled: () => !busy() && !model.open[j],
-      onTap: () => liftStopper(j),
-      onRelease() {
-        // pulling the stopper up lifts it too
-        if (!model.open[j] && !pour && !trial) liftStopper(j);
+      // a touch lifts it, and pulling it up does too
+      onRelease(meant) {
+        if (meant && !model.open[j] && !pour && !trial) liftStopper(j);
       },
     }),
   );

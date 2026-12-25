@@ -215,7 +215,7 @@ export function createSim(ctx: SimContext): StationSim {
     },
     onTap: swap,
   });
-  hands.add({ object: rig.grips.fork, onGrab: strike });
+  hands.add({ object: rig.grips.fork, onRelease: (meant) => meant && strike() });
   const dial = hands.add({
     object: rig.grips.dial,
     onGrab(ray) {

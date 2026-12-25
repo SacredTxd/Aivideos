@@ -7,6 +7,7 @@ import { fitShot } from '../stations/arrows';
 import { Hands, onPlane } from '../stations/hands';
 import type { SimContext } from '../stations/sims/types';
 import { forget, remember } from '../core/comeBack';
+import { sparePaintings } from '../core/painted';
 import type { CameraShot } from '../core/types';
 import type { BodyPose } from '../pose/body';
 import { BodyCamera, type Trouble } from '../pose/camera';
@@ -28,7 +29,7 @@ const NUDGE = 0.1;
 
 const SAYS: Record<Trouble, string> = {
   unavailable: 'The camera cannot be used here. You can still join by hand.',
-  blocked: 'The camera was not allowed. If you have just been asked about it, allow it and join again. Inside an app the camera may be closed to this page: open it in your browser instead. Or join by hand.',
+  blocked: 'The camera was not allowed. If you have just been asked about it, allow it and join again. Inside an app this page may not be allowed to use the camera: open the page in your browser instead. Or join by hand.',
   none: 'No camera was found on this device. You can still join by hand.',
   busy: 'The camera is busy with another program. Close it and join again, or join by hand.',
   files: 'The part that watches your movements could not be loaded. You can still join by hand.',
@@ -122,6 +123,7 @@ export const createMorningClass: MiniFactory = (ctx: SimContext, seed: number) =
     camera = new BodyCamera();
     mirror = new ClassMirror(camera.video);
     remember('class');
+    sparePaintings(true);
     const mineNow = camera;
     const wrong = await mineNow.open();
     if (camera !== mineNow || stage !== 'opening') return;
@@ -132,12 +134,14 @@ export const createMorningClass: MiniFactory = (ctx: SimContext, seed: number) =
       shutCamera();
       return;
     }
-    forget();
+    // a phone short of memory may load the page again while the camera is on: from here on too the student comes back to the class
+    remember('class');
     stage = 'place';
     seconds = 0;
   }
 
   function shutCamera(): void {
+    sparePaintings(false);
     camera?.close();
     camera = null;
     mirror = null;

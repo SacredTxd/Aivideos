@@ -24,10 +24,12 @@ function audit() {
   }
   if (document.documentElement.scrollWidth > vw + 1 || document.body.scrollWidth > vw + 1) out.push('page scrolls sideways');
   if (document.documentElement.scrollHeight > vh + 1) out.push('page scrolls down');
+  // (a station's row of buttons on a small phone scrolls sideways: what lies beyond its edge is a swipe away)
   const scrollParent = (el) => {
     for (let p = el.parentElement; p; p = p.parentElement) {
       const s = getComputedStyle(p);
       if (/(auto|scroll)/.test(s.overflowY) && p.scrollHeight > p.clientHeight + 1) return p;
+      if (p.matches('.st-ctls') && /(auto|scroll)/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) return p;
     }
     return null;
   };

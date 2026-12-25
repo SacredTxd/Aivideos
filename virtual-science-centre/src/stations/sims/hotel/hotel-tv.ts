@@ -63,7 +63,7 @@ export function createSim(ctx: SimContext): StationSim {
     since = 0;
     ctx.sound('click');
   };
-  hands.add({ object: rig.grips.remote, hint: true, enabled: () => model.phase === 'off', onGrab: press });
+  hands.add({ object: rig.grips.remote, hint: true, enabled: () => model.phase === 'off', onRelease: (meant) => meant && press() });
   hands.add({
     object: rig.grips.lens,
     hint: true,

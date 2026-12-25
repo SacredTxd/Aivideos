@@ -11,5 +11,5 @@
 }
 @media (max-height: 480px) and (min-width: 600px) {
   .mg[data-game='lights-on'] > .mg-dock { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); width: calc(100vw - 1rem - var(--safe-l) - var(--safe-r)); }
-  .mg[data-game='lights-on'] .mg-ctl { min-height: 2.6rem; padding-inline: 0.4rem; font-size: 0.9rem; }
+  .mg[data-game='lights-on'] .mg-ctl { padding-inline: 0.4rem; font-size: 0.9rem; }
 }

@@ -5,10 +5,10 @@ import { TUNNEL } from './layout';
 
 export type Room = 'outside' | 'lobby' | 'gallery' | 'life' | 'night' | 'tunnel' | 'whale';
 
-/** The room at a point: anything within the hall's walls counts as one, so that a camera squeezed into a corner has one too. */
+/** The room at a point: anything within the hall's walls counts as one, so that a camera squeezed into a corner has one too, and one that hangs in the front door's opening is in the lobby. */
 export function roomAt(x: number, y: number, z: number): Room {
   if (y < -0.4 && x < WHALE.maxX && x > WHALE.minX - 1) return 'whale';
-  if (x < HALL.minX || x > HALL.maxX || z < HALL.minZ + 0.2 || z > HALL.maxZ) return y < -0.4 && x < -57 ? 'tunnel' : 'outside';
+  if (x < HALL.minX || x > HALL.maxX || z < HALL.minZ || z > HALL.maxZ) return y < -0.4 && x < -57 ? 'tunnel' : 'outside';
   if (y > HALL.eaves) return 'outside';
   if (x < LOBBY.minX) return 'tunnel';
   if (z < MOUTH.z) return 'lobby';

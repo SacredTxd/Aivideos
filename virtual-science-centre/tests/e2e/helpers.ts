@@ -34,8 +34,8 @@ export const mode = (page: Page): Promise<string> => page.evaluate(() => (window
 export const phase = (page: Page): Promise<string | null> => page.evaluate(() => (window as any).__vsc.game.run?.phase ?? null);
 
 /** Put the player down at a spot, facing a direction (0 = south, π/2 = east). */
-export async function place(page: Page, x: number, z: number, yaw = 0): Promise<void> {
-  await page.evaluate(([px, pz, pyaw]) => (window as any).__vsc.game.player.teleport(px, pz, pyaw), [x, z, yaw]);
+export async function place(page: Page, x: number, z: number, yaw = 0, y = 0): Promise<void> {
+  await page.evaluate(([px, pz, pyaw, py]) => (window as any).__vsc.game.player.teleport(px, pz, pyaw, py), [x, z, yaw, y]);
   await step(page, 0.3);
 }
 
@@ -78,9 +78,17 @@ export async function talkTo(page: Page, id: string, use: 'key' | 'button' = 'ke
   return lines;
 }
 
+const ringAt = (page: Page, stationId: string): Promise<[number, number, number]> => page.evaluate((id) => (window as any).__vsc.stations.find((s: any) => s.id === id).position, stationId);
+
+/** Stand on a station's ring, wherever it is: for one that is not on the ground. */
+export async function placeOnRing(page: Page, stationId: string): Promise<void> {
+  const p = await ringAt(page, stationId);
+  await place(page, p[0], p[2], 0, p[1]);
+}
+
 /** Walk the last few metres to a station's ring with the W key, as a student would. */
 export async function walkToRing(page: Page, stationId: string): Promise<void> {
-  const p = await page.evaluate((id) => (window as any).__vsc.stations.find((s: any) => s.id === id).position, stationId);
+  const p = await ringAt(page, stationId);
   // start 3.5 m west of the ring, facing east
   await place(page, p[0] - 3.5, p[2], Math.PI / 2);
   await expect(page.locator('[data-test=prompt]')).toBeHidden();

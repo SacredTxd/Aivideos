@@ -136,9 +136,10 @@ export function build(kit: ExhibitKit): Exhibit<TitrationRig> {
     kit.paint.cyl(r * 0.42, r * 0.8, h * 0.16, x, TOP + h, z, colour, 12);
     kit.paint.cyl(r * 0.46, r * 0.46, h * 0.12, x, TOP + h * 1.16, z, cap, 10);
   };
-  bottle(-1.78, -0.95, 0.12, 0.38, 0x7a4a22, 0x1e2126);
-  bottle(-1.44, -1.0, 0.12, 0.38, 0xc9dde8, 0x2e6fd0);
-  bottle(-1.3, -0.62, 0.055, 0.16, 0x7a4a22, 0x1e2126);
+  bottle(-1.9, -0.95, 0.12, 0.38, 0x7a4a22, 0x1e2126);
+  bottle(-1.56, -1.0, 0.12, 0.38, 0xc9dde8, 0x2e6fd0);
+  // (beside the others, not in front of them: its card would lie over their names)
+  bottle(-1.25, -0.83, 0.055, 0.16, 0x7a4a22, 0x1e2126);
   const words = (lines: string[], colour = '#1c2233', back: string | null = '#ffffff') => (c: CanvasRenderingContext2D, w: number, h: number) => {
     if (back) {
       c.fillStyle = back;
@@ -149,9 +150,9 @@ export function build(kit: ExhibitKit): Exhibit<TitrationRig> {
     c.textBaseline = 'middle';
     paintStack(c, lines, { w, h, max: 0.94, size: 0.62, at: 0.55, font: (i, size) => `${i === 0 ? 800 : 700} ${size}px ${i === 0 ? FONT : BODY}` });
   };
-  kit.plates.add(0.22, 0.17, [-1.78, TOP + 0.2, -0.827], words(['Hydrochloric acid', '? mol/dm³']), { px: 360 });
-  kit.plates.add(0.22, 0.17, [-1.44, TOP + 0.2, -0.877], words(['Sodium hydroxide', `${sig(TITRATION.alkaliConc, 3)} mol/dm³`]), { px: 360 });
-  kit.plates.add(0.3, 0.07, [-1.3, TOP + 0.3, -0.62], words([INDICATOR.name]), { px: 360 });
+  kit.plates.add(0.22, 0.17, [-1.9, TOP + 0.2, -0.827], words(['Hydrochloric acid', '? mol/dm³']), { px: 360 });
+  kit.plates.add(0.22, 0.17, [-1.56, TOP + 0.2, -0.877], words(['Sodium hydroxide', `${sig(TITRATION.alkaliConc, 3)} mol/dm³`]), { px: 360 });
+  kit.plates.add(0.3, 0.07, [-1.25, TOP + 0.25, -0.77], words([INDICATOR.name]), { px: 360 });
   // the 25.0 cm³ pipette, lying on its rests
   for (const x of [-1.92, -1.3]) kit.timber.box(0.04, 0.05, 0.1, x, TOP + 0.025, -0.5, 0xb98a54);
   kit.paint.add(place(new THREE.SphereGeometry(0.045, 10, 8), -2.0, TOP + 0.062, -0.5, 0, 0, 0, [1.25, 1, 1]), 0xc8372d);

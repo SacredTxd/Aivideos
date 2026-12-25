@@ -34,7 +34,7 @@ export interface Toast {
   here?: boolean;
 }
 
-/** Which pop-ups wait: none; those from before (a game is on, but what happens in it is told); all (a page or a card is open). */
+/** Which pop-ups wait: none; those from before (a game is on, but what happens in it is told); all (a page or a card is open, or a station on a small screen). */
 export type Hush = 'none' | 'old' | 'all';
 
 export interface UiShell {
@@ -50,7 +50,7 @@ export interface UiShell {
   close(): void;
   toggle(id: PanelId): void;
   toast(t: Toast): void;
-  /** a game's card covers the view, or a game is on: see Hush */
+  /** a game's card covers the view, a game is on, or a station takes up a small screen: see Hush */
   hush(which: Hush): void;
   sound(name: SoundName): void;
   /** runs after a panel opens or closes */
@@ -168,7 +168,11 @@ export function createShell(root: HTMLElement, game: Game, input: Input): UiShel
   let hushed: Hush = 'none';
   const all = (): boolean => !!current || hushed === 'all';
 
+  /** a note that is on the screen, or in turn, already says it: an impatient finger brings no queue of the same words */
+  const told = (t: Toast): boolean => (t.tone ?? 'note') === 'note' && [...[...up.values()].map((u) => u.t), ...next, ...kept].some((o) => o.title === t.title && o.text === t.text);
+
   function toast(t: Toast): void {
+    if (told(t)) return;
     if (all() && !t.here) return void kept.push(t);
     next.push(t);
     take();

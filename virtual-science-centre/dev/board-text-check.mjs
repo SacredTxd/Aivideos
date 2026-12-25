@@ -229,6 +229,10 @@ await page.evaluate(() => { window.__vsc.game.render = () => {}; });
 const run = (seconds) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.__vsc.step(0.05); }, Math.round(seconds * 20));
 const at = (name) => page.evaluate((n) => { window.__texts.say.now = n; }, name);
 
+// every printed board, sign and label once: they are painted only when they are about to be seen, and nothing is drawn here
+await at('boards');
+const painted = await page.evaluate(() => window.__vsc.painted.every());
+console.log(`${painted} sheets of boards and signs painted`);
 // a walk to every station, for the boards that are painted when a hall is first entered
 const stations = await page.evaluate(() => window.__vsc.stations.map((s) => ({ id: s.id, hall: s.hall, night: s.hours === 'night' })));
 for (const { id } of stations.filter((s, i) => i === 0 || s.hall !== stations[i - 1].hall)) {

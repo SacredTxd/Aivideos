@@ -40,6 +40,18 @@ const PITCH_UP = -1.45;
 const LOWEST = -0.2;
 /** the camera keeps at least this far above the ground the student stands on */
 const CAMERA_CLEAR = 0.25;
+/**
+ * How far the camera keeps off what stands behind the student: `OFF` where there is room for it, `ROOM` behind their
+ * head or more. With their back to a wall there is none: it then comes closer to them, and to `CLOSEST` from the wall
+ * (just more than the camera's near edge), so that it is never in the wall or behind it, where another room would be
+ * seen or the outdoors would be missing. Nearer than `IN_HEAD` it looks out of the student's own head, so they are not
+ * drawn until it is `OUT_OF_HEAD` again.
+ */
+const OFF = 0.3;
+const CLOSEST = 0.14;
+const ROOM = 0.6;
+const IN_HEAD = 0.57;
+const OUT_OF_HEAD = 0.8;
 /** how fast Q and R turn the view, in radians a second */
 const TURN_SPEED = 1.9;
 
@@ -124,6 +136,8 @@ export class Player {
   private readonly round: THREE.Vector3[] = [];
   private rounds = 0;
   private boom = 5.4;
+  /** with a wall close behind the student the camera has come into their head */
+  private inHead = false;
   private shot: CameraShot | null = null;
   private shotOn = false;
   private shotMix = 0;
@@ -234,14 +248,20 @@ export class Player {
 
   /** true once the camera is so close behind the student's eyes that their own character must not be in the picture */
   get behindEyes(): boolean {
-    return this.eyeMix > 0.35;
+    return this.eyeMix > 0.35 || (this.inHead && this.shotMix < 0.3);
   }
 
   private easeTilt(dt: number, input: InputFrame): void {
     if (this.tilt === null) this.ownTilt = false;
-    // a drag that goes up or down more than sideways is the student's own say
-    else if (Math.abs(input.lookY) > 2 + 1.5 * Math.abs(input.lookX)) this.ownTilt = true;
-    if (this.ownTilt) return;
+    // a drag that goes up or down more than sideways is the student's own say (by the second, so that a slow finger has it too)
+    else if (Math.abs(input.lookY) > 60 * dt + 1.5 * Math.abs(input.lookX)) this.ownTilt = true;
+    if (this.ownTilt) {
+      // the view stays where they set it: the lift goes over into their own angle
+      const d = this.lift * damp(2.4, dt);
+      this.camPitch -= d;
+      this.lift -= d;
+      return;
+    }
     const want = this.tilt === null || this.look.reducedMotion ? 0 : Math.max(0, this.camPitch - this.tilt);
     this.lift += (want - this.lift) * damp(2.4, dt);
     if (Math.abs(want - this.lift) < 0.002) this.lift = want;
@@ -381,7 +401,8 @@ export class Player {
     if (!hit || flat < GENTLE) return;
     // the round end of the capsule rests a little above the point of a slope that lies under its middle
     const floor = hit.point.y + PLAYER_RADIUS * (1 / flat - 1);
-    if (p.y - floor > 0.02 + 1.1 * moved * Math.sqrt(1 / (flat * flat) - 1)) return;
+    // (a little more, for at 30 pictures a second one step spans several of the flat pieces a curved floor is made of)
+    if (p.y - floor > 0.035 + 1.1 * moved * Math.sqrt(1 / (flat * flat) - 1)) return;
     p.y = Math.min(p.y, floor);
     this.vy = 0;
     this.air = 0;
@@ -533,10 +554,12 @@ export class Player {
     this.ray.origin.copy(head);
     this.ray.direction.copy(dir);
     const hit = this.bvh.raycastFirst(this.ray, THREE.DoubleSide);
-    let free = !this.freeCamera && hit && hit.distance < this.camDist + 0.3 ? Math.max(0.6, hit.distance - 0.3) : this.camDist;
-    if (this.cameraLimit) free = Math.max(0.6, Math.min(free, this.cameraLimit(head, dir, free)));
+    let free = !this.freeCamera && hit && hit.distance < this.camDist + OFF ? Math.max(hit.distance - OFF, Math.min(ROOM, hit.distance - CLOSEST)) : this.camDist;
+    if (this.cameraLimit) free = Math.min(free, this.cameraLimit(head, dir, free));
+    free = Math.max(0.05, free);
     if (!this.swim && !aloft && low < 0) free = Math.min(free, (LOOK_HEIGHT - CAMERA_CLEAR) / -Math.sin(low));
     this.boom = free < this.boom ? free : this.boom + (free - this.boom) * damp(4, dt);
+    this.inHead = this.boom < (this.inHead ? OUT_OF_HEAD : IN_HEAD);
     this.followPos.copy(head).addScaledVector(dir, this.boom);
     if (water) {
       const y = this.followPos.y;

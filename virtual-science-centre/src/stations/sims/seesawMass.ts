@@ -1,6 +1,6 @@
 // The one figure of the seesaw that nobody can handle: the student's own mass. This is the field for it, with a step
 // button on each side and the working from mass to weight. What is typed goes to the experiment and nowhere else.
-import { h } from '../../ui/dom';
+import { h, holdToStep } from '../../ui/dom';
 import { SEESAW_RIDE as RIDE } from '../data/campus';
 import { G, weight } from '../physics';
 
@@ -96,18 +96,7 @@ export function createMassField(get: () => number, take: (kg: number) => boolean
 
   const stepper = (by: 1 | -1, text: string): HTMLButtonElement => {
     const b = h('button', { class: 'vsc-btn ss-step', text, attrs: { type: 'button', 'aria-label': by > 0 ? 'One kilogram more' : 'One kilogram less', 'data-test': by > 0 ? 'ride-mass-up' : 'ride-mass-down' } });
-    let wait = 0;
-    let repeat = 0;
-    const stop = (): void => {
-      window.clearTimeout(wait);
-      window.clearInterval(repeat);
-    };
-    b.addEventListener('click', () => step(by));
-    b.addEventListener('pointerdown', () => {
-      stop();
-      wait = window.setTimeout(() => (repeat = window.setInterval(() => (b.isConnected ? step(by) : stop()), 90)), 420);
-    });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'blur'] as const) b.addEventListener(ev, stop);
+    holdToStep(b, () => step(by), 90);
     return b;
   };
 

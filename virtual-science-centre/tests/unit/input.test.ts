@@ -1,5 +1,5 @@
 // Fingers and the mouse on the scene: the thumb stick, turning the view, taking hold of a part, and looking closer.
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Input, stickAt, type ViewHand } from '../../src/core/input';
 
 class Canvas extends EventTarget {
@@ -138,6 +138,97 @@ describe('at a station', () => {
     send(canvas, 'pointerdown', 1, 200, 60);
     send(canvas, 'pointerdown', 2, 60, 60);
     expect(told).toEqual([]);
+  });
+
+  describe('while a finger waits for a second one', () => {
+    let now = 0;
+    beforeEach(() => {
+      now = 1000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      station();
+      input.grips = part;
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('a part under a pinch is told nothing at all', () => {
+      send(canvas, 'pointerdown', 1, 60, 60);
+      now += 90;
+      input.frame();
+      send(canvas, 'pointerdown', 2, 90, 60);
+      expect(told).toEqual([]);
+      send(canvas, 'pointermove', 1, 60, 60);
+      send(canvas, 'pointermove', 2, 120, 60);
+      now += 400;
+      input.frame();
+      send(canvas, 'pointerup', 2, 120, 60);
+      send(canvas, 'pointerup', 1, 60, 60);
+      expect(told).toEqual(['slide 15 0', 'grow 2.00 at 90 60']);
+    });
+
+    it('a finger that rests on a part takes hold of it a moment later', () => {
+      send(canvas, 'pointerdown', 1, 60, 60);
+      now += 140;
+      input.frame();
+      expect(told).toEqual([]);
+      now += 20;
+      input.frame();
+      expect(told).toEqual(['down']);
+      input.frame();
+      send(canvas, 'pointerup', 1, 60, 60);
+      expect(told).toEqual(['down', 'up']);
+    });
+
+    it('one that moves takes hold at once, where it landed', () => {
+      const at: number[][] = [];
+      const grab = input.grab!;
+      input.grab = (type, x, y) => {
+        at.push([x, y]);
+        return grab(type, x, y);
+      };
+      send(canvas, 'pointerdown', 1, 60, 60);
+      send(canvas, 'pointermove', 1, 63, 60);
+      expect(told).toEqual([]);
+      send(canvas, 'pointermove', 1, 70, 60);
+      expect(told).toEqual(['down', 'move']);
+      expect(at).toEqual([[60, 60], [70, 60]]);
+    });
+
+    it('a quick tap is a press and a release, and one the phone takes away is nothing', () => {
+      send(canvas, 'pointerdown', 1, 60, 60);
+      now += 60;
+      send(canvas, 'pointerup', 1, 61, 60);
+      expect(told).toEqual(['down', 'up']);
+      told = [];
+      send(canvas, 'pointerdown', 1, 60, 60);
+      send(canvas, 'pointercancel', 1, 60, 60);
+      now += 500;
+      input.frame();
+      expect(told).toEqual([]);
+    });
+
+    it('a mouse waits for nobody', () => {
+      send(canvas, 'pointerdown', 1, 60, 60, { pointerType: 'mouse' });
+      expect(told).toEqual(['down']);
+    });
+
+    it('a thumb left on the stick from the way there is no part of a pinch', () => {
+      input.enabled = true;
+      const { view } = input;
+      input.view = null;
+      send(canvas, 'pointerdown', 1, 80, 600);
+      send(canvas, 'pointermove', 1, 80, 560);
+      expect(input.frame().run).toBe(true);
+      input.enabled = false;
+      input.view = view;
+      told = [];
+      send(canvas, 'pointerdown', 2, 60, 60);
+      now += 200;
+      input.frame();
+      expect(told).toEqual(['down']);
+      send(canvas, 'pointermove', 1, 80, 540);
+      send(canvas, 'pointerup', 2, 60, 60);
+      expect(told).toEqual(['down', 'up']);
+    });
   });
 
   it('the wheel and a pinch on a touchpad enlarge it under the pointer', () => {

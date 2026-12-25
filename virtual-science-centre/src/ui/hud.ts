@@ -31,17 +31,24 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   watchPicture(root.parentElement ?? document.body, game, store);
 
   /* ---------------- quest tracker (top-left) ---------------- */
-  // its heading is a button that folds the list away and opens it again. The device remembers which, and while the
-  // list is folded a dot on the heading says that something in it has changed
+  // its heading is a button that folds the list away and opens it again, as the key L does. The device remembers which,
+  // and while the list is folded a dot on the heading says that something in it has changed
   const questsName = h('span', { class: 'hud-quests-name' });
+  const questsNews = h('span', { class: 'hud-said', text: 'changed' });
+  const turnFold = (): void => {
+    store.data.settings.foldQuests = !store.data.settings.foldQuests;
+    store.save();
+  };
   const questsCount = h('b', { class: 'hud-quests-count vsc-num' });
   const fold = h(
     'button',
-    { class: 'hud-quests-head', attrs: { type: 'button', 'data-test': 'quests-fold', 'aria-controls': 'hud-quest-list' }, on: { click: () => { store.data.settings.foldQuests = !store.data.settings.foldQuests; store.save(); } } },
+    { class: 'hud-quests-head', attrs: { type: 'button', 'data-test': 'quests-fold', 'aria-controls': 'hud-quest-list', 'aria-keyshortcuts': 'L' }, on: { click: turnFold } },
     questsName,
     questsCount,
+    questsNews,
     icon(ICON.up, 16),
   );
+  input.on('quests', () => game.mode === 'explore' && turnFold());
   const list = h('div', { class: 'hud-quest-list', attrs: { id: 'hud-quest-list' } });
   const tracker = h('section', { class: 'hud-quests vsc-glass', attrs: { 'aria-label': 'Quests', 'data-test': 'hud-quests' } }, fold, list);
   /** what the list said when the student last saw it open */
@@ -76,10 +83,12 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     const says = steps.map(({ q, step }) => `${q.id} ${step.index} ${step.got}`).join(' | ');
     if (!folded || !read) read = says || 'none';
     tracker.classList.toggle('is-folded', folded);
-    tracker.classList.toggle('is-fresh', folded && read !== (says || 'none'));
+    const news = folded && read !== (says || 'none');
+    tracker.classList.toggle('is-fresh', news);
+    questsNews.hidden = !news;
     list.hidden = folded;
     fold.setAttribute('aria-expanded', String(!folded));
-    fold.title = folded ? 'Open the quest list' : 'Fold the quest list away';
+    fold.title = `${folded ? 'Open the quest list' : 'Fold the quest list away'}${touch ? '' : ' (L)'}`;
   }
 
   // a figure a hall keeps on screen while the student is inside it, e.g. the depth in the Deep sea dock.
@@ -106,6 +115,8 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     if (shown && !gauge.hidden) top = Math.max(top, gauge.getBoundingClientRect().bottom - frame.top + 0.5 * rem);
     // measured without the entrance animation, which scales it
     if (!banner.hidden && frame.width / 2 + banner.offsetWidth / 2 > toastLeft - frame.left) top = Math.max(top, banner.offsetTop + banner.offsetHeight + 0.5 * rem);
+    // the same for the welcome to a part of the museum
+    if (up?.b.arrival && frame.width / 2 + welcome.reach() / 2 > toastLeft - frame.left) top = Math.max(top, welcome.el.offsetTop + welcome.el.offsetHeight + 0.5 * rem);
     document.documentElement.style.setProperty('--toast-top', `${Math.round(top)}px`);
   }
 
@@ -188,13 +199,18 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   /* ---------------- touch-only jump button ---------------- */
   const jump = touch ? h('button', { class: 'hud-jump vsc-glass', attrs: { type: 'button', 'aria-label': 'Jump', 'data-test': 'hud-jump' } }, icon(ICON.jump, 26)) : null;
   if (jump) {
-    // the jump comes as the finger lands, also while the other thumb is on the stick; the click that may follow is not a second jump
-    let landed = -1e9;
+    // the jump comes as the finger lands, also while the other thumb is on the stick; the click of the same press, however
+    // long it lasts, is no second jump
+    let landed = false;
     jump.addEventListener('pointerdown', () => {
-      landed = performance.now();
+      landed = true;
       input.emit('jump');
     });
-    jump.addEventListener('click', () => performance.now() - landed > 1000 && input.emit('jump'));
+    jump.addEventListener('pointercancel', () => (landed = false));
+    jump.addEventListener('click', () => {
+      if (!landed) input.emit('jump');
+      landed = false;
+    });
     jump.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
@@ -233,11 +249,17 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   let hintArmed = false;
 
   /* ---------------- banner for the big moments ---------------- */
+  interface Banner { eyebrow: string; title: string; text?: string; tone: string; arrival?: Arrival }
   let bannerTimer = 0;
-  const queue: { eyebrow: string; title: string; text?: string; tone: string; arrival?: Arrival }[] = [];
+  const queue: Banner[] = [];
+  /** the one on the screen, and since when */
+  let up: { b: Banner; since: number } | null = null;
   const welcome = buildArrival();
+  /** Behind a page and in a station, a game or a film a banner would run out unseen: it waits until the student is back. */
+  const away = (): boolean => !!shell.current || !(game.mode === 'explore' || game.mode === 'dialogue');
   function nextBanner(): void {
-    const b = queue.shift();
+    const b = away() ? undefined : queue.shift();
+    up = b ? { b, since: performance.now() } : null;
     welcome.hide();
     if (!b || b.arrival) {
       banner.hidden = true;
@@ -252,6 +274,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     shell.hud.classList.add('has-banner');
     if (b.arrival) {
       const seconds = welcome.show(b.arrival, game.reducedMotion);
+      placeToasts();
       shell.sound(b.arrival.first ? 'arrive' : 'find');
       bannerTimer = window.setTimeout(nextBanner, seconds * 1000);
       return;
@@ -266,9 +289,17 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     placeToasts();
     bannerTimer = window.setTimeout(nextBanner, 3200);
   }
-  function showBanner(eyebrow: string, title: string, tone: string, text?: string): void {
-    queue.push({ eyebrow, title, text, tone });
+  function showBanner(b: Banner): void {
+    queue.push(b);
     if (!bannerTimer) nextBanner();
+  }
+  /** The student has gone away, or is back. */
+  function mindBanner(): void {
+    if (away() ? !up : bannerTimer || !queue.length) return;
+    // one that has only just come up is shown again afterwards
+    if (up && performance.now() - up.since < 1500) queue.unshift(up.b);
+    window.clearTimeout(bannerTimer);
+    nextBanner();
   }
 
   /* ---------------- rewards ---------------- */
@@ -281,14 +312,14 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     for (let i = 0; i < rewards.length; i++) {
       const r = rewards[i];
       if (r.kind === 'quest-started') {
-        showBanner('New quest', r.quest.title, 'quest', r.quest.steps[0].text);
+        showBanner({ eyebrow: 'New quest', title: r.quest.title, tone: 'quest', text: r.quest.steps[0].text });
         louder('quest');
       } else if (r.kind === 'quest-done') {
         // fold the quest's own XP into its banner
         const next = rewards[i + 1];
         const xp = next?.kind === 'xp' && next.reason === r.quest.title ? next.amount : 0;
         if (xp) i++;
-        showBanner('Quest complete', r.quest.title, 'done', xp ? `+${xp} XP` : undefined);
+        showBanner({ eyebrow: 'Quest complete', title: r.quest.title, tone: 'done', text: xp ? `+${xp} XP` : undefined });
         louder('quest');
       } else if (r.kind === 'quest-step') {
         shell.toast({ tone: 'quest', title: r.quest.title, text: r.text });
@@ -300,7 +331,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
         shell.toast({ tone: 'xp', title: `+${r.amount} XP`, text: r.reason, seconds: 3 });
         louder('xp');
       } else if (r.kind === 'level') {
-        showBanner('New level', r.title, 'level');
+        showBanner({ eyebrow: 'New level', title: r.title, tone: 'level' });
         louder('badge');
       } else if (r.kind === 'badge') {
         shell.toast({ tone: 'badge', title: `Badge: ${r.badge.title}`, text: r.badge.text, seconds: 5 });
@@ -320,6 +351,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
 
   const setMode = (m: Mode) => {
     root.dataset.mode = m;
+    mindBanner();
     placeToasts();
   };
   setMode(game.mode);
@@ -341,10 +373,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     drawLevel(s);
   });
   game.events.on('rewards', announce);
-  game.events.on('arrive', (a) => {
-    queue.push({ eyebrow: '', title: a.name, tone: 'arrive', arrival: a });
-    if (!bannerTimer) nextBanner();
-  });
+  game.events.on('arrive', (a) => showBanner({ eyebrow: '', title: a.name, tone: 'arrive', arrival: a }));
   const tell = (n: { title: string; text: string }): void => {
     shell.toast({ tone: 'note', title: n.title, text: n.text, seconds: 3 });
     shell.sound('find');

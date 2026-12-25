@@ -132,8 +132,8 @@ export function createSim(ctx: SimContext): StationSim {
       if (model.setLevel(best)) ctx.sound('tick');
     },
   });
-  for (const which of ['steel', 'wood'] as const) hands.add({ object: rig.grips[which], hint: true, enabled: () => !model.fall && !model.loaded[which], onTap: () => load(which), onRelease: () => load(which) });
-  hands.add({ object: rig.grips.lever, hint: true, onTap: pull, onRelease: pull });
+  for (const which of ['steel', 'wood'] as const) hands.add({ object: rig.grips[which], hint: true, enabled: () => !model.fall && !model.loaded[which], onRelease: (meant) => meant && load(which) });
+  hands.add({ object: rig.grips.lever, hint: true, onRelease: (meant) => meant && pull() });
   hands.add({
     object: rig.grips.pump,
     hint: true,
@@ -153,7 +153,7 @@ export function createSim(ctx: SimContext): StationSim {
     },
   });
   hands.add({ object: rig.grips.valve, onTap: air });
-  hands.add({ object: rig.grips.catch, hint: true, onTap: dropTube, onRelease: dropTube });
+  hands.add({ object: rig.grips.catch, hint: true, onRelease: (meant) => meant && dropTube() });
   rig.grips.cards.forEach((card, i) => hands.add({ object: card, enabled: () => model.toPredict !== null, onTap: () => predict(i) }));
 
   const onKey = (e: KeyboardEvent) => {

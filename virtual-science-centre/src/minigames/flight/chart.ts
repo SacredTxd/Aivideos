@@ -55,6 +55,14 @@ export function stepFor(span: number, most: number): number {
   return 10 * p;
 }
 
+/** The same between two ends, but never so wide that only one number falls between them: one alone gives no scale. */
+export function stepOn(min: number, max: number, most: number): number {
+  let s = stepFor(max - min, most);
+  // (a step of half the range or less always has two)
+  for (let n = most; s > (max - min) / 2 && Math.floor(max / s + 1e-6) <= Math.ceil(min / s - 1e-6); ) s = stepFor(max - min, ++n);
+  return s;
+}
+
 /** The end of a live time axis: it steps on ahead of the graph, so the line always has room to grow. */
 export function timeEnd(t: number, first = 20): number {
   let end = first;
@@ -207,11 +215,14 @@ export class Chart<M extends { t: number }> {
       }
       const [min, max] = rangeFor(p.least, Math.min(low, p.least[0]), Math.max(high, p.least[1]));
       const Y = (v: number): number => b - ((v - min) / (max - min)) * (b - a);
-      const s = stepFor(max - min, Math.max(2, Math.floor((b - a) / (px * 1.75))));
+      const s = stepOn(min, max, Math.max(2, Math.floor((b - a) / (px * 1.75))));
+      const [first, last] = [Math.ceil(min / s - 1e-6) * s, Math.floor(max / s + 1e-6) * s];
+      // in a low pane, where the numbers would touch, only the first and the last line have theirs
+      const close = (s / (max - min)) * (b - a) < px * 1.05;
       font();
       c.textAlign = 'right';
       c.textBaseline = 'middle';
-      for (let v = Math.ceil(min / s) * s; v <= max + 1e-9; v += s) {
+      for (let v = first; v <= last + s * 1e-6; v += s) {
         const at = Y(v);
         const zero = Math.abs(v) < s * 1e-6;
         c.strokeStyle = zero ? AXIS : GRID;
@@ -220,6 +231,7 @@ export class Chart<M extends { t: number }> {
         c.moveTo(x0, Math.round(at) + 0.5);
         c.lineTo(x1, Math.round(at) + 0.5);
         c.stroke();
+        if (close && v > first && v < last - s * 1e-6) continue;
         c.fillStyle = INK2;
         c.fillText(tick(v), x0 - 5, at);
       }

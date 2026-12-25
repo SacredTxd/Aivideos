@@ -39,11 +39,13 @@
 .st-actions { display: flex; align-items: center; gap: 0.6rem 0.9rem; flex-wrap: wrap; }
 .st-last { display: contents; }
 .st-go { min-width: 8.5rem; margin-left: auto; }
+.st-rail { display: contents; }
+.st-more { display: none; }
 .st-ctls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .st-ctl { touch-action: manipulation; }
 .st-ctl.is-main { flex: none; }
 /* with the main button in the row there is no room for the hint beside it: it stands next to Continue */
-.st-ctls:has(.is-main) ~ .st-hint { flex-basis: 20rem; }
+.st-rail:has(.is-main) ~ .st-hint { flex-basis: 20rem; }
 .st-hint { flex: 1 1 12rem; font-size: 0.9rem; color: var(--ink-2); text-wrap: balance; }
 
 .st-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.6rem; }
@@ -199,7 +201,26 @@
   /* the arrows that a row of many buttons is given by habit say nothing: the words do */
   .st[data-phase='try'] .st-ctls:has(.st-ctl:nth-child(3)) .is-plain svg { display: none; }
   .st[data-phase='try'] .st-go { flex: 1 1 8rem; min-width: 0; }
-  /* where the panel would still take too much, the hint gives way (see station.ts) */
+  /* where the panel would take too much, the buttons stand in one row that slides sideways (see button-row.ts), and
+     Continue is an arrow beside them until it can be pressed */
+  /* (the hint always has a line of its own here: beside it the row would have no width left) */
+  .st[data-phase='try'] .st-dock.is-sliding .st-hint { flex: 1 1 100%; }
+  .st[data-phase='try'] .st-dock.is-sliding .st-rail { position: relative; display: flex; flex: 1 1 0; min-width: 0; margin: -0.3rem 0 -0.4rem -0.3rem; }
+  .st[data-phase='try'] .st-dock.is-sliding .st-ctls { display: flex; flex: 1 1 0; flex-wrap: nowrap; gap: 0.4rem; min-width: 0; padding: 0.3rem 0.3rem 0.4rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .st[data-phase='try'] .st-dock.is-sliding .st-ctls::-webkit-scrollbar { display: none; }
+  .st[data-phase='try'] .st-dock.is-sliding .st-ctl { flex: none; width: max-content; max-width: 11.5rem; padding: 0.3rem 0.75rem; font-size: 0.88rem; line-height: 1.12; text-wrap: balance; }
+  .st[data-phase='try'] .st-dock.is-sliding .st-go { flex: none; min-width: var(--tap); padding-inline: 0.65rem; }
+  .st[data-phase='try'] .st-dock.is-sliding:not(.is-solved) .st-go span { display: none; }
+  /* where the row goes on, the buttons fade out under an arrow */
+  .st-rail { --back: 0rem; --on: 0rem; }
+  .st-rail.has-back { --back: 2.6rem; }
+  .st-rail.has-on { --on: 2.6rem; }
+  .st-rail.has-back .st-ctls, .st-rail.has-on .st-ctls { --fade: linear-gradient(to right, transparent calc(var(--back) * 0.5), #000 var(--back), #000 calc(100% - var(--on)), transparent calc(100% - var(--on) * 0.5)); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+  .st-more { position: absolute; top: 0.3rem; bottom: 0.4rem; z-index: 1; width: 2.6rem; align-items: center; color: var(--ink); cursor: pointer; }
+  .st-more.is-back { left: 0; }
+  .st-more.is-on { right: 0; justify-content: flex-end; }
+  .has-back .st-more.is-back, .has-on .st-more.is-on { display: flex; }
+  /* where even that is too much, the hint gives way (see station.ts) */
   .st[data-phase='try'] .st-dock.is-tight .st-hint { display: none; }
 }
 @media (max-width: 480px) {

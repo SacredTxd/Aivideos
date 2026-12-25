@@ -27,6 +27,8 @@ export interface Eye {
 const DOOR_SLACK = 0.8;
 /** How much of a building's walls and roof are not counted on to hide things, so a near miss still draws. */
 const WALL_SLACK = 0.4;
+/** The same for the line of the roof: the camera behind a student hangs at 3.05 m, and a wall of 3.35 m does hide what is lower. */
+const ROOF_SLACK = 0.2;
 const SAMPLES = 16;
 
 export const insideSolid = (s: Solid, e: Eye): boolean => e.x > s.minX && e.x < s.maxX && e.z > s.minZ && e.z < s.maxZ && e.y < s.height + 1;
@@ -112,7 +114,7 @@ export const opensTo = (s: Solid, e: Eye, reach: number): Door[] =>
  */
 export function hiddenBehind(s: Solid, e: Eye, box: Extent): boolean {
   if (s.doors.length > 1) return false; // a line may go in by one doorway and out by another
-  if (e.y >= s.height - WALL_SLACK) return false; // looking over the roof
+  if (e.y >= s.height - ROOF_SLACK) return false; // looking over the roof
   if (e.x >= s.minX && e.x <= s.maxX && e.z >= s.minZ && e.z <= s.maxZ) return false; // inside: the doorways decide
   if (e.x >= box.minX && e.x <= box.maxX && e.z >= box.minZ && e.z <= box.maxZ) return false; // standing in it
   const wall = { minX: s.minX + WALL_SLACK, maxX: s.maxX - WALL_SLACK, minZ: s.minZ + WALL_SLACK, maxZ: s.maxZ - WALL_SLACK };
@@ -141,7 +143,7 @@ export function hiddenBehind(s: Solid, e: Eye, box: Extent): boolean {
     // the highest line to the box here passes over its nearest point at full height: where is it at the wall?
     const rise = box.maxY - e.y;
     const atWall = e.y + (rise > 0 ? rise * (near[0] / far[0]) : 0);
-    if (atWall >= s.height - WALL_SLACK) return false;
+    if (atWall >= s.height - ROOF_SLACK) return false;
   }
   return true;
 }

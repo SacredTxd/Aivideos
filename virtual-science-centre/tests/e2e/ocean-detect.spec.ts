@@ -228,10 +228,21 @@ for (const size of [{ width: 360, height: 740 }, { width: 844, height: 390 }]) {
         expect(p.y).toBeGreaterThan(cap.y + cap.height);
         expect(p.y).toBeLessThan(wide ? size.height : dock.y);
       }
-      // all nine buttons are on the screen, big enough for a finger, and none lies on another or under Continue
+      // all nine buttons are big enough for a finger, and none lies on another or under Continue. On an upright phone they
+      // may stand in a row that slides: then each can be brought into view, clear of Continue
+      const go = (await page.locator('.st-dock .st-go').boundingBox())!;
       const boxes = [];
-      for (const b of await page.locator('.st-ctl, .st-dock .st-go').all()) boxes.push((await b.boundingBox())!);
-      expect(boxes.length).toBe(10);
+      for (const b of await page.locator('.st-ctl').all()) {
+        if (await page.locator('.st-dock.is-sliding').count()) {
+          await b.scrollIntoViewIfNeeded();
+          await expect(b).toBeInViewport({ ratio: 0.9 });
+          const p = (await b.boundingBox())!;
+          expect(p.x + p.width).toBeLessThanOrEqual(go.x + 0.5);
+          expect(Math.min(p.width, p.height)).toBeGreaterThanOrEqual(43.9);
+        } else boxes.push((await b.boundingBox())!);
+      }
+      expect(await page.locator('.st-ctl').count()).toBe(9);
+      boxes.push(go);
       for (const [i, a] of boxes.entries()) {
         expect(Math.min(a.width, a.height)).toBeGreaterThanOrEqual(43.9);
         expect(a.y + a.height).toBeLessThanOrEqual(size.height);

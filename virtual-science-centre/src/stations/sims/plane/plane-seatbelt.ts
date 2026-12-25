@@ -99,9 +99,7 @@ export function createSim(ctx: SimContext): StationSim {
     object: rig.buckle,
     hint: true,
     enabled: () => !model.running && model.seated >= 0,
-    onGrab() {
-      setBelt(!model.belted);
-    },
+    onRelease: (meant) => meant && setBelt(!model.belted),
   });
   hands.add({
     object: rig.lever,
@@ -121,7 +119,7 @@ export function createSim(ctx: SimContext): StationSim {
     object: rig.release,
     hint: true,
     enabled: () => !model.running,
-    onGrab: go,
+    onRelease: (meant) => meant && go(),
   });
 
   /** The board on the wall: the force from the belt now, and the runs made so far. */

@@ -52,7 +52,7 @@
 .th-source { font-size: max(0.875rem, 14px); color: var(--ink-2); }
 
 /* a phone held upright: the cabinet above, the card below, each with its own scroll */
-@media (max-width: 640px) {
+@media (max-width: 640px) and (min-height: 481px) {
   .th { height: calc(var(--app-h, 100dvh) - 8.6rem); gap: 0.6rem; }
   .th-top .vsc-seg { flex: 1; }
   .th-top .vsc-seg > button { flex: 1; padding-inline: 0.4rem; }

@@ -44,7 +44,7 @@ function lettered(name: string): HTMLElement {
   return h('strong', { class: 'arr-name vsc-display' }, h('span', { class: 'arr-said', text: name }), h('span', { class: 'arr-shown', attrs: { 'aria-hidden': 'true' } }, ...words.flatMap((w, j) => (j ? [' ', w] : [w]))));
 }
 
-export function buildArrival(): { el: HTMLElement; show(a: Arrival, calm: boolean): number; hide(): void } {
+export function buildArrival(): { el: HTMLElement; show(a: Arrival, calm: boolean): number; hide(): void; reach(): number } {
   const el = h('div', { class: 'hud-arrive', attrs: { hidden: true, role: 'status', 'data-test': 'hud-arrive' } });
   let leaving = 0;
 
@@ -79,6 +79,10 @@ export function buildArrival(): { el: HTMLElement; show(a: Arrival, calm: boolea
     hide() {
       window.clearTimeout(leaving);
       el.hidden = true;
+    },
+    /** How wide its words are, in pixels: on a wide screen the band behind them is clear towards the sides. */
+    reach() {
+      return Math.max(0, ...[...el.children].map((c) => (c instanceof HTMLElement && !c.classList.contains('arr-band') ? c.offsetWidth : 0)));
     },
   };
 }

@@ -128,8 +128,8 @@ export function createSim(ctx: SimContext): StationSim {
   hands.add({
     object: rig.cell,
     hint: true,
-    onRelease() {
-      cellTo = cellTo ? 0 : 1;
+    onRelease(meant) {
+      if (meant) cellTo = cellTo ? 0 : 1;
     },
   });
   hands.add({

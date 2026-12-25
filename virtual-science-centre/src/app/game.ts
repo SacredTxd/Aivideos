@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Emitter } from '../core/events';
 import type { Input } from '../core/input';
 import { clamp, damp, lerpAngle } from '../core/math';
-import { PICTURES, tendPainted } from '../core/painted';
+import { PICTURES, aboutToDraw, tendPainted } from '../core/painted';
 import { QUALITY } from '../core/quality';
 import { Sharpness } from '../core/sharpness';
 import type { Engine, FrameInfo } from '../core/renderer';
@@ -1518,6 +1518,7 @@ export class Game {
     const fine = this.sharpness.ratio(this.quality.name, window.devicePixelRatio || 1, canvas.clientWidth * canvas.clientHeight, this.mode === 'station');
     engine.resize(this.quality, this.camera, fine);
     this.slideView(frameSeconds);
+    aboutToDraw(this.player.position);
     const show = this.projector;
     if (show && this.film) {
       const flat = this.film.view === 'flat';
@@ -1528,7 +1529,7 @@ export class Game {
       engine.render(hall.scene, this.camera, this.quality.bloom ? hall.bloom : null);
     }
     tendPainted(this.player.position, engine.renderer, PICTURES[this.quality.name], frameSeconds);
-    this.sharpness.sample(frameSeconds);
+    if (!this.covered) this.sharpness.sample(frameSeconds);
     this.fpsAcc += frameSeconds;
     this.fpsN += 1;
     if (this.fpsAcc >= 0.5) {

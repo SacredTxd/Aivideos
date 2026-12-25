@@ -272,8 +272,9 @@ export function buildMainHall(h: HallCtx): Zone {
       // loose leaves on the clipped bushes are too small to be missed from there
       const p = view.player;
       const near = p.x > AREA.minX && p.x < AREA.maxX && p.z > AREA.minZ - 1.5 && p.z < AREA.maxZ + 1.5;
-      honours.object.visible = mirror.object.visible = marquee.object.visible = near;
-      if (near) marquee.update(t, h.ctx.reducedMotion);
+      honours.object.visible = mirror.object.visible = near;
+      // (the lit sign over the boards does show through the front doors)
+      marquee.update(t, h.ctx.reducedMotion);
       if (loose) loose.visible = near;
       placed.update(dt, t, view);
       mirror.update(view);

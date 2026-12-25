@@ -97,7 +97,7 @@ export function createSim(ctx: SimContext): StationSim {
       mallet.release();
     },
   });
-  rig.grips.pucks.forEach((g, i) => hands.add({ object: g, enabled: () => !model.flying && STRIKER.pucks[i] !== model.puck, onTap: () => fit(STRIKER.pucks[i]), onRelease: () => fit(STRIKER.pucks[i]) }));
+  rig.grips.pucks.forEach((g, i) => hands.add({ object: g, enabled: () => !model.flying && STRIKER.pucks[i] !== model.puck, onRelease: (meant) => meant && fit(STRIKER.pucks[i]) }));
   rig.grips.cards.forEach((g, i) => hands.add({ object: g, enabled: () => model.mustPredict, onTap: () => predict(GUESSES[i]) }));
 
   const onKey = (e: KeyboardEvent) => {

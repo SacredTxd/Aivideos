@@ -83,9 +83,7 @@ export function createSim(ctx: SimContext): StationSim {
   hands.add({
     object: rig.swallow,
     hint: true,
-    onGrab() {
-      swallow();
-    },
+    onRelease: (meant) => meant && swallow(),
   });
 
   const makeDots = () => {

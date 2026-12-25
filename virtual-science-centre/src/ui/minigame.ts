@@ -7,7 +7,7 @@ import type { MiniControl } from '../minigames/types';
 import { cameraOffered } from '../pose/camera';
 import type { SimLabel } from '../stations/sims/types';
 import { spread } from './declutter';
-import { fill, h, icon, isTouch } from './dom';
+import { fill, h, holdToStep, icon, isTouch } from './dom';
 import { ICON } from './icons';
 import './minigame.css';
 import type { UiShell } from './shell';
@@ -100,25 +100,6 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     if (e.detail > 0) dock.focus({ preventScroll: true });
   };
 
-  /** A step button steps once on a click and keeps stepping while it is held down. */
-  function hold(b: HTMLButtonElement, id: string): void {
-    let wait = 0;
-    let repeat = 0;
-    const stop = () => {
-      window.clearTimeout(wait);
-      window.clearInterval(repeat);
-    };
-    b.addEventListener('click', (e) => {
-      run(id);
-      unfocus(e);
-    });
-    b.addEventListener('pointerdown', () => {
-      stop();
-      wait = window.setTimeout(() => (repeat = window.setInterval(() => run(id), 140)), 420);
-    });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'blur'] as const) b.addEventListener(ev, stop);
-  }
-
   /** Slide the 3D view so the exhibit sits in the part of the screen between the top line and the dock. */
   let framed = '';
   function frameScene(): void {
@@ -201,8 +182,10 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
     for (const c of list) {
       const mark = c.icon ? icon(ICON[c.icon], 18) : null;
       const b = h('button', { class: `vsc-btn mg-ctl${c.main ? ' is-primary mg-release' : ''}${c.picture ? ' has-picture' : ''}`, attrs: { type: 'button', 'data-test': `mini-${c.id}` } }, c.picture ? h('img', { attrs: { src: c.picture, alt: '', draggable: 'false' } }) : null, c.icon === 'right' ? null : mark, h('span', { text: c.label }), c.icon === 'right' ? mark : null);
-      if (c.repeat) hold(b, c.id);
-      else {
+      if (c.repeat) {
+        holdToStep(b, () => run(c.id));
+        b.addEventListener('click', unfocus);
+      } else {
         // where quickness counts the press itself acts; the click that follows it does nothing more
         if (c.atPress) b.addEventListener('pointerdown', () => run(c.id));
         b.addEventListener('click', (e) => {

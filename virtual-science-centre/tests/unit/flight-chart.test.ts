@@ -1,6 +1,6 @@
 // The axes of the graphs that draw themselves in the skydive and the balloon flight.
 import { describe, expect, it } from 'vitest';
-import { apart, rangeFor, stepFor, timeEnd } from '../../src/minigames/flight/chart';
+import { apart, rangeFor, stepFor, stepOn, timeEnd } from '../../src/minigames/flight/chart';
 
 describe('the axes', () => {
   it('step by 1, 2 or 5 times a power of ten', () => {
@@ -8,6 +8,19 @@ describe('the axes', () => {
     expect(stepFor(20, 5)).toBe(5);
     expect(stepFor(2500, 4)).toBe(1000);
     expect(stepFor(6, 6)).toBe(1);
+  });
+  it('an upright axis has at least two numbers, however low its pane', () => {
+    // the balloon's velocity on a small phone: steps of 5 would leave the zero alone
+    expect(stepOn(-4.6, 2.4, 2)).toBe(2);
+    expect(stepOn(27_300, 32_400, 2)).toBe(2000);
+    // where two fit already, nothing changes
+    expect(stepOn(0, 60, 4)).toBe(20);
+    expect(stepOn(0, 2500, 2)).toBe(2000);
+    for (let low = -9.7; low < 9; low += 0.37)
+      for (const span of [0.8, 3.1, 7, 26, 410]) {
+        const s = stepOn(low, low + span, 2);
+        expect(Math.floor((low + span) / s + 1e-6) - Math.ceil(low / s - 1e-6), `${low} to ${low + span}`).toBeGreaterThanOrEqual(1);
+      }
   });
   it('the time axis always reaches past the present', () => {
     for (let t = 0; t < 400; t += 0.7) expect(timeEnd(t)).toBeGreaterThan(t);

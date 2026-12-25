@@ -8,9 +8,10 @@ import type { SimControl, SimLabel } from '../stations/sims/types';
 import { Hands } from '../stations/hands';
 import { optionOrder } from '../stations/order';
 import type { Check, Station } from '../stations/types';
+import { ButtonRow } from './button-row';
 import { Closer, PRESS, type Room } from './closer';
 import { spread, type Place } from './declutter';
-import { fill, h, icon, isTouch } from './dom';
+import { fill, h, holdToStep, icon, isTouch } from './dom';
 import { ICON } from './icons';
 import { partOf, tintOf } from './places';
 import type { UiShell } from './shell';
@@ -23,7 +24,7 @@ const diagram = (file?: string): string | null => (file ? (Object.entries(DIAGRA
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 /** width over height of the picture that every exhibit fits in */
 const WIDE = 1.55;
-/** how much of an upright phone's height the panel may take while the student works, before the hint gives way */
+/** how much of an upright phone's height the panel may take while the student works, before the buttons go into one sliding row and then the hint gives way */
 const PANEL_MOST = 0.46;
 /** on an upright phone: how near a side of the screen, in pixels, what the student takes hold of may be, and how far the picture shrinks at most to bring it in */
 const SIDE = 26;
@@ -94,7 +95,7 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
   let hint: HTMLElement | null = null;
   let hintText = '';
   let go: HTMLButtonElement | null = null;
-  let ctls: HTMLElement | null = null;
+  let row: ButtonRow | null = null;
   /** holds what a station shows of its own above the buttons (StationSim.panel) */
   let own: HTMLElement | null = null;
   const at = { x: 0, y: 0 };
@@ -105,6 +106,8 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
   /** the panel's height when the view was last framed, and the wait before a panel that has shrunk moves the view back */
   let framed = 0;
   let later = 0;
+  /** the size of the screen when the buttons went into one sliding row, for they stay so until it changes */
+  let slidAt = { w: 0, h: 0 };
   /** the height the hint needs, kept from when it was last on the page */
   let hintNeeds = 0;
   /** on an upright phone: how far the picture is shrunk for what is to be taken hold of (1 not at all), and when that was last looked at */
@@ -194,7 +197,8 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
   /** The exhibit shows itself from somewhere else now (a sub-station, a close-up of its own): the student sees the whole of that first. */
   function lookBack(): void {
     const shot = game.run?.sim?.shot;
-    if (!looking || !shot) return;
+    // (a seat on the exhibit carries the student along, as under the helicopter: the picture goes with them)
+    if (!looking || !shot || game.run?.sim?.seat) return;
     if (looking.target.distanceTo(shot.target) < 0.35 && looking.position.distanceTo(shot.position) < 0.5) return;
     closer.back();
     lay();
@@ -264,10 +268,17 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
     if (z < drawnIn - 0.02 || z > drawnIn * 1.12) frameScene();
   }
 
-  /** On an upright phone the panel must leave the exhibit its room: where the figures and the buttons need it all, the hint goes. */
+  /** On an upright phone the panel must leave the exhibit its room: where it takes too much, the buttons go into one row that slides sideways, and where that is not enough, the hint goes. */
   function fitPanel(): void {
-    const H = root.clientHeight;
-    const upright = root.dataset.phase === 'try' && H > root.clientWidth;
+    const [W, H] = [root.clientWidth, root.clientHeight];
+    const upright = root.dataset.phase === 'try' && H > W;
+    const slide = (on: boolean): void => {
+      dock.classList.toggle('is-sliding', on);
+      if (row) row.sliding = on;
+      slidAt = { w: W, h: H };
+    };
+    if (dock.classList.contains('is-sliding') && (!upright || W !== slidAt.w || H > slidAt.h * 1.2)) slide(false);
+    if (upright && !dock.classList.contains('is-sliding') && dock.offsetHeight > H * PANEL_MOST) slide(true);
     const tight = dock.classList.contains('is-tight');
     if (hint && !tight && hint.offsetHeight) hintNeeds = hint.offsetHeight + 8;
     if (upright && !tight && dock.offsetHeight > H * PANEL_MOST) dock.classList.add('is-tight');
@@ -294,7 +305,7 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
       const box = h('div', { class: r.label === 'Your task' ? 'st-tile is-task' : 'st-tile' }, label, value);
       return { value, label, box, text: r.value, name: r.label, tone: '' };
     });
-    ctls = h('div', { class: 'st-ctls' });
+    row = new ButtonRow(() => game.reducedMotion);
     drawControls(sim.controls());
     own = h('div', { class: 'st-own' });
     fill(own, sim.panel);
@@ -302,14 +313,15 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
     hint = h('p', { class: 'st-hint', attrs: { 'aria-live': 'polite', 'data-test': 'station-hint' }, text: hintText });
     go = button('Continue', 'station-next', () => game.stationNext(), 'vsc-btn is-primary st-go', ICON.next);
     go.disabled = true;
+    go.setAttribute('aria-label', 'Continue');
     fill(
       dock,
       h('div', { class: 'st-tiles', attrs: { 'aria-live': 'polite', 'data-test': 'station-readout' } }, ...tiles.map((t) => t.box)),
       own,
-      h('div', { class: 'st-actions' }, ctls, hint, h('div', { class: 'st-last' }, go)),
+      h('div', { class: 'st-actions' }, row.el, hint, h('div', { class: 'st-last' }, go)),
     );
     wasSolved = false;
-    dock.classList.remove('is-tight');
+    dock.classList.remove('is-tight', 'is-sliding');
     dock.focus({ preventScroll: true });
   }
 
@@ -318,27 +330,10 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
       const arrow = c.icon ?? (c.main ? 'none' : i === 0 ? 'left' : 'right');
       const b = button(c.label, `sim-${c.id}`, () => {}, c.main ? 'vsc-btn is-primary st-ctl is-main' : 'vsc-btn st-ctl', arrow === 'none' ? undefined : ICON[arrow], arrow === 'left');
       b.classList.toggle('is-plain', !c.icon);
-      hold(b, c.id);
+      holdToStep(b, () => game.run?.sim?.controls().find((o) => o.id === c.id && !o.disabled)?.run());
       return { button: b, id: c.id, label: c.label };
     });
-    if (ctls) fill(ctls, ...controls.map((c) => c.button));
-  }
-
-  /** A control steps once on a click and keeps stepping while it is held down. */
-  function hold(b: HTMLButtonElement, id: string): void {
-    let wait = 0;
-    let repeat = 0;
-    const step = () => game.run?.sim?.controls().find((c) => c.id === id && !c.disabled)?.run();
-    const stop = () => {
-      window.clearTimeout(wait);
-      window.clearInterval(repeat);
-    };
-    b.addEventListener('click', step);
-    b.addEventListener('pointerdown', () => {
-      stop();
-      wait = window.setTimeout(() => (repeat = window.setInterval(step, 140)), 420);
-    });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'blur'] as const) b.addEventListener(ev, stop);
+    if (row) fill(row.buttons, ...controls.map((c) => c.button));
   }
 
   /** Runs every frame while the student works: only touches the page where something changed. */
@@ -372,10 +367,14 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
       if (had) dock.focus({ preventScroll: true });
       frameScene();
     }
+    let other = false;
     for (const c of controls) {
       const live = now.find((n) => n.id === c.id);
       const off = !live || !!live.disabled;
-      if (c.button.disabled !== off) c.button.disabled = off;
+      if (c.button.disabled !== off) {
+        c.button.disabled = off;
+        other = true;
+      }
       // a control may change what it says as the experiment moves on, e.g. "Let go" after "Pull back"
       if (live && live.label !== c.label) {
         c.label = live.label;
@@ -383,6 +382,7 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
         if (text) text.textContent = live.label;
       }
     }
+    if (other) row?.follow();
     // the help line follows the student's progress
     const help = sim.hint();
     if (hint && help !== hintText) {
@@ -658,12 +658,13 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
     tagEls = new Map();
     tiles = [];
     controls = [];
-    ctls = own = go = null;
+    row = own = go = null;
     lastNote = null;
-    dock.classList.remove('is-solved', 'is-tight');
+    dock.classList.remove('is-solved', 'is-tight', 'is-sliding');
     offerCloser(false);
     closer.back();
     looking = null;
+    shell.hush('none');
     game.setViewShift(0, 0);
   }
 
@@ -687,13 +688,15 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
     if (k !== key) {
       key = k;
       root.dataset.phase = run.phase;
+      // on a small screen a pop-up would lie over the exhibit or over the words: it waits until the station is left
+      shell.hush(innerWidth < 560 || innerHeight < 481 ? 'all' : 'none');
       // only the current phase's pieces stay on the page
       if (run.phase !== 'try') {
         placeTags([]);
         dock.classList.remove('is-solved');
         tiles = [];
         controls = [];
-        ctls = own = go = null;
+        row = own = go = null;
       }
       if (run.phase !== 'question' && run.phase !== 'try') fill(dock);
       if (run.phase !== 'explain' && run.phase !== 'check') fill(side);

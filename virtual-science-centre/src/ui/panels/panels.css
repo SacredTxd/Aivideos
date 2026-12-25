@@ -366,7 +366,7 @@
 #view.vsc-turnable { cursor: grab; }
 #view.vsc-turnable:active { cursor: grabbing; }
 /* a bottom sheet on phones, leaving the top of the screen for the character */
-@media (max-width: 640px) {
+@media (max-width: 640px) and (min-height: 481px) {
   .vsc-modal.is-clear:has([data-panel='designer']) { padding: 0; place-items: end stretch; }
   .vsc-panel[data-panel='designer'] { width: 100%; max-height: 54vh; border-radius: 1.2rem 1.2rem 0 0; }
   .vsc-panel[data-panel='designer'] .vsc-look-hint, .vsc-look-first p { display: none; }

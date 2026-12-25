@@ -45,5 +45,32 @@ export function icon(path: string, size = 20): SVGSVGElement {
   return svg;
 }
 
+/** A button that takes one step when it is pressed, and goes on stepping while it is held down. */
+export function holdToStep(b: HTMLElement, step: () => void, every = 140): void {
+  let wait = 0;
+  let repeat = 0;
+  let stepped = false;
+  const stop = (): void => {
+    window.clearTimeout(wait);
+    window.clearInterval(repeat);
+  };
+  const again = (): void => {
+    if (!b.isConnected) return stop();
+    stepped = true;
+    step();
+  };
+  b.addEventListener('pointerdown', () => {
+    stop();
+    stepped = false;
+    wait = window.setTimeout(() => (repeat = window.setInterval(again, every)), 420);
+  });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'blur'] as const) b.addEventListener(ev, stop);
+  b.addEventListener('click', (e) => {
+    // the click that ends a long press is not one step more; that of a key (`detail` 0) always is a step
+    if (!stepped || e.detail === 0) step();
+    stepped = false;
+  });
+}
+
 /** True on devices whose main pointer is a finger. */
 export const isTouch = (): boolean => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;

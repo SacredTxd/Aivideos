@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place } from '../../core/geo';
 import { rng, TAU } from '../../core/math';
+import { shownOn } from '../../core/painted';
 import { canvasTex, fbm } from '../../core/textures';
 import { RINGS } from '../../minigames/games/skydive.model';
 import { flowerTree, hedge } from '../campus/base/plants';
@@ -68,6 +69,7 @@ function painted(size: number, px: number, draw: (c: CanvasRenderingContext2D, s
     c.putImageData(im, 0, 0);
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map, transparent: true, opacity: 0.94, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  shownOn(map, mesh);
   mesh.receiveShadow = true;
   mesh.renderOrder = 1;
   return mesh;

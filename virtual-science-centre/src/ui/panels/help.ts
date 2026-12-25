@@ -15,6 +15,7 @@ const KEYBOARD: [string[], string][] = [
   [['E'], 'Talk, start a station or look at something'],
   [['Tab'], 'Passport'],
   [['M'], 'Map'],
+  [['L'], 'Fold the quest list away, or open it'],
   [['Esc'], 'Menu, or leave a chat or a station'],
 ];
 
@@ -23,12 +24,12 @@ const TOUCH: [string, string][] = [
   ['Drag', 'Drag anywhere else to look around, all the way round and up at the sky.'],
   ['Pinch', 'Move the camera closer or further away.'],
   ['Tap', 'Tap the ground to go there.'],
-  ['Buttons', 'Use the buttons on the screen to jump (also while you run), talk, start a station and open your passport, the map and the menu.'],
+  ['Buttons', 'Use the buttons on the screen to jump (also while you run), talk, start a station and open your passport, the map and the menu. Tap the word “Quests” to fold the quest list away or open it.'],
 ];
 
 const STATION: [string, string][] = [
-  ['Step into a glowing ring', 'Each ring on the ground is a station. A blue ring is new. A green ring with a tick is one you have done.'],
-  ['Try it', 'A question appears. Work on the real thing in front of you until you find the answer.'],
+  ['Step into a glowing ring', 'Each ring on the ground is a station, or a stand with a game. A blue ring is new. A green ring with a tick is one you have done.'],
+  ['Try it', 'A question appears. Work on the real thing in front of you until you find the answer. To look closer, pinch, turn the mouse wheel or press “Look closer”, then drag to look about.'],
   ['Come back after dark', 'The clock at the top of the screen runs while you walk about. The stations at the camp and the campfire on the beach open only at night, from 7 pm. Be in bed at the hotel before midnight.'],
   ['Read why', 'A short explanation shows the science behind what you saw.'],
   ['Answer the checks', 'One or two questions, like the ones in an exam. You can try again if you get one wrong.'],

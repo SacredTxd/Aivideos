@@ -3,6 +3,7 @@
 // finding (result.ts). Entirely optional. Nothing is stored, scored or sent. The last look stays while the page is
 // open, so that another tab does not lose it. Every view ends with the same line: whom to ask.
 import { forget, remember } from '../../core/comeBack';
+import { sparePaintings } from '../../core/painted';
 import { fill, h, icon } from '../../ui/dom';
 import type { PageApi } from '../types';
 import { MirrorCamera, TROUBLE, cameraOffered, type Trouble } from './camera';
@@ -33,6 +34,7 @@ export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () =
     clearTimeout(count);
     camera?.close();
     camera = null;
+    sparePaintings(false);
   };
   const show = (...parts: (Node | string | null)[]) => {
     fill(root, h('div', { class: 'tc-mirror' }, ...parts), h('p', { class: 'tc-ask', text: ASK }));
@@ -76,6 +78,7 @@ export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () =
     camera = cam;
     // the page may be loaded again as the camera is allowed, and a phone short of memory may do so while it is on
     remember('mirror');
+    sparePaintings(true);
     show(h('p', { class: 'tc-wait', text: 'Your browser now asks whether this page may use the camera.', attrs: { role: 'status' } }));
     const trouble: Trouble | null = await cam.open();
     if (gone || camera !== cam) return cam.close();
@@ -193,7 +196,7 @@ export function mirror(root: HTMLElement, api: PageApi, kept: Kept, toGame: () =
         h(
           'div',
           { class: 'tc-note' },
-          h('p', {}, h('b', { text: 'This is not a diagnosis. ' }), 'The mirror gives the nearest name in a picture book, not a finding about your health. Light, sweets and coffee change the colour, and physicians who look at the same tongue often disagree.'),
+          h('p', {}, h('b', { text: 'The mirror does not diagnose you. ' }), 'It gives the nearest name in a picture book, not a finding about your health. Light, sweets and coffee change the colour, and physicians who look at the same tongue often disagree.'),
           h('p', { text: 'Doctors look at tongues too. A very pale one can go with anaemia, which a blood test shows. A white patch that does not wipe off is something to show a dentist or a doctor.' }),
         ),
       ),

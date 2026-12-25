@@ -398,7 +398,8 @@
   }
 }
 
-@media (max-width: 640px) {
+/* a phone held upright (one on its side has its own rules below) */
+@media (max-width: 640px) and (min-height: 461px) {
   .dive-top {
     top: 8px;
     padding: 0 8px;
@@ -476,9 +477,18 @@
     bottom: 128px;
   }
 }
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (min-height: 461px) and (max-height: 700px) {
   .dive-help .dive-small {
     display: none;
+  }
+}
+/* (the lowest of them have no room between the two: the first words lie over the arrow that goes up, which nobody needs before the dive has begun) */
+@media (max-width: 640px) and (min-height: 461px) and (max-height: 620px) {
+  .dive-help {
+    z-index: 1;
+    font-size: 15px;
+    line-height: 1.3;
+    background: rgba(4, 18, 34, 0.93);
   }
 }
 @media (max-height: 460px) {
@@ -540,6 +550,18 @@
   }
   .dive-over p {
     font-size: 17px;
+  }
+}
+/* a small phone held sideways: the first words stand between the names on the depth gauge and the arrows */
+@media (max-height: 460px) and (max-width: 760px) {
+  .dive-help {
+    left: 208px;
+    right: 188px;
+    width: auto;
+    transform: none;
+  }
+  .dive-help .dive-small {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -635,7 +657,7 @@
   flex: none;
   align-self: flex-start;
 }
-@media (max-width: 640px) {
+@media (max-width: 640px) and (min-height: 461px) {
   .why {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;

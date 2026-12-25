@@ -25,7 +25,7 @@ import { tunnelFloor } from './tunnel.model';
 import { doorInSight, roomAt, tankThroughDoor, type Room } from './view.model';
 import { tickWater } from './water';
 
-/** At low quality the reef is drawn more simply through the door from farther out on the quay than this, in metres. */
+/** The reef is drawn more simply through the door from farther out on the quay than this, in metres. */
 const AFAR = 16;
 
 export function buildOceanarium(h: HallCtx): Zone {
@@ -134,7 +134,6 @@ export function buildOceanarium(h: HallCtx): Zone {
   const hung = [LOBBY.minX, LOBBY.maxX].map((x) => box({ minX: x - 0.2, maxX: x + 0.2, minZ: LOBBY.minZ + 1, maxZ: LOBBY.maxZ - 1 }, 0.6, 4.8));
 
   let shadows = h.ctx.quality.shadows;
-  let plain = h.ctx.quality.name === 'low';
   let host: Host | null = null;
   let room: Room = 'outside';
   const song = new WhaleSong();
@@ -388,7 +387,7 @@ export function buildOceanarium(h: HallCtx): Zone {
       upper.visible = front || up || seenFrom === 'tunnel';
       dim.visible = !indoors && !upper.visible;
       reef.object.visible = seenFrom === 'lobby' || (peep && tankThroughDoor(eye.x, eye.z)) || seenFrom === 'gallery' || seenFrom === 'life' || (seenFrom === 'tunnel' && eye.x > -71);
-      reef.setAfar(plain && peep && eye.z < HALL.minZ - AFAR);
+      reef.setAfar(peep && eye.z < HALL.minZ - AFAR);
       horses.object.visible = seenFrom === 'gallery' || (seenFrom === 'tunnel' && eye.x > -68);
       // the deep tank never shows together with the campus, whose flat sea would cut through it
       ocean.object.visible = !light && (seenFrom === 'gallery' || down || (seenFrom === 'lobby' && eye.x < -58));
@@ -418,7 +417,6 @@ export function buildOceanarium(h: HallCtx): Zone {
     },
     setQuality(q: Quality) {
       shadows = q.shadows;
-      plain = q.name === 'low';
       for (const k of tanks) k.setQuality(q);
       placed.setQuality(q);
     },

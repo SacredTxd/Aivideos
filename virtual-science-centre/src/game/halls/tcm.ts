@@ -31,7 +31,7 @@ export const minigames: MiniGame[] = [
   {
     id: 'tongue-check',
     title: 'Tongue diagnosis',
-    prompt: 'Start tongue diagnosis',
+    prompt: 'Open tongue diagnosis',
     blurb: 'Match drawn tongues to the names that Chinese medicine gives them.',
     rules: [
       'Six rounds, each with four drawn tongues and four names. Drag each tongue to its name.',

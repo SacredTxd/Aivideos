@@ -21,7 +21,9 @@ const LAST = G.arm.maxX - 0.6;
 /** The x a student is put back to by a gate, or null while no gate holds them. */
 export function heldAt(p: { x: number; y: number; z: number }, car: { y: number; moving: boolean }, rocketHome: boolean): number | null {
   // the gates at the landings: nobody steps into the shaft while the car is away or moving
-  const here = Math.abs(p.y - car.y) < 0.6 && !car.moving;
+  // (whoever jumps in the standing car is still in it)
+  const over = p.y - car.y;
+  const here = over > -0.6 && over < 1.5 && !car.moving;
   const inShaft = p.x > SHAFT.minX && p.x < DOOR && p.z > SHAFT.minZ && p.z < SHAFT.maxZ;
   const atLanding = (p.y > -0.6 && p.y < 3) || Math.abs(p.y - HIGH) < 3;
   if (!here && inShaft && atLanding) return DOOR;

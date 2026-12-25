@@ -178,8 +178,8 @@ export function buildDome(h: HallCtx): Zone {
       indoor.visible = inHall || inRound(view.player) || looksIn;
       hall.screen.visible = !film;
       hall.leaves.visible = !!film;
-      // the dome's own skin is behind the screen
-      for (const o of shell.children) o.visible = !film;
+      // the dome's own skin is behind the screen (whether its stand-in from afar is drawn, the museum decides)
+      for (const o of shell.children) if (!o.userData.farShell) o.visible = !film;
       dim.visible = !film && !(interior.visible && indoor.visible);
       slow -= dt;
       if (slow <= 0) {

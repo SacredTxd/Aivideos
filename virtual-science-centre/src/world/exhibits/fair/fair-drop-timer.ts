@@ -297,8 +297,8 @@ export function build(kit: ExhibitKit): Exhibit<DropRig> {
     object,
     rig,
     // The game puts the shot's target in the middle of the screen that the panel leaves free, which is under half
-    // of its height: the whole mast, from the grass to the 5.0 m mark, has to fit in that band.
-    shot: { position: [0.8, 3.2, 11.4], target: [0.8, 3.6, 0], fov: 62 },
+    // of its height: the whole mast, from the plates and the balls on the grass to the 5.0 m mark, has to fit in that band.
+    shot: { position: [0.8, 3.2, 11.4], target: [0.8, 3.1, 0], fov: 62 },
     dispose() {
       material.dispose();
       unseen.dispose();

@@ -5,7 +5,7 @@
 //   density outside   ρ = 1.20 × e^(-h ÷ 8500 m)             kg/m³: the air is a little thinner higher up
 //   density inside    ρ × T outside ÷ T inside               temperatures in kelvin; the bottom is open, so the pressure is the same
 //   upthrust          U = ρ V g                              the weight of the outside air that the balloon pushes aside
-//   weight of the hot air, and the weight of the balloon with basket, burner, gas and people (5000 N)
+//   weight of the hot air, and the weight of the balloon with basket, burner, fuel and people (5000 N)
 //   air resistance    70 v² against the motion
 //   resultant force ÷ moving mass = acceleration             moving mass = 500 kg + the hot air inside
 //
@@ -20,7 +20,7 @@ export const AIR = {
   /** density of the air at the ground, kg/m³, and the height over which it thins to 1/e, in metres */
   density: 1.2,
   scale: 8500,
-  /** balloon, basket, burner, gas and people, in kilograms */
+  /** balloon, basket, burner, fuel and people, in kilograms */
   load: 500,
   /** air resistance = drag × speed² */
   drag: 70,

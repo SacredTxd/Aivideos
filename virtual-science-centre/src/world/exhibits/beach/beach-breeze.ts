@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place, roundedBox } from '../../../core/geo';
 import { fitText } from '../../../core/lettering';
 import { clamp, smooth, TAU } from '../../../core/math';
+import { shownOn } from '../../../core/painted';
 import { canvasTex, glowTex } from '../../../core/textures';
 import type { Exhibit } from '../../../core/types';
 import { AIR_BOX, ARROWS, breeze, sandTemp, seaTemp, SUNRISE, SUNSET, sunshine, type Arrow, type Hook } from '../../../stations/sims/beach/beach-breeze.model';
@@ -157,6 +158,7 @@ function hoopFace(): { mesh: THREE.Mesh; dispose(): void } {
   // it glows a little after dark, so that the hours can be read
   const material = glowAtNight(new THREE.MeshStandardMaterial({ map, roughness: 0.6, emissive: 0xffffff, emissiveMap: map }), 0, 0.32);
   const mesh = new THREE.Mesh(g, material);
+  shownOn(map, mesh);
   mesh.position.z = 0.032;
   mesh.name = 'breeze-hours';
   return {

@@ -4,7 +4,7 @@
 // cards share one printed sheet and one draw call, the stand and the Sun a second one.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider } from '../../../core/geo';
-import { paintedTexture } from '../../../core/painted';
+import { paintedTexture, shownOn } from '../../../core/painted';
 import type { Exhibit } from '../../../core/types';
 import { CARDS, DAYS, dayOf, MONTHS, SIGNS, SKY, sunAt } from '../../../stations/sims/camp/camp-zodiac.model';
 import { lit, litParts, SIGN, signsAt } from '../../camp/glow';
@@ -326,6 +326,7 @@ export function build(kit: ExhibitKit): Exhibit<ZodiacRig> {
   const paper = new THREE.MeshBasicMaterial({ map });
   const print = new THREE.BatchedMesh(5, 96 * 12 + 36, 0, paper);
   print.name = 'zodiac-print';
+  shownOn(map, print);
   const ids = [band(RING.mid + 0.01, RING.high, 0, SHEET.stars), band(RING.low, RING.mid - 0.01, SHEET.stars, SHEET.stars + SHEET.days), card(0), card(1), card(2)].map((g) => {
     const id = print.addInstance(print.addGeometry(g));
     g.dispose();

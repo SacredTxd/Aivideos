@@ -92,7 +92,7 @@
 .fl-back-chart { grid-area: graph; min-height: 0; position: relative; cursor: ew-resize; touch-action: none; border-radius: var(--radius-s); }
 .fl-back-chart:focus-visible { outline: 3px solid var(--cyan); outline-offset: 1px; }
 .fl-back-chart .fl-chart { position: absolute; inset: 0; height: 100%; }
-.fl-zoom { margin-left: auto; min-height: 2.75rem; padding: 0 0.9rem; border: 2px solid var(--ink); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); font: 700 0.95rem var(--body); cursor: pointer; }
+.fl-zoom { margin-left: auto; min-height: var(--tap); padding: 0 0.9rem; border: 2px solid var(--ink); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); font: 700 0.95rem var(--body); cursor: pointer; }
 .fl-zoom[aria-pressed='true'] { background: var(--gold); }
 .fl-back-side { grid-area: side; display: flex; flex-direction: column; min-height: 0; gap: 0.7rem; }
 .fl-moment { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0.6rem; }
@@ -160,7 +160,7 @@
   .mg:has(.fl-back) .mg-task { visibility: hidden; }
   .fl-back { padding: calc(0.4rem + var(--safe-t)) calc(0.4rem + var(--safe-r)) calc(0.4rem + var(--safe-b)) calc(0.4rem + var(--safe-l)); }
   /* the graph takes all the height that the rest leaves; on a small phone the card scrolls under its last row */
-  .fl-back .fl-back-card { grid-template: 'head' auto 'graph' minmax(13.4rem, 1fr) 'side' auto 'foot' auto / minmax(0, 1fr); height: 100%; padding: 0.55rem 0.75rem 0; gap: 0.45rem; overflow-y: auto; overscroll-behavior: contain; }
+  .fl-back .fl-back-card { grid-template: 'head' max-content 'graph' minmax(13.4rem, 1fr) 'side' auto 'foot' auto / minmax(0, 1fr); height: 100%; padding: 0.55rem 0.75rem 0; gap: 0.45rem; overflow-y: auto; overscroll-behavior: contain; }
   .fl-back-head { min-height: 3.1rem; padding-right: 3.6rem; gap: 0 0.6rem; }
   .fl-back-head h2 { font-size: 1.35rem; }
   .fl-back-head p { order: 3; flex: 1 0 100%; margin-right: -3.6rem; font-size: 0.88rem; }
@@ -227,9 +227,10 @@
   .fl-back .fl-back-card:not(:has(.fl-zoom)) { grid-template-areas: 'graph side' 'graph foot'; }
   .fl-back-head { display: contents; padding: 0; }
   .fl-back-head h2, .fl-back-head p { display: none; }
-  .fl-zoom { grid-area: zoom; justify-self: start; margin: 0; min-height: 2.5rem; font-size: 0.88rem; }
-  .fl-back-side { gap: 0.35rem; min-height: 0; }
-  .fl-moment { flex: 1 1 auto; flex-direction: row; min-height: 0; gap: 0.6rem; }
+  .fl-zoom { grid-area: zoom; justify-self: start; margin: 0; font-size: 0.88rem; }
+  /* on a low screen the side scrolls: the rows of figures keep their height, and none of them lies behind the words */
+  .fl-back-side { gap: 0.35rem; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .fl-moment { flex: 1 1 auto; flex-direction: row; min-height: max-content; gap: 0.6rem; }
   .fl-figure { flex: 0.62 1 0; height: 100%; min-height: 0; }
   .fl-rows { flex: 1 1 0; justify-content: center; font-size: 0.8rem; line-height: 1.24; }
   .is-balloon .fl-rows { line-height: 1.12; }

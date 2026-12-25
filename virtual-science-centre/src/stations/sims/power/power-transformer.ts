@@ -83,7 +83,7 @@ export function createSim(ctx: SimContext): StationSim {
       },
     }),
   );
-  hands.add({ object: rig.supply, hint: true, onRelease: flick });
+  hands.add({ object: rig.supply, hint: true, onRelease: (meant) => meant && flick() });
   knives.forEach((s, k) =>
     hands.add({
       object: rig.knives[k],

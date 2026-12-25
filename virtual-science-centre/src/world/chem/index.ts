@@ -253,11 +253,12 @@ export function buildChemHall(h: HallCtx): Zone {
           inLab(p, 0.3) ||
           (c.z > LAB.maxZ && c.z < LAB.maxZ + reach.front && doorOnScreen(LAB.door, LAB.maxZ + LAB.wall / 2)) ||
           (c.z < LAB.minZ && c.z > LAB.minZ - reach.yard && doorOnScreen(LAB.yardDoor, LAB.minZ - LAB.wall / 2));
-        bare.visible = !indoor.visible;
         court.visible = p.z > LAB.minZ + 7;
         // the avenue looks into the yard over its hedge
         yard.visible = p.z < LAB.maxZ + 2 || p.x > A.maxX;
       }
+      // a plain floor and wall stand in for the inside whenever it is not drawn: nobody looks through the building
+      bare.visible = !(interior.visible && indoor.visible);
       // through the laboratory's doors only what stands near them can be made out
       placed.reach = p.z > LAB.maxZ + 0.3 || p.z < LAB.minZ - 0.3 ? 18 : Infinity;
       placed.update(dt, t, view);

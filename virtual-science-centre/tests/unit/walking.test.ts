@@ -8,6 +8,9 @@ import { gaitAt, landing, leaving, newGait, strideOf } from '../../src/player/av
 import { BALL, makeBuild, makeRig } from '../../src/player/avatar/rig';
 import type { AvatarState } from '../../src/player/avatarTypes';
 import { Player } from '../../src/player/controller';
+import { TUNNEL } from '../../src/world/aqua/layout';
+import { sweep } from '../../src/world/aqua/rooms';
+import { TUNNEL_LENGTH, nearestOnTunnel, tunnelAt } from '../../src/world/aqua/tunnel.model';
 import { buildCollision } from '../../src/world/collision';
 
 const deg = (r: number): number => (r * 180) / Math.PI;
@@ -218,10 +221,23 @@ describe('setting off, turning and stopping', () => {
     expect(own).toBeGreaterThan(0.25);
     go(p, 2, {});
     expect(down()).toBeCloseTo(own, 2);
-    // the place lets go: the view is the student's again
+    // the place lets go: the view is the student's, and stays as they set it
     p.tilt = null;
     go(p, 4, {});
+    expect(down()).toBeCloseTo(own, 2);
     expect(down()).toBeCloseTo(p.camPitch, 2);
+    // a slow finger has its say too: 90 pixels in a second
+    p.tilt = 0.02;
+    go(p, 4, {});
+    expect(down()).toBeCloseTo(0.02, 2);
+    go(p, 1, { lookY: 1.5 });
+    const slow = down();
+    expect(slow).toBeGreaterThan(0.1);
+    go(p, 3, {});
+    expect(down()).toBeCloseTo(slow, 2);
+    p.tilt = null;
+    go(p, 4, {});
+    expect(down()).toBeCloseTo(slow, 2);
     // nothing moves by itself for a student who asked for less movement
     p.look.reducedMotion = true;
     p.tilt = 0.02;
@@ -371,6 +387,56 @@ describe('setting off, turning and stopping', () => {
   });
 });
 
+describe('the camera behind the student', () => {
+  const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, zoom: 0, tap: null, rise: 0 };
+  /** a floor, and a wall 0.3 m thick whose face towards the student is at z = 0; they stand on its south side and look south */
+  const byWall = (z: number, pitch = 0.3): { p: Player; cam: THREE.PerspectiveCamera } => {
+    const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100);
+    const p = new Player(buildCollision([boxCollider(0, -0.5, 0, 60, 1, 60), boxCollider(0, 10, -0.15, 40, 20, 0.3)]), cam);
+    p.teleport(0, z, 0);
+    p.camPitch = pitch;
+    for (let i = 0; i < 90; i++) p.update(1 / 30, still);
+    return { p, cam };
+  };
+
+  it('never goes into the wall they have their back to: it comes into their head instead, and they are left out of the picture', () => {
+    for (const pitch of [-0.4, 0, 0.3, 0.9, 1.3])
+      for (const z of [0.31, 0.4, 0.55, 0.7, 0.9, 1.3, 2.5]) {
+        const { p, cam } = byWall(z, pitch);
+        // (it looks away from the wall, so it may come very near to it)
+        expect(cam.position.z, `${z} m from the wall, looking down by ${pitch}`).toBeGreaterThan(0.03);
+        // whoever is in the picture is seen from a little way off
+        const off = cam.position.distanceTo(new THREE.Vector3(p.position.x, p.position.y + 1.45, p.position.z));
+        expect(p.behindEyes, `${z} m from the wall, looking down by ${pitch}, ${off.toFixed(2)} m behind them`).toBe(off < 0.57);
+      }
+    expect(byWall(0.31).p.behindEyes).toBe(true);
+    expect(byWall(2.5).p.behindEyes).toBe(false);
+  });
+
+  it('they are back in the picture as soon as they walk away from it, and in it at an experiment', () => {
+    const { p, cam } = byWall(0.31);
+    for (let i = 0; i < 60; i++) p.update(1 / 30, { ...still, moveY: 1 });
+    expect(p.position.z).toBeGreaterThan(2);
+    expect(p.behindEyes).toBe(false);
+    expect(p.position.z - cam.position.z).toBeGreaterThan(1.2);
+    const at = byWall(0.31).p;
+    at.setShot({ position: new THREE.Vector3(3, 2, 6), target: new THREE.Vector3(0, 1, 0), fov: 50 });
+    for (let i = 0; i < 60; i++) at.update(1 / 30, still);
+    expect(at.behindEyes).toBe(false);
+  });
+
+  it('keeps off what a hall wants it to keep off, in the same way', () => {
+    const { p, cam } = byWall(6);
+    p.cameraLimit = () => 0.2;
+    for (let i = 0; i < 30; i++) p.update(1 / 30, still);
+    expect(cam.position.distanceTo(new THREE.Vector3(p.position.x, p.position.y + 1.45, p.position.z))).toBeCloseTo(0.2, 2);
+    expect(p.behindEyes).toBe(true);
+    p.cameraLimit = () => 3;
+    for (let i = 0; i < 60; i++) p.update(1 / 30, still);
+    expect(p.behindEyes).toBe(false);
+  });
+});
+
 describe('on a slope', () => {
   const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, zoom: 0, tap: null, rise: 0 };
   // ground that falls towards the south by `slope` metres in every metre, made of 60 strips like the oceanarium's tunnel
@@ -415,6 +481,38 @@ describe('on a slope', () => {
             expect((p.position.z - from) * way).toBeGreaterThan(run ? 15 : 8);
           }
         }
+  });
+
+  it('and all the way down the winding tunnel to the whales, at any number of pictures a second', () => {
+    // (cut into flat pieces as in the museum, see world/aqua/rooms.ts)
+    const deck = buildCollision([sweep([[TUNNEL.half + 0.2, 0], [-TUNNEL.half - 0.2, 0]], -0.6, TUNNEL_LENGTH + 0.6, 0.7)]);
+    /** how far down the tunnel, to the centimetre */
+    const along = (at: THREE.Vector3): number => {
+      let best = nearestOnTunnel(at.x, at.z).s;
+      const off = (s: number): number => Math.hypot(tunnelAt(s).x - at.x, tunnelAt(s).z - at.z);
+      for (let step = 0.2; step > 0.005; step /= 2) best = [best - step, best, best + step].reduce((a, b) => (off(b) < off(a) ? b : a));
+      return best;
+    };
+    for (const fps of [60, 50, 40, 36, 32, 30, 28, 24])
+      for (const from of [2, 2.3, 2.6]) {
+        const p = new Player(deck, new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100));
+        const start = tunnelAt(from);
+        p.teleport(start.x, start.z, Math.atan2(start.dx, start.dz), start.y + 0.02);
+        for (let i = 0; i < 20; i++) p.update(1 / fps, still);
+        let s = from;
+        let highest = 0;
+        for (let i = 0; i < fps * 14 && s < TUNNEL_LENGTH - 2; i++) {
+          // the student looks along the tunnel, two metres ahead of them
+          const ahead = tunnelAt(Math.min(TUNNEL_LENGTH, s + 2));
+          p.camYaw = Math.atan2(ahead.x - p.position.x, ahead.z - p.position.z) + Math.PI;
+          p.update(1 / fps, { ...still, moveY: 1, run: true });
+          s = along(p.position);
+          highest = Math.max(highest, p.position.y - tunnelAt(s).y);
+          expect(p.grounded, `${fps} a second, ${s.toFixed(1)} m down`).toBe(true);
+        }
+        expect(s, `${fps} a second`).toBeGreaterThan(TUNNEL_LENGTH - 2.5);
+        expect(highest, `${fps} a second, from ${from} m`).toBeLessThan(0.05);
+      }
   });
 
   it('but off a step or a ledge the student drops, and from a slope they can jump', () => {

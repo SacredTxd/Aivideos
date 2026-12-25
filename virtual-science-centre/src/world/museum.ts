@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { boxCollider } from '../core/geo';
 import { damp, smooth } from '../core/math';
-import { forgetPainted } from '../core/painted';
+import { forgetPainted, paintSoon } from '../core/painted';
 import type { CampusView, Area, Atmosphere, CameraShot, Ctx, HallId, Host, Lamp, Quality, SeesawRig, ViewInfo, World, WorldPart, Zone } from '../core/types';
 import { buildOceanarium } from './aqua';
 import { buildBeach } from './beach';
@@ -46,6 +46,8 @@ import { opensTo, outOfSight, type Extent } from './sight';
 const PARTS: ((h: HallCtx) => Zone)[] = [buildPlaneHall, buildRocketHall, buildOceanHall, buildBodyHall, buildChemHall, buildLightHall, buildPowerHall, buildFairHall, buildMangroveHall, buildTcmHall, buildMainHall, buildGatePlaza, buildOceanarium, buildHotel, buildCamp, buildDome, buildFlyingField, buildBeach];
 /** how far from a part's ground its shell is still drawn, unless the part says otherwise */
 const SHELL_WITHIN = 150;
+/** The surfaces of a part are made ready when the student comes this close to it, in metres. */
+const SURFACES_WITHIN = 50;
 
 /** From how far what lies behind an open doorway can still be made out, in metres, and how high a doorway is taken to be. */
 const SEE_IN = 60;
@@ -165,7 +167,12 @@ export function buildWorld(ctx: Ctx): World {
   const playground = buildPlayground(ctx);
   const outdoor = buildCampusExhibits(h);
   const campus: WorldPart[] = [base, garden, playground, outdoor];
-  for (const p of campus) scene.add(p.object);
+  for (const p of campus) {
+    scene.add(p.object);
+    paintSoon(p.object);
+  }
+  /** the parts whose surfaces are ready, or soon will be */
+  const surfaced = new Set<Zone>();
   // the campus's characters, rings and markers: hidden with the campus
   const campusLayer = new THREE.Group();
   campusLayer.name = 'campus-layer';
@@ -332,6 +339,10 @@ export function buildWorld(ctx: Ctx): World {
       const lean = lod === 'lean';
       for (const z of zones) {
         const d = z === cur ? 0 : distanceTo(z.inside, p);
+        if (d < SURFACES_WITHIN && !surfaced.has(z)) {
+          surfaced.add(z);
+          paintSoon(z.object);
+        }
         shown.set(z, reach(!!shown.get(z), d, Math.min(z.showWithin ?? 34, cur?.othersWithin ?? Infinity), cur?.othersWithin ? 1 : 4));
         distant.set(z, !reach(!distant.get(z), d, lean || low ? LEAN.shell : FAR_SHELL, 2));
         // the shell goes when the part is too far away to matter (with a few metres' slack, so it does not flicker at the edge)

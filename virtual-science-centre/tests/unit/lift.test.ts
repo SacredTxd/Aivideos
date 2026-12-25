@@ -31,6 +31,11 @@ describe('the gates of the launch pad\'s lift', () => {
     expect(heldAt({ x: cx, y: HIGH, z: cz }, { y: HIGH, moving: false }, true)).toBeNull();
   });
 
+  it('let them jump in the standing car, at both landings', () => {
+    // a jump takes the feet 0.81 m up
+    for (const y of [LOW, HIGH]) for (let up = 0; up <= 0.85; up += 0.05) expect(heldAt({ x: cx, y: y + up, z: cz }, { y, moving: false }, true), `${up.toFixed(2)} m over the floor at ${y} m`).toBeNull();
+  });
+
   it('stop the student at the end of the arm only while the rocket is away', () => {
     const end = { x: GANTRY.arm.maxX - 0.3, y: HIGH, z: ROCKET.z };
     expect(heldAt(end, CARS[1], true)).toBeNull();

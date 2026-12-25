@@ -48,7 +48,7 @@ export const BACK: Record<State, { title: string; text: string }> = {
   'down-slower': { title: 'Sinking, but slowing down', text: 'Upthrust and air resistance together are larger than the total weight. The resultant force is upwards, so the balloon slows down while it is still moving down.' },
 };
 
-export const NOTE = `Model: the air outside is at ${AIR.outside - 273} °C at every height. Mass of balloon, basket, burner, gas and people: ${AIR.load} kg.`;
+export const NOTE = `Model: the air outside is at ${AIR.outside - 273} °C at every height. Mass of balloon, basket, burner, fuel and people: ${AIR.load} kg.`;
 
 export const crashText = (speed: number): string[] => [
   `The basket hit the ground at ${speed.toFixed(1)}\u00a0m/s. A safe landing is ${AIR.safe}\u00a0m/s or slower.`,

@@ -4,7 +4,7 @@ import { createAccount } from './account';
 import type { AccountDeps } from './account/types';
 import { Game } from './app/game';
 import { Input } from './core/input';
-import { paintedNow, paintEvery } from './core/painted';
+import { paintedNow, paintEvery, paintWhole } from './core/painted';
 import { AutoQuality, QUALITY, guessQuality, isQualityName } from './core/quality';
 import { createEngine } from './core/renderer';
 import type { Ctx, QualityName } from './core/types';
@@ -102,6 +102,8 @@ async function boot(saved: unknown): Promise<void> {
   // drawn frame holds the test up.
   let stale = true;
   let drawn = 0;
+  // (and each picture then has to be complete: no board waits for the next frames to be painted)
+  paintWhole(manual);
   window.addEventListener('resize', () => (stale = true));
   game.events.on('mode', () => (stale = true));
   game.events.on('quality', () => (stale = true));
@@ -130,7 +132,7 @@ async function boot(saved: unknown): Promise<void> {
     account,
     hall,
     stations,
-    painted: { now: paintedNow, every: paintEvery },
+    painted: { now: paintedNow, every: paintEvery, whole: paintWhole },
     step(seconds: number, dt = 1 / 30) {
       for (let t = 0; t < seconds - 1e-9; t += dt) game.tick(dt);
       stale = true;

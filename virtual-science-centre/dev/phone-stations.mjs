@@ -81,8 +81,12 @@ const measure = () =>
     }
     const small = ctl.filter(([, r]) => r.width < 43.5 || r.height < 43.5).map(([b]) => b.textContent);
     const cut = [...document.querySelectorAll('.st-dock .vsc-btn span, .st-tile-value, .st-hint')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent.slice(0, 30));
-    const over = ctl.filter(([, r]) => r.right > dock.right + 1 || r.left < dock.left - 1).map(([b]) => b.textContent);
-    return { share: Math.round((100 * (dock?.height ?? 0)) / innerHeight), free: Math.round(bottom - top), zoom: v.game.camera.zoom, blocked, n, hidden, small, cut, over, hint: !!document.querySelector('.st-hint')?.getClientRects().length };
+    // in a row that slides sideways most of the buttons may be out of sight: how many are to be seen is told instead
+    const row = document.querySelector('.is-sliding .st-ctls')?.getBoundingClientRect();
+    const over = ctl.filter(([b, r]) => !(row && b.matches('.st-ctl')) && (r.right > dock.right + 1 || r.left < dock.left - 1)).map(([b]) => b.textContent);
+    const inRow = row && ctl.filter(([b]) => b.matches('.st-ctl')).map(([b, r]) => ({ on: !b.disabled, seen: Math.min(r.right, row.right) - Math.max(r.left, row.left) > 0.7 * r.width }));
+    const slides = inRow ? `${inRow.filter((b) => b.seen).length}/${inRow.length} buttons in view${inRow.some((b) => b.on) && !inRow.some((b) => b.on && b.seen) ? ', NONE of them can be pressed' : ''}` : '';
+    return { share: Math.round((100 * (dock?.height ?? 0)) / innerHeight), free: Math.round(bottom - top), zoom: v.game.camera.zoom, blocked, n, hidden, small, cut, over, slides, hint: !!document.querySelector('.st-hint')?.getClientRects().length };
   });
 
 const list = ids.filter((_, i) => i % parts === mine - 1).filter((id) => !only || only.split(',').includes(id));
@@ -127,7 +131,7 @@ for (const id of list) {
     await paint();
     const m = await measure();
     await page.screenshot({ path: `${out}/${id}-${n ? 'b' : 'a'}.jpg`, type: 'jpeg', quality: 80 });
-    lines.push(`${when}: panel ${m.share}%, free ${m.free} px, ${m.n - m.hidden.length}/${m.n} in the clear${m.zoom < 0.995 ? `, shrunk to ${m.zoom.toFixed(2)}` : ''}${m.blocked ? `, BEHIND ${m.blocked}` : ''}${m.hint ? '' : ', no hint'}${m.hidden.length ? ', NOT ' + m.hidden.join(' ') : ''}${m.small.length ? ', SMALL ' + m.small.join('|') : ''}${m.cut.length ? ', CUT ' + m.cut.join('|') : ''}${m.over.length ? ', OVER ' + m.over.join('|') : ''}`);
+    lines.push(`${when}: panel ${m.share}%, free ${m.free} px, ${m.n - m.hidden.length}/${m.n} in the clear${m.zoom < 0.995 ? `, shrunk to ${m.zoom.toFixed(2)}` : ''}${m.blocked ? `, BEHIND ${m.blocked}` : ''}${m.slides ? `, ${m.slides}` : ''}${m.hint ? '' : ', no hint'}${m.hidden.length ? ', NOT ' + m.hidden.join(' ') : ''}${m.small.length ? ', SMALL ' + m.small.join('|') : ''}${m.cut.length ? ', CUT ' + m.cut.join('|') : ''}${m.over.length ? ', OVER ' + m.over.join('|') : ''}`);
   }
   console.log(`${id}\n  ${lines.join('\n  ')}`);
   await page.evaluate(() => {

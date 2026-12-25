@@ -66,6 +66,14 @@ describe('outside a closed building', () => {
     // from far back the roof line is low in the view, so the rides show over it
     expect(hiddenBehind(hall, { x: -37, y: 3, z: 30 }, fair)).toBe(false);
   });
+  it('a hall with low walls hides a doorway beyond it from the camera behind a student, which hangs just under the line of its roof', () => {
+    const low: Solid = { minX: -44, maxX: -26, minZ: 20, maxZ: 36, height: 3.35, doors: [] };
+    const behind = { minX: -54, maxX: -48, minZ: 45.9, maxZ: 46.1, maxY: 3 };
+    expect(hiddenBehind(low, { x: -24, y: 3.05, z: 18 }, behind)).toBe(true);
+    // a student who stands on something, and one who looks over a corner
+    expect(hiddenBehind(low, { x: -24, y: 3.3, z: 18 }, behind)).toBe(false);
+    expect(hiddenBehind(low, { x: -24, y: 3.05, z: 18 }, { ...behind, maxY: 5 })).toBe(false);
+  });
   it('does not hide anything from above the roof', () => {
     expect(hiddenBehind(hall, { ...concourse, y: 12 }, fair)).toBe(false);
   });

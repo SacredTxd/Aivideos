@@ -132,7 +132,7 @@ export function createSim(ctx: SimContext): StationSim {
       model.crank(pace);
     },
   });
-  hands.add({ object: rig.grips.strobe, onGrab: flip });
+  hands.add({ object: rig.grips.strobe, onRelease: (meant) => meant && flip() });
   /** the things that are carried: a press takes hold, a release over the tank puts them in, anywhere else puts them back */
   const loose = (thing: Thing, drop: (over: boolean, x: number, z: number) => void, tap: () => void): Handle =>
     hands.add({

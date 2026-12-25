@@ -22,11 +22,11 @@ const BULB = 0xfff0cf;
 export const SHOWN: readonly Feature[] = ['lightred', 'pale', 'red', 'purple', 'yellow', 'cracks'];
 const showing = (f: Feature): Look => ({ ...HEALTHY, [GROUPS.find((g) => (g.list as readonly string[]).includes(f))!.id]: f }) as Look;
 
-/** The board: its name in Chinese and in English, and the six tongues with their names. */
+/** The board: its name in Chinese and in English, what it is, and the six tongues with their names. */
 function board(c: CanvasRenderingContext2D, w: number, h: number): void {
   c.fillStyle = '#f6efdd';
   c.fillRect(0, 0, w, h);
-  const head = h * 0.215;
+  const head = h * 0.25;
   c.fillStyle = '#7d2f22';
   c.fillRect(0, 0, w, head);
   c.fillStyle = '#d9ab45';
@@ -34,11 +34,14 @@ function board(c: CanvasRenderingContext2D, w: number, h: number): void {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillStyle = '#ffe9b8';
-  c.font = `700 ${h * 0.112}px ${ZH}`;
-  c.fillText('舌诊', w / 2, h * 0.066);
+  c.font = `700 ${h * 0.105}px ${ZH}`;
+  c.fillText('舌诊', w / 2, h * 0.064);
   c.fillStyle = '#ffffff';
-  c.font = `800 ${h * 0.066}px ${FONT}`;
-  fitText(c, 'Tongue diagnosis', w / 2, h * 0.165, w * 0.94);
+  c.font = `800 ${h * 0.064}px ${FONT}`;
+  fitText(c, 'Tongue diagnosis', w / 2, h * 0.154, w * 0.94);
+  c.fillStyle = '#ffe9b8';
+  c.font = `600 ${h * 0.04}px ${BODY}`;
+  fitText(c, 'A tradition of Chinese medicine', w / 2, h * 0.214, w * 0.94);
   const cw = w / 3;
   const ch = (h - head) / 2;
   SHOWN.forEach((f, i) => {
@@ -130,7 +133,7 @@ export function buildTongueStand(b: Batches, signs: Plates, colliders: THREE.Buf
 
   /* ---- the mirror with its lamps, a tray with white cards, and its label ---- */
   const at = { y: 1.55, r: 0.255 };
-  // a round of glass: the corners of its painted square lie under the ring round it
+  // a round of glass: the corners of its painted square lie under the wooden ring that carries the lamps
   const side = at.r * 2;
   signs.add(side, side, [M.x, at.y, 0.032], (c, w, h) => {
     c.fillStyle = '#7d2f22';
@@ -140,6 +143,7 @@ export function buildTongueStand(b: Batches, signs: Plates, colliders: THREE.Buf
     c.clip();
     glass(c, w, h);
   }, { px: 520 });
+  timber.add(place(new THREE.RingGeometry(at.r - 0.005, at.r + 0.115, 40), M.x, at.y, 0.034), DARK);
   paint.add(place(new THREE.TorusGeometry(at.r + 0.018, 0.026, 8, 40), M.x, at.y, 0.036), GOLD);
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
@@ -149,9 +153,6 @@ export function buildTongueStand(b: Batches, signs: Plates, colliders: THREE.Buf
   timber.box(M.w - 0.04, 0.03, 0.2, M.x, 0.86, 0.11, WOOD);
   timber.box(M.w - 0.04, 0.05, 0.02, M.x, 0.885, 0.2, WOOD);
   for (const [i, turn] of [0.05, -0.08, 0.02].entries()) paint.add(place(roundedBox(0.2, 0.006, 0.13, 0.003, 1), M.x - 0.12, 0.88 + i * 0.007, 0.11, 0, turn), 0xffffff);
-  // a small brass lamp with a shade, to look by
-  paint.cyl(0.05, 0.055, 0.02, M.x + 0.19, 0.876, 0.1, GOLD, 14);
-  paint.beam([M.x + 0.19, 0.89, 0.1], [M.x + 0.19, 1.0, 0.1], 0.014, GOLD);
 
   [timber.xf, paint.xf, lamp.xf, signs.xf] = were;
   colliders.push(boxCollider(S.x, 1.1, S.z, S.w + 0.1, 2.2, 0.36, S.yaw));

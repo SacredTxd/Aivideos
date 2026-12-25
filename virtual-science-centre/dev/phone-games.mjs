@@ -3,6 +3,7 @@
 // that lie over one another, buttons that are too small or off the screen.
 //   node dev/phone-games.mjs [baseUrl] [outDir] [WxH] [part/parts] [game ids, comma-separated]
 // "page:tickets" among the ids opens that page of src/pages instead; "pages" stands for all of them.
+// LARGE=1 does it with the Large text setting on.
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
@@ -16,11 +17,15 @@ const page = await context.newPage();
 page.on('pageerror', (e) => console.log('ERROR', String(e).slice(0, 300)));
 await page.goto(`${base}?fresh=1&skip=1&manual=1&q=low`);
 await page.waitForFunction(() => document.documentElement.dataset.ready === '1', null, { timeout: 240000 });
-const ids = await page.evaluate(() => {
+const ids = await page.evaluate((large) => {
   const v = window.__vsc;
+  if (large) {
+    v.game.d.store.data.settings.largeText = true;
+    document.documentElement.classList.add('vsc-large');
+  }
   for (const s of v.stations) v.game.d.store.data.stamps[s.id] = { firstTry: 1 };
   return v.hall.minigames.map((m) => m.id);
-});
+}, !!process.env.LARGE);
 const paint = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
 
 /** Runs in the page: what does not fit. */

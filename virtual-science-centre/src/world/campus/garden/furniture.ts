@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, merge, roundedBox } from '../../../core/geo';
 import { rng } from '../../../core/math';
+import { shownOn } from '../../../core/painted';
 import { canvasTex } from '../../../core/textures';
 import { bar, board, moved, post, solid } from './kit';
 
@@ -172,6 +173,7 @@ export function signFaces(text: string, where: { x: number; y: number; z: number
   const merged = merge(faces);
   faces.forEach((f) => f.dispose());
   const mesh = new THREE.Mesh(merged, new THREE.MeshStandardMaterial({ map, roughness: 0.7 }));
+  shownOn(map, mesh);
   mesh.receiveShadow = true;
   mesh.name = 'sign';
   return mesh;

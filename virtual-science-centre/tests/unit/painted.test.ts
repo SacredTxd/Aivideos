@@ -2,7 +2,7 @@
 // the graphics card when there are too many.
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetPainted, pack, Painted, paintedNow, paintedTexture, paintingsLost, tendPainted, type Stroke } from '../../src/core/painted';
+import { aboutToDraw, forgetPainted, pack, Painted, paintedNow, paintedTexture, paintingsLost, paintSoon, paintWhole, shownOn, sparePaintings, tendPainted, type Stroke } from '../../src/core/painted';
 
 const MB = 1024 * 1024;
 
@@ -55,10 +55,17 @@ class Card {
     this.uploads.push(t.name);
     t.onUpdate?.(t);
   }
-  /** a frame in which this board is in view */
-  draw(mesh: THREE.Mesh, p: Painted): void {
-    mesh.onBeforeRender(null as never, null as never, null as never, null as never, null as never, null as never);
-    if (!p.held) this.initTexture(p.texture);
+  /** a frame in which this board is in view. True if its picture was on it. */
+  draw(mesh: THREE.Mesh, p: Painted): boolean {
+    const m = mesh.material as THREE.MeshStandardMaterial;
+    const say = (f: 'onBeforeRender' | 'onAfterRender'): void => mesh[f](null as never, null as never, null as never, mesh.geometry, m, null as never);
+    say('onBeforeRender');
+    const shown = m.map === p.texture;
+    if (shown && !p.held) this.initTexture(p.texture);
+    say('onAfterRender');
+    // whatever was drawn, the board has its own picture again
+    expect([m.map, m.emissiveMap ?? null]).toEqual([p.texture, null]);
+    return shown;
   }
 }
 
@@ -68,7 +75,7 @@ describe('a picture that is painted when it is wanted', () => {
   const at = new THREE.Vector3();
   const board = (name: string, x: number, size = 1024, strokes = 1): { p: Painted; mesh: THREE.Mesh } => {
     const p = new Painted(name, size, size, Array.from({ length: strokes }, (): Stroke => () => void painted.push(name)));
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1));
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: p.texture }));
     mesh.position.x = x;
     mesh.updateMatrixWorld(true);
     p.on(mesh);
@@ -92,14 +99,16 @@ describe('a picture that is painted when it is wanted', () => {
   });
   afterEach(() => {
     forgetPainted();
+    paintWhole(false);
     vi.unstubAllGlobals();
   });
 
   it('costs nothing until it is drawn, and gives its canvas back when the graphics card has it', () => {
+    paintWhole(true);
     const { p, mesh } = board('a', 200);
     expect(canvases).toHaveLength(0);
     const card = new Card();
-    card.draw(mesh, p);
+    expect(card.draw(mesh, p)).toBe(true);
     expect(painted).toEqual(['a']);
     expect(p.held).toBe(true);
     expect(canvases.map((c) => c.width)).toEqual([0]);
@@ -116,7 +125,114 @@ describe('a picture that is painted when it is wanted', () => {
     expect(card.uploads).toEqual(['near']);
   });
 
+  it('is painted a little in each frame when its board is suddenly in view, and the board is plain for as long', () => {
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    aboutToDraw(at);
+    aboutToDraw(at);
+    const card = new Card();
+    const slow = (name: string, x: number, strokes: number) => {
+      const b = board(name, x, 1024, 0);
+      (b.p as unknown as { strokes: Stroke[] }).strokes.push(...Array.from({ length: strokes }, (): Stroke => () => {
+        painted.push(name);
+        now += 5;
+      }));
+      return b;
+    };
+    const far = slow('far', 80, 6);
+    const near = slow('near', 9, 6);
+    slow('behind', 5, 1);
+    // each frame paints two parts of a far board or three of a near one, and never both
+    const frames: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const before = painted.length;
+      const shown = [far, near].map((b) => card.draw(b.mesh, b.p));
+      expect(painted.length, 'nothing is painted while the frame is drawn').toBe(before);
+      tendPainted(at, card, 100, 0.03);
+      frames.push(`${shown.map(Number).join('')} ${painted.slice(before).join(' ')}`.trim());
+    }
+    expect(frames).toEqual(['00 near near near', '00 near near near', '01 far far', '01 far far', '01 far far']);
+    expect([far, near].map((b) => card.draw(b.mesh, b.p))).toEqual([true, true]);
+    // only then is there time for what nobody looks at
+    wait(card, 1, 100);
+    expect(painted.at(-1)).toBe('behind');
+    vi.mocked(performance.now).mockRestore();
+  });
+
+  it('is there at once when the student is put down in another place', () => {
+    const card = new Card();
+    const [a, b] = [board('beside', 104), board('across', 160)];
+    aboutToDraw(at);
+    aboutToDraw(at);
+    at.set(100, 0, 0);
+    aboutToDraw(at);
+    expect([a, b].map((l) => card.draw(l.mesh, l.p))).toEqual([true, false]);
+    aboutToDraw(at);
+    expect(card.draw(b.mesh, b.p)).toBe(false);
+    wait(card, 0.3, 100);
+    expect(card.draw(b.mesh, b.p)).toBe(true);
+  });
+
+  it('leaves the graphics card to a camera, but for what is in view', () => {
+    const card = new Card();
+    const [a, b] = [board('seen', 5), board('behind', 8)];
+    wait(card, 3, 100);
+    expect([a.p.held, b.p.held]).toEqual([true, true]);
+    const look = (seconds: number): void => {
+      for (let t = 0; t < seconds; t += 0.1) {
+        card.draw(a.mesh, a.p);
+        tendPainted(at, card, 100, 0.1);
+      }
+    };
+    look(1);
+    sparePaintings(true);
+    expect([a.p.held, b.p.held]).toEqual([true, false]);
+    look(8);
+    expect([a.p.held, b.p.held]).toEqual([true, false]);
+    // the camera is off: what stands near is made ready again
+    sparePaintings(false);
+    look(2);
+    expect([a.p.held, b.p.held]).toEqual([true, true]);
+  });
+
+  it('goes on doing what its mesh does before it is drawn', () => {
+    const t = paintedTexture('wide', 256, 256, () => void painted.push('wide'));
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t }));
+    const calls: string[] = [];
+    mesh.onBeforeRender = () => void calls.push('before');
+    mesh.onAfterRender = () => void calls.push('after');
+    shownOn(t, mesh);
+    const say = (f: 'onBeforeRender' | 'onAfterRender'): void => mesh[f](null as never, null as never, null as never, mesh.geometry, mesh.material, null as never);
+    say('onBeforeRender');
+    say('onAfterRender');
+    expect(calls).toEqual(['before', 'after']);
+    // named, it can be taken away again
+    const card = new Card();
+    wait(card, 1, 100);
+    expect(paintedNow().held).toBeGreaterThanOrEqual(0);
+    expect(painted).toEqual(['wide']);
+    at.set(500, 0, 0);
+    wait(card, 8, 0);
+    wait(card, 1, 100);
+    at.set(0, 0, 0);
+    wait(card, 1, 100);
+    expect(painted).toEqual(['wide', 'wide']);
+  });
+
+  it('gives a canvas back that was only asked for, also when the graphics card has the picture', () => {
+    const { p } = board('floor', 5);
+    const card = new Card();
+    wait(card, 1, 100);
+    expect(p.held).toBe(true);
+    // somebody wants the mean colour of the surface
+    void p.texture.image;
+    expect(p.waiting).toBe(true);
+    wait(card, 7, 100);
+    expect([p.waiting, p.held]).toEqual([false, true]);
+  });
+
   it('makes room for others when it has not been seen for a while, the longest unseen first', () => {
+    paintWhole(true);
     const card = new Card();
     const size = (1024 * 1024 * 4 * 4) / 3 / MB;
     const list = ['a', 'b', 'c'].map((n, i) => board(n, 100 + i * 100));
@@ -153,6 +269,45 @@ describe('a picture that is painted when it is wanted', () => {
     // thrown away by whoever made it, it is no longer counted
     t.dispose();
     expect(paintedNow().count).toBe(0);
+  });
+
+  it('gets the surfaces of a part ready while the student comes to it, a little in each frame, and leaves them there', () => {
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const card = new Card();
+    const say = (name: string) => (): void => {
+      painted.push(name);
+      now += 5;
+    };
+    const [stone, rough, wood] = ['stone', 'rough', 'wood'].map((n) => paintedTexture(n, 512, 512, [say(n), say(n)]));
+    const wall = new THREE.MeshStandardMaterial({ map: stone, normalMap: rough });
+    const part = new THREE.Group();
+    for (const m of [wall, wall, new THREE.MeshStandardMaterial({ map: wood })]) part.add(new THREE.Mesh(new THREE.BoxGeometry(), m));
+    part.children[2].visible = false;
+    part.add(new THREE.Mesh(new THREE.BoxGeometry(), [wall, new THREE.MeshBasicMaterial()]));
+    paintSoon(part);
+    paintSoon(part);
+    expect(painted).toEqual([]);
+    aboutToDraw(at);
+    aboutToDraw(at);
+    const { p, mesh } = board('notice', 9, 256, 0);
+    (p as unknown as { strokes: Stroke[] }).strokes.push(say('notice'), say('notice'));
+    const frame = (): string => {
+      const before = painted.length;
+      tendPainted(at, card, 100, 0.03);
+      return painted.slice(before).join(' ');
+    };
+    expect([frame(), frame()]).toEqual(['', 'stone']);
+    // a board in view without its picture goes first; then the wall is finished
+    card.draw(mesh, p);
+    expect(Array.from({ length: 12 }, frame).filter(Boolean)).toEqual(['notice notice', 'stone', 'rough', 'rough', 'wood', 'wood']);
+    vi.mocked(performance.now).mockRestore();
+    expect(card.uploads).toEqual(['notice', 'stone', 'rough', 'wood']);
+    // nobody can tell when a wall is seen: its surface is never taken away, and is not painted twice
+    wait(card, 20, 0.1);
+    paintSoon(part);
+    wait(card, 2, 100);
+    expect(card.uploads.filter((n) => n !== 'notice')).toEqual(['stone', 'rough', 'wood']);
   });
 
   it('starts again when the graphics card has lost everything', () => {

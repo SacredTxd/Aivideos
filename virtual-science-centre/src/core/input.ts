@@ -1,13 +1,13 @@
 // Keyboard, mouse and touch, folded into one small state the player controller reads each frame.
 // Laptop: W A S D or arrows to move, Shift to run, Space to jump, drag to look (or Q and R to turn), wheel to zoom,
-// click the ground to walk there.
+// click the ground to walk there; E, M, L and Tab for the prompt, the map, the quest list and the passport.
 // Touch: left thumb joystick (the student runs; pushed only a little, they walk), drag elsewhere to look, pinch to zoom,
 // tap the ground to go there.
 // At a station the picture stands still: there a drag beside the exhibit's parts, two fingers and the wheel look closer (see ViewHand).
 // Swimming adds Space to rise and C to sink; on touch the interface shows a button for each (see setRise).
 import { clamp } from './math';
 
-export type InputEvent = 'interact' | 'passport' | 'menu' | 'map' | 'perf' | 'jump';
+export type InputEvent = 'interact' | 'passport' | 'menu' | 'map' | 'quests' | 'perf' | 'jump';
 
 export interface InputFrame {
   /** strafe, -1 (left) .. 1 (right) */
@@ -50,6 +50,11 @@ interface Pointer {
   stick: boolean;
 }
 
+/**
+ * Where two fingers look closer, one that lands on a part takes hold of it only when it moves, lifts or has lain there for
+ * this long, in milliseconds: the second finger of a pinch comes down a moment after the first, and the part is not meant.
+ */
+const WAIT = 150;
 const STICK_RADIUS = 46;
 /** the part of the thumb stick's way after which the student goes as fast as they can, and how fast (0..1) a walk becomes a run */
 const STICK_FULL = 0.7;
@@ -71,6 +76,8 @@ export class Input {
   explores = true;
   /** pointers that started on the scene are offered here first; return true to take the gesture (used by station simulations) */
   grab: ((type: 'down' | 'move' | 'up', x: number, y: number) => boolean) | null = null;
+  /** whether there is something to take hold of at this point: asked while a finger waits for a second one (see WAIT) */
+  grips: ((x: number, y: number) => boolean) | null = null;
   /** set while the student may look closer at what is on the screen */
   view: ViewHand | null = null;
 
@@ -84,8 +91,8 @@ export class Input {
   private zoom = 0;
   private tap: InputFrame['tap'] = null;
   private lift = 0;
-  /** the pointer that holds a part (see grab): one at a time, for the student has one pair of hands */
-  private grip: (Pointer & { id: number }) | null = null;
+  /** the pointer that holds a part (see grab), or `waits` to do so: one at a time, for the student has one pair of hands */
+  private grip: (Pointer & { id: number; waits: boolean }) | null = null;
   private handlers = new Map<InputEvent, Set<() => void>>();
   private stickEl: HTMLElement | null;
 
@@ -124,6 +131,7 @@ export class Input {
 
   /** Read and clear this frame's input. */
   frame(): InputFrame {
+    if (this.grip && performance.now() - this.grip.t >= WAIT) this.take();
     const k = this.keys;
     const on = this.enabled;
     const f: InputFrame = {
@@ -166,6 +174,7 @@ export class Input {
     this.keys.add(e.code);
     if (e.code === 'KeyE' || (e.code === 'Enter' && !onButton)) this.emit('interact');
     if (e.code === 'KeyM') this.emit('map');
+    if (e.code === 'KeyL') this.emit('quests');
     if (e.code === 'Space' && !onButton) this.emit('jump');
   };
 
@@ -178,13 +187,17 @@ export class Input {
     if (this.grip) {
       // a second finger: together they look closer, unless the first is moving a part already, which then stays in that hand
       if (!this.view || this.grip.moved) return;
-      const { id, ...first } = this.grip;
+      const { id, waits, ...first } = this.grip;
       this.grip = null;
-      this.view.begin();
+      if (!waits) this.view.begin();
       this.pointers.set(id, first);
-    } else if (!(this.view && this.pointers.size) && this.grab?.('down', e.clientX, e.clientY)) {
-      this.grip = { ...p, id: e.pointerId };
-      return;
+    } else if (!(this.view && [...this.pointers.values()].some((q) => !q.stick))) {
+      // (a thumb that has lain on the stick since the run-up is no part of a pinch)
+      const waits = !!this.view && !!this.grips && e.pointerType === 'touch';
+      if (waits ? this.grips!(e.clientX, e.clientY) : this.grab?.('down', e.clientX, e.clientY)) {
+        this.grip = { ...p, id: e.pointerId, waits };
+        return;
+      }
     }
     if (this.enabled && this.walks && e.pointerType === 'touch' && !this.stick.on && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.4) {
       p.stick = true;
@@ -194,11 +207,18 @@ export class Input {
     this.pinch = null;
   };
 
+  /** The finger that waited has made up its mind: it takes hold where it landed. */
+  private take(): void {
+    if (!this.grip?.waits) return;
+    this.grip.waits = false;
+    if (!this.grab?.('down', this.grip.sx, this.grip.sy)) this.grip = null;
+  }
+
   private forget(kind: string): void {
     if (this.grip?.kind === kind) {
-      const { x, y } = this.grip;
+      const { x, y, waits } = this.grip;
       this.grip = null;
-      this.grab?.('up', x, y);
+      if (!waits) this.grab?.('up', x, y);
     }
     for (const [id, p] of this.pointers) if (p.kind === kind) this.leave(id, p);
   }
@@ -208,8 +228,10 @@ export class Input {
       const g = this.grip;
       g.x = e.clientX;
       g.y = e.clientY;
-      if (Math.hypot(g.x - g.sx, g.y - g.sy) > 9) g.moved = true;
-      this.grab?.('move', e.clientX, e.clientY);
+      const far = Math.hypot(g.x - g.sx, g.y - g.sy);
+      if (far > 9) g.moved = true;
+      if (far > 4) this.take();
+      if (!g.waits) this.grab?.('move', e.clientX, e.clientY);
       return;
     }
     const p = this.pointers.get(e.pointerId);
@@ -253,8 +275,10 @@ export class Input {
 
   private onUp = (e: PointerEvent): void => {
     if (this.grip?.id === e.pointerId) {
+      if (e.type === 'pointerup') this.take();
+      const held = this.grip && !this.grip.waits;
       this.grip = null;
-      this.grab?.('up', e.clientX, e.clientY);
+      if (held) this.grab?.('up', e.clientX, e.clientY);
       return;
     }
     const p = this.pointers.get(e.pointerId);

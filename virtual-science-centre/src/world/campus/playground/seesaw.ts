@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { fitText } from '../../../core/lettering';
 import { clamp, rng } from '../../../core/math';
+import { shownOn } from '../../../core/painted';
 import { canvasTex } from '../../../core/textures';
 import type { SeesawRig } from '../../../core/types';
 import { SEESAW } from '../../../stations/data/campus';
@@ -331,7 +332,9 @@ export function buildSeesaw(): SeesawBuild {
   beam.position.y = PIVOT;
   root.add(beam);
 
-  const beamMesh = new THREE.Mesh(beamGeometry(), new THREE.MeshStandardMaterial({ map: beamTexture(), roughness: 0.62 }));
+  const scale = beamTexture();
+  const beamMesh = new THREE.Mesh(beamGeometry(), new THREE.MeshStandardMaterial({ map: scale, roughness: 0.62 }));
+  shownOn(scale, beamMesh);
   beamMesh.castShadow = beamMesh.receiveShadow = true;
   beamMesh.name = 'beam';
   beam.add(beamMesh);

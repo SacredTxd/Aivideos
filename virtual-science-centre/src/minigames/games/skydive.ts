@@ -590,8 +590,10 @@ export const create: MiniFactory = (ctx) => {
     const whole = cx + 14 + c.measureText('air resistance').width < w - 5;
     const y = Math.max(line * 0.8, Math.min(cy - 30 * s, cy - m.r * per + 6));
     if (whole) return name('air resistance', cx + 14, y, 'left');
-    name('air', cx + 14, y, 'left');
-    name('resistance', cx + 14, y + line, 'left');
+    // on two lines, and never over the edge of the picture
+    const x = Math.min(cx + 14, w - c.measureText('resistance').width - 5);
+    name('air', x, y, 'left');
+    name('resistance', x, y + line, 'left');
   }
 
   /** The diver stands in the middle of what the graph and the gauge leave free: with an open parachute lower down, and smaller. */
@@ -708,10 +710,10 @@ export const create: MiniFactory = (ctx) => {
     breakdown: () =>
       landing && model.openedAt
         ? [
-            { label: called ? `Called at ${speed(called.v)}` : 'Terminal velocity not called', points: called?.points ?? 0 },
+            { label: called ? `Terminal velocity called at ${speed(called.v)}` : 'Terminal velocity not called', points: called?.points ?? 0 },
             { label: `Opened at ${metres(model.openedAt.h)}`, points: openPoints(model.openedAt.h) },
             { label: `Landed at ${speed(model.v)}`, points: SOFT },
-            { label: `${metres(landing.metres)} from the middle`, points: landing.points },
+            { label: `${metres(landing.metres)} from the middle of the rings`, points: landing.points },
           ]
         : [],
     stop() {

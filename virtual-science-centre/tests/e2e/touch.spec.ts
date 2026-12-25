@@ -1,7 +1,7 @@
 // The same slice on a tablet with touch: the on-screen interact button, the dialogue button and the station's own buttons.
 // Then a phone held on its side, the shortest screen the centre is laid out for: everything pressed must be in view.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { beamPoint, heavyCrate, heavyDistance, mode, open, phase, save, settled, step, talkTo, walkToRing } from './helpers';
+import { beamPoint, heavyCrate, heavyDistance, mode, open, phase, placeOnRing, save, settled, step, talkTo, walkToRing } from './helpers';
 
 test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
 
@@ -193,6 +193,101 @@ test.describe('on a phone held upright', () => {
     await closer.tap();
     await settled(page);
     expect(await metre()).toBeCloseTo(whole, 0);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('on a small phone held upright', () => {
+  const size = { width: 360, height: 640 };
+  test.use({ hasTouch: true, viewport: size });
+
+  test('a station with many buttons has them in one row that slides, so that the exhibit keeps the screen', async ({ page }) => {
+    const errors = await open(page);
+    await placeOnRing(page, 'rocket-heat-shield'); // up on the launch tower
+    await page.locator('[data-test=prompt]').tap();
+    await step(page, 2.5);
+    await page.locator('[data-test=station-next]').tap();
+    await step(page, 1.5);
+    await settled(page);
+    const dock = page.locator('.st-dock');
+    await expect(dock).toHaveClass(/is-sliding/);
+    expect((await dock.boundingBox())!.height).toBeLessThan(size.height * 0.47);
+    // Continue is an arrow until it can be pressed, and still says what it is
+    const go = page.getByRole('button', { name: 'Continue' });
+    await expect(go).toBeDisabled();
+    const end = (await go.boundingBox())!;
+    expect(Math.min(end.width, end.height)).toBeGreaterThanOrEqual(43.9);
+    const row = page.locator('.st-ctls');
+    const at = () => row.evaluate((e) => e.scrollLeft);
+    const first = page.locator('.st-ctl').first();
+    const last = page.locator('.st-ctl').last();
+    await expect(first).toBeInViewport({ ratio: 0.95 });
+    await expect(last).not.toBeInViewport();
+
+    // a finger that slides the row presses nothing on its way
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
+    const box = (await first.boundingBox())!;
+    const y = box.y + box.height / 2;
+    const readout = await page.locator('[data-test=station-readout]').textContent();
+    await touch('touchStart', 230);
+    for (let i = 1; i <= 8; i++) await touch('touchMove', 230 - 20 * i);
+    await touch('touchEnd');
+    await expect.poll(at).toBeGreaterThan(100);
+    await step(page, 0.5);
+    expect(await page.locator('[data-test=station-readout]').textContent()).toBe(readout);
+
+    // whoever taps and does not swipe has an arrow at either end, for as long as there is more of the row there
+    const on = page.locator('.st-more.is-on');
+    const back = page.locator('.st-more.is-back');
+    for (let i = 0; i < 8 && (await on.isVisible()); i++) {
+      const was = await at();
+      await on.tap();
+      await expect.poll(at).toBeGreaterThan(was);
+      await page.waitForTimeout(450); // the row glides
+    }
+    await expect(on).toBeHidden();
+    await expect(last).toBeInViewport({ ratio: 0.95 });
+    for (let i = 0; i < 8 && (await back.isVisible()); i++) {
+      const was = await at();
+      await back.tap();
+      await expect.poll(at).toBeLessThan(was);
+      await page.waitForTimeout(450);
+    }
+    await expect(back).toBeHidden();
+    await expect(first).toBeInViewport({ ratio: 0.95 });
+
+    // a button does its work; when none of those in view can be pressed any more, the row slides to one that can
+    await first.tap();
+    await step(page, 2);
+    expect(await page.locator('[data-test=station-readout]').textContent()).not.toBe(readout);
+    const usable = () =>
+      row.evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return [...e.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')].some((b) => {
+          const q = b.getBoundingClientRect();
+          return Math.min(q.right, r.right) - Math.max(q.left, r.left) > 0.7 * q.width;
+        });
+      });
+    await expect.poll(usable).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('the row has the width of the panel also where it holds a main button and the hint still stands above it', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 600 });
+    const errors = await open(page);
+    await walkToRing(page, 'campus-seesaw');
+    await page.locator('[data-test=prompt]').tap();
+    await step(page, 2.5);
+    await page.locator('[data-test=station-next]').tap();
+    await step(page, 1.5);
+    await settled(page);
+    await page.locator('.st-dock').evaluate((e) => e.classList.add('is-sliding')); // (as on a phone with larger letters)
+    await expect(page.locator('.st-hint')).toBeVisible();
+    const [hint, row] = await Promise.all(['.st-hint', '.st-ctls'].map(async (s) => (await page.locator(s).boundingBox())!));
+    expect(row.width).toBeGreaterThan(230);
+    expect(row.y).toBeGreaterThanOrEqual(hint.y + hint.height - 1);
+    await expect(page.locator('.st-ctl').first()).toBeInViewport({ ratio: 0.95 });
     expect(errors).toEqual([]);
   });
 });

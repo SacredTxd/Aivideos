@@ -17,6 +17,8 @@ import { buildTongueStand } from './tongue';
 
 /** this many metres out from the middle of the open front, the inside of the hall is drawn as one mesh */
 const GLIMPSE = 5.5;
+/** and the size of the cubes that mesh is simplified on, in metres (see far.ts): from out there nobody sees the difference */
+const CELL = { low: 0.17, other: 0.06 } as const;
 
 export function buildTcmHall(h: HallCtx): Zone {
   const object = new THREE.Group();
@@ -89,7 +91,7 @@ export function buildTcmHall(h: HallCtx): Zone {
   const front = new THREE.Vector3(HALL.maxX, 1.5, (HALL.minZ + HALL.maxZ) / 2);
   let shadows = h.ctx.quality.shadows;
   let low = h.ctx.quality.name === 'low';
-  let far = low ? 15 : 24;
+  glimpse.cell = low ? CELL.low : CELL.other;
   const roof = h.tcmRoof;
   let off = false;
   // with the roof off, the walls hide nothing from a camera that looks down over them
@@ -170,7 +172,7 @@ export function buildTcmHall(h: HallCtx): Zone {
       const eye = view.camera.position;
       const away = Math.hypot(view.player.x - front.x, view.player.z - front.z);
       const within = open || indoors(view.player) || indoors(eye);
-      indoor.visible = (within || (eye.x > HALL.maxX && away < far)) && inPicture(view.camera);
+      indoor.visible = (within || eye.x > HALL.maxX) && inPicture(view.camera);
       // through the lattice only what stands just behind it can be made out
       placed.reach = within ? Infinity : 6;
       if (indoor.visible) placed.update(dt, t, view);
@@ -188,8 +190,8 @@ export function buildTcmHall(h: HallCtx): Zone {
     setQuality(q: Quality) {
       shadows = q.shadows;
       low = q.name === 'low';
-      far = low ? 15 : 24;
       showSmall(true);
+      glimpse.cell = low ? CELL.low : CELL.other;
       glimpse.reset();
       placed.setQuality(q);
       outdoors.setQuality(q);

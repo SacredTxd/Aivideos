@@ -160,6 +160,10 @@ describe('the oceanarium: rooms and sight lines', () => {
     const at = { reef: 'gallery', seahorses: 'gallery', ocean: 'gallery', whales: 'whale', night: 'night' } as const;
     for (const s of SIGNS) expect(roomAt(s.at[0], s.at[1], s.at[2]), s.id).toBe(at[bySpecies(s.id).place]);
     for (const p of POSTER_SPOTS) expect(roomAt(p.x, 1.5, p.z), p.id).toBe('lobby');
+    // a camera that follows a student in hangs in the opening of the front door for a moment: it is indoors as soon as it is past the wall's face
+    const doorway = (HALL.door.from + HALL.door.to) / 2;
+    for (const in_ of [0.01, 0.1, 0.2, 0.3, 0.6]) expect(roomAt(doorway, 3, HALL.minZ + in_), `${in_} m into the wall`).toBe('lobby');
+    expect(roomAt(doorway, 3, HALL.minZ - 0.01)).toBe('outside');
     expect(roomAt(STIR.x, 1, STIR.z - 0.4)).toBe('night');
     expect(roomAt(KEEPER.x, 1, KEEPER.z)).toBe('lobby');
     expect(roomAt(CATWALK.feed.x + 0.3, CATWALK.y + 1, CATWALK.feed.z)).toBe('life');

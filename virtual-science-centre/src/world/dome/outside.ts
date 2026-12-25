@@ -132,7 +132,8 @@ export function buildName(): THREE.Mesh {
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
-  const g = new THREE.PlaneGeometry(4.5, 0.74).rotateY(-Math.PI / 2).translate(DOOR.porch - 0.515, DOOR.height + 0.6, DOME.z);
+  // (they stand clear of the board: from afar on a phone it is drawn from fewer points, and its face lies up to 8 cm off)
+  const g = new THREE.PlaneGeometry(4.5, 0.74).rotateY(-Math.PI / 2).translate(DOOR.porch - 0.62, DOOR.height + 0.6, DOME.z);
   const m = glowAtNight(new THREE.MeshStandardMaterial({ map, color: 0xffe6ad, emissive: 0xffcf80, emissiveMap: map, alphaTest: 0.45, roughness: 0.4, metalness: 0.1 }), 0.55, 2.8);
   const mesh = new THREE.Mesh(g, m);
   mesh.name = 'dome-name';

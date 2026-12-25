@@ -203,7 +203,7 @@ export function createSeesawSim(ctx: SimContext): StationSim {
     else ctx.sound('thud');
   };
   const addRideHandles = (r: SeesawRide) => {
-    hands.add({ object: r.grips.chair, enabled: () => !seated, hint: true, onRelease: sit });
+    hands.add({ object: r.grips.chair, enabled: () => !seated, hint: true, onRelease: (meant) => meant && sit() });
     hands.add({
       object: r.grips.rider,
       enabled: () => seated,
