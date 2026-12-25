@@ -1,5 +1,12 @@
 # Changelog
 
+## After version 4
+
+- The arrow keys turn and tilt the view, as a drag with the mouse does, and W, A, S and D walk. The mouse works as before, and so do Q and R. A game that has arrow keys of its own (the balloon's burner and vent, the parachute's lines) keeps them while it is played (`Input.taken`). "Invert look" in the settings turns the up and down arrows round as well.
+- The welcome to a part of the museum is 30% smaller and stays for 4 seconds, one less than before. It comes up only the first time a student finds the part. On coming back, a small card with the part's name slides into the top left corner for 1.8 seconds, the list of quests moves down under it for as long, and the middle of the picture stays clear (`src/ui/arrival.ts`).
+- The credits of every film end with the line "Brought to you by chermistry.com". A film builds its credits with `credits()` of the kit, which adds the line (`src/films/kit/words.ts`).
+- A game that is still closed says which station opens it. The post of a game does not always stand beside that station ("Name that constellation" stands at the foot of the hill, beside the star signs, and opens with the station on top), so "Get the stamp at the station beside it first" sent students to the wrong one. Now the tag over the post reads "Stamp station 2 first", the note gives the station's number, its question and its part of the museum, and the ring of that station shines gold for a minute (`closedNote` in `src/game/rules.ts`, `call` in `src/stations/ring.ts`).
+
 ## Version 4
 
 - Dome theatre, the seventeenth place: a round hall under a dome of white panels, with a red carpet, a ticket machine and a board of posters in front. The ticket machine shows the fixed times of the day's shows (`src/films/programme.ts`); the student touches a time and pulls the ticket out of the slot. In a seat they watch the film all round them and turn as they like, or change to the flat view. Jia Hao, the usher, has a quest for each film, and there is a badge for seeing all three.

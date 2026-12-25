@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { MINIGAMES } from '../../src/game/data';
+import { closedNote, closedTag } from '../../src/game/rules';
 import { MINI_SIMS } from '../../src/minigames';
 import { loadStations } from '../../src/stations/registry';
 import { LAYOUT } from '../../src/world/campus/layout';
+import { placeOf } from '../../src/world/campus/order';
 
 /** a challenge post stands wherever a layout exports a spot (or a list of spots) that carries a mini-game's id */
 const LAYOUTS = import.meta.glob<Record<string, unknown>>('../../src/world/*/layout.ts', { eager: true });
@@ -26,6 +28,26 @@ describe('every mini-game', () => {
   it('opens with a station that exists', () => {
     const stations = new Set(loadStations().map((s) => s.id));
     for (const g of MINIGAMES) expect(stations.has(g.requires), g.requires).toBe(true);
+  });
+
+  it('names the station that opens it while it is closed, not "the station beside it"', () => {
+    const stations = loadStations();
+    // the star game's post is at the foot of the hill beside the star signs, and its own station is on top
+    const stars = stations.find((s) => s.id === MINIGAMES.find((g) => g.id === 'star-names')!.requires)!;
+    expect(stars.id).toBe('camp-stargazing');
+    expect(closedTag(stars)).toBe('Stamp station 2 first');
+    expect(closedNote(stars, placeOf(stars.hall).name, true)).toBe('First get the stamp at station 2, “Which stars are up tonight?” (Stargazers\' camp). Its ring is shining gold now.');
+    expect(closedNote(stars, placeOf(stars.hall).name, false)).toBe('First get the stamp at station 2, “Which stars are up tonight?” (Stargazers\' camp). That station opens at 7 pm.');
+    for (const g of MINIGAMES.filter((x) => !x.open)) {
+      const s = stations.find((x) => x.id === g.requires)!;
+      const note = closedNote(s, placeOf(s.hall).name, true);
+      // its number, its question and its part of the museum are all there, in a note short enough for the corner of the screen
+      expect(note).toContain(`station ${s.number},`);
+      expect(note).toContain(`“${s.title}”`);
+      expect(note).toContain(`(${placeOf(s.hall).name})`);
+      expect(note.length, g.id).toBeLessThan(190);
+      expect(closedTag(s).length).toBeLessThan(26);
+    }
   });
 
   it('says how it is played, and its medals can be reached', () => {

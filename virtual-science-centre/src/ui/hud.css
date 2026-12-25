@@ -11,7 +11,9 @@
 
 /* quest tracker */
 /* only the heading is pressed, to fold the list and to open it: a finger dragging to look around goes straight through the rest */
-.vsc-hud > .hud-quests { pointer-events: none; transition: opacity 0.2s ease; }
+.vsc-hud > .hud-quests { pointer-events: none; transition: opacity 0.2s ease, transform 0.25s ease; }
+/* the small welcome of a place the student knows has the corner for a moment (arrival.css): the tracker moves down under it */
+.vsc-hud.has-card > .hud-quests { transform: translateY(var(--arrive-push, 2.7rem)); }
 .hud-quests { --side: 0.9rem; top: calc(var(--edge) + var(--safe-t)); left: calc(var(--edge) + var(--safe-l)); width: min(19rem, 46vw); padding: 0 var(--side) 0.75rem; }
 .hud-quests-head { pointer-events: auto; display: flex; align-items: center; gap: 0.5rem; width: calc(100% + 2 * var(--side)); min-height: 2.9rem; margin-inline: calc(-1 * var(--side)); padding: 0 var(--side); border: 0; border-radius: inherit; background: none; color: var(--on-glass); cursor: pointer; }
 /* (a page or the character designer is open: nothing under it takes a finger) */

@@ -184,7 +184,7 @@ describe('the walls', () => {
   });
 
   it('let a student walk every way in both directions', () => {
-    const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, zoom: 0, tap: null, rise: 0 };
+    const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, tilt: 0, zoom: 0, tap: null, rise: 0 };
     for (const [name, way] of WAYS)
       for (const points of [way, [...way].reverse()]) {
         const player = new Player(collision, new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100));
@@ -457,7 +457,7 @@ describe('quests and signs', () => {
 });
 
 describe('the tongue', () => {
-  const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, zoom: 0, tap: null, rise: 0 };
+  const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, tilt: 0, zoom: 0, tap: null, rise: 0 };
   const skin = buildSkin();
   const ground = buildCollision([boxCollider(-37, -0.5, -72, 60, 1, 80), ...carve().colliders, ...skin.colliders]);
   /** walks from one place towards another; what the feet did on the way */

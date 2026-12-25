@@ -7,6 +7,21 @@ import { CHARACTERS, MEDAL_XP, MINIGAMES, QUESTS, VISITS, XP, type Badge, type M
 import { activeQuests, applyEvent, questStatus, startQuest, talkTo, type GameEvent, type QuestUpdate } from './quests';
 import { levelFor } from './xp';
 
+/* ------------------------------------------------------------------ a game that is still closed */
+
+/** What the tag over a challenge post says while its game is closed: the station whose stamp opens it. */
+export const closedTag = (station: { number: number }): string => `Stamp station ${station.number} first`;
+
+/**
+ * What a student is told who tries a game that is still closed: which station opens it, by its number, its question and
+ * the part of the museum it is in. A post does not always stand beside that station (the star game's post is at the foot
+ * of the hill, its station on top), so "the station beside it" sent students to the wrong one.
+ * @param open false for a night station by day: it has no light to follow then
+ */
+export function closedNote(station: { number: number; title: string }, place: string, open: boolean): string {
+  return `First get the stamp at station ${station.number}, “${station.title}” (${place}). ${open ? 'Its ring is shining gold now.' : 'That station opens at 7 pm.'}`;
+}
+
 export type Reward =
   | { kind: 'stamp'; stationId: string }
   | { kind: 'xp'; amount: number; reason: string }

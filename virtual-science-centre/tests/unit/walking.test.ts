@@ -184,7 +184,7 @@ describe('the joints', () => {
 });
 
 describe('setting off, turning and stopping', () => {
-  const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, zoom: 0, tap: null, rise: 0 };
+  const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, tilt: 0, zoom: 0, tap: null, rise: 0 };
   // a floor 60 m square, with a wall 10 m to the south
   const ground = buildCollision([boxCollider(0, -0.5, 0, 60, 1, 60), boxCollider(0, 1.5, 10.25, 60, 3, 0.5)]);
   const stand = (): Player => {
@@ -243,6 +243,61 @@ describe('setting off, turning and stopping', () => {
     p.tilt = 0.02;
     go(p, 2, {});
     expect(down()).toBeCloseTo(p.camPitch, 2);
+  });
+
+  it('the arrow keys turn and tilt the view as a drag does, and the student stays where they are', () => {
+    const p = stand();
+    const [yaw, pitch] = [p.camYaw, p.camPitch];
+    // right and left: 1.9 radians a second, the same way as a drag to that side
+    go(p, 0.5, { turn: 1 });
+    expect(p.camYaw).toBeCloseTo(yaw - 0.95, 6);
+    go(p, 0.1, { lookX: 10 });
+    expect(p.camYaw).toBeLessThan(yaw - 0.95);
+    p.camYaw = yaw - 0.95;
+    go(p, 0.5, { turn: -1 });
+    expect(p.camYaw).toBeCloseTo(yaw, 6);
+    // up and down: 1.2 radians a second; the up arrow looks up at the sky, as a drag upwards does
+    go(p, 0.25, { tilt: -1 });
+    expect(p.camPitch).toBeCloseTo(pitch - 0.3, 6);
+    go(p, 0.1, { lookY: -10 });
+    expect(p.camPitch).toBeLessThan(pitch - 0.3);
+    p.camPitch = pitch - 0.3;
+    go(p, 0.25, { tilt: 1 });
+    expect(p.camPitch).toBeCloseTo(pitch, 6);
+    // held, the view stops where a drag stops
+    go(p, 3, { tilt: 1 });
+    expect(p.camPitch).toBeCloseTo(1.4, 6);
+    go(p, 4, { tilt: -1 });
+    expect(p.camPitch).toBeCloseTo(-1.45, 6);
+    // with the look inverted, the keys are inverted with it
+    p.camPitch = pitch;
+    p.look.invert = true;
+    go(p, 0.25, { tilt: -1 });
+    expect(p.camPitch).toBeCloseTo(pitch + 0.3, 6);
+    go(p, 0.1, { lookY: -10 });
+    expect(p.camPitch).toBeGreaterThan(pitch + 0.3);
+    // and nobody has taken a step
+    expect(Math.hypot(p.position.x, p.position.z)).toBeLessThan(1e-6);
+    expect(p.speed).toBe(0);
+  });
+
+  it('the up and down arrows are the student\'s own say over a view that a place has lifted', () => {
+    const p = stand();
+    const eye = (p as unknown as { camera: THREE.PerspectiveCamera }).camera;
+    const down = (): number => -Math.asin(eye.getWorldDirection(new THREE.Vector3()).y);
+    p.tilt = 0.02;
+    go(p, 4, {});
+    expect(down()).toBeCloseTo(0.02, 2);
+    // turning with the keys leaves the lift alone
+    go(p, 0.5, { turn: 1 });
+    go(p, 2, {});
+    expect(down()).toBeCloseTo(0.02, 2);
+    // the down arrow is theirs: the view goes where they put it, and is not pulled back up
+    go(p, 0.3, { tilt: 1 });
+    const own = down();
+    expect(own).toBeGreaterThan(0.25);
+    go(p, 3, {});
+    expect(down()).toBeCloseTo(own, 2);
   });
 
   it('the student walks first, and on a longer way picks up an easy jog; Shift is a run at once', () => {
@@ -388,7 +443,7 @@ describe('setting off, turning and stopping', () => {
 });
 
 describe('the camera behind the student', () => {
-  const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, zoom: 0, tap: null, rise: 0 };
+  const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, tilt: 0, zoom: 0, tap: null, rise: 0 };
   /** a floor, and a wall 0.3 m thick whose face towards the student is at z = 0; they stand on its south side and look south */
   const byWall = (z: number, pitch = 0.3): { p: Player; cam: THREE.PerspectiveCamera } => {
     const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100);
@@ -438,7 +493,7 @@ describe('the camera behind the student', () => {
 });
 
 describe('on a slope', () => {
-  const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, zoom: 0, tap: null, rise: 0 };
+  const still: InputFrame = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, turn: 0, tilt: 0, zoom: 0, tap: null, rise: 0 };
   // ground that falls towards the south by `slope` metres in every metre, made of 60 strips like the oceanarium's tunnel
   const hill = (slope: number): Player => {
     const g = new THREE.PlaneGeometry(8, 120, 1, 60).rotateX(-Math.PI / 2);

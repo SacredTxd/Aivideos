@@ -72,6 +72,91 @@ describe('the thumb stick', () => {
   });
 });
 
+describe('the keys', () => {
+  let heard: Record<string, ((e: object) => void)[]>;
+  const key = (type: 'keydown' | 'keyup', code: string): void => heard[type].forEach((fn) => fn({ code, preventDefault() {} }));
+  const press = (...codes: string[]): void => codes.forEach((c) => key('keydown', c));
+  const lift = (...codes: string[]): void => codes.forEach((c) => key('keyup', c));
+  beforeEach(() => {
+    heard = {};
+    vi.stubGlobal('addEventListener', (type: string, fn: (e: object) => void) => void (heard[type] ??= []).push(fn));
+    vi.stubGlobal('document', { activeElement: null });
+    input = new Input(canvas as unknown as HTMLCanvasElement);
+  });
+
+  it('W, A, S and D walk, and the arrow keys turn and tilt the view without a step', () => {
+    press('KeyW', 'KeyD');
+    expect(input.frame()).toMatchObject({ moveX: 1, moveY: 1, turn: 0, tilt: 0 });
+    lift('KeyW', 'KeyD');
+    press('KeyS', 'KeyA');
+    expect(input.frame()).toMatchObject({ moveX: -1, moveY: -1, turn: 0, tilt: 0 });
+    lift('KeyS', 'KeyA');
+    const arrows = [
+      ['ArrowLeft', { turn: -1, tilt: 0 }],
+      ['ArrowRight', { turn: 1, tilt: 0 }],
+      ['ArrowUp', { turn: 0, tilt: -1 }],
+      ['ArrowDown', { turn: 0, tilt: 1 }],
+    ] as const;
+    for (const [code, want] of arrows) {
+      press(code);
+      expect(input.frame(), code).toMatchObject({ moveX: 0, moveY: 0, ...want });
+      // held, it goes on
+      expect(input.frame(), code).toMatchObject(want);
+      lift(code);
+      expect(input.frame(), code).toMatchObject({ turn: 0, tilt: 0 });
+    }
+    // walking and looking at once
+    press('KeyW', 'ArrowRight', 'ArrowUp');
+    expect(input.frame()).toMatchObject({ moveX: 0, moveY: 1, turn: 1, tilt: -1 });
+  });
+
+  it('Q and R turn the view as before, and no faster with an arrow as well', () => {
+    press('KeyQ');
+    expect(input.frame().turn).toBe(-1);
+    press('ArrowLeft');
+    expect(input.frame().turn).toBe(-1);
+    press('KeyR');
+    expect(input.frame().turn).toBe(0);
+    lift('KeyQ', 'ArrowLeft');
+    expect(input.frame().turn).toBe(1);
+  });
+
+  it('a drag with the mouse turns the view as before, with an arrow key held or without', () => {
+    const drag = (): void => {
+      send(canvas, 'pointerdown', 1, 300, 300, { pointerType: 'mouse' });
+      send(canvas, 'pointermove', 1, 340, 310, { pointerType: 'mouse' });
+      send(canvas, 'pointerup', 1, 340, 310, { pointerType: 'mouse' });
+    };
+    drag();
+    expect(input.frame()).toMatchObject({ lookX: 40, lookY: 10, turn: 0, tilt: 0 });
+    press('ArrowLeft');
+    drag();
+    expect(input.frame()).toMatchObject({ lookX: 40, lookY: 10, turn: -1, tilt: 0 });
+  });
+
+  it('an arrow key that a game works with leaves the view alone', () => {
+    // as in the balloon: the up arrow is the burner and the down arrow the vent
+    input.taken = (code) => code === 'ArrowUp' || code === 'ArrowDown';
+    press('ArrowUp', 'ArrowRight');
+    expect(input.frame()).toMatchObject({ turn: 1, tilt: 0 });
+    lift('ArrowUp');
+    press('ArrowDown');
+    expect(input.frame()).toMatchObject({ turn: 1, tilt: 0 });
+    input.taken = null;
+    expect(input.frame()).toMatchObject({ turn: 1, tilt: 1 });
+  });
+
+  it('nothing turns while a panel has the keyboard, and no key is taken up then', () => {
+    press('ArrowLeft', 'ArrowDown');
+    input.enabled = false;
+    expect(input.frame()).toMatchObject({ turn: 0, tilt: 0, moveX: 0, moveY: 0 });
+    lift('ArrowLeft', 'ArrowDown');
+    press('ArrowRight');
+    input.enabled = true;
+    expect(input.frame()).toMatchObject({ turn: 0, tilt: 0 });
+  });
+});
+
 describe('outside the stations', () => {
   it('two fingers pull the camera nearer, and the wheel goes in steps', () => {
     send(canvas, 'pointerdown', 1, 250, 200);

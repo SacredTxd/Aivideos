@@ -1,5 +1,6 @@
-// Coming into a part of the museum: the welcome with its name and tick, the roof of the Chinese medicine hall that
-// comes off over the student's head, and the name of a station over the button that starts it.
+// Coming into a part of the museum: the welcome with its name and tick the first time and the small card in the corner
+// after that, the roof of the Chinese medicine hall that comes off over the student's head, and the name of a station
+// over the button that starts it.
 import { expect, test, type Page } from '@playwright/test';
 import { open, place, save, step } from './helpers';
 
@@ -10,12 +11,28 @@ const roofOn = (page: Page): Promise<boolean> =>
     return stone.userData.tail.length > 0 && stone.userData.tail.every((id: number) => stone.getVisibleAt(id));
   });
 
-/** One time that the welcome came up: the long one of a first visit or the short one, its words, and whether its tick was drawn. */
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+/**
+ * One time that the welcome came up: the band of a first visit or the small card, its words, and whether its tick was drawn;
+ * where it stood on the screen, and the list of quests at that moment and where both come to rest; how large its name was written,
+ * in pixels; the size of the screen; and whether the name tags had stepped back for it.
+ */
 interface Welcome {
   first: boolean;
   again: boolean;
   text: string;
   tick: boolean;
+  box: Box;
+  quests: Box;
+  later?: { box: Box; quests: Box };
+  name: number;
+  screen: [number, number];
+  banner: boolean;
 }
 
 /**
@@ -31,7 +48,30 @@ const noteWelcomes = (page: Page): Promise<void> =>
       const now = el.hidden ? '' : (el.textContent ?? '');
       if (now && now !== up) {
         const tick = el.querySelector('.arr-tick');
-        list.push({ first: el.classList.contains('is-first'), again: el.classList.contains('is-again'), text: now, tick: !!tick && tick.getClientRects().length > 0 });
+        const box = (e: Element): object => (({ left, top, right, bottom }) => ({ left, top, right, bottom }))(e.getBoundingClientRect());
+        const quests = document.querySelector('[data-test=hud-quests]')!;
+        const seen: Record<string, unknown> = {
+          first: el.classList.contains('is-first'),
+          again: el.classList.contains('is-again'),
+          text: now,
+          tick: !!tick && tick.getClientRects().length > 0,
+          box: box(el),
+          quests: box(quests),
+          name: parseFloat(getComputedStyle(el.querySelector('.arr-name')!).fontSize),
+          screen: [innerWidth, innerHeight],
+          banner: document.querySelector('.vsc-hud')!.classList.contains('has-banner'),
+        };
+        list.push(seen);
+        // where it comes to rest, and the list of quests with it. The slide-in and the list's move are run to their ends
+        // here and now: the page only moves them on when it draws, and a busy machine may not draw once while the card is up
+        for (const a of document.getAnimations()) {
+          try {
+            a.finish();
+          } catch {
+            // (one that never ends)
+          }
+        }
+        seen.later = { box: box(el), quests: box(quests) };
       }
       up = now;
     };
@@ -46,7 +86,7 @@ async function welcomed(page: Page, words: string): Promise<Welcome> {
 }
 const welcomes = (page: Page): Promise<number> => page.evaluate(() => (window as any).__welcomes.length);
 
-test('a welcome with a tick the first time, a shorter one on coming back, and the visit is remembered', async ({ page }) => {
+test('a welcome with a tick the first time, a small card in the corner on coming back, and the visit is remembered', async ({ page }) => {
   const errors = await open(page);
   const welcome = page.locator('[data-test=hud-arrive]');
   await noteWelcomes(page);
@@ -56,6 +96,13 @@ test('a welcome with a tick the first time, a shorter one on coming back, and th
   expect(first.first).toBe(true);
   expect(first.text).toContain('2 of 18 places found');
   expect(first.tick).toBe(true);
+  // the band goes across the screen, with the name no larger than 3.65 rem (30% smaller than it was), and the name tags step back
+  expect(first.box.left).toBeLessThan(1);
+  expect(first.box.right).toBeGreaterThan(first.screen[0] - 1);
+  expect(first.name).toBeLessThanOrEqual(3.65 * 16 + 0.5);
+  expect(first.name).toBeGreaterThan(24);
+  expect(first.box.bottom - first.box.top).toBeLessThan(215);
+  expect(first.banner).toBe(true);
   expect((await save(page)).halls).toEqual(['gate', 'tcm']);
   await expect(welcome).toBeHidden({ timeout: 20_000 });
 
@@ -66,14 +113,48 @@ test('a welcome with a tick the first time, a shorter one on coming back, and th
   await expect(welcome).toBeHidden();
   expect(await welcomes(page)).toBe(said);
 
-  // to another part and back: known by now, so the welcome is the short one
+  // to another part and back: known by now, so the welcome is a small card in the top left corner
   await place(page, 0, 42.5, 0);
   const next = await welcomed(page, '3 of 18 places found');
   expect(next.first).toBe(true);
+  await expect(welcome).toBeHidden({ timeout: 20_000 });
+  const corner = await page.locator('[data-test=hud-quests]').boundingBox();
   await place(page, -13.6, 25.7, -Math.PI / 2);
   const back = await welcomed(page, 'Back at the');
   expect(back.again).toBe(true);
+  expect(back.first).toBe(false);
   expect(back.text).toContain('Chinese medicine hall');
+  expect(back.text).not.toContain('places found');
+  expect(back.tick).toBe(true);
+  expect(back.name).toBeLessThan(18);
+  // the middle of the picture stays clear, and the name tags stay
+  expect(back.banner).toBe(false);
+  // it has slid in from the left by then, and the list of quests has made room
+  const moved = back.later!;
+  // it has the corner where the list of quests begins
+  expect(moved.box.left).toBeCloseTo(corner!.x, 0);
+  expect(moved.box.top).toBeCloseTo(corner!.y, 0);
+  expect(moved.box.left).toBeLessThan(24);
+  expect(moved.box.top).toBeLessThan(24);
+  expect(moved.box.right).toBeLessThan(back.screen[0] * 0.5);
+  expect(moved.box.bottom - moved.box.top).toBeLessThan(48);
+  // the list of quests has moved down under it, and nothing of it is covered
+  expect(moved.quests.top).toBeGreaterThanOrEqual(moved.box.bottom);
+  expect(moved.quests.top).toBeLessThan(moved.box.bottom + 12);
+  expect(moved.quests.left).toBeCloseTo(moved.box.left, 0);
+  // and comes back up when the card has gone
+  await expect(welcome).toBeHidden({ timeout: 20_000 });
+  // (its way back up is run to its end here and now, as its way down was: see noteWelcomes)
+  await page.evaluate(() => {
+    for (const a of document.getAnimations()) {
+      try {
+        a.finish();
+      } catch {
+        // (one that never ends)
+      }
+    }
+  });
+  expect((await page.locator('[data-test=hud-quests]').boundingBox())!.y).toBeCloseTo(corner!.y, 0);
   expect((await save(page)).halls).toEqual(['gate', 'tcm', 'rocket']);
   expect(errors).toEqual([]);
 });

@@ -107,14 +107,30 @@ test('a guest with the seesaw stamp plays Balance rush and keeps the best score'
   const click = (id: string) => page.locator(`[data-test=${id}]`).click();
   const key = (id: 'mini-left' | 'mini-right') => page.keyboard.press(id === 'mini-left' ? 'ArrowLeft' : 'ArrowRight');
 
-  // without the stamp the post does not start the game
+  // without the stamp the post does not start the game: it says which station opens it (the post stands nearer to the swing
+  // than to the seesaw), and that station's ring shines gold
   await toPost(page);
+  const gold = (): Promise<number> =>
+    page.evaluate(() => {
+      const beam = (window as any).__vsc.hall.dynamic.getObjectByName('station-beam');
+      const c = beam.instanceColor.array as Float32Array;
+      let n = 0;
+      for (let i = 0; i < beam.count; i++) if (Math.abs(c[i * 3] - 2.5) < 0.01 && Math.abs(c[i * 3 + 1] - 1.55) < 0.01) n++;
+      return n;
+    });
+  await expect(page.locator('[data-tag="game:balance-rush"]')).toContainText('Stamp station 1 first');
+  expect(await gold()).toBe(0);
   await page.evaluate(() => (window as any).__vsc.game.beginMini('balance-rush', 7));
   await step(page, 0.3);
   expect(await mode(page)).toBe('explore');
+  await expect(page.locator('.vsc-toast.is-note')).toContainText('First get the stamp at station 1, “How can a light load balance a heavy one?” (Campus grounds). Its ring is shining gold now.');
+  expect(await gold()).toBe(1);
 
   await stampSeesaw(page);
   await step(page, 0.3);
+  // with its stamp the station is green again, and the post says that the game is open
+  expect(await gold()).toBe(0);
+  await expect(page.locator('[data-tag="game:balance-rush"]')).toContainText('Mini-game');
   await expect(page.locator('[data-test=prompt]')).toContainText('Balance rush');
   await begin(page, 7);
   const intro = page.locator('[data-test=mini-intro]');

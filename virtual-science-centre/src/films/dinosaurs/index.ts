@@ -6,7 +6,7 @@ import { smooth } from '../../core/math';
 import { aim, ease, makeReel, mix, ramp, swell, type FilmSet, type Shot } from '../kit/cutting';
 import { onGlobe } from '../kit/globe';
 import { lay } from '../kit/script';
-import { words } from '../kit/words';
+import { credits as makeCredits, words } from '../kit/words';
 import type { Film, FilmCtx, FilmView, Pose, Reel } from '../types';
 import { beast, type Beast, type BeastPose } from './beast';
 import { makeMorning, PERCH } from './morning';
@@ -311,7 +311,7 @@ function open(ctx: FilmCtx): Reel {
   const today = makeToday(ctx, { from: CUT.today, to: CUT.lava });
   const lava = makeLava(ctx, { from: CUT.lava });
   const morning = makeMorning(ctx, cast.junglefowl(low ? 0.7 : 1), { from: CUT.bird, crow: CROW, to: SECONDS });
-  const credits = words(
+  const credits = makeCredits(
     [
       { text: 'The last day of the dinosaurs', size: 88 },
       { text: 'A film of the Dome theatre', size: 48, font: 'body', weight: 600 },

@@ -6,7 +6,7 @@ import { smooth } from '../../core/math';
 import { aim, ease, makeReel, mix, swell, type Shot } from '../kit/cutting';
 import { onGlobe } from '../kit/globe';
 import { lay } from '../kit/script';
-import { words } from '../kit/words';
+import { credits as makeCredits, words } from '../kit/words';
 import type { Film, FilmCtx, FilmView, Pose, Reel } from '../types';
 import { makeAfrica, SEAT, type AfricaTimes } from './africa';
 import { makeAsh, NEAR, type AshTimes } from './ash';
@@ -100,7 +100,7 @@ function open(ctx: FilmCtx): Reel {
   (title.mesh.material as THREE.MeshBasicMaterial).fog = false;
   title.mesh.position.set(2, 27, -78);
   africaSet.title.add(title.mesh);
-  const credits = words(
+  const credits = makeCredits(
     [
       { text: 'The long walk', size: 92 },
       { text: 'A film of the Dome theatre', size: 48, font: 'body', weight: 600 },

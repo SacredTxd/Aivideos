@@ -16,10 +16,11 @@ import { currentStep, questStatus } from '../game/quests';
 import { loadFilm } from '../films';
 import { openSound, Projector } from '../films/projector';
 import type { FilmId, FilmView } from '../films/types';
-import { completeStation, recordScore, report, talk, type Reward } from '../game/rules';
+import { closedNote, closedTag, completeStation, recordScore, report, talk, type Reward } from '../game/rules';
 import { MINI_SIMS } from '../minigames';
 import type { MiniGameSim, MiniMode, Points } from '../minigames/types';
 import { voice } from '../ui/sound';
+import { placeOf } from '../world/campus/order';
 import { shutOff } from '../world/sight';
 import type { Avatar, AvatarModule, Look, NpcLook } from '../player/avatarTypes';
 import { DEFAULT_LOOK } from '../player/avatarTypes';
@@ -145,8 +146,8 @@ export interface GameEvents extends Record<string, unknown> {
   save: SaveData;
   quality: Quality;
   perf: PerfInfo;
-  /** a short note to show, e.g. the name of a herb */
-  note: { title: string; text: string };
+  /** a short note to show, e.g. the name of a herb; `seconds` for one that takes longer than three seconds to read */
+  note: { title: string; text: string; seconds?: number };
   /** the student has come into a part of the museum from another one */
   arrive: Arrival;
   /** the clock has moved on by a minute, or the night stations have opened or closed */
@@ -200,6 +201,8 @@ interface Npc {
 const VISITED = 'Visited';
 /** in place of the start button at a night station by day */
 const OPENS = 'Opens at 7 pm';
+/** seconds that the ring of a station shines in gold after a closed game has sent the student to it */
+const CALLED = 60;
 /** how long the dark takes to come, how long it stays, in seconds */
 const DARK = { come: 1, stay: 2.4 };
 /** the glow round the bright parts of a film */
@@ -388,6 +391,9 @@ export class Game {
     hall.attach(this.host());
     d.input.on('interact', () => this.interact());
     d.input.on('jump', () => (this.mode === 'explore' || this.onFoot) && !this.dark && this.player.jump());
+    // a game played on foot works some of its controls with the arrow keys (the balloon's burner, the lines of the parachute):
+    // those keys are the game's while it is played, and do not turn the view as well
+    d.input.taken = (code) => this.mini?.phase === 'play' && this.mini.sim.hud().controls.some((c) => !!c.keys?.includes(code));
     this.applySettings();
     this.refreshMarkers();
   }
@@ -513,7 +519,8 @@ export class Game {
   private refreshGames(): void {
     for (const def of MINIGAMES) {
       const tag = this.anchors.find((a) => a.id === `game:${def.id}`);
-      if (tag) tag.sub = def.open || this.d.store.data.stamps[def.requires] ? 'Mini-game' : 'Stamp the station to play';
+      const station = this.d.stations.find((s) => s.id === def.requires);
+      if (tag) tag.sub = def.open || this.d.store.data.stamps[def.requires] ? 'Mini-game' : station ? closedTag(station) : 'Not open yet';
       this.rings.get(`game:${def.id}`)?.setComplete(!!this.d.store.data.scores[def.id]);
     }
   }
@@ -934,7 +941,10 @@ export class Game {
     if (!game || !(make || game.page) || !spot || this.mode !== 'explore' || this.dark) return;
     const station = this.d.stations.find((s) => s.id === game.requires);
     if (!station || (!game.open && !this.d.store.data.stamps[game.requires])) {
-      this.events.emit('note', { title: game.title, text: station ? 'Get the stamp at the station beside it first.' : 'This game is not open yet.' });
+      // which station it is, and a light on it to walk to: the post does not always stand beside it
+      const open = !!station && this.clock.open(station.hours);
+      if (station) this.rings.get(station.id)?.call(this.time + CALLED);
+      this.events.emit('note', { title: game.title, text: station ? closedNote(station, placeOf(station.hall).name, open) : 'This game is not open yet.', seconds: station ? 8 : 3 });
       return;
     }
     if (game.page) return void this.events.emit('use', game.page);

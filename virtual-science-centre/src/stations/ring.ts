@@ -10,6 +10,8 @@ export interface StationRing {
   setOpen(open: boolean): void;
   /** hide the ring and beam while its own station is running */
   setActive(active: boolean): void;
+  /** shine in gold, wider and brighter, until this time on the game's clock: a game has sent the student here for its stamp */
+  call(until: number): void;
 }
 
 /** What the rings are told in each frame about the one at this place. */
@@ -27,6 +29,7 @@ const FAR = 75;
 
 const CYAN = new THREE.Color(0.08, 1.9, 2.4);
 const GREEN = new THREE.Color(0.25, 2.1, 0.75);
+const GOLD = new THREE.Color(2.5, 1.55, 0.2);
 
 function tickShape(): THREE.BufferGeometry {
   // a tick drawn as one flat outline, about 0.7 m wide, lying on the ground
@@ -41,11 +44,13 @@ function tickShape(): THREE.BufferGeometry {
 }
 
 /** How strongly each part of a ring shows, worked on plain numbers (tests/unit/ring.test.ts): 0 is not drawn. */
-export function ringLook(state: { complete: boolean; active: boolean; open: boolean }, view: RingView, w: number): { ring: number; tick: number; glow: number; beam: number } {
+export function ringLook(state: { complete: boolean; active: boolean; open: boolean; called?: boolean }, view: RingView, w: number): { ring: number; tick: number; glow: number; beam: number } {
   const { complete, active, open } = state;
   if (active || !(view.distance < FAR)) return { ring: 0, tick: 0, glow: 0, beam: 0 };
   const fade = THREE.MathUtils.clamp((NEAR - view.distance) / 4, 0, 1);
-  const k = complete ? 0.7 + w * 0.15 : 0.75 + w * 0.5;
+  // a ring that a game has sent the student to is brighter, and nobody is sent to a station that has its stamp
+  const called = !!state.called && open && !complete;
+  const k = complete ? 0.7 + w * 0.15 : called ? 1.6 + w * 0.5 : 0.75 + w * 0.5;
   const clear = THREE.MathUtils.clamp((Math.min(view.distance, view.eye) - 1) / 2.5, 0, 1);
   return {
     ring: (open ? 0.6 + k * 0.3 : 0.22) * fade,
@@ -125,14 +130,14 @@ export class StationRings {
   private readonly ring: Part;
   private readonly tick: Part;
   private readonly beam: Part;
-  private readonly states: { at: readonly [number, number, number]; complete: boolean; active: boolean; open: boolean }[] = [];
+  private readonly states: { at: readonly [number, number, number]; complete: boolean; active: boolean; open: boolean; until: number }[] = [];
   private readonly ids = new Map<string, number>();
 
   constructor(places: { id: string; position: readonly [number, number, number] }[]) {
     this.object.name = 'station-rings';
     for (const p of places) {
       this.ids.set(p.id, this.states.length);
-      this.states.push({ at: p.position, complete: false, active: false, open: true });
+      this.states.push({ at: p.position, complete: false, active: false, open: true, until: -Infinity });
     }
     const n = places.length;
     this.glow = new Part('station-glow', new THREE.CircleGeometry(0.9, 48).rotateX(-Math.PI / 2), light('varying vec2 vUv;', 'vUv = uv;', 'float r = length(vUv - 0.5) * 2.0; float a = smoothstep(1.0, 0.55, r) * smoothstep(0.2, 0.7, r) * 0.16;', THREE.FrontSide), n, 2);
@@ -149,6 +154,7 @@ export class StationRings {
       setComplete: (done) => void (s.complete = done),
       setOpen: (open) => void (s.open = open),
       setActive: (active) => void (s.active = active),
+      call: (until) => void (s.until = until),
     };
   }
 
@@ -159,12 +165,13 @@ export class StationRings {
     const parts = [this.glow, this.ring, this.tick, this.beam];
     for (const p of parts) p.begin();
     this.states.forEach((s, i) => {
-      const look = ringLook(s, view(i), w);
-      const colour = s.complete ? GREEN : CYAN;
-      if (look.glow > 0) this.glow.put(s.at, 0.02, 1, colour, look.glow);
+      const called = t < s.until && s.open && !s.complete;
+      const look = ringLook({ complete: s.complete, active: s.active, open: s.open, called }, view(i), w);
+      const colour = s.complete ? GREEN : called ? GOLD : CYAN;
+      if (look.glow > 0) this.glow.put(s.at, 0.02, called ? 1.25 : 1, colour, look.glow);
       if (look.ring > 0) this.ring.put(s.at, 0.03, s.complete || reducedMotion || !s.open ? 1 : 1 + w * 0.05, colour, look.ring);
       if (look.tick > 0) this.tick.put(s.at, 0.035, 1, GREEN, look.tick);
-      if (look.beam > 0) this.beam.put(s.at, 0, 1, colour, look.beam);
+      if (look.beam > 0) this.beam.put(s.at, 0, called ? 1.25 : 1, colour, look.beam);
     });
     for (const p of parts) p.end();
   }

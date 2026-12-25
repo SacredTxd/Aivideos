@@ -20,9 +20,24 @@ export interface Words {
   /** 0 unseen, 1 fully there */
   show(k: number): void;
 }
+type Look = { px?: number; align?: 'left' | 'center'; glow?: number; turn?: boolean; /** keeps the size it has at this distance, however far the camera is */ steady?: number; /** a dark plate behind the words, for a crowded scene */ plate?: boolean; /** a soft shade over the whole card, for words on a bright sky */ shade?: number; depthTest?: boolean };
+
+/** The line that the credits of every film end with. */
+export const BROUGHT = 'Brought to you by chermistry.com';
+
+/** The lines of a film's credits: its own, and under them, set apart, the line that every film ends with, as large as its small print. */
+export function creditLines(lines: WordLine[]): WordLine[] {
+  const small = Math.min(...lines.map((l) => l.size));
+  return [...lines, { text: BROUGHT, size: small, font: 'body', weight: 700, gap: Math.round(small * 0.7) }];
+}
+
+/** The credits of a film, as a card of words: every film builds its credits with this, so none is without the last line. */
+export function credits(lines: WordLine[], width: number, o: Look = {}): Words {
+  return words(creditLines(lines), width, o);
+}
 
 /** A card of words `width` units wide; its height follows from the lines. */
-export function words(lines: WordLine[], width: number, o: { px?: number; align?: 'left' | 'center'; glow?: number; turn?: boolean; /** keeps the size it has at this distance, however far the camera is */ steady?: number; /** a dark plate behind the words, for a crowded scene */ plate?: boolean; /** a soft shade over the whole card, for words on a bright sky */ shade?: number; depthTest?: boolean } = {}): Words {
+export function words(lines: WordLine[], width: number, o: Look = {}): Words {
   const W = o.px ?? 1024;
   const pad = o.shade ? 110 : 24;
   const H = Math.ceil(lines.reduce((a, l) => a + l.size * 1.22 + (l.gap ?? 0), pad * 2));

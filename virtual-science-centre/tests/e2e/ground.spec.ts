@@ -82,6 +82,55 @@ test('across the grass, over the bank and the low fence, and by the three short 
   expect(errors).toEqual([]);
 });
 
+test('the arrow keys turn and tilt the view, W, A, S and D walk, and a drag with the mouse still turns it', async ({ page }) => {
+  const errors = await open(page);
+  // on the open lawn of the campus
+  await place(page, 12, 33, 0);
+  const now = () =>
+    page.evaluate(() => {
+      const p = (window as any).__vsc.game.player;
+      return { yaw: p.camYaw as number, pitch: p.camPitch as number, x: p.position.x as number, z: p.position.z as number };
+    });
+  const hold = async (key: string, seconds: number) => {
+    await page.keyboard.down(key);
+    await step(page, seconds);
+    await page.keyboard.up(key);
+    await step(page, 0.1);
+    return now();
+  };
+  await page.locator('#view').focus();
+  const a = await now();
+  // right and left turn the view, 1.9 radians a second, and nobody takes a step
+  const right = await hold('ArrowRight', 0.5);
+  expect(right.yaw).toBeCloseTo(a.yaw - 0.95, 1);
+  expect(right.pitch).toBeCloseTo(a.pitch, 3);
+  const left = await hold('ArrowLeft', 0.5);
+  expect(left.yaw).toBeCloseTo(a.yaw, 1);
+  // up looks up at the sky and down looks down again, 1.2 radians a second
+  const up = await hold('ArrowUp', 0.25);
+  expect(up.pitch).toBeCloseTo(a.pitch - 0.3, 1);
+  expect(up.yaw).toBeCloseTo(left.yaw, 3);
+  const down = await hold('ArrowDown', 0.25);
+  expect(down.pitch).toBeCloseTo(a.pitch, 1);
+  expect(Math.hypot(down.x - a.x, down.z - a.z)).toBeLessThan(0.02);
+  // W walks, the way the view looks
+  const walked = await hold('KeyW', 0.8);
+  expect(Math.hypot(walked.x - a.x, walked.z - a.z)).toBeGreaterThan(0.8);
+  expect(walked.yaw).toBeCloseTo(down.yaw, 3);
+  // and the mouse turns the view as before: 100 pixels to the right and 40 down
+  const box = (await page.locator('#view').boundingBox())!;
+  const [cx, cy] = [box.x + box.width * 0.7, box.y + box.height * 0.3];
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx + 100, cy + 40, { steps: 8 });
+  await page.mouse.up();
+  await step(page, 0.1);
+  const dragged = await now();
+  expect(dragged.yaw).toBeLessThan(walked.yaw - 0.3);
+  expect(dragged.pitch).toBeGreaterThan(walked.pitch + 0.1);
+  expect(errors).toEqual([]);
+});
+
 test('down the whale tunnel into the whale hall and up again', async ({ page }) => {
   const errors = await open(page);
   // from the middle of one stretch to the next, as the tunnel turns; the student is never anywhere but on its floor

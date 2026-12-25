@@ -52,8 +52,9 @@ const CLOSEST = 0.14;
 const ROOM = 0.6;
 const IN_HEAD = 0.57;
 const OUT_OF_HEAD = 0.8;
-/** how fast Q and R turn the view, in radians a second */
+/** how fast the keys turn the view (Q and R, and the left and right arrows), and how fast the up and down arrows tilt it, in radians a second */
 const TURN_SPEED = 1.9;
+const TILT_SPEED = 1.2;
 
 export interface LookSettings {
   sensitivity: number;
@@ -253,8 +254,9 @@ export class Player {
 
   private easeTilt(dt: number, input: InputFrame): void {
     if (this.tilt === null) this.ownTilt = false;
-    // a drag that goes up or down more than sideways is the student's own say (by the second, so that a slow finger has it too)
-    else if (Math.abs(input.lookY) > 60 * dt + 1.5 * Math.abs(input.lookX)) this.ownTilt = true;
+    // a drag that goes up or down more than sideways is the student's own say (by the second, so that a slow finger has it too),
+    // and so is the up or the down arrow
+    else if (input.tilt !== 0 || Math.abs(input.lookY) > 60 * dt + 1.5 * Math.abs(input.lookX)) this.ownTilt = true;
     if (this.ownTilt) {
       // the view stays where they set it: the lift goes over into their own angle
       const d = this.lift * damp(2.4, dt);
@@ -283,7 +285,8 @@ export class Player {
     const k = 0.0045 * this.look.sensitivity;
     if (!this.inShot) {
       this.camYaw -= input.lookX * k + input.turn * TURN_SPEED * dt;
-      this.camPitch = clamp(this.camPitch + input.lookY * k * (this.look.invert ? -1 : 1), this.swim ? -1.1 : PITCH_UP, PITCH_DOWN);
+      // (an arrow key tilts the view as a drag that way does: up at the sky with the up arrow, unless the look is inverted)
+      this.camPitch = clamp(this.camPitch + (input.lookY * k + input.tilt * TILT_SPEED * dt) * (this.look.invert ? -1 : 1), this.swim ? -1.1 : PITCH_UP, PITCH_DOWN);
       if (this.eyes) this.eyes.fov = clamp(this.eyes.fov * (1 + input.zoom * 0.08), 35, 90);
       else this.camDist = clamp(this.camDist * (1 + input.zoom * 0.1), 2.2, 14);
       this.easeTilt(dt, input);

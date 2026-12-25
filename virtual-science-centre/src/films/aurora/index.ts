@@ -6,7 +6,7 @@ import { smooth } from '../../core/math';
 import { aim, ease, makeReel, mix, ramp, swell, type Shot } from '../kit/cutting';
 import { onGlobe } from '../kit/globe';
 import { lay } from '../kit/script';
-import { words } from '../kit/words';
+import { credits as makeCredits, words } from '../kit/words';
 import type { Film, FilmCtx, FilmView, Pose, Reel } from '../types';
 import { CAMERA, makeAir } from './air';
 import { makeClimb } from './climb';
@@ -87,7 +87,7 @@ function open(ctx: FilmCtx): Reel {
   const title = words([{ text: 'Aurora borealis', size: 150 }, { text: 'The northern lights', size: 58, font: 'body', weight: 500, gap: 6 }], 620, { px: 1400, glow: 1.5, depthTest: false });
   title.mesh.position.set(0, 330, -900);
   title.mesh.rotation.x = 0.3;
-  const credits = words(
+  const credits = makeCredits(
     [
       { text: 'Aurora borealis', size: 100 },
       { text: 'A film of the Dome theatre', size: 50, font: 'body', weight: 600 },

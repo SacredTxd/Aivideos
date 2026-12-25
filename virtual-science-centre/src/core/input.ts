@@ -1,5 +1,6 @@
 // Keyboard, mouse and touch, folded into one small state the player controller reads each frame.
-// Laptop: W A S D or arrows to move, Shift to run, Space to jump, drag to look (or Q and R to turn), wheel to zoom,
+// Laptop: W A S D to move, Shift to run, Space to jump; drag to look, or turn and tilt the view with the arrow keys
+// (Q and R turn it too); wheel to zoom,
 // click the ground to walk there; E, M, L and Tab for the prompt, the map, the quest list and the passport.
 // Touch: left thumb joystick (the student runs; pushed only a little, they walk), drag elsewhere to look, pinch to zoom,
 // tap the ground to go there.
@@ -18,8 +19,10 @@ export interface InputFrame {
   /** look movement since the last frame, in CSS pixels */
   lookX: number;
   lookY: number;
-  /** the view turned with the keys: Q (-1, left) or R (1, right), for as long as the key is held */
+  /** the view turned with the keys: Q or the left arrow (-1, left), R or the right arrow (1, right), for as long as the key is held */
   turn: number;
+  /** the view tilted with the keys: the up arrow (-1, as a drag upwards) or the down arrow (1), for as long as the key is held */
+  tilt: number;
   /** zoom steps since the last frame (positive = further away) */
   zoom: number;
   /** a tap or click on the scene since the last frame, in canvas client coordinates, and whether a finger made it */
@@ -80,6 +83,11 @@ export class Input {
   grips: ((x: number, y: number) => boolean) | null = null;
   /** set while the student may look closer at what is on the screen */
   view: ViewHand | null = null;
+  /**
+   * Keys that something else works with while it runs, as a game on foot does with its own controls (the burner of the
+   * balloon on the up arrow): asked for each arrow key that is held, and one that is taken leaves the view alone.
+   */
+  taken: ((code: string) => boolean) | null = null;
 
   private keys = new Set<string>();
   private pointers = new Map<number, Pointer>();
@@ -134,13 +142,16 @@ export class Input {
     if (this.grip && performance.now() - this.grip.t >= WAIT) this.take();
     const k = this.keys;
     const on = this.enabled;
+    // W, A, S and D walk; the arrow keys turn and tilt the view, as a drag with the mouse does
+    const arrow = (code: string): number => (k.has(code) && !this.taken?.(code) ? 1 : 0);
     const f: InputFrame = {
-      moveX: on ? clamp((k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + this.stick.x, -1, 1) : 0,
-      moveY: on ? clamp((k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - this.stick.y, -1, 1) : 0,
+      moveX: on ? clamp((k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0) + this.stick.x, -1, 1) : 0,
+      moveY: on ? clamp((k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0) - this.stick.y, -1, 1) : 0,
       run: on && (k.has('ShiftLeft') || k.has('ShiftRight') || this.stick.run),
       lookX: this.lookX,
       lookY: this.lookY,
-      turn: on ? (k.has('KeyR') ? 1 : 0) - (k.has('KeyQ') ? 1 : 0) : 0,
+      turn: on ? Math.max(k.has('KeyR') ? 1 : 0, arrow('ArrowRight')) - Math.max(k.has('KeyQ') ? 1 : 0, arrow('ArrowLeft')) : 0,
+      tilt: on ? arrow('ArrowDown') - arrow('ArrowUp') : 0,
       zoom: this.zoom,
       tap: on ? this.tap : null,
       rise: on ? clamp((k.has('Space') ? 1 : 0) - (k.has('KeyC') ? 1 : 0) + this.lift, -1, 1) : 0,

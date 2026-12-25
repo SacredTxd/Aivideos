@@ -18,6 +18,7 @@ import { VOICE as HUMANS_VOICE } from '../../src/films/humans/voice.data';
 import { between, KL, LINE_KM, SINGAPORE } from '../../src/films/humans/world';
 import { unrolled } from '../../src/films/kit/globe';
 import { lay } from '../../src/films/kit/script';
+import { BROUGHT, creditLines, type WordLine } from '../../src/films/kit/words';
 import { bookable, LATE, nextShow, PROGRAMME, SHOW, showing, standing, ticketText } from '../../src/films/programme';
 import type { Film, FilmId } from '../../src/films/types';
 import { characters, quests, visits } from '../../src/game/halls/dome';
@@ -108,6 +109,30 @@ describe.each(Object.entries(FILMS))('the subtitles of %s', (id, { film, script,
     expect(existsSync(file)).toBe(true);
     // 112 kbit a second: the sound is as long as the film
     expect(readFileSync(file).length / 14000).toBeCloseTo(film.seconds, -0.5);
+  });
+});
+
+describe('the credits', () => {
+  it('end with the line that every film ends with, set apart and as large as the small print', () => {
+    const own: WordLine[] = [
+      { text: 'A film', size: 100 },
+      { text: 'A film of the Dome theatre', size: 50, font: 'body', weight: 600 },
+      { text: 'Narrated by a computer voice', size: 44, font: 'body', weight: 600, gap: 30 },
+    ];
+    const lines = creditLines(own);
+    expect(BROUGHT).toBe('Brought to you by chermistry.com');
+    expect(lines.slice(0, -1)).toEqual(own);
+    expect(lines.at(-1)).toEqual({ text: BROUGHT, size: 44, font: 'body', weight: 700, gap: 31 });
+    // the film's own lines are left as they were
+    expect(own).toHaveLength(3);
+  });
+
+  it.each(Object.keys(FILMS))('of %s are built with the kit, which adds the line', (id) => {
+    const source = readFileSync(`src/films/${id}/index.ts`, 'utf8');
+    expect(source).toMatch(/import \{[^}]*\bcredits as makeCredits\b[^}]*\} from '\.\.\/kit\/words'/);
+    expect(source.match(/const credits = makeCredits\(/g)).toHaveLength(1);
+    // the line is written in one place only
+    expect(source).not.toContain('Brought to you');
   });
 });
 

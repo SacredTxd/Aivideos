@@ -5,10 +5,11 @@ import './panels.css';
 import { ICON, button, heading } from './parts';
 
 const KEYBOARD: [string[], string][] = [
-  [['W', 'A', 'S', 'D'], 'Walk (the arrow keys work too)'],
+  [['W', 'A', 'S', 'D'], 'Walk'],
   [['Shift'], 'Hold to run'],
   [['Space'], 'Jump'],
-  [['Drag'], 'Look around, all the way round and up at the sky'],
+  [['Drag'], 'Look around with the mouse, all the way round and up at the sky'],
+  [['←', '→', '↑', '↓'], 'Look around with the arrow keys: turn the view, and tilt it up or down'],
   [['Q', 'R'], 'Turn the view left or right'],
   [['Scroll'], 'Move the camera closer or further away'],
   [['Click'], 'Click the ground to walk there'],

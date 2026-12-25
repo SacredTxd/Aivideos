@@ -111,12 +111,19 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const toastLeft = frame.right - Math.min(20 * rem, frame.width * 0.8) - 0.9 * rem;
     const shown = (root.dataset.mode === 'explore' || root.dataset.mode === 'menu') && r.width > 0;
-    let top = shown && r.right > toastLeft ? r.bottom - frame.top + 0.5 * rem : 0;
+    // the small welcome of a place the student knows takes the tracker's corner, and the tracker moves down under it for as
+    // long (hud.css): its box is on the way there, so where it ends is worked out here
+    const card = up?.b.arrival && !up.b.arrival.first && !welcome.el.hidden ? welcome.el.offsetHeight + 0.4 * rem : 0;
+    if (shown) root.style.setProperty('--arrive-top', `${tracker.offsetTop}px`);
+    else root.style.removeProperty('--arrive-top');
+    root.style.setProperty('--arrive-push', `${Math.round(card)}px`);
+    root.classList.toggle('has-card', card > 0);
+    let top = shown && r.right > toastLeft ? tracker.offsetTop + tracker.offsetHeight + card + 0.5 * rem : 0;
     if (shown && !gauge.hidden) top = Math.max(top, gauge.getBoundingClientRect().bottom - frame.top + 0.5 * rem);
     // measured without the entrance animation, which scales it
     if (!banner.hidden && frame.width / 2 + banner.offsetWidth / 2 > toastLeft - frame.left) top = Math.max(top, banner.offsetTop + banner.offsetHeight + 0.5 * rem);
-    // the same for the welcome to a part of the museum
-    if (up?.b.arrival && frame.width / 2 + welcome.reach() / 2 > toastLeft - frame.left) top = Math.max(top, welcome.el.offsetTop + welcome.el.offsetHeight + 0.5 * rem);
+    // the same for the welcome to a part of the museum: the band across the middle, or the small card
+    if (up?.b.arrival && welcome.right(frame) > toastLeft) top = Math.max(top, welcome.el.offsetTop + welcome.el.offsetHeight + 0.5 * rem);
     document.documentElement.style.setProperty('--toast-top', `${Math.round(top)}px`);
   }
 
@@ -270,8 +277,8 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
       shell.hud.classList.remove('has-banner');
       return;
     }
-    // name tags step back while a banner has the middle of the screen
-    shell.hud.classList.add('has-banner');
+    // name tags step back while a banner has the middle of the screen: not for the small welcome in the corner
+    shell.hud.classList.toggle('has-banner', !b.arrival || b.arrival.first);
     if (b.arrival) {
       const seconds = welcome.show(b.arrival, game.reducedMotion);
       placeToasts();
@@ -374,12 +381,12 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
   });
   game.events.on('rewards', announce);
   game.events.on('arrive', (a) => showBanner({ eyebrow: '', title: a.name, tone: 'arrive', arrival: a }));
-  const tell = (n: { title: string; text: string }): void => {
-    shell.toast({ tone: 'note', title: n.title, text: n.text, seconds: 3 });
+  const tell = (n: { title: string; text: string; seconds?: number }): void => {
+    shell.toast({ tone: 'note', title: n.title, text: n.text, seconds: n.seconds ?? 3 });
     shell.sound('find');
   };
   // a note that comes as a game ends would lie over the points on its result card: it waits until the card is gone
-  const later: { title: string; text: string }[] = [];
+  const later: { title: string; text: string; seconds?: number }[] = [];
   game.events.on('note', (n) => queueMicrotask(() => (game.mini?.phase === 'result' ? void later.push(n) : tell(n))));
   game.events.on('minigame', (r) => {
     if (!r) later.splice(0).forEach(tell);
