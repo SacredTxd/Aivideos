@@ -9,7 +9,7 @@ const PASSPHRASE = process.env.E2E_PASSPHRASE ?? 'e2e test passphrase';
 const WITH_API = `/?manual=1&intro=1&q=low&api=${encodeURIComponent(API)}`;
 /** the six kinds of thing section 19 lets a request carry, and nothing else */
 const ALLOWED = new Set(['classCode', 'nickname', 'pin', 'save', 'token', 'board', 'passphrase']);
-const SAVE_FIELDS = ['badges', 'halls', 'look', 'quests', 'scores', 'stamps', 'v', 'xp'];
+const SAVE_FIELDS = ['badges', 'halls', 'look', 'quests', 'scores', 'seen', 'stamps', 'v', 'xp'];
 
 async function newClass(request: APIRequestContext): Promise<string> {
   const res = await request.post(`${API}/teacher/create`, { data: { passphrase: PASSPHRASE } });

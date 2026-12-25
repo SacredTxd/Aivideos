@@ -10,31 +10,70 @@ const roofOn = (page: Page): Promise<boolean> =>
     return stone.userData.tail.length > 0 && stone.userData.tail.every((id: number) => stone.getVisibleAt(id));
   });
 
+/** One time that the welcome came up: the long one of a first visit or the short one, its words, and whether its tick was drawn. */
+interface Welcome {
+  first: boolean;
+  again: boolean;
+  text: string;
+  tick: boolean;
+}
+
+/**
+ * From now on the page itself keeps note of every welcome that comes up. The sign stays for a few seconds of real time, and on
+ * a slow machine the first picture of a hall can take longer than that to draw: a look from outside would then come too late.
+ */
+const noteWelcomes = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    const el = document.querySelector<HTMLElement>('[data-test=hud-arrive]')!;
+    const list: unknown[] = ((window as any).__welcomes = []);
+    let up = '';
+    const look = (): void => {
+      const now = el.hidden ? '' : (el.textContent ?? '');
+      if (now && now !== up) {
+        const tick = el.querySelector('.arr-tick');
+        list.push({ first: el.classList.contains('is-first'), again: el.classList.contains('is-again'), text: now, tick: !!tick && tick.getClientRects().length > 0 });
+      }
+      up = now;
+    };
+    new MutationObserver(look).observe(el, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    look();
+  });
+
+/** The welcome with these words in it, as soon as it has come up. */
+async function welcomed(page: Page, words: string): Promise<Welcome> {
+  const found = await page.waitForFunction((w) => (window as any).__welcomes.find((x: { text: string }) => x.text.includes(w)), words, { timeout: 20_000 });
+  return (await found.jsonValue()) as Welcome;
+}
+const welcomes = (page: Page): Promise<number> => page.evaluate(() => (window as any).__welcomes.length);
+
 test('a welcome with a tick the first time, a shorter one on coming back, and the visit is remembered', async ({ page }) => {
   const errors = await open(page);
   const welcome = page.locator('[data-test=hud-arrive]');
+  await noteWelcomes(page);
   // the visit begins on the arrival plaza, which is the first place found
   await place(page, -13.6, 25.7, -Math.PI / 2);
-  await expect(welcome).toBeVisible();
-  await expect(welcome).toHaveClass(/is-first/);
-  await expect(welcome).toContainText('Chinese medicine hall');
-  await expect(welcome).toContainText('2 of 18 places found');
-  await expect(welcome.locator('.arr-tick')).toBeVisible();
+  const first = await welcomed(page, 'Chinese medicine hall');
+  expect(first.first).toBe(true);
+  expect(first.text).toContain('2 of 18 places found');
+  expect(first.tick).toBe(true);
   expect((await save(page)).halls).toEqual(['gate', 'tcm']);
   await expect(welcome).toBeHidden({ timeout: 20_000 });
 
   // on the way out nothing is said again
+  const said = await welcomes(page);
   await place(page, 0, 24, 0);
   await place(page, -13.6, 25.7, Math.PI / 2);
   await expect(welcome).toBeHidden();
+  expect(await welcomes(page)).toBe(said);
 
   // to another part and back: known by now, so the welcome is the short one
   await place(page, 0, 42.5, 0);
-  await expect(welcome).toHaveClass(/is-first/);
-  await expect(welcome).toContainText('3 of 18 places found');
+  const next = await welcomed(page, '3 of 18 places found');
+  expect(next.first).toBe(true);
   await place(page, -13.6, 25.7, -Math.PI / 2);
-  await expect(welcome).toHaveClass(/is-again/, { timeout: 20_000 });
-  await expect(welcome).toContainText('Back at the');
+  const back = await welcomed(page, 'Back at the');
+  expect(back.again).toBe(true);
+  expect(back.text).toContain('Chinese medicine hall');
   expect((await save(page)).halls).toEqual(['gate', 'tcm', 'rocket']);
   expect(errors).toEqual([]);
 });

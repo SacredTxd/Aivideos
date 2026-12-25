@@ -58,6 +58,7 @@
   - An answer can be typed with its thousands set apart, as the stations print them: 12 000 and 12,000 are both read as twelve thousand (`readNumber` in `src/stations/types.ts`). Before, the first was refused and the second marked wrong.
   - With reduced motion switched on, a station's picture moves clear of its panel on a phone held sideways, as it does without.
   - Three more checks for the developer: `dev/phone-stations.mjs` opens every station on a phone's screen, `dev/phone-games.mjs` every game and page, and `dev/moved-check.mjs` finds rules that move a student who is somewhere else.
+  - Two browser tests put right: the test of the welcome sign has the page itself keep note of every welcome, so that a slow machine cannot look too late (`tests/e2e/arrival.spec.ts`), and the sign-in test knows that the saved progress now has the list `seen` (`tests/e2e/account.spec.ts`).
 
 ## Version 3, second round (3.1.0, 24 December 2026)
 
