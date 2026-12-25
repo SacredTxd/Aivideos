@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { campusStations } from '../../src/stations/data/campus';
 import { loadStations } from '../../src/stations/registry';
 import { SIMS } from '../../src/stations/sims';
-import { StationSchema, markCheck, type Check } from '../../src/stations/types';
+import { StationSchema, markCheck, readNumber, type Check } from '../../src/stations/types';
 import { LAYOUT } from '../../src/world/campus/layout';
 
 describe('station data', () => {
@@ -63,6 +63,15 @@ describe('marking', () => {
     expect(markCheck(number, ' 300.4 ')).toBe(true);
     expect(markCheck(number, '300,4')).toBe(true);
     expect(markCheck(number, 299.5)).toBe(true);
+  });
+  it('reads thousands set apart by blanks or commas, as the stations and the textbooks print them', () => {
+    const big: Check = { ...number, answer: 12_000, tolerance: 100 } as Check;
+    for (const t of ['12000', '12 000', '12\u00a0000', '12\u202f000', '12,000', '12,000.0', ' 12 050 ']) expect(markCheck(big, t), t).toBe(true);
+    for (const t of ['12', '12.000', '1 200', '120,00', '12 00', '1,2,000']) expect(markCheck(big, t), t).toBe(false);
+    expect(markCheck({ ...number, answer: 1_500_000 } as Check, '1 500 000')).toBe(true);
+    expect(markCheck({ ...number, answer: 1.6, tolerance: 0.01 } as Check, '1,600')).toBe(true);
+    expect(markCheck({ ...number, answer: -4 } as Check, '\u22124')).toBe(true);
+    expect(['', ' ', 'abc', '1 2', '1,2,3', '12 N'].map((t) => readNumber(t).length)).toEqual([0, 0, 0, 0, 0, 0]);
   });
   it('rejects a wrong or empty answer', () => {
     expect(markCheck(number, '301')).toBe(false);

@@ -15,7 +15,7 @@ export type Stroke = (c: CanvasRenderingContext2D) => void;
  * How many megabytes of pictures the graphics card may hold at each quality. All of them together are several hundred, and
  * what is seen from the Arrival plaza in one turn of the head comes to about 190.
  */
-export const PICTURES: Record<QualityName, number> = { low: 200, medium: 260, high: 500 };
+export const PICTURES: Record<QualityName, number> = { low: 220, medium: 260, high: 500 };
 
 const MB = 1024 * 1024;
 /** a picture whose board stands within this distance of the student, in metres, is made ready before it is seen */
@@ -106,7 +106,7 @@ export class Painted {
   /** Name a mesh that shows this picture: it tells where the picture is, and when it is seen. */
   on(mesh: THREE.Object3D): void {
     this.boards.push(mesh);
-    const [before, after] = [mesh.onBeforeRender, mesh.onAfterRender];
+    const [before, after, shade] = [mesh.onBeforeRender, mesh.onAfterRender, mesh.onBeforeShadow];
     let bare: Shown | null = null;
     mesh.onBeforeRender = (...a) => {
       // (some kinds of mesh work out in this call what they draw)
@@ -117,6 +117,14 @@ export class Painted {
       if (bare) Object.assign(a[4], bare);
       bare = null;
       after.apply(mesh, a);
+    };
+    // The shadow of a board is drawn before the board, and the picture would be handed over for it. While it is still to be
+    // painted the shadow does without (three puts the picture into this material anew each time).
+    mesh.onBeforeShadow = (...a) => {
+      shade.apply(mesh, a);
+      if (this.held) return;
+      if (whole) this.seen = clock;
+      else this.strip(a[5] as Shown);
     };
   }
 

@@ -126,4 +126,16 @@ describe('the light by the clock', () => {
     byTheClock(night, forest, out);
     expect(new THREE.Color(out.fog).g).toBeLessThan(0.12);
   });
+
+  it('shows the sky through a dark hall’s door only while the student is in that hall', () => {
+    const out = makeDaylight().air;
+    const day = daylight(at(10));
+    const door = { west: 1, east: 4, top: 3, z: 46 };
+    byTheClock(day, { sky: false, door }, out);
+    expect([out.sky, out.door]).toEqual([false, door]);
+    byTheClock(day, { fill: 0.6 }, out);
+    expect([out.sky, out.door]).toEqual([true, null]);
+    byTheClock(day, null, out);
+    expect([out.sky, out.door]).toEqual([true, null]);
+  });
 });

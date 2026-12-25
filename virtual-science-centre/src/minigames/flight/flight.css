@@ -222,25 +222,25 @@
   .mg:has(.fl-back) .mg-quit { translate: none; }
   .mg:has(.fl-back) .mg-task { visibility: visible; }
   .fl-back { padding: calc(3.3rem + var(--safe-t)) calc(0.4rem + var(--safe-r)) calc(0.4rem + var(--safe-b)) calc(0.4rem + var(--safe-l)); }
-  /* the graph on the left with the button that enlarges it, everything else beside it */
-  .fl-back .fl-back-card { grid-template: 'graph side' minmax(0, 1fr) 'zoom foot' auto / minmax(0, 1.12fr) minmax(0, 1fr); height: 100%; padding: 0.45rem 0.65rem 0.5rem; gap: 0.35rem 0.8rem; overflow: hidden; }
-  .fl-back .fl-back-card:not(:has(.fl-zoom)) { grid-template-areas: 'graph side' 'graph foot'; }
-  .fl-back-head { display: contents; padding: 0; }
+  /* the graph on the left with both buttons under it, everything else beside them over the whole height */
+  .fl-back .fl-back-card { grid-template: 'graph graph side' minmax(0, 1fr) 'zoom finish side' auto 'zoom finish note' auto / auto minmax(0, 1fr) 46.5%; height: 100%; padding: 0.45rem 0.65rem 0.5rem; gap: 0.35rem 0.8rem; overflow: hidden; }
+  .fl-back .fl-back-card:not(:has(.fl-zoom)) { grid-template: 'graph graph side' minmax(0, 1fr) 'note finish side' auto / minmax(0, 1fr) auto 46.5%; }
+  .fl-back-head, .fl-back-foot { display: contents; }
   .fl-back-head h2, .fl-back-head p { display: none; }
   .fl-zoom { grid-area: zoom; justify-self: start; margin: 0; font-size: 0.88rem; }
-  /* on a low screen the side scrolls: the rows of figures keep their height, and none of them lies behind the words */
+  /* on a screen lower than most the side scrolls: the rows of figures keep their height, and none of them lies behind the words */
   .fl-back-side { gap: 0.35rem; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-  .fl-moment { flex: 1 1 auto; flex-direction: row; min-height: max-content; gap: 0.6rem; }
-  .fl-figure { flex: 0.62 1 0; height: 100%; min-height: 0; }
+  .fl-moment { flex: 1 0 auto; flex-direction: row; min-height: max-content; gap: 0.6rem; }
+  /* as high as the rows beside it, and no height of its own: a canvas would ask for as much as it was last painted with */
+  .fl-figure { flex: 0.62 1 0; height: 0; min-height: 100%; }
   .fl-rows { flex: 1 1 0; justify-content: center; font-size: 0.8rem; line-height: 1.24; }
   .is-balloon .fl-rows { line-height: 1.12; }
-  .fl-words { min-height: 7rem; padding: 0.25rem 0.35rem 0.35rem 0.6rem; gap: 0 0.5rem; }
+  .fl-words, .is-balloon .fl-words { flex: 0 1 7rem; min-height: auto; padding: 0.25rem 0.35rem 0.35rem 0.6rem; gap: 0 0.5rem; }
   .fl-words p { font-size: 0.84rem; line-height: 1.28; }
   .fl-words h3 { font-size: 0.95rem; }
   .fl-turn { min-height: 2.75rem; }
-  .fl-back-foot { position: static; padding: 0; gap: 0.6rem; }
-  .fl-note { font-size: 0.72rem; line-height: 1.2; }
-  .fl-back-foot .vsc-btn { flex: none; min-height: 2.6rem; }
+  .fl-note { grid-area: note; align-self: center; font-size: 0.72rem; line-height: 1.2; }
+  .fl-back-foot .vsc-btn { grid-area: finish; justify-self: end; align-self: center; min-height: 2.6rem; }
   .fl-over { gap: 0.6rem; }
   .fl-over h2 { font-size: 3rem; }
   .fl-over p { font-size: 1rem; line-height: 1.35; }

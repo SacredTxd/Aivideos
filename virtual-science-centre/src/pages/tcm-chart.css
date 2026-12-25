@@ -65,7 +65,8 @@
 @media (max-height: 480px) {
   .tac { height: calc(var(--app-h, 100dvh) - 6.1rem); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   .tac-left { gap: 0.35rem; }
-  .tac-tabs { flex-wrap: wrap; border-radius: 1.5rem; }
-  .tac-tabs > button { padding-inline: 0.3rem; }
+  /* all seven in one row, so that the figure below them stays large; large text may take two */
+  .tac-tabs { align-self: stretch; flex-wrap: wrap; gap: 0; border-radius: 1.5rem; }
+  .tac-tabs > button { flex: 1 1 auto; padding-inline: 0.15rem; font-size: clamp(0.8rem, 2vw, 0.875rem); }
   .tac-dot i { width: 24px; height: 24px; }
 }

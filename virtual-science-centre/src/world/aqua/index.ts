@@ -118,6 +118,8 @@ export function buildOceanarium(h: HallCtx): Zone {
   const frustum = new THREE.Frustum();
   const m4 = new THREE.Matrix4();
   const D = HALL.door;
+  /** the opening for the sky, a hand wider than the doorway: the wall covers the rest */
+  const FRONT = { west: D.from - 0.4, east: D.to + 0.4, top: D.height + 0.4, z: HALL.minZ };
   /** the doorway with a margin all round it, so that what lies beyond is drawn just before the doorway comes on screen */
   const doorway = new THREE.Box3(new THREE.Vector3(D.from, 0, HALL.minZ - 0.3), new THREE.Vector3(D.to, D.height, HALL.minZ + 0.5)).expandByScalar(1.2);
   const inPicture = (cam: THREE.PerspectiveCamera, box: THREE.Box3): boolean => {
@@ -290,7 +292,10 @@ export function buildOceanarium(h: HallCtx): Zone {
       const p = v.player;
       const r = roomAt(p.x, p.y + 1, p.z);
       if (r === 'outside') return null;
-      air.sky = false;
+      // the rooms are closed all round and dark where nothing is drawn; out of the front door one sees the sky
+      const eye = v.camera.position;
+      air.sky = roomAt(eye.x, eye.y, eye.z) === 'outside';
+      air.door = daylight(v.camera) ? FRONT : null;
       air.env = 0.22;
       air.fogDensity = 0.002;
       air.fog = air.background = 0x04202e;
@@ -397,7 +402,8 @@ export function buildOceanarium(h: HallCtx): Zone {
       for (const [tank, room3] of [[reef, taken.reef], [horses, taken.horses], [ocean, taken.ocean], [sea, taken.sea], [jellies, taken.jellies]] as const) if (tank.object.visible) tank.object.visible = inPicture(v.camera, room3);
       placed.object.visible = seenFrom === 'life' || (seenFrom === 'lobby' && eye.x > -50);
       display.object.visible = upper.visible && (seenFrom === 'life' || front);
-      if (wallPosters) wallPosters.visible = (front || (seenFrom === 'gallery' && eye.z < 64) || (seenFrom === 'life' && eye.z < 62)) && hung.some((b) => inPicture(v.camera, b));
+      // (the lobby's side walls show from far back in the gallery and in the life-support room, through their doorways)
+      if (wallPosters) wallPosters.visible = (front || seenFrom === 'gallery' || seenFrom === 'life') && hung.some((b) => inPicture(v.camera, b));
 
       since += dt;
       if (since > 0.4 || first) {

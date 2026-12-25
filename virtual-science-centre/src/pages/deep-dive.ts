@@ -76,8 +76,8 @@ export const page: Page = {
       mark(560, 'Twilight zone', 'is-zone'),
       mark(1000, '1000 m'),
       mark(1460, 'Midnight zone', 'is-zone'),
-      mark(HULL.design, `${HULL.design} m, the hull’s limit`, 'is-limit'),
-      mark(HULL.gauge, 'The abyss begins at 4000 m', 'is-zone is-last'),
+      mark(HULL.design, `${HULL.design}\u00a0m, the hull’s limit`, 'is-limit'),
+      mark(HULL.gauge, 'The abyss begins at 4000\u00a0m', 'is-zone is-last'),
     );
 
     // words that come and go

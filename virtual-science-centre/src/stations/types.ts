@@ -57,9 +57,20 @@ export const StationSchema = z
 export type Check = z.infer<typeof CheckSchema>;
 export type Station = z.infer<typeof StationSchema>;
 
-/** Marks a typed answer. Number answers accept a comma or a point as the decimal mark. */
+/**
+ * The numbers a typed answer can mean; none if it is no number. Thousands may be set apart by blanks ("12 000", as the
+ * stations print them) or by commas ("12,000", as in Singapore); a single comma may also be a decimal mark ("0,4").
+ */
+export function readNumber(typed: string): number[] {
+  const text = typed.trim().replace(/\u2212/g, '-').replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1');
+  const ways = [text.replace(',', '.')];
+  if (/^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(text)) ways.push(text.replace(/,/g, ''));
+  return ways.filter(Boolean).map(Number).filter(Number.isFinite);
+}
+
+/** Marks an answer: a number is right if one way to read it is within the tolerance. */
 export function markCheck(check: Check, given: number | string): boolean {
   if (check.kind === 'mcq') return Number(given) === check.answer;
-  const v = typeof given === 'number' ? given : Number(String(given).trim().replace(',', '.'));
-  return Number.isFinite(v) && Math.abs(v - check.answer) <= check.tolerance + 1e-9;
+  const ways = typeof given === 'number' ? [given] : readNumber(given);
+  return ways.some((v) => Math.abs(v - check.answer) <= check.tolerance + 1e-9);
 }

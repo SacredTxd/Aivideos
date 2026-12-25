@@ -197,6 +197,8 @@ export interface Atmosphere {
   fillGround: number;
   /** false where no sky can be seen: indoors with no view out, or under water */
   sky: boolean;
+  /** with `sky` false: the doorway through which the sky shows all the same, in a wall that runs from west to east */
+  door: { west: number; east: number; top: number; z: number } | null;
   /** colour where nothing is drawn */
   background: number;
   /** up to three lamps */

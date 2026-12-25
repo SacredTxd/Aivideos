@@ -144,6 +144,7 @@ class Air {
     n.fill += (target.fill - n.fill) * k;
     n.env += (target.env - n.env) * k;
     n.sky = target.sky;
+    n.door = target.door;
     // lamps keep their slots: a lamp that is no longer wanted fades out where it stands
     for (let i = 0; i < 3; i++) {
       const want: Lamp | undefined = target.lamps[i];

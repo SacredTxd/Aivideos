@@ -219,6 +219,26 @@ describe('a picture that is painted when it is wanted', () => {
     expect(painted).toEqual(['wide', 'wide']);
   });
 
+  it('is not painted for the shadow of its board, which is drawn before the board', () => {
+    const { p, mesh } = board('sign', 9);
+    const card = new Card();
+    const depth = new THREE.MeshDepthMaterial();
+    const shadow = (): boolean => {
+      depth.map = p.texture; // as three does before each shadow
+      mesh.onBeforeShadow(null as never, null as never, null as never, null as never, mesh.geometry, depth, null as never);
+      return depth.map === p.texture;
+    };
+    aboutToDraw(at);
+    aboutToDraw(at);
+    expect(shadow()).toBe(false);
+    expect([p.held, painted.length]).toEqual([false, 0]);
+    wait(card, 1, 100);
+    expect([p.held, shadow()]).toEqual([true, true]);
+    // so it is known when it was seen, and it can make room for others
+    wait(card, 8, 0);
+    expect(p.held).toBe(false);
+  });
+
   it('gives a canvas back that was only asked for, also when the graphics card has the picture', () => {
     const { p } = board('floor', 5);
     const card = new Card();

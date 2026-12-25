@@ -7,7 +7,7 @@ import type { Reward } from '../game/rules';
 import type { SimControl, SimLabel } from '../stations/sims/types';
 import { Hands } from '../stations/hands';
 import { optionOrder } from '../stations/order';
-import type { Check, Station } from '../stations/types';
+import { readNumber, type Check, type Station } from '../stations/types';
 import { ButtonRow } from './button-row';
 import { Closer, PRESS, type Room } from './closer';
 import { spread, type Place } from './declutter';
@@ -589,8 +589,7 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
       input.disabled = submit.disabled = true;
     }
     function send(): void {
-      const v = input.value.trim().replace(',', '.');
-      if (!v || !Number.isFinite(Number(v))) {
+      if (!readNumber(input.value).length) {
         warn.hidden = false;
         input.focus();
         return;

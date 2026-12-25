@@ -94,7 +94,7 @@ export function makeDaylight(): Daylight {
     day: 1,
     dusk: 0,
     night: 0,
-    air: { fog: 0, fogDensity: 0.0042, exposure: 1, sun: 3.4, fill: 0.55, fillSky: 0, fillGround: 0, sky: true, background: 0, lamps: [], env: 1 },
+    air: { fog: 0, fogDensity: 0.0042, exposure: 1, sun: 3.4, fill: 0.55, fillSky: 0, fillGround: 0, sky: true, door: null, background: 0, lamps: [], env: 1 },
   };
 }
 

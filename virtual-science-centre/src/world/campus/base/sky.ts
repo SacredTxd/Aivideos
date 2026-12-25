@@ -21,6 +21,7 @@ export const OUTDOORS: Atmosphere = {
   fillSky: 0xc4dcff,
   fillGround: 0x7a8660,
   sky: true,
+  door: null,
   background: new THREE.Color().setRGB(0.62, 0.74, 0.9).getHex(),
   lamps: [],
   env: 1,
@@ -43,6 +44,21 @@ export interface Sky {
   readonly light: Daylight;
 }
 
+/**
+ * For the fragments of the sky and the hills: with a door set (`door`: from x, to x, the height of its lintel, the z of
+ * its wall; a lintel at 0 is none) only what the camera sees through that door is drawn. A hall that is dark inside
+ * so keeps its own dark wherever nothing is drawn, and the sky still stands over what shows through its door.
+ */
+const THROUGH_DOOR = `
+  uniform vec4 door; varying vec3 vAt;
+  void throughDoor(){
+    if (door.z <= 0.0) return;
+    vec3 way = vAt - cameraPosition;
+    float s = (door.w - cameraPosition.z) / way.z;
+    vec3 at = cameraPosition + way * s;
+    if (!(s > 0.0 && at.x > door.x && at.x < door.y && at.y < door.z)) discard;
+  }`;
+
 export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, mats: Materials): Sky {
   const background = new THREE.Color(OUTDOORS.background);
   scene.background = background;
@@ -50,17 +66,19 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
   scene.fog = fog;
 
   const light = daylight(MORNING, makeDaylight());
-  const uniforms = { sunDir: { value: light.sun }, moonDir: { value: light.moon }, night: { value: 0 }, dusk: { value: 0 }, noise: { value: mats.cloudNoise }, time: ctx.time };
+  const door = { value: new THREE.Vector4() };
+  const uniforms = { sunDir: { value: light.sun }, moonDir: { value: light.moon }, night: { value: 0 }, dusk: { value: 0 }, noise: { value: mats.cloudNoise }, time: ctx.time, door };
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
     uniforms,
-    vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `
+    vertexShader: 'varying vec3 vDir; varying vec3 vAt; void main(){ vDir = position; vAt = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `${THROUGH_DOOR}
       uniform vec3 sunDir; uniform vec3 moonDir; uniform float night; uniform float dusk; uniform sampler2D noise; uniform float time; varying vec3 vDir;
       float cloud(vec2 uv){ return texture2D(noise, uv).r * 0.62 + texture2D(noise, uv * 2.7 + 0.31).r * 0.38; }
       void main(){
+        throughDoor();
         vec3 d = normalize(vDir);
         float h = max(d.y, 0.0);
         vec3 c = mix(vec3(0.55, 0.74, 0.98), vec3(0.12, 0.32, 0.82), pow(abs(h), 0.42));
@@ -123,6 +141,12 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
     hp.setY(i, hp.getY(i) > 0 ? 7 + hn[Math.floor(a * 255.99)] * 44 : -6);
   }
   const hillMat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(0.5, 0.62, 0.74), side: THREE.BackSide, fog: false });
+  hillMat.onBeforeCompile = (s) => {
+    s.uniforms.door = door;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <project_vertex>', '#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${THROUGH_DOOR}`).replace('void main() {', 'void main() {\nthroughDoor();');
+  };
+  hillMat.customProgramCacheKey = () => 'hills';
   const HILLS = [new THREE.Color().setRGB(0.5, 0.62, 0.74), new THREE.Color().setRGB(0.42, 0.33, 0.4), new THREE.Color().setRGB(0.013, 0.02, 0.042)];
   const hills = new THREE.Mesh(hg, hillMat);
   hills.name = 'hills';
@@ -216,7 +240,9 @@ export function buildSky(ctx: Ctx, scene: THREE.Scene, parent: THREE.Object3D, m
       fill.intensity = a.fill * (shadows ? 1 : 1.36);
       fill.color.setHex(a.fillSky);
       fill.groundColor.setHex(a.fillGround);
-      sky.visible = hills.visible = a.sky;
+      const D = a.sky ? null : a.door;
+      door.value.set(D?.west ?? 0, D?.east ?? 0, D?.top ?? 0, D?.z ?? 0);
+      sky.visible = hills.visible = a.sky || !!D;
       stars.object.visible = a.sky && light.night > 0.02;
       scene.environmentIntensity = a.env;
       lamps.forEach((l, i) => {

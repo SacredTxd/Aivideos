@@ -16,5 +16,4 @@
 .vsc-dark.is-on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.9s ease; }
 .vsc-dark strong { font-size: clamp(1.6rem, 5vw, 2.6rem); }
 .vsc-dark span { max-width: 30rem; color: #c9d3ea; }
-.vsc-calm .vsc-dark { transition-duration: 0.01s; }
 @media (max-width: 760px) { .hud-clock { padding: 0 0.55rem; font-size: 0.85rem; } }
