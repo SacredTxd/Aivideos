@@ -17,10 +17,10 @@ import * as THREE from 'three';
 import type { Host, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
 import { addBatches, makeBatches, placeExhibits, type Batches, type HallCtx } from '../hall';
-import { buildCoaster } from './coaster';
+import { buildCoaster, COASTER_RIG } from './coaster';
 import { buildEdge, buildGround, RideBoards } from './ground';
 import { hallChallengePost } from '../campus/playground/challenge';
-import { ANCHORS, AREA, CHALLENGE, ENTRANCE, KEEPER, NAME } from './layout';
+import { ANCHORS, AREA, CHALLENGE, ENTRANCE, KEEPER, NAME, SCREAM } from './layout';
 import { buildTower } from './tower';
 
 export function buildFairHall(h: HallCtx): Zone {
@@ -40,6 +40,7 @@ export function buildFairHall(h: HallCtx): Zone {
   const tower = buildTower(h, out, inn, colliders);
   buildGround(inn, colliders);
   hallChallengePost(inn.paint, colliders, CHALLENGE);
+  hallChallengePost(inn.paint, colliders, SCREAM);
   // the hedge and the trees round the edge: one more mesh of the shell
   const green = new Batch('fair-green', h.mats.leafSolid, { uvScale: 1.3, cast: false });
   buildEdge(green, out.paint, colliders);
@@ -75,7 +76,7 @@ export function buildFairHall(h: HallCtx): Zone {
     // from the lawn the campus is 75 m and more away: its buildings and trees are drawn, its exhibits and people are not
     campus: 'far',
     entrance: ENTRANCE,
-    rigs: placed.rigs,
+    rigs: { ...placed.rigs, [COASTER_RIG]: coaster.rig },
     shots: placed.shots,
     npcs: [
       {
@@ -88,7 +89,7 @@ export function buildFairHall(h: HallCtx): Zone {
       },
     ],
     interactables: [...coaster.interactables, ...tower.interactables],
-    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
+    minigames: [CHALLENGE, SCREAM].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
     gauge() {
       return coaster.gauge() ?? tower.gauge();
     },
@@ -109,7 +110,8 @@ export function buildFairHall(h: HallCtx): Zone {
       const rode = coaster.finished();
       if (rode) {
         boards.coaster(rode);
-        host?.note('Roller coaster', `Greatest height ${rode.maxHeight.toFixed(0)} m, greatest speed ${rode.maxSpeed.toFixed(1)} m/s. The board by the ramp has the figures.`);
+        // (in the Scream meter the card with the score says how it went)
+        if (!coaster.playing) host?.note('Roller coaster', `Greatest height ${rode.maxHeight.toFixed(0)} m, greatest speed ${rode.maxSpeed.toFixed(1)} m/s. The board by the ramp has the figures.`);
       }
       const fell = tower.finished();
       if (fell) {

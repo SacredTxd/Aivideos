@@ -17,12 +17,17 @@ describe('the twelve animals', () => {
       const p = f.formatToParts(new Date(Date.UTC(y, m, d)));
       return p.find((x) => x.type === 'month')!.value === '1' && p.find((x) => x.type === 'day')!.value === '1';
     };
-    for (let y = YEARS.from; y <= YEARS.to; y++) {
+    // in three years the new moon comes within ten minutes of midnight in China, and the library, which works with rounded
+    // figures, is a day out: these are the dates of the Hong Kong Observatory and of the public holidays
+    const close: Record<number, string> = { 1954: '3 February', 2027: '6 February', 2030: '3 February' };
+    for (let y = YEARS.from; y <= YEARS.to + 1; y++) {
       const [d, m] = newYear(y).split(' ');
-      expect(isFirst(y, MONTHS.indexOf(m), Number(d)), `${y}: ${newYear(y)}`).toBe(true);
-      // and the last day is the one before the next year
-      const [ld, lm] = lastDay(y).split(' ');
-      expect(isFirst(y + 1, MONTHS.indexOf(lm), Number(ld) + 1), `${y}: to ${lastDay(y)}`).toBe(true);
+      if (close[y]) expect(newYear(y)).toBe(close[y]);
+      else expect(isFirst(y, MONTHS.indexOf(m), Number(d)), `${y}: ${newYear(y)}`).toBe(true);
+      // and the last day of a year is the one before the next year
+      if (y === YEARS.from) continue;
+      const [ld, lm] = lastDay(y - 1).split(' ');
+      expect(Date.UTC(y, MONTHS.indexOf(m), Number(d)) - Date.UTC(y, MONTHS.indexOf(lm), Number(ld)), `${y - 1}: to ${lastDay(y - 1)}`).toBe(86_400_000);
     }
     // three that everybody can look up
     expect([newYear(2012), newYear(2024), newYear(2026)]).toEqual(['23 January', '10 February', '17 February']);

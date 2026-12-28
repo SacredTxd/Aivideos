@@ -5,8 +5,8 @@ import type { CameraShot } from '../core/types';
 import type { BodyPose } from '../pose/body';
 import type { SimContext, SimControl, SimLabel, SimReadout } from '../stations/sims/types';
 
-/** How the student plays, in a game that can be played in front of the camera. */
-export type MiniMode = 'camera' | 'hand';
+/** How the student plays, in a game that can be played in front of the camera or with the microphone. */
+export type MiniMode = 'camera' | 'mic' | 'hand';
 
 /** A button that does the same as handling the exhibit. */
 export interface MiniControl extends SimControl {
@@ -55,7 +55,7 @@ export interface Points {
 export interface MiniGameSim {
   /** where the camera sits while the game runs; read again when the window changes shape */
   readonly shot: CameraShot;
-  /** the clock starts. `how` is only given for a game with a camera (see MiniGame.camera) */
+  /** the clock starts. `how` is only given for a game with a camera or a microphone (see MiniGame.camera and MiniGame.mic) */
   start(how?: MiniMode): void;
   update(dt: number): void;
   hud(): MiniHud;

@@ -3,7 +3,7 @@
 //
 // The first quest is for the two rides. A ride is not a station: the fair reports each finished ride to the
 // game as a visit, to 'fair-coaster' or 'fair-drop-tower', and the quest's step waits for both.
-import type { Badge, Character, Quest } from '../data';
+import type { Badge, Character, MiniGame, Quest } from '../data';
 
 export const characters: Character[] = [
   {
@@ -60,10 +60,31 @@ export const quests: Quest[] = [
       'Twice the speed took four times the distance to stop. And for the same hit, the heavier the puck, the lower it stops. You know this fair as well as I do now!',
     ],
   },
+  {
+    id: 'fair-scream',
+    giver: 'fair-keeper',
+    title: 'Loud on the way down',
+    summary: 'Uncle Lim has fitted a scream meter to the roller coaster and wants to see its needle move.',
+    requires: 'fair-stalls',
+    steps: [
+      { text: 'Play Scream meter at the challenge post beside the way to the roller coaster, and score', kind: 'visit', targets: ['mini-scream-meter'] },
+      { text: 'Go back to Uncle Lim at the ticket kiosk', kind: 'talk', targets: ['fair-keeper'] },
+    ],
+    offer: [
+      'One more thing for you. I have fitted a scream meter to the roller coaster.',
+      'It counts only what it hears on the way down. Wait for the countdown, then let go. The post stands beside the way to the ramp.',
+      'If you have no microphone, or people near you are working, you can play it with one button.',
+    ],
+    reminder: ['The post of the Scream meter stands before the fence, just east of the way to the roller coaster\'s ramp. Three drops, and it counts you down to each.'],
+    thanks: [
+      'I heard you from here!',
+      'You know what the meter measures? A louder sound is a vibration with a larger amplitude: it pushes the thin disc in the microphone further to and fro. How high or low your scream is makes no difference to it.',
+    ],
+  },
 ];
 
-/** what the rides report with `host.did`: a quest's 'visit' step may name these */
-export const visits: string[] = ['fair-coaster', 'fair-drop-tower'];
+/** what the rides report with `host.did`, and the Scream meter once it has a score: a quest's 'visit' step may name these */
+export const visits: string[] = ['fair-coaster', 'fair-drop-tower', 'mini-scream-meter'];
 
 export const badges: Badge[] = [
   {
@@ -71,5 +92,35 @@ export const badges: Badge[] = [
     title: 'Fairground tester',
     text: 'Complete all three experiments at the Fun fair.',
     stations: ['fair-drop-timer', 'fair-stopping-track', 'fair-high-striker'],
+  },
+];
+
+export const minigames: MiniGame[] = [
+  {
+    id: 'scream-meter',
+    title: 'Scream meter',
+    blurb: 'Ride the roller coaster and scream on the way down. The louder the scream, the higher the score.',
+    rules: [
+      'The car goes down three times. A countdown tells you when the next drop begins.',
+      'Scream while the car goes down. The loudest half second of each drop counts, so a short scream is enough.',
+      'The first drop is worth up to 400 points and the other two up to 300 each.',
+      'A scream at the wrong time does not count, and takes 10 points away.',
+      'Tell the people near you first, and stop if your throat hurts.',
+    ],
+    requires: 'fair-high-striker',
+    open: true,
+    mic: {
+      promise: 'Your microphone is used only on this device, to measure how loud it is. Nothing is recorded, kept or sent.',
+      byHand: 'No microphone? Press a button as the car tips over the edge, for up to half the points. The closer to the edge, the louder the scream.',
+    },
+    seconds: null,
+    rounds: 3,
+    round: 'Drop',
+    length: 'one ride',
+    ending: 'the ride is over',
+    how: { touch: 'Wait for the countdown, and scream on the way down.', keys: 'Wait for the countdown, and scream on the way down. Without a microphone, press Space.' },
+    noScore: 'Scream on a drop to score.',
+    medals: { bronze: 250, silver: 500, gold: 750 },
+    maxScore: 1000,
   },
 ];

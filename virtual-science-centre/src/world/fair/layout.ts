@@ -77,3 +77,5 @@ export const ANCHORS: Record<string, Anchor> = {
 
 /** the challenge post of the Lamp striker mini-game: beside the high striker, on the side of the path */
 export const CHALLENGE = { id: 'lamp-striker', x: 21.6, z: -119.6, yaw: 0.5 } as const;
+/** the challenge post of the Scream meter: before the fence beside the way to the roller coaster's ramp */
+export const SCREAM = { id: 'scream-meter', x: 12.8, z: -124.5, yaw: 0 } as const;

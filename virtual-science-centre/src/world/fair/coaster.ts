@@ -324,7 +324,27 @@ function buildCar(h: HallCtx): { car: THREE.Group; body: THREE.Mesh; bar: THREE.
 
 const BAR_UP = 1.15;
 
+/** what the Scream meter (src/minigames/games/scream-meter.ts) is handed to run the ride by: found under COASTER_RIG */
+export const COASTER_RIG = 'fair-coaster';
+export interface CoasterRig {
+  /** put the student in the car, which waits. `quiet`: the ride makes no sound of its own, because a microphone listens */
+  board(quiet: boolean): void;
+  /** the lap bar comes down and the car sets off */
+  go(): void;
+  /** the ride as it is now; null while the car waits */
+  readonly run: CoasterRun | null;
+  /** true once the car is back and the student stands on the platform again */
+  readonly over: boolean;
+  /** over the rider's head */
+  readonly voice: THREE.Vector3;
+  /** put everything back: the student on the platform and the car beside it */
+  end(): void;
+}
+
 export interface Coaster {
+  rig: CoasterRig;
+  /** true while a game runs the ride */
+  readonly playing: boolean;
   /** the car: the only part that moves */
   object: THREE.Group;
   interactables: Interactable[];
@@ -376,7 +396,9 @@ export function buildCoaster(h: HallCtx, shell: Batches, inn: Batches, colliders
 
   let host: Host | null = null;
   let run: CoasterRun | null = null;
-  let state: 'idle' | 'boarding' | 'running' | 'arriving' = 'idle';
+  let state: 'idle' | 'waiting' | 'boarding' | 'running' | 'arriving' = 'idle';
+  /** set while the Scream meter runs the ride */
+  let game: { quiet: boolean; over: boolean } | null = null;
   let aboard = false;
   let clock = 0;
   /** 0 = lap bar up, 1 = down */
@@ -432,19 +454,61 @@ export function buildCoaster(h: HallCtx, shell: Batches, inn: Batches, colliders
     host.player.teleport(stand.x, stand.z, stand.yaw, PLATFORM.height);
   };
 
-  const board = () => {
-    if (!host || state !== 'idle' || !host.exploring()) return;
-    state = 'boarding';
+  const sitDown = (host: Host) => {
     clock = 0;
     aboard = true;
     done = null;
-    host.hold(true);
     host.player.kinematic = true;
     host.player.seat = seat;
     host.player.armsUp = false;
     aim(0);
     host.setShot(shot);
+  };
+  const board = () => {
+    if (!host || state !== 'idle' || !host.exploring()) return;
+    state = 'boarding';
+    host.hold(true);
+    sitDown(host);
     host.sound('click');
+  };
+  /** the car back at the platform, empty and silent, wherever it was */
+  const reset = () => {
+    state = 'idle';
+    run = null;
+    clock = 0;
+    barDown = 0;
+    rumble?.stop();
+    rumble = null;
+    setPose(0);
+  };
+  const voice = new THREE.Vector3();
+  const rig: CoasterRig = {
+    board(quiet) {
+      if (!host || game) return;
+      reset();
+      game = { quiet, over: false };
+      state = 'waiting';
+      sitDown(host);
+    },
+    go() {
+      if (state !== 'waiting') return;
+      state = 'boarding';
+      clock = 0;
+      host?.sound('click');
+    },
+    get run() {
+      return run;
+    },
+    get over() {
+      return !!game?.over;
+    },
+    voice,
+    end() {
+      if (!game) return;
+      game = null;
+      putDown();
+      reset();
+    },
   };
 
   const interactables: Interactable[] = [
@@ -464,10 +528,16 @@ export function buildCoaster(h: HallCtx, shell: Batches, inn: Batches, colliders
   return {
     object: car,
     interactables,
+    rig,
+    get playing() {
+      return !!game;
+    },
     get aboard() {
       return aboard;
     },
     gauge() {
+      // (a game shows them on its own tiles)
+      if (game) return null;
       if (!aboard || !run) return aboard ? { label: 'Roller coaster', value: `${COASTER.railLow.toFixed(0)} m up · 0 m/s` } : null;
       return { label: 'Roller coaster', value: `${Math.round(run.height)} m up · ${Math.round(run.v)} m/s` };
     },
@@ -504,16 +574,16 @@ export function buildCoaster(h: HallCtx, shell: Batches, inn: Batches, colliders
         if (aboard) host.player.armsUp = arms > 0;
         if (run.phase === 'lift') {
           tick -= dt;
-          if (tick <= 0 && near) {
+          if (tick <= 0 && near && !game?.quiet) {
             tick = 0.3;
             host.sound('tick');
           }
         }
         if (run.phase === 'run' && !whooshed && t.ty < -0.5 && near) {
           whooshed = true;
-          host.sound('whoosh');
+          if (!game?.quiet) host.sound('whoosh');
         }
-        if (near && run.phase !== 'station') {
+        if (near && run.phase !== 'station' && !game?.quiet) {
           rumble ??= host.voice('noise', 300);
           rumble.set(Math.min(0.34, 0.03 + run.v / 70), 220 + run.v * 28);
         }
@@ -535,6 +605,7 @@ export function buildCoaster(h: HallCtx, shell: Batches, inn: Batches, colliders
             putDown();
             host.did('fair-coaster');
           }
+          if (game) game.over = true;
           run = null;
           setPose(0);
         }
@@ -545,6 +616,7 @@ export function buildCoaster(h: HallCtx, shell: Batches, inn: Batches, colliders
         host.player.position.set(pose.position.x, pose.position.y + FLOOR, pose.position.z);
         host.player.facing = Math.atan2(fr.f.x, fr.f.z);
         offAt.copy(host.player.position);
+        voice.copy(pose.position).addScaledVector(fr.u, 1.75);
         aim(s);
       }
     },

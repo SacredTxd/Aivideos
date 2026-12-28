@@ -4,6 +4,7 @@ import type { MiniRun } from '../app/game';
 import { MEDAL_XP, type Medal, type MiniGame } from '../game/data';
 import type { Reward } from '../game/rules';
 import type { MiniControl } from '../minigames/types';
+import { micOffered } from '../minigames/games/scream-meter.mic';
 import { cameraOffered } from '../pose/camera';
 import type { SimLabel } from '../stations/sims/types';
 import { spread } from './declutter';
@@ -139,11 +140,14 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
   function drawIntro(r: MiniRun): void {
     const g = r.game;
     // a game that can be played in front of the camera asks which way, and says what the camera is for before it is asked for
-    const lens = !!g.camera && cameraOffered();
-    const start = g.camera
-      ? button(lens ? 'Use my camera' : 'Join by hand', 'mini-start', () => game.miniStart(lens ? 'camera' : 'hand'), 'vsc-btn is-primary mg-go', lens ? ICON.camera : ICON.next, lens)
+    // (and one that can be played with the microphone does the same)
+    const by = g.camera ?? g.mic;
+    const lens = g.camera ? cameraOffered() : !!g.mic && micOffered();
+    const hand = g.mic ? 'Play without it' : 'Join by hand';
+    const start = by
+      ? button(lens ? (g.mic ? 'Use my microphone' : 'Use my camera') : g.mic ? 'Play' : hand, 'mini-start', () => game.miniStart(!lens ? 'hand' : g.mic ? 'mic' : 'camera'), 'vsc-btn is-primary mg-go', !lens ? ICON.next : g.mic ? ICON.mic : ICON.camera, lens)
       : button('Start', 'mini-start', () => game.miniStart(), 'vsc-btn is-primary mg-go', ICON.next);
-    const byHand = lens ? button('Join by hand', 'mini-start-hand', () => game.miniStart('hand')) : null;
+    const byHand = lens ? button(hand, 'mini-start-hand', () => game.miniStart('hand')) : null;
     fill(
       cover,
       h(
@@ -163,7 +167,7 @@ export function mount(shell: UiShell, { game }: UiDeps): void {
           h(
             'div',
             { class: 'mg-aside' },
-            g.camera ? h('p', { class: 'mg-promise', attrs: { 'data-test': 'mini-promise' } }, lens ? icon(ICON.lock, 18) : null, h('span', { text: lens ? `${g.camera.promise} ${g.camera.byHand}` : g.camera.byHand })) : null,
+            by ? h('p', { class: 'mg-promise', attrs: { 'data-test': 'mini-promise' } }, lens ? icon(ICON.lock, 18) : null, h('span', { text: lens ? `${by.promise} ${by.byHand}` : by.byHand })) : null,
             medalRow(g, r.before),
             h('p', { class: 'mg-best vsc-muted vsc-num', attrs: { 'data-test': 'mini-best' }, text: r.before > 0 ? `Your best: ${points(r.before)}` : 'No score yet. Your best score is kept.' }),
           ),

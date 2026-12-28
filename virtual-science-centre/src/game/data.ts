@@ -310,6 +310,8 @@ export interface MiniGame {
   open?: boolean;
   /** can be played in front of the camera: what the start card promises about it */
   camera?: { promise: string; byHand: string };
+  /** the same for a game that can be played with the microphone */
+  mic?: { promise: string; byHand: string };
   /** played on a page of its own, a file of `src/pages`: the challenge post opens it, and the page reports the score */
   page?: string;
   /** what the button beside it says; "Play" and the title if left out */

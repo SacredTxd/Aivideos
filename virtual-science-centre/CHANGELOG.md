@@ -14,6 +14,12 @@
 - Their pages also say what makes each one dangerous, how to stay safe, and where it has been met in Singapore. A board over the tank gives NParks' first aid for a jellyfish sting.
 - Hana has a third quest, Look, do not touch, with a badge.
 
+## Version 5, the scream meter
+
+- **Scream meter**, a mini-game on the roller coaster (`src/minigames/games/scream-meter.ts`), with a post before the fence beside the way to the ramp and a place on the leaderboard. A countdown leads to each of the three drops, and the loudest half second of every drop gives its points. A scream at the wrong time costs a little.
+- The microphone is asked for only when the student chooses it. How loud it is is worked out on the device, nothing is recorded, kept or sent, and the ride is silent while the microphone listens. Without one the student presses a button as the car tips over the edge, for up to half the points.
+- Uncle Lim has a third quest. The coaster hands its ride to the game through `COASTER_RIG`.
+
 ## Version 5, stories by the campfire
 
 - The storyteller's corner on the land side of the campfire (`src/world/beach/tales.ts`): a striped tent with a tarot table, and two painted wheels. Mei Lin tells the stories and has a quest with a badge.
