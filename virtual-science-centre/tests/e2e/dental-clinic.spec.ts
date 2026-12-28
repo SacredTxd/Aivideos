@@ -54,11 +54,11 @@ const until = (page: Page, css: string): Promise<boolean> =>
   }, css);
 
 /** Do the job in the chair with the tools' buttons, taking the right one for each step, as somebody would who knows them all. */
-async function treat(page: Page): Promise<string[]> {
-  return page.evaluate((id) => {
+async function treat(page: Page, stop?: string): Promise<string[]> {
+  return page.evaluate(([id, stop]) => {
     const v = (window as any).__vsc;
     const sim = v.game.mini.sim;
-    const rig = v.hall.rigs[id];
+    const rig = v.hall.rigs[id as string];
     const run = (name: string): void => sim.hud().controls.find((c: any) => c.id === name && !c.disabled)?.run();
     const seen: string[] = [];
     // which tool a task asks for: in a practice it is named, and in the open clinic it is not
@@ -67,6 +67,10 @@ async function treat(page: Page): Promise<string[]> {
       [/^Take the little brush/, 'bond'], [/^Take the blue light/, 'light'], [/^(Take the filling|Press in the second)/, 'filling'], [/^Take the blue paper/, 'paper'], [/^Take the finishing bur/, 'trim'], [/^Take the sealant/, 'sealant'],
       [/still soft/, 'light'], [/cannot swallow/, 'suction'], [/Make the tooth numb/, 'numb'], [/soft decay/, 'drill'], [/Make it rough/, 'gel'], [/Get it off, and dry/, 'spray'], [/something to stick/, 'bond'], [/layer of filling|not full yet/, 'filling'],
       [/Let your patient bite/, 'paper'], [/blue marks/, 'trim'], [/plaque in the grooves/, 'polisher'], [/Close them/, 'sealant'], [/tartar off\. Keep/, 'scaler'], [/stained and rough/, 'polisher'],
+      // the deep cavity and the crown
+      [/^Take the fast drill/, 'drill'], [/^Take the slow bur/, 'bur'], [/^Take the calcium cement/, 'cap'], [/^Take the glass cement/, 'cement'], [/^Take the scanner/, 'scanner'], [/^The crown is ready\. Take the cement/, 'lute'], [/^Take the crown/, 'crown'],
+      [/lies under hard enamel/, 'drill'], [/Get the soft decay out/, 'bur'], [/pulp is open and bleeds/, 'cap'], [/Fill the hole with something/, 'cement'], [/Make room for the crown/, 'drill'], [/exact shape of the stump/, 'scanner'],
+      [/Put something on the stump/, 'lute'], [/Quick, before it hardens/, 'crown'], [/must not stay at the gum/, 'scaler'],
     ];
     for (let i = 0; i < 900; i++) {
       const h = sim.hud();
@@ -85,8 +89,10 @@ async function treat(page: Page): Promise<string[]> {
           run('use');
         }
       } else {
-        const t = tool.find(([r]) => r.test(h.task))?.[1];
+        // the colour of the crown: the sample that looks like the teeth beside it
+        const t = /colour/.test(h.task) && h.controls.some((c: any) => c.id === 'shade1') ? `shade${rig.set.molar.tooth.shade + 1}` : tool.find(([r]) => r.test(h.task))?.[1];
         if (!t) throw new Error(`no tool for: ${h.task}`);
+        if (t === stop) break;
         if (seen[seen.length - 1] !== t) seen.push(t);
         if (!h.controls.find((c: any) => c.id === t).on) {
           run(t);
@@ -96,7 +102,7 @@ async function treat(page: Page): Promise<string[]> {
       for (let k = 0; k < s; k += 1 / 15) v.step(1 / 15);
     }
     return seen;
-  }, RIG);
+  }, [RIG, stop] as const);
 }
 
 /** Make a class on this device and join it, so that there is a leaderboard. */
@@ -192,7 +198,11 @@ for (const size of [
     test(`Dental clinic ${size.name}: take the scaler and crack tartar off by moving it`, async ({ page }) => {
       const errors = await open(page);
       await begin(page, 7);
-      for (const id of ['check', 'scale', 'fill', 'seal']) await expect(page.locator(`[data-test=dental-${id}]`)).toBeVisible();
+      for (const id of ['check', 'scale', 'fill', 'seal', 'deep', 'crown', 'open']) {
+        const b = page.locator(`[data-test=dental-${id}]`);
+        await b.scrollIntoViewIfNeeded();
+        await expect(b).toBeInViewport({ ratio: 0.9 });
+      }
       await practise(page, 'scale');
       // the tray is on the screen, and its buttons are large enough
       for (const id of ['mini-suction', 'mini-scaler', 'mini-polisher', 'mini-use', 'mini-quit']) {
@@ -292,6 +302,43 @@ test('Dental clinic: each stand opens its own job', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('Dental clinic: drilling on in a deep cavity opens the pulp, and it is covered', async ({ page }) => {
+  const errors = await open(page);
+  await begin(page, 7);
+  await practise(page, 'deep');
+  expect(await treat(page, 'bur')).toEqual(['numb', 'suction', 'drill', 'bur']);
+  await page.locator('[data-test=mini-bur]').click();
+  await settled(page);
+  const tooth = (): Promise<{ left: number; open: boolean }> =>
+    page.evaluate((id) => {
+      const m = (window as any).__vsc.hall.rigs[id].set.molar.tooth;
+      return { left: m.left, open: m.hole !== null };
+    }, RIG);
+  const at = await page.evaluate((id) => {
+    const v = (window as any).__vsc;
+    const { molar, object } = v.hall.rigs[id].set;
+    const p = molar.spot(molar.tooth.at.x, molar.tooth.at.z).clone().applyMatrix4(object.matrixWorld);
+    return v.screenAt(p.x, p.y, p.z);
+  }, RIG);
+  // the bur stays on one place: first the warning, then it is through
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  let warned = false;
+  for (let i = 0; i < 80 && !(await tooth()).open; i++) {
+    await step(page, 0.1);
+    warned ||= (await hud(page)).flash?.text.startsWith('Stop here!') ?? false;
+  }
+  await page.mouse.up();
+  expect(warned).toBe(true);
+  expect((await tooth()).open).toBe(true);
+  expect((await hud(page)).flash!.text).toContain('Too deep!');
+  await expect(page.locator('.dc-steps')).toContainText('Pulp covered');
+  expect(await treat(page)).toContain('cap');
+  expect(await until(page, '[data-test=dental-option]')).toBe(true);
+  await expect(page.locator('.dc-card.is-quiz')).toContainText('The pulp was opened.');
+  expect(errors).toEqual([]);
+});
+
 test('Dental clinic: a day at the open clinic, with its score on the leaderboard', async ({ page }) => {
   test.setTimeout(600_000);
   const errors = await open(page, `/?manual=1&skip=1&q=low${EXTRA}`);
@@ -346,7 +393,7 @@ test('Dental clinic gives back everything it built, and stays inside the drawing
     });
   const round = async (): Promise<{ geometries: number; textures: number }> => {
     await begin(page, 7);
-    for (const job of ['scale', 'fill', 'seal']) {
+    for (const job of ['scale', 'fill', 'seal', 'deep', 'crown']) {
       await practise(page, job);
       const f = await drawn();
       expect(f.calls, `draw calls: ${job}`).toBeLessThan(150);

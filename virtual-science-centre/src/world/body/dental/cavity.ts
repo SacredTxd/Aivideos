@@ -12,7 +12,7 @@ export const ENAMEL = 0.36;
 /** the most filling that is put in at once: 2 mm, which the blue light still goes through */
 export const LAYER = 0.4;
 /** reach of the tools over the tooth */
-export const REACH = { drill: 0.17, gel: 0.24, spray: 0.42, brush: 0.24, fill: 0.26, light: 0.5, trim: 0.18, clean: 0.26, seal: 0.13 } as const;
+export const REACH = { drill: 0.17, gel: 0.24, spray: 0.42, brush: 0.24, fill: 0.26, light: 0.5, trim: 0.18, clean: 0.26, seal: 0.13, bur: 0.15, cap: 0.2, shape: 0.32, scan: 0.36, lute: 0.3, wipe: 0.27 } as const;
 
 const POWER = 2.9;
 /** The shape of a crown seen from above: half its width along the row and across, its height, its cusps and its grooves. */
@@ -83,7 +83,9 @@ export function netOf(t: Crown = FIRST, side = NET): { x: Float32Array; z: Float
   return net;
 }
 
-export type Work = 'fill' | 'seal';
+/** what is done to the tooth: a filling and a sealed groove here, a deep cavity in deep.ts and a crown in stump.ts */
+export type Work = 'fill' | 'seal' | 'deep' | 'crown';
+export type Way = 'drill' | 'gel' | 'rinse' | 'bond' | 'fill' | 'trim' | 'clean' | 'seal' | 'light' | 'open' | 'cap' | 'shape' | 'scan' | 'lute' | 'seat' | 'wipe';
 
 /** what a touch of a tool did */
 export interface Touch {
@@ -95,6 +97,8 @@ export interface Touch {
 
 export class Molar {
   readonly net = netOf();
+  /** where the points are seen: on the net, but for a tooth that is ground narrower */
+  seen: { readonly x: Float32Array; readonly z: Float32Array } = this.net;
   /** how deep the decay goes at each point, and how much has been taken away */
   readonly decay = new Float32Array(NET * NET);
   readonly dug = new Float32Array(NET * NET);
@@ -111,7 +115,7 @@ export class Molar {
   readonly seal = new Float32Array(NET * NET);
   readonly mark = new Float32Array(NET * NET);
   /** the points where each step has to be done */
-  private readonly zone = new Uint8Array(NET * NET);
+  protected readonly zone = new Uint8Array(NET * NET);
   /** how far the lamp has hardened the bond, the soft layer or the sealant, 0 to 1 */
   cured = 0;
   /** layers of filling that are hard already, and how many it takes */
@@ -121,8 +125,8 @@ export class Molar {
   /** the middle of the decay */
   readonly at = { x: 0, z: 0, r: 0.5, deep: 0.5 };
   spots: { x: number; z: number; left: number }[] = [];
-  private total = 0;
-  private readonly r: () => number;
+  protected total = 0;
+  protected readonly r: () => number;
 
   constructor(readonly work: Work, seed: number) {
     const r = (this.r = rng(seed));
@@ -144,7 +148,7 @@ export class Molar {
         this.dug[i] = Math.min(this.decay[i], 0.17 * Math.exp(-((far / 0.34) ** 2)));
         this.total += this.decay[i];
       }
-    } else {
+    } else if (work === 'seal') {
       for (let i = 0; i < x.length; i++) {
         const g = toGroove(x[i], z[i]);
         if (rho[i] > 0.8) continue;
@@ -159,8 +163,13 @@ export class Molar {
     return this.net.y[i] - this.dug[i] + this.hard[i] + this.soft[i] + this.high[i] + 0.05 * this.gel[i] + 0.055 * this.seal[i];
   }
 
+  /** Colours of a tooth's own that lie under any filling: `mix` puts them on. Returns by how much it is rougher there. */
+  under(_i: number, _mix: (to: readonly number[], k: number) => void): number {
+    return 0;
+  }
+
   /** the points within `reach` of (x, z), with 1 in the middle and 0 at the edge */
-  private each(x: number, z: number, reach: number, fn: (i: number, k: number) => void): void {
+  protected each(x: number, z: number, reach: number, fn: (i: number, k: number) => void): void {
     const { x: px, z: pz } = this.net;
     const r2 = reach * reach;
     for (let i = 0; i < px.length; i++) {
@@ -168,7 +177,7 @@ export class Molar {
       if (d2 < r2) fn(i, 1 - d2 / r2);
     }
   }
-  private share(of: Float32Array, enough = 0.5): number {
+  protected share(of: Float32Array, enough = 0.5): number {
     let [n, all] = [0, 0];
     for (let i = 0; i < this.zone.length; i++) if (this.zone[i]) {
       all++;
@@ -257,7 +266,7 @@ export class Molar {
     return this.share(this.bond);
   }
 
-  private lay(of: Float32Array, x: number, z: number, reach: number, much: number): number {
+  protected lay(of: Float32Array, x: number, z: number, reach: number, much: number): number {
     let did = 0;
     this.each(x, z, reach, (i, k) => {
       // beside the place it runs out thin, and it does not run down the side of the tooth
@@ -271,7 +280,7 @@ export class Molar {
   }
 
   /** how deep the cavity still is over the hard filling */
-  private room(i: number): number {
+  protected room(i: number): number {
     return this.dug[i] - this.hard[i];
   }
   /** layers it takes from here on */
@@ -295,14 +304,14 @@ export class Molar {
     return { did };
   }
   /** height of the top of the first layer: one layer over the lowest place */
-  private level(): number {
+  protected level(): number {
     let low = Infinity;
     for (let i = 0; i < this.dug.length; i++) if (this.zone[i] && this.dug[i] > 0.01) low = Math.min(low, this.net.y[i] - this.dug[i]);
     return low + LAYER;
   }
   /** How thick this layer has to be at a point. The first one lies level, and also covers the walls where more than one
       layer is missing; the second one fills what is left. So no layer is ever thicker than LAYER. */
-  private want(i: number, level: number): number {
+  protected want(i: number, level: number): number {
     const room = this.room(i);
     return this.layers ? room : clamp(Math.max(level - (this.net.y[i] - room), room - LAYER), 0, Math.min(room, LAYER));
   }
@@ -351,7 +360,7 @@ export class Molar {
     return 'layer';
   }
   /** The finished filling stands a little proud in two or three places. */
-  private raise(): void {
+  protected raise(): void {
     const n = 2 + Math.floor(this.r() * 2);
     const turn = this.r() * 6.28;
     for (let k = 0; k < n; k++) {
@@ -431,21 +440,26 @@ export class Molar {
   }
 
   /** a point that still needs this step, the nearest to (x, z): for the button */
-  next(step: 'drill' | 'gel' | 'rinse' | 'bond' | 'fill' | 'trim' | 'clean' | 'seal' | 'light', x: number, z: number): [number, number] | null {
+  next(step: Way, x: number, z: number): [number, number] | null {
     if (step === 'light') return this.work === 'fill' ? [this.at.x, this.at.z] : [0, 0];
     const level = step === 'fill' ? this.level() : 0;
-    const open = (i: number): boolean => {
-      switch (step) {
-        case 'drill': return this.decay[i] - this.dug[i] > 0.02;
-        case 'gel': return !!this.zone[i] && this.gel[i] < 0.5;
-        case 'rinse': return this.gel[i] > 0.05;
-        case 'bond': return !!this.zone[i] && this.bond[i] < 0.5;
-        case 'fill': return !!this.zone[i] && this.soft[i] < 0.8 * this.want(i, level) - 0.004;
-        case 'trim': return this.high[i] > 0.006;
-        case 'clean': return !!this.zone[i] && this.dirt[i] >= 0.12;
-        case 'seal': return !!this.zone[i] && this.seal[i] < 0.5;
-      }
-    };
+    return this.nearest(x, z, (i) => this.needs(i, step, level));
+  }
+  /** does point i still need this step? */
+  protected needs(i: number, step: Way, level: number): boolean {
+    switch (step) {
+      case 'drill': return this.decay[i] - this.dug[i] > 0.02;
+      case 'gel': return !!this.zone[i] && this.gel[i] < 0.5;
+      case 'rinse': return this.gel[i] > 0.05;
+      case 'bond': return !!this.zone[i] && this.bond[i] < 0.5;
+      case 'fill': return !!this.zone[i] && this.soft[i] < 0.8 * this.want(i, level) - 0.004;
+      case 'trim': return this.high[i] > 0.006;
+      case 'clean': return !!this.zone[i] && this.dirt[i] >= 0.12;
+      case 'seal': return !!this.zone[i] && this.seal[i] < 0.5;
+      default: return false;
+    }
+  }
+  protected nearest(x: number, z: number, open: (i: number) => boolean): [number, number] | null {
     let [best, far]: [number, number] = [-1, Infinity];
     for (let i = 0; i < this.zone.length; i++) {
       const d = Math.hypot(this.net.x[i] - x, this.net.z[i] - z);

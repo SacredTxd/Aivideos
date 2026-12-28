@@ -4,8 +4,10 @@
 import * as THREE from 'three';
 import { limb, Mesher, type P3 } from '../mesher';
 import type { Look } from './look';
+import { crownShell } from './molar';
+import { TINTS } from './stump';
 
-export type ToolId = 'numb' | 'suction' | 'scaler' | 'polisher' | 'drill' | 'gel' | 'spray' | 'bond' | 'filling' | 'light' | 'paper' | 'trim' | 'sealant';
+export type ToolId = 'numb' | 'suction' | 'scaler' | 'polisher' | 'drill' | 'gel' | 'spray' | 'bond' | 'filling' | 'light' | 'paper' | 'trim' | 'sealant' | 'bur' | 'cap' | 'cement' | 'shade1' | 'shade2' | 'shade3' | 'scanner' | 'lute' | 'crown';
 
 const STEEL = 0xd5dade;
 const WHITE = 0xf3f5f4;
@@ -23,6 +25,8 @@ class Kit {
   readonly steel = new Mesher();
   readonly plastic = new Mesher();
   readonly clear = new Mesher();
+  /** a piece with the look of a tooth, and which of the three colours it has */
+  enamel: { geometry: THREE.BufferGeometry; tint: number } | null = null;
   rod(knots: Knot[], colour: number, metal = false, along = 24, round = 14): this {
     (metal ? this.steel : this.plastic).add(limb(knots, along, round), colour);
     return this;
@@ -59,7 +63,57 @@ function angled(k: Kit, from: number): Kit {
   return k;
 }
 
+/** a sample of a tooth's colour on its steel tab */
+function sample(tint: number): Kit {
+  const k = new Kit();
+  const g = new THREE.SphereGeometry(0.3, 26, 18).scale(1, 1.45, 0.5).translate(0, 0.46, 0);
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+  const c = new THREE.Color(0xe9dfc8);
+  const at = g.attributes.color;
+  for (let i = 0; i < at.count; i++) at.setXYZ(i, c.r, c.g, c.b);
+  k.enamel = { geometry: g, tint };
+  k.rod([[0, 0.84, 0, 0.09], [0.1, 1.05, 0, 0.08], [0.5, 1.35, 0, 0.09], [1.7, 1.75, 0, 0.13], [2.2, 1.86, 0, 0.13]], STEEL, true, 18, 12);
+  return k;
+}
+
 const MAKE: Record<Exclude<ToolId, 'suction' | 'paper'>, () => Kit> = {
+  shade1: () => sample(0),
+  shade2: () => sample(1),
+  shade3: () => sample(2),
+  bur: () => {
+    const k = new Kit();
+    // a round bur on a long neck: it turns slowly and is good for soft decay
+    k.part(new THREE.SphereGeometry(0.105, 18, 12).translate(0, 0.1, 0), 0xaeb6bd, true);
+    k.rod([[0, 0.19, 0, 0.036], [0, 0.72, 0, 0.036]], STEEL, true, 1, 10);
+    k.rod([[0, 0.44, 0, 0.056], [0, 0.48, 0, 0.056]], 0x2f7fd8, false, 1, 12);
+    return angled(k, 0.68);
+  },
+  cap: () => syringe(new Kit(), 0xdfe4e6, 0x6a54b8),
+  lute: () => syringe(new Kit(), 0xf0dfa6, 0x1d8f97),
+  cement: () => {
+    const k = new Kit();
+    // a broad plugger with a lump of white cement
+    k.part(turned([[0.001, 0.03], [0.14, 0.04], [0.16, 0.09], [0.13, 0.16], [0.045, 0.24], [0.001, 0.24]], 18), STEEL, true);
+    k.part(new THREE.SphereGeometry(0.15, 16, 10).scale(1.15, 0.6, 1).translate(0, 0.03, 0), 0xf7f4ea);
+    k.rod([[0, 0.2, 0, 0.045], [0.12, 0.6, 0, 0.05], [0.6, 1.0, 0, 0.06], [1.5, 1.28, 0, 0.1]], STEEL, true, 26, 14);
+    return k.rod([[1.45, 1.25, 0, 0.13], [1.9, 1.36, 0, 0.18], [8.5, 2.6, 0, 0.18]], 0x6a54b8, false, 10, 18);
+  },
+  scanner: () => {
+    const k = new Kit();
+    // the wand: a flat head with a window that looks down, and a thick white handle
+    k.rod([[-0.12, 0.62, 0, 0.2], [0.5, 0.72, 0, 0.21], [1.5, 1.0, 0, 0.24]], WHITE, false, 10, 22);
+    k.rod([[1.45, 0.98, 0, 0.27], [2.4, 1.24, 0, 0.4], [8.5, 2.6, 0, 0.42]], WHITE, false, 10, 24);
+    k.rod([[2.3, 1.22, 0, 0.415], [2.44, 1.25, 0, 0.415]], 0x37b6e6, false, 1, 24);
+    k.part(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 24).translate(0.02, 0.42, 0), 0x9fe4ff);
+    return k;
+  },
+  crown: () => {
+    const k = new Kit();
+    // the new crown on a stick that lets go of it
+    k.enamel = { geometry: crownShell(), tint: 0 };
+    k.part(new THREE.CylinderGeometry(0.1, 0.22, 0.2, 18).translate(0, 1.0, 0), 0x2fa866);
+    return k.rod([[0, 1.05, 0, 0.07], [0.1, 1.5, 0, 0.07], [0.9, 2.1, 0, 0.09], [3.4, 2.9, 0, 0.12], [8, 4.2, 0, 0.12]], 0x2fa866, false, 26, 12);
+  },
   scaler: () => {
     const k = new Kit();
     // a hooked tip, as thin as a pencil lead at its end
@@ -131,12 +185,22 @@ const MAKE: Record<Exclude<ToolId, 'suction' | 'paper'>, () => Kit> = {
 
 export class Tool {
   readonly object = new THREE.Group();
+  /** of a sample and of the new crown: enamel in its colour */
+  readonly enamel: THREE.MeshStandardMaterial | null = null;
   constructor(readonly id: ToolId, kit: Kit, look: Look) {
     this.object.name = `dental-tool-${id}`;
     for (const [m, material] of [[kit.steel, look.steel], [kit.plastic, look.plastic]] as const) if (m.vertices) this.object.add(m.build(`dental-tool-${id}-part`, material));
+    if (kit.enamel) {
+      this.enamel = look.tooth.clone();
+      this.enamel.color.setRGB(...TINTS[kit.enamel.tint]);
+      const mesh = new THREE.Mesh(kit.enamel.geometry, this.enamel);
+      mesh.name = `dental-tool-${id}-enamel`;
+      this.object.add(mesh);
+    }
     this.object.visible = false;
   }
   dispose(): void {
+    this.enamel?.dispose();
     this.object.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
   }
 }

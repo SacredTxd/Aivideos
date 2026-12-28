@@ -101,7 +101,7 @@ export const GUT_POST = { id: 'digestive-defender', x: east(-3.15), z: north(42.
 
 /**
  * The dental clinic, between the mouth and the right hand: a tiled floor with the dentist's chair in the middle, a
- * stand for each of the four jobs, and the challenge post of the clinic hours. `CLINIC_STAND` is where the student
+ * stand for each of the six jobs, and the challenge post of the clinic hours. `CLINIC_STAND` is where the student
  * stands while the close-up is on.
  */
 export const CLINIC = { b0: -9.75, b1: -5.05, v0: 44.1, v1: 48.45, top: 0.05 } as const;
@@ -112,11 +112,14 @@ export const CLINIC_STAND = at(-6.35, 46.2, -2.33, CLINIC.top);
 export const CLINIC_POST = { id: 'dental-clinic', x: east(-9.15), z: north(43.6), yaw: 0.1 } as const;
 export const DENTIST = { id: 'body-dentist', name: 'Dr Amira', role: 'Dentist', x: east(-7.25), y: CLINIC.top, z: north(47.92), yaw: 0 } as const;
 /** the stands, each with the job that it opens; they face the chair and a little the plaza */
+export const CLINIC_ROWS: readonly number[] = [44.65, 46.2, 47.75];
 export const CLINIC_JOBS = [
-  { job: 'check', ...at(-9.3, 47.5, 1.0, CLINIC.top) },
-  { job: 'scale', ...at(-9.3, 45.6, 1.0, CLINIC.top) },
-  { job: 'fill', ...at(-5.5, 47.5, -1.0, CLINIC.top) },
-  { job: 'seal', ...at(-5.5, 45.6, -1.0, CLINIC.top) },
+  { job: 'check', ...at(-9.3, CLINIC_ROWS[2], 1.0, CLINIC.top) },
+  { job: 'scale', ...at(-9.3, CLINIC_ROWS[1], 1.0, CLINIC.top) },
+  { job: 'deep', ...at(-9.3, CLINIC_ROWS[0], 1.0, CLINIC.top) },
+  { job: 'fill', ...at(-5.5, CLINIC_ROWS[2], -1.0, CLINIC.top) },
+  { job: 'seal', ...at(-5.5, CLINIC_ROWS[1], -1.0, CLINIC.top) },
+  { job: 'crown', ...at(-5.5, CLINIC_ROWS[0], -1.0, CLINIC.top) },
 ] as const;
 
 /** The hall's character, on the plaza at the corner of the mouth. */

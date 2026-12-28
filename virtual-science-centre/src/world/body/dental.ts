@@ -1,4 +1,4 @@
-// The dental clinic at its place beside the mouth: the corner with the chair and the four stands (dental/corner.ts),
+// The dental clinic at its place beside the mouth: the corner with the chair and the six stands (dental/corner.ts),
 // and the way into the close-up picture of a patient's teeth (dental/closeup.ts). The close-up is built when the
 // student opens the clinic, lies far under the ground, and is thrown away at the end. While it is on, nothing else of
 // the museum is drawn. The mini-game (src/minigames/games/dental-clinic.ts) drives it; this file only knows how to.

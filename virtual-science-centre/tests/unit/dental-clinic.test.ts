@@ -5,9 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { rng } from '../../src/core/math';
 import { badges, characters, minigames, quests, visits } from '../../src/game/halls/body';
 import { asked, Day, Desk, FILM, FILM_TEETH, filmOf, FILMS, HOURS, MOST, places, POINTS, readFilm, Work } from '../../src/minigames/games/dental-clinic.model';
-import { FOUND, HAND, JOB_IDS, JOBS, MUMBLES, ON_FILM, PATIENTS, QUESTIONS, SLIPS, STEP_NAMES, TRAY_NAMES, WORDS, wrongTool, type JobId, type StepId, type TrayId } from '../../src/minigames/games/dental-clinic.text';
+import { CAP, CUT, FOUND, HAND, JOB_IDS, JOBS, KEPT, MUMBLES, ON_FILM, PATIENTS, QUESTIONS, SHADES, SLIPS, STEP_NAMES, TRAY_NAMES, WORDS, wrongTool, type JobId, type StepId, type TrayId } from '../../src/minigames/games/dental-clinic.text';
 import { crustOf, depth, edgeOf, gumLine, JOB, pieces, REACH, TEETH } from '../../src/world/body/dental/arch';
-import { ENAMEL, LAYER, Molar, SIZE } from '../../src/world/body/dental/cavity';
+import { ENAMEL, LAYER, Molar, SIZE, type Way } from '../../src/world/body/dental/cavity';
+import { DeepMolar, FAST, FIRM, OVER_PULP, SLOW, THIN } from '../../src/world/body/dental/deep';
+import { CrownMolar, SHOULDER, SIDE, TINTS, TOP, WEAK } from '../../src/world/body/dental/stump';
 import { DONE, FrontTeeth } from '../../src/world/body/dental/front';
 import type { Look } from '../../src/world/body/dental/look';
 import { CLINIC, CLINIC_CHAIR, CLINIC_JOBS, CLINIC_POST, CLINIC_STAND, DENTIST, GUT_CAR, NURSE } from '../../src/world/body/layout';
@@ -29,7 +31,6 @@ function until(done: () => boolean, work: () => void): number {
   }
   return n * DT;
 }
-type Way = Parameters<Molar['next']>[0];
 function go(m: Molar, step: Way, done: () => boolean, use: (x: number, z: number) => void): number {
   let [x, z] = [0, 0];
   return until(done, () => {
@@ -90,6 +91,35 @@ function sealNow(seed: number): Done {
   s += go(m, 'seal', () => m.sealed >= 0.94, (x, z) => m.flow(x, z, DT));
   s += lamp(m);
   expect(m.finishCuring()).toBe('seal');
+  return { m, seconds: s, layers: [] };
+}
+const deepIt = (seed: number): Done => once(`deep ${seed}`, () => deepNow(seed));
+const crownIt = (seed: number): Done => once(`crown ${seed}`, () => crownNow(seed));
+function deepNow(seed: number): Done {
+  const m = new DeepMolar(seed);
+  let s = 1.7 + 1.2;
+  s += go(m, 'open', () => m.opened >= 0.97, (x, z) => m.open(x, z, DT));
+  m.finishOpening();
+  s += go(m, 'drill', () => m.drilled >= 0.985, (x, z) => m.dig(x, z, DT));
+  m.finishDrilling();
+  s += go(m, 'fill', () => m.filled >= 0.94, (x, z) => m.fill(x, z, DT));
+  m.harden();
+  m.bite();
+  s += go(m, 'trim', () => m.trimmed >= 0.999, (x, z) => m.trim(x, z, DT));
+  return { m, seconds: s, layers: [] };
+}
+function crownNow(seed: number): Done {
+  const m = new CrownMolar(seed);
+  let s = 1.7 + 1.2;
+  s += go(m, 'shape', () => m.shaped >= 0.97, (x, z) => m.grind(x, z, DT));
+  m.finishShaping();
+  s += go(m, 'scan', () => m.scanned >= 0.97, (x, z) => m.sweep(x, z, DT));
+  s += go(m, 'lute', () => m.spreaded >= 0.96, (x, z) => m.spread(x, z, DT));
+  s += go(m, 'seat', () => m.seated >= 0.9999, (x, z) => m.press(x, z, DT));
+  m.finishSeating();
+  s += go(m, 'wipe', () => m.wiped >= 0.999, (x, z) => m.flick(x, z, DT));
+  m.bite();
+  s += go(m, 'trim', () => m.trimmed >= 0.999, (x, z) => m.trim(x, z, DT));
   return { m, seconds: s, layers: [] };
 }
 let front: FrontTeeth | null = null;
@@ -209,6 +239,156 @@ describe('the back tooth', () => {
   });
 });
 
+describe('the deep cavity', () => {
+  it('goes down through enamel and dentine, and ends 1.3 mm above the pulp', () => {
+    expect(OVER_PULP * MM).toBeCloseTo(1.3, 5);
+    expect(THIN * MM).toBeCloseTo(0.5, 5);
+    for (const seed of SEEDS) {
+      const m = new DeepMolar(seed);
+      const deep = Math.max(...m.decay);
+      expect(deep * MM).toBeGreaterThan(3.4);
+      expect(deep * MM).toBeLessThan(4.2);
+      let thin = Infinity;
+      for (let i = 0; i < m.decay.length; i++) if (m.roof[i] > -9) thin = Math.min(thin, m.net.y[i] - m.decay[i] - m.roof[i]);
+      expect(thin, `seed ${seed}`).toBeGreaterThanOrEqual(OVER_PULP - 1e-5);
+      expect(thin, `seed ${seed}`).toBeLessThan(OVER_PULP + 0.02);
+      // the roof of the pulp lies about 5 mm under the biting surface, near the height of the gum
+      expect(Math.abs(Math.max(...m.roof))).toBeLessThan(0.3);
+      expect((deep + OVER_PULP) * MM).toBeGreaterThan(4.6);
+      expect((deep + OVER_PULP) * MM).toBeLessThan(5.6);
+    }
+  });
+  it('can be cleaned with the pulp closed, by somebody who lifts the bur where nothing soft is left', () => {
+    for (const seed of SEEDS) {
+      const m = deepIt(seed).m as DeepMolar;
+      expect(m.hole, `seed ${seed}`).toBeNull();
+      expect(m.left, `seed ${seed}`).toBeGreaterThan(THIN);
+      let worst = 0;
+      for (let i = 0; i < m.dug.length; i++) worst = Math.max(worst, Math.abs(m.net.y[i] - m.height(i)));
+      expect(worst * MM, 'level with the old surface').toBeLessThan(0.1);
+    }
+  }, 60_000);
+  it('cannot be opened to the pulp with the fast drill, whose bur is 3 mm long', () => {
+    expect(FAST * MM).toBeCloseTo(3, 5);
+    const m = new DeepMolar(4);
+    for (let n = 0; n < 20 / DT; n++) m.open(m.at.x, m.at.z, DT);
+    expect(m.hole).toBeNull();
+    expect(Math.max(...m.dug)).toBeLessThanOrEqual(FAST + 1e-6);
+    expect(Math.min(...Array.from(m.dug, (d, i) => m.net.y[i] - d - m.roof[i]))).toBeGreaterThan(THIN);
+  });
+  it('is drilled through to the pulp by a slow bur that stays where it is, and there is time to stop', () => {
+    for (const seed of SEEDS) {
+      const m = new DeepMolar(seed);
+      while (m.opened < 0.97) m.open(...(m.next('open', m.at.x, m.at.z) ?? [0, 0]), DT);
+      m.finishOpening();
+      let [clean, thin, open] = [0, 0, 0];
+      for (let n = 1; !m.hole && n < 20 / DT; n++) {
+        m.dig(m.at.x, m.at.z, DT);
+        if (!clean && !m.softAt(m.at.x, m.at.z)) clean = n * DT;
+        if (!thin && m.left < THIN) thin = n * DT;
+        open = n * DT;
+      }
+      expect(m.hole, `seed ${seed}`).not.toBeNull();
+      expect(open - clean, `seed ${seed}: from clean to open`).toBeGreaterThan(0.8);
+      expect(open - thin, `seed ${seed}: from the warning to open`).toBeGreaterThan(0.4);
+      // it is covered, and then the tooth can still be filled
+      m.finishDrilling();
+      go(m, 'cap', () => m.covered >= 0.95, (x, z) => m.cap(x, z, DT));
+      go(m, 'fill', () => m.filled >= 0.94, (x, z) => m.fill(x, z, DT));
+    }
+    // the order in which things give way
+    expect(SLOW.soft).toBeGreaterThan(SLOW.firm);
+    expect(SLOW.firm).toBeGreaterThan(SLOW.dentine);
+    expect(SLOW.dentine).toBeGreaterThan(SLOW.enamel);
+    expect(FIRM).toBeLessThan(OVER_PULP);
+  }, 60_000);
+  it('puts the covering of the pulp on the list only when it was opened, and takes points off', () => {
+    const w = new Work('deep', 1, rng(1));
+    const steps = w.steps.map((s) => s.id);
+    expect(steps).toEqual(['numb', 'suction', 'open', 'dig', 'pack', 'bite', 'trim']);
+    for (let i = 0; i < 3; i++) w.next();
+    expect(w.step.id).toBe('dig');
+    w.opened();
+    w.next();
+    expect(w.step).toBe(CAP);
+    expect(JOBS.deep.tray).toContain(CAP.tool);
+    expect(w.points).toBe(JOBS.deep.points - POINTS.pulp);
+    expect(w.steps).toHaveLength(8);
+    // the next patient has the usual list again
+    expect(new Work('deep', 1, rng(1)).steps.map((s) => s.id)).toEqual(steps);
+  });
+  it('shows a cut through the tooth that fits the tooth', () => {
+    const m = new DeepMolar(8);
+    const c = m.cut(m.at.x, m.at.z);
+    for (let i = 1; i < c.x.length; i++) expect(c.x[i]).toBeGreaterThan(c.x[i - 1]);
+    for (let i = 0; i < c.x.length; i++) {
+      expect(c.top[i]).toBeGreaterThanOrEqual(c.now[i]);
+      expect(c.soft[i]).toBeGreaterThanOrEqual(c.firm[i]);
+      if (c.pulp[i] > -9) expect(c.firm[i]).toBeGreaterThan(c.pulp[i]);
+    }
+    expect(Math.max(...c.pulp)).toBeGreaterThan(-0.3);
+  });
+});
+
+describe('the crown', () => {
+  it('takes 1.5 mm off the top and 1 mm off the sides, and leaves a step above the gum', () => {
+    expect(TOP * MM).toBeCloseTo(1.5, 5);
+    expect(SIDE * MM).toBeCloseTo(1, 5);
+    expect(JOBS.crown.steps.find((s) => s.id === 'shape')!.why).toContain('1.5 mm is gone from the top, and 1 mm from the sides');
+    const m = new CrownMolar(2);
+    m.finishShaping();
+    const wide = Math.max(...m.seen.x) - Math.min(...m.seen.x);
+    expect((SIZE.a * 2 - wide) * MM).toBeCloseTo(2, 1);
+    for (let i = 0; i < m.off.length; i += 97) expect(m.height(i)).toBeCloseTo(m.net.y[i] - TOP, 5);
+    // (the gum beside a tooth is 0.14 high)
+    expect(SHOULDER).toBeGreaterThan(0.14);
+    expect(SHOULDER).toBeLessThan(Math.min(...Array.from(m.off, (_, i) => m.height(i))));
+  });
+  it('can be made without weakening the stump, and gives the tooth its old shape back', () => {
+    for (const seed of SEEDS) {
+      const m = crownIt(seed).m as CrownMolar;
+      expect(m.weak, `seed ${seed}`).toBe(false);
+      expect(m.crowned).toBe(true);
+      let worst = 0;
+      for (let i = 0; i < m.off.length; i++) worst = Math.max(worst, Math.abs(m.net.y[i] - m.height(i)));
+      expect(worst * MM).toBeLessThan(0.1);
+      expect(m.beads).toHaveLength(10);
+      expect(m.beads.every((b) => b.left === 0)).toBe(true);
+    }
+  }, 60_000);
+  it('warns of a drill that goes on where enough is gone, and counts a stump that was ground too thin', () => {
+    const m = new CrownMolar(5);
+    let warned = 0;
+    for (let n = 0; n < 3 / DT; n++) if (m.grind(0.3, 0.2, DT).harm) warned++;
+    expect(warned).toBeGreaterThan(10);
+    m.finishShaping();
+    expect(m.weak, 'one place alone').toBe(false);
+    const all = new CrownMolar(5);
+    for (let n = 0; n < 6 / DT; n++) for (const [x, z] of [[0, 0], [0.5, 0.3], [-0.5, 0.3], [0.5, -0.4], [-0.5, -0.4]]) all.grind(x, z, DT);
+    all.finishShaping();
+    expect(all.weak).toBe(true);
+    expect(WEAK.deep).toBeGreaterThan(1);
+  });
+  it('is pressed on from above, and nowhere else', () => {
+    const m = new CrownMolar(1);
+    expect(m.press(1.1, 0.4, 1).did).toBe(0);
+    expect(m.press(0.1, 0.1, 0.5).did).toBeGreaterThan(0);
+  });
+  it('has the colour of the patient’s own teeth, and every sample may be held against them', () => {
+    const seen = new Set(Array.from({ length: 40 }, (_, i) => new CrownMolar(i * 7919).shade));
+    expect(seen.size).toBe(3);
+    expect(TINTS).toHaveLength(SHADES.length);
+    // from pale to dark, far enough apart to be told from each other
+    for (let i = 1; i < 3; i++) expect(TINTS[i - 1][2] - TINTS[i][2]).toBeGreaterThan(0.2);
+    const w = new Work('crown', 1, rng(3));
+    w.colour(2);
+    expect(w.step.tool).toBe('shade3');
+    for (const s of SHADES) expect(w.try(s)).toBeNull();
+    expect(w.try('drill')).toContain('Choose the colour first');
+    expect(new Work('crown', 1, rng(3)).step.tool).toBe('shade1');
+  });
+});
+
 describe('the X-ray pictures', () => {
   const inside = (x: number, y: number): boolean => Math.abs(x) < 1 && Math.abs(y) < FILM.high;
   it('have one metal filling, the pulp of every tooth, and decay in enamel unless they are clear', () => {
@@ -255,7 +435,13 @@ describe('the jobs', () => {
     for (const id of JOB_IDS) {
       const { steps, tray } = JOBS[id];
       expect(new Set(tray).size).toBe(tray.length);
-      expect([...new Set(steps.map((s) => s.tool))].sort(), id).toEqual([...tray].sort());
+      // three samples for one step, and the cement for a pulp that need not be opened
+      const used = new Set<TrayId>(steps.map((s) => s.tool));
+      if (id === 'crown') for (const s of SHADES) used.add(s);
+      if (id === 'deep') used.add(CAP.tool);
+      expect([...used].sort(), id).toEqual([...tray].sort());
+      // a key for each button that is there at the same time
+      expect(tray.filter((t) => !(SHADES as readonly TrayId[]).includes(t)).length).toBeLessThanOrEqual(10);
       for (const s of steps) {
         expect(STEP_NAMES[s.id]).toBeTruthy();
         expect(TRAY_NAMES[s.tool]).toBeTruthy();
@@ -265,8 +451,8 @@ describe('the jobs', () => {
     }
   });
   it('do not name the tool where the student has to choose it', () => {
-    const word: Partial<Record<TrayId, RegExp>> = { scaler: /scaler/i, polisher: /polish/i, drill: /drill(?!ing)/i, gel: /\bgel\b/i, spray: /spray/i, bond: /\bbond\b/i, light: /light/i, paper: /paper/i, trim: /\bbur\b/i, suction: /suction/i, numb: /syringe|injection/i };
-    for (const id of ['scale', 'fill', 'seal'] as const) for (const s of JOBS[id].steps) {
+    const word: Partial<Record<TrayId, RegExp>> = { scaler: /scaler/i, polisher: /polish/i, drill: /drill(?!ing)/i, gel: /\bgel\b/i, spray: /spray/i, bond: /\bbond\b/i, light: /light/i, paper: /paper/i, trim: /\bbur\b/i, suction: /suction/i, numb: /syringe|injection/i, bur: /\bbur\b/i, cement: /cement/i, cap: /cement/i, scanner: /scan/i, lute: /cement/i };
+    for (const id of ['scale', 'fill', 'seal', 'deep', 'crown'] as const) for (const s of JOBS[id].steps) {
       // to harden the bond, its name has to be said
       if (word[s.tool]) expect(s.aim, `${id}: ${s.id}`).not.toMatch(word[s.tool]!);
     }
@@ -277,6 +463,8 @@ describe('the jobs', () => {
     expect(order('fill')).toEqual(['numb', 'suction', 'drill', 'gel', 'rinse', 'bond', 'setbond', 'fill1', 'set1', 'fill2', 'set2', 'bite', 'trim']);
     expect(order('seal')).toEqual(['suction', 'clean', 'gel', 'rinse', 'seal', 'setseal']);
     expect(order('check')).toEqual(['shoot', 'read']);
+    expect(order('deep')).toEqual(['numb', 'suction', 'open', 'dig', 'pack', 'bite', 'trim']);
+    expect(order('crown')).toEqual(['shade', 'numb', 'suction', 'shape', 'scan', 'lute', 'seat', 'wipe', 'bite', 'trim']);
   });
   it('take points off for a wrong tool and a slip, but never all of them', () => {
     const w = new Work('fill', 1, rng(1));
@@ -291,6 +479,7 @@ describe('the jobs', () => {
     const rules = RULE.rules.join(' ');
     expect(rules).toContain(`A wrong tool costs ${POINTS.tool}, a slip ${POINTS.slip}, and an X-ray picture read wrongly ${POINTS.read}. The question after each job is worth ${POINTS.answer}.`);
     expect(rules).toContain(`Going on costs ${POINTS.hand}.`);
+    expect(rules).toContain(`Drill too deep, and you open the pulp: that costs ${POINTS.pulp}. A stump that is ground too thin costs ${POINTS.weak}.`);
   });
   it('are done step by step', () => {
     const w = new Work('check', FILMS.clinic, rng(1));
@@ -311,12 +500,12 @@ describe('the jobs', () => {
 });
 
 describe('the patients and the questions', () => {
-  it('begin with tartar, bring one of each job in every four, and nobody twice before all have been', () => {
+  it('begin with tartar, bring one of each job in every six, and nobody twice before all have been', () => {
     for (const seed of SEEDS) {
       const desk = new Desk(seed);
       const day = Array.from({ length: 24 }, () => desk.patient());
       expect(day[0].job).toBe('scale');
-      for (let i = 0; i < 24; i += 4) expect(new Set(day.slice(i, i + 4).map((p) => p.job)).size).toBe(4);
+      for (let i = 0; i < 24; i += 6) expect(new Set(day.slice(i, i + 6).map((p) => p.job)).size).toBe(6);
       for (const id of JOB_IDS) {
         const all = PATIENTS.filter((p) => p.job === id).length;
         const seen = day.filter((p) => p.job === id).slice(0, all).map((p) => p.name);
@@ -373,6 +562,8 @@ describe('the score', () => {
       scale: Math.min(...SEEDS.slice(0, 5).map((s) => scaleIt(s, 0.72).seconds)),
       fill: Math.min(...SEEDS.map((s) => fillIt(s).seconds)),
       seal: Math.min(...SEEDS.map((s) => sealIt(s).seconds)),
+      deep: Math.min(...SEEDS.map((s) => deepIt(s).seconds)),
+      crown: Math.min(...SEEDS.map((s) => crownIt(s).seconds)),
     };
     let best = 0;
     for (const seed of SEEDS) {
@@ -393,7 +584,7 @@ describe('the score', () => {
   }, 60_000);
   it('has medals for one careful patient of each kind, and for more', () => {
     const round = JOB_IDS.reduce((n, id) => n + JOBS[id].points, 0);
-    expect(round).toBe(400);
+    expect(round).toBe(800);
     expect(RULE.medals.bronze).toBeLessThan(round);
     expect(RULE.medals.gold).toBeLessThan(round * 2);
   });
@@ -424,14 +615,17 @@ describe('the words', () => {
     const q = quests.find((x) => x.id === 'body-open-wide')!;
     const goals = q.steps.flatMap((s) => (s.kind === 'visit' ? s.targets : []));
     expect(goals).toEqual(['dental-check', 'dental-scale', 'dental-fill', 'dental-seal', 'mini-dental-clinic']);
-    for (const g of goals) expect(visits).toContain(g);
+    const more = quests.find((x) => x.id === 'body-save-the-tooth')!.steps.flatMap((s) => (s.kind === 'visit' ? s.targets : []));
+    expect(more).toEqual(['dental-deep', 'dental-crown']);
+    for (const g of [...goals, ...more]) expect(visits).toContain(g);
     expect(badges.map((x) => x.id)).toContain(q.badge);
     expect(characters.map((c) => c.id)).toContain(q.giver);
   });
   it('are plain, British, and short enough to read while working', () => {
     const steps = JOB_IDS.flatMap((id) => [JOBS[id].line, ...JOBS[id].steps.flatMap((s) => [s.how, s.aim, s.why])]);
+    steps.push(CAP.how, CAP.aim, CAP.why);
     const wrong = JOB_IDS.flatMap((id) => JOBS[id].steps.flatMap((s) => JOBS[id].tray.map((t) => wrongTool(s, t))));
-    const all = [...steps, ...wrong, ...Object.values(SLIPS), ...Object.values(HAND), ...FOUND, ...Object.values(WORDS), ...Object.values(ON_FILM).flat(), ...MUMBLES.flat(), ...PATIENTS.map((p) => p.says), ...QUESTIONS.flatMap((q) => [q.ask, ...q.options, q.why]), ...RULE.rules];
+    const all = [...steps, ...wrong, ...Object.values(SLIPS), ...Object.values(CUT), ...Object.values(KEPT).map((x) => (typeof x === 'string' ? x : x('0.9'))), ...Object.values(HAND), ...FOUND, ...Object.values(WORDS), ...Object.values(ON_FILM).flat(), ...MUMBLES.flat(), ...PATIENTS.map((p) => p.says), ...QUESTIONS.flatMap((q) => [q.ask, ...q.options, q.why]), ...RULE.rules];
     for (const t of all) expect(t).not.toMatch(/[;—]|color\b|center\b|sulph|\banesth/);
     for (const t of [...steps, ...wrong]) expect(t.length, t).toBeLessThanOrEqual(135);
   });

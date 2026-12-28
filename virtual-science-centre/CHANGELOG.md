@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 5, more games for the dental clinic
+
+- Two more jobs, each with its stand at the front of the clinic (the stands now stand in three rows of two), and both also come up in the open clinic.
+- **Deep cavity**: the decay goes down almost to the pulp. The fast drill opens the enamel; the slow bur takes the soft decay out and goes on into healthy tooth if it is not lifted. A cut through the tooth on the patient's card shows the enamel, the decay, the pulp and the bur, with the millimetres that are left. Drill through, and the pulp bleeds: it has to be covered with calcium cement before the tooth can be filled, and that costs 40 points (`src/world/body/dental/deep.ts`, `src/minigames/games/dental-clinic.cut.ts`).
+- **Crown**: match the colour with three samples, grind the tooth until the green dye is gone and no further, scan the stump, put cement on, press the crown down, flick the extra cement off, and test the bite (`src/world/body/dental/stump.ts`).
+- The pointer is followed down into a hole, so a tool works at the bottom of a deep one too (`sink` in `molar.ts`).
+- Dr Amira has a second quest, Save the tooth, with a badge.
+
 ## After version 4
 
 - The arrow keys turn and tilt the view, as a drag with the mouse does, and W, A, S and D walk. The mouse works as before, and so do Q and R. A game that has arrow keys of its own (the balloon's burner and vent, the parachute's lines) keeps them while it is played (`Input.taken`). "Invert look" in the settings turns the up and down arrows round as well.

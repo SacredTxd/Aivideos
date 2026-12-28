@@ -5,7 +5,9 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { merge, place } from '../../../core/geo';
 import { clamp, smooth } from '../../../core/math';
 import { ENAMEL, FIRST, Molar, NET, netOf, PREMOLAR, rim, SECOND, SIZE, toGroove, type Crown, type Work } from './cavity';
+import { DeepMolar } from './deep';
 import type { Look } from './look';
+import { CrownMolar, SHOULDER, SIDE, TINTS } from './stump';
 
 const NEIGHBOURS: { t: Crown; x: number; z: number; ry: number }[] = [
   { t: PREMOLAR, x: -SIZE.a - PREMOLAR.a - 0.01, z: -0.04, ry: 0.05 },
@@ -125,7 +127,7 @@ function netNormals(x: Float32Array, y: ArrayLike<number>, z: Float32Array, side
 }
 
 /** a crown on which nothing is done */
-export function crownOf(t: Crown, side = 45): THREE.BufferGeometry {
+export function crownOf(t: Crown, side = 45, down = 12): THREE.BufferGeometry {
   const net = netOf(t, side);
   const n = side * side;
   const pos = new Float32Array(n * 3);
@@ -146,7 +148,7 @@ export function crownOf(t: Crown, side = 45): THREE.BufferGeometry {
   top.setAttribute('color', new THREE.BufferAttribute(col, 3));
   top.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   top.setIndex(netIndex(side));
-  return merge([top, sides(edge(side).map((i) => ({ x: net.x[i], y: net.y[i], z: net.z[i] })), t.a, t.b)]);
+  return merge([top, sides(edge(side).map((i) => ({ x: net.x[i], y: net.y[i], z: net.z[i] })), t.a, t.b, down)]);
 }
 
 /** the gum round the row, highest between two teeth */
@@ -162,12 +164,15 @@ function gum(): THREE.BufferGeometry {
   for (let j = 0; j <= D; j++) for (let i = 0; i <= W; i++) {
     const [x, z] = [-X + (2 * X * i) / W, -Z + (2 * Z * j) / D];
     let d = Infinity;
+    // the edge of the gum follows the tooth: a point just inside a tooth moves out to its outline
+    let [ex, ez] = [x, z];
     // how far the teeth reach across the row here: glides from one tooth to the next
     let [half, weight] = [0, 0];
     for (const o of row) {
       const [px, pz] = [x - o.x, z - o.z];
       const r = Math.hypot(px, pz);
       const far = r > 1e-6 ? r - rim(px / r, pz / r, o.t) : -1;
+      if (far < 0 && far > -0.12) [ex, ez] = [o.x + (px * (r - far)) / r, o.z + (pz * (r - far)) / r];
       d = Math.min(d, far);
       const w = Math.exp(-((x - o.x) ** 2) / 0.5) + 1e-6;
       half += o.t.b * w;
@@ -180,7 +185,7 @@ function gum(): THREE.BufferGeometry {
     let y = 0.14 + 0.13 * (1 - Math.exp(-out / 0.07)) - 0.1 * smooth(0.1, 0.5, out) + 0.34 * (1 - smooth(-0.55, 0.1, across));
     y -= 1.35 * smooth(0.15, 1.7, across) ** 1.15;
     y += 0.03 * Math.sin(x * 2.9 + 1) * smooth(0.2, 0.8, across);
-    pos.push(x, d < -0.12 ? -0.4 : y, z);
+    pos.push(ex, d <= -0.12 ? -0.4 : y, ez);
     const [f, g] = [smooth(0.02, 0.3, out), smooth(0.7, 1.7, across)];
     const c = [0, 1, 2].map((k) => (edgeC[k] + (body[k] - edgeC[k]) * f) * (1 - g) + low[k] * g);
     const shade = 1 - 0.25 * smooth(2.6, 4.6, Math.abs(x));
@@ -225,6 +230,7 @@ function colourAt(t: Molar, i: number, groove: number, c: number[]): number {
     mix(HUE.dentine, smooth(ENAMEL - 0.1, ENAMEL + 0.05, t.dug[i]) * 0.9);
     rough = 0.42;
   }
+  rough += t.under(i, mix);
   if (t.etched[i]) {
     mix(HUE.chalk, 0.4 * (1 - t.bond[i]));
     rough += 0.4 * (1 - t.bond[i]);
@@ -235,7 +241,8 @@ function colourAt(t: Molar, i: number, groove: number, c: number[]): number {
     mix(t.soft[i] > 0.004 ? HUE.paste : HUE.filling, k);
     rough += ((t.soft[i] > 0.004 ? 0.1 : 0.24) - rough) * k;
   }
-  const dark = 1 - 0.6 * smooth(0, 0.62, cavity);
+  // (a deep hole is lit better: there the student has to tell soft decay from firm tooth)
+  const dark = 1 - (t.work === 'deep' ? 0.34 : 0.6) * smooth(0, 0.62, cavity);
   if (dark < 1) for (let k = 0; k < 3; k++) c[k] *= dark;
   if (t.dirt[i]) {
     mix(HUE.dirt, 0.88 * t.dirt[i]);
@@ -266,7 +273,7 @@ export function molarModel(t: Molar): THREE.BufferGeometry {
   const c = [0, 0, 0];
   for (let k = 0; k < n; k++) {
     const i = Math.floor(k / side) * EVERY * NET + (k % side) * EVERY;
-    [px[k], py[k], pz[k]] = [t.net.x[i], t.height(i), t.net.z[i]];
+    [px[k], py[k], pz[k]] = [t.seen.x[i], t.height(i), t.seen.z[i]];
     pos.set([px[k], py[k], pz[k]], k * 3);
     colourAt(t, i, toGroove(px[k], pz[k]), c);
     col.set(c, k * 3);
@@ -284,13 +291,34 @@ export function upperRow(): { teeth: THREE.BufferGeometry; gum: THREE.BufferGeom
   return { teeth: merge(teeth).rotateX(Math.PI), gum: gum().rotateX(Math.PI) };
 }
 
+/** The new crown, open below: its edge lies at y = 0. */
+export function crownShell(side = 41, down = 12): THREE.BufferGeometry {
+  const g = crownOf(FIRST, side, down);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, Math.max(0, p.getY(i) - SHOULDER));
+  return g;
+}
+
+const BEADS = 10;
+
 export class MolarSet {
   readonly object = new THREE.Group();
   tooth: Molar;
+  /** the sides of the tooth that is worked on: they move in when it is ground down for a crown */
+  private readonly own: THREE.Mesh;
+  private readonly ownWas: Float32Array;
+  private readonly ownPaint: Float32Array;
+  private readonly rim = edge(NET);
+  private ground = false;
+  private readonly side: { on: Place['on']; tree: MeshBVH };
+  /** cement that came out round the edge of a crown */
+  private readonly beads: THREE.InstancedMesh;
   private readonly top: THREE.Mesh;
   private readonly rest: THREE.Mesh;
   private readonly gum: THREE.Mesh;
   private readonly material: THREE.MeshStandardMaterial;
+  /** the enamel of this patient's back teeth: it has their colour */
+  readonly enamel: THREE.MeshStandardMaterial;
   private readonly pos: Float32Array;
   private readonly nor: Float32Array;
   private readonly col: Float32Array;
@@ -301,6 +329,7 @@ export class MolarSet {
   private dirty = true;
 
   constructor(look: Look) {
+    this.enamel = look.tooth.clone();
     this.tooth = new Molar('fill', 1);
     const n = NET * NET;
     const { x, z, y } = this.tooth.net;
@@ -328,13 +357,26 @@ export class MolarSet {
     this.top = new THREE.Mesh(g, this.material);
     this.top.name = 'dental-molar-top';
     this.top.frustumCulled = false;
-    const round = edge(NET).map((i) => ({ x: x[i], y: y[i], z: z[i] }));
+    const round = this.rim.map((i) => ({ x: x[i], y: y[i], z: z[i] }));
     const others = NEIGHBOURS.map((o) => place(crownOf(o.t), o.x, 0, o.z, 0, o.ry, 0));
-    this.rest = new THREE.Mesh(merge([sides(round, SIZE.a, SIZE.b), ...others]), look.tooth);
+    this.own = new THREE.Mesh(sides(round, SIZE.a, SIZE.b), this.enamel);
+    this.own.name = 'dental-molar-sides';
+    this.own.frustumCulled = false;
+    this.ownWas = Float32Array.from(this.own.geometry.attributes.position.array);
+    this.ownPaint = Float32Array.from(this.own.geometry.attributes.color.array);
+    this.rest = new THREE.Mesh(merge(others), this.enamel);
     this.rest.name = 'dental-molars';
     this.gum = new THREE.Mesh(gum(), look.gum);
     this.gum.name = 'dental-molar-gum';
-    this.object.add(this.top, this.rest, this.gum);
+    const drop = new THREE.SphereGeometry(1, 12, 8);
+    drop.setAttribute('color', new THREE.BufferAttribute(new Float32Array(drop.attributes.position.count * 3).fill(1), 3));
+    this.beads = new THREE.InstancedMesh(drop, look.plastic, BEADS);
+    this.beads.name = 'dental-cement';
+    this.beads.frustumCulled = false;
+    this.beads.visible = false;
+    for (let i = 0; i < BEADS; i++) this.beads.setColorAt(i, new THREE.Color(0xf0dfa6));
+    this.made.push(drop);
+    this.object.add(this.top, this.own, this.rest, this.gum, this.beads);
     const back = new THREE.SphereGeometry(1, 36, 20);
     const pc = back.attributes.position;
     const tone = new Float32Array(pc.count * 3);
@@ -353,15 +395,29 @@ export class MolarSet {
     this.object.add(tongue);
     this.made.push(back);
     this.draw();
+    // the pointer is looked for on the tooth as it was, and then followed down into it (see pick)
+    const still = (of: THREE.BufferGeometry): MeshBVH => {
+      const c = new THREE.BufferGeometry();
+      c.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(of.attributes.position.array), 3));
+      c.setIndex(Array.from(of.index!.array));
+      this.made.push(c);
+      return new MeshBVH(c);
+    };
+    this.side = { on: 'gum', tree: still(this.own.geometry) };
     this.trees = [
-      { on: 'tooth', tree: new MeshBVH(g) },
+      { on: 'tooth', tree: still(g) },
+      this.side,
       { on: 'gum', tree: new MeshBVH(this.rest.geometry) },
       { on: 'gum', tree: new MeshBVH(this.gum.geometry) },
     ];
   }
 
   reset(work: Work, seed: number): void {
-    this.tooth = new Molar(work, seed);
+    this.tooth = work === 'deep' ? new DeepMolar(seed) : work === 'crown' ? new CrownMolar(seed) : new Molar(work, seed);
+    // a patient's teeth have one colour, and only the colour of a crown makes it matter
+    const tint = TINTS[this.tooth instanceof CrownMolar ? this.tooth.shade : 0];
+    for (const m of [this.material, this.enamel]) m.color.setRGB(...tint);
+    this.side.on = work === 'crown' ? 'tooth' : 'gum';
     this.dirty = true;
     this.draw();
   }
@@ -375,7 +431,7 @@ export class MolarSet {
     if (!this.dirty) return;
     this.dirty = false;
     const t = this.tooth;
-    const { x, z } = t.net;
+    const { x, z } = t.seen;
     const { pos, col, gloss } = this;
     const c = [0, 0, 0];
     for (let i = 0; i < x.length; i++) {
@@ -393,6 +449,48 @@ export class MolarSet {
     netNormals(x, y, z, NET, SIZE.a, SIZE.b, this.nor);
     const g = this.top.geometry;
     for (const k of ['position', 'normal', 'color', 'gloss']) g.attributes[k].needsUpdate = true;
+    this.drawSides();
+  }
+  /** The sides follow the edge of the top, down to the step on which a crown sits. */
+  private drawSides(): void {
+    const t = this.tooth instanceof CrownMolar && !this.tooth.crowned ? this.tooth : null;
+    this.beads.visible = this.tooth instanceof CrownMolar && this.tooth.beads.some((b) => b.left > 0);
+    if (this.beads.visible) {
+      const m = new THREE.Matrix4();
+      const { beads } = this.tooth as CrownMolar;
+      for (let i = 0; i < BEADS; i++) {
+        const b = beads[i];
+        const r = b && b.left > 0 ? b.r * (0.55 + 0.45 * b.left) : 0;
+        this.beads.setMatrixAt(i, b ? m.makeScale(r, r * 0.8, r).setPosition(b.x, b.y, b.z) : m.makeScale(0, 0, 0));
+      }
+      this.beads.instanceMatrix.needsUpdate = true;
+    }
+    if (!t && !this.ground) return;
+    this.ground = !!t;
+    const { position: p, color: c } = this.own.geometry.attributes;
+    const [was, paint] = [this.ownWas, this.ownPaint];
+    const n = this.rim.length;
+    for (let k = 0; k < p.count; k++) {
+      const i = this.rim[k % n];
+      const [x, y, z] = [was[k * 3], was[k * 3 + 1], was[k * 3 + 2]];
+      if (!t) {
+        p.setXYZ(k, x, y, z);
+        c.setXYZ(k, paint[k * 3], paint[k * 3 + 1], paint[k * 3 + 2]);
+        continue;
+      }
+      // the upper rings go down to the step, and the others from its outer edge on into the gum
+      const ring = Math.floor(k / n);
+      const [last, step] = [p.count / n - 1, 8];
+      const top = t.height(i);
+      const low = ring <= step ? top + (SHOULDER - top) * (ring / step) : SHOULDER + (-0.5 - SHOULDER) * ((ring - step - 1) / (last - step - 1));
+      const over = ring <= step ? 1 : 0;
+      const r = Math.hypot(x, z);
+      const f = (r - SIDE * t.off[i] * over) / r;
+      p.setXYZ(k, x * f, low, z * f);
+      // above the step the side has the colour of the edge
+      for (let q = 0; q < 3; q++) c.setComponent(k, q, paint[k * 3 + q] + (this.col[i * 3 + q] - paint[k * 3 + q]) * over);
+    }
+    p.needsUpdate = c.needsUpdate = true;
   }
   private readonly heights = new Float32Array(NET * NET);
 
@@ -403,10 +501,31 @@ export class MolarSet {
       const hit = tree.raycastFirst(ray, THREE.DoubleSide);
       if (hit && (!best || hit.distance < best.d)) best = { on, d: hit.distance, point: hit.point.clone() };
     }
-    if (best) return { on: best.on, x: best.point.x, z: best.point.z, point: best.on === 'tooth' ? this.spot(best.point.x, best.point.z) : best.point };
+    if (best?.on === 'tooth') return this.sink(best.point, ray.direction);
+    if (best) return { on: best.on, x: best.point.x, z: best.point.z, point: best.point };
     const point = new THREE.Vector3();
     ray.at(ray.direction.y < -1e-3 ? (1.2 - ray.origin.y) / ray.direction.y : 6, point);
     return { on: 'air', x: point.x, z: point.z, point };
+  }
+
+  /** From the old surface on along the ray, until it meets the surface as it is now: in a deep hole that is further on. */
+  private sink(from: THREE.Vector3, along: THREE.Vector3): Place {
+    const at = new THREE.Vector3();
+    const p = from.clone();
+    // the side of the tooth counts as its edge
+    const inside = (v: THREE.Vector3): void => {
+      const r = Math.hypot(v.x, v.z);
+      const far = r > 1e-6 ? rim(v.x / r, v.z / r) * 0.985 : 1;
+      if (r > far) v.set((v.x * far) / r, v.y, (v.z * far) / r);
+    };
+    for (let n = 0; n < 24; n++) {
+      inside(p);
+      this.spot(p.x, p.z, at);
+      const gap = p.y - at.y;
+      if (gap < 0.03 || along.y > -0.1) break;
+      p.addScaledVector(along, Math.min(0.12, gap * 0.8));
+    }
+    return { on: 'tooth', x: at.x, z: at.z, point: at };
   }
 
   /** the surface at (x, z) as it is now */
@@ -423,8 +542,11 @@ export class MolarSet {
   dispose(): void {
     this.top.geometry.dispose();
     this.rest.geometry.dispose();
+    this.own.geometry.dispose();
+    this.beads.dispose();
     this.gum.geometry.dispose();
     this.material.dispose();
+    this.enamel.dispose();
     for (const m of this.made) m.dispose();
     this.object.removeFromParent();
   }

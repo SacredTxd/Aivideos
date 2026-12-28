@@ -1,7 +1,7 @@
 // The dental clinic without its pictures: the steps of a job, the points, the clinic hours and its patients, the
 // questions, and the X-ray pictures with what there is to find on them. `seed` gives the same clinic again.
 import { rng } from '../../core/math';
-import { JOBS, PATIENTS, QUESTIONS, wrongTool, type Job, type JobId, type Patient, type Question, type Step, type TrayId } from './dental-clinic.text';
+import { CAP, JOB_IDS, JOBS, PATIENTS, QUESTIONS, SHADES, wrongTool, type Job, type JobId, type Patient, type Question, type Step, type TrayId } from './dental-clinic.text';
 
 /** seconds that the clinic is open. The clock stands still while a question is on the screen */
 export const HOURS = 300;
@@ -13,6 +13,9 @@ export const POINTS = {
   slip: 3,
   hand: 5,
   read: 10,
+  /** a drill that went through to the pulp, and a stump that was ground too thin */
+  pulp: 40,
+  weak: 20,
   /** part of a job's points that is never lost once the job is done */
   least: 0.4,
 } as const;
@@ -47,8 +50,8 @@ export class Work {
 
   constructor(id: JobId, films: number, r: () => number) {
     this.job = JOBS[id];
-    this.steps = id === 'check' ? Array.from({ length: films }, () => this.job.steps).flat() : this.job.steps;
-    this.handAt = id === 'scale' || id === 'fill' ? 0.3 + 0.35 * r() : 2;
+    this.steps = id === 'check' ? Array.from({ length: films }, () => this.job.steps).flat() : [...this.job.steps];
+    this.handAt = id === 'scale' || id === 'fill' || id === 'crown' ? 0.3 + 0.35 * r() : 2;
   }
   get step(): Step {
     return this.steps[Math.min(this.at, this.steps.length - 1)];
@@ -59,6 +62,8 @@ export class Work {
   /** Null if this tool is right for the step; what is wrong with it if not. */
   try(tool: TrayId): string | null {
     if (this.done || tool === this.step.tool) return null;
+    // the samples of colour are all there to be held against the teeth
+    if (this.step.id === 'shade' && (SHADES as readonly TrayId[]).includes(tool)) return null;
     this.lost += POINTS.tool;
     this.wrong++;
     return wrongTool(this.step, tool);
@@ -69,6 +74,17 @@ export class Work {
   }
   next(): void {
     this.at++;
+  }
+  /** which sample has the colour of this patient's teeth */
+  colour(n: number): void {
+    this.steps.forEach((s, i) => {
+      if (s.id === 'shade') this.steps[i] = { ...s, tool: SHADES[n] };
+    });
+  }
+  /** The drill went through to the pulp: that costs a lot, and the opening has to be covered before anything else. */
+  opened(): void {
+    this.slip(POINTS.pulp);
+    this.steps.splice(this.at + 1, 0, CAP);
   }
   get points(): number {
     return Math.max(Math.round(this.job.points * POINTS.least), this.job.points - this.lost);
@@ -108,8 +124,8 @@ export class Desk {
   }
   patient(job?: JobId): Patient {
     if (!job) {
-      // the day starts with tartar; then every four patients bring one of each job
-      if (!this.kinds.length) this.kinds = this.waiting.size ? shuffled<JobId>(['check', 'scale', 'fill', 'seal'], this.r) : ['scale', ...shuffled<JobId>(['check', 'fill', 'seal'], this.r)];
+      // the day starts with tartar; then every six patients bring one of each job
+      if (!this.kinds.length) this.kinds = this.waiting.size ? shuffled(JOB_IDS, this.r) : ['scale', ...shuffled(JOB_IDS.filter((id) => id !== 'scale'), this.r)];
       job = this.kinds.shift()!;
     }
     let row = this.waiting.get(job);

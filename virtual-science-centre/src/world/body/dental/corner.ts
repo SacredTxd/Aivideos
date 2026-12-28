@@ -1,18 +1,20 @@
 // The dental clinic in the garden, between the mouth and the right hand: a tiled floor with a low back screen, the
-// dentist's chair with its lamp and tray, and a stand for each of the four jobs with a big model on it. The jobs
+// dentist's chair with its lamp and tray, and a stand for each of the six jobs with a big model on it. The jobs
 // themselves are done in the close-up (closeup.ts), which the mini-game opens.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place, roundedBox } from '../../../core/geo';
 import { filmOf } from '../../../minigames/games/dental-clinic.model';
 import { JOBS } from '../../../minigames/games/dental-clinic.text';
 import type { Batches } from '../../hall';
-import { CLINIC, CLINIC_CHAIR, CLINIC_JOBS, CLINIC_SCREEN, east, north } from '../layout';
+import { CLINIC, CLINIC_CHAIR, CLINIC_JOBS, CLINIC_ROWS, CLINIC_SCREEN, east, north } from '../layout';
 import { castFirst, limb, Mesher, rgb } from '../mesher';
 import { paintFace } from '../signs';
 import { Molar } from './cavity';
+import { DeepMolar } from './deep';
 import { filmTexture } from './film';
 import { frontModel } from './front';
-import { molarModel } from './molar';
+import { crownShell, molarModel } from './molar';
+import { CrownMolar, SHOULDER } from './stump';
 
 const TEAL = 0x1d8f97;
 const DEEP = 0x14595f;
@@ -68,7 +70,7 @@ export function buildFloor(out: Batches, colliders: THREE.BufferGeometry[]): voi
   const [sw, sh] = [2.9, 0.74];
   const sx = east((s.b0 + s.b1) / 2);
   out.paint.box(sw + 0.1, sh + 0.1, 0.07, sx, s.sign, sz, WHITE);
-  out.plates.add(sw, sh, [sx, s.sign, sz + 0.04], paintFace('Dental clinic', 'Practise four jobs', '#14595f'), { px: 235 });
+  out.plates.add(sw, sh, [sx, s.sign, sz + 0.04], paintFace('Dental clinic', 'Practise six jobs', '#14595f'), { px: 235 });
   out.plates.add(sw, sh, [sx, s.sign, sz - 0.04], paintFace('Dental clinic', undefined, '#14595f'), { ry: Math.PI, px: 160 });
   colliders.push(boxCollider(sx, s.high / 2, sz, s.b1 - s.b0 + 0.06, s.high, 0.12), boxCollider(sx, s.sign, sz, sw + 0.1, sh + 0.1, 0.1));
 }
@@ -144,6 +146,22 @@ const MODEL: Record<(typeof CLINIC_JOBS)[number]['job'], (to: Mesher, b: Batches
     molar(to, m, t);
     tool(to, m, [0.06, 0.3, 0.03], 0.13, 0xf0688f, 0x2e2e34);
   },
+  // a molar opened wide, its decay still at the bottom, and the slow bur over it
+  deep(to, _b, m) {
+    const t = new DeepMolar(3);
+    for (let n = 0; n < 90 && t.opened < 0.97; n++) t.open(...(t.next('open', t.at.x, t.at.z) ?? [0, 0]), 0.1);
+    t.finishOpening();
+    molar(to, m, t);
+    tool(to, m, [t.at.x * 0.17, 0.3, t.at.z * 0.17], 0.15, STEEL, 0x2f7fd8);
+  },
+  // a stump, and the new crown coming down on it
+  crown(to, _b, m) {
+    const t = new CrownMolar(6);
+    t.finishShaping();
+    molar(to, m, t);
+    const over = m.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(0, 0.2, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, 0, 0)), new THREE.Vector3().setScalar(0.17)));
+    own(to, crownShell(17, 3), over.multiply(new THREE.Matrix4().makeTranslation(0, SHOULDER + 0.85, 0)));
+  },
 };
 /** a tooth on its two roots, tipped towards whoever looks at it */
 function molar(to: Mesher, m: THREE.Matrix4, t: Molar): void {
@@ -160,7 +178,7 @@ function tool(to: Mesher, m: THREE.Matrix4, p: [number, number, number], k: numb
   rod([[1.28, 1.04, 0, 0.2], [3.1, 1.7, 0, 0.23]], colour);
 }
 
-/** The chair and the four stands. Returns the one mesh of everything that is not in the batches. */
+/** The chair and the six stands. Returns the one mesh of everything that is not in the batches. */
 export function buildCorner(yard: Batches, colliders: THREE.BufferGeometry[], posts: THREE.Vector3[], material: THREE.Material): THREE.Mesh {
   const to = new Mesher();
   const m = new THREE.Matrix4();
@@ -184,8 +202,8 @@ export function buildCorner(yard: Batches, colliders: THREE.BufferGeometry[], po
     yard.paint.box(0.55, 0.1, 0.35, 0, TOP - 0.16, 0, TEAL);
     yard.paint.box(0.76, 0.05, 0.52, 0, TOP - 0.025, 0, DEEP);
     // the name, high enough to be read over the model
-    // (the two at the back a little higher than the two in front of them)
-    const up = -s.z > -CLINIC_CHAIR.z ? 2.14 : 1.78;
+    // (each row a little higher than the one in front of it)
+    const up = 1.78 + 0.36 * CLINIC_ROWS.findIndex((v) => Math.abs(north(v) - s.z) < 0.01);
     for (const x of [-0.34, 0.34]) yard.steel.cyl(0.018, 0.018, up - TOP + 0.04, x, TOP - 0.04, -0.22, STEEL, 8);
     yard.paint.box(1.12, 0.32, 0.045, 0, up, -0.22, WHITE);
     yard.plates.add(1.06, 0.26, [0, up, -0.194], paintFace(JOBS[s.job].name, undefined, '#14595f'), { px: 330 });

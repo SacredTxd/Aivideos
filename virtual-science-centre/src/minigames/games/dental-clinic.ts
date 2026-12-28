@@ -9,14 +9,18 @@ import type { SimLabel } from '../../stations/sims/types';
 import { fill, h, isTouch } from '../../ui/dom';
 import { CLINIC_RIG, cornerShot, type DentalClinic } from '../../world/body/dental';
 import { gumLine, JOB } from '../../world/body/dental/arch';
+import type { Way } from '../../world/body/dental/cavity';
 import type { CloseUp } from '../../world/body/dental/closeup';
 import { DONE } from '../../world/body/dental/front';
+import { DeepMolar, THIN } from '../../world/body/dental/deep';
+import { CrownMolar } from '../../world/body/dental/stump';
 import type { ToolId } from '../../world/body/dental/tools';
 import type { MiniControl, MiniFactory, MiniHud } from '../types';
 import './dental-clinic.css';
+import { CutPicture } from './dental-clinic.cut';
 import { faceOf, trayPicture, type Mood } from './dental-clinic.faces';
 import { Day, Desk, FILMS, filmOf, HOURS, places, POINTS, RAISED, readFilm, Work, type Asked, type Film } from './dental-clinic.model';
-import { FOUND, HAND, JOB_IDS, JOBS, MUMBLES, ON_FILM, SLIPS, STEP_NAMES, TRAY_NAMES, WORDS, type JobId, type Patient, type StepId, type TrayId } from './dental-clinic.text';
+import { FOUND, HAND, JOB_IDS, JOBS, KEPT, MUMBLES, ON_FILM, SHADES, SLIPS, STEP_NAMES, TRAY_NAMES, WORDS, type JobId, type Patient, type StepId, type TrayId } from './dental-clinic.text';
 
 type Phase = 'ready' | 'board' | 'card' | 'work' | 'done' | 'quiz' | 'close' | 'over';
 
@@ -30,7 +34,9 @@ const [CURE, NUMB] = [2.2, 1.7];
 /** the tip stands this many pixels above a finger, so that the finger does not cover it */
 const ABOVE = 58;
 /** a step is done when this much of it is: the rest is evened out */
-const ENOUGH: Partial<Record<StepId, number>> = { scale: 0.999, polish: 0.999, drill: 0.965, gel: 0.94, rinse: 0.96, bond: 0.94, fill1: 0.94, fill2: 0.94, clean: 0.95, seal: 0.94, trim: 0.999 };
+const ENOUGH: Partial<Record<StepId, number>> = { scale: 0.999, polish: 0.999, drill: 0.965, gel: 0.94, rinse: 0.96, bond: 0.94, fill1: 0.94, fill2: 0.94, clean: 0.95, seal: 0.94, trim: 0.999, open: 0.97, dig: 0.985, cap: 0.95, pack: 0.94, shape: 0.97, scan: 0.97, lute: 0.96, wipe: 0.999 };
+/** the stand's picture of each job on the board */
+const ICON: Record<JobId, TrayId> = { check: 'xray', scale: 'scaler', fill: 'drill', seal: 'sealant', deep: 'bur', crown: 'crown' };
 
 export const create: MiniFactory = (ctx, seed) => {
   const rig = ctx.world.rigs[CLINIC_RIG] as DentalClinic;
@@ -68,6 +74,8 @@ export const create: MiniFactory = (ctx, seed) => {
   let calmFor = 0;
   let raised: { t: number; still: number } | null = null;
   let handDone = false;
+  /** the student has been told that the bottom of the hole gets thin */
+  let warned = false;
   let wait = 0;
   let mumble: { text: [string, string]; left: number } | null = null;
   let mumbleAt = 0;
@@ -94,7 +102,8 @@ export const create: MiniFactory = (ctx, seed) => {
   const partFill = h('i');
   const partText = h('b', { class: 'vsc-num' });
   const partBar = h('p', { class: 'dc-part', attrs: { hidden: true } }, partText, h('span', {}, partFill));
-  const side = h('figure', { class: 'dc-side', attrs: { hidden: true } }, h('div', { class: 'dc-who' }, face, h('div', {}, who, count)), partBar, bubble, list);
+  const cut = new CutPicture();
+  const side = h('figure', { class: 'dc-side', attrs: { hidden: true } }, h('div', { class: 'dc-who' }, face, h('div', {}, who, count)), partBar, cut.object, bubble, list);
   const card = h('div', { class: 'dc-card vsc-card', attrs: { hidden: true } });
   panel.append(side, card);
 
@@ -117,7 +126,7 @@ export const create: MiniFactory = (ctx, seed) => {
     phase = 'board';
     side.hidden = true;
     const jobs = JOB_IDS.map((id) =>
-      h('button', { class: 'dc-job', attrs: { type: 'button', 'data-test': `dental-${id}` }, on: { click: () => begin(id) } }, h('img', { attrs: { src: pics![id === 'check' ? 'xray' : id === 'scale' ? 'scaler' : id === 'fill' ? 'drill' : 'sealant'], alt: '' } }), h('span', {}, h('b', { text: JOBS[id].name }), h('small', { text: JOBS[id].line }))),
+      h('button', { class: 'dc-job', attrs: { type: 'button', 'data-test': `dental-${id}` }, on: { click: () => begin(id) } }, h('img', { attrs: { src: pics![ICON[id]], alt: '' } }), h('span', {}, h('b', { text: JOBS[id].name }), h('small', { text: JOBS[id].line }))),
     );
     show('board', h('h2', { class: 'vsc-display', text: WORDS.title }), h('p', { class: 'dc-lead', text: WORDS.practise }), h('div', { class: 'dc-jobs' }, ...jobs), h('div', { class: 'dc-open' }, button(WORDS.open, 'dental-open', () => begin(null)), h('p', { text: WORDS.opens })));
   };
@@ -132,6 +141,7 @@ export const create: MiniFactory = (ctx, seed) => {
   const drawQuiz = (points: number): void => {
     const w = work!;
     const slips = [w.wrong ? `${w.wrong} wrong ${w.wrong === 1 ? 'tool' : 'tools'}` : '', w.slips ? `${w.slips} ${w.slips === 1 ? 'slip' : 'slips'}` : ''].filter(Boolean).join(', ');
+    const kept = outcome();
     const why = h('p', { class: 'dc-why', attrs: { role: 'status' } });
     const foot = h('footer', { class: 'dc-foot' });
     const options = ask!.options.map((text, i) =>
@@ -155,12 +165,21 @@ export const create: MiniFactory = (ctx, seed) => {
     show(
       'quiz',
       h('p', { class: 'dc-done' }, h('b', { text: `${w.job.name} done` }), clinic ? h('span', { class: 'vsc-num', text: `+${points}` }) : null),
+      kept ? h('p', { class: 'dc-kept', attrs: { 'data-test': 'dental-kept' }, text: kept }) : null,
       h('p', { class: 'dc-lead', text: slips || WORDS.clean }),
       h('h3', { text: whole(ask!.ask) }),
       h('div', { class: 'dc-options' }, ...options),
       why,
       foot,
     );
+  };
+  /** what is left of the tooth, after the two jobs that can go too far */
+  const outcome = (): string | null => {
+    const { tooth } = set().molar;
+    if (work!.job.id === 'crown' && tooth instanceof CrownMolar) return tooth.weak ? KEPT.weak : KEPT.crown;
+    if (work!.job.id !== 'deep' || !(tooth instanceof DeepMolar)) return null;
+    const mm = (tooth.left * 5).toFixed(1);
+    return tooth.hole ? KEPT.open : tooth.left < THIN ? KEPT.thin(mm) : KEPT.safe(mm);
   };
   const drawClose = (): void => {
     phase = 'close';
@@ -200,7 +219,14 @@ export const create: MiniFactory = (ctx, seed) => {
         films = Array.from({ length: n }, (_, i) => filmOf(desk.seed(), i === clear));
         film = 0;
         s.load(films[0]);
-      } else s.molar.reset(kind, desk.seed());
+      } else {
+        s.molar.reset(kind, desk.seed());
+        const { tooth } = s.molar;
+        if (tooth instanceof CrownMolar) {
+          work.colour(tooth.shade);
+          s.match();
+        }
+      }
       rig.enter();
       face.replaceChildren();
       setMood('smile');
@@ -234,6 +260,12 @@ export const create: MiniFactory = (ctx, seed) => {
     const s = work!.step;
     set().target(s.id === 'suction' ? 'corner' : s.id === 'numb' ? 'needle' : null);
     if (s.id === 'shoot') set().load(films[film]);
+    const { tooth } = set().molar;
+    if (s.id === 'shape' && tooth instanceof CrownMolar) {
+      tooth.dyed = true;
+      set().molar.touch();
+    }
+    warned = false;
     drawSteps();
   };
   const drop = (): void => {
@@ -323,6 +355,32 @@ export const create: MiniFactory = (ctx, seed) => {
     else if (what !== 'nothing') miss(films[film].decay || what !== 'sound' ? SLIPS[what] : SLIPS.none);
   };
 
+  /** The slow bur is through: it has to be covered before the tooth can be filled. */
+  const expose = (): void => {
+    const s = set();
+    const w = work!;
+    s.bits.crumb(14, s.tip, s.out, 0xb3121c, 0.03);
+    w.opened();
+    ctx.sound('wrong');
+    say('wrong', SLIPS.exposed, 6);
+    setMood('ow');
+    busy = 1.6;
+    s.molar.tooth.finishDrilling();
+    s.molar.touch();
+    w.next();
+    enter();
+  };
+  /** A sample of colour is held against the tooth. */
+  const compare = (): boolean => {
+    const at = SHADES.indexOf(held as (typeof SHADES)[number]);
+    const right = SHADES.indexOf(work!.step.tool as (typeof SHADES)[number]);
+    if (at === right) return true;
+    slip(at < right ? SLIPS.paler : SLIPS.darker);
+    lift = down;
+    auto = 0;
+    return false;
+  };
+
   /** What the tool in the hand does in this moment. */
   const apply = (dt: number): void => {
     const s = set();
@@ -364,6 +422,52 @@ export const create: MiniFactory = (ctx, seed) => {
           ctx.sound('thud');
         }
         break;
+      case 'shade':
+        if (on === 'tooth' && compare()) k = 1;
+        break;
+      case 'wipe': {
+        if (on === 'air' || !(m instanceof CrownMolar)) break;
+        const f = m.flick(a, b, dt);
+        did = f.did;
+        for (const p of f.gone) s.bits.crumb(5, new THREE.Vector3(p.x, p.y, p.z), s.out, 0xf0dfa6, 0.035);
+        if (f.gone.length) ctx.sound('tick');
+        if (did) s.molar.touch();
+        k = m.wiped / enough;
+        break;
+      }
+      case 'open':
+      case 'dig':
+      case 'cap':
+      case 'pack': {
+        if (on !== 'tooth' || !(m instanceof DeepMolar)) break;
+        const f = id === 'open' ? m.open(a, b, dt) : id === 'dig' ? m.dig(a, b, dt) : id === 'cap' ? m.cap(a, b, dt) : m.fill(a, b, dt);
+        did = f.did;
+        if (did || f.harm) s.molar.touch();
+        if (id === 'dig' && m.hole) return expose();
+        if (id === 'dig' && m.left < THIN && !warned) {
+          warned = true;
+          ctx.sound('bell');
+          say('wrong', SLIPS.thin, 3);
+          calmFor = 2;
+        }
+        if (f.harm) bad = SLIPS.healthy;
+        k = (id === 'open' ? m.opened : id === 'dig' ? m.drilled : id === 'cap' ? m.covered : m.filled) / enough;
+        if (did && (id === 'open' || id === 'dig')) s.bits.crumb(1, s.tip, s.out, 0x6b4a2c, 0.022);
+        break;
+      }
+      case 'shape':
+      case 'scan':
+      case 'lute':
+      case 'seat': {
+        if (on !== 'tooth' || !(m instanceof CrownMolar)) break;
+        const f = id === 'shape' ? m.grind(a, b, dt) : id === 'scan' ? m.sweep(a, b, dt) : id === 'lute' ? m.spread(a, b, dt) : m.press(a, b, dt);
+        did = f.did;
+        if (f.harm) bad = SLIPS.weak;
+        k = (id === 'shape' ? m.shaped : id === 'scan' ? m.scanned : id === 'lute' ? m.spreaded : m.seated) / enough;
+        if (id !== 'seat' && (did || f.harm)) s.molar.touch();
+        if (id === 'shape' && did) s.bits.crumb(1, s.tip, s.out, 0xf0e6cf, 0.018);
+        break;
+      }
       default: {
         if (on !== 'tooth') break;
         const f =
@@ -376,11 +480,11 @@ export const create: MiniFactory = (ctx, seed) => {
         if (id === 'trim' && did) s.bits.crumb(1, s.tip, s.out, 0xf4efe2, 0.016);
       }
     }
-    if ((id === 'scale' || id === 'drill' || id === 'trim') && on !== 'air') s.bits.spray(Math.ceil(150 * dt), s.tip, s.out, 1.5);
+    if ((id === 'scale' || id === 'drill' || id === 'trim' || id === 'open' || id === 'dig' || id === 'shape') && on !== 'air') s.bits.spray(Math.ceil(150 * dt), s.tip, s.out, 1.5);
     if (id === 'rinse') s.bits.spray(Math.ceil(420 * dt), s.tip, s.out, 1.1, 1.5);
     if (bad && calmFor <= 0) {
       harm += dt;
-      if (harm > (id === 'drill' ? 0.55 : 0.3)) slip(bad);
+      if (harm > (id === 'drill' || id === 'open' || id === 'dig' ? 0.55 : id === 'shape' ? 0.45 : 0.3)) slip(bad);
     } else harm = Math.max(0, harm - dt * 2);
     s.work(did > 0 || id === 'numb' || id.startsWith('set') || id === 'rinse' ? 1 : 0.6);
     if (k >= 0.9999) complete(id);
@@ -388,6 +492,14 @@ export const create: MiniFactory = (ctx, seed) => {
   const complete = (id: StepId): void => {
     const m = set().molar.tooth;
     if (id === 'drill') m.finishDrilling();
+    else if (id === 'open') (m as DeepMolar).finishOpening();
+    else if (id === 'dig') m.finishDrilling();
+    else if (id === 'pack') (m as DeepMolar).harden();
+    else if (id === 'shape') {
+      (m as CrownMolar).finishShaping();
+      if ((m as CrownMolar).weak) work!.slip(POINTS.weak);
+    } else if (id === 'scan') (m as CrownMolar).finishScanning();
+    else if (id === 'seat') (m as CrownMolar).finishSeating();
     else if (id === 'rinse') m.finishRinsing();
     else if (id === 'fill1' || id === 'fill2') m.finishLayer();
     else if (id.startsWith('set')) m.finishCuring();
@@ -419,9 +531,9 @@ export const create: MiniFactory = (ctx, seed) => {
     const at =
       id === 'scale' || id === 'polish'
         ? s.front.next(id, s.at.a, s.at.b)
-        : id === 'bite' || id.startsWith('set')
+        : id === 'bite' || id === 'shade' || id.startsWith('set')
           ? s.molar.tooth.next('light', 0, 0)
-          : s.molar.tooth.next(id === 'fill1' || id === 'fill2' ? 'fill' : (id as 'drill'), s.at.a, s.at.b);
+          : s.molar.tooth.next(id === 'fill1' || id === 'fill2' || id === 'pack' ? 'fill' : id === 'dig' ? 'drill' : (id as Way), s.at.a, s.at.b);
     if (at) s.goTo(at[0], at[1]);
   };
   const move = (by: number): void => {
@@ -494,7 +606,7 @@ export const create: MiniFactory = (ctx, seed) => {
     const acting = (down || auto > 0) && !!held && !lift && !fade;
     if (auto > 0) auto -= dt;
     // the patient raises a hand in the middle of the long step
-    if (!handDone && !raised && (id === 'scale' || id === 'drill') && acting && k > w.handAt) {
+    if (!handDone && !raised && (id === 'scale' || id === 'drill' || id === 'shape') && acting && k > w.handAt) {
       raised = { t: 0, still: 0 };
       ctx.sound('bell');
     }
@@ -540,9 +652,9 @@ export const create: MiniFactory = (ctx, seed) => {
   const sounds = (): void => {
     const on = phase === 'work' && !!held && (down || auto > 0) && !raised && !lift && work!.job.id !== 'check';
     const load = on && set().at.on === 'tooth' ? 1 : 0.55;
-    const [level, freq]: [number, number] = !on ? [0, 700] : held === 'drill' ? [0.1, 1250 - 260 * load] : held === 'trim' ? [0.08, 1500 - 200 * load] : held === 'scaler' ? [0.055, 2500 - 300 * load] : held === 'polisher' ? [0.12, 190 - 40 * load] : [0, 700];
+    const [level, freq]: [number, number] = !on ? [0, 700] : held === 'drill' ? [0.1, 1250 - 260 * load] : held === 'bur' ? [0.13, 330 - 90 * load] : held === 'trim' ? [0.08, 1500 - 200 * load] : held === 'scaler' ? [0.055, 2500 - 300 * load] : held === 'polisher' ? [0.12, 190 - 40 * load] : [0, 700];
     voices.tone.set(level, freq);
-    const wet = on && (held === 'spray' ? 0.3 : held === 'drill' || held === 'scaler' ? 0.09 : 0);
+    const wet = on && (held === 'spray' ? 0.3 : held === 'drill' || held === 'scaler' || held === 'bur' ? 0.09 : 0);
     voices.rush.set(wet || (phase === 'work' && set().tubeIn ? 0.028 : 0), wet ? 3200 : 520);
   };
 
@@ -621,7 +733,10 @@ export const create: MiniFactory = (ctx, seed) => {
   };
   const controls = (): MiniControl[] => {
     if (phase !== 'work' || !work || !pics) return [];
-    const tray: MiniControl[] = work.job.tray.map((id, i) => ({ id, label: TRAY_NAMES[id], picture: pics![id], on: held === id, atPress: true, keys: [`Digit${(i + 1) % 10}`], run: () => choose(id) }));
+    // the three samples of colour have the tray to themselves while a colour is chosen, and are put away afterwards
+    const isSample = (id: TrayId): boolean => (SHADES as readonly TrayId[]).includes(id);
+    const choosing = work.step.id === 'shade';
+    const tray: MiniControl[] = work.job.tray.filter((id) => isSample(id) === choosing).map((id, i) => ({ id, label: TRAY_NAMES[id], picture: pics![id], on: held === id, atPress: true, keys: [`Digit${(i + 1) % 10}`], run: () => choose(id) }));
     if (work.job.id !== 'check') return [...tray, { id: 'use', label: 'Use the tool', main: true, repeat: true, disabled: !held, run: press }];
     const reading = work.step.id === 'read';
     tray[0].disabled = reading;
@@ -658,6 +773,10 @@ export const create: MiniFactory = (ctx, seed) => {
         partText.textContent = `${Math.floor(clamp(k, 0, 1) * 100)}% ${counts}`;
         partFill.style.transform = `scaleX(${clamp(k, 0, 1).toFixed(3)})`;
       }
+      const tooth = rig.set?.molar.tooth;
+      const deep = phase === 'work' && work!.job.id === 'deep' && tooth instanceof DeepMolar && ['open', 'dig', 'cap', 'pack'].includes(work!.step.id);
+      cut.object.hidden = !deep;
+      if (deep) cut.show(tooth, set().at.a, set().at.b, held === 'drill' || held === 'bur' ? held : null);
       return { timeLeft: clinic ? day.left : null, progress: clinic ? undefined : phase === 'work' ? work!.part(k) : phase === 'done' || phase === 'quiz' ? 1 : 0, score: day.score, round: day.number, task: task(), readout: [], controls: controls(), labels: labels(), flash };
     },
     get over() {

@@ -12,7 +12,8 @@ import { filmTexture } from './film';
 import { CUP, FrontTeeth, TIP } from './front';
 import { makeLook, type Look } from './look';
 import { MolarSet, upperRow } from './molar';
-import { FIRST, REACH } from './cavity';
+import { FIRST, REACH, rim } from './cavity';
+import { CrownMolar, SHOULDER, TINTS } from './stump';
 import { makeTools, type Tool, type ToolId } from './tools';
 
 export type View = 'front' | 'molar' | 'film';
@@ -34,6 +35,9 @@ const VIEWS: Record<View, { from: [number, number, number]; at: [number, number,
 
 /** the molar from the side, for the bite on the blue paper */
 const LOW: { from: [number, number, number]; at: [number, number, number] } = { from: [0.5, 2.5, 6], at: [0, 1.28, 0] };
+
+/** a deep hole is looked into from straight above, so that its near wall does not hide the bottom */
+const STEEP: [number, number, number] = [0.1, 6.9, 0.75];
 
 /** the way a tool is held: its axis away from the tooth, and the side that its handle leaves to */
 const HOLD: Record<'front' | 'molar', THREE.Quaternion> = (() => {
@@ -169,7 +173,7 @@ export class CloseUp {
 
     // the upper teeth that come down on the blue paper
     const row = upperRow();
-    this.upper.add(new THREE.Mesh(row.teeth, this.look.tooth), new THREE.Mesh(row.gum, this.look.gum));
+    this.upper.add(new THREE.Mesh(row.teeth, this.molar.enamel), new THREE.Mesh(row.gum, this.look.gum));
     this.upper.name = 'dental-upper-molars';
     this.upper.visible = false;
     this.object.add(this.upper);
@@ -200,7 +204,7 @@ export class CloseUp {
   fit(aspect: number): void {
     const v = VIEWS[this.view];
     const k0 = smooth(0, 1, this.low);
-    const [eye, look] = [this.eye.fromArray(v.from).lerp(v3(LOW.from), k0), v3(v.at).lerp(v3(LOW.at), k0)];
+    const [eye, look] = [this.eye.fromArray(this.view === 'molar' && this.molar.tooth.work === 'deep' ? STEEP : v.from).lerp(v3(LOW.from), k0), v3(v.at).lerp(v3(LOW.at), k0)];
     // the X-ray picture hangs beside the patient's card, over the tray
     if (this.view === 'film' && aspect > 1.2) for (const p of [eye, look]) p.set(p.x + 0.62, p.y - 0.2, p.z);
     // on an upright phone the tray is tall: the molar moves up a little
@@ -276,7 +280,8 @@ export class CloseUp {
     } else if (this.view === 'molar') {
       this.molar.spot(a, b, this.tip);
       this.out.set(0, 1, 0);
-      if (Math.hypot(a / FIRST.a, b / FIRST.b) > 1.1) {
+      const r = Math.hypot(a, b);
+      if (r > 1e-6 && r > rim(a / r, b / r, FIRST) * 1.02) {
         this.at.on = 'gum';
         this.tip.y = 0.15;
       }
@@ -327,6 +332,11 @@ export class CloseUp {
   /** `k`: how hard the tool works, 0 to 1; the lamp shines while it does */
   work(k: number): void {
     this.working = k;
+  }
+  /** the crown that was made for this tooth has the colour that was chosen */
+  match(): void {
+    const { tooth } = this.molar;
+    if (tooth instanceof CrownMolar) this.tools.crown.enamel!.color.setRGB(...TINTS[tooth.shade]);
   }
   /** The upper tooth comes down on the paper and goes up again. */
   bite(): void {
@@ -382,7 +392,7 @@ export class CloseUp {
       o.position.set(0, 0, 0);
       o.quaternion.identity();
       scene.add(o);
-      const [x, y] = t.id === 'suction' ? [0.75, 0.55] : t.id === 'paper' ? [0.3, 0.2] : t.id === 'numb' ? [1.0, 1.35] : [1.15, 0.75];
+      const [x, y] = t.id === 'suction' ? [0.75, 0.55] : t.id === 'paper' ? [0.3, 0.2] : t.id === 'numb' ? [1.0, 1.35] : t.id === 'crown' ? [0.35, 0.85] : t.id.startsWith('shade') ? [0.45, 0.75] : t.id === 'scanner' ? [1.0, 0.95] : [1.15, 0.75];
       cam.position.set(x, y, 12);
       cam.lookAt(x, y, 0);
       renderer.setRenderTarget(target);
@@ -422,7 +432,13 @@ export class CloseUp {
       this.v.copy(this.tip).addScaledVector(this.out, lift);
       if (paper) this.v.set(this.tip.x * 0.4, Math.max(1.46, this.tip.y + 0.12), this.tip.z * 0.4);
       if (held.id === 'light') this.v.addScaledVector(this.out, 0.1);
-      if (busy && !this.o.calm && (held.id === 'scaler' || held.id === 'drill' || held.id === 'trim' || held.id === 'polisher')) {
+      // the crown finds its place over the stump by itself, and goes down as it is pressed
+      const { tooth } = this.molar;
+      const sits = held.id === 'crown' && tooth instanceof CrownMolar && Math.hypot(this.at.a, this.at.b) < 0.75;
+      if (held.id === 'crown') this.v.y += 0.35;
+      if (sits) this.v.set(0, SHOULDER + 0.46 * (1 - (tooth as CrownMolar).seated), 0);
+      if (held.id.startsWith('shade')) this.v.addScaledVector(this.out, 0.06);
+      if (busy && !this.o.calm && (held.id === 'bur' || held.id === 'scaler' || held.id === 'drill' || held.id === 'trim' || held.id === 'polisher')) {
         const a = held.id === 'scaler' ? 0.011 : 0.005;
         this.v.x += a * Math.sin(this.t * 91);
         this.v.y += a * Math.cos(this.t * 83);
@@ -435,7 +451,7 @@ export class CloseUp {
       this.lean.y += (clamp(b, -1, 1) - this.lean.y) * damp(8, dt);
       if (this.view === 'front') this.e.set(-0.14 * this.lean.y, 0.32 * this.lean.x, -0.1 * this.lean.y);
       else this.e.set(0.12 * this.lean.y, -0.1 * this.lean.y, -0.13 * this.lean.x);
-      o.quaternion.copy(paper ? this.q.setFromEuler(this.e.set(0.04, -0.35, 0.05)) : this.q.setFromEuler(this.e).multiply(HOLD[side]));
+      o.quaternion.copy(held.id === 'crown' ? this.q.identity() : paper ? this.q.setFromEuler(this.e.set(0.04, -0.35, 0.05)) : this.q.setFromEuler(this.e).multiply(HOLD[side]));
     }
     if (this.hooked > 0) {
       this.hooked = Math.min(1, this.hooked + dt * 2.6);
@@ -454,8 +470,8 @@ export class CloseUp {
     this.beam.position.copy(this.tip).addScaledVector(this.out, 0.28);
     if (held?.id === 'light') this.beam.quaternion.copy(held.object.quaternion);
 
-    const reach = !held ? 0 : held.id === 'scaler' ? TIP : held.id === 'polisher' ? (this.view === 'front' ? CUP : REACH.clean) : held.id === 'drill' ? REACH.drill : held.id === 'gel' ? REACH.gel : held.id === 'spray' ? REACH.spray : held.id === 'bond' ? REACH.brush : held.id === 'filling' ? REACH.fill : held.id === 'trim' ? REACH.trim : held.id === 'sealant' ? REACH.seal : held.id === 'light' ? REACH.light : 0;
-    this.ring.visible = reach > 0 && this.at.on === 'tooth' && this.view !== 'film' && held !== tube;
+    const reach = !held ? 0 : held.id === 'scaler' ? (this.view === 'front' ? TIP : REACH.wipe) : held.id === 'bur' ? REACH.bur : held.id === 'cap' ? REACH.cap : held.id === 'cement' ? REACH.fill : held.id === 'lute' ? REACH.lute : held.id === 'scanner' ? REACH.scan : held.id === 'polisher' ? (this.view === 'front' ? CUP : REACH.clean) : held.id === 'drill' ? (this.molar.tooth.work === 'crown' && this.view === 'molar' ? REACH.shape : REACH.drill) : held.id === 'gel' ? REACH.gel : held.id === 'spray' ? REACH.spray : held.id === 'bond' ? REACH.brush : held.id === 'filling' ? REACH.fill : held.id === 'trim' ? REACH.trim : held.id === 'sealant' ? REACH.seal : held.id === 'light' ? REACH.light : 0;
+    this.ring.visible = reach > 0 && (this.at.on === 'tooth' || (this.at.on === 'gum' && held?.id === 'scaler' && this.view === 'molar')) && this.view !== 'film' && held !== tube;
     if (this.ring.visible) {
       this.ring.position.copy(this.tip).addScaledVector(this.out, 0.03);
       this.ring.quaternion.setFromUnitVectors(this.v.set(0, 0, 1), this.out);

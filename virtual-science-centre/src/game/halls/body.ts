@@ -47,6 +47,8 @@ export const visits: string[] = [
   'dental-scale',
   'dental-fill',
   'dental-seal',
+  'dental-deep',
+  'dental-crown',
   'mini-dental-clinic',
 ];
 
@@ -260,7 +262,7 @@ quests.push({
   id: 'body-open-wide',
   giver: 'body-dentist',
   title: 'Open wide',
-  summary: 'Dr Amira needs a hand at the dental clinic beside the mouth. Practise the four jobs, then open the clinic.',
+  summary: 'Dr Amira needs a hand at the dental clinic beside the mouth. Practise four of the jobs, then open the clinic.',
   steps: [
     { text: 'Find the decay on the X-ray pictures', kind: 'visit', targets: ['dental-check'] },
     { text: 'Scale and polish a set of teeth', kind: 'visit', targets: ['dental-scale'] },
@@ -271,12 +273,30 @@ quests.push({
   ],
   offer: [
     'Hello! I am Amira, the dentist. My waiting room is full. Could you help?',
-    'There are four stands round the chair, one for each job: the X-ray check-up, scale and polish, the filling, and sealing the grooves. Practise each of them once.',
+    'There are six stands round the chair. Begin with four of them: the X-ray check-up, scale and polish, the filling, and sealing the grooves. Practise each of these once.',
     'Then open the clinic at the big stopwatch. For five minutes the patients are yours, and nobody tells you which tool comes next.',
   ],
-  reminder: ['The four stands are round the dentist’s chair, between the mouth and the right hand. The stopwatch in front of the chair opens the clinic.'],
+  reminder: ['The stands are round the dentist’s chair, between the mouth and the right hand. The stopwatch in front of the chair opens the clinic.'],
   thanks: ['You kept your patients safe and their teeth in place. Thank you!', 'Now the best part of dentistry: brush twice a day with fluoride toothpaste, keep sweet things for mealtimes, and you will need me less.'],
   badge: 'body-open-wide',
+});
+quests.push({
+  id: 'body-save-the-tooth',
+  giver: 'body-dentist',
+  title: 'Save the tooth',
+  summary: 'Two teeth at Dr Amira’s clinic are in a bad way. One has decay right above the pulp, and one needs a crown.',
+  steps: [
+    { text: 'Take the decay out of a deep cavity', kind: 'visit', targets: ['dental-deep'] },
+    { text: 'Shape a weak tooth and give it a crown', kind: 'visit', targets: ['dental-crown'] },
+    { text: 'Go back to Dr Amira beside the dentist’s chair', kind: 'talk', targets: ['body-dentist'] },
+  ],
+  offer: [
+    'You have a steady hand. I have two difficult teeth for you.',
+    'In the first, the decay goes down almost to the pulp. Take out what is soft, and stop before you drill too deep. The second is so weak that only a crown can save it.',
+  ],
+  reminder: ['The deep cavity and the crown are the two stands at the front of the clinic.'],
+  thanks: ['Two teeth saved! The best dentist is the one who knows when to stop drilling.'],
+  badge: 'body-save-the-tooth',
 });
 
 /** the coaster and the beating heart in the heart hall, and the digestive coaster by the mouth (src/minigames/games/) */
@@ -348,12 +368,13 @@ export const minigames: MiniGame[] = [
   {
     id: 'dental-clinic',
     title: 'Open wide',
-    blurb: 'Find decay, crack tartar off, fill holes and seal grooves at the dental clinic.',
+    blurb: 'Find decay, crack tartar off, fill holes, seal grooves and fit crowns at the dental clinic.',
     rules: [
       'Take a tool from the tray and work with it on the teeth: hold it down and move it.',
       'Practise a job first. There is no clock, every step is told, and nothing is scored.',
       'Then open the clinic. For 5 minutes patients come one after the other, and you choose every tool. The clock runs only while you treat.',
       'Each job earns points. A wrong tool costs 5, a slip 3, and an X-ray picture read wrongly 10. The question after each job is worth 20.',
+      'Drill too deep, and you open the pulp: that costs 40. A stump that is ground too thin costs 20.',
       'If a patient raises a hand, lift the tool at once. Going on costs 5.',
       'Everything goes faster here than with a real dentist, and a real dentist does more checks.',
     ],
@@ -371,7 +392,8 @@ export const minigames: MiniGame[] = [
 ];
 
 export const badges: Badge[] = [
-  { id: 'body-open-wide', title: 'Open wide', text: 'Do all four jobs at the dental clinic and run it for five minutes.' },
+  { id: 'body-open-wide', title: 'Open wide', text: 'Do the first four jobs at the dental clinic and run it for five minutes.' },
+  { id: 'body-save-the-tooth', title: 'Save the tooth', text: 'Treat a deep cavity and fit a crown at the dental clinic.' },
   { id: 'body-red-cell', title: 'Red blood cell', text: 'Ride Blood run round the body and keep the beat of the heart.' },
   { id: 'body-right-through', title: 'Right through', text: 'Follow a meal and a breath through the giant body.' },
   {
