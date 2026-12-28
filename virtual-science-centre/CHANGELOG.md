@@ -8,6 +8,12 @@
 - The pointer is followed down into a hole, so a tool works at the bottom of a deep one too (`sink` in `molar.ts`).
 - Dr Amira has a second quest, Save the tooth, with a badge.
 
+## Version 5, dangerous sea animals
+
+- A tank of three windows with yellow lights against the east wall of the oceanarium's dark corner: box jellyfish that swim with their bells leading, a blue-ringed octopus that is brown until somebody comes close and then lights its rings, and a stonefish to find among stones (`src/world/aqua/danger-tank.ts`, bodies in `danger.ts`). The oceanarium now has twenty kinds of animals.
+- Their pages also say what makes each one dangerous, how to stay safe, and where it has been met in Singapore. A board over the tank gives NParks' first aid for a jellyfish sting.
+- Hana has a third quest, Look, do not touch, with a badge.
+
 ## After version 4
 
 - The arrow keys turn and tilt the view, as a drag with the mouse does, and W, A, S and D walk. The mouse works as before, and so do Q and R. A game that has arrow keys of its own (the balloon's burner and vent, the parachute's lines) keeps them while it is played (`Input.taken`). "Invert look" in the settings turns the up and down arrows round as well.

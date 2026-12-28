@@ -49,7 +49,7 @@ export function pane(ax: number, az: number, bx: number, bz: number, y0: number,
   return g;
 }
 
-function mergePlain(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
+export function mergePlain(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const pos: number[] = [];
   const nor: number[] = [];
   const uv: number[] = [];
@@ -67,7 +67,7 @@ function mergePlain(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
   return g;
 }
 
-function mesh(name: string, g: THREE.BufferGeometry, m: THREE.Material, order = 0): THREE.Mesh {
+export function mesh(name: string, g: THREE.BufferGeometry, m: THREE.Material, order = 0): THREE.Mesh {
   const o = new THREE.Mesh(g, m);
   o.name = `aqua-${name}`;
   o.renderOrder = order;
@@ -102,7 +102,7 @@ function keepSmall(o: THREE.Mesh): void {
   o.frustumCulled = false;
 }
 
-const nearest = (list: [SpeciesId, number | null][]): { id: SpeciesId; d: number } | null => {
+export const nearest = (list: [SpeciesId, number | null][]): { id: SpeciesId; d: number } | null => {
   let best: { id: SpeciesId; d: number } | null = null;
   for (const [id, d] of list) if (d !== null && (!best || d < best.d)) best = { id, d };
   return best;

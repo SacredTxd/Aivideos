@@ -65,9 +65,13 @@ export const SCALE_LINE = { x: -87.4, from: 58, length: 27 } as const;
 
 /** Over the life-support room: stairs along its east wall and a catwalk along its south wall to the rim of the reef tank, where the fish are fed. */
 export const CATWALK = { y: 3.7, stairs: { minX: -42.2, maxX: -40.6, from: 63.4, to: 72.6 }, minZ: 73.5, maxZ: 75.4, feed: { x: -49.1, z: 74.4 } } as const;
-/** the small tank of seahorses in the gallery's east wall, the crystal jellies' tank in the night corner's south wall, and the moon jellies' three columns */
+/** the small tank of seahorses in the gallery's east wall, the crystal jellies' tank in the night corner's south wall */
 export const SEAHORSES = { minX: -56.5, maxX: -55.7, minZ: 76.3, maxZ: 78.7, bottom: 1.0, top: 2.35 } as const;
 export const JELLY_TANK = { minX: -51.6, maxX: -44.8, minZ: 88.1, maxZ: 89.3, bottom: 0.8, top: 3.2 } as const;
+/** the tank of dangerous animals against the night corner's east wall, and its three cells from north to south: from z to z */
+export const DANGER = { minX: -41.5, maxX: -40.52, minZ: 83.2, maxZ: 87.7, bottom: 0.98, top: 2.1 } as const;
+export const DANGER_CELLS = [{ from: 83.28, to: 84.7 }, { from: 84.78, to: 86.12 }, { from: 86.2, to: 87.62 }] as const;
+/** the moon jellies' three columns */
 export const COLUMNS = { r: 1.05, bottom: 0.55, top: 4.3, at: [[-51.4, 80.4], [-47.4, 83.4], [-43.6, 79.8]] } as const;
 
 /** Outdoors: the forecourt on the land, and the terrace on piles that runs along the front and over the whale hall. */

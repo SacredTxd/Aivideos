@@ -13,7 +13,8 @@ import { clamp, smooth } from '../../core/math';
 import type { Atmosphere, Host, Interactable, Quality, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
 import { addBatches, makeBatches, placeExhibits, Plates, type HallCtx } from '../hall';
-import { ANCHORS, AREA, CATWALK, CEILING, COLUMNS, ENTRANCE, HALL, HIGH_CEILING, KEEPER, LOBBY, NAME, NIGHT_CORNER, OCEAN, REEF, SEAHORSES, SPOTTER, TANK_HEALTH, WHALE } from './layout';
+import { buildDanger } from './danger-tank';
+import { ANCHORS, AREA, CATWALK, CEILING, COLUMNS, DANGER, ENTRANCE, HALL, HIGH_CEILING, KEEPER, LOBBY, NAME, NIGHT_CORNER, OCEAN, REEF, SEAHORSES, SPOTTER, TANK_HEALTH, WHALE } from './layout';
 import { buildLifeSupport, Feed, GAUGES, healthOf, HealthDisplay } from './life';
 import { look } from './look';
 import { buildOutside } from './outside';
@@ -48,7 +49,8 @@ export function buildOceanarium(h: HallCtx): Zone {
   const ocean = buildOcean(tunnelGlass(), tunnelInWater);
   const sea = buildSea();
   const jellies = buildJellies();
-  const tanks: Tank[] = [reef, horses, ocean, sea, jellies];
+  const danger = buildDanger();
+  const tanks: Tank[] = [reef, horses, ocean, sea, jellies, danger];
 
   /* ---- the rooms ---- */
   const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -91,7 +93,7 @@ export function buildOceanarium(h: HallCtx): Zone {
   ]);
   const feed = new Feed({ x: CATWALK.feed.x - 2.6, z: CATWALK.feed.z - 1.3 });
   upper.add(display.object, feed.mesh, placed.object);
-  interior.add(upper, deep, reef.object, horses.object, ocean.object, sea.object, jellies.object);
+  interior.add(upper, deep, reef.object, horses.object, ocean.object, sea.object, jellies.object, danger.object);
 
   /* ---- outside ---- */
   const out = makeBatches(h.mats, 'aqua-shell');
@@ -131,7 +133,7 @@ export function buildOceanarium(h: HallCtx): Zone {
 
   /** the room each tank takes up: a tank that is not in the picture is neither drawn nor moved (its animals are not culled one by one) */
   const box = (a: { minX: number; maxX: number; minZ: number; maxZ: number }, y0: number, y1: number): THREE.Box3 => new THREE.Box3(new THREE.Vector3(a.minX, y0, a.minZ), new THREE.Vector3(a.maxX, y1, a.maxZ));
-  const taken = { reef: box(REEF, 0, HIGH_CEILING), horses: box(SEAHORSES, SEAHORSES.bottom, SEAHORSES.top), ocean: box(OCEAN, OCEAN.floor, OCEAN.water), sea: box({ minX: -260, maxX: WHALE.minX, minZ: -90, maxZ: 220 }, -40, 0), jellies: box(NIGHT_CORNER, 0, 5) };
+  const taken = { reef: box(REEF, 0, HIGH_CEILING), horses: box(SEAHORSES, SEAHORSES.bottom, SEAHORSES.top), ocean: box(OCEAN, OCEAN.floor, OCEAN.water), sea: box({ minX: -260, maxX: WHALE.minX, minZ: -90, maxZ: 220 }, -40, 0), jellies: box(NIGHT_CORNER, 0, 5), danger: box(DANGER, DANGER.bottom, DANGER.top) };
   /** the posters on the two end walls of the lobby */
   const hung = [LOBBY.minX, LOBBY.maxX].map((x) => box({ minX: x - 0.2, maxX: x + 0.2, minZ: LOBBY.minZ + 1, maxZ: LOBBY.maxZ - 1 }, 0.6, 4.8));
 
@@ -334,7 +336,9 @@ export function buildOceanarium(h: HallCtx): Zone {
         air.env = 0.05;
         const near = [...COLUMNS.at].sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.z) - Math.hypot(b[0] - p.x, b[1] - p.z))[0];
         lampAt(0, near[0], 2.4, near[1], 0x5a7cff, 7, 8);
-        lampAt(1, -48.2, 2.4, 87.2, 0x2f5fd0, 3.5, 6);
+        // (one lamp for the two tanks along the walls: it stands at the one that the student is nearer to)
+        if (p.x > -44.6 && p.z > 82.2) lampAt(1, -42.6, 2.9, 85.4, 0xffdca0, 3.2, 5);
+        else lampAt(1, -48.2, 2.4, 87.2, 0x2f5fd0, 3.5, 6);
         lampAt(2, p.x, 3.8, p.z, 0x8fa8ff, 4, 8);
       } else if (r === 'tunnel') {
         air.sun = 0;
@@ -398,8 +402,8 @@ export function buildOceanarium(h: HallCtx): Zone {
       ocean.object.visible = !light && (seenFrom === 'gallery' || down || (seenFrom === 'lobby' && eye.x < -58));
       deep.visible = down || ocean.object.visible;
       sea.object.visible = down && !(seenFrom === 'tunnel' && eye.z > 72);
-      jellies.object.visible = seenFrom === 'night' || (seenFrom === 'gallery' && eye.z > 70);
-      for (const [tank, room3] of [[reef, taken.reef], [horses, taken.horses], [ocean, taken.ocean], [sea, taken.sea], [jellies, taken.jellies]] as const) if (tank.object.visible) tank.object.visible = inPicture(v.camera, room3);
+      jellies.object.visible = danger.object.visible = seenFrom === 'night' || (seenFrom === 'gallery' && eye.z > 70);
+      for (const [tank, room3] of [[reef, taken.reef], [horses, taken.horses], [ocean, taken.ocean], [sea, taken.sea], [jellies, taken.jellies], [danger, taken.danger]] as const) if (tank.object.visible) tank.object.visible = inPicture(v.camera, room3);
       placed.object.visible = seenFrom === 'life' || (seenFrom === 'lobby' && eye.x > -50);
       display.object.visible = upper.visible && (seenFrom === 'life' || front);
       // (the lobby's side walls show from far back in the gallery and in the life-support room, through their doorways)

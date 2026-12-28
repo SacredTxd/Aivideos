@@ -2,7 +2,8 @@
 // this visit, and a way to draw a turning portrait of an animal. (A page is opened by its name alone, so what it is to
 // show is left here first.)
 import * as THREE from 'three';
-import { jellyMaterial, crystalJelly, moonJelly } from './jelly';
+import { boxJelly } from './danger';
+import { jellyMaterial, crystalJelly, moonJelly, type Jelly } from './jelly';
 import type { PosterId } from './posters';
 import { bySpecies, type SpeciesId } from './species';
 import { Kind } from './swimmers';
@@ -16,6 +17,9 @@ export const look = {
   /** the museum's renderer, once the hall is built: the portraits are drawn with it */
   renderer: null as THREE.WebGLRenderer | null,
 };
+
+/** the clear animals, which are drawn as light */
+const JELLIES: Partial<Record<SpeciesId, () => Jelly>> = { 'moon-jelly': moonJelly, 'crystal-jelly': crystalJelly, 'box-jelly': boxJelly };
 
 export interface Portrait {
   /** draw the animal, turned by `yaw` and seen from `tilt` above, at time t */
@@ -39,7 +43,7 @@ export function portrait(id: SpeciesId, w: number, h: number): Portrait | null {
   if (!renderer) return null;
   const water = makeWater({ min: [-9, -9, -9], max: [9, 9, 9], deep: 0x0a4a66, shallow: 0x1d7fa0, density: 0.02, sun: 0xfff6e6, sunStrength: 1.25, ambient: 0xa9d6e6, ambientStrength: 0.62, ripple: 0.35, fade: 0 });
   let kind: Kind;
-  const jelly = id === 'moon-jelly' ? moonJelly() : id === 'crystal-jelly' ? crystalJelly() : null;
+  const jelly = JELLIES[id]?.() ?? null;
   if (jelly) {
     const own = id === 'crystal-jelly' ? new THREE.Color(0.1, 1.4, 0.45) : new THREE.Color(0, 0, 0);
     kind = new Kind('portrait', { geometry: jelly.geometry, map: jelly.map, swim: 'jelly', size: [1, 0, 1] }, water, 1, jellyMaterial(jelly.map, { value: id === 'crystal-jelly' ? new THREE.Color(0.25, 0.4, 0.8) : new THREE.Color(0.55, 0.75, 1.15) }, { value: own }));
@@ -105,7 +109,7 @@ export function portrait(id: SpeciesId, w: number, h: number): Portrait | null {
 }
 
 /** which way each animal is looked at for its outline: from the side, from the front or from above, and what its size measures */
-const VIEW: Partial<Record<SpeciesId, 'above' | 'front'>> = { manta: 'above', 'moon-jelly': 'front', 'crystal-jelly': 'front' };
+const VIEW: Partial<Record<SpeciesId, 'above' | 'front'>> = { manta: 'above', 'moon-jelly': 'front', 'crystal-jelly': 'front', 'box-jelly': 'front' };
 
 export interface Outline {
   /** filled, it is the animal's shape; one unit is what its size measures */
@@ -121,7 +125,7 @@ const outlines = new Map<SpeciesId, Outline>();
 export function outline(id: SpeciesId): Outline {
   const had = outlines.get(id);
   if (had) return had;
-  const made = id === 'moon-jelly' ? moonJelly() : id === 'crystal-jelly' ? crystalJelly() : bySpecies(id).make!();
+  const made = JELLIES[id]?.() ?? bySpecies(id).make!();
   const g = made.geometry;
   const p = g.attributes.position;
   const view = VIEW[id];

@@ -19,7 +19,7 @@ export const characters: Character[] = [
     role: 'Junior volunteer',
     idle: [
       'I come here every Saturday. The shoal in the ocean tank never does the same thing twice.',
-      'There are seventeen kinds of animals to find. Every one has a sign, and you can also tap the animal itself.',
+      'There are twenty kinds of animals to find. Every one has a sign, and you can also tap the animal itself.',
       'If you wait in the whale hall, the humpback and her calf come past. The blue whale takes longer.',
     ],
   },
@@ -33,6 +33,7 @@ export const visits: string[] = [
   'aqua-see-clownfish', 'aqua-see-blue-tang', 'aqua-see-parrotfish', 'aqua-see-angelfish', 'aqua-see-moray', 'aqua-see-turtle',
   'aqua-see-garden-eel', 'aqua-see-seahorse', 'aqua-see-blacktip', 'aqua-see-hammerhead', 'aqua-see-whale-shark', 'aqua-see-manta',
   'aqua-see-trevally', 'aqua-see-humpback', 'aqua-see-blue-whale', 'aqua-see-moon-jelly', 'aqua-see-crystal-jelly',
+  'aqua-see-box-jelly', 'aqua-see-blue-ringed', 'aqua-see-stonefish',
   // a poster read
   'aqua-poster-fin', 'aqua-poster-threats', 'aqua-poster-class', 'aqua-poster-web',
 ];
@@ -182,12 +183,34 @@ export const quests: Quest[] = [
       'What did you pick for your class? Tell them about it. That is how it starts.',
     ],
   },
+  {
+    id: 'aqua-safe-distance',
+    giver: 'aqua-spotter',
+    title: 'Look, do not touch',
+    summary: 'Three animals in the dark corner can hurt you badly, and all three have been found round Singapore. Hana wants you to know them when you see them.',
+    requires: 'aqua-fish-finder',
+    badge: 'safe-distance',
+    steps: [
+      { text: 'Look closer at the box jellyfish, the blue-ringed octopus and the stonefish in the dark corner of the oceanarium', kind: 'visit', targets: ['aqua-see-box-jelly', 'aqua-see-blue-ringed', 'aqua-see-stonefish'] },
+      { text: 'Tell Hana in the entrance hall how you would stay safe', kind: 'talk', targets: ['aqua-spotter'] },
+    ],
+    offer: [
+      'Do you walk on the shore at low tide? Then there are three animals you should know.',
+      'They are in the dark corner past the reef, in a tank with yellow lights: a box jellyfish, a blue-ringed octopus and a stonefish. Go close to the octopus and watch its skin.',
+    ],
+    reminder: ['The tank with the yellow lights stands against the far wall of the dark corner, where the jellyfish are. It has three windows. The stonefish is in the last one, if you can find it.'],
+    thanks: [
+      'It took me a long time to see the stonefish, and I knew it was there. That is why I wear covered shoes on the shore.',
+      'None of them wants to hurt anybody. They sting and bite to hunt or to defend themselves. Leave them alone, and you can enjoy looking at them.',
+    ],
+  },
 ];
 
 export const badges: Badge[] = [
   { id: 'water-keeper', title: 'Water keeper', text: 'Help Encik Farid to put the water of the reef tank right, and feed the fish by hand.' },
   { id: 'fish-finder', title: 'Fish finder', text: 'Take a closer look at six animals of the oceanarium: from the reef, the open ocean, the dark corner and the real sea.' },
   { id: 'friend-of-the-sea', title: 'Friend of the sea', text: 'Read the four posters about the sea and what a class can do for it.' },
+  { id: 'safe-distance', title: 'Safe distance', text: 'Look closer at the three dangerous animals of the oceanarium, and know how to stay safe from them.' },
 ];
 
 export const minigames: MiniGame[] = [];

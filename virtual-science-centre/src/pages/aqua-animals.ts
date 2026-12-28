@@ -9,7 +9,7 @@ import { bySpecies, SPECIES, STATUS, type Place, type Species, type SpeciesId, t
 import { joined } from '../world/aqua/signs';
 import type { Page, PageApi } from './types';
 
-const PLACES: Record<Place, string> = { reef: 'In the reef tank', seahorses: 'In the small tank beside the reef', ocean: 'In the ocean tank', whales: 'Outside the whale hall', night: 'In the dark corner' };
+const PLACES: Record<Place, string> = { reef: 'In the reef tank', seahorses: 'In the small tank beside the reef', ocean: 'In the ocean tank', whales: 'Outside the whale hall', night: 'In the dark corner', danger: 'Behind yellow lights in the dark corner' };
 /** the IUCN's words from safest to most at risk; those between that no animal here has are left out, except the second */
 const SCALE: [Status | 'NT', string][] = [['LC', STATUS.LC], ['NT', 'Near threatened'], ['VU', STATUS.VU], ['EN', STATUS.EN], ['CR', STATUS.CR]];
 /** what an animal is compared with: a student, or for a small one a ruler */
@@ -50,6 +50,7 @@ function show(body: HTMLElement, api: PageApi, id: SpeciesId, go: (id: SpeciesId
         h('div', {}, h('h3', { text: s.name, attrs: { tabindex: -1 } }), h('p', { class: 'aa-latin', text: s.latin })),
         h('p', { class: 'aa-look' }, h('b', { text: 'Look for this' }), s.look),
         h('dl', { class: 'aa-facts' }, ...facts([['Size', s.size], ['Food', s.food], ['How it breathes', s.breathes]])),
+        warning(s),
         status(s),
       ),
       h(
@@ -89,6 +90,12 @@ function waiting(): [string, number][] {
   return [...out];
 }
 
+/** what a dangerous animal does, how to stay safe, and where it has been met in Singapore */
+function warning(s: Species): HTMLElement | null {
+  if (!s.danger) return null;
+  return h('div', { class: 'aa-danger' }, h('b', { text: 'Look, do not touch' }), h('dl', { class: 'aa-facts' }, ...facts([['Danger', s.danger], ['Stay safe', s.safe!], ['In Singapore', s.here!]])));
+}
+
 function status(s: Species): HTMLElement {
   if (s.status === 'NE') return h('div', { class: 'aa-status' }, h('b', { text: 'How is it doing in the wild?' }), h('small', { text: 'The IUCN Red List has not assessed this animal.' }));
   return h(
@@ -109,6 +116,7 @@ function measured(s: Species): string {
   if (s.id === 'manta') return 'from wing tip to wing tip';
   if (s.id === 'turtle') return 'along the shell';
   if (s.id === 'seahorse') return 'tall';
+  if (s.id === 'box-jelly') return 'tall, without the tentacles';
   if (s.id === 'moon-jelly' || s.id === 'crystal-jelly') return 'across';
   return 'long';
 }

@@ -10,7 +10,7 @@ import { SWIM, WATER_TIME } from './water';
 const TAU = Math.PI * 2;
 
 /** a bell seen from above on the left half of the picture; the fringe, hanging down, on the right half */
-function picture(draw: (c: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
+export function picture(draw: (c: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
   const t = paintedTexture('jelly', 1024, 512, draw);
   t.colorSpace = THREE.NoColorSpace;
   t.anisotropy = 4;
@@ -18,7 +18,7 @@ function picture(draw: (c: CanvasRenderingContext2D) => void): THREE.CanvasTextu
 }
 
 /** The bell: a lathe with the picture laid flat on it from above. */
-function bell(profile: [number, number][], segments: number): THREE.BufferGeometry {
+export function bell(profile: [number, number][], segments: number): THREE.BufferGeometry {
   const g = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), segments);
   const p = g.attributes.position;
   const uv = g.attributes.uv;

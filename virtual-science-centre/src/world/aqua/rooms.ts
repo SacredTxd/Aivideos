@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place } from '../../core/geo';
 import { Batch } from '../campus/base/kit';
 import type { Batches, Plates } from '../hall';
-import { BACK_WINDOWS, CEILING, COLUMNS, GALLERY, HALL, HIGH_CEILING, JELLY_TANK, LIFE, LOBBY, MOUTH, NIGHT_CORNER, NIGHT_DOOR, OCEAN, OCEAN_WINDOW, REEF, SCALE_LINE, SEAHORSES, STAFF_DOOR, TANK_HEALTH, TUNNEL, WHALE } from './layout';
+import { BACK_WINDOWS, CEILING, COLUMNS, DANGER, DANGER_CELLS, GALLERY, HALL, HIGH_CEILING, JELLY_TANK, LIFE, LOBBY, MOUTH, NIGHT_CORNER, NIGHT_DOOR, OCEAN, OCEAN_WINDOW, REEF, SCALE_LINE, SEAHORSES, STAFF_DOOR, TANK_HEALTH, TUNNEL, WHALE } from './layout';
 import { drawPoster, type PosterId } from './posters';
 import { animalSign, board, edgeOfLand, metre, way, words } from './signs';
 import { bySpecies, type SpeciesId } from './species';
@@ -181,6 +181,7 @@ export const SIGNS: SignSpot[] = [
   { id: 'seahorse', at: [-56.75, 0.78, 77.5], yaw: -Math.PI / 2 },
   { id: 'moon-jelly', at: [-49.3, 0.98, 81.6], yaw: -Math.PI / 2 },
   { id: 'crystal-jelly', at: [-49.9, 0.98, 87.35], yaw: Math.PI },
+  ...(['box-jelly', 'blue-ringed', 'stonefish'] as SpeciesId[]).map((id, i) => ({ id, at: [DANGER.minX - 0.26, 0.74, (DANGER_CELLS[i].from + DANGER_CELLS[i].to) / 2] as [number, number, number], yaw: -Math.PI / 2 })),
   { id: 'humpback', at: [-90.5, WHALE.floor + 0.98, 62.6], yaw: Math.PI / 2 },
   { id: 'blue-whale', at: [-90.5, WHALE.floor + 0.98, 70.6], yaw: Math.PI / 2 },
 ];
@@ -372,7 +373,7 @@ export function buildRooms(k: Kit, signs: Plates, posters: Plates): void {
   signs.add(4.2, 0.5, [-64.36, 4.6, T.startZ], way('Tunnel to the whale hall', 'up'), { ry: Math.PI / 2, px: 220 });
   signs.add(3.8, 0.5, [-56.52, 3.62, 81.5], way('Jellyfish in the dark', 'up'), { ry: -Math.PI / 2, px: 220 });
   signs.add(2.9, 2, [-60.4, 2.4, 89.28], board('Too big for any tank', ['No whales are kept in this centre. At the end of the tunnel a window looks out into the open sea, where they are free to come and go.']), { ry: Math.PI, px: 300 });
-  signs.add(3, 1.9, [-40.52, 2.2, 82.4], board('What makes a jellyfish glow?', ['The moon jellies here make no light. They are clear, and our lamps shine through them.', 'The crystal jelly is different. When it is disturbed, a chemical reaction in its rim gives out light. This is called bioluminescence.'], { paper: '#04141f' }), { ry: -Math.PI / 2, px: 330 });
+  signs.add(3, 1.9, [-40.52, 2.2, 81.4], board('What makes a jellyfish glow?', ['The moon jellies here make no light. They are clear, and our lamps shine through them.', 'The crystal jelly is different. When it is disturbed, a chemical reaction in its rim gives out light. This is called bioluminescence.'], { paper: '#04141f' }), { ry: -Math.PI / 2, px: 330 });
 
   /* rails and signs */
   rail(k, -57.55, 58.4, 74.2, 0);
@@ -387,6 +388,7 @@ export function buildRooms(k: Kit, signs: Plates, posters: Plates): void {
     b.paint.cyl(COLUMNS.r + 0.09, COLUMNS.r + 0.09, 5.2 - COLUMNS.top, x, COLUMNS.top, z, 0x12303f, 30);
     k.colliders.push(cylinderCollider(x, z, COLUMNS.r + 0.14, 4.6));
   }
+  dangerTank(k, signs);
   // the button for the current
   b.steel.cyl(0.05, 0.07, 0.92, STIR.x, 0, STIR.z, C.steel, 8);
   b.paint.cyl(0.17, 0.2, 0.08, STIR.x, 0.9, STIR.z, C.trim, 18);
@@ -405,6 +407,24 @@ export function buildRooms(k: Kit, signs: Plates, posters: Plates): void {
   k.colliders.push(cylinderCollider(-45.2, 50.6, 1.05, 1.1));
   signs.add(1.3, 0.62, [-45.2, 1.36, 50.6], board('Welcome', ['Posters on both sides. Animals straight on.']), { px: 420, ry: Math.PI, rx: 0 });
   b.paint.box(1.36, 0.68, 0.04, -45.2, 1.36, 50.63, COLOURS.trim);
+}
+
+/** The cabinet round the tank of dangerous animals, and the board over it. */
+function dangerTank(k: Kit, signs: Plates): void {
+  const { b, glow } = k;
+  const D = DANGER;
+  const [case_, edge] = [0x12303f, 0xffc857];
+  const [front, back, mid] = [D.minX - 0.06, NIGHT_CORNER.maxX, (D.minZ + D.maxZ) / 2];
+  const [deep, x, long] = [back - front, (front + back) / 2, D.maxZ - D.minZ];
+  b.paint.box(deep, D.bottom, long, x, D.bottom / 2, mid, case_);
+  b.paint.box(deep, 0.34, long, x, D.top + 0.17, mid, case_);
+  const walls = [[D.minZ, DANGER_CELLS[0].from], [DANGER_CELLS[0].to, DANGER_CELLS[1].from], [DANGER_CELLS[1].to, DANGER_CELLS[2].from], [DANGER_CELLS[2].to, D.maxZ]];
+  for (const [z0, z1] of walls) b.paint.box(deep, D.top - D.bottom, z1 - z0, x, (D.top + D.bottom) / 2, (z0 + z1) / 2, case_);
+  for (const y of [D.bottom - 0.03, D.top + 0.03]) glow.box(0.02, 0.025, long, front - 0.008, y, mid, edge);
+  k.colliders.push(boxCollider(x, 1.3, mid, deep, 2.6, long));
+  // the brackets of the three signs
+  for (const s of SIGNS) if (Math.abs(s.at[0] - (D.minX - 0.26)) < 0.01) b.steel.box(0.3, 0.03, 0.06, s.at[0] + 0.14, s.at[1] - 0.12, s.at[2], COLOURS.steel);
+  signs.add(4.4, 1.7, [back - 0.02, 3.42, mid], board('Look, do not touch', ['On the shore, wear covered shoes, and do not touch an animal that you do not know. Keep away from every jellyfish, also from one that lies on the beach.', 'Stung by a jellyfish? Get out of the water and call 995. Flood the sting for at least 30 seconds, with sea water and with plain vinegar if there is some. Do not rub it. If vinegar makes it hurt more, use sea water only.', 'First aid as given by NParks, December 2026'], { paper: '#04141f', accent: '#ffc857' }), { ry: -Math.PI / 2, px: 330 });
 }
 
 /* ---------------------------------------------------------------- the ramp and the whale hall */

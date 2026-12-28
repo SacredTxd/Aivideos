@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as game from '../../src/game/halls/aqua';
-import { CATWALK, HALL, KEEPER, LOBBY, OCEAN_WINDOW, REEF, SCALE_LINE, SEA, SPOTTER, WHALE } from '../../src/world/aqua/layout';
+import { alarm } from '../../src/world/aqua/danger-tank';
+import { CATWALK, COLUMNS, DANGER, DANGER_CELLS, HALL, JELLY_TANK, KEEPER, LOBBY, NIGHT_CORNER, OCEAN_WINDOW, REEF, SCALE_LINE, SEA, SPOTTER, WHALE } from '../../src/world/aqua/layout';
 import { GAUGES, healthOf, WEIGHT } from '../../src/world/aqua/life';
 import { FACTS, POSTERS, WEB_LINKS, WEB_NODES } from '../../src/world/aqua/posters';
 import { POSTER_SPOTS, SIGNS, STIR } from '../../src/world/aqua/rooms';
@@ -58,11 +59,9 @@ describe('the oceanarium: what it says', () => {
 });
 
 describe('the oceanarium: its animals', () => {
-  it('has 14 to 18 kinds, each with a sign and a visit the quests know', () => {
-    expect(SPECIES.length).toBeGreaterThanOrEqual(14);
-    expect(SPECIES.length).toBeLessThanOrEqual(18);
-    expect(questText.join(' ')).toContain('seventeen kinds');
-    expect(SPECIES).toHaveLength(17);
+  it('has 20 kinds, each with a sign and a visit the quests know', () => {
+    expect(questText.join(' ')).toContain('twenty kinds');
+    expect(SPECIES).toHaveLength(20);
     expect(SIGNS.map((s) => s.id).sort()).toEqual(SPECIES.map((s) => s.id).sort());
     for (const s of SPECIES) expect(game.visits).toContain(visitOf(s.id));
   });
@@ -81,7 +80,7 @@ describe('the oceanarium: its animals', () => {
 
   it('draws nothing longer than its kind grows, and says the sizes it draws', () => {
     for (const s of SPECIES) expect(DRAWN[s.id], s.id).toBeLessThanOrEqual(s.metres + 1e-9);
-    for (const [id, text] of [['clownfish', '11 cm'], ['blue-tang', '31 cm'], ['parrotfish', '40 cm'], ['angelfish', '40 cm'], ['garden-eel', '40 cm'], ['moray', '3 m'], ['turtle', '1.2 m'], ['seahorse', '17 cm'], ['blacktip', '1.6 m'], ['hammerhead', '4.3 m'], ['whale-shark', '18.8 m'], ['manta', '4.5 m'], ['trevally', '1.2 m'], ['blue-whale', '27 m'], ['moon-jelly', '40 cm'], ['crystal-jelly', '10 cm']] as const) {
+    for (const [id, text] of [['clownfish', '11 cm'], ['blue-tang', '31 cm'], ['parrotfish', '40 cm'], ['angelfish', '40 cm'], ['garden-eel', '40 cm'], ['moray', '3 m'], ['turtle', '1.2 m'], ['seahorse', '17 cm'], ['blacktip', '1.6 m'], ['hammerhead', '4.3 m'], ['whale-shark', '18.8 m'], ['manta', '4.5 m'], ['trevally', '1.2 m'], ['blue-whale', '27 m'], ['moon-jelly', '40 cm'], ['crystal-jelly', '10 cm'], ['box-jelly', '9.8 cm'], ['blue-ringed', '12 cm'], ['stonefish', '60 cm']] as const) {
       const s = bySpecies(id);
       expect(s.size, id).toContain(text);
       expect(s.metres, id).toBeCloseTo(parseFloat(text) / (text.endsWith('cm') ? 100 : 1), 6);
@@ -94,6 +93,45 @@ describe('the oceanarium: its animals', () => {
     expect(DRAWN.humpback).toBeLessThanOrEqual(16);
     expect(CALF).toBeGreaterThan(4);
     expect(CALF).toBeLessThan(DRAWN.humpback / 2);
+  });
+
+  it('says of each dangerous animal what it does, how to stay safe, and where it was met in Singapore', () => {
+    const dangerous = SPECIES.filter((s) => s.place === 'danger');
+    expect(dangerous.map((s) => s.id)).toEqual(['box-jelly', 'blue-ringed', 'stonefish']);
+    for (const s of SPECIES) expect([!!s.danger, !!s.safe, !!s.here], s.id).toEqual(Array(3).fill(s.place === 'danger'));
+    for (const s of dangerous) for (const t of [s.danger!, s.safe!, s.here!]) {
+      expect(t, t).not.toMatch(/[;—–!]/);
+      expect(t.length, t).toBeLessThanOrEqual(170);
+    }
+    // the ambulance's number in Singapore, on the page and on the board over the tank
+    expect(bySpecies('box-jelly').safe).toContain('995');
+    expect(bySpecies('blue-ringed').safe).toContain('995');
+    const wall = painted.join(' ');
+    for (const t of ['call 995', 'at least 30 seconds', 'plain vinegar', 'Do not rub it', 'NParks']) expect(wall).toContain(t);
+    expect(bySpecies('stonefish').size).toContain(`about ${DRAWN.stonefish * 100} cm`);
+  });
+
+  it('lights the rings of the octopus as somebody comes close, and not before', () => {
+    expect(alarm(3)).toBe(0);
+    expect(alarm(0.6)).toBe(1);
+    let was = 1;
+    for (let m = 0.4; m < 3; m += 0.1) {
+      expect(alarm(m)).toBeLessThanOrEqual(was + 1e-9);
+      was = alarm(m);
+    }
+    // its sign is near enough
+    const s = SIGNS.find((x) => x.id === 'blue-ringed')!;
+    expect(alarm(Math.abs(s.at[0] - 0.4 - DANGER.minX) + 0.2)).toBe(1);
+  });
+
+  it('keeps the tank of dangerous animals clear of the jellies and against the wall', () => {
+    expect(DANGER.maxX).toBeLessThan(NIGHT_CORNER.maxX);
+    expect(DANGER.maxZ).toBeLessThan(JELLY_TANK.minZ - 0.2);
+    for (const [x, z] of COLUMNS.at) expect(Math.max(DANGER.minX - x, DANGER.minZ - z)).toBeGreaterThan(COLUMNS.r + 0.6);
+    DANGER_CELLS.forEach((c, i) => {
+      expect(c.from).toBeGreaterThan(i ? DANGER_CELLS[i - 1].to : DANGER.minZ);
+      expect(c.to).toBeLessThan(DANGER.maxZ);
+    });
   });
 
   it('paints a scale line as long as the blue whale, inside the whale hall', () => {
@@ -157,7 +195,7 @@ describe('the oceanarium: quests', () => {
 
 describe('the oceanarium: rooms and sight lines', () => {
   it('puts every sign, poster and button in the room it belongs to', () => {
-    const at = { reef: 'gallery', seahorses: 'gallery', ocean: 'gallery', whales: 'whale', night: 'night' } as const;
+    const at = { reef: 'gallery', seahorses: 'gallery', ocean: 'gallery', whales: 'whale', night: 'night', danger: 'night' } as const;
     for (const s of SIGNS) expect(roomAt(s.at[0], s.at[1], s.at[2]), s.id).toBe(at[bySpecies(s.id).place]);
     for (const p of POSTER_SPOTS) expect(roomAt(p.x, 1.5, p.z), p.id).toBe('lobby');
     // a camera that follows a student in hangs in the opening of the front door for a moment: it is indoors as soon as it is past the wall's face

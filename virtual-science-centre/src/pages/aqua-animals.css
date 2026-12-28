@@ -21,6 +21,10 @@
 .aa-facts dd { margin: 0; }
 .aa-look { padding: 0.65rem 0.85rem; border-left: 0.35rem solid var(--gold); border-radius: var(--radius-s); background: #fff3c9; color: var(--ink); }
 .aa-look b { display: block; }
+/* a dangerous animal: what it does, and how to stay safe */
+.aa-danger { display: grid; gap: 0.45rem; padding: 0.65rem 0.85rem 0.75rem; border: 2px solid #b02a2a; border-radius: var(--radius-s); background: #fdeeea; color: var(--ink); }
+.aa-danger > b { color: #8f1f1f; }
+.aa-danger dt { color: #8f1f1f; }
 .aa-status { display: grid; gap: 0.35rem; }
 .aa-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.2rem; list-style: none; margin: 0; padding: 0; }
 .aa-scale li { display: grid; place-items: center; min-height: 2.1rem; padding: 0.15rem 0.2rem; border-radius: var(--radius-s); background: var(--paper-2); color: var(--ink-2); font-weight: 700; text-align: center; }

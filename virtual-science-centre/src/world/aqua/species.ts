@@ -2,13 +2,14 @@
 // Facts were looked up in December 2026 (IUCN Red List categories with the year of the assessment or of its
 // publication; sizes from the usual field references). `drawn` is the length of the animals in the tanks, in metres.
 import { blacktip, blueWhale, hammerhead, humpback, manta, turtle, whaleShark } from './big';
+import { blueRinged, stonefish } from './danger';
 import { blueTang, clownfish, emperorAngelfish, gardenEel, moray, parrotfish, seahorse, trevally, type Creature } from './fish';
 
 export type Status = 'LC' | 'VU' | 'EN' | 'CR' | 'NE';
 export const STATUS: Record<Status, string> = { LC: 'Least concern', VU: 'Vulnerable', EN: 'Endangered', CR: 'Critically endangered', NE: 'Not assessed' };
 
-export type SpeciesId = 'clownfish' | 'blue-tang' | 'parrotfish' | 'angelfish' | 'moray' | 'turtle' | 'garden-eel' | 'seahorse' | 'blacktip' | 'hammerhead' | 'whale-shark' | 'manta' | 'trevally' | 'humpback' | 'blue-whale' | 'moon-jelly' | 'crystal-jelly';
-export type Place = 'reef' | 'seahorses' | 'ocean' | 'whales' | 'night';
+export type SpeciesId = 'clownfish' | 'blue-tang' | 'parrotfish' | 'angelfish' | 'moray' | 'turtle' | 'garden-eel' | 'seahorse' | 'blacktip' | 'hammerhead' | 'whale-shark' | 'manta' | 'trevally' | 'humpback' | 'blue-whale' | 'moon-jelly' | 'crystal-jelly' | 'box-jelly' | 'blue-ringed' | 'stonefish';
+export type Place = 'reef' | 'seahorses' | 'ocean' | 'whales' | 'night' | 'danger';
 
 export interface Species {
   id: SpeciesId;
@@ -24,7 +25,11 @@ export interface Species {
   /** year of the assessment or of its publication */
   year?: number;
   look: string;
-  /** builds the body, for the portrait and the tanks (the jellyfish are made in jelly.ts) */
+  /** of a dangerous animal only: what makes it so, how to stay safe, and where it has been met in Singapore */
+  danger?: string;
+  safe?: string;
+  here?: string;
+  /** builds the body, for the portrait and the tanks (the jellyfish are made in jelly.ts and danger.ts) */
   make?: () => Creature;
 }
 
@@ -148,16 +153,46 @@ export const SPECIES: Species[] = [
     status: 'NE',
     look: 'When something touches it, green points flash round its rim. It makes this light itself, which is called bioluminescence.',
   },
+  {
+    id: 'box-jelly', name: 'Box jellyfish', latin: 'Chironex blakangmati', place: 'danger', metres: 0.098,
+    size: 'The bell of the largest one measured was 9.8 cm tall', food: 'Not studied yet. Other box jellyfish hunt shrimps and small fish', breathes: 'It has no lungs or gills. Oxygen passes in through its thin skin.',
+    status: 'NE',
+    look: 'Its bell has four sides, with seven tentacles at each corner. Box jellyfish have 24 eyes, and they swim where they want to go.',
+    danger: 'Thousands of stinging cells cover its tentacles. Stings of box jellyfish are extremely painful and can kill.',
+    safe: 'Never touch a jellyfish, not even one that lies on the beach. After a sting get out of the water and call 995.',
+    here: 'Found on beaches of Sentosa in 2020 and 2022. In May 2026 scientists named it as a new species, after the island’s old name, Pulau Blakang Mati.',
+  },
+  {
+    id: 'blue-ringed', name: 'Blue-ringed octopus', latin: 'Hapalochlaena lunulata', place: 'danger', metres: 0.12,
+    size: 'Up to 12 cm long, arms and all', food: 'Mostly crabs and shrimps, hunted at night', breathes: GILLS,
+    status: 'LC', year: 2014,
+    look: 'Calm, it is as brown as the rock. When it feels threatened, bright blue rings appear. They are a warning: stay away.',
+    danger: 'Its bite carries a poison called tetrodotoxin, which stops nerves from working. A person who is bitten may stop breathing within minutes. There is no antidote.',
+    safe: 'Never pick up an octopus on the shore. The bite may not even hurt, so call 995 at once if somebody has been bitten.',
+    here: 'Very rare. A diver met a blue-ringed octopus off Pulau Hantu in 2021.',
+    make: blueRinged,
+  },
+  {
+    id: 'stonefish', name: 'Hollow-cheeked stonefish', latin: 'Synanceia horrida', place: 'danger', metres: 0.6,
+    size: 'Up to 60 cm long. This one is about 32 cm', food: 'Fish and shrimps that swim too close to its mouth', breathes: GILLS,
+    status: 'LC', year: 2017,
+    look: 'Can you find it among the stones? Look for the wide mouth, which opens upwards, and the row of spines along the back.',
+    danger: 'When somebody steps on it, the spines on its back inject venom. The sting is extremely painful and can be very serious.',
+    safe: 'On the shore wear covered shoes, shuffle your feet and keep out of cloudy water. After a sting get medical help at once.',
+    here: 'Lives on the shore near sea walls, rocks and coral rubble. It is common, but very hard to see.',
+    make: stonefish,
+  },
 ];
 
 export const bySpecies = (id: SpeciesId): Species => SPECIES.find((s) => s.id === id)!;
 /** the visit a species gives when its sign is read, for the Fish finder */
 export const visitOf = (id: SpeciesId): string => `aqua-see-${id}`;
 
-/** How long the animals in the tanks are, in metres (the manta: from wing tip to wing tip; the turtle: its shell; the seahorse: its height). */
+/** How long the animals in the tanks are, in metres (the manta: from wing tip to wing tip; the turtle: its shell; the seahorse: its height; the box jellyfish: its bell). */
 export const DRAWN: Record<SpeciesId, number> = {
   clownfish: 0.11, 'blue-tang': 0.28, parrotfish: 0.38, angelfish: 0.36, moray: 1.15, turtle: 0.95, 'garden-eel': 0.36, seahorse: 0.17,
   blacktip: 1.55, hammerhead: 3, 'whale-shark': 7, manta: 2.9, trevally: 0.6, humpback: 14, 'blue-whale': 27, 'moon-jelly': 0.34, 'crystal-jelly': 0.1,
+  'box-jelly': 0.098, 'blue-ringed': 0.12, stonefish: 0.32,
 };
 /** the humpback's calf */
 export const CALF = 5;
