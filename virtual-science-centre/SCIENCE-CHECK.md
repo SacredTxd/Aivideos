@@ -437,6 +437,13 @@ Three films with a spoken commentary. None of them is in the brief: every senten
 
 **Campfire (moved here from the camp).** Beads fall from a steel rod one by one and never from a wooden one; a paper spiral turns in the rising air; black, white and shiny cards warm by radiation. All temperatures and times are a model (embers 700 °C; steel k = 50 and wood k = 0.3 W/(m °C); cards ending at 52, 43 and 30.5 °C), and one second on screen is one minute at the fire. Check: 1.0 × 4200 × 72 = 302 400 J; 300 kJ is accepted too.
 
+**Stories by the campfire (new in version 5).** Looked up on 28 and 29 December 2026.
+- *Twelve animals:* the first day of each Chinese year from 1950 to 2051 comes from the Chinese calendar of the ICU library, and a unit test compares all of them with it. 1950 and 2050 were compared with the tables of the Hong Kong Observatory. The page changes the animal at Chinese New Year, as is usual in Singapore; some almanacs change it at Lichun, about 4 February. The race is told in one of its many versions.
+- *How old:* Wang Chong's *Lunheng* (Eastern Han) has today's twelve; the "day book" from the Qin tomb at Shuihudi has a deer in the place of the horse, and other differences on which scholars do not agree.
+- *Dragon year:* resident total fertility rate 1.20 in 2011 and 1.29 in 2012 (Population in Brief 2013); the government says that the effect "has diminished over time". The page gives the belief as the cause of the rise. That is the usual reading, not a proof.
+- *Twelve signs:* the sky is that of the zodiac station at the camp. "No better than guessing" is the double-blind test by Carlson (*Nature*, 1985); its analysis has been disputed by astrologers.
+- *Tarot:* a card game in Italy in the 15th century, a deck for telling fortunes in the 1770s (Victoria and Albert Museum). Forer's 39 students gave 4.3 out of 5 (reported as 4.26 in some accounts). Nine cards have friendlier names than in older decks (`RENAMED` in `tarot.model.ts`): Death is The Tide, The Devil is The Net, The Hanged Man is The Bat, The Tower is The Sandcastle. **For the teacher:** the table is told as a game with a trick to find out, and a school that does not want tarot can leave it out by removing `buildTales`' first interactable.
+
 ## Mini-games
 
 They use their station's science and add none, but the rounds are made up, so their numbers want the same check.

@@ -18,11 +18,12 @@ import { buildCloth } from './cloth';
 import { buildFlames, FIRE_LEVEL, fireAt } from './fire';
 import { buildFireside } from './fireside';
 import { DUSK, GLOW, SHEETS, WADER } from './ground';
-import { ANCHORS, AREA, CHOIR, ENTRANCE, FIRE, inSight, KEEPER, NAME, SEA, SINGER, STAGE, WALK } from './layout';
+import { ANCHORS, AREA, CHOIR, ENTRANCE, FIRE, inSight, KEEPER, NAME, SEA, SINGER, STAGE, TELLER, WALK } from './layout';
 import { buildBuoys, buildCrabs, buildSmoke, depthAt } from './life';
 import { buildPlants } from './plants';
 import { buildRocks } from './rocks';
 import { BeachSounds } from './sounds';
+import { buildTales } from './tales';
 import { groundY } from './terrain';
 import { buildThings } from './things';
 import { buildTrack } from './walk';
@@ -51,6 +52,7 @@ export function buildBeach(h: HallCtx): Zone {
   const cloth = new Batch('beach-linen', linen);
   const things = buildThings(outer, near, cloth, colliders);
   const fireside = buildFireside(outer, near, colliders, games);
+  const tales = buildTales(outer, near, cloth, colliders);
   // (the track takes on the evening's glow like the sand it runs into, so it has a material of its own)
   const trodden = h.mats.stone.clone();
   const track = new Batch('beach-track', trodden, { uvScale: 2, cast: false });
@@ -80,10 +82,10 @@ export function buildBeach(h: HallCtx): Zone {
   flames.mesh.rotation.y = FIRE.yaw;
   const smoke = buildSmoke(ctx, noise);
   shell.add(flames.mesh, smoke.mesh);
-  const lights = buildNightLights('beach', [...things.pools, ...fireside.pools], [], ctx.reducedMotion);
+  const lights = buildNightLights('beach', [...things.pools, ...fireside.pools, ...tales.pools], [], ctx.reducedMotion);
   interior.add(lights.mesh);
 
-  const lamps = new NearLamps([...things.lamps, ...fireside.lamps], { at: [FIRE.x, 1.6, FIRE.z], level: FIRE_LEVEL });
+  const lamps = new NearLamps([...things.lamps, ...fireside.lamps, ...tales.lamps], { at: [FIRE.x, 1.6, FIRE.z], level: FIRE_LEVEL });
   const sounds = new BeachSounds();
   let host: Host | null = null;
   let time = 0;
@@ -139,7 +141,16 @@ export function buildBeach(h: HallCtx): Zone {
         yaw: SINGER.yaw,
         look: { skin: 2, hair: 0, hairColour: 0, headwear: 2, glasses: 0, outfit: 0, topColour: 5, bottomColour: 0 },
       },
+      {
+        id: TELLER.id,
+        name: TELLER.name,
+        role: TELLER.role,
+        position: new THREE.Vector3(TELLER.x, groundY(TELLER.x, TELLER.z), TELLER.z),
+        yaw: TELLER.yaw,
+        look: { skin: 1, hair: 4, hairColour: 0, headwear: 0, glasses: 0, outfit: 3, topColour: 3, bottomColour: 1, adult: true },
+      },
     ],
+    interactables: tales.interactables(() => host),
     minigames: [CHOIR].filter((p) => games.includes(p.id)).map((p) => ({ id: p.id, position: new THREE.Vector3(p.x, 0, p.z) })),
     atmosphere(view) {
       const list = lamps.near(view.player, time, ctx.reducedMotion);

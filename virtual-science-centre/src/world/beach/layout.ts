@@ -45,10 +45,19 @@ export const ANCHORS: Record<string, Anchor> = {
 /** the challenge post of Campfire choir, beside the stage */
 export const CHOIR = { id: 'campfire-choir', x: -43.4, z: 136.2, yaw: Math.PI } as const;
 
+/**
+ * The storyteller's corner on the land side of the fire: a tent, `half` a side from its middle to its poles, that opens the
+ * way it faces, and the two painted wheels that stand either side of the way to it.
+ */
+export const TENT = { x: -41.0, z: 124.9, yaw: -Math.PI / 2, half: 1.35 } as const;
+export const ANIMAL_WHEEL = { x: -43.3, z: 122.0, yaw: -Math.PI / 2 - 0.35 } as const;
+export const SIGN_WHEEL = { x: -43.3, z: 127.8, yaw: -Math.PI / 2 + 0.35 } as const;
+
 /** the people of the beach */
 export const KEEPER = { id: 'camp-leader', name: 'Mr Zain', role: 'Beach keeper', x: -42.4, z: 119.0, yaw: -2.1 } as const;
 /** his hut, whose counter faces the sea */
 export const HUT = { x: -39.7, z: 118.2 } as const;
+export const TELLER = { id: 'beach-teller', name: 'Mei Lin', role: 'Storyteller', x: -42.9, z: 126.0, yaw: -Math.PI / 2 } as const;
 export const SINGER = { id: 'camp-singer', name: 'Aisyah', role: 'Choir singer', x: -51.0, z: 139.5, yaw: Math.PI + 0.3 } as const;
 
 /** the coconut palms: x, z, height, which way the trunk leans (degrees from west, positive to the south) and how far */

@@ -14,6 +14,13 @@
 - Their pages also say what makes each one dangerous, how to stay safe, and where it has been met in Singapore. A board over the tank gives NParks' first aid for a jellyfish sting.
 - Hana has a third quest, Look, do not touch, with a badge.
 
+## Version 5, stories by the campfire
+
+- The storyteller's corner on the land side of the campfire (`src/world/beach/tales.ts`): a striped tent with a tarot table, and two painted wheels. Mei Lin tells the stories and has a quest with a badge.
+- **Twelve animals and twelve signs** (`src/pages/zodiacs.ts`). The student sets a year from 1950 to 2050 and sees its animal, its element, the days on which that Chinese year began and ended, and how the animal did in the story of the race; or a day, and sees its sign, the story behind it, and the stars in front of which the Sun really stands.
+- **Tarot table** (`src/pages/tarot.ts`): shuffle, turn three of 22 cards, mark from 0 to 5 how well they fit, and find out why they do. The deck was drawn for this beach. Nothing that is set or drawn on these pages is kept or sent.
+- The Chinese font holds the characters of the new pages.
+
 ## After version 4
 
 - The arrow keys turn and tilt the view, as a drag with the mouse does, and W, A, S and D walk. The mouse works as before, and so do Q and R. A game that has arrow keys of its own (the balloon's burner and vent, the parachute's lines) keeps them while it is played (`Input.taken`). "Invert look" in the settings turns the up and down arrows round as well.

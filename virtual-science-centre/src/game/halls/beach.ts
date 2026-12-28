@@ -20,10 +20,20 @@ export const characters: Character[] = [
     role: 'Choir singer',
     idle: ['We practise on this stage every evening. The eight chime bars go up from low do to high do.', 'Take the challenge at the post beside the stage if you want to sing along. It is best with the sound on.'],
   },
+  {
+    id: 'beach-teller',
+    name: 'Mei Lin',
+    role: 'Storyteller',
+    idle: [
+      'People have told stories round a fire for as long as there have been fires. Sit down at my table if you like.',
+      'The wheel by the hut has the twelve animals, the wheel by the woodpile the twelve signs. Turn them to any year and any day.',
+      'Do the cards tell the truth? Draw three and see. Then ask the table how the trick works.',
+    ],
+  },
 ];
 
-/** being on the beach by day and by night, and the choir's game: a game is reported as `mini-` and its id */
-export const visits: string[] = ['beach-day', 'beach-night', 'mini-campfire-choir'];
+/** being on the beach by day and by night, the storyteller's two wheels and her tarot table (and how its trick works), and the choir's game: a game is reported as `mini-` and its id */
+export const visits: string[] = ['beach-day', 'beach-night', 'beach-animals', 'beach-signs', 'beach-tarot', 'beach-tarot-why', 'mini-campfire-choir'];
 
 export const quests: Quest[] = [
   {
@@ -65,9 +75,35 @@ export const quests: Quest[] = [
     reminder: ['The challenge post is beside the stage, on the land side.'],
     thanks: ['That was lovely. The longer the bar, the lower the note: after a while your hand knows where to go.', 'You can join us any evening. Thank you!'],
   },
+  {
+    id: 'beach-fireside-tales',
+    giver: 'beach-teller',
+    title: 'Stories by the fire',
+    summary: 'Mei Lin tells the oldest stories there are: twelve animals, twelve signs and a deck of cards. She wants to know which of them you believe.',
+    steps: [
+      { text: 'Look at the wheel of the twelve animals and the wheel of the twelve signs', kind: 'visit', targets: ['beach-animals', 'beach-signs'] },
+      { text: 'Draw three cards at the tarot table', kind: 'visit', targets: ['beach-tarot'] },
+      { text: 'Find out at the table why the cards fit', kind: 'visit', targets: ['beach-tarot-why'] },
+      { text: 'Tell Mei Lin what you think', kind: 'talk', targets: ['beach-teller'] },
+    ],
+    offer: [
+      'Come closer, the fire is warm. I am Mei Lin, and I tell stories.',
+      'Look at my two wheels first. One is for the year you were born in, the other for the day. Then sit down at my table and draw three cards.',
+      'The cards will know you better than you think. Or will they?',
+    ],
+    reminder: ['The wheels stand either side of my tent. The table is under the striped roof. After you have read your cards, ask the table why they fit.'],
+    thanks: [
+      'So the cards said the same to everybody, and everybody found themselves in it. That works for horoscopes too.',
+      'I still tell the stories. A story does not have to be true to be a good one. You only have to know which is which.',
+    ],
+    badge: 'beach-fireside',
+  },
 ];
 
-export const badges: Badge[] = [{ id: 'beach-weather-eye', title: 'Weather eye', text: 'Find out for Mr Zain why the wind at the beach turns round, and how the heat of his fire reaches you.' }];
+export const badges: Badge[] = [
+  { id: 'beach-weather-eye', title: 'Weather eye', text: 'Find out for Mr Zain why the wind at the beach turns round, and how the heat of his fire reaches you.' },
+  { id: 'beach-fireside', title: 'Fireside sceptic', text: 'Hear the stories of the twelve animals, the twelve signs and the tarot cards by the campfire, and find out why they seem to fit.' },
+];
 
 export const minigames: MiniGame[] = [
   {
