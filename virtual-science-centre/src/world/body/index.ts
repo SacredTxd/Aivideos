@@ -108,7 +108,7 @@ export function buildBodyHall(h: HallCtx): Zone {
   hallChallengePost(out.paint, colliders, CHALLENGE);
   hallChallengePost(out.paint, colliders, GUT_POST);
   hallChallengePost(out.paint, colliders, CLINIC_POST);
-  buildFloor(out, colliders);
+  buildFloor(out, colliders, posts);
   colliders.push(...parkedColliders());
   const body = giant.mesh.build('body-skin', skin, 1.6);
   castFirst(body, giant.fineFrom);

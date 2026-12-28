@@ -13,6 +13,9 @@ export class Puppet {
   private readonly from = new Map<string, { start: number; count: number }>();
   private readonly base: Float32Array;
   private readonly baseNormals: Float32Array;
+  /** the colours as they were built, once a part has been given another */
+  private colours: Float32Array | null = null;
+  private readonly shade = new THREE.Color();
   private readonly normal = new THREE.Matrix3();
   private readonly v = new THREE.Vector3();
   private readonly m = new THREE.Matrix4();
@@ -96,6 +99,21 @@ export class Puppet {
       this.p.toArray(nor, i);
     }
     this.touch();
+  }
+
+  /** Give a part another colour: every colour it was built with is multiplied by this one. */
+  tint(id: string, colour: THREE.ColorRepresentation): void {
+    const { start, count } = this.range(id);
+    const now = this.mesh.geometry.attributes.color as THREE.BufferAttribute;
+    const col = now.array as Float32Array;
+    this.colours ??= col.slice();
+    this.shade.set(colour);
+    for (let i = start * 3; i < (start + count) * 3; i += 3) {
+      col[i] = this.colours[i] * this.shade.r;
+      col[i + 1] = this.colours[i + 1] * this.shade.g;
+      col[i + 2] = this.colours[i + 2] * this.shade.b;
+    }
+    now.needsUpdate = true;
   }
 
   get triangles(): number {

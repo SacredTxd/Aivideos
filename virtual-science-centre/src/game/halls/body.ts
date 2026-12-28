@@ -299,6 +299,26 @@ quests.push({
   badge: 'body-save-the-tooth',
 });
 
+quests.push({
+  id: 'body-healthy-teeth',
+  giver: 'body-dentist',
+  title: 'The best patient needs no drill',
+  summary: 'Dr Amira wants you to know how to keep her drill in its drawer. Three benches stand behind the clinic.',
+  steps: [
+    { text: 'Find out behind the clinic why there is fluoride in toothpaste', kind: 'station', targets: ['body-fluoride'] },
+    { text: 'Find out why teeth turn yellow and how whitening works', kind: 'station', targets: ['body-whitening'] },
+    { text: 'Find out what floss does that a brush cannot', kind: 'station', targets: ['body-floss'] },
+    { text: 'Go back to Dr Amira beside the dentist’s chair', kind: 'talk', targets: ['body-dentist'] },
+  ],
+  offer: [
+    'Do you know my favourite patient? The one I do not have to treat.',
+    'Walk through under the sign behind me. Three benches stand there, on fluoride, on whitening and on floss. Try all three, and then tell me what you will do tonight before you go to bed.',
+  ],
+  reminder: ['The three benches are behind the clinic, between the head and the right arm. The way leads through under the sign.'],
+  thanks: ['Fluoride toothpaste twice a day, floss once a day, and a question to your dentist before any bleaching. My drill can stay in its drawer.'],
+  badge: 'body-healthy-teeth',
+});
+
 /** the coaster and the beating heart in the heart hall, and the digestive coaster by the mouth (src/minigames/games/) */
 export const minigames: MiniGame[] = [
   {
@@ -394,12 +414,13 @@ export const minigames: MiniGame[] = [
 export const badges: Badge[] = [
   { id: 'body-open-wide', title: 'Open wide', text: 'Do the first four jobs at the dental clinic and run it for five minutes.' },
   { id: 'body-save-the-tooth', title: 'Save the tooth', text: 'Treat a deep cavity and fit a crown at the dental clinic.' },
+  { id: 'body-healthy-teeth', title: 'Healthy teeth', text: 'Find out for Dr Amira what fluoride, whitening and floss do.' },
   { id: 'body-red-cell', title: 'Red blood cell', text: 'Ride Blood run round the body and keep the beat of the heart.' },
   { id: 'body-right-through', title: 'Right through', text: 'Follow a meal and a breath through the giant body.' },
   {
     id: 'body-explorer',
     title: 'Body explorer',
-    text: 'Complete all eleven stations in the Body hall.',
-    stations: ['body-heart', 'body-lungs', 'body-enzymes', 'body-exercise', 'body-dialysis', 'body-reflex', 'body-dna', 'body-punnett', 'body-villi', 'body-air-sacs', 'body-eye'],
+    text: 'Complete all fourteen stations in the Body hall.',
+    stations: ['body-heart', 'body-lungs', 'body-enzymes', 'body-exercise', 'body-dialysis', 'body-reflex', 'body-dna', 'body-punnett', 'body-villi', 'body-air-sacs', 'body-eye', 'body-fluoride', 'body-whitening', 'body-floss'],
   },
 ];

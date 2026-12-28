@@ -9,7 +9,7 @@ import { report, talk } from '../../src/game/rules';
 import { Player } from '../../src/player/controller';
 import { emptySave } from '../../src/progress/store';
 import { buildCollision } from '../../src/world/collision';
-import { BASE_PAIR, ANCHORS, AREA, CHALLENGE, COASTER, ENTRANCE, MIDDLE, NUCLEUS, NURSE } from '../../src/world/body/layout';
+import { BASE_PAIR, ANCHORS, AREA, BENCHES, CHALLENGE, COASTER, ENTRANCE, MIDDLE, NUCLEUS, NURSE } from '../../src/world/body/layout';
 import { AORTA, joined, LINES, nearest, underSkin, type Knot, type Layer } from '../../src/world/body/rooms';
 import { opened, within } from '../../src/world/body/open';
 import { outsideSkin } from '../../src/world/body/outside';
@@ -203,9 +203,11 @@ describe('the walls', () => {
   it('hide no part of a station from its camera', () => {
     for (const [id, a] of Object.entries(ANCHORS)) {
       const at = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), a.yaw).add(new THREE.Vector3(a.x, a.y, a.z));
-      const eye = at(0, 1.85, 2.6);
-      for (const x of [-1.5, 0, 1.5])
-        for (const y of [1.1, 2.6]) {
+      // (the benches of the dental corner are narrower and lower, and seen from a little further back)
+      const bench = (BENCHES as readonly string[]).includes(id);
+      const eye = at(0, 1.85, bench ? 2.95 : 2.6);
+      for (const x of bench ? [-0.8, 0, 0.8] : [-1.5, 0, 1.5])
+        for (const y of [1.1, bench ? 2.36 : 2.6]) {
           ray.origin.copy(eye);
           ray.direction.copy(at(x, y, -0.6)).sub(eye);
           const len = ray.direction.length();

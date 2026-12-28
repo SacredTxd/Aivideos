@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place, roundedBox } from '../../../core/geo';
 import { filmOf } from '../../../minigames/games/dental-clinic.model';
 import { JOBS } from '../../../minigames/games/dental-clinic.text';
-import type { Batches } from '../../hall';
-import { CLINIC, CLINIC_CHAIR, CLINIC_JOBS, CLINIC_ROWS, CLINIC_SCREEN, east, north } from '../layout';
+import { lampPost, type Batches } from '../../hall';
+import { CLINIC, CLINIC_CHAIR, CLINIC_JOBS, CLINIC_ROWS, CLINIC_SCREEN, DENTAL_CORNER, east, north } from '../layout';
 import { castFirst, limb, Mesher, rgb } from '../mesher';
 import { paintFace } from '../signs';
 import { Molar } from './cavity';
@@ -36,7 +36,7 @@ function own(to: Mesher, geo: THREE.BufferGeometry, m: THREE.Matrix4): void {
 }
 
 /** The floor and the back screen: part of the ground, and drawn from as far off as the garden is. */
-export function buildFloor(out: Batches, colliders: THREE.BufferGeometry[]): void {
+export function buildFloor(out: Batches, colliders: THREE.BufferGeometry[], posts: THREE.Vector3[]): void {
   const { b0, b1, v0, v1, top } = CLINIC;
   const [w, d] = [b1 - b0, v1 - v0];
   const [x, z] = [east((b0 + b1) / 2), north((v0 + v1) / 2)];
@@ -53,13 +53,14 @@ export function buildFloor(out: Batches, colliders: THREE.BufferGeometry[]): voi
     }
   colliders.push(boxCollider(x, top / 2, z, w, top, d));
 
-  // the screen: three low panels in a steel frame, and the clinic's name over them, clear of the dentist's head
+  // the screen: two low panels in a steel frame with a way through between them, and the clinic's name over it, clear of everybody's head
   const s = CLINIC_SCREEN;
   const sz = north(s.v);
   const wide = (s.b1 - s.b0) / 3;
-  for (let i = 0; i < 3; i++) {
+  for (const i of [0, 2]) {
     const px = east(s.b0 + (i + 0.5) * wide);
-    out.paint.box(wide - 0.08, s.high - 0.14, 0.05, px, top + 0.1 + (s.high - 0.14) / 2, sz, i === 1 ? TEAL : 0xbfe0de);
+    out.paint.box(wide - 0.08, s.high - 0.14, 0.05, px, top + 0.1 + (s.high - 0.14) / 2, sz, 0xbfe0de);
+    colliders.push(boxCollider(px, s.high / 2, sz, wide + 0.06, s.high, 0.12));
     out.paint.box(wide - 0.08, 0.06, 0.07, px, top + s.high, sz, WHITE);
   }
   for (let i = 0; i < 4; i++) {
@@ -70,9 +71,20 @@ export function buildFloor(out: Batches, colliders: THREE.BufferGeometry[]): voi
   const [sw, sh] = [2.9, 0.74];
   const sx = east((s.b0 + s.b1) / 2);
   out.paint.box(sw + 0.1, sh + 0.1, 0.07, sx, s.sign, sz, WHITE);
-  out.plates.add(sw, sh, [sx, s.sign, sz + 0.04], paintFace('Dental clinic', 'Practise six jobs', '#14595f'), { px: 235 });
+  out.plates.add(sw, sh, [sx, s.sign, sz + 0.04], paintFace('Dental clinic', 'Six jobs to practise, three stations behind', '#14595f'), { px: 235 });
   out.plates.add(sw, sh, [sx, s.sign, sz - 0.04], paintFace('Dental clinic', undefined, '#14595f'), { ry: Math.PI, px: 160 });
-  colliders.push(boxCollider(sx, s.high / 2, sz, s.b1 - s.b0 + 0.06, s.high, 0.12), boxCollider(sx, s.sign, sz, sw + 0.1, sh + 0.1, 0.1));
+  colliders.push(boxCollider(sx, s.sign, sz, sw + 0.1, sh + 0.1, 0.1));
+
+  // the paving behind it, level with the lawn, and a lamp for the evening
+  const p = DENTAL_CORNER;
+  const [nb, nv] = [4, 12];
+  for (let i = 0; i < nb; i++)
+    for (let k = 0; k < nv; k++) {
+      const [tb, tv] = [(p.b1 - p.b0) / nb, (p.v1 - p.v0) / nv];
+      const c = new THREE.Color((i + k) % 2 ? 0xdfe7e4 : 0xc6dcd8).multiplyScalar(1 - 0.05 * ((i * 5 + k * 3) % 3));
+      out.paint.add(new THREE.PlaneGeometry(tb - 0.02, tv - 0.02).rotateX(-Math.PI / 2).translate(east(p.b0 + (i + 0.5) * tb), 0.028, north(p.v0 + (k + 0.5) * tv)), c);
+    }
+  lampPost(out, colliders, posts, east(p.lamp.b), north(p.lamp.v), Math.PI / 2);
 }
 
 /** The dentist's chair, laid back, with the lamp over the head and the tray over the lap. Origin on the floor under the seat; the feet towards +z. */

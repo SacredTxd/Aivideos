@@ -14,6 +14,12 @@
 - Their pages also say what makes each one dangerous, how to stay safe, and where it has been met in Singapore. A board over the tank gives NParks' first aid for a jellyfish sting.
 - Hana has a third quest, Look, do not touch, with a badge.
 
+## Version 5, the dental corner
+
+- Three stations behind the dental clinic, reached under its sign: **Why is there fluoride in toothpaste?**, **Why do teeth turn yellow, and how does whitening work?** and **Is brushing enough, or do you need floss too?** (Body hall, stations 12 to 14). Dr Amira has a quest for them with a badge.
+- `src/world/bench.ts` and `src/stations/bench.ts`: a bench for experiments with a table, moving parts, glass, and a screen on its board for what is too small to be seen. New stations can be built on it.
+- The clinic's back screen has a way through, and Dr Amira stands beside it.
+
 ## Version 5, the scream meter
 
 - **Scream meter**, a mini-game on the roller coaster (`src/minigames/games/scream-meter.ts`), with a post before the fence beside the way to the ramp and a place on the leaderboard. A countdown leads to each of the three drops, and the loudest half second of every drop gives its points. A scream at the wrong time costs a little.

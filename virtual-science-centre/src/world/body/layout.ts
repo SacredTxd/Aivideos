@@ -71,7 +71,15 @@ export const ANCHORS: Record<string, Anchor> = {
   'body-air-sacs': at(-10.4, 62.0, FACES.east),
   // 11, outside beside the face, under the left eye, on the plaza before the mouth
   'body-eye': at(8.3, 47.6, FACES.south),
+  // 12, 13 and 14, the benches of the dental corner: on the lawn behind the clinic's screen, between the head and the right arm
+  'body-fluoride': { ...at(-9.95, 51.0, 1.2), ring: [0, 1.9] },
+  'body-whitening': { ...at(-8.2, 56.1, FACES.south), ring: [0, 2.0] },
+  'body-floss': { ...at(-6.5, 52.7, -1.05), ring: [0, 1.9] },
 };
+/** the benches of the dental corner are 1.6 m wide, and the student stands nearer to them than to the other exhibits */
+export const BENCHES = ['body-fluoride', 'body-whitening', 'body-floss'] as const;
+/** the paving of that corner, from the way through the clinic's screen to the last bench, and its lamp */
+export const DENTAL_CORNER = { b0: -9.0, b1: -6.6, v0: 48.45, v1: 55.4, lamp: { b: -10.0, v: 53.6 } } as const;
 
 /**
  * The red blood cell coaster, in the left ventricle. `platform`: the middle of the boarding platform's floor, facing
@@ -105,12 +113,12 @@ export const GUT_POST = { id: 'digestive-defender', x: east(-3.15), z: north(42.
  * stands while the close-up is on.
  */
 export const CLINIC = { b0: -9.75, b1: -5.05, v0: 44.1, v1: 48.45, top: 0.05 } as const;
-/** the low screen behind it, with the name over it: the middle of the sign is `sign` metres up */
+/** the low screen behind it, with the name over it: the middle of the sign is `sign` metres up. Between its two panels a way leads through to the benches */
 export const CLINIC_SCREEN = { b0: -9.5, b1: -5.3, v: 48.36, high: 1.1, sign: 3.05 } as const;
 export const CLINIC_CHAIR = at(-7.4, 46.25, 0.12, CLINIC.top);
 export const CLINIC_STAND = at(-6.35, 46.2, -2.33, CLINIC.top);
 export const CLINIC_POST = { id: 'dental-clinic', x: east(-9.15), z: north(43.6), yaw: 0.1 } as const;
-export const DENTIST = { id: 'body-dentist', name: 'Dr Amira', role: 'Dentist', x: east(-7.25), y: CLINIC.top, z: north(47.92), yaw: 0 } as const;
+export const DENTIST = { id: 'body-dentist', name: 'Dr Amira', role: 'Dentist', x: east(-6.35), y: CLINIC.top, z: north(47.97), yaw: -0.25 } as const;
 /** the stands, each with the job that it opens; they face the chair and a little the plaza */
 export const CLINIC_ROWS: readonly number[] = [44.65, 46.2, 47.75];
 export const CLINIC_JOBS = [

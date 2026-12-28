@@ -229,6 +229,12 @@ Simplified: in the job “Filling” all the brown decay is drilled out (the job
 
 **The walk-in body (new in version 3).** A giant lies face down with the head to the south, so its left side is on the east. In at the mouth, then the food pipe (stomach, small intestine, large intestine with the appendix, rectum, anus) or the windpipe (bronchi, bronchioles, alveoli), or straight into the heart. Simplified: the oesophagus and the windpipe lie side by side, and a sign says that in a real body the oesophagus lies behind; the aorta runs to the feet without its arch; villi and alveoli are few and huge; the pancreas is shown only beside the duodenum; the vessels of the right lung are short pipes; the heart has a gap in the septum for visitors, with a sign that a healthy heart has none. Resting heart 70 beats a minute; the timing of its two sounds is a model. The DNA slide of the playground: 10 pairs and 3.4 nm a turn, 2 nm across, right-handed.
 
+**Dental corner: fluoride, whitening and floss (new in version 5).** Looked up on 29 December 2026.
+- *Critical pH:* about 5.5 for enamel is the usual value; measured ones run from about 5.1 to 6.5 with the calcium and phosphate in the liquid (Dawes, *J Can Dent Assoc* 69, 2003). All sources agree that fluoride makes enamel dissolve less easily and so lowers it (*PMC7339990*). **For the teacher:** the 4.5 for enamel with fluoride is the figure usually taught, and no source with a measurement was found for it. The page calls both typical values of a model.
+- *Fluoride in Singapore:* 0.6 mg in each litre of tap water (Ministry of Health). 1450 ppm in toothpaste is 1.45 mg in each gram.
+- *Whitening:* what stains, how peroxide and polishing paste work, that crowns and fillings keep their colour, and sensitivity (American Dental Association, Cleveland Clinic). More than 0.1% hydrogen peroxide only through dentists (Health Sciences Authority). The steps on the shade scale are model values.
+- *Floss:* a Cochrane review of 2019 found with low certainty that floss as well as a brush may reduce gingivitis (8 trials, 585 people), and very uncertain evidence on plaque. The station says so. Technique and "once a day" after SingHealth's HealthXchange. That a brush cleans all of the three surfaces it reaches is a simplification, and the text of the model says so.
+
 ## Mangrove boardwalk and water works
 
 None of this part is in the brief: the questions, wording, numbers and checks are all new.
