@@ -14,6 +14,13 @@
 - Their pages also say what makes each one dangerous, how to stay safe, and where it has been met in Singapore. A board over the tank gives NParks' first aid for a jellyfish sting.
 - Hana has a third quest, Look, do not touch, with a badge.
 
+## Version 5, the food stand
+
+- A stand with burgers and cola on the Arrival plaza, beside the way to the camp, with Uncle Osman, two tables and five benches in a row. These are the plaza's first stations.
+- **Why does ice float on cola?** (hydrogen bonds, and water at 4 °C), **Why does cola fizz over when you add ice or salt?** (nucleation, and Le Chatelier's principle for the cap and the temperature), **What makes the pressure inside a cola bottle?** (particles, then pV = nRT), **What do a burger and a chemical equation have in common?** (limiting reactants and moles) and **How do we know how many calories are in a burger?** (a bomb calorimeter).
+- A quest, Science on the side, with a badge.
+- Two palms, a tree and a bed of the plaza moved to make room.
+
 ## Version 5, the dental corner
 
 - Three stations behind the dental clinic, reached under its sign: **Why is there fluoride in toothpaste?**, **Why do teeth turn yellow, and how does whitening work?** and **Is brushing enough, or do you need floss too?** (Body hall, stations 12 to 14). Dr Amira has a quest for them with a badge.

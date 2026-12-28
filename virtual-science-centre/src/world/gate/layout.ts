@@ -14,8 +14,23 @@ export const HOTEL_GAP = { side: 'e' as const, from: 60, to: 66 };
 export const CAMP_GAP = { side: 's' as const, from: 66, to: 72 };
 /** at the foot of the avenue */
 export const ENTRANCE = { x: LAYOUT.building.x, z: 65.4 };
+
+/**
+ * The food court: a paved place beside the way to the camp, on the hotel's side of it. The stand is at its north end,
+ * by the way to the hotel, and the five benches stand in a row south of it. All of them face west, to the way.
+ */
+export const COURT = { minX: CAMP_GAP.to + 0.4, maxX: 77.9, minZ: HOTEL_GAP.to + 0.6, maxZ: 79.75 } as const;
+export const STAND = { x: 76.45, z: 68.65, yaw: -Math.PI / 2, width: 3.3, depth: 1.9 } as const;
+export const COOK = { x: 74.25, z: 70.35, yaw: -1.9 } as const;
+const bench = (i: number): Anchor => ({ x: 77.2, y: 0, z: 71.3 + 1.85 * i, yaw: -Math.PI / 2, ring: [0, 1.9] });
 /** Where each exhibit stands, by station id. */
-export const ANCHORS: Record<string, Anchor> = {};
+export const ANCHORS: Record<string, Anchor> = {
+  'gate-ice': bench(0),
+  'gate-fizz': bench(1),
+  'gate-bottle': bench(2),
+  'gate-burger': bench(3),
+  'gate-bomb': bench(4),
+};
 
 /** the avenue from the stop to the front doors of the main building */
 export const AVENUE = { minX: LAYOUT.building.x - 4, maxX: LAYOUT.building.x + 4, minZ: LAYOUT.building.front, maxZ: 66.6 } as const;

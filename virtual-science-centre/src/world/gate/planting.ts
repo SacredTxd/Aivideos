@@ -35,11 +35,11 @@ function bed(k: Kit, x0: number, x1: number, z0: number, z1: number, colours: nu
   }
 }
 
-/** the beds: at the foot of the main building's stone wings, beside the way to the camp, and by the kiosk */
+/** the beds: at the foot of the main building's stone wings, at the end of the street, and by the kiosk */
 const BEDS: [number, number, number, number, number[]][] = [
   [43.9, 49.8, 51.0, 52.1, [PINK, WHITE, CORAL]],
   [67.4, 73.3, 51.0, 52.1, [YELLOW, WHITE, CORAL]],
-  [73.0, 74.4, 69.6, 76.8, [PINK, YELLOW, WHITE]],
+  [62.7, 65.2, 78.7, 79.7, [PINK, YELLOW, WHITE]],
   [71.6, 76.6, 57.4, 58.5, [WHITE, PINK, YELLOW]],
 ];
 
@@ -52,14 +52,14 @@ export function buildPlanting(k: Kit, b: Batches, colliders: THREE.BufferGeometr
   drift(k, A.maxX + 0.5, HOTEL_GAP.to + 1.1, A.maxX + 0.5, A.maxZ);
 
   /* ---- trees ---- */
-  for (const [x, z, h, lean] of [[45.3, 53.6, 8.2, 2.2], [71.9, 53.6, 9, 1.0], [76.4, 53.2, 8.4, 1.9], [43.6, 65.2, 8.6, 0.6], [44.5, 79.2, 8.4, 4.4], [51.5, 79.2, 9.2, 4.9], [64.2, 79.3, 8.8, 5.6], [74.6, 68.4, 8.6, 1.2], [76.0, 77.4, 9.0, 3.6]] as const) palm(k, x, z, h, true, lean, 0.95);
-  for (const [x, z, s, colour] of [[74.9, 55.6, 1.0, YELLOW], [47.9, 79.2, 1, WHITE], [58.6, 79.3, 1.05, PINK], [75.6, 73, 1.1, WHITE]] as const) flowerTree(k, x, z, 0, s, colour);
+  for (const [x, z, h, lean] of [[45.3, 53.6, 8.2, 2.2], [71.9, 53.6, 9, 1.0], [76.4, 53.2, 8.4, 1.9], [43.6, 65.2, 8.6, 0.6], [44.5, 79.2, 8.4, 4.4], [51.5, 79.2, 9.2, 4.9], [64.2, 79.3, 8.8, 5.6], [78.7, 67.2, 8.6, 1.2], [78.7, 79.4, 9.0, 3.6]] as const) palm(k, x, z, h, true, lean, 0.95);
+  for (const [x, z, s, colour] of [[74.9, 55.6, 1.0, YELLOW], [47.9, 79.2, 1, WHITE], [58.6, 79.3, 1.05, PINK]] as const) flowerTree(k, x, z, 0, s, colour);
   const bush = (x: number, z: number, r: number): void => {
     shrub(k, x, 0, z, r);
     // (big enough to walk into, so it stands in the way)
     colliders.push(cylinderCollider(x, z, r * 0.75, r * 1.2));
   };
-  for (const [x, z, r] of [[70.2, 54.6, 0.55], [69.7, 53.3, 0.45], [40.7, 65.4, 0.5], [73.4, 78.6, 0.6], [74.6, 79, 0.5], [73.4, 67.4, 0.5]] as const) bush(x, z, r);
+  for (const [x, z, r] of [[70.2, 54.6, 0.55], [69.7, 53.3, 0.45], [40.7, 65.4, 0.5]] as const) bush(x, z, r);
 
   /* ---- beds ---- */
   for (const [x0, x1, z0, z1, colours] of BEDS) bed(k, x0, x1, z0, z1, colours);
@@ -86,7 +86,7 @@ export function buildPlanting(k: Kit, b: Batches, colliders: THREE.BufferGeometr
   post(43.2, 55.4, -Math.PI / 2);
   post(74.2, 59.3, 0);
   post(65.2, 76.9, Math.PI / 2);
-  post(72.8, 78.2, -Math.PI / 2);
+  post(72.75, 79.3, -Math.PI / 2);
   post(50.4, 77.9, Math.PI);
 }
 

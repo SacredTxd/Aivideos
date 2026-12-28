@@ -1,6 +1,6 @@
 # Virtual science centre
 
-A 3D science museum that students explore in the browser as a character. They arrive by tram at a plaza, and from there walk to a campus and eighteen more parts, all one connected place with no portals or loading doors. At 123 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Day turns to night: some stations open only after dark, and everybody has to be in bed at the hotel by midnight. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
+A 3D science museum that students explore in the browser as a character. They arrive by tram at a plaza, and from there walk to a campus and eighteen more parts, all one connected place with no portals or loading doors. At 128 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Day turns to night: some stations open only after dark, and everybody has to be in bed at the hotel by midnight. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
 
 The plan this follows is the build brief (a Claude Doc, "Virtual science centre: Claude Code build brief"), extended with the owner's later decisions: hands-on exhibits rather than sliders, one connected museum, seven more parts in versions 1 and 2, four more, with day and night, in version 3, and the dome theatre, the flying field and the beach in version 4. The look is stylised realism; the reference pages are in `previews/`. `SCIENCE-CHECK.md` lists what the owner should look at when signing off the science.
 
@@ -21,7 +21,7 @@ npm run build:single # one offline page, dist-single/index.html (keep the folder
 
 | Part | Stations | What the student finds |
 | --- | --- | --- |
-| Arrival plaza | | the tram stop where a visit begins, a sundial that keeps the game's time, and a mural of sizes from the atom to the Sun |
+| Arrival plaza | 5 | the tram stop where a visit begins, a sundial that keeps the game's time, a mural of sizes from the atom to the Sun, and a food stand with five benches on cola and burgers |
 | Main building | 1 | an atrium with a great pendulum, the student's own badges and stamps on the wall, a mirror to change their look, a model of the site and six portraits |
 | Campus | 7 | centre square with the hand generator, herb garden with a kitchen bed and a pond, playground with the seesaw, swing and hot bench |
 | Aviation hangar | 9 | a jet to board; stations along the cabin and on the hangar floor |

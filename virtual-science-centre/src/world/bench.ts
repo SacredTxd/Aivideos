@@ -130,7 +130,7 @@ export function buildBench(kit: ExhibitKit, s: BenchSpec): { object: THREE.Group
   kit.paint.box(bw, s.board.high - top + 0.06, 0.05, 0, (top + s.board.high) / 2 - 0.03, back - 0.03, s.board.colour);
   kit.paint.box(bw + 0.04, 0.03, 0.07, 0, s.board.high + 0.015, back - 0.03, s.colour);
   for (const x of [-1, 1]) kit.steel.box(0.05, top, 0.05, x * (bw / 2 - 0.08), top / 2, back - 0.03, 0x8c949e);
-  plate(kit, s.board.title, 0, s.board.high - 0.065, back, bw - 0.1, 0.085);
+  plate(kit, s.board.title, 0, s.board.high - 0.05, back, bw - 0.1, 0.075);
   kit.colliders.push(boxCollider(0, s.board.high / 2, -0.02, Math.max(w, bw), s.board.high, d + 0.08));
 
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: s.roughness ?? 0.42, envMapIntensity: 0.8, side: THREE.DoubleSide });
@@ -146,7 +146,7 @@ export function buildBench(kit: ExhibitKit, s: BenchSpec): { object: THREE.Group
   }
   if (s.screen) {
     const v = s.screen;
-    kit.paint.box(v.w + 0.05, v.h + 0.05, 0.02, v.x, v.y, back + 0.002, 0x26323c);
+    kit.paint.box(v.w + 0.03, v.h + 0.03, 0.02, v.x, v.y, back + 0.002, 0x26323c);
     v.z = back + 0.014;
     kit.plates.add(v.w, v.h, [v.x, v.y, v.z], v.idle, { px: v.px ? Math.min(v.px, 480) : 480 });
   }
