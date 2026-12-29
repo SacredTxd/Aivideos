@@ -7,7 +7,7 @@ import type { Lamp } from '../../core/types';
 import { hallChallengePost } from '../campus/playground/challenge';
 import type { Batches } from '../hall';
 import type { Pool } from '../lamplight';
-import { CHIMES, CHOIR, FIRE, STAGE } from './layout';
+import { ANCHORS, CHIMES, CHOIR, FIRE, GLASS_POST, STAGE } from './layout';
 import { groundY } from './terrain';
 
 const LOG = 0xa58763;
@@ -98,7 +98,11 @@ export function buildFireside(b: Batches, near: Batches, colliders: THREE.Buffer
   bulbs(front[0], front[1], 0.7);
   lamps.push({ position: [CHIMES.x, 3.0, CHIMES.z - 2.4], colour: 0xffd9a0, intensity: 17, distance: 13 });
   pools.push({ x: mx, y: S.y + 0.04, z: mz - 0.3, r: 4.2, colour: 0xffc27a, strength: 0.1 }, { x: mx, y: 0.09, z: S.minZ - 2.2, r: 3.6, colour: 0xffc27a, strength: 0.07 });
+  // and one light for the bench beside the stage
+  const G = ANCHORS['beach-glass'];
+  lamps.push({ position: [G.x, 2.9, G.z - 1.7], colour: 0xffe2b0, intensity: 9, distance: 8 });
+  pools.push({ x: G.x, y: 0.09, z: G.z - 1.4, r: 2.4, colour: 0xffc27a, strength: 0.08 });
 
-  if (games.includes(CHOIR.id)) hallChallengePost(near.paint, colliders, CHOIR);
+  for (const p of [CHOIR, GLASS_POST]) if (games.includes(p.id)) hallChallengePost(near.paint, colliders, p);
   return { lamps, pools };
 }

@@ -40,10 +40,15 @@ export const ANCHORS: Record<string, Anchor> = {
   'beach-breeze': { x: TANK.x, y: 0.045, z: TANK.z, yaw: 0, ring: [0, 3.1] },
   /** 2. the fire itself */
   'beach-campfire': { x: FIRE.x, y: 0.045, z: FIRE.z, yaw: FIRE.yaw },
+  /** 3. the singing glass, on boards beside the choir's stage: the visitor stands north of it and looks south */
+  'beach-glass': { x: -43.6, y: 0.045, z: 140.5, yaw: Math.PI, ring: [0, 1.5] },
 };
 
 /** the challenge post of Campfire choir, beside the stage */
-export const CHOIR = { id: 'campfire-choir', x: -43.4, z: 136.2, yaw: Math.PI } as const;
+export const CHOIR = { id: 'campfire-choir', x: -45.8, z: 136.2, yaw: Math.PI } as const;
+
+/** the challenge post of Shatter the glass */
+export const GLASS_POST = { id: 'shatter-glass', x: -41.3, z: 138.6, yaw: Math.PI } as const;
 
 /**
  * The storyteller's corner on the land side of the fire: a tent, `half` a side from its middle to its poles, that opens the

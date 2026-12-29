@@ -135,7 +135,7 @@ describe('what can be seen of the beach', () => {
 });
 
 describe('the palms', () => {
-  it('leave both stations in full view of whoever comes up to them, from the camera on a phone too', () => {
+  it('leave the stations in full view of whoever comes up to them, from the camera on a phone too', () => {
     for (const [id, a] of Object.entries(ANCHORS))
       for (const [x, z, , lean, by] of PALMS)
         // the foot of the trunk and its top, which leans towards the west

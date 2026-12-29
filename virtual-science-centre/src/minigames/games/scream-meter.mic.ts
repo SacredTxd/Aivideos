@@ -46,6 +46,13 @@ export class Loudness {
     return decibels(this.samples);
   }
 
+  /** The last forty milliseconds of sound and how many samples a second there are, for a game that asks how high a note is. */
+  wave(): { samples: Float32Array; rate: number } | null {
+    if (!this.analyser || !this.audio) return null;
+    this.analyser.getFloatTimeDomainData(this.samples);
+    return { samples: this.samples, rate: this.audio.sampleRate };
+  }
+
   close(): void {
     this.closed = true;
     this.stream?.getTracks().forEach((t) => t.stop());

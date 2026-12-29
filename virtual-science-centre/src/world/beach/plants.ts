@@ -11,7 +11,7 @@ import { Batch, foliageMaterial, instanced, scaleUV, type Inst, type Kit } from 
 import { frondGeometry, tuftGeometry } from '../campus/base/plants';
 import type { HallCtx } from '../hall';
 import { blowMaterial } from './breeze';
-import { AREA, PALMS, WALK } from './layout';
+import { ANCHORS, AREA, PALMS, WALK } from './layout';
 import { bareSand, shoreX } from './shore';
 import { groundY, noise } from './terrain';
 import { offTrack } from './walk';
@@ -214,7 +214,7 @@ export function buildPlants(h: HallCtx, colliders: THREE.BufferGeometry[]): Plan
   // (along the outer edge they grow close, in front of the rope fence that closes it)
   for (let z = 122.6; z < 151.6; z += 1.15) lettuce(AREA.maxX - 0.75 + (R() - 0.5) * 0.7, z, 0.62 + R() * 0.42);
   for (let x = -55; x < -38; x += 1.3) lettuce(x, AREA.maxZ - 0.6 + (R() - 0.5) * 0.7, 0.55 + R() * 0.45);
-  for (const [x, z, s] of [[-40.4, 124.6, 0.7], [-41.0, 126.2, 0.55], [-40.2, 134.8, 0.8], [-41.3, 137.6, 0.6], [-40.5, 140.9, 0.75], [-41.1, 104.0, 0.5], [-40.6, 105.5, 0.62], [-49.4, 149.4, 0.6], [-53.4, 149.9, 0.7], [-45.3, 148.6, 0.55]] as const) lettuce(x, z, s);
+  for (const [x, z, s] of [[-40.4, 124.6, 0.7], [-41.0, 126.2, 0.55], [-40.2, 134.8, 0.8], [-39.6, 136.3, 0.6], [-40.5, 140.9, 0.75], [-41.1, 104.0, 0.5], [-40.6, 105.5, 0.62], [-49.4, 149.4, 0.6], [-53.4, 149.9, 0.7], [-45.3, 148.6, 0.55]] as const) lettuce(x, z, s);
   for (let x = -33; x < 37; x += 3.1) {
     // both sides of the beach walk, with gaps
     if (R() < 0.62) lettuce(x + R() * 1.4, WALK.maxZ - 0.9 - R() * 0.7, 0.45 + R() * 0.45);
@@ -224,6 +224,7 @@ export function buildPlants(h: HallCtx, colliders: THREE.BufferGeometry[]): Plan
   /* ---- grass on the dunes and where the lawn runs out on the sand ---- */
   const c = new THREE.Color();
   const bed = { noise } as Kit;
+  const GLASS = ANCHORS['beach-glass'];
   for (let z = 96.9; z < 153.5; z += 0.46)
     for (let x = -58; x < -33.4; x += 0.46) {
       const px = x + (R() - 0.5) * 0.5;
@@ -240,7 +241,8 @@ export function buildPlants(h: HallCtx, colliders: THREE.BufferGeometry[]): Plan
       tintAt(bed, px, pz, c).multiplyScalar(0.9 + R() * 0.3);
       // paler and drier than the lawn's
       c.lerp(new THREE.Color(1.75, 1.5, 0.95), clamp(dune * 0.45, 0, 0.6));
-      grass.push({ m, c: c.clone() });
+      // (none before the bench with the singing glass)
+      if (Math.hypot(px - GLASS.x, pz - GLASS.z + 1.2) > 2.2) grass.push({ m, c: c.clone() });
     }
 
   // tufts along both edges of the track behind the launch pad
@@ -255,7 +257,7 @@ export function buildPlants(h: HallCtx, colliders: THREE.BufferGeometry[]): Plan
   }
 
   /* ---- beach morning glory: creepers with round leaves and pink flowers that run out over the sand ---- */
-  for (const [cx, cz, r] of [[-42.6, 123.4, 1.7], [-42.8, 128.2, 1.5], [-42.2, 135.2, 1.8], [-43.0, 147.6, 1.9], [-49.4, 147.9, 1.6], [-42.9, 103.7, 1.3], [-56.4, 149.6, 1.7], [-44.6, 98.2, 1.4], [-50.8, 97.8, 1.2]] as const) {
+  for (const [cx, cz, r] of [[-42.6, 123.4, 1.7], [-42.8, 128.2, 1.5], [-41.6, 134.6, 1.5], [-43.0, 147.6, 1.9], [-49.4, 147.9, 1.6], [-42.9, 103.7, 1.3], [-56.4, 149.6, 1.7], [-44.6, 98.2, 1.4], [-50.8, 97.8, 1.2]] as const) {
     for (let i = 0; i < 46 * r; i++) {
       // runners from the middle outwards
       const a = Math.floor(R() * 7) * (TAU / 7) + R() * 0.24 + cx;

@@ -18,7 +18,7 @@ import { buildCloth } from './cloth';
 import { buildFlames, FIRE_LEVEL, fireAt } from './fire';
 import { buildFireside } from './fireside';
 import { DUSK, GLOW, SHEETS, WADER } from './ground';
-import { ANCHORS, AREA, CHOIR, ENTRANCE, FIRE, inSight, KEEPER, NAME, SEA, SINGER, STAGE, TELLER, WALK } from './layout';
+import { ANCHORS, AREA, CHOIR, ENTRANCE, FIRE, GLASS_POST, inSight, KEEPER, NAME, SEA, SINGER, STAGE, TELLER, WALK } from './layout';
 import { buildBuoys, buildCrabs, buildSmoke, depthAt } from './life';
 import { buildPlants } from './plants';
 import { buildRocks } from './rocks';
@@ -151,7 +151,7 @@ export function buildBeach(h: HallCtx): Zone {
       },
     ],
     interactables: tales.interactables(() => host),
-    minigames: [CHOIR].filter((p) => games.includes(p.id)).map((p) => ({ id: p.id, position: new THREE.Vector3(p.x, 0, p.z) })),
+    minigames: [CHOIR, GLASS_POST].filter((p) => games.includes(p.id)).map((p) => ({ id: p.id, position: new THREE.Vector3(p.x, 0, p.z) })),
     atmosphere(view) {
       const list = lamps.near(view.player, time, ctx.reducedMotion);
       return list.length ? { lamps: list } : null;

@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 5, the singing glass
+
+- A bench with a wine glass, a loudspeaker and a screen stands beside the choir's stage on Sunset beach (`src/world/exhibits/beach/beach-glass.ts`). Campfire choir's challenge post moved 2.4 m west to make room.
+- **How can a voice break a glass?** (station 3): tap the glass, look for its frequency, damp it with a cloth, pour water in, and turn the sound up until it breaks. The screen draws the resonance curve as it is measured. With a diagram, an A-Level part on forced oscillation and damping, and links to the owner's notes.
+- **Shatter the glass**, a game that is sung: the microphone's sound is turned into one number, the frequency, on the device (`pitch` in `shatter-glass.model.ts`). An octave lower counts too. Without a microphone the note is found with two buttons.
+- Aisyah has a second quest, The note that breaks a glass, with a badge.
+
 ## Version 5, the drone course
 
 - A frame ten metres high with a grid on it stands at the west edge of the flying field. Rings hang in it, and a drone flies through them along a graph (`src/world/exhibits/sky/sky-curves.ts`).

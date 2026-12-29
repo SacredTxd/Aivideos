@@ -32,8 +32,8 @@ export const characters: Character[] = [
   },
 ];
 
-/** being on the beach by day and by night, the storyteller's two wheels and her tarot table (and how its trick works), and the choir's game: a game is reported as `mini-` and its id */
-export const visits: string[] = ['beach-day', 'beach-night', 'beach-animals', 'beach-signs', 'beach-tarot', 'beach-tarot-why', 'mini-campfire-choir'];
+/** being on the beach by day and by night, the storyteller's two wheels and her tarot table (and how its trick works), and the two games: a game is reported as `mini-` and its id */
+export const visits: string[] = ['beach-day', 'beach-night', 'beach-animals', 'beach-signs', 'beach-tarot', 'beach-tarot-why', 'mini-campfire-choir', 'mini-shatter-glass'];
 
 export const quests: Quest[] = [
   {
@@ -76,6 +76,26 @@ export const quests: Quest[] = [
     thanks: ['That was lovely. The longer the bar, the lower the note: after a while your hand knows where to go.', 'You can join us any evening. Thank you!'],
   },
   {
+    id: 'camp-glass-note',
+    giver: 'camp-singer',
+    title: 'The note that breaks a glass',
+    summary: 'Aisyah has heard that a voice can break a glass. She wants to know whether it is true, and who can do it.',
+    requires: 'camp-one-more-voice',
+    steps: [
+      { text: 'Find out at the bench beside the stage how a voice can break a glass', kind: 'station', targets: ['beach-glass'] },
+      { text: 'Play Shatter the glass at the challenge post beside it', kind: 'visit', targets: ['mini-shatter-glass'] },
+      { text: 'Tell Aisyah on the stage what counts more, a loud note or the right one', kind: 'talk', targets: ['camp-singer'] },
+    ],
+    offer: [
+      'People say that a singer can break a glass with one note. I have sung for years and never broken any.',
+      'There is a bench with a glass and a loudspeaker beside the stage. Can you find out how it is done?',
+      'Then try it yourself at the post. If you would rather not sing, look for the note with the buttons.',
+    ],
+    reminder: ['The bench stands on the land side of the stage, and the post is next to it.'],
+    thanks: ['So it is not the loudest note but the right one, the glass’s own, and I have to hold it.', 'I will keep away from the good glasses at dinner. Thank you!'],
+    badge: 'beach-glass-note',
+  },
+  {
     id: 'beach-fireside-tales',
     giver: 'beach-teller',
     title: 'Stories by the fire',
@@ -102,6 +122,7 @@ export const quests: Quest[] = [
 
 export const badges: Badge[] = [
   { id: 'beach-weather-eye', title: 'Weather eye', text: 'Find out for Mr Zain why the wind at the beach turns round, and how the heat of his fire reaches you.' },
+  { id: 'beach-glass-note', title: 'The right note', text: 'Find out for Aisyah how a voice can break a glass, and try it yourself.' },
   { id: 'beach-fireside', title: 'Fireside sceptic', text: 'Hear the stories of the twelve animals, the twelve signs and the tarot cards by the campfire, and find out why they seem to fit.' },
 ];
 
@@ -125,5 +146,32 @@ export const minigames: MiniGame[] = [
     noScore: 'Play one round right to score.',
     medals: { bronze: 30, silver: 80, gold: 150 },
     maxScore: 420,
+  },
+  {
+    id: 'shatter-glass',
+    title: 'Shatter the glass',
+    blurb: 'Listen to the note of a wine glass, sing it back and hold it until the glass breaks.',
+    rules: [
+      'You hear the note of the glass. Sing the same note and hold it. The strip shows how high your note is.',
+      'The nearer you are to the note, the more the glass shakes. When the bar is full, it breaks.',
+      'A steady note counts, not a loud one, so do not shout. If the note is too high for you, sing it an octave lower.',
+      'Three glasses for 300, 300 and 400 points. After 8 seconds each is worth less and less, and after 45 seconds the next one comes.',
+      'With the third glass stands one that must stay whole. If it breaks, you lose 100 points.',
+    ],
+    requires: 'beach-glass',
+    open: true,
+    mic: {
+      promise: 'Your microphone is used only on this device, to measure how high and how loud your note is. Nothing is recorded, kept or sent.',
+      byHand: 'No microphone? Look for the note with two buttons, for up to 600 points.',
+    },
+    seconds: null,
+    rounds: 3,
+    round: 'Glass',
+    length: 'three glasses',
+    ending: 'the last glass is done',
+    how: { touch: 'Sing the note. Without a microphone, hold Lower or Higher until the glass shakes the most.', keys: 'Sing the note. Without a microphone, hold the left or right arrow key until the glass shakes the most.' },
+    noScore: 'Make a glass shake to score.',
+    medals: { bronze: 300, silver: 550, gold: 800 },
+    maxScore: 1000,
   },
 ];

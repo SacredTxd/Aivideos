@@ -104,6 +104,7 @@ const EXTRA: Record<string, NoteLink[]> = {
 
   'aqua-ph': alChem('acid-base-theories', 'aqueous-solutions'),
   'beach-breeze': alPhysics('thermodynamic-systems'),
+  'beach-glass': alPhysics('oscillations', 'wave-motion'),
   'campus-butterfly-pea': alChem('acid-base-theories', 'aqueous-solutions'),
   'campus-generator': alPhysics('electromagnetic-induction'),
   'campus-pandan': model('/chem/kpt/'),
