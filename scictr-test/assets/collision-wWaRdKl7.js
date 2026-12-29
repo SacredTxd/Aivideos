@@ -1,1 +1,0 @@
-import{Iu as e,Lu as t,Qc as n,Ut as r,Xc as i}from"./index-DzCyf8wC.js";function a(a){let o=n(a.map(i));o.boundsTree=new r(o);let s=new e(o,new t({wireframe:!0,color:0xff00ff}));return s.visible=!1,s.name=`collision`,s}export{a as t};
