@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" role="img" aria-labelledby="rggra-title rggra-desc" font-family="inherit" font-size="12" fill="#14213a">
+  <title id="rggra-title">Gravity in space</title>
+  <desc id="rggra-desc">Above, a scale of distances from the centre of the Earth. The arrow for the field strength is 9.8 newtons per kilogram long at one Earth radius, a quarter of that at two radii and one ninth at three. Below, a satellite on a circle round the Earth. Without gravity it would go straight on. It falls towards the Earth all the time, and the ground curves away just as fast.</desc>
+  <text x="4" y="14" font-weight="700">The further out, the weaker the field</text>
+  <clipPath id="rg-c"><rect x="0" y="24" width="360" height="104"/></clipPath><g clip-path="url(#rg-c)">
+  <circle cx="0" cy="76" r="100" fill="#9cc7e8" stroke="#0b6f8c" stroke-width="1.5"/>
+  </g>
+  <text x="10" y="54" font-weight="700">Earth</text>
+  <text x="8" y="95">centre</text>
+  <circle cx="0" cy="76" r="4" fill="#14213a"/>
+  <path d="M0 76 L356 76" fill="none" stroke="#5b6577" stroke-width="1" stroke-dasharray="3 4"/>
+  <circle cx="100" cy="76" r="4.5" fill="#b5451b"/>
+  <path d="M100 76 L11.8 76" fill="none" stroke="#b5451b" stroke-width="3"/><path d="M3.8 76 L11.8 71.6 L11.8 80.4 z" fill="#b5451b"/>
+  <text x="108" y="58" fill="#b5451b" font-weight="700">9.8 N/kg</text>
+  <text x="108" y="100">1 radius</text>
+  <circle cx="200" cy="76" r="4.5" fill="#b5451b"/>
+  <path d="M200 76 L183.9 76" fill="none" stroke="#b5451b" stroke-width="3"/><path d="M175.9 76 L183.9 71.6 L183.9 80.4 z" fill="#b5451b"/>
+  <text x="200" y="58" fill="#b5451b" font-weight="700" text-anchor="middle">2.5 N/kg</text>
+  <text x="200" y="100" text-anchor="middle">2 radii: ¼</text>
+  <circle cx="300" cy="76" r="4.5" fill="#b5451b"/>
+  <path d="M300 76 L295.3 76" fill="none" stroke="#b5451b" stroke-width="3"/><path d="M289.3 76 L295.3 72.7 L295.3 79.3 z" fill="#b5451b"/>
+  <text x="300" y="58" fill="#b5451b" font-weight="700" text-anchor="middle">1.1 N/kg</text>
+  <text x="300" y="100" text-anchor="middle">3 radii: ¹⁄₉</text>
+  <text x="4" y="148" font-weight="700">Falling round the Earth</text>
+  <circle cx="118" cy="262" r="62" fill="#9cc7e8" stroke="#0b6f8c" stroke-width="1.5"/>
+  <text x="118" y="266" font-weight="700" text-anchor="middle">Earth</text>
+  <circle cx="118" cy="262" r="88" fill="none" stroke="#1565c0" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M118 174 L202 174" fill="none" stroke="#5b6577" stroke-width="1.8"/><path d="M210 174 L202 178.4 L202 169.6 z" fill="#5b6577"/>
+  <path d="M176.9 176 L176.9 185.6" fill="none" stroke="#b5451b" stroke-width="2.4"/><path d="M176.9 193.6 L172.5 185.6 L181.3 185.6 z" fill="#b5451b"/>
+  <path d="M118 174 L118 200" fill="none" stroke="#b5451b" stroke-width="2.4"/><path d="M118 208 L113.6 200 L122.4 200 z" fill="#b5451b"/>
+  <circle cx="118" cy="174" r="6" fill="#d9a531" stroke="#14213a" stroke-width="1.2"/>
+  <circle cx="176.9" cy="196.6" r="6" fill="#d9a531" stroke="#14213a" stroke-width="1.2"/>
+  <text x="216" y="178">without gravity it</text>
+  <text x="216" y="192">would go straight on</text>
+  <text x="216" y="220" fill="#b5451b" font-weight="700">it falls all the time,</text>
+  <text x="216" y="234">you and the capsule too,</text>
+  <text x="216" y="248">so you float</text>
+  <text x="216" y="278" fill="#1565c0" font-weight="700">and the ground curves</text>
+  <text x="216" y="292">away just as fast:</text>
+  <text x="216" y="306">that is an orbit</text>
+</svg>

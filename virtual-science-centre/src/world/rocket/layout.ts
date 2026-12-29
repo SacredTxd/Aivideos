@@ -92,6 +92,8 @@ export const ENGINEER = { x: 23.4, y: DECK.height, z: 65.6, yaw: -2.3 };
  */
 export const MOON = { x: 20.4, z: 92.2, yaw: Math.PI } as const;
 export const CHALLENGE = { id: 'moon-landing', x: 24.6, z: 88.6, yaw: Math.PI } as const;
+/** "Put it in orbit": beside the suit of the station that sends the student up, on the east side of the pad */
+export const ORBIT = { id: 'orbit', x: 12.4, z: 87, yaw: Math.PI / 2 } as const;
 
 /**
  * The three bays of the Weigh yourself exhibit, in the exhibit's own space. Each bay has its world's
@@ -129,4 +131,6 @@ export const ANCHORS: Record<string, Anchor> = {
   'rocket-space-radio': { x: 13.5, y: 0, z: 57, yaw: 0, ring: [1.75, 2.2] },
   /** 7 Solar panels: in the open in the middle of the north floor, in full sun all day, front facing south. */
   'rocket-solar-panels': { x: 0, y: 0, z: 57.5, yaw: 0, ring: [-1.6, 3.6] },
+  /** 8 Gravity in space: a spacesuit and the launch button on the east side of the pad, below the viewing deck. The student looks past them at the rocket. */
+  'rocket-gravity': { x: 12.2, y: 0, z: 82, yaw: Math.PI / 2 },
 };

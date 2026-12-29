@@ -150,6 +150,7 @@ const EXTRA: Record<string, NoteLink[]> = {
   'power-wind-turbine': alPhysics('energy-and-fields'),
   'rocket-exhaust': alPhysics('motion-and-forces'),
   'rocket-fuel-tanks': alChem('chemical-energetics'),
+  'rocket-gravity': alPhysics('gravitational-fields', 'circular-motion'),
   'rocket-lift-off': alPhysics('motion-and-forces'),
   'rocket-solar-panels': alChem('electrochemistry'),
   'rocket-weigh-yourself': alPhysics('gravitational-fields'),

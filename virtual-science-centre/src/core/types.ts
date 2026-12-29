@@ -270,7 +270,7 @@ export interface Host {
      * In the air on nothing to sit on: lying on the wind, hanging under a parachute, or standing in a basket, with what
      * each hand does (see AvatarState.flight). With a `seat` set, its origin is then the soles of the feet.
      */
-    flight: { pose: 'fall' | 'hang' | 'stand'; left: number; right: number } | null;
+    flight: { pose: 'fall' | 'hang' | 'stand' | 'float'; left: number; right: number } | null;
     /**
      * Water to swim in, or null on land. Set it once the student is in the water and clear it before they
      * climb out. A teleport clears it, so check that it is still yours.

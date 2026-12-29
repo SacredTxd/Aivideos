@@ -22,9 +22,10 @@ import { hallChallengePost } from '../campus/playground/challenge';
 import { addBatches, makeBatches, placeExhibits, type Batches, type HallCtx } from '../hall';
 import { buildBowl, CONCRETE, CONCRETE_DARK } from './bowl';
 import { buildGantry, railing } from './gantry';
-import { ANCHORS, AREA, BAY_PAD, BAYS, BOWL, CHALLENGE, DECK, ENGINEER, ENTRANCE, GANTRY, ROCKET, SCREEN, SIDE_TUNNEL } from './layout';
+import { ANCHORS, AREA, BAY_PAD, BAYS, BOWL, CHALLENGE, DECK, ENGINEER, ENTRANCE, GANTRY, ORBIT, ROCKET, SCREEN, SIDE_TUNNEL } from './layout';
 import { buildMoonYard } from './moon';
 import { ramp } from './shapes';
+import { buildSpace, SPACE_RIG } from './space';
 import { buildPad, buildVehicle, capsuleColliders } from './vehicle';
 
 const ACCENT = new THREE.Color(HALL_COLOURS.rocket.main).getHex();
@@ -138,12 +139,17 @@ export function buildRocketHall(h: HallCtx): Zone {
   const moon = buildMoonYard(inn, colliders);
   interior.add(moon.object);
   hallChallengePost(inn.paint, colliders, CHALLENGE);
+  hallChallengePost(inn.paint, colliders, ORBIT);
   const placed = placeExhibits('rocket', ANCHORS, h, inn, colliders);
   addBatches(inn, interior);
   interior.add(placed.object);
   // the Lift-off station launches the hall's own rocket
   const rigs: Record<string, unknown> = { ...placed.rigs, [CHALLENGE.id]: moon.rig };
   if (rigs['rocket-lift-off']) rigs['rocket-lift-off'] = { ...(rigs['rocket-lift-off'] as object), launcher: vehicle.launcher };
+
+  // space, where the last station and "Put it in orbit" send the student: built only when someone is about to fly
+  const space = buildSpace(h.ctx, vehicle.launcher, () => object);
+  rigs[SPACE_RIG] = space;
 
   /* ---- the gravity pads in front of the Weigh yourself bays: the student jumps as they would on that world ---- */
   const weigh = ANCHORS['rocket-weigh-yourself'];
@@ -177,7 +183,7 @@ export function buildRocketHall(h: HallCtx): Zone {
     entrance: ENTRANCE,
     rigs,
     shots: placed.shots,
-    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
+    minigames: [CHALLENGE, ORBIT].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
     // the floodlight masts, which light the ground after dark, and the lamp over the Moon yard
     posts: [...MASTS.map(([x, z]) => new THREE.Vector3(x, 5, z)), moon.lamp],
     npcs: [
@@ -193,6 +199,7 @@ export function buildRocketHall(h: HallCtx): Zone {
     interactables: gantry.interactables,
     atmosphere(view) {
       const p = view.player;
+      if (space.shown) return { lamps: space.lamps(), sun: 3.4, fill: 0.5, exposure: 1, env: 1, fogDensity: 0 };
       lamps.length = 0;
       if (p.z < BOWL.northWall + 1.5) lamps.push(...tunnelLamps);
       else if (p.x > BOWL.sideKerb - 2 && p.y < 2 && Math.abs(p.z - sideLamp.position[2]) < 5) lamps.push(sideLamp);
@@ -203,6 +210,7 @@ export function buildRocketHall(h: HallCtx): Zone {
     },
     attach(next) {
       host = next;
+      space.host = next;
       vehicle.attach(next);
       gantry.attach(next);
     },

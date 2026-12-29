@@ -115,20 +115,41 @@ export const quests: Quest[] = [
     reminder: ['The Moon yard is at the foot of the deck’s south ramp: grey ground in front of a black sky. Stand by the stopwatch to start.'],
     thanks: ['A safe landing. The crew will be pleased to have you on board.'],
   },
+  {
+    id: 'rocket-orbit',
+    giver: 'rocket-engineer',
+    title: 'A satellite for Singapore',
+    summary: 'Your suit is ready. Fly to space, and take a satellite to its place above Singapore.',
+    requires: 'rocket-crew',
+    badge: 'rocket-orbit',
+    steps: [
+      { text: 'Press the launch button beside the spacesuit, east of the rocket, and find out if there is gravity in space', kind: 'station', targets: ['rocket-gravity'] },
+      { text: 'Score in “Put it in orbit”, by the stopwatch beside the spacesuit', kind: 'visit', targets: ['mini-orbit'] },
+      { text: 'Go back to Ms Farah on the viewing deck', kind: 'talk', targets: ['rocket-engineer'] },
+    ],
+    offer: [
+      'This time you are not staying on the ground. There is a seat in the capsule for you.',
+      'Your suit is on its stand by the launch table, just below this deck, with the launch button beside it. First find out whether there is any gravity up there.',
+      'Then take a satellite up. It has to stay above Singapore, day and night.',
+    ],
+    reminder: ['The spacesuit and the launch button are on the floor of the pad, between this deck and the rocket. The stopwatch for the satellite is a few steps to the south of them.'],
+    thanks: ['There is a new star over Singapore that never moves, and you put it there.', 'It is falling all the time, just as you were. It only never comes down.'],
+  },
 ];
 
 export const badges: Badge[] = [
   {
     id: 'launch-crew',
     title: 'Launch crew',
-    text: 'Complete all seven experiments on the Launch pad.',
-    stations: ['rocket-lift-off', 'rocket-exhaust', 'rocket-fuel-tanks', 'rocket-weigh-yourself', 'rocket-heat-shield', 'rocket-space-radio', 'rocket-solar-panels'],
+    text: 'Complete all eight experiments on the Launch pad.',
+    stations: ['rocket-lift-off', 'rocket-exhaust', 'rocket-fuel-tanks', 'rocket-weigh-yourself', 'rocket-heat-shield', 'rocket-space-radio', 'rocket-solar-panels', 'rocket-gravity'],
   },
+  { id: 'rocket-orbit', title: 'In orbit', text: 'Take a satellite to space, for Ms Farah.' },
   { id: 'rocket-soft-landing', title: 'Soft landing', text: 'Land safely in the Moon yard, for Ms Farah.' },
 ];
 
-/** the game in the Moon yard reports a safe landing as this visit */
-export const visits: string[] = ['mini-moon-landing'];
+/** a score in a game is reported as a visit: a safe landing in the Moon yard, a satellite in orbit */
+export const visits: string[] = ['mini-moon-landing', 'mini-orbit'];
 
 export const minigames: MiniGame[] = [
   {
@@ -150,6 +171,29 @@ export const minigames: MiniGame[] = [
     how: { touch: 'Slide the red lever up and down, or use the buttons.', keys: 'Slide the red lever, or use the up and down arrow keys. Space starts each descent.' },
     noScore: 'Touch down at 2 m/s or less to score.',
     medals: { bronze: 400, silver: 700, gold: 880 },
+    maxScore: 1000,
+  },
+  {
+    id: 'orbit',
+    title: 'Put it in orbit',
+    blurb: 'Fly to space with a satellite, and bring it to its place above Singapore.',
+    rules: [
+      'You ride the rocket up and let a satellite go. From then on only the Earth’s gravity acts on it, and short burns of its engine.',
+      'Round 1: find the speed that keeps it on a circle 1000 km up. You have four tries. If you like to work it out: in a circle the field strength g is also the acceleration towards the centre, v²/r. Mind the units.',
+      'Round 2: climb to the high ring, 42 160 km from the Earth’s centre, where one round takes exactly as long as one turn of the Earth. It takes two burns, one at each end of the climb. The clock stands still while you set them.',
+      'Round 3: the burns are set for you. Choose the moment to leave, so that you arrive above Singapore.',
+      'Up to 300, 300 and 400 points. The orbits lie above the equator, seen from over the North Pole, and Singapore is taken to be on it.',
+    ],
+    requires: 'rocket-gravity',
+    open: true,
+    seconds: null,
+    rounds: 3,
+    round: 'Round',
+    length: 'A launch and three rounds',
+    ending: 'the satellite has reached the high ring for the second time',
+    how: { touch: 'Drag the blue arrow, or use the buttons beside the big one. Hold a button to go on changing.', keys: 'Drag the blue arrow, or use the left and right arrow keys. Space lets go and burns.' },
+    noScore: 'Too slow it falls, too fast it flies away. Try about 7 km/s in the first round.',
+    medals: { bronze: 400, silver: 700, gold: 900 },
     maxScore: 1000,
   },
 ];

@@ -81,7 +81,7 @@ export class Player {
   /** both arms in the air, as on a ride's drop */
   armsUp = false;
   /** in the air under a parachute, in a basket …: how the character holds itself (see Host.player.flight) */
-  flight: { pose: 'fall' | 'hang' | 'stand'; left: number; right: number } | null = null;
+  flight: { pose: 'fall' | 'hang' | 'stand' | 'float'; left: number; right: number } | null = null;
   /** water the student is swimming in (set by a hall), or null on land */
   swim: SwimWater | null = null;
   /** while swimming: how far the body lies forward, in radians from upright, and how hard the legs kick, 0..1 */

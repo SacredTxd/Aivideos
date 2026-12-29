@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 5, into space
+
+- **Is there gravity in space?** (launch pad, station 8, beside a new spacesuit east of the rocket). The launch button really sends the student up: the count, the climb with the museum falling away below, the sky turning black, the empty stage left behind, and the float out of the capsule in a helmet with the Earth below. They let go of a ball that stays beside them, then move away from the Earth along a graph of its field and find where g is a quarter and one ninth. O-Level: field, field strength, W = mg, and why astronauts float. A-Level: F = GMm/r², g = GM/r² and circular orbits.
+- **Put it in orbit**, a game in three rounds beside it, after the same launch (it can be skipped): the speed of a circle 1000 km up, two burns to the high ring, and the right moment to arrive above Singapore.
+- Space is a set of its own 3 km over the pad (`src/world/rocket/space.ts`), built only when someone is about to fly. It uses the films' Earth and stars.
+- The student's character has a new pose, `float` (`src/player/avatar/animate.ts`).
+- Ms Farah has a quest, A satellite for Singapore, with a badge.
+
 ## Version 5, notes to read on, and past O-Level
 
 - Fixed after the first look on a phone: the links lay over the explanation, because they shared a style with the arrows beside the row of buttons. They have a style of their own now and come last, under everything else.

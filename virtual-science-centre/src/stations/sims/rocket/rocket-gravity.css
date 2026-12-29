@@ -1,0 +1,7 @@
+/* the graph of the field, and the slider that moves the student along it */
+.rg { display: flex; flex-direction: column; gap: 0.1rem; }
+.rg-graph { display: block; width: 100%; height: clamp(6.6rem, 17vh, 9rem); }
+/* the slider runs from 1.06 to 7 Earth radii, under the same stretch of the graph's axis (30 px at its left, 8 at its right) */
+.rg-slide { box-sizing: border-box; margin: 0 0 0 calc(30px + (100% - 38px) * 0.152 - 12px); width: calc((100% - 38px) * 0.848 + 24px); height: 2.2rem; accent-color: #b5451b; cursor: pointer; touch-action: none; }
+.rg-slide:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 0.4rem; }
+@media (max-height: 520px) { .rg-graph { height: 5.4rem; } }

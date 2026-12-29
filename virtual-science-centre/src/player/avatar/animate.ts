@@ -96,6 +96,7 @@ export class Animator {
   private flat = 0;
   private hung = 0;
   private stood = 0;
+  private drift = 0;
   private pulls = [0, 0];
   private swimMix = 0;
   private swimPhase = 0;
@@ -505,10 +506,11 @@ export class Animator {
     this.flat += ((pose === 'fall' ? 1 : 0) - this.flat) * damp(5, dt);
     this.hung += ((pose === 'hang' ? 1 : 0) - this.hung) * damp(4, dt);
     this.stood += ((pose === 'stand' ? 1 : 0) - this.stood) * damp(8, dt);
+    this.drift += ((pose === 'float' ? 1 : 0) - this.drift) * damp(4, dt);
     this.pulls[0] += ((flight?.left ?? 0) - this.pulls[0]) * damp(12, dt);
     this.pulls[1] += ((flight?.right ?? 0) - this.pulls[1]) * damp(12, dt);
-    const [fall, hang, stand] = [this.flat, this.hung, this.stood];
-    if (fall + hang + stand < 0.002) return;
+    const [fall, hang, stand, float] = [this.flat, this.hung, this.stood, this.drift];
+    if (fall + hang + stand + float < 0.002) return;
     for (const side of [0, 1] as const) {
       const s = side === 0 ? 1 : -1;
       const pull = this.pulls[side];
@@ -539,6 +541,16 @@ export class Animator {
         turn(leg, -0.16 + sway + s * 0.05, 0, s * 0.05, hang);
         turn(shin, 0.24 - sway * 0.6, 0, 0, hang);
         turn(foot, 0.35, 0, 0, hang);
+      }
+      if (float > 0.001) {
+        // nothing pulls the limbs down: arms up in front, hips and knees a little bent, as astronauts float when they rest
+        const slow = Math.sin(t * 0.7 + side * 1.9) * 0.09;
+        turn(arm, lerp(-0.75, -1.35, pull) + slow, 0, s * (lerp(0.95, 0.5, pull) - ARM_OUT + slow * 0.6), float);
+        turn(fore, -0.85 - slow, 0, s * 0.1, float);
+        turn(hand, 0.15, 0, 0, float);
+        turn(leg, -0.85 - slow * 0.7 + s * 0.16, 0, s * 0.16, float);
+        turn(shin, 1.3 + slow - s * 0.12, 0, 0, float);
+        turn(foot, 0.5, 0, 0, float);
       }
       const reach = stand * pull;
       if (reach > 0.001) {
