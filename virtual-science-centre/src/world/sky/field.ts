@@ -430,7 +430,7 @@ export function buildField(h: HallCtx, b: Batches, n: Batches, colliders: THREE.
   const green = makeGreen(h, b, 'sky', colliders, posts, 1818);
   const k = green.kit;
   const R = rng(97);
-  for (const [x, z, s] of [[117.4, -62.6, 1.0], [117.0, -55.6, 0.9], [166.4, -29.6, 1.0], [167.0, -17.6, 0.9], [166.6, -5.8, 1.05], [117.4, -26.4, 1.0], [116.8, -14.8, 0.9], [117.4, -3.0, 1.05]]) flowerTree(k, x, z, 0, s, R() < 0.5 ? 0xf3b8c8 : 0xf7e2a0);
+  for (const [x, z, s] of [[117.4, -62.6, 1.0], [117.0, -55.6, 0.9], [166.4, -29.6, 1.0], [167.0, -17.6, 0.9], [166.6, -5.8, 1.05], [116.6, -11.0, 0.9], [117.4, -3.0, 1.05]]) flowerTree(k, x, z, 0, s, R() < 0.5 ? 0xf3b8c8 : 0xf7e2a0);
   for (const [x, z] of [[125.6, -63.2], [148.4, -63.4], [167.2, -62.8]]) mast(k, x, z, 0.9);
   hedge(k, AREA.minX + 0.8, -39.6, AREA.minX + 0.8, -64.8, 1.1, 0.9, true);
   hedge(k, AREA.minX + 0.8, -31.4, AREA.minX + 0.8, 7.6, 1.1, 0.9, true);

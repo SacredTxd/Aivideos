@@ -59,15 +59,58 @@ export const quests: Quest[] = [
   },
 ];
 
+quests.push({
+  id: 'sky-rings',
+  giver: 'sky-pilot',
+  title: 'Fly by equation',
+  summary: 'Captain Suri’s new drone has no stick. It flies along whatever graph it is given.',
+  badge: 'sky-rings',
+  steps: [
+    { text: 'Find out what each number does to a graph, at the frame with the grid west of the landing rings', kind: 'station', targets: ['sky-curves'] },
+    { text: 'Play Drone rings at the post beside it, and score', kind: 'visit', targets: ['mini-drone-rings'] },
+    { text: 'Go back to Captain Suri beside the hut', kind: 'talk', targets: ['sky-pilot'] },
+  ],
+  offer: [
+    'Have you seen the big frame on the other side of the way? It is for my new drone.',
+    'The drone has no stick. You give it an equation and it flies along the graph. I keep sending it into the grass.',
+    'Practise with the sliders first. Then try the courses, where you have to work the numbers out before it flies.',
+  ],
+  reminder: ['The frame stands south of the way, on your right as you come in from the gateway. The post for the game is in front of it.'],
+  thanks: ['Through the rings, and you worked it out before it took off! That is what I call a flight plan.'],
+});
+
 export const badges: Badge[] = [
+  { id: 'sky-rings', title: 'Flight planner', text: 'Send Captain Suri’s drone through the rings with nothing but an equation.' },
   { id: 'sky-diver', title: 'Skydiver', text: 'Jump from the helicopter and land safely, for Captain Suri.' },
   { id: 'sky-balloonist', title: 'Balloonist', text: 'Fly the hot air balloon and land it gently, for Captain Suri.' },
 ];
 
-/** both flights report a safe landing as these visits (the game does it when a score is kept) */
-export const visits: string[] = ['mini-skydive', 'mini-balloon'];
+/** the drone game reports a score as a visit, and both flights report a safe landing as these visits (the game does it when a score is kept) */
+export const visits: string[] = ['mini-skydive', 'mini-balloon', 'mini-drone-rings'];
 
 export const minigames: MiniGame[] = [
+  {
+    id: 'drone-rings',
+    title: 'Drone rings',
+    blurb: 'Work out the equation of a graph that goes through every ring, and let the drone fly it.',
+    rules: [
+      'The drone flies along a graph. Read the places of the rings and set the numbers of the equation.',
+      'You see the graph only when it flies. A grey line then shows where it went.',
+      'You have four flights for each course. All the rings on the first flight: 200 points. On the second 160, then 120 and 80.',
+      'Five courses: two parabolas, two sine curves and an A-Level curve. Angles are in radians, so π is 3.14 on the x-axis.',
+    ],
+    requires: 'sky-curves',
+    open: true,
+    seconds: null,
+    rounds: 5,
+    round: 'Course',
+    length: 'Five courses',
+    ending: 'the fifth course is flown',
+    how: { touch: 'Tap a number to choose it, and change it with the buttons beside Fly.', keys: 'Keys 1 to 4 choose a number, the arrow keys change it, Space flies.' },
+    noScore: 'In y = a(x − h)² + k the turning point is at (h, k). Start with that ring.',
+    medals: { bronze: 400, silver: 650, gold: 840 },
+    maxScore: 1000,
+  },
   {
     id: 'skydive',
     title: 'Skydive',

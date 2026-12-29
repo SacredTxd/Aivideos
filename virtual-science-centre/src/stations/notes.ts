@@ -172,6 +172,11 @@ const INSTEAD: Record<string, NoteLink[]> = {
     { title: 'Counting and Probability', kind: 'A-Level Mathematics notes', url: `${SITE}/almath/notes/counting-and-probability/` },
     { title: 'Binomial Distribution', kind: 'A-Level Mathematics notes', url: `${SITE}/almath/notes/binomial-distribution/` },
   ],
+  'sky-curves': [
+    { title: 'Quadratic Functions', kind: 'O-Level Additional Mathematics notes', url: `${SITE}/math/am-c1/` },
+    { title: 'Trigonometric Functions and Graphs', kind: 'O-Level Additional Mathematics notes', url: `${SITE}/math/am-c9/` },
+    { title: 'Graphs and Transformations', kind: 'A-Level Mathematics notes', url: `${SITE}/almath/notes/graphs-and-transformations/` },
+  ],
   'hotel-hilbert': [
     { title: 'Sets', kind: 'O-Level Mathematics notes', url: `${SITE}/math/em-c5/` },
     { title: 'Sequences and Series', kind: 'A-Level Mathematics notes', url: `${SITE}/almath/notes/sequences-and-series/` },

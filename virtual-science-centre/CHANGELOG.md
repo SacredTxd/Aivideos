@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 5, the drone course
+
+- A frame ten metres high with a grid on it stands at the west edge of the flying field. Rings hang in it, and a drone flies through them along a graph (`src/world/exhibits/sky/sky-curves.ts`).
+- **What does each number in an equation do to its graph?** (station 2): sliders for y = a(x − h)² + k, then for y = a sin bx + c, and an A-Level course with y = a f(b(x − h)) + k. The turning point can also be dragged. With a diagram and links to three chapters of the owner's maths notes.
+- **Drone rings**, a game of five courses beside it: read the rings, set the numbers, and see the graph only when the drone flies it. Four flights a course.
+- `src/stations/sims/sky/curves.ts` holds the equations and the courses. Captain Suri has a quest, Fly by equation, with a badge.
+- Two trees of the field made room.
+
 ## Version 5, the ammonia plant
 
 - An ammonia plant in the yard of the Chemistry works, past the pipe rack from the fractionating column: compressor, converter, cooler and tank, with beads that show the gas going round (`src/world/chem/ammonia.ts`).

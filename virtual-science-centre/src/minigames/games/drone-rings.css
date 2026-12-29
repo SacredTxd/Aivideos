@@ -1,0 +1,13 @@
+/* Drone rings: the frame is square, so on a wide window the dock stands at the left. The numbers are one row, the action another */
+.mg[data-game='drone-rings'] .mg-tiles { grid-template-columns: minmax(0, 3fr) minmax(0, 1.2fr); gap: 0.4rem; }
+.mg[data-game='drone-rings'] .mg-tile { flex-direction: column; align-items: flex-start; gap: 0; }
+.mg[data-game='drone-rings'] .mg-tile-value { text-align: left; font-variant-numeric: tabular-nums; }
+.mg[data-game='drone-rings'] .mg-ctls:not(.is-one) { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.4rem; }
+.mg[data-game='drone-rings'] .mg-ctls:not(.is-one) > * { grid-column: span 4; padding-inline: 0.3rem; }
+.mg[data-game='drone-rings'] .mg-ctls:has(> :nth-child(7)) > :nth-child(-n + 4) { grid-column: span 3; }
+@media (min-aspect-ratio: 5/4) {
+  .mg[data-game='drone-rings'] > .mg-dock { left: calc(0.8rem + var(--safe-l)); bottom: calc(1rem + var(--safe-b)); transform: none; width: min(23rem, 38vw); grid-template-columns: minmax(0, 1fr); animation-name: mg-flash-in; }
+}
+@media (min-aspect-ratio: 5/4) and (max-height: 480px) {
+  .mg[data-game='drone-rings'] > .mg-dock { bottom: calc(0.4rem + var(--safe-b)); width: min(19rem, 38vw); gap: 0.35rem; }
+}

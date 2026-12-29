@@ -31,13 +31,16 @@ export const PILOT = { id: 'sky-pilot', x: 124.8, z: -41.6, yaw: -0.5 };
 /** the paved way from the gateway */
 export const WAY = { minX: AREA.minX, maxX: 151.4, minZ: -37.7, maxZ: -33.3 };
 
-/** the challenge posts: the skydive's beside the helicopter's door, the balloon's beside the basket */
+/** the challenge posts: the skydive's beside the helicopter's door, the balloon's beside the basket, that of the drone rings on the way to their frame */
 export const POSTS = {
   dive: { id: 'skydive', x: 137.6, z: -43.6, yaw: 0 },
   balloon: { id: 'balloon', x: 152.6, z: -41.6, yaw: 0 },
+  rings: { id: 'drone-rings', x: 123.2, z: -28.2, yaw: 0.8 },
 };
 
 /** Where each exhibit stands, by station id. The drag station's arm hangs at the front of the helicopter's open door. */
 export const ANCHORS: Record<string, Anchor> = {
   'sky-drag': { x: 131.4, y: 0, z: -49, yaw: 0, ring: [0, 3.4] },
+  // the drone course: a frame ten metres high along the west edge of the grass, south of the way, facing east
+  'sky-curves': { x: 116.3, y: 0, z: -20.6, yaw: Math.PI / 2, ring: [0.6, 6.4] },
 };
