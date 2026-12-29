@@ -17,9 +17,10 @@ import { Batch } from '../campus/base/kit';
 import type { Materials } from '../campus/base/materials';
 import { hallChallengePost } from '../campus/playground/challenge';
 import { type Batches, type HallCtx, Plates, addBatches, placeExhibits } from '../hall';
+import { AMMONIA_RIG, buildAmmonia } from './ammonia';
 import { buildCourt } from './court';
 import { buildLabInside, buildLabShell } from './lab';
-import { ANCHORS, AREA, CHALLENGE, CHEMIST, ENTRANCE, LAB, NAME } from './layout';
+import { ANCHORS, AREA, CHALLENGE, CHEMIST, ENTRANCE, LAB, NAME, PLANT_POST } from './layout';
 import { hangInside, hangOutside } from './walls';
 import { buildYard } from './yard';
 
@@ -119,6 +120,9 @@ export function buildChemHall(h: HallCtx): Zone {
   indoor.add(walls.mesh);
   colliders.push(...inside.colliders);
   hallChallengePost(sets.lab.paint, colliders, CHALLENGE);
+  hallChallengePost(sets.yard.paint, colliders, PLANT_POST);
+  const ammonia = buildAmmonia(sets.yard, colliders);
+  yard.add(ammonia.object);
   const route = (key: 'stone' | 'timber' | 'steel' | 'paint' | 'glass' | 'slabs' | 'pavers' | 'lamp') => new Routed({ court: sets.court[key], lab: sets.lab[key], yard: sets.yard[key] });
   const routed: Batches = {
     stone: route('stone'),
@@ -202,11 +206,11 @@ export function buildChemHall(h: HallCtx): Zone {
       return view.camera.position.z < LAB.maxZ + LAB.wall ? 'far' : 'full';
     },
     entrance: ENTRANCE,
-    rigs: placed.rigs,
+    rigs: { ...placed.rigs, [AMMONIA_RIG]: ammonia.rig },
     shots: placed.shots,
     interactables: walls.interactables,
     attach: (host) => walls.attach(host),
-    minigames: [{ id: CHALLENGE.id, position: new THREE.Vector3(CHALLENGE.x, 0, CHALLENGE.z) }],
+    minigames: [CHALLENGE, PLANT_POST].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
     // the strip light under the roof of the cell house in the yard
     posts: [new THREE.Vector3(ANCHORS['chem-electrolysis'].x, 2.7, ANCHORS['chem-electrolysis'].z + 0.5)],
     npcs: [
@@ -262,6 +266,7 @@ export function buildChemHall(h: HallCtx): Zone {
       // through the laboratory's doors only what stands near them can be made out
       placed.reach = p.z > LAB.maxZ + 0.3 || p.z < LAB.minZ - 0.3 ? 18 : Infinity;
       placed.update(dt, t, view);
+      if (yard.visible) ammonia.update(dt);
     },
     setQuality(q: Quality) {
       shadows = q.shadows;
@@ -270,6 +275,7 @@ export function buildChemHall(h: HallCtx): Zone {
     },
     dispose() {
       placed.dispose();
+      ammonia.dispose();
       paved.dispose();
       lit.dispose();
     },

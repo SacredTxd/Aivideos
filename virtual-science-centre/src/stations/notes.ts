@@ -108,6 +108,7 @@ const EXTRA: Record<string, NoteLink[]> = {
   'campus-generator': alPhysics('electromagnetic-induction'),
   'campus-pandan': model('/chem/kpt/'),
   'campus-swing': alPhysics('energy-and-fields', 'oscillations'),
+  'chem-ammonia': [...alChem('chemical-equilibria', 'reaction-kinetics'), ...model('/chem/rate-of-reaction/')],
   'chem-electrolysis': [...alChem('electrochemistry'), ...model('/chem/electrochemistry/')],
   'chem-electroplating': [...alChem('electrochemistry'), ...model('/chem/electrochemistry/')],
   'chem-flame-tests': [...alChem('atomic-structure'), ...alPhysics('quantum-physics')],

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 374" role="img" aria-labelledby="caamm-title caamm-desc" font-family="inherit" font-size="12" fill="#14213a">
+  <title id="caamm-title">What changes the amount of ammonia</title>
+  <desc id="caamm-desc">Three small graphs of the ammonia in the gas against time. With iron the line climbs much faster to the same level. At 350 atm it climbs faster than at 200 atm and ends higher. At 550 degrees Celsius it climbs faster than at 450 and ends lower. Below, the yield at equilibrium against pressure from 0 to 400 atm: it rises with the pressure, and at every pressure it is highest at 350 degrees, lower at 450 and lowest at 550.</desc>
+  <text transform="translate(12 82) rotate(-90)" text-anchor="middle" font-size="11">% ammonia</text>
+  <text x="18" y="14" font-weight="700">Iron</text>
+  <path d="M22 34 L22 128 L114 128" fill="none" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M22 128 L24.3 128 L26.6 128 L28.9 128 L31.2 128 L33.5 128 L35.8 128 L38.1 128 L40.4 128 L42.7 128 L45 128 L47.3 128 L49.6 128 L51.9 128 L54.2 128 L56.5 128 L58.8 128 L61.1 128 L63.4 128 L65.7 128 L68 128 L70.3 128 L72.6 128 L74.9 128 L77.2 128 L79.5 128 L81.8 128 L84.1 128 L86.4 128 L88.7 128 L91 128 L93.3 128 L95.6 128 L97.9 128 L100.2 128 L102.5 128 L104.8 128 L107.1 128 L109.4 128 L111.7 128 L114 128" fill="none" stroke="#5b6577" stroke-width="2.4"/>
+  <text x="114" y="123" fill="#5b6577" font-weight="700" text-anchor="end" font-size="11">no iron</text>
+  <path d="M22 76.4 L114 76.4" fill="none" stroke="#1565c0" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M22 128 L24.3 119 L26.6 111.6 L28.9 105.4 L31.2 100.4 L33.5 96.2 L35.8 92.7 L38.1 89.9 L40.4 87.5 L42.7 85.6 L45 84 L47.3 82.7 L49.6 81.6 L51.9 80.7 L54.2 80 L56.5 79.3 L58.8 78.8 L61.1 78.4 L63.4 78.1 L65.7 77.8 L68 77.6 L70.3 77.4 L72.6 77.2 L74.9 77.1 L77.2 77 L79.5 76.9 L81.8 76.8 L84.1 76.7 L86.4 76.7 L88.7 76.6 L91 76.6 L93.3 76.6 L95.6 76.6 L97.9 76.5 L100.2 76.5 L102.5 76.5 L104.8 76.5 L107.1 76.5 L109.4 76.5 L111.7 76.5 L114 76.5" fill="none" stroke="#1565c0" stroke-width="2.4"/>
+  <text x="114" y="70.5" fill="#1565c0" font-weight="700" text-anchor="end" font-size="11">iron</text>
+  <text x="68" y="142" text-anchor="middle" font-size="11">time</text>
+  <text x="18" y="162" font-size="11">much faster,</text>
+  <text x="18" y="176" font-size="11">same level</text>
+  <text x="135" y="14" font-weight="700">Pressure</text>
+  <path d="M139 34 L139 128 L231 128" fill="none" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M139 76.4 L231 76.4" fill="none" stroke="#1565c0" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M139 128 L141.3 119 L143.6 111.6 L145.9 105.4 L148.2 100.4 L150.5 96.2 L152.8 92.7 L155.1 89.9 L157.4 87.5 L159.7 85.6 L162 84 L164.3 82.7 L166.6 81.6 L168.9 80.7 L171.2 80 L173.5 79.3 L175.8 78.8 L178.1 78.4 L180.4 78.1 L182.7 77.8 L185 77.6 L187.3 77.4 L189.6 77.2 L191.9 77.1 L194.2 77 L196.5 76.9 L198.8 76.8 L201.1 76.7 L203.4 76.7 L205.7 76.6 L208 76.6 L210.3 76.6 L212.6 76.6 L214.9 76.5 L217.2 76.5 L219.5 76.5 L221.8 76.5 L224.1 76.5 L226.4 76.5 L228.7 76.5 L231 76.5" fill="none" stroke="#1565c0" stroke-width="2.4"/>
+  <text x="231" y="89.5" fill="#1565c0" font-weight="700" text-anchor="end" font-size="11">200 atm</text>
+  <path d="M139 54 L231 54" fill="none" stroke="#b5451b" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M139 128 L141.3 106.9 L143.6 91.8 L145.9 81 L148.2 73.3 L150.5 67.8 L152.8 63.9 L155.1 61.1 L157.4 59.1 L159.7 57.6 L162 56.6 L164.3 55.9 L166.6 55.3 L168.9 55 L171.2 54.7 L173.5 54.5 L175.8 54.4 L178.1 54.3 L180.4 54.2 L182.7 54.1 L185 54.1 L187.3 54.1 L189.6 54.1 L191.9 54.1 L194.2 54 L196.5 54 L198.8 54 L201.1 54 L203.4 54 L205.7 54 L208 54 L210.3 54 L212.6 54 L214.9 54 L217.2 54 L219.5 54 L221.8 54 L224.1 54 L226.4 54 L228.7 54 L231 54" fill="none" stroke="#b5451b" stroke-width="2.4"/>
+  <text x="231" y="48" fill="#b5451b" font-weight="700" text-anchor="end" font-size="11">350 atm</text>
+  <text x="185" y="142" text-anchor="middle" font-size="11">time</text>
+  <text x="135" y="162" font-size="11">faster,</text>
+  <text x="135" y="176" font-size="11">higher level</text>
+  <text x="252" y="14" font-weight="700">Temperature</text>
+  <path d="M256 34 L256 128 L348 128" fill="none" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M256 76.4 L348 76.4" fill="none" stroke="#1565c0" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M256 128 L258.3 119 L260.6 111.6 L262.9 105.4 L265.2 100.4 L267.5 96.2 L269.8 92.7 L272.1 89.9 L274.4 87.5 L276.7 85.6 L279 84 L281.3 82.7 L283.6 81.6 L285.9 80.7 L288.2 80 L290.5 79.3 L292.8 78.8 L295.1 78.4 L297.4 78.1 L299.7 77.8 L302 77.6 L304.3 77.4 L306.6 77.2 L308.9 77.1 L311.2 77 L313.5 76.9 L315.8 76.8 L318.1 76.7 L320.4 76.7 L322.7 76.6 L325 76.6 L327.3 76.6 L329.6 76.6 L331.9 76.5 L334.2 76.5 L336.5 76.5 L338.8 76.5 L341.1 76.5 L343.4 76.5 L345.7 76.5 L348 76.5" fill="none" stroke="#1565c0" stroke-width="2.4"/>
+  <text x="348" y="70.5" fill="#1565c0" font-weight="700" text-anchor="end" font-size="11">450 °C</text>
+  <path d="M256 103.2 L348 103.2" fill="none" stroke="#b5451b" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M256 128 L258.3 109 L260.6 104.5 L262.9 103.5 L265.2 103.3 L267.5 103.2 L269.8 103.2 L272.1 103.2 L274.4 103.2 L276.7 103.2 L279 103.2 L281.3 103.2 L283.6 103.2 L285.9 103.2 L288.2 103.2 L290.5 103.2 L292.8 103.2 L295.1 103.2 L297.4 103.2 L299.7 103.2 L302 103.2 L304.3 103.2 L306.6 103.2 L308.9 103.2 L311.2 103.2 L313.5 103.2 L315.8 103.2 L318.1 103.2 L320.4 103.2 L322.7 103.2 L325 103.2 L327.3 103.2 L329.6 103.2 L331.9 103.2 L334.2 103.2 L336.5 103.2 L338.8 103.2 L341.1 103.2 L343.4 103.2 L345.7 103.2 L348 103.2" fill="none" stroke="#b5451b" stroke-width="2.4"/>
+  <text x="348" y="116.2" fill="#b5451b" font-weight="700" text-anchor="end" font-size="11">550 °C</text>
+  <text x="302" y="142" text-anchor="middle" font-size="11">time</text>
+  <text x="252" y="162" font-size="11">faster,</text>
+  <text x="252" y="176" font-size="11">lower level</text>
+  <text x="4" y="206" font-weight="700">Yield at equilibrium</text>
+  <path d="M40 340 L300 340" fill="none" stroke="#d5dbe2" stroke-width="1"/>
+  <text x="35" y="344" text-anchor="end" font-size="11">0%</text>
+  <path d="M40 305.7 L300 305.7" fill="none" stroke="#d5dbe2" stroke-width="1"/>
+  <text x="35" y="309.7" text-anchor="end" font-size="11">20%</text>
+  <path d="M40 271.4 L300 271.4" fill="none" stroke="#d5dbe2" stroke-width="1"/>
+  <text x="35" y="275.4" text-anchor="end" font-size="11">40%</text>
+  <path d="M40 237.1 L300 237.1" fill="none" stroke="#d5dbe2" stroke-width="1"/>
+  <text x="35" y="241.1" text-anchor="end" font-size="11">60%</text>
+  <text x="40" y="354" text-anchor="middle" font-size="11">0</text>
+  <text x="105" y="354" text-anchor="middle" font-size="11">100</text>
+  <text x="170" y="354" text-anchor="middle" font-size="11">200</text>
+  <text x="235" y="354" text-anchor="middle" font-size="11">300</text>
+  <text x="300" y="354" text-anchor="middle" font-size="11">400</text>
+  <text x="170" y="368" text-anchor="middle">pressure / atm</text>
+  <path d="M40 220 L40 340 L300 340" fill="none" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M40 340 L45.2 329.6 L50.4 321.1 L55.6 314 L60.8 307.9 L66 302.6 L71.2 297.9 L76.4 293.6 L81.6 289.8 L86.8 286.3 L92 283 L97.2 280.1 L102.4 277.3 L107.6 274.7 L112.8 272.3 L118 270 L123.2 267.8 L128.4 265.8 L133.6 263.9 L138.8 262.1 L144 260.3 L149.2 258.6 L154.4 257 L159.6 255.5 L164.8 254.1 L170 252.7 L175.2 251.3 L180.4 250 L185.6 248.7 L190.8 247.5 L196 246.4 L201.2 245.2 L206.4 244.1 L211.6 243.1 L216.8 242 L222 241 L227.2 240.1 L232.4 239.1 L237.6 238.2 L242.8 237.3 L248 236.4 L253.2 235.6 L258.4 234.8 L263.6 234 L268.8 233.2 L274 232.4 L279.2 231.7 L284.4 230.9 L289.6 230.2 L294.8 229.5 L300 228.8" fill="none" stroke="#1565c0" stroke-width="2.4"/>
+  <text x="306" y="232.8" fill="#1565c0" font-weight="700">350 °C</text>
+  <path d="M40 340 L45.2 337.2 L50.4 334.5 L55.6 331.9 L60.8 329.5 L66 327.1 L71.2 324.9 L76.4 322.7 L81.6 320.6 L86.8 318.6 L92 316.6 L97.2 314.7 L102.4 312.9 L107.6 311.1 L112.8 309.3 L118 307.7 L123.2 306 L128.4 304.4 L133.6 302.9 L138.8 301.3 L144 299.9 L149.2 298.4 L154.4 297 L159.6 295.7 L164.8 294.3 L170 293 L175.2 291.7 L180.4 290.4 L185.6 289.2 L190.8 288 L196 286.8 L201.2 285.7 L206.4 284.5 L211.6 283.4 L216.8 282.3 L222 281.2 L227.2 280.2 L232.4 279.1 L237.6 278.1 L242.8 277.1 L248 276.1 L253.2 275.1 L258.4 274.2 L263.6 273.2 L268.8 272.3 L274 271.4 L279.2 270.5 L284.4 269.6 L289.6 268.7 L294.8 267.9 L300 267" fill="none" stroke="#1d8a4f" stroke-width="2.4"/>
+  <text x="306" y="271" fill="#1d8a4f" font-weight="700">450 °C</text>
+  <path d="M40 340 L45.2 339 L50.4 338.1 L55.6 337.1 L60.8 336.2 L66 335.2 L71.2 334.3 L76.4 333.3 L81.6 332.4 L86.8 331.5 L92 330.6 L97.2 329.6 L102.4 328.7 L107.6 327.8 L112.8 326.9 L118 326 L123.2 325.2 L128.4 324.3 L133.6 323.4 L138.8 322.5 L144 321.6 L149.2 320.8 L154.4 319.9 L159.6 319.1 L164.8 318.2 L170 317.4 L175.2 316.5 L180.4 315.7 L185.6 314.9 L190.8 314 L196 313.2 L201.2 312.4 L206.4 311.6 L211.6 310.8 L216.8 310 L222 309.2 L227.2 308.4 L232.4 307.6 L237.6 306.8 L242.8 306 L248 305.3 L253.2 304.5 L258.4 303.7 L263.6 303 L268.8 302.2 L274 301.4 L279.2 300.7 L284.4 300 L289.6 299.2 L294.8 298.5 L300 297.7" fill="none" stroke="#b5451b" stroke-width="2.4"/>
+  <text x="306" y="301.7" fill="#b5451b" font-weight="700">550 °C</text>
+  <circle cx="202.5" cy="285.4" r="4.5" fill="#1d8a4f" stroke="#14213a" stroke-width="1.2"/>
+  <circle cx="190.8" cy="332.3" r="4.5" fill="#1d8a4f" stroke="#14213a" stroke-width="1.2"/>
+  <text x="199.8" y="336.3" font-size="11">250 atm: 32%</text>
+</svg>

@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 5, the ammonia plant
+
+- An ammonia plant in the yard of the Chemistry works, past the pipe rack from the fractionating column: compressor, converter, cooler and tank, with beads that show the gas going round (`src/world/chem/ammonia.ts`).
+- **How do you get the most ammonia out of a plant?** (station 18, at the control desk): iron, then pressure, then temperature, one change at a time. The screen draws ammonia against time for each run, the molecules in the converter, and the yield at equilibrium against pressure at three temperatures. The explanation has the O-Level reasons, and Kp, Le Chatelier's principle and ΔG for A-Level.
+- **Run the ammonia plant**, a game of three shifts: set pressure and temperature for the most profit. In the second shift electricity is dear, in the third the iron is old. A graph shows equilibrium and what the converter really gives.
+- `src/stations/sims/chem/haber.ts` holds the yields. They follow the formula of Larson and Dodge and are tested against published values.
+- Mdm Siti has a quest, Three shifts at the plant, with a badge.
+
 ## Version 5, the carnival
 
 - The Fun fair is 34 m wider to the west and has a **carnival** there: a paved square behind an arch, with strings of lamps, a popcorn cart, two more stalls, three prize stalls and a big wheel (`src/world/fair/carnival.ts`, `stalls.ts`, `bigwheel.ts`).

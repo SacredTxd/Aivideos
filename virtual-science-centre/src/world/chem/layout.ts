@@ -97,6 +97,12 @@ export const TANKS = { x: 17.6, zs: [-62.6, -69.1, -75.6], radius: 2.5, height: 
 /** The pipe rack: it runs north from the tank farm to the column's riser, with its pipes this high. */
 export const RACK = { x: 14.8, fromZ: -78, toZ: -97.5, y: 4.4 } as const;
 
+/**
+ * The ammonia plant in the east of the yard, past the pipe rack from the fractionating column: the middle of its slab,
+ * and the slab's size. Its front faces south. The control desk (chem-ammonia) stands south of it, against the east edge.
+ */
+export const AMMONIA = { x: 18.95, z: -99.4, w: 5.5, d: 4.4 } as const;
+
 /** Mdm Siti, the works chemist, waits in the court beside the way in. */
 export const CHEMIST = { id: 'chem-chemist', name: 'Mdm Siti', role: 'Works chemist', x: 6.2, z: -42.3, yaw: -0.7 } as const;
 
@@ -105,6 +111,9 @@ const WEST = -Math.PI / 2;
 
 /** The challenge post of the game "End point": against the west wall of the laboratory, just past the titration bench. */
 export const CHALLENGE = { id: 'end-point', x: -5.5, z: -66.5, yaw: EAST } as const;
+
+/** The challenge post of the game "Run the ammonia plant": in the yard, on the way to the plant. */
+export const PLANT_POST = { id: 'ammonia-plant', x: 17.2, z: -87.4, yaw: 0 } as const;
 
 /**
  * Where each exhibit stands: its origin on the floor and the way it faces (yaw 0 faces south). An exhibit is
@@ -139,6 +148,8 @@ export const ANCHORS: Record<string, Anchor> = {
   'chem-fractions': { x: COLUMN.x, y: 0, z: COLUMN.z + 4, yaw: 0 },
   // in the yard, level with the column station and west of the furnace, under a shelter of its own, facing south
   'chem-electrolysis': { x: -5, y: 0, z: COLUMN.z + 4, yaw: 0 },
+  // in the yard, south of the ammonia plant with its back to the east edge, facing west. It looks between two posts of the pipe rack
+  'chem-ammonia': { x: 21.15, y: 0, z: -91.1, yaw: WEST, ring: [0, 2.3] },
   // in the court, west of Group 1 of the floor table and level with sodium, facing east
   'chem-periodic-floor': { x: -11.9, y: 0, z: tileCentre(3, 1).z, yaw: EAST },
 };

@@ -1,6 +1,6 @@
 # Virtual science centre
 
-A 3D science museum that students explore in the browser as a character. They arrive by tram at a plaza, and from there walk to a campus and eighteen more parts, all one connected place with no portals or loading doors. At 130 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Day turns to night: some stations open only after dark, and everybody has to be in bed at the hotel by midnight. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
+A 3D science museum that students explore in the browser as a character. They arrive by tram at a plaza, and from there walk to a campus and eighteen more parts, all one connected place with no portals or loading doors. At 131 stations the student handles a real exhibit (turns the motor, pours the acid, winds the crank), then reads a short explanation and answers one or two exam-style checks. Day turns to night: some stations open only after dark, and everybody has to be in bed at the hotel by midnight. Quests, a passport of stamps, XP, badges, mini-games and class leaderboards tie it together.
 
 The plan this follows is the build brief (a Claude Doc, "Virtual science centre: Claude Code build brief"), extended with the owner's later decisions: hands-on exhibits rather than sliders, one connected museum, seven more parts in versions 1 and 2, four more, with day and night, in version 3, and the dome theatre, the flying field and the beach in version 4. The look is stylised realism; the reference pages are in `previews/`. `SCIENCE-CHECK.md` lists what the owner should look at when signing off the science.
 
@@ -31,7 +31,7 @@ npm run build:single # one offline page, dist-single/index.html (keep the folder
 | Power station | 10 | the turbine hall and a switchyard: static, circuits, the plug, magnets, the motor, the transformer, wind, radiation, half-life and the greenhouse effect |
 | Light and sound hall | 10 | a dark laser room, a gallery with prisms, a sound gallery, strings and a ripple tank |
 | Body hall | 11 | a giant human body to walk through: in at the mouth and on by the food pipe or the windpipe, or straight into the heart, where a red blood cell sets off on its round; a dental clinic beside the mouth |
-| Chemistry works | 17 | wet benches, a laboratory of separation, metals and flames, a Periodic Table floor, a wall of chemists and a fractionating column to ride up |
+| Chemistry works | 18 | wet benches, a laboratory of separation, metals and flames, a Periodic Table floor, a wall of chemists, a fractionating column to ride up and an ammonia plant to run |
 | Fun fair | 9 | a roller coaster and a drop tower to ride and watch, three hands-on stalls, and a carnival with a big wheel, prize stalls and a food stand with five benches on cola and burgers |
 | Mangrove boardwalk and water works | 8 | the food web, osmosis, water treatment, distillation, the carbon cycle, and animals and trees adapted to salt and mud |
 | Chinese medicine hall 中医馆 | 6 | beside the herb garden: tuina 推拿, acupuncture 针灸, herbs 中药, pulse and moxa inside, with a chart of points and a wall of herb drawers, a stand for tongue diagnosis 舌诊 at the front door, and a court where a morning class does Baduanjin 八段锦 |

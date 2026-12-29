@@ -11,6 +11,7 @@ export const characters: Character[] = [
       'The floor in front of you is the Periodic Table. Every tile is an element, and every column of tiles is a group.',
       'The laboratory is through the glass doors, across the floor. The yard, with the tall column, is out of the big doors at its back.',
       'You can see our column from the avenue to the fun fair. Come round and see what comes out of it.',
+      'Past the column stands the ammonia plant. About half of the world\'s food is grown with fertiliser that starts in plants like it.',
     ],
   },
 ];
@@ -186,7 +187,31 @@ export const quests: Quest[] = [
   },
 ];
 
+quests.push({
+  id: 'chem-ammonia-plant',
+  giver: 'chem-chemist',
+  title: 'Three shifts at the plant',
+  summary: 'The ammonia plant in the yard needs somebody at its control desk. Find out what each lever does, then run the plant at a profit.',
+  badge: 'chem-ammonia-plant',
+  steps: [
+    { text: 'Find out what iron, pressure and temperature do, at the control desk in the east of the yard', kind: 'station', targets: ['chem-ammonia'] },
+    { text: 'Play Run the ammonia plant at the post beside the plant, and make a profit', kind: 'visit', targets: ['mini-ammonia-plant'] },
+    { text: 'Go back to Mdm Siti at the way in', kind: 'talk', targets: ['chem-chemist'] },
+  ],
+  offer: [
+    'Do you have three minutes? The ammonia plant in the yard needs an operator.',
+    'It stands past the tall column, on the other side of the pipe rack. Go to the control desk first and change one thing at a time. The plant has thick walls, but I would rather you knew what you are doing.',
+    'Then run it for three shifts. Mind the electricity bill.',
+  ],
+  reminder: ['Walk through the laboratory to the yard and turn right, past the pipe rack. The control desk is on the right, and the plant is at the far end.'],
+  thanks: [
+    'A profit! So you found the middle way: hot enough to be fast, cool enough for a fair yield, and no more pressure than the ammonia pays for.',
+    'And when the iron was old you made it hotter. That is just what the operators do.',
+  ],
+});
+
 export const badges: Badge[] = [
+  { id: 'chem-ammonia-plant', title: 'Plant operator', text: 'Learn what each lever of the ammonia plant does, and run the plant at a profit for Mdm Siti.' },
   {
     id: 'works-chemist',
     title: 'Works chemist',
@@ -208,9 +233,32 @@ export const badges: Badge[] = [
 ];
 
 /** what a step of a quest above may ask for besides stations: a game played to its end */
-export const visits: string[] = ['mini-end-point'];
+export const visits: string[] = ['mini-end-point', 'mini-ammonia-plant'];
 
 export const minigames: MiniGame[] = [
+  {
+    id: 'ammonia-plant',
+    title: 'Run the ammonia plant',
+    blurb: 'Set the pressure and the temperature, and make the most profit in three minutes.',
+    rules: [
+      'Ammonia brings money. Pressure costs it, because the compressor needs electricity and the steel wears.',
+      'The blue line on the graph is the ammonia at equilibrium. The red dot is what the converter gives, because the gas stays in it for only 20 seconds.',
+      'Too cool, and the reaction is slow. Too hot, and there is little ammonia to be had. Every place you try leaves a dot.',
+      'There are three shifts of one minute. In each of them something changes, and the best setting moves.',
+      'Your score is the profit in dollars.',
+    ],
+    requires: 'chem-ammonia',
+    open: true,
+    seconds: 180,
+    rounds: 3,
+    round: 'Shift',
+    length: 'Three shifts of one minute',
+    ending: 'the third shift ends',
+    how: { touch: 'Hold a button to go on changing. The plant follows after a moment.', keys: 'Left and right arrow keys change the pressure, up and down the temperature. Hold a key to go on changing.' },
+    noScore: 'The plant made a loss. Try about 450 °C and 250 atm to begin with.',
+    medals: { bronze: 500, silver: 750, gold: 930 },
+    maxScore: 1062,
+  },
   {
     id: 'end-point',
     title: 'End point',
