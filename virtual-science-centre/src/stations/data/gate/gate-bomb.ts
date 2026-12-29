@@ -10,7 +10,7 @@ export const station: Station = {
   title: 'How do we know how many calories are in a burger?',
   position: ringOf(ANCHORS['gate-bomb']),
   syllabus: [
-    { subject: 'Chemistry', code: 'K324', topic: 9, note: 'Chemical energetics: combustion is exothermic. The bomb calorimeter is beyond the syllabus' },
+    { subject: 'Chemistry', code: 'K324', topic: 9, note: 'Chemical energetics: combustion is exothermic. The bomb calorimeter and enthalpy changes of combustion are A-Level' },
     { subject: 'Physics', code: 'K323', topic: 9, note: 'Thermal properties of matter: energy, heat capacity and the rise in temperature' },
   ],
   sim: 'gate-bomb',
@@ -21,6 +21,11 @@ export const station: Station = {
     'On labels, energy is given in kJ and kcal. One kilocalorie is the energy that warms 1 kg of water by 1 °C, about 4.18 kJ. In everyday talk “a calorie” in food means a kilocalorie. So the burger gives 1310 ÷ 4.18 = 313 kcal in the calorimeter.',
     'Its label says about 280 kcal. The body is not a bomb calorimeter. Some of the food is not digested, and protein is not burnt to the end: its nitrogen leaves the body as urea, which still holds energy. So labels use smaller values, 4 kcal for a gram of protein or carbohydrate and 9 kcal for a gram of fat. How much energy a person needs in a day depends on age, size and how active they are.',
   ],
+  further: [
+    'How is the heat capacity of the calorimeter found? By burning benzoic acid, which gives 26.4 kJ for each gram. In this calorimeter one gram of it would warm the water by 26.4 ÷ 10.0 = 2.64 °C. Turned round, 26.4 kJ ÷ 2.64 °C gives the 10.0 kJ/°C.',
+    'The bomb is closed, so its volume cannot change. What it measures is the change in internal energy, ΔU. The enthalpy change ΔH in the tables is the heat given out at constant pressure. The two differ by ΔH = ΔU + Δn RT, where Δn is the change in the number of moles of gas. For glucose, C₆H₁₂O₆(s) + 6O₂(g) → 6CO₂(g) + 6H₂O(l), Δn is zero and they are the same. For a fat they differ by less than 0.2%, so for food nobody needs to correct it.',
+  ],
+  diagram: 'gate-bomb.svg',
   checks: [
     {
       kind: 'number',

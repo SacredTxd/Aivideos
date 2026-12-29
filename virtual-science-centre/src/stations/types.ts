@@ -48,7 +48,9 @@ export const StationSchema = z
     tryIt: z.string().min(8),
     /** 3 or 4 short paragraphs */
     explain: z.array(z.string().min(20)).min(3).max(4),
-    /** svg file in public/diagrams */
+    /** up to three short paragraphs that go on past O-Level, under a heading of their own */
+    further: z.array(z.string().min(20)).min(1).max(3).optional(),
+    /** svg file in src/stations/diagrams */
     diagram: z.string().endsWith('.svg').optional(),
     checks: z.array(CheckSchema).min(1).max(2),
   })

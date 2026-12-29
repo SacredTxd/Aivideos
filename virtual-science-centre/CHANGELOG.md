@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 5, notes to read on, and past O-Level
+
+- Every explanation ends with **For more, refer to**: links to the owner's notes on chermistry.com, in a new tab. The O-Level chapters follow from the station's syllabus entries, so a new station gets them by itself. About sixty stations also have A-Level notes or an interactive model (`src/stations/notes.ts`).
+- The museum is no longer kept to the O-Level syllabuses. A station can have a part **Going further, to A-Level** (`further` in its data). The five stations of the food stand and the three of the dental corner have one: hydrogen bonds and lone pairs, Kc and a second equilibrium, the speed of molecules and real gases, gas volumes and percentage yield, ΔU and ΔH, solubility products and buffers, electrode potentials, biofilms.
+- A diagram for each of these eight stations.
+- Fixed: density is named under topic 5 of the Physics syllabus, not topic 2.
+
 ## Version 5, more games for the dental clinic
 
 - Two more jobs, each with its stand at the front of the clinic (the stands now stand in three rows of two), and both also come up in the open clinic.

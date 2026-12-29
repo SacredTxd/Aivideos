@@ -18,6 +18,11 @@ export const station: Station = {
     'To solve such a problem, first turn masses into moles by dividing by the molar mass. Say 22 g of propane burns with 96 g of oxygen. That is 22 ÷ 44 = 0.50 mol and 96 ÷ 32 = 3.0 mol. The propane needs only 5 × 0.50 = 2.5 mol of oxygen, so propane is limiting and 0.5 mol of oxygen is in excess. Then use the ratio from the limiting reactant: 3 × 0.50 = 1.5 mol of carbon dioxide, which is 1.5 × 44 = 66 g.',
     'In a flame, the limiting reactant should always be the fuel. With too little oxygen a real flame burns yellow and makes soot and carbon monoxide, which is poisonous. That is why a grill belongs outdoors or in a kitchen with plenty of fresh air.',
   ],
+  further: [
+    'Gases can be counted by their volume. At the same temperature and pressure, equal volumes of gases hold equal numbers of molecules. So 10 cm³ of propane needs 50 cm³ of oxygen and makes 30 cm³ of carbon dioxide. Chemists also use this backwards, to find a formula. Any hydrocarbon burns as CₙHₘ + (n + m/4) O₂ → n CO₂ + m/2 H₂O. If 10 cm³ of it makes 30 cm³ of CO₂, then n = 3. If it uses 50 cm³ of oxygen, then 3 + m/4 = 5, so m = 8. It is C₃H₈.',
+    'The limiting reactant gives the most that you can get. In a real experiment you get less, because some of the product is lost or a side reaction uses up reactants. The percentage yield is the mass you got ÷ the mass you worked out × 100%. With 66 g expected and 60 g collected it is 91%.',
+  ],
+  diagram: 'gate-burger.svg',
   checks: [
     {
       kind: 'number',

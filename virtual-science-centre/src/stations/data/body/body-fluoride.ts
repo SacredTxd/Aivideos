@@ -12,7 +12,7 @@ export const station: Station = {
   number: 12,
   title: 'Why is there fluoride in toothpaste?',
   position: ringOf(ANCHORS['body-fluoride']),
-  syllabus: [{ subject: 'Chemistry', code: 'K324', topic: 5, note: 'Acid-base chemistry: pH and hydrogen ions. Enamel and fluoride are an application beyond the syllabus' }],
+  syllabus: [{ subject: 'Chemistry', code: 'K324', topic: 5, note: 'Acid-base chemistry: pH and hydrogen ions. The solubility of enamel is A-Level' }],
   sim: 'body-fluoride',
   tryIt: 'Brush the right-hand tooth with fluoride toothpaste. Then turn the acid wheel slowly and watch the crystals on the screen. At which pH does each tooth begin to dissolve?',
   explain: [
@@ -21,6 +21,11 @@ export const station: Station = {
     'Fluoride helps in two ways. It speeds up the return of the minerals, and fluoride ions take the place of hydroxide ions in the surface of the crystals. The new crystals, called fluorapatite, dissolve less easily, so the acid has to be stronger before the enamel suffers.',
     'Fluoride has to be in the mouth often to work. Brush twice a day with fluoride toothpaste, and spit it out without rinsing. Tap water in Singapore holds a little fluoride too, about 0.6 mg in each litre. Too much fluoride swallowed while the teeth are still forming can leave pale marks on them, so small children use only a little toothpaste. The pH values in this model are typical ones: they change with the calcium and phosphate in the saliva.',
   ],
+  further: [
+    'Enamel is a salt that is almost insoluble, and its crystals are in equilibrium with their ions: Ca₅(PO₄)₃OH(s) ⇌ 5Ca²⁺(aq) + 3PO₄³⁻(aq) + OH⁻(aq). Acid takes away two of the products. Hydrogen ions turn OH⁻ into water, and PO₄³⁻ into HPO₄²⁻ and H₂PO₄⁻. By Le Chatelier’s principle the equilibrium shifts to the right, and more enamel dissolves.',
+    'In fluorapatite, Ca₅(PO₄)₃F, a fluoride ion stands in the place of OH⁻. Its solubility product is smaller. Fluoride is also a much weaker base than hydroxide, so acid takes it away less easily. Saliva helps because it is a buffer. Its hydrogencarbonate ions take up hydrogen ions: HCO₃⁻ + H⁺ → CO₂ + H₂O.',
+  ],
+  diagram: 'body-fluoride.svg',
   checks: [
     {
       kind: 'mcq',

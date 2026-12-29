@@ -13,8 +13,8 @@ export const station: Station = {
   title: 'Why does ice float on cola?',
   position: ringOf(ANCHORS['gate-ice']),
   syllabus: [
-    { subject: 'Physics', code: 'K323', topic: 2, note: 'Density' },
-    { subject: 'Chemistry', code: 'K324', topic: 3, note: 'Chemical bonding and structure: simple molecules. Hydrogen bonds are beyond the syllabus' },
+    { subject: 'Physics', code: 'K323', topic: 5, note: 'Pressure: density, and why things float' },
+    { subject: 'Chemistry', code: 'K324', topic: 3, note: 'Chemical bonding and structure: simple molecules. Hydrogen bonds are A-Level' },
   ],
   sim: 'gate-ice',
   tryIt: 'Cool the flask of water a little at a time and watch the red thread in its thin tube. Where does it turn round? Then freeze the water, and put an ice cube into the cola.',
@@ -24,6 +24,11 @@ export const station: Station = {
     'When ice melts, some of the hydrogen bonds break. The framework partly collapses and molecules move into the gaps. This goes on while the water warms from 0 °C to 4 °C, so it still shrinks. Above 4 °C a second effect wins: the molecules move faster and push each other further apart. So water is densest at 4 °C.',
     'In a cold winter this keeps fish alive. Water at 4 °C sinks to the bottom of a lake, colder water stays on top and freezes there, and the ice shields the water under it from the cold air. A pipe or a full glass bottle has no room for the extra 9%, so it can burst when the water in it freezes.',
   ],
+  further: [
+    'Which molecules can form hydrogen bonds? One molecule needs a hydrogen atom joined to nitrogen, oxygen or fluorine. The other needs a lone pair of electrons on one of these atoms. A water molecule has two such hydrogen atoms and two lone pairs, so it can take part in four hydrogen bonds. They point to the corners of a tetrahedron, and that is the shape of the framework in ice.',
+    'Breaking the hydrogen bonds in ice takes only about 20 kJ for each mole of them. Breaking the O–H bonds inside the molecules takes about 460 kJ/mol. Even so, hydrogen bonds change a great deal. Hydrogen sulfide, H₂S, has heavier molecules but forms hardly any hydrogen bonds, and it boils at about −60 °C. Water boils at 100 °C.',
+  ],
+  diagram: 'gate-ice.svg',
   checks: [
     {
       kind: 'number',

@@ -6,6 +6,7 @@ import type { StationRun } from '../app/game';
 import type { Reward } from '../game/rules';
 import type { SimControl, SimLabel, SimReadout } from '../stations/sims/types';
 import { Hands } from '../stations/hands';
+import { notesFor, type NoteLink } from '../stations/notes';
 import { optionOrder } from '../stations/order';
 import { readNumber, type Check, type Station } from '../stations/types';
 import { ButtonRow } from './button-row';
@@ -35,6 +36,10 @@ const TIP = 7;
 
 /** Keep each number on the same line as its unit, so a line never ends "300" with "N m" carried over. Only spaces change. */
 const units = (text: string): string => text.replace(/(\d) (?=\p{L})/gu, '$1\u00a0').replace(/\bN m\b/g, 'N\u00a0m');
+
+/** One of the owner's notes, opened beside the museum so that the visit is not lost. */
+const noteLink = (n: NoteLink): HTMLElement =>
+  h('li', {}, h('a', { attrs: { href: n.url, target: '_blank', rel: 'noopener' } }, h('strong', { text: n.title }), h('span', { text: n.kind })));
 
 /** The stamp's ink drawing: a double ring with the centre's name round the edge and a tick in the middle. */
 function stampArt(station: Station): SVGSVGElement {
@@ -469,6 +474,7 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
     const art = diagram(s.diagram);
     const figure = art ? h('figure', { class: 'st-figure' }) : null;
     if (figure && art) figure.innerHTML = art; // our own drawing, bundled with the app
+    const more = notesFor(s);
     const syl = s.syllabus.map((x) => `${x.subject}${x.code ? ` ${x.code}, topic ${x.topic}` : ''}${x.note ? `: ${x.note}` : ''}`).join('; ');
     fill(
       side,
@@ -479,6 +485,8 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
         h('h3', { class: 'st-side-title vsc-display', text: s.title }),
         h('ol', { class: 'st-explain', attrs: { 'data-test': 'station-explain' } }, ...s.explain.map((p) => h('li', { text: units(p) }))),
         figure,
+        s.further ? h('section', { class: 'st-further', attrs: { 'data-test': 'station-further' } }, h('h4', { text: 'Going further, to A-Level' }), ...s.further.map((p) => h('p', { text: units(p) }))) : null,
+        more.length ? h('nav', { class: 'st-more', attrs: { 'aria-label': 'Notes to read', 'data-test': 'station-more' } }, h('h4', { text: 'For more, refer to' }), h('ul', {}, ...more.map(noteLink))) : null,
         h('p', { class: 'st-syllabus vsc-muted', text: `Syllabus: ${syl}` }),
       ),
       h('footer', { class: 'st-foot' }, button(run.right.every(Boolean) ? 'Back to the questions' : 'Check your understanding', 'station-next', () => game.stationNext(), 'vsc-btn is-primary st-go', ICON.next)),

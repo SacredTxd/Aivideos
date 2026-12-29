@@ -10,7 +10,7 @@ export const station: Station = {
   title: 'Why does cola fizz over when you add ice or salt?',
   position: ringOf(ANCHORS['gate-fizz']),
   syllabus: [
-    { subject: 'Chemistry', code: 'K324', topic: 10, note: 'Rate of reactions: how fast a change goes is one question, how far it goes is another. Equilibria and Le Chatelier’s principle are beyond the syllabus' },
+    { subject: 'Chemistry', code: 'K324', topic: 10, note: 'Rate of reactions: how fast a change goes is one question, how far it goes is another. Equilibria and Le Chatelier’s principle are A-Level' },
   ],
   sim: 'gate-fizz',
   tryIt: 'Take the cap off the bottle, then drop a smooth marble, ice and salt into fresh bottles. Compare the four curves. Which things change how fast the gas leaves, and which change how much of it can stay?',
@@ -20,6 +20,11 @@ export const station: Station = {
     'Ice and salt do something else. An opened cola still holds more than three times as much CO₂ as can stay in it, but a bubble needs a place to begin. Inside a calm liquid that is very hard. The cracks and edges of ice cubes and salt grains hold tiny pockets of gas, and there bubbles can grow. This is called nucleation. A smooth marble has hardly any such places, so it does very little. The gas would have left without the ice too, only much more slowly.',
     'So both ideas are needed. The lower pressure is the reason why the gas has to leave, and that is Le Chatelier’s principle. The rough surface is the reason why it leaves in a rush, and that is nucleation. Dissolved salt also lets the water hold slightly less CO₂, but this effect is small. Sand would make the cola foam as well, and sand does not dissolve at all.',
   ],
+  further: [
+    'The equilibrium constant of CO₂(aq) ⇌ CO₂(g) is Kc = [CO₂(g)] ÷ [CO₂(aq)]. Opening the bottle changes the concentrations and not Kc. As long as the temperature stays the same, gas leaves until the ratio is back at Kc. Warming is different. It changes Kc itself, because the change takes in heat: about 20 kJ for each mole of CO₂ that comes out of solution.',
+    'A second equilibrium hangs on the first. A little of the dissolved gas reacts with water: CO₂(aq) + H₂O(l) ⇌ H⁺(aq) + HCO₃⁻(aq). When CO₂ leaves, this equilibrium shifts to the left and uses up hydrogen ions. So a sparkling water that has gone flat is less acidic and has a higher pH. Cola stays sour even when it is flat, because it also holds phosphoric acid.',
+  ],
+  diagram: 'gate-fizz.svg',
   checks: [
     {
       kind: 'mcq',

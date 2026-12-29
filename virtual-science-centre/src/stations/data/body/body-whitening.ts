@@ -9,7 +9,7 @@ export const station: Station = {
   number: 13,
   title: 'Why do teeth turn yellow, and how does whitening work?',
   position: ringOf(ANCHORS['body-whitening']),
-  syllabus: [{ subject: 'Chemistry', code: 'K324', topic: 7, note: 'Redox: hydrogen peroxide as an oxidising agent. Teeth and whitening are an application beyond the syllabus' }],
+  syllabus: [{ subject: 'Chemistry', code: 'K324', topic: 7, note: 'Redox: hydrogen peroxide as an oxidising agent. Electrode potentials and the colour of molecules go further' }],
   sim: 'body-whitening',
   tryIt: 'Make a tooth yellow: pour tea over it, then turn the clock forty years on. Then try the polishing paste, the peroxide gel and the porcelain shell. Which way works on which colour?',
   explain: [
@@ -18,6 +18,11 @@ export const station: Station = {
     'Bleaching works inside. Hydrogen peroxide is a small molecule that gets through the enamel into the dentine. It is an oxidising agent: it breaks up the coloured molecules into smaller ones without colour. It comes as a strong gel at the dentist, as a weaker gel in a tray worn at home, or on strips. It has no effect on fillings, veneers and crowns. Those can only be covered or replaced, and for a veneer the dentist often has to grind away some enamel for good.',
     'Bleaching often makes teeth sensitive for some days, and gel on the gums can irritate them. In Singapore, products with more than 0.1% hydrogen peroxide may be used or supplied only by dentists. So ask a dentist first: a dark tooth can also be a sign of decay or of an injury.',
   ],
+  further: [
+    'Many coloured molecules have a long chain of double and single bonds in turn. The electrons are spread along the chain, and such a chain takes in visible light. Peroxide breaks some of the double bonds. The shorter pieces that are left take in only ultraviolet light, so we see no colour.',
+    'As it oxidises, hydrogen peroxide is itself reduced: H₂O₂ + 2H⁺ + 2e⁻ → 2H₂O. The oxidation number of oxygen goes from −1 to −2. Its electrode potential, E° = +1.77 V, is high, so it is a strong oxidising agent. Gels for use at home often hold carbamide peroxide, in which each 94 g carries 34 g of hydrogen peroxide. So a gel of 10% gives about 3.6% hydrogen peroxide.',
+  ],
+  diagram: 'body-whitening.svg',
   checks: [
     {
       kind: 'mcq',

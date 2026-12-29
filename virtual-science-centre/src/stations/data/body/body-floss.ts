@@ -9,7 +9,7 @@ export const station: Station = {
   number: 14,
   title: 'Is brushing enough, or do you need floss too?',
   position: ringOf(ANCHORS['body-floss']),
-  syllabus: [{ subject: 'Biology', code: 'K325', topic: 4, note: 'Nutrition in humans: the mouth and the teeth. Plaque and gum disease go beyond the syllabus' }],
+  syllabus: [{ subject: 'Biology', code: 'K325', topic: 4, note: 'Nutrition in humans: the mouth and the teeth. Plaque and gum disease go further' }],
   sim: 'body-floss',
   tryIt: 'The plaque on these three teeth is dyed pink. Brush them until no more comes off, and look into the gaps. Let a week go by and watch the gum. Then take the floss through both gaps.',
   explain: [
@@ -18,6 +18,11 @@ export const station: Station = {
     'Once a day, best before you go to bed, ease the floss gently into each gap. Curve it round one tooth like a C, slide it up and down to just under the edge of the gum, then do the same on the neighbour. Use a clean piece for the next gap. Small brushes made for the gaps do the same job.',
     'How sure are scientists? A large review of trials in 2019 found that brushing and flossing together may reduce gingivitis more than brushing alone, and called the evidence weak because the trials were short and small. Gums that bleed for more than a week or two are a reason to see a dentist.',
   ],
+  further: [
+    'Deep in plaque there is little oxygen. The bacteria there break down sugar without it, and lactic acid is left: C₆H₁₂O₆ → 2CH₃CH(OH)COOH. This is the same acid that builds up in a muscle in a hard sprint. Plaque is a biofilm: the bacteria make a sticky net that holds them together, and saliva and mouthwash hardly get into it. Rubbing breaks it up, and that is what the brush and the floss do.',
+    'A red, swollen gum is the body defending itself. The small blood vessels widen and their walls let more fluid through. White blood cells move out of the blood into the gum and take in bacteria. When this goes on for years, it also damages the body’s own tissue.',
+  ],
+  diagram: 'body-floss.svg',
   checks: [
     {
       kind: 'number',

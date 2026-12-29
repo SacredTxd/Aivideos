@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 242" role="img" aria-labelledby="bfflo-title bfflo-desc" font-family="inherit" font-size="12" fill="#14213a">
+  <title id="bfflo-title">The five surfaces of a tooth</title>
+  <desc id="bfflo-desc">Left, three teeth from above. The brush reaches the outer side, the inner side and the top of the middle one. The two sides that face its neighbours are pink: only floss or a small brush gets there. Right, two teeth from the front with floss in the gap, curved round one tooth and moved up and down to just under the edge of the gum.</desc>
+  <text x="84" y="16" font-weight="700" text-anchor="middle">From above: five surfaces</text>
+  <text x="272" y="16" font-weight="700" text-anchor="middle">From the front</text>
+  <clipPath id="bfl-c"><rect x="4" y="40" width="160" height="130"/></clipPath><g clip-path="url(#bfl-c)">
+  <rect x="-6" y="62" width="58" height="76" fill="#fbfaf3" stroke="#14213a" stroke-width="1.6" rx="16"/>
+  <rect x="9" y="80" width="28" height="40" fill="#efeee2" stroke="#c9c6b2" stroke-width="1" rx="8"/>
+  <rect x="116" y="62" width="58" height="76" fill="#fbfaf3" stroke="#14213a" stroke-width="1.6" rx="16"/>
+  <rect x="131" y="80" width="28" height="40" fill="#efeee2" stroke="#c9c6b2" stroke-width="1" rx="8"/>
+  <rect x="55" y="62" width="58" height="76" fill="#fbfaf3" stroke="#14213a" stroke-width="1.6" rx="16"/>
+  <path d="M69 66 L99 66" fill="none" stroke="#1d8a4f" stroke-width="7" stroke-linecap="round"/>
+  <path d="M69 134 L99 134" fill="none" stroke="#1d8a4f" stroke-width="7" stroke-linecap="round"/>
+  <rect x="70" y="80" width="28" height="40" fill="#8fd3b0" stroke="#1d8a4f" stroke-width="1.2" rx="8"/>
+  <path d="M58 78 L58 122" fill="none" stroke="#d6477a" stroke-width="7" stroke-linecap="round"/>
+  <path d="M110 78 L110 122" fill="none" stroke="#d6477a" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <text x="84" y="56" fill="#1d8a4f" font-weight="700" text-anchor="middle">outer side</text>
+  <text x="84" y="154" fill="#1d8a4f" font-weight="700" text-anchor="middle">inner side</text>
+  <text x="84" y="104" fill="#14213a" font-weight="700" text-anchor="middle">top</text>
+  <path d="M56 116 L40 176" fill="none" stroke="#d6477a" stroke-width="1.2"/>
+  <path d="M112 116 L128 176" fill="none" stroke="#d6477a" stroke-width="1.2"/>
+  <text x="84" y="190" fill="#b02c5e" font-weight="700" text-anchor="middle">two sides in the gaps</text>
+  <circle cx="10" cy="212" r="5" fill="#1d8a4f"/>
+  <text x="20" y="216">the brush gets there</text>
+  <circle cx="10" cy="230" r="5" fill="#d6477a"/>
+  <text x="20" y="234">only floss or a small brush</text>
+  <path d="M190 196 L190 150 Q206 126 236 146 Q262 150 272 124 Q282 150 308 146 Q338 126 356 150 L356 196 z" fill="#f2a3a0" stroke="#b5382d" stroke-width="1.5"/>
+  <path d="M203 150 L200 88 Q201 60 217 58 L253 58 Q269 60 270 88 L267 150 z" fill="#fbfaf3" stroke="#14213a" stroke-width="1.8"/>
+  <path d="M277 150 L274 88 Q275 60 291 58 L327 58 Q343 60 344 88 L341 150 z" fill="#fbfaf3" stroke="#14213a" stroke-width="1.8"/>
+  <path d="M190 196 L190 150 Q212 138 236 150 Q262 152 271.500 128 Q281 152 308 150 Q332 138 356 150 L356 196 z" fill="#f2a3a0" stroke="#b5382d" stroke-width="1.5"/>
+  <path d="M266 92 Q265 114 266 130 M278 92 Q279 114 277 130" fill="none" stroke="#d6477a" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M226 34 Q268 44 271 70 Q271 92 270 126 " fill="none" stroke="#0b6f8c" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M290 72 L290 105" fill="none" stroke="#0b6f8c" stroke-width="1.8"/><path d="M290 112 L286.1 105 L293.9 105 z" fill="#0b6f8c"/>
+  <path d="M290 112 L290 79" fill="none" stroke="#0b6f8c" stroke-width="1.8"/><path d="M290 72 L293.9 79 L286.1 79 z" fill="#0b6f8c"/>
+  <text x="196" y="44" fill="#0b6f8c" font-weight="700">floss</text>
+  <text x="272" y="190" text-anchor="middle">gum</text>
+  <text x="272" y="216" text-anchor="middle" font-size="11">curve it round one tooth, slide it</text>
+  <text x="272" y="230" text-anchor="middle" font-size="11">up and down, then the neighbour</text>
+</svg>

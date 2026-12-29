@@ -104,6 +104,17 @@
 .st-explain li::before { content: counter(st); position: absolute; left: 0; top: 0.08rem; display: grid; place-items: center; width: 1.55rem; height: 1.55rem; border-radius: 50%; background: var(--cyan-soft); color: #075a72; font-weight: 800; font-size: 0.85rem; }
 .st-figure { margin: 0.2rem 0 0; padding: 0.6rem 0.5rem 0.4rem; border-radius: var(--radius-s); background: #fff; border: 1px solid var(--line); }
 .st-figure svg { display: block; width: 100%; height: auto; }
+.st-side h4 { margin: 0; font-size: 1.02rem; font-weight: 800; }
+.st-further { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.7rem 0.9rem 0.8rem; border-radius: var(--radius-s); border-left: 0.3rem solid var(--cyan); background: var(--cyan-soft); }
+.st-further p { margin: 0; line-height: 1.5; text-wrap: pretty; }
+.st-more { display: flex; flex-direction: column; gap: 0.45rem; }
+.st-more ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+/* tall enough for a finger */
+.st-more a { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6rem; min-height: 44px; align-content: center; padding: 0.35rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius-s); background: #fff; color: #075a72; text-decoration: none; }
+.st-more a strong { text-decoration: underline; text-underline-offset: 0.18em; }
+.st-more a span { font-size: 0.85rem; color: var(--ink-2); }
+.st-more a:hover { background: var(--cyan-soft); }
+.st-more a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
 .st-syllabus { font-size: 0.8rem; }
 
 .st-check-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }

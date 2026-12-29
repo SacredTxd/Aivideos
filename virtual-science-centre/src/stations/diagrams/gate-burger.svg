@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 278" role="img" aria-labelledby="gbbur-title gbbur-desc" font-family="inherit" font-size="12" fill="#14213a">
+  <title id="gbbur-title">Moles of each substance when propane burns</title>
+  <desc id="gbbur-desc">A bar chart in moles for C₃H₈ + 5O₂ → 3CO₂ + 4H₂O. The 0.50 mol of propane, 22 g, is used up: it is the limiting reactant. Of 3.0 mol of oxygen, 96 g, 2.5 mol is used and 0.5 mol is left in excess. 1.5 mol of carbon dioxide, 66 g, and 2.0 mol of water, 36 g, are made.</desc>
+  <pattern id="gbu-h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff"/><rect width="2.500" height="6" fill="#9fb3c8"/></pattern>
+  <text x="52" y="20" font-weight="700" text-anchor="middle" font-size="16">C₃H₈</text>
+  <text x="52" y="36" fill="#5b6577" text-anchor="middle" font-size="11">propane</text>
+  <text x="142" y="20" font-weight="700" text-anchor="middle" font-size="16">5O₂</text>
+  <text x="142" y="36" fill="#5b6577" text-anchor="middle" font-size="11">oxygen</text>
+  <text x="236" y="20" font-weight="700" text-anchor="middle" font-size="16">3CO₂</text>
+  <text x="236" y="36" fill="#5b6577" text-anchor="middle" font-size="11">carbon dioxide</text>
+  <text x="322" y="20" font-weight="700" text-anchor="middle" font-size="16">4H₂O</text>
+  <text x="322" y="36" fill="#5b6577" text-anchor="middle" font-size="11">water</text>
+  <text x="97" y="20" font-weight="700" text-anchor="middle" font-size="16">+</text>
+  <text x="189" y="20" font-weight="700" text-anchor="middle" font-size="16">→</text>
+  <text x="281" y="20" font-weight="700" text-anchor="middle" font-size="16">+</text>
+  <path d="M22 176 L356 176" fill="none" stroke="#14213a" stroke-width="1.5"/>
+  <text x="17" y="180" text-anchor="end" font-size="11">0</text>
+  <path d="M22 146 L356 146" fill="none" stroke="#dfe6ee" stroke-width="1"/>
+  <text x="17" y="150" text-anchor="end" font-size="11">1</text>
+  <path d="M22 116 L356 116" fill="none" stroke="#dfe6ee" stroke-width="1"/>
+  <text x="17" y="120" text-anchor="end" font-size="11">2</text>
+  <path d="M22 86 L356 86" fill="none" stroke="#dfe6ee" stroke-width="1"/>
+  <text x="17" y="90" text-anchor="end" font-size="11">3</text>
+  <text x="2" y="70" fill="#5b6577" font-size="11">mol</text>
+  <rect x="30" y="161" width="44" height="15" fill="url(#gbu-h)" stroke="#14213a" stroke-width="1.2"/>
+  <rect x="120" y="101" width="44" height="75" fill="url(#gbu-h)" stroke="#14213a" stroke-width="1.2"/>
+  <rect x="120" y="86" width="44" height="15" fill="#2f9e6b" stroke="#14213a" stroke-width="1.2"/>
+  <rect x="214" y="131" width="44" height="45" fill="#f0a35e" stroke="#14213a" stroke-width="1.2"/>
+  <rect x="300" y="116" width="44" height="60" fill="#7cc0dc" stroke="#14213a" stroke-width="1.2"/>
+  <text x="52" y="140" fill="#b5451b" font-weight="700" text-anchor="middle" font-size="11">0.50 used up:</text>
+  <text x="52" y="154" fill="#b5451b" font-weight="700" text-anchor="middle" font-size="11">limiting</text>
+  <rect x="127" y="127" width="30" height="30" fill="#ffffff" rx="4"/>
+  <text x="142" y="140" font-weight="700" text-anchor="middle" font-size="11">2.5</text>
+  <text x="142" y="152" font-weight="700" text-anchor="middle" font-size="11">used</text>
+  <text x="170" y="93" fill="#1d8a4f" font-weight="700" font-size="11">0.5 left:</text>
+  <text x="170" y="106" fill="#1d8a4f" font-weight="700" font-size="11">in excess</text>
+  <text x="236" y="157" font-weight="700" text-anchor="middle">1.5</text>
+  <text x="322" y="149" font-weight="700" text-anchor="middle">2.0</text>
+  <text x="52" y="194" text-anchor="middle">22 g</text>
+  <text x="142" y="194" text-anchor="middle">96 g</text>
+  <text x="236" y="194" text-anchor="middle">66 g</text>
+  <text x="322" y="194" text-anchor="middle">36 g</text>
+  <text x="6" y="220">For each mole of propane: 5 of oxygen used, 3 of carbon</text>
+  <text x="6" y="235">dioxide and 4 of water made. The ratio counts moles.</text>
+  <text x="6" y="256" fill="#5b6577">Mass check: 22 + 96 = 118 g before,</text>
+  <text x="6" y="271" fill="#5b6577">66 + 36 + 16 g of oxygen left = 118 g after.</text>
+</svg>

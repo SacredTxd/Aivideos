@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 312" role="img" aria-labelledby="bfflu-title bfflu-desc" font-family="inherit" font-size="12" fill="#14213a">
+  <title id="bfflu-title">How fluoride protects enamel</title>
+  <desc id="bfflu-desc">A graph of the pH on a tooth after a sweet drink. It falls from about 7 to 5 and comes back in about half an hour. While it is below 5.5, plain enamel dissolves. It does not reach 4.5, where enamel with fluoride would dissolve. Below: in the crystal surface fluoride ions take the places of hydroxide ions, and hydroxyapatite becomes fluorapatite.</desc>
+  <path d="M44 20 L44 146 L350 146" fill="none" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M120.6 86 L120.6 86.1 L121.8 89.1 L123 91.9 L124.2 94.5 L125.4 97 L126.6 99.2 L127.8 101.1 L129 102.7 L130.2 104.1 L131.4 105.1 L132.6 105.7 L133.8 106 L135 106 L136.2 106 L137.4 106 L138.6 106 L139.8 106 L141 106 L142.2 106 L143.4 106 L144.6 106 L145.8 106 L147 106 L148.2 106 L149.4 106 L150.6 106 L151.8 106 L153 106 L154.2 105.8 L155.4 104.5 L156.6 103.3 L157.8 102.1 L159 100.9 L160.2 99.7 L161.4 98.5 L162.6 97.3 L163.8 96.1 L165 95 L166.2 93.8 L167.4 92.7 L168.6 91.6 L169.8 90.5 L171 89.4 L172.2 88.3 L173.4 87.2 L174.6 86.1 L174.7 86 z" fill="#f3b8a2"/>
+  <path d="M44 86.0 L350 86.0" fill="none" stroke="#b5451b" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path d="M44 126.0 L350 126.0" fill="none" stroke="#1d8a4f" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path d="M44 30 L46.5 30 L49 30 L51.5 30 L54 30 L56.5 30 L59 30 L61.5 30 L64 30 L66.5 30 L69 30 L71.5 30 L74 30 L76.5 30 L79 30 L81.5 30 L84 30 L86.5 30 L89 30 L91.5 30 L94 30 L96.5 30.9 L99 33.3 L101.5 37 L104 41.9 L106.5 47.6 L109 54 L111.5 60.9 L114 68 L116.5 75.1 L119 82 L121.5 88.4 L124 94.1 L126.5 99 L129 102.7 L131.5 105.1 L134 106 L136.5 106 L139 106 L141.5 106 L144 106 L146.5 106 L149 106 L151.5 106 L154 106 L156.5 103.4 L159 100.9 L161.5 98.4 L164 95.9 L166.5 93.5 L169 91.2 L171.5 88.9 L174 86.7 L176.5 84.5 L179 82.3 L181.5 80.2 L184 78.1 L186.5 76.1 L189 74.2 L191.5 72.2 L194 70.4 L196.5 68.5 L199 66.8 L201.5 65 L204 63.3 L206.5 61.7 L209 60.1 L211.5 58.5 L214 57 L216.5 55.6 L219 54.1 L221.5 52.8 L224 51.4 L226.5 50.1 L229 48.9 L231.5 47.7 L234 46.5 L236.5 45.4 L239 44.4 L241.5 43.3 L244 42.3 L246.5 41.4 L249 40.5 L251.5 39.6 L254 38.8 L256.5 38 L259 37.3 L261.5 36.5 L264 35.9 L266.5 35.3 L269 34.7 L271.5 34.1 L274 33.6 L276.5 33.1 L279 32.7 L281.5 32.3 L284 31.9 L286.5 31.6 L289 31.3 L291.5 31 L294 30.8 L296.5 30.6 L299 30.4 L301.5 30.3 L304 30.2 L306.5 30.1 L309 30 L311.5 30 L314 30 L316.5 30 L319 30 L321.5 30 L324 30 L326.5 30 L329 30 L331.5 30 L334 30 L336.5 30 L339 30 L341.5 30 L344 30" fill="none" stroke="#0b6f8c" stroke-width="2.5"/>
+  <text x="38" y="150" text-anchor="end">4</text>
+  <text x="38" y="110" text-anchor="end">5</text>
+  <text x="38" y="70" text-anchor="end">6</text>
+  <text x="38" y="30" text-anchor="end">7</text>
+  <text x="4" y="10">pH on the tooth</text>
+  <text x="350" y="176" text-anchor="end">minutes</text>
+  <text x="44" y="161" text-anchor="middle">0</text>
+  <text x="94" y="161" text-anchor="middle">10</text>
+  <text x="144" y="161" text-anchor="middle">20</text>
+  <text x="194" y="161" text-anchor="middle">30</text>
+  <text x="244" y="161" text-anchor="middle">40</text>
+  <text x="294" y="161" text-anchor="middle">50</text>
+  <text x="344" y="161" text-anchor="middle">60</text>
+  <text x="350" y="99" fill="#b5451b" text-anchor="end" font-size="11">below 5.5: plain enamel dissolves</text>
+  <text x="350" y="139" fill="#1d8a4f" text-anchor="end" font-size="11">below 4.5: enamel with fluoride dissolves too</text>
+  <path d="M106.0 18 L97.0 27" fill="none" stroke="#5b6577" stroke-width="1"/>
+  <text x="109" y="20">a sweet drink</text>
+  <text x="4" y="204" font-weight="700">In the surface of a crystal</text>
+  <rect x="4" y="216" width="144" height="52" fill="#f4f8fb" stroke="#c9d3de" stroke-width="1" rx="6"/>
+  <circle cx="19" cy="230" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="19" cy="253" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="42" cy="230" r="9" fill="#f0c26a" stroke="#14213a" stroke-width="1"/>
+  <circle cx="42" cy="253" r="6.5" fill="#c8452a" stroke="#14213a" stroke-width="1"/>
+  <circle cx="65" cy="230" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="65" cy="253" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="88" cy="230" r="9" fill="#f0c26a" stroke="#14213a" stroke-width="1"/>
+  <circle cx="88" cy="253" r="6.5" fill="#c8452a" stroke="#14213a" stroke-width="1"/>
+  <circle cx="111" cy="230" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="111" cy="253" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="134" cy="230" r="9" fill="#f0c26a" stroke="#14213a" stroke-width="1"/>
+  <circle cx="134" cy="253" r="6.5" fill="#c8452a" stroke="#14213a" stroke-width="1"/>
+  <rect x="212" y="216" width="144" height="52" fill="#f4f8fb" stroke="#c9d3de" stroke-width="1" rx="6"/>
+  <circle cx="227" cy="230" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="227" cy="253" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="250" cy="230" r="9" fill="#f0c26a" stroke="#14213a" stroke-width="1"/>
+  <circle cx="250" cy="253" r="6.5" fill="#2f9e6b" stroke="#14213a" stroke-width="1"/>
+  <circle cx="273" cy="230" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="273" cy="253" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="296" cy="230" r="9" fill="#f0c26a" stroke="#14213a" stroke-width="1"/>
+  <circle cx="296" cy="253" r="6.5" fill="#2f9e6b" stroke="#14213a" stroke-width="1"/>
+  <circle cx="319" cy="230" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="319" cy="253" r="8" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <circle cx="342" cy="230" r="9" fill="#f0c26a" stroke="#14213a" stroke-width="1"/>
+  <circle cx="342" cy="253" r="6.5" fill="#2f9e6b" stroke="#14213a" stroke-width="1"/>
+  <path d="M156 242 L195 242" fill="none" stroke="#14213a" stroke-width="2.5"/><path d="M204 242 L195 246.9 L195 237.1 z" fill="#14213a"/>
+  <text x="180" y="234" fill="#1d8a4f" font-weight="700" text-anchor="middle">F⁻</text>
+  <text x="76" y="284" text-anchor="middle">hydroxyapatite</text>
+  <text x="284" y="284" text-anchor="middle">fluorapatite</text>
+  <circle cx="10" cy="300" r="6" fill="#7fb4e6" stroke="#14213a" stroke-width="1"/>
+  <text x="21" y="304">Ca²⁺</text>
+  <circle cx="78" cy="300" r="6" fill="#f0c26a" stroke="#14213a" stroke-width="1"/>
+  <text x="89" y="304">PO₄³⁻</text>
+  <circle cx="156" cy="300" r="6" fill="#c8452a" stroke="#14213a" stroke-width="1"/>
+  <text x="167" y="304">OH⁻</text>
+  <circle cx="224" cy="300" r="6" fill="#2f9e6b" stroke="#14213a" stroke-width="1"/>
+  <text x="235" y="304">F⁻</text>
+</svg>

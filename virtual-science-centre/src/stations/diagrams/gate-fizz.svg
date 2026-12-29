@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 252" role="img" aria-labelledby="gffiz-title gffiz-desc" font-family="inherit" font-size="12" fill="#14213a">
+  <title id="gffiz-title">Why cola fizzes</title>
+  <desc id="gffiz-desc">Three pictures. In a sealed bottle as many molecules of carbon dioxide leave the cola as go back into it: an equilibrium. In a bottle that has just been opened more leave than go back. Beside a rough grain a pocket of gas in a crack grows into bubbles, so the gas leaves faster.</desc>
+  <text x="52" y="18" font-weight="700" text-anchor="middle">Sealed</text>
+  <text x="174" y="18" font-weight="700" text-anchor="middle">Just opened</text>
+  <text x="302" y="18" font-weight="700" text-anchor="middle">At a rough grain</text>
+  <rect x="20" y="104" width="64" height="78" fill="#8a4a22"/>
+  <path d="M40 44 L40 62 Q40 76 28 84 Q20 90 20 100 L20 176 Q20 184 28 184 L76 184 Q84 184 84 176 L84 100 Q84 90 76 84 Q64 76 64 62 L64 44" fill="none" stroke="#14213a" stroke-width="1.8"/>
+  <rect x="37" y="34" width="30" height="12" fill="#b3261e" stroke="#14213a" stroke-width="1.2" rx="2"/>
+  <circle cx="46.4" cy="59.3" r="2.4" fill="#0b6f8c"/>
+  <circle cx="74.6" cy="89.6" r="2.4" fill="#0b6f8c"/>
+  <circle cx="54" cy="65" r="2.4" fill="#0b6f8c"/>
+  <circle cx="36.6" cy="95.6" r="2.4" fill="#0b6f8c"/>
+  <circle cx="58.9" cy="86.4" r="2.4" fill="#0b6f8c"/>
+  <circle cx="55.9" cy="93.5" r="2.4" fill="#0b6f8c"/>
+  <circle cx="47.4" cy="80.1" r="2.4" fill="#0b6f8c"/>
+  <circle cx="50.4" cy="68.1" r="2.4" fill="#0b6f8c"/>
+  <circle cx="73.4" cy="96.9" r="2.4" fill="#0b6f8c"/>
+  <circle cx="64.7" cy="97.1" r="2.4" fill="#0b6f8c"/>
+  <circle cx="47.2" cy="96.3" r="2.4" fill="#0b6f8c"/>
+  <circle cx="34.2" cy="88.8" r="2.4" fill="#0b6f8c"/>
+  <circle cx="51.9" cy="53.5" r="2.4" fill="#0b6f8c"/>
+  <circle cx="27.8" cy="95.6" r="2.4" fill="#0b6f8c"/>
+  <circle cx="67.7" cy="87" r="2.4" fill="#0b6f8c"/>
+  <circle cx="57.1" cy="75" r="2.4" fill="#0b6f8c"/>
+  <circle cx="35" cy="90.8" r="2.4" fill="#0b6f8c"/>
+  <circle cx="44.6" cy="87" r="2.4" fill="#0b6f8c"/>
+  <circle cx="74.7" cy="93.4" r="2.4" fill="#0b6f8c"/>
+  <circle cx="47" cy="75.5" r="2.4" fill="#0b6f8c"/>
+  <circle cx="25.8" cy="117.2" r="2.4" fill="#ffe9c9"/>
+  <circle cx="40.8" cy="120.2" r="2.4" fill="#ffe9c9"/>
+  <circle cx="57" cy="118" r="2.4" fill="#ffe9c9"/>
+  <circle cx="79.4" cy="115.5" r="2.4" fill="#ffe9c9"/>
+  <circle cx="26.3" cy="135.7" r="2.4" fill="#ffe9c9"/>
+  <circle cx="40.2" cy="134.3" r="2.4" fill="#ffe9c9"/>
+  <circle cx="61.2" cy="134.7" r="2.4" fill="#ffe9c9"/>
+  <circle cx="78.4" cy="132.9" r="2.4" fill="#ffe9c9"/>
+  <circle cx="24.4" cy="149.7" r="2.4" fill="#ffe9c9"/>
+  <circle cx="43" cy="154.5" r="2.4" fill="#ffe9c9"/>
+  <circle cx="60.5" cy="153.6" r="2.4" fill="#ffe9c9"/>
+  <circle cx="76.3" cy="153.5" r="2.4" fill="#ffe9c9"/>
+  <circle cx="23.6" cy="167.7" r="2.4" fill="#ffe9c9"/>
+  <circle cx="44" cy="170.4" r="2.4" fill="#ffe9c9"/>
+  <circle cx="59.5" cy="166.5" r="2.4" fill="#ffe9c9"/>
+  <circle cx="75.6" cy="167.3" r="2.4" fill="#ffe9c9"/>
+  <path d="M40 116 L40 101" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M40 90 L46 101 L34 101 z" fill="#ffffff"/>
+  <path d="M40 116 L40 99" fill="none" stroke="#1d8a4f" stroke-width="3"/><path d="M40 90 L45 99 L35 99 z" fill="#1d8a4f"/>
+  <path d="M64 90 L64 105" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M64 116 L58 105 L70 105 z" fill="#ffffff"/>
+  <path d="M64 90 L64 107" fill="none" stroke="#1d8a4f" stroke-width="3"/><path d="M64 116 L59 107 L69 107 z" fill="#1d8a4f"/>
+  <rect x="142" y="104" width="64" height="78" fill="#8a4a22"/>
+  <path d="M162 44 L162 62 Q162 76 150 84 Q142 90 142 100 L142 176 Q142 184 150 184 L198 184 Q206 184 206 176 L206 100 Q206 90 198 84 Q186 76 186 62 L186 44" fill="none" stroke="#14213a" stroke-width="1.8"/>
+  <circle cx="168.4" cy="59.3" r="2.4" fill="#0b6f8c"/>
+  <circle cx="196.6" cy="89.6" r="2.4" fill="#0b6f8c"/>
+  <circle cx="176" cy="65" r="2.4" fill="#0b6f8c"/>
+  <circle cx="158.6" cy="95.6" r="2.4" fill="#0b6f8c"/>
+  <circle cx="180.9" cy="86.4" r="2.4" fill="#0b6f8c"/>
+  <circle cx="147.8" cy="117.2" r="2.4" fill="#ffe9c9"/>
+  <circle cx="162.8" cy="120.2" r="2.4" fill="#ffe9c9"/>
+  <circle cx="179" cy="118" r="2.4" fill="#ffe9c9"/>
+  <circle cx="201.4" cy="115.5" r="2.4" fill="#ffe9c9"/>
+  <circle cx="148.3" cy="135.7" r="2.4" fill="#ffe9c9"/>
+  <circle cx="162.2" cy="134.3" r="2.4" fill="#ffe9c9"/>
+  <circle cx="183.2" cy="134.7" r="2.4" fill="#ffe9c9"/>
+  <circle cx="200.4" cy="132.9" r="2.4" fill="#ffe9c9"/>
+  <circle cx="146.4" cy="149.7" r="2.4" fill="#ffe9c9"/>
+  <circle cx="165" cy="154.5" r="2.4" fill="#ffe9c9"/>
+  <circle cx="182.5" cy="153.6" r="2.4" fill="#ffe9c9"/>
+  <circle cx="198.3" cy="153.5" r="2.4" fill="#ffe9c9"/>
+  <circle cx="145.6" cy="167.7" r="2.4" fill="#ffe9c9"/>
+  <circle cx="166" cy="170.4" r="2.4" fill="#ffe9c9"/>
+  <circle cx="181.5" cy="166.5" r="2.4" fill="#ffe9c9"/>
+  <circle cx="197.6" cy="167.3" r="2.4" fill="#ffe9c9"/>
+  <path d="M162 122 L162 94" fill="none" stroke="#ffffff" stroke-width="8"/><path d="M162 78 L170.8 94 L153.2 94 z" fill="#ffffff"/>
+  <path d="M162 122 L162 92" fill="none" stroke="#1d8a4f" stroke-width="6"/><path d="M162 78 L169.7 92 L154.3 92 z" fill="#1d8a4f"/>
+  <path d="M188 92 L188 103" fill="none" stroke="#ffffff" stroke-width="4"/><path d="M188 112 L183.1 103 L192.9 103 z" fill="#ffffff"/>
+  <path d="M188 92 L188 105" fill="none" stroke="#1d8a4f" stroke-width="2"/><path d="M188 112 L184.2 105 L191.8 105 z" fill="#1d8a4f"/>
+  <circle cx="170" cy="38" r="2.4" fill="#0b6f8c"/>
+  <circle cx="176" cy="26" r="2.4" fill="#0b6f8c"/>
+  <circle cx="165" cy="29" r="2.4" fill="#0b6f8c"/>
+  <circle cx="182" cy="36" r="2.4" fill="#0b6f8c"/>
+  <clipPath id="gfz-c"><circle cx="302" cy="108" r="54"/></clipPath>
+  <g clip-path="url(#gfz-c)">
+  <rect x="246" y="50" width="112" height="116" fill="#a0602f"/>
+  <path d="M246 166 L246 132 L268 126 L284 130 L294 152 L304 128 L322 122 L338 132 L360 128 L360 166 z" fill="#f4f8fb" stroke="#14213a" stroke-width="1.5"/>
+  <path d="M289.500 142 Q296 136 299.500 139 L294 152 z" fill="#d3eef7" stroke="#0b6f8c" stroke-width="1"/>
+  <circle cx="294" cy="124" r="8" fill="#d3eef7" stroke="#0b6f8c" stroke-width="1.2"/>
+  <circle cx="297" cy="98" r="13" fill="#d3eef7" stroke="#0b6f8c" stroke-width="1.2"/>
+  <circle cx="291" cy="68" r="15" fill="#d3eef7" stroke="#0b6f8c" stroke-width="1.2"/>
+  <circle cx="275.8" cy="90.7" r="2.4" fill="#ffe9c9"/>
+  <circle cx="314.6" cy="61.9" r="2.4" fill="#ffe9c9"/>
+  <circle cx="253.3" cy="108.2" r="2.4" fill="#ffe9c9"/>
+  <circle cx="351.6" cy="86.2" r="2.4" fill="#ffe9c9"/>
+  <circle cx="335.6" cy="86.6" r="2.4" fill="#ffe9c9"/>
+  <circle cx="315.9" cy="67" r="2.4" fill="#ffe9c9"/>
+  <circle cx="315.5" cy="110.1" r="2.4" fill="#ffe9c9"/>
+  <circle cx="319.1" cy="61.8" r="2.4" fill="#ffe9c9"/>
+  <circle cx="327.8" cy="93.5" r="2.4" fill="#ffe9c9"/>
+  <circle cx="338.6" cy="86.4" r="2.4" fill="#ffe9c9"/>
+  <circle cx="323.9" cy="110.7" r="2.4" fill="#ffe9c9"/>
+  <circle cx="323.4" cy="113.3" r="2.4" fill="#ffe9c9"/>
+  <path d="M326 106 L319.5 103.3" fill="none" stroke="#ffffff" stroke-width="1.6"/><path d="M314 101 L320.8 100.3 L318.3 106.4 z" fill="#ffffff"/>
+  <path d="M272 104 L275.3 102.9" fill="none" stroke="#ffffff" stroke-width="1.6"/><path d="M281 101 L276.4 106 L274.3 99.8 z" fill="#ffffff"/>
+  </g>
+  <circle cx="302" cy="108" r="54" fill="none" stroke="#14213a" stroke-width="1.8"/>
+  <text x="52" y="202" text-anchor="middle" font-size="11">as many molecules</text>
+  <text x="52" y="216" text-anchor="middle" font-size="11">leave as go back</text>
+  <text x="174" y="202" text-anchor="middle" font-size="11">less gas presses on</text>
+  <text x="174" y="216" text-anchor="middle" font-size="11">it, so more leave</text>
+  <text x="302" y="202" text-anchor="middle" font-size="11">gas in a crack grows,</text>
+  <text x="302" y="216" text-anchor="middle" font-size="11">and bubbles rise</text>
+  <path d="M4 226 L356 226" fill="none" stroke="#c9d3de" stroke-width="1"/>
+  <text x="52" y="243" fill="#1d8a4f" font-weight="700" text-anchor="middle" font-size="11">equilibrium</text>
+  <text x="174" y="243" fill="#1d8a4f" font-weight="700" text-anchor="middle" font-size="11">the position shifts</text>
+  <text x="302" y="243" fill="#1d8a4f" font-weight="700" text-anchor="middle" font-size="11">the gas leaves faster</text>
+</svg>

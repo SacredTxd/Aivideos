@@ -13,7 +13,7 @@ export const station: Station = {
   title: 'What makes the pressure inside a cola bottle?',
   position: ringOf(ANCHORS['gate-bottle']),
   syllabus: [
-    { subject: 'Physics', code: 'K323', topic: 7, note: 'Kinetic particle model of matter: gas pressure from the motion of particles. The equation pV = nRT is beyond the syllabus' },
+    { subject: 'Physics', code: 'K323', topic: 7, note: 'Kinetic particle model of matter: gas pressure from the motion of particles. The equation pV = nRT is A-Level' },
     { subject: 'Chemistry', code: 'K324', topic: 2, note: 'The particulate nature of matter: kinetic particle theory' },
   ],
   sim: 'gate-bottle',
@@ -24,6 +24,11 @@ export const station: Station = {
     'For an ideal gas we imagine particles that take up no room themselves and do not attract each other. Then one equation holds: pV = nRT. Here p is in pascals, V in cubic metres, n in moles, T in kelvin, and R is 8.31 J/(mol K). Real CO₂ in a bottle comes within a few per cent of it. The temperature must be in kelvin, because only at 0 K would the pressure of an ideal gas be zero. From 20 °C to 40 °C is not twice as hot. It is only 293 K to 313 K.',
     'In a real bottle the cola joins in. Warm cola holds less CO₂, so more gas comes out of solution, and n rises as well as T. In a car at 50 °C the pressure in the bottle roughly doubles. That is why the bottles say: store in a cool place.',
   ],
+  further: [
+    'The temperature in kelvin measures the average kinetic energy of the molecules. For one mole of gas, ½M⟨c²⟩ = 3/2 RT. For CO₂, with M = 0.044 kg/mol, at 293 K this gives a typical speed of √(3 × 8.31 × 293 ÷ 0.044) = 407 m/s. From 20 °C to 40 °C the speed grows by only about 3%.',
+    'Real gases differ from the ideal gas for two reasons. Their molecules attract each other, which lowers the pressure, and they take up some room, which raises it. In the cola bottle the attraction wins, and the real pressure is a little under 2% lower. The difference is largest at high pressure and low temperature, when the molecules are close together and slow. Then a gas can even turn into a liquid.',
+  ],
+  diagram: 'gate-bottle.svg',
   checks: [
     {
       kind: 'number',
