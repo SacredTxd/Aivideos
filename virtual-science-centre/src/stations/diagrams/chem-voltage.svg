@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 386" role="img" aria-labelledby="cvvol-title cvvol-desc" font-family="inherit" font-size="12" fill="#14213a">
+  <title id="cvvol-title">A cell of zinc and copper</title>
+  <desc id="cvvol-desc">Above, a zinc strip and a copper strip in solutions of their ions, joined by a wire with a voltmeter and by a salt bridge. Electrons go from zinc to copper through the wire. Below, the six electrode potentials on a line, and the distance from zinc to copper, 1.10 volts.</desc>
+  <text x="4" y="14" font-weight="700">A cell of zinc and copper</text>
+    <rect x="26" y="128" width="104" height="72" fill="#e6f1f5"/>
+  <path d="M26 108 L26 200 L130 200 L130 108" fill="none" stroke="#14213a" stroke-width="2"/>
+    <rect x="48" y="84" width="14" height="96" fill="#9fa9b3" stroke="#14213a" stroke-width="1"/>
+  <text x="78" y="216" font-weight="700" text-anchor="middle">Zn²⁺(aq)</text>
+  <text x="69" y="82" fill="#1565c0" font-weight="700" text-anchor="middle" font-size="17">−</text>
+    <rect x="226" y="128" width="104" height="72" fill="#a9d6f2"/>
+  <path d="M226 108 L226 200 L330 200 L330 108" fill="none" stroke="#14213a" stroke-width="2"/>
+    <rect x="294" y="84" width="14" height="96" fill="#c46f3c" stroke="#14213a" stroke-width="1"/>
+  <text x="278" y="216" font-weight="700" text-anchor="middle">Cu²⁺(aq)</text>
+  <text x="287" y="82" fill="#b5451b" font-weight="700" text-anchor="middle" font-size="17">+</text>
+  <path d="M55 84 L55 44 L150 44" fill="none" stroke="#14213a" stroke-width="2"/>
+  <path d="M206 44 L301 44 L301 84" fill="none" stroke="#14213a" stroke-width="2"/>
+    <circle cx="178" cy="44" r="27" fill="#fbfaf5" stroke="#14213a" stroke-width="2"/>
+  <text x="178" y="48" font-weight="700" text-anchor="middle">1.10 V</text>
+  <path d="M72 34 L125 34" fill="none" stroke="#c2571a" stroke-width="2"/><path d="M132 34 L125 37.9 L125 30.1 z" fill="#c2571a"/>
+  <path d="M222 34 L277 34" fill="none" stroke="#c2571a" stroke-width="2"/><path d="M284 34 L277 37.9 L277 30.1 z" fill="#c2571a"/>
+  <text x="102" y="28" fill="#c2571a" text-anchor="middle" font-size="11">electrons</text>
+  <text x="253" y="28" fill="#c2571a" text-anchor="middle" font-size="11">electrons</text>
+  <path d="M112 170 L112 112 Q112 100 124 100 L232 100 Q244 100 244 112 L244 170" fill="none" stroke="#d9cfa8" stroke-width="11"/>
+  <text x="178" y="92" text-anchor="middle" font-size="11">salt bridge</text>
+  <text x="12" y="104" font-weight="700">Zn</text>
+  <text x="334" y="104" font-weight="700">Cu</text>
+  <text x="78" y="236" fill="#1565c0" font-weight="700" text-anchor="middle">Zn → Zn²⁺ + 2e⁻</text>
+  <text x="278" y="236" fill="#b5451b" font-weight="700" text-anchor="middle">Cu²⁺ + 2e⁻ → Cu</text>
+  <text x="78" y="252" text-anchor="middle" font-size="11">oxidation</text>
+  <text x="278" y="252" text-anchor="middle" font-size="11">reduction</text>
+  <text x="4" y="284" font-weight="700">The scale: E° in volts</text>
+  <path d="M14 330 L352 330" fill="none" stroke="#14213a" stroke-width="1.8"/>
+  <circle cx="42.2" cy="330" r="4.5" fill="#2f7fd8" stroke="#14213a" stroke-width="1"/>
+  <text x="42.2" y="310" font-weight="700" text-anchor="middle">Mg</text>
+  <text x="42.2" y="321" text-anchor="middle" font-size="9">−2.38</text>
+  <circle cx="191.3" cy="330" r="4.5" fill="#2f7fd8" stroke="#14213a" stroke-width="1"/>
+  <text x="191.3" y="310" font-weight="700" text-anchor="middle">Zn</text>
+  <text x="191.3" y="321" text-anchor="middle" font-size="9">−0.76</text>
+  <circle cx="220.7" cy="330" r="4.5" fill="#2f7fd8" stroke="#14213a" stroke-width="1"/>
+  <text x="220.7" y="310" font-weight="700" text-anchor="middle">Fe</text>
+  <text x="220.7" y="321" text-anchor="middle" font-size="9">−0.44</text>
+  <circle cx="249.2" cy="330" r="4.5" fill="#2f7fd8" stroke="#14213a" stroke-width="1"/>
+  <text x="249.2" y="310" font-weight="700" text-anchor="middle">Pb</text>
+  <text x="249.2" y="321" text-anchor="middle" font-size="9">−0.13</text>
+  <circle cx="292.5" cy="330" r="4.5" fill="#2f7fd8" stroke="#14213a" stroke-width="1"/>
+  <text x="292.5" y="310" font-weight="700" text-anchor="middle">Cu</text>
+  <text x="292.5" y="321" text-anchor="middle" font-size="9">+0.34</text>
+  <circle cx="334.8" cy="330" r="4.5" fill="#2f7fd8" stroke="#14213a" stroke-width="1"/>
+  <text x="334.8" y="310" font-weight="700" text-anchor="middle">Ag</text>
+  <text x="334.8" y="321" text-anchor="middle" font-size="9">+0.80</text>
+  <path d="M191.3 337 L191.3 345 L292.5 345 L292.5 337" fill="none" stroke="#c2571a" stroke-width="2"/>
+  <text x="241.9" y="359" fill="#c2571a" font-weight="700" text-anchor="middle">+0.34 − (−0.76) = 1.10 V</text>
+  <text x="14" y="378" font-size="11">gives electrons most readily</text>
+  <text x="352" y="378" text-anchor="end" font-size="11">takes them most readily</text>
+</svg>

@@ -15,7 +15,10 @@ export const GAP = { side: 'w' as const, from: 29, to: 35 };
 /** a few steps inside the opening */
 export const ENTRANCE = { x: 117.5, z: 32 };
 /** Where each exhibit stands, by station id. */
-export const ANCHORS: Record<string, Anchor> = {};
+export const ANCHORS: Record<string, Anchor> = {
+  /** 1. the popcorn stand on the forecourt, between the posters and the porch: its back to the bed, facing the carpet */
+  'dome-popcorn': { x: 122.9, y: 0.045, z: 36.6, yaw: Math.PI, ring: [0, 1.7] },
+};
 
 /** the middle of the round hall on the map; the radius of its outer skin and of the screen; and the height of the screen's lower edge */
 export const DOME = { x: 141, z: 32, outer: 14.9, screen: 13.5, rim: 1 } as const;

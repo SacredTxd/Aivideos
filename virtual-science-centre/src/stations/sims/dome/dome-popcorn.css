@@ -1,0 +1,6 @@
+/* the slider of the popcorn box */
+.spc { display: grid; gap: 0.15rem; }
+.spc-row { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); align-items: center; gap: 0.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.spc-row input { width: 100%; height: 2.1rem; margin: 0; accent-color: #1d5fd0; cursor: pointer; touch-action: none; }
+.spc-row input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 0.4rem; }
+@media (max-height: 520px) { .spc-row input { height: 1.7rem; } }

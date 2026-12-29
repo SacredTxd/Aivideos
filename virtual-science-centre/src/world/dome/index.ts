@@ -8,10 +8,10 @@ import type { Atmosphere, Host, Interactable, Quality, ViewInfo, Zone } from '..
 import { nextShow, pocket, SHOW, showing, standing } from '../../films/programme';
 import { clockText } from '../../game/clock';
 import { Batch } from '../campus/base/kit';
-import { addBatches, makeBatches, type HallCtx } from '../hall';
+import { addBatches, makeBatches, placeExhibits, type HallCtx } from '../hall';
 import { makeGreen } from '../gate/green';
 import { buildHall } from './inside';
-import { AREA, DOME, DOOR, ENTRANCE, MACHINE, NAME, ROWS, USHER } from './layout';
+import { ANCHORS, AREA, DOME, DOOR, ENTRANCE, MACHINE, NAME, ROWS, USHER } from './layout';
 import { buildMachine } from './machine';
 import { buildForecourt, buildName, buildPorch, buildPosters, buildSkin } from './outside';
 
@@ -38,6 +38,14 @@ export function buildDome(h: HallCtx): Zone {
   buildPosters(out, colliders);
   buildForecourt(out, green, colliders, posts);
   const machine = buildMachine(out, colliders);
+  // the popcorn stand: small, so drawn only from nearby
+  const near = makeBatches(h.mats, 'dome-near', { cast: false });
+  const placed = placeExhibits('dome', ANCHORS, h, near, colliders);
+  const stand = new THREE.Group();
+  stand.name = 'dome-stand';
+  addBatches(near, stand);
+  stand.add(placed.object);
+  interior.add(stand);
   addBatches(out, shell);
   green.into(shell);
   shell.add(buildName(), machine.screen);
@@ -134,8 +142,8 @@ export function buildDome(h: HallCtx): Zone {
     campus: (view: ViewInfo) => (host?.film.now() || (inRound(view.camera.position) && !doorInView(view.camera)) ? 'hidden' : 'far'),
     entrance: ENTRANCE,
     nameAt: { x: ENTRANCE.x - 3.4, y: 3.6, z: 32 },
-    rigs: {},
-    shots: {},
+    rigs: placed.rigs,
+    shots: placed.shots,
     posts,
     npcs: [
       {
@@ -170,7 +178,8 @@ export function buildDome(h: HallCtx): Zone {
       host = to;
       pocket.now = () => ({ day: to.clock().day, minutes: to.clock().minutes });
     },
-    update(dt, _t, view) {
+    update(dt, t0, view) {
+      placed.update(dt, t0, view);
       const film = host?.film.now() ?? null;
       const cam = view.camera.position;
       inHall = inRound(cam);
@@ -180,6 +189,7 @@ export function buildDome(h: HallCtx): Zone {
       hall.leaves.visible = !!film;
       // the dome's own skin is behind the screen (whether its stand-in from afar is drawn, the museum decides)
       for (const o of shell.children) if (!o.userData.farShell) o.visible = !film;
+      stand.visible = !inHall;
       dim.visible = !film && !(interior.visible && indoor.visible);
       slow -= dt;
       if (slow <= 0) {
@@ -198,10 +208,12 @@ export function buildDome(h: HallCtx): Zone {
     },
     setQuality(q: Quality) {
       green.setQuality(q);
+      placed.setQuality(q);
       hall.setQuality(q);
     },
     dispose() {
       hall.dispose();
+      placed.dispose();
     },
   };
 }

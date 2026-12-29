@@ -150,6 +150,9 @@ export const ANCHORS: Record<string, Anchor> = {
   'chem-electrolysis': { x: -5, y: 0, z: COLUMN.z + 4, yaw: 0 },
   // in the yard, south of the ammonia plant with its back to the east edge, facing west. It looks between two posts of the pipe rack
   'chem-ammonia': { x: 21.15, y: 0, z: -91.1, yaw: WEST, ring: [0, 2.3] },
+  // in the west of the yard, beside the electrolysis shelter, facing east
+  'chem-voltage': { x: -11.7, y: 0, z: -88.6, yaw: EAST, ring: [0, 2] },
+  'chem-balloons': { x: -11.7, y: 0, z: -94.4, yaw: EAST, ring: [0, 2] },
   // in the court, west of Group 1 of the floor table and level with sodium, facing east
   'chem-periodic-floor': { x: -11.9, y: 0, z: tileCentre(3, 1).z, yaw: EAST },
 };

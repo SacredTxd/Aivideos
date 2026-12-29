@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 5, three puzzle benches
+
+- **Which two metals make the voltage you need?** (Chemistry works, station 19): six half-cells, two leads and a safe with four bolts, each of which opens for one cell. The electrode potentials are on the screen, so the voltage can be worked out before the switch is closed.
+- **Why is water bent and carbon dioxide straight?** (Chemistry works, station 20): balloons for the electron pairs, tied on until a molecule is right, and then its shape is named. Two sets of six molecules against a clock.
+- **How do you fold the box that holds the most popcorn?** (station 1 of the Dome theatre): cut squares out of a card, fold it and fill it, with five sheets to a pack. The second card is 48 cm by 30 cm, and an A-Level order asks for the least card for a given volume.
+- Both chemistry benches stand in the west of the yard, the popcorn stand on the theatre's forecourt. The theatre now has a group of its own, `dome-stand`, that is not drawn while the camera is in the hall.
+- Each has a diagram, an A-Level part, checks and links to the owner's notes. Mdm Siti and Jia Hao have a quest each, with a badge.
+
 ## Version 5, the singing glass
 
 - A bench with a wine glass, a loudspeaker and a screen stands beside the choir's stage on Sunset beach (`src/world/exhibits/beach/beach-glass.ts`). Campfire choir's challenge post moved 2.4 m west to make room.

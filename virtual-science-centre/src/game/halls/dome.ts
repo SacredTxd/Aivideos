@@ -64,7 +64,24 @@ export const quests: Quest[] = [
     thanks: ['I always look at my hands when I come out of that one.', 'You have seen everything we show. Here, this is for a true friend of the dome.'],
     badge: 'dome-triple-bill',
   },
+  {
+    id: 'dome-boxes',
+    giver: 'dome-usher',
+    title: 'The box that holds the most',
+    summary: 'The popcorn stand has run out of boxes, and there is only flat card left. Find out how to fold it so that no popcorn is lost.',
+    steps: [
+      { text: 'Fold the largest boxes from both cards at the popcorn stand', kind: 'station', targets: ['dome-popcorn'] },
+      { text: 'Tell Jia Hao at the doors how it is done', kind: 'talk', targets: ['dome-usher'] },
+    ],
+    offer: ['You come at the right moment. We have popcorn, but the boxes are finished. All I have is flat card.', 'Could you try it at the stand by the posters? Cut the corners out, fold the sides up, and find the box that holds the most.'],
+    reminder: ['The popcorn stand is on the forecourt, between the posters and the doors.'],
+    thanks: ['Five centimetres for the square card and six for the long one. I would have cut far too much away.', 'And there is a way to work it out without wasting card? I should have listened in maths. Thank you!'],
+    badge: 'dome-boxes',
+  },
 ];
 
-export const badges: Badge[] = [{ id: 'dome-triple-bill', title: 'Triple bill', text: 'See all three films in the Dome theatre, and go back to Jia Hao at the doors.' }];
+export const badges: Badge[] = [
+  { id: 'dome-triple-bill', title: 'Triple bill', text: 'See all three films in the Dome theatre, and go back to Jia Hao at the doors.' },
+  { id: 'dome-boxes', title: 'Box folder', text: 'Fold the popcorn boxes that hold the most for Jia Hao.' },
+];
 export const minigames: MiniGame[] = [];

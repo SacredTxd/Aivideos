@@ -117,6 +117,8 @@ const EXTRA: Record<string, NoteLink[]> = {
   'chem-metals': [...alChem('electrochemistry'), ...model('/chem/redox-reactions/')],
   'chem-periodic-floor': [...alChem('periodic-table'), ...model('/chem/periodic-table/')],
   'chem-rates': [...alChem('reaction-kinetics'), ...model('/chem/rate-of-reaction/')],
+  'chem-voltage': [...alChem('electrochemistry'), ...model('/chem/electrochemistry/')],
+  'chem-balloons': alChem('chemical-bonding'),
   'chem-titration': alChem('mole-concept', 'acid-base-theories'),
   'fair-drop-timer': alPhysics('motion-and-forces'),
   'fair-high-striker': alPhysics('energy-and-fields'),
@@ -172,6 +174,10 @@ const INSTEAD: Record<string, NoteLink[]> = {
     { title: 'Probability of Combined Events', kind: 'O-Level Mathematics notes', url: `${SITE}/math/em-c14/` },
     { title: 'Counting and Probability', kind: 'A-Level Mathematics notes', url: `${SITE}/almath/notes/counting-and-probability/` },
     { title: 'Binomial Distribution', kind: 'A-Level Mathematics notes', url: `${SITE}/almath/notes/binomial-distribution/` },
+  ],
+  'dome-popcorn': [
+    { title: 'Applications of Differentiation', kind: 'O-Level Additional Mathematics notes', url: `${SITE}/math/am-c12/` },
+    { title: 'Applications of Differentiation', kind: 'A-Level Mathematics notes', url: `${SITE}/almath/notes/applications-of-differentiation/` },
   ],
   'sky-curves': [
     { title: 'Quadratic Functions', kind: 'O-Level Additional Mathematics notes', url: `${SITE}/math/am-c1/` },

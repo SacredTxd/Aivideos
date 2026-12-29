@@ -210,7 +210,28 @@ quests.push({
   ],
 });
 
+quests.push({
+  id: 'chem-safe',
+  giver: 'chem-chemist',
+  title: 'The safe with four bolts',
+  summary: 'Mdm Siti has locked her cup in a safe that opens for the right voltages. Open it, and build six molecules while you are in the yard.',
+  badge: 'chem-safe',
+  steps: [
+    { text: 'Open the four bolts of the voltage lock, in the west of the yard', kind: 'station', targets: ['chem-voltage'] },
+    { text: 'Build six balloon molecules against the clock, at the next bench', kind: 'station', targets: ['chem-balloons'] },
+    { text: 'Go back to Mdm Siti at the way in', kind: 'talk', targets: ['chem-chemist'] },
+  ],
+  offer: [
+    'I have a small problem. My cup is in a safe in the yard, and the safe has no key. Its bolts open for a voltage.',
+    'There are six metals on the bench, each in a solution of its own ions. Any two of them make a cell. Work the voltage out first, and then close the switch.',
+    'And beside it somebody has left two baskets of balloons. See whether you can build molecules with them.',
+  ],
+  reminder: ['Walk through the laboratory to the yard and turn left, past the electrolysis shelter. Both benches stand along the west side.'],
+  thanks: ['My cup! It is gold, the metal that holds on to its electrons better than any of your six.', 'So water is bent because of two pairs of electrons that nobody sees. I still like that one best.'],
+});
+
 export const badges: Badge[] = [
+  { id: 'chem-safe', title: 'Safe cracker', text: 'Open the four bolts of the voltage lock and build six balloon molecules for Mdm Siti.' },
   { id: 'chem-ammonia-plant', title: 'Plant operator', text: 'Learn what each lever of the ammonia plant does, and run the plant at a profit for Mdm Siti.' },
   {
     id: 'works-chemist',
