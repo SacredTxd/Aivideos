@@ -1,0 +1,1 @@
+import{Gu as e,Ku as t,fl as n,ml as r,on as i}from"./index-CFVTJ33N.js";function a(a){let o=r(a.map(n));o.boundsTree=new i(o);let s=new e(o,new t({wireframe:!0,color:0xff00ff}));return s.visible=!1,s.name=`collision`,s}export{a as t};
