@@ -19,6 +19,7 @@
 - A stand with burgers and cola on the Arrival plaza, beside the way to the camp, with Uncle Osman, two tables and five benches in a row. These are the plaza's first stations.
 - **Why does ice float on cola?** (hydrogen bonds, and water at 4 °C), **Why does cola fizz over when you add ice or salt?** (nucleation, and Le Chatelier's principle for the cap and the temperature), **What makes the pressure inside a cola bottle?** (particles, then pV = nRT), **What do a burger and a chemical equation have in common?** (limiting reactants and moles) and **How do we know how many calories are in a burger?** (a bomb calorimeter).
 - A quest, Science on the side, with a badge.
+- Fixed after the first try on a phone: a station's buttons and figures now follow the experiment when they change on the way (`src/ui/station.ts`). The burger station had stopped after the last burger, and the whitening and calorimeter stations had lost buttons or the task. The burger station's air wheel shows how far it is open, and says when to turn it back.
 - Two palms, a tree and a bed of the plaza moved to make room.
 
 ## Version 5, the dental corner

@@ -4,7 +4,7 @@
 import type { Vector3 } from 'three';
 import type { StationRun } from '../app/game';
 import type { Reward } from '../game/rules';
-import type { SimControl, SimLabel } from '../stations/sims/types';
+import type { SimControl, SimLabel, SimReadout } from '../stations/sims/types';
 import { Hands } from '../stations/hands';
 import { optionOrder } from '../stations/order';
 import { readNumber, type Check, type Station } from '../stations/types';
@@ -92,6 +92,8 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
   // pieces of the try view that change while the student works
   let tiles: { value: HTMLElement; label: HTMLElement; box: HTMLElement; text: string; name: string; tone: string }[] = [];
   let controls: { button: HTMLButtonElement; id: string; label: string }[] = [];
+  /** holds the figures and the task */
+  let figures: HTMLElement | null = null;
   let hint: HTMLElement | null = null;
   let hintText = '';
   let go: HTMLButtonElement | null = null;
@@ -299,12 +301,8 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
   function drawTry(run: StationRun): void {
     const sim = run.sim;
     if (!sim) return;
-    tiles = sim.readout().map((r) => {
-      const value = h('strong', { class: 'st-tile-value vsc-num', text: units(r.value) });
-      const label = h('span', { class: 'st-tile-label', text: r.label });
-      const box = h('div', { class: r.label === 'Your task' ? 'st-tile is-task' : 'st-tile' }, label, value);
-      return { value, label, box, text: r.value, name: r.label, tone: '' };
-    });
+    figures = h('div', { class: 'st-tiles', attrs: { 'aria-live': 'polite', 'data-test': 'station-readout' } });
+    drawTiles(sim.readout());
     row = new ButtonRow(() => game.reducedMotion);
     drawControls(sim.controls());
     own = h('div', { class: 'st-own' });
@@ -316,13 +314,23 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
     go.setAttribute('aria-label', 'Continue');
     fill(
       dock,
-      h('div', { class: 'st-tiles', attrs: { 'aria-live': 'polite', 'data-test': 'station-readout' } }, ...tiles.map((t) => t.box)),
+      figures,
       own,
       h('div', { class: 'st-actions' }, row.el, hint, h('div', { class: 'st-last' }, go)),
     );
     wasSolved = false;
     dock.classList.remove('is-tight', 'is-sliding');
     dock.focus({ preventScroll: true });
+  }
+
+  function drawTiles(list: SimReadout[]): void {
+    tiles = list.map((r) => {
+      const value = h('strong', { class: 'st-tile-value vsc-num', text: units(r.value) });
+      const label = h('span', { class: 'st-tile-label', text: r.label });
+      const box = h('div', { class: r.label === 'Your task' ? 'st-tile is-task' : 'st-tile' }, label, value);
+      return { value, label, box, text: r.value, name: r.label, tone: '' };
+    });
+    if (figures) fill(figures, ...tiles.map((t) => t.box));
   }
 
   function drawControls(list: SimControl[]): void {
@@ -340,7 +348,10 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
   function patchTry(run: StationRun): void {
     const sim = run.sim;
     if (!sim) return;
-    sim.readout().forEach((r, i) => {
+    const shown = sim.readout();
+    // a figure that comes in on the way gets a place of its own, so that the task below it is never pushed out
+    if (shown.length !== tiles.length) drawTiles(shown);
+    shown.forEach((r, i) => {
       const t = tiles[i];
       if (!t) return;
       if (t.text !== r.value) {
@@ -359,8 +370,8 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
     });
     const now = sim.controls();
     const mine = sim.panel ?? null;
-    // an experiment with a piece of its own may change what there is to do, as when the student sits down on the seesaw
-    if ('panel' in sim && ((own?.firstElementChild ?? null) !== mine || now.map((c) => c.id).join() !== controls.map((c) => c.id).join())) {
+    // an experiment may change what there is to do, as when the student sits down on the seesaw or the grill comes after the burgers
+    if ((own?.firstElementChild ?? null) !== mine || now.map((c) => c.id).join() !== controls.map((c) => c.id).join()) {
       const had = dock.contains(document.activeElement);
       drawControls(now);
       if (own) fill(own, mine);
@@ -657,7 +668,7 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
     tagEls = new Map();
     tiles = [];
     controls = [];
-    row = own = go = null;
+    row = own = go = figures = null;
     lastNote = null;
     dock.classList.remove('is-solved', 'is-tight', 'is-sliding');
     offerCloser(false);
@@ -695,7 +706,7 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
         dock.classList.remove('is-solved');
         tiles = [];
         controls = [];
-        row = own = go = null;
+        row = own = go = figures = null;
       }
       if (run.phase !== 'question' && run.phase !== 'try') fill(dock);
       if (run.phase !== 'explain' && run.phase !== 'check') fill(side);

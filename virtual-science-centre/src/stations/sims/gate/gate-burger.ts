@@ -1,7 +1,7 @@
 // The burger station: the student builds burgers until one tray is empty, names the limiting ingredient, and then gives a
 // propane flame just as much oxygen as it needs.
 import * as THREE from 'three';
-import { type BurgerRig, RING, SHELF, SPATULA, TRAYS, view } from '../../../world/exhibits/gate/gate-burger';
+import { type BurgerRig, RING, SHELF, SPATULA, TRAYS, TURN, view } from '../../../world/exhibits/gate/gate-burger';
 import { fittedShot } from '../../arrows';
 import { Carried, wheel } from '../../bench';
 import { Hands } from '../../hands';
@@ -36,14 +36,15 @@ export function createSim(ctx: SimContext): StationSim {
     ctx.sound(model.pick(item) ? 'ping' : 'wrong');
   };
   for (const item of ITEMS) hands.add({ object: rig.grips[item], hint: true, enabled: () => model.canPick, onTap: () => pick(item) });
-  wheel(rig, hands, { grip: 'wheel', enabled: () => model.grilling, turned: (by) => model.setOxygen(model.oxygen + (by / (Math.PI * 2)) * 3) });
+  // the whole scale is three quarters of a turn, so that the wheel shows by itself how far it is open
+  wheel(rig, hands, { grip: 'wheel', enabled: () => model.grilling, turned: (by) => model.setOxygen(model.oxygen + (by / (Math.PI * 2)) * TURN) });
 
   const task = (): string => {
     if (model.solved) return `${FUEL.toFixed(2)} mol of propane needs exactly 2.50 mol of oxygen. The numbers in front of the formulas are a recipe in moles.`;
     if (model.canMake) return model.made ? 'Make burgers until you cannot make another one.' : 'Drag the spatula to the shelf to build a burger. How many can you make?';
     if (!model.grilling) return model.nudge || `Only ${model.made} burgers. Tap the tray that stopped you: the limiting ingredient.`;
     const a = model.after;
-    return a.limit === 'oxygen' ? 'Now the grill. The yellow flame has too little oxygen, and propane escapes unburnt. Turn the blue wheel to let in more air.' : a.limit === 'propane' ? 'The propane is used up, and oxygen is left over. Give it just as much as it needs.' : 'Nothing is left over on either side.';
+    return a.limit === 'oxygen' ? 'Now the grill. The yellow flame has too little oxygen, and propane escapes unburnt. Turn the blue wheel to let in more air.' : a.limit === 'propane' ? 'The propane is used up, and oxygen is left over. That is too much air. Turn the blue wheel back until nothing is left over.' : 'Nothing is left over on either side.';
   };
   const show = (): void => rig.pose(view(model, building, time), spatula.at);
 
@@ -74,7 +75,7 @@ export function createSim(ctx: SimContext): StationSim {
     get solved() {
       return model.solved;
     },
-    hint: () => (model.canMake ? 'Drag the spatula up to the shelf.' : !model.grilling ? 'Tap the tray that is empty.' : 'Turn the blue wheel until nothing is left over.'),
+    hint: () => (model.canMake ? 'Drag the spatula up to the shelf.' : !model.grilling ? 'Tap the tray that is empty.' : model.after.limit === 'oxygen' ? 'Turn the blue wheel clockwise for more air.' : model.after.limit === 'propane' ? 'Turn the blue wheel back, anticlockwise, for less air.' : 'Just right. Hold it there for a moment.'),
     readout: () => [
       ...(model.grilling
         ? [
@@ -99,7 +100,7 @@ export function createSim(ctx: SimContext): StationSim {
     labels: () =>
       running
         ? model.grilling
-          ? [{ id: 'flame', position: rig.toWorld(new THREE.Vector3(RING.x, 1.33, RING.z)), text: `${model.mol.toFixed(2)} mol O₂`, sub: model.after.limit === 'oxygen' ? 'too little' : model.after.limit === 'propane' ? 'more than it needs' : 'just right' }]
+          ? [{ id: 'flame', position: rig.toWorld(new THREE.Vector3(RING.x, 1.33, RING.z)), text: `${model.mol.toFixed(2)} mol O₂`, sub: model.after.limit === 'oxygen' ? 'too little' : model.after.limit === 'propane' ? 'too much' : 'just right' }]
           : [{ id: 'made', position: rig.toWorld(new THREE.Vector3(SHELF.x, SHELF.y + 0.24, SHELF.z)), text: model.made === 1 ? '1 burger' : `${model.made} burgers` }]
         : [],
     stop() {

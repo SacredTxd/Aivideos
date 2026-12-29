@@ -18,6 +18,8 @@ export const SHELF = { x: -0.32, y: 1.18, z: -0.17, w: 0.86 } as const;
 export const SPATULA = { rest: [0.34, TOP + 0.05, 0.2], goal: [SHELF.x, SHELF.y + 0.16, 0.02] } as const;
 export const RING = { x: 0.58, y: 1.12, z: -0.08 } as const;
 export const WHEEL = { x: 0.58, y: 1.02, z: 0.28, r: 0.075 } as const;
+/** mol of oxygen for a whole turn of the wheel */
+export const TURN = 4;
 const MOST = burgers();
 function burgers(): number {
   return enough(STOCK, limiting(STOCK));
@@ -35,9 +37,9 @@ const onTray = (item: Item, i: number): P3 => {
 const plateAt = (b: number): P3 => [SHELF.x + (b - (MOST - 1) / 2) * 0.26, SHELF.y + 0.016, SHELF.z];
 /** piece i of an item: the burger it goes into, and how high in it */
 const inBurger = (item: Item, i: number): { b: number; up: number } => {
-  if (item === 'buns') return i < 5 ? { b: i, up: 0.105 } : { b: i - 5, up: 0 };
-  if (item === 'patties') return { b: i, up: 0.05 };
-  return { b: Math.floor(i / 2), up: i % 2 ? 0.092 : 0.036 };
+  if (item === 'buns') return i < 5 ? { b: i, up: 0.077 } : { b: i - 5, up: 0 };
+  if (item === 'patties') return { b: i, up: 0.042 };
+  return { b: Math.floor(i / 2), up: i % 2 ? 0.068 : 0.034 };
 };
 
 export interface BurgerView {
@@ -163,13 +165,13 @@ export function build(kit: ExhibitKit): Exhibit<BenchRig> {
         const { b: n, up } = inBurger(item, i);
         const from = onTray(item, i);
         const newest = n === s.made - 1;
-        const k = n >= s.made ? 0 : newest ? THREE.MathUtils.smoothstep(s.building * 1.5 - up * 4, 0, 1) : 1;
+        const k = n >= s.made ? 0 : newest ? THREE.MathUtils.smoothstep(s.building * 1.5 - up * 5.5, 0, 1) : 1;
         const to = plateAt(n);
         const lift = Math.sin(Math.PI * k) * 0.12;
         rig.works.at(`${item}${i}`, from[0] + (to[0] - from[0]) * k, from[1] + (to[1] + up - from[1]) * k + lift, from[2] + (to[2] - from[2]) * k, 0, item === 'cheese' ? 0.5 * k * ((i % 2) + 0.4) : 0, 0);
       }
     rig.works.at('spatula', spatula.x, spatula.y, spatula.z);
-    rig.works.at('wheel', WHEEL.x, WHEEL.y, WHEEL.z, 0, 0, (-(s.oxygen - AIR.least) / 3) * Math.PI * 2);
+    rig.works.at('wheel', WHEEL.x, WHEEL.y, WHEEL.z, 0, 0, (-(s.oxygen - AIR.least) / TURN) * Math.PI * 2);
     rig.grip('wheel', WHEEL.x, WHEEL.y, WHEEL.z);
     // the flame: yellow and tall with too little air, blue and short with enough
     const poor = s.grilling ? Math.min(1, burn(FUEL, s.oxygen).propane / 0.3) : 0;
