@@ -486,8 +486,8 @@ export function mount(shell: UiShell, { game, input, store }: UiDeps): void {
         h('ol', { class: 'st-explain', attrs: { 'data-test': 'station-explain' } }, ...s.explain.map((p) => h('li', { text: units(p) }))),
         figure,
         s.further ? h('section', { class: 'st-further', attrs: { 'data-test': 'station-further' } }, h('h4', { text: 'Going further, to A-Level' }), ...s.further.map((p) => h('p', { text: units(p) }))) : null,
-        more.length ? h('nav', { class: 'st-more', attrs: { 'aria-label': 'Notes to read', 'data-test': 'station-more' } }, h('h4', { text: 'For more, refer to' }), h('ul', {}, ...more.map(noteLink))) : null,
         h('p', { class: 'st-syllabus vsc-muted', text: `Syllabus: ${syl}` }),
+        more.length ? h('nav', { class: 'st-refer', attrs: { 'aria-label': 'Notes to read', 'data-test': 'station-more' } }, h('h4', { text: 'For more, refer to' }), h('ul', {}, ...more.map(noteLink))) : null,
       ),
       h('footer', { class: 'st-foot' }, button(run.right.every(Boolean) ? 'Back to the questions' : 'Check your understanding', 'station-next', () => game.stationNext(), 'vsc-btn is-primary st-go', ICON.next)),
     );

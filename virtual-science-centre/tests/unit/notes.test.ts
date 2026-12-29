@@ -45,6 +45,23 @@ describe('the notes to read', () => {
   });
 });
 
+describe('the styles of the explanation', () => {
+  // the links once shared the class of the arrows beside the row of buttons, which lie over the panel on a phone
+  it('every class of the explanation is set in one place only', () => {
+    const files = import.meta.glob('../../src/**/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    const page = files['../../src/ui/station.ts'];
+    const part = page.slice(page.indexOf('function drawExplain'), page.indexOf('function drawCheck'));
+    const own = [...part.matchAll(/class: '([^']+)'/g)].flatMap((m) => m[1].split(' ')).filter((c) => c.startsWith('st-') && !['st-scroll', 'st-side-title', 'st-foot', 'st-go'].includes(c));
+    expect(own).toContain('st-refer');
+    for (const c of own) {
+      const used = Object.entries(files).filter(([, t]) => new RegExp(`[ '\`]${c}[ '\`]`).test(t)).map(([f]) => f);
+      expect(used, c).toEqual(['../../src/ui/station.ts']);
+    }
+    // the links come last
+    expect(part.indexOf('st-refer')).toBeGreaterThan(part.indexOf('st-syllabus'));
+  });
+});
+
 describe('going further', () => {
   it('the eight new stations go on to A-Level and have a drawing', () => {
     for (const id of NEW) {

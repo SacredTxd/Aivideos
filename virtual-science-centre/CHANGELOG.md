@@ -2,6 +2,7 @@
 
 ## Version 5, notes to read on, and past O-Level
 
+- Fixed after the first look on a phone: the links lay over the explanation, because they shared a style with the arrows beside the row of buttons. They have a style of their own now and come last, under everything else.
 - Every explanation ends with **For more, refer to**: links to the owner's notes on chermistry.com, in a new tab. The O-Level chapters follow from the station's syllabus entries, so a new station gets them by itself. About sixty stations also have A-Level notes or an interactive model (`src/stations/notes.ts`).
 - The museum is no longer kept to the O-Level syllabuses. A station can have a part **Going further, to A-Level** (`further` in its data). The five stations of the food stand and the three of the dental corner have one: hydrogen bonds and lone pairs, Kc and a second equilibrium, the speed of molecules and real gases, gas volumes and percentage yield, ΔU and ΔH, solubility products and buffers, electrode potentials, biofilms.
 - A diagram for each of these eight stations.
