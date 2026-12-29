@@ -2,7 +2,7 @@
 // air can be set. The screen shows the recipe as an equation, and then the equation of the flame in moles.
 import * as THREE from 'three';
 import type { Exhibit } from '../../../core/types';
-import { AIR, type BurgerModel, burn, enough, FUEL, type Item, ITEMS, limiting, RECIPE, STOCK } from '../../../stations/sims/gate/gate-burger.model';
+import { AIR, type BurgerModel, burn, enough, FUEL, type Item, ITEMS, limiting, RECIPE, STOCK } from '../../../stations/sims/fair/fair-burger.model';
 import { type BenchRig, buildBench, INK, type Paint, plate, sheet, write } from '../../bench';
 import type { Piece } from '../../body/puppet';
 import type { ExhibitKit } from '../../hall';
@@ -130,7 +130,7 @@ export function build(kit: ExhibitKit): Exhibit<BenchRig> {
   for (let i = 0; i < STOCK.patties; i++) parts[`patties${i}`] = [disc(R * 1.03, 0.026, 0x5b3320)];
   for (let i = 0; i < STOCK.cheese; i++) parts[`cheese${i}`] = [[new THREE.BoxGeometry(R * 1.75, 0.008, R * 1.75).translate(0, 0.004, 0), 0xf4b52e]];
   const b = buildBench(kit, {
-    name: 'gate-burger',
+    name: 'fair-burger',
     width: 1.6,
     depth: 0.7,
     top: TOP,

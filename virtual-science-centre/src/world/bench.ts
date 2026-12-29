@@ -1,6 +1,6 @@
 // A bench for an experiment that is worked with the hands: a table with a board behind it, one mesh of parts that move,
 // a second one of glass, unseen boxes for the hand to find, and a screen on the board on which a simulation can draw
-// what is too small to be seen. The dental corner of the Body hall and the food stand by the plaza are built with it;
+// what is too small to be seen. The dental corner of the Body hall and the food stand at the fun fair are built with it;
 // the hands' side of it is in src/stations/bench.ts.
 import * as THREE from 'three';
 import { boxCollider } from '../core/geo';

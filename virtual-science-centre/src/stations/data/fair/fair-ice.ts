@@ -1,22 +1,22 @@
-// Why ice floats on cola, at the food stand on the arrival plaza (station 1).
+// Why ice floats on cola, at the food stand (fun fair, station 4).
 import { ringOf } from '../../../core/anchor';
-import { ANCHORS } from '../../../world/gate/layout';
+import { ANCHORS } from '../../../world/fair/layout';
 import type { Station } from '../../types';
 
 /** an ice cube with edges of 3 cm */
 export const BLOCK = { edge: 3, density: 0.917 } as const;
 
 export const station: Station = {
-  id: 'gate-ice',
-  hall: 'gate',
-  number: 1,
+  id: 'fair-ice',
+  hall: 'fair',
+  number: 4,
   title: 'Why does ice float on cola?',
-  position: ringOf(ANCHORS['gate-ice']),
+  position: ringOf(ANCHORS['fair-ice']),
   syllabus: [
     { subject: 'Physics', code: 'K323', topic: 5, note: 'Pressure: density, and why things float' },
     { subject: 'Chemistry', code: 'K324', topic: 3, note: 'Chemical bonding and structure: simple molecules. Hydrogen bonds are A-Level' },
   ],
-  sim: 'gate-ice',
+  sim: 'fair-ice',
   tryIt: 'Cool the flask of water a little at a time and watch the red thread in its thin tube. Where does it turn round? Then freeze the water, and put an ice cube into the cola.',
   explain: [
     'Most substances shrink when they freeze, and the solid sinks in its own liquid. Water is a rare exception. One gram of ice takes about 1.09 cm³ and one gram of cold water only 1.00 cm³. Ice is less dense, 0.917 g/cm³, so it floats on water, and also on cola, which is mostly water.',
@@ -28,7 +28,7 @@ export const station: Station = {
     'Which molecules can form hydrogen bonds? One molecule needs a hydrogen atom joined to nitrogen, oxygen or fluorine. The other needs a lone pair of electrons on one of these atoms. A water molecule has two such hydrogen atoms and two lone pairs, so it can take part in four hydrogen bonds. They point to the corners of a tetrahedron, and that is the shape of the framework in ice.',
     'Breaking the hydrogen bonds in ice takes only about 20 kJ for each mole of them. Breaking the O–H bonds inside the molecules takes about 460 kJ/mol. Even so, hydrogen bonds change a great deal. Hydrogen sulfide, H₂S, has heavier molecules but forms hardly any hydrogen bonds, and it boils at about −60 °C. Water boils at 100 °C.',
   ],
-  diagram: 'gate-ice.svg',
+  diagram: 'fair-ice.svg',
   checks: [
     {
       kind: 'number',

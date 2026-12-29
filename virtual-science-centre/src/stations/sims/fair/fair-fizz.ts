@@ -1,12 +1,12 @@
 // The fizz station: the student opens a bottle of cola, drops a marble, ice and salt into fresh bottles and compares the
 // curves, then warms the last one. What sets the pace and what decides how much gas can stay are told apart.
 import * as THREE from 'three';
-import { BOTTLE, CAP, DROPS, type Dropped, type FizzRig, SEALED } from '../../../world/exhibits/gate/gate-fizz';
+import { BOTTLE, CAP, DROPS, type Dropped, type FizzRig, SEALED } from '../../../world/exhibits/fair/fair-fizz';
 import { fittedShot } from '../../arrows';
 import { Carried, towards, wheel } from '../../bench';
 import { Hands } from '../../hands';
 import type { SimContext, StationSim } from '../types';
-import { FizzModel, holds, TEMP } from './gate-fizz.model';
+import { FizzModel, holds, TEMP } from './fair-fizz.model';
 
 const NAMES: Record<Dropped, string> = { marble: 'the marble', ice: 'the ice', salt: 'the salt' };
 

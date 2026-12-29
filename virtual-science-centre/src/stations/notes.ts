@@ -93,11 +93,11 @@ function bySyllabus(s: Pick<Station, 'syllabus'>): NoteLink[] {
 }
 
 const EXTRA: Record<string, NoteLink[]> = {
-  'gate-ice': alChem('chemical-bonding'),
-  'gate-fizz': alChem('chemical-equilibria', 'aqueous-solutions'),
-  'gate-bottle': [...alChem('gaseous-state'), ...alPhysics('temperature-and-ideal-gases'), ...model('/alchem/pvnrt/')],
-  'gate-burger': [...alChem('mole-concept'), ...model('/chem/limex/')],
-  'gate-bomb': [...alChem('chemical-energetics'), ...alPhysics('thermodynamic-systems')],
+  'fair-ice': alChem('chemical-bonding'),
+  'fair-fizz': alChem('chemical-equilibria', 'aqueous-solutions'),
+  'fair-bottle': [...alChem('gaseous-state'), ...alPhysics('temperature-and-ideal-gases'), ...model('/alchem/pvnrt/')],
+  'fair-burger': [...alChem('mole-concept'), ...model('/chem/limex/')],
+  'fair-bomb': [...alChem('chemical-energetics'), ...alPhysics('thermodynamic-systems')],
   'body-fluoride': alChem('aqueous-solutions', 'chemical-equilibria'),
   'body-whitening': [...alChem('electrochemistry'), ...model('/chem/redox-reactions/')],
   'body-floss': [biology(7)!, biology(11)!],
@@ -166,6 +166,11 @@ const INSTEAD: Record<string, NoteLink[]> = {
   'camp-planets': alPhysics('gravitational-fields', 'circular-motion'),
   'camp-star-life': [physics(20)!, ...alPhysics('nuclear-physics', 'gravitational-fields')],
   'camp-stargazing': [physics(11)!, ...alPhysics('quantum-physics')],
+  'fair-wheel': [
+    { title: 'Probability of Combined Events', kind: 'O-Level Mathematics notes', url: `${SITE}/math/em-c14/` },
+    { title: 'Counting and Probability', kind: 'A-Level Mathematics notes', url: `${SITE}/almath/notes/counting-and-probability/` },
+    { title: 'Binomial Distribution', kind: 'A-Level Mathematics notes', url: `${SITE}/almath/notes/binomial-distribution/` },
+  ],
   'hotel-hilbert': [
     { title: 'Sets', kind: 'O-Level Mathematics notes', url: `${SITE}/math/em-c5/` },
     { title: 'Sequences and Series', kind: 'A-Level Mathematics notes', url: `${SITE}/almath/notes/sequences-and-series/` },

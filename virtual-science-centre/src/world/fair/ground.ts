@@ -8,16 +8,16 @@ import { BODY, FONT } from '../campus/base/signs';
 import { closed } from '../edges';
 import type { Batches } from '../hall';
 import { FAIR, strut } from './coaster';
-import { AREA, BOARDS, FENCE_Z, KIOSK, PLATFORM, TOWER_AT } from './layout';
+import { AREA, BOARDS, FENCE_Z, KIOSK, PLATFORM, SQUARE, TOWER_AT } from './layout';
 import { coasterBoard, towerBoard, type BoardText } from './boards.text';
 import type { CoasterRun, TowerRun } from './rides.model';
 
-type P3 = [number, number, number];
+export type P3 = [number, number, number];
 const BULBS = [0xffd34d, 0xff6b5a, 0x4dc3ff, 0x7be08a, 0xffffff];
 const FLAGS = [FAIR.purple, FAIR.yellow, FAIR.red, FAIR.teal, FAIR.cream];
 
 /** A cord hung between two points, sagging in the middle, with lamps or flags along it. */
-function string(b: Batches, a: P3, c: P3, kind: 'lamps' | 'flags', sag = 0.55): void {
+export function string(b: Batches, a: P3, c: P3, kind: 'lamps' | 'flags', sag = 0.55): void {
   const len = Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
   const at = (t: number): P3 => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (c[2] - a[2]) * t];
   const segs = Math.max(4, Math.round(len / 2.2));
@@ -48,7 +48,7 @@ function string(b: Batches, a: P3, c: P3, kind: 'lamps' | 'flags', sag = 0.55): 
 }
 
 /** A tall striped pole with a ball on top. Returns the point strings are tied to. */
-function pole(b: Batches, colliders: THREE.BufferGeometry[], x: number, z: number, height = 5.2): P3 {
+export function pole(b: Batches, colliders: THREE.BufferGeometry[], x: number, z: number, height = 5.2): P3 {
   const bands = Math.round(height / 0.87);
   for (let i = 0; i < bands; i++) {
     const g = new THREE.CylinderGeometry(0.07, 0.07, height / bands, 6, 1, true);
@@ -61,7 +61,7 @@ function pole(b: Batches, colliders: THREE.BufferGeometry[], x: number, z: numbe
 }
 
 /** A stall: a counter under a striped awning, open at the front. Built facing +z, then turned. */
-function stall(b: Batches, colliders: THREE.BufferGeometry[], x: number, z: number, yaw: number, c0: number, c1: number, goods: number[]): void {
+export function stall(b: Batches, colliders: THREE.BufferGeometry[], x: number, z: number, yaw: number, c0: number, c1: number, goods: number[]): void {
   const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(x, 0, z);
   const all = [b.paint, b.timber, b.stone];
   for (const k of all) k.xf = m;
@@ -195,7 +195,8 @@ export function buildEdge(green: Batch, trunks: Batch, colliders: THREE.BufferGe
   };
   let i = 0;
   for (let x = A.minX + 4; x < A.maxX - 2; x += 7.4) tree(x, A.minZ + 1.9, i++);
-  for (let z = A.minZ + 9; z < A.maxZ - 4; z += 7.4) tree(A.minX + 1.9, z, i++);
+  // (none beside the carnival's square: the benches of the food court stand there)
+  for (let z = A.minZ + 9; z < SQUARE.minZ - 1; z += 7.4) tree(A.minX + 1.9, z, i++);
   for (let z = A.minZ + 9; z < A.maxZ - 14; z += 7.4) tree(A.maxX - 1.9, z, i++);
 }
 

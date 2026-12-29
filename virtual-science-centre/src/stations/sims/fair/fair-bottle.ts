@@ -1,12 +1,12 @@
 // The pressure station: the student presses the gas to half its volume, lets in twice as much CO₂ and warms it, and
 // compares what each of the three does to the pressure.
 import * as THREE from 'three';
-import { type BottleRig, GAUGE, handleAt, TUBE } from '../../../world/exhibits/gate/gate-bottle';
+import { type BottleRig, GAUGE, handleAt, TUBE } from '../../../world/exhibits/fair/fair-bottle';
 import { fittedShot } from '../../arrows';
 import { slider, wheel } from '../../bench';
 import { Hands } from '../../hands';
 import type { SimContext, StationSim } from '../types';
-import { BottleModel, kelvin, TEMP, VOLUME } from './gate-bottle.model';
+import { BottleModel, kelvin, TEMP, VOLUME } from './fair-bottle.model';
 
 export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as BottleRig;

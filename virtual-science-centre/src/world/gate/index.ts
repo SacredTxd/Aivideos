@@ -1,7 +1,6 @@
 // The arrival plaza, where every visit begins: a tram stop on a short street, an avenue of flags straight to the doors
-// of the main building, a round place with a sundial, a kiosk with someone to say hello, and a food stand with five
-// benches for experiments beside the way to the camp. The wall of sizes, along the court behind the main building, is
-// built here too. It is all under the open sky, so everything belongs to the shell.
+// of the main building, a round place with a sundial and a kiosk with someone to say hello. The wall of sizes, along the
+// court behind the main building, is built here too. It is all under the open sky, so everything belongs to the shell.
 // From here the ways lead north through or past the main building to the campus, east to the hotel and south to the camp.
 import * as THREE from 'three';
 import { clockText } from '../../game/clock';
@@ -13,10 +12,9 @@ import { sunAt } from '../daylight';
 import { makeGreen } from './green';
 import { buildGround } from './ground';
 import { buildKiosk, buildPlanBoard } from './kiosk';
-import { ANCHORS, AREA, COOK, ENTRANCE, HOST, NAME, PASS, PLAN, SUNDIAL } from './layout';
+import { ANCHORS, AREA, ENTRANCE, HOST, NAME, PASS, PLAN, SUNDIAL } from './layout';
 import { buildMural } from './mural';
 import { buildCourt, buildFlags, buildPlanting } from './planting';
-import { buildStand, table } from './stand';
 import { buildSundial } from './sundial';
 import { READABLE, read } from './sundial.model';
 import { buildShelter, buildTram, buildTunnel } from './tram';
@@ -47,8 +45,6 @@ export function buildGatePlaza(h: HallCtx): Zone {
   buildMural(out, colliders);
   buildKiosk(out, colliders);
   buildPlanBoard(out, colliders);
-  buildStand(out, colliders, posts);
-  for (const z of [72.4, 77.3]) table(out, colliders, 73.2, z);
   buildPlanting(green.kit, out, colliders, posts);
   buildCourt(green.kit, out, colliders, posts);
   const flags = buildFlags(out, colliders, h.ctx);
@@ -101,14 +97,6 @@ export function buildGatePlaza(h: HallCtx): Zone {
         position: V(HOST.x, 0, HOST.z),
         yaw: HOST.yaw,
         look: { skin: 1, hair: 4, hairColour: 5, headwear: 0, glasses: 1, outfit: 0, topColour: 3, bottomColour: 0, adult: true, extras: ['lanyard'] },
-      },
-      {
-        id: 'gate-cook',
-        name: 'Uncle Osman',
-        role: 'Food stand',
-        position: V(COOK.x, 0, COOK.z),
-        yaw: COOK.yaw,
-        look: { skin: 3, hair: 1, hairColour: 0, headwear: 1, glasses: 0, outfit: 0, topColour: 0, bottomColour: 1, adult: true, extras: [] },
       },
     ],
     interactables: [

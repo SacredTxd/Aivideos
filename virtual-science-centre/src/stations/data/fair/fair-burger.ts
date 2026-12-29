@@ -1,16 +1,16 @@
-// Limiting and excess reactants, equations and moles, with burgers, at the food stand (arrival plaza, station 4).
+// Limiting and excess reactants, equations and moles, with burgers, at the food stand (fun fair, station 7).
 import { ringOf } from '../../../core/anchor';
-import { ANCHORS } from '../../../world/gate/layout';
+import { ANCHORS } from '../../../world/fair/layout';
 import type { Station } from '../../types';
 
 export const station: Station = {
-  id: 'gate-burger',
-  hall: 'gate',
-  number: 4,
+  id: 'fair-burger',
+  hall: 'fair',
+  number: 7,
   title: 'What do a burger and a chemical equation have in common?',
-  position: ringOf(ANCHORS['gate-burger']),
+  position: ringOf(ANCHORS['fair-burger']),
   syllabus: [{ subject: 'Chemistry', code: 'K324', topic: 4, note: 'Chemical calculations: equations, moles and masses, and the limiting reactant' }],
-  sim: 'gate-burger',
+  sim: 'fair-burger',
   tryIt: 'Build burgers until you cannot make another one. Which ingredient stopped you? Then go to the gas ring and find how much oxygen half a mole of propane needs, with nothing left over.',
   explain: [
     'A recipe tells you in which ratio things go together: 2 halves of a bun + 1 patty + 2 slices of cheese → 1 burger. With 10 halves, 4 patties and 6 slices you could make 5, 4 or 3 burgers from each alone. The cheese runs out first, so it is the limiting ingredient, and it decides how many burgers there are. The rest is in excess. Notice that there were fewer patties than slices. The smallest number does not have to be the limit, because the ratio counts.',
@@ -22,7 +22,7 @@ export const station: Station = {
     'Gases can be counted by their volume. At the same temperature and pressure, equal volumes of gases hold equal numbers of molecules. So 10 cm³ of propane needs 50 cm³ of oxygen and makes 30 cm³ of carbon dioxide. Chemists also use this backwards, to find a formula. Any hydrocarbon burns as CₙHₘ + (n + m/4) O₂ → n CO₂ + m/2 H₂O. If 10 cm³ of it makes 30 cm³ of CO₂, then n = 3. If it uses 50 cm³ of oxygen, then 3 + m/4 = 5, so m = 8. It is C₃H₈.',
     'The limiting reactant gives the most that you can get. In a real experiment you get less, because some of the product is lost or a side reaction uses up reactants. The percentage yield is the mass you got ÷ the mass you worked out × 100%. With 66 g expected and 60 g collected it is 91%.',
   ],
-  diagram: 'gate-burger.svg',
+  diagram: 'fair-burger.svg',
   checks: [
     {
       kind: 'number',

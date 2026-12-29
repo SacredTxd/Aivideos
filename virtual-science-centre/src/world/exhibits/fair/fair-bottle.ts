@@ -2,7 +2,7 @@
 // and warms it. A gauge shows the pressure, and the screen shows the molecules and the sum pV = nRT.
 import * as THREE from 'three';
 import type { Exhibit } from '../../../core/types';
-import { AMOUNT, BottleModel, kelvin, MAX, R, speed, TEMP, VOLUME } from '../../../stations/sims/gate/gate-bottle.model';
+import { AMOUNT, BottleModel, kelvin, MAX, R, speed, TEMP, VOLUME } from '../../../stations/sims/fair/fair-bottle.model';
 import { ball, type BenchRig, buildBench, INK, type Paint, plate, sheet, write } from '../../bench';
 import type { Piece } from '../../body/puppet';
 import type { ExhibitKit } from '../../hall';
@@ -74,7 +74,7 @@ export function build(kit: ExhibitKit): Exhibit<BenchRig> {
   const idle = new BottleModel();
   const along = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateZ(Math.PI / 2);
   const b = buildBench(kit, {
-    name: 'gate-bottle',
+    name: 'fair-bottle',
     width: 1.6,
     depth: 0.7,
     top: TOP,

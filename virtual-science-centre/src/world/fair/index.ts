@@ -1,4 +1,5 @@
-// The Fun fair: a lawn at the head of the avenue with a roller coaster, a drop tower and three hands-on stalls.
+// The Fun fair: a lawn at the head of the avenue with a roller coaster, a drop tower and three hands-on stalls, and west of
+// it the carnival: a square with a food stand, prize stalls and a big wheel (carnival.ts).
 //
 // The two rides are not stations. The student gets on, is carried, and watches their own character go up and
 // come down; a chip on screen shows the height and the speed, and a board beside each ride shows the figures
@@ -18,9 +19,12 @@ import type { Host, ViewInfo, Zone } from '../../core/types';
 import { Batch } from '../campus/base/kit';
 import { addBatches, makeBatches, placeExhibits, type Batches, type HallCtx } from '../hall';
 import { buildCoaster, COASTER_RIG } from './coaster';
+import { buildBigWheel } from './bigwheel';
+import { buildCarnival, buildGrove } from './carnival';
 import { buildEdge, buildGround, RideBoards } from './ground';
 import { hallChallengePost } from '../campus/playground/challenge';
-import { ANCHORS, AREA, CHALLENGE, ENTRANCE, KEEPER, NAME, SCREAM } from './layout';
+import { ANCHORS, AREA, CHALLENGE, COOK, ENTRANCE, KEEPER, NAME, RIGGED, SCREAM } from './layout';
+import { buildStalls, STALLS_RIG } from './stalls';
 import { buildTower } from './tower';
 
 export function buildFairHall(h: HallCtx): Zone {
@@ -38,14 +42,21 @@ export function buildFairHall(h: HallCtx): Zone {
   const inn: Batches = { ...made.inn, stone: made.inn.paint, timber: made.inn.paint, steel: made.inn.paint };
   const coaster = buildCoaster(h, out, inn, colliders);
   const tower = buildTower(h, out, inn, colliders);
+  const wheel = buildBigWheel(h, out, inn, colliders);
   buildGround(inn, colliders);
+  buildCarnival(inn, colliders);
+  const stalls = buildStalls(inn, colliders);
   hallChallengePost(inn.paint, colliders, CHALLENGE);
   hallChallengePost(inn.paint, colliders, SCREAM);
+  hallChallengePost(inn.paint, colliders, RIGGED);
   // the hedge and the trees round the edge: one more mesh of the shell
   const green = new Batch('fair-green', h.mats.leafSolid, { uvScale: 1.3, cast: false });
   buildEdge(green, out.paint, colliders);
+  buildGrove(green, out.paint, colliders);
   const edge = green.build();
   if (edge) shell.add(edge);
+  // (the big wheel stands over the hedges like the other rides)
+  shell.add(wheel.object);
   const boards = new RideBoards();
   const placed = placeExhibits('fair', ANCHORS, h, inn, colliders);
   addBatches(made.out, shell);
@@ -58,7 +69,7 @@ export function buildFairHall(h: HallCtx): Zone {
     if (o.castShadow) casters.push(o);
   });
   let aloft = false;
-  interior.add(placed.object, coaster.object, tower.object, boards.object);
+  interior.add(placed.object, coaster.object, tower.object, boards.object, stalls.object);
 
   let host: Host | null = null;
 
@@ -76,7 +87,7 @@ export function buildFairHall(h: HallCtx): Zone {
     // from the lawn the campus is 75 m and more away: its buildings and trees are drawn, its exhibits and people are not
     campus: 'far',
     entrance: ENTRANCE,
-    rigs: { ...placed.rigs, [COASTER_RIG]: coaster.rig },
+    rigs: { ...placed.rigs, [COASTER_RIG]: coaster.rig, [STALLS_RIG]: stalls.rig },
     shots: placed.shots,
     npcs: [
       {
@@ -87,21 +98,31 @@ export function buildFairHall(h: HallCtx): Zone {
         yaw: KEEPER.yaw,
         look: { skin: 1, hair: 0, hairColour: 5, headwear: 1, glasses: 0, outfit: 0, topColour: 5, bottomColour: 1, adult: true, extras: ['lanyard'] },
       },
+      {
+        id: 'fair-cook',
+        name: 'Uncle Osman',
+        role: 'Food stand',
+        position: new THREE.Vector3(COOK.x, 0, COOK.z),
+        yaw: COOK.yaw,
+        look: { skin: 3, hair: 1, hairColour: 0, headwear: 1, glasses: 0, outfit: 0, topColour: 0, bottomColour: 1, adult: true, extras: [] },
+      },
     ],
-    interactables: [...coaster.interactables, ...tower.interactables],
-    minigames: [CHALLENGE, SCREAM].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
+    interactables: [...coaster.interactables, ...tower.interactables, ...wheel.interactables],
+    minigames: [CHALLENGE, SCREAM, RIGGED].map((c) => ({ id: c.id, position: new THREE.Vector3(c.x, 0, c.z) })),
     gauge() {
-      return coaster.gauge() ?? tower.gauge();
+      return coaster.gauge() ?? tower.gauge() ?? wheel.gauge();
     },
     attach(next) {
       host = next;
       coaster.attach(next);
       tower.attach(next);
+      wheel.attach(next);
     },
     update(dt: number, t: number, view: ViewInfo) {
       placed.update(dt, t, view);
       coaster.update(dt, view);
       tower.update(dt, view);
+      wheel.update(dt, view);
       const up = tower.height();
       if (aloft ? up < 28 : up > 32) {
         aloft = !aloft;
@@ -126,6 +147,8 @@ export function buildFairHall(h: HallCtx): Zone {
       placed.dispose();
       coaster.dispose();
       tower.dispose();
+      wheel.dispose();
+      stalls.dispose();
       boards.dispose();
     },
   };

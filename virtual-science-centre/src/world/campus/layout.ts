@@ -86,7 +86,7 @@ export const LAYOUT = {
     { id: 'light', name: 'Light and sound hall', short: 'Light and sound', from: 'concourse', side: 's', gap: 7.3, x: 49, z: -38.7, yaw: 0, area: { minX: 30, maxX: 68, minZ: -105, maxZ: -39.2 } },
     { id: 'power', name: 'Power station', short: 'Power station', from: 'concourse', side: 's', gap: 7.3, x: 91.5, z: -38.7, yaw: 0, area: { minX: 70, maxX: 113, minZ: -105, maxZ: -39.2 } },
     // at the head of the avenue
-    { id: 'fair', name: 'Fun fair', short: 'Fun fair', from: 'avenue', side: 's', gap: 7.3, x: 26, z: -107.4, yaw: 0, area: { minX: -20, maxX: 72, minZ: -177, maxZ: -107.8 } },
+    { id: 'fair', name: 'Fun fair', short: 'Fun fair', from: 'avenue', side: 's', gap: 7.3, x: 26, z: -107.4, yaw: 0, area: { minX: -54, maxX: 72, minZ: -177, maxZ: -107.8 } },
     // on the coast, at the west end of the concourse
     { id: 'mangrove', name: 'Mangrove boardwalk and water works', short: 'Mangrove boardwalk', from: 'concourse', side: 'e', gap: 6, x: -57.3, z: -35.5, yaw: Math.PI / 2, area: { minX: -113, maxX: -57.6, minZ: -105, maxZ: -32.2 } },
     // on the campus's south-west lawn, beside the herb garden: the hall at its west end and the exercise court in front of it

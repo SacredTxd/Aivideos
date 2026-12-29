@@ -1,19 +1,19 @@
-// The energy in a burger, measured with a bomb calorimeter, at the food stand (arrival plaza, station 5).
+// The energy in a burger, measured with a bomb calorimeter, at the food stand (fun fair, station 8).
 import { ringOf } from '../../../core/anchor';
-import { ANCHORS } from '../../../world/gate/layout';
+import { ANCHORS } from '../../../world/fair/layout';
 import type { Station } from '../../types';
 
 export const station: Station = {
-  id: 'gate-bomb',
-  hall: 'gate',
-  number: 5,
+  id: 'fair-bomb',
+  hall: 'fair',
+  number: 8,
   title: 'How do we know how many calories are in a burger?',
-  position: ringOf(ANCHORS['gate-bomb']),
+  position: ringOf(ANCHORS['fair-bomb']),
   syllabus: [
     { subject: 'Chemistry', code: 'K324', topic: 9, note: 'Chemical energetics: combustion is exothermic. The bomb calorimeter and enthalpy changes of combustion are A-Level' },
     { subject: 'Physics', code: 'K323', topic: 9, note: 'Thermal properties of matter: energy, heat capacity and the rise in temperature' },
   ],
-  sim: 'gate-bomb',
+  sim: 'fair-bomb',
   tryIt: 'Burn a pellet of burger in the bomb calorimeter: pellet in, oxygen in, bomb into the water, spark. Read how much warmer the water gets. Then weigh a whole burger. What happens if you forget the oxygen?',
   explain: [
     'Food gives energy because its fats, carbohydrates and proteins can react with oxygen. Burning them in a bomb calorimeter shows how much. The “bomb” is a strong steel vessel. A dried and pressed sample lies in it in pure oxygen at about 30 times the pressure of the air, so that it burns completely. An electric spark lights it, and the heat goes into the water around the vessel.',
@@ -25,7 +25,7 @@ export const station: Station = {
     'How is the heat capacity of the calorimeter found? By burning benzoic acid, which gives 26.4 kJ for each gram. In this calorimeter one gram of it would warm the water by 26.4 ÷ 10.0 = 2.64 °C. Turned round, 26.4 kJ ÷ 2.64 °C gives the 10.0 kJ/°C.',
     'The bomb is closed, so its volume cannot change. What it measures is the change in internal energy, ΔU. The enthalpy change ΔH in the tables is the heat given out at constant pressure. The two differ by ΔH = ΔU + Δn RT, where Δn is the change in the number of moles of gas. For glucose, C₆H₁₂O₆(s) + 6O₂(g) → 6CO₂(g) + 6H₂O(l), Δn is zero and they are the same. For a fat they differ by less than 0.2%, so for food nobody needs to correct it.',
   ],
-  diagram: 'gate-bomb.svg',
+  diagram: 'fair-bomb.svg',
   checks: [
     {
       kind: 'number',

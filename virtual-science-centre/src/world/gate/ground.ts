@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { boxCollider, place } from '../../core/geo';
 import { FONT } from '../campus/base/signs';
 import type { Batches } from '../hall';
-import { AREA, AVENUE, CAMP_GAP, COURT, HOTEL_GAP, KIOSK, PASS, STREET, SUNDIAL, TRAM } from './layout';
+import { AREA, AVENUE, CAMP_GAP, HOTEL_GAP, KIOSK, PASS, STREET, SUNDIAL, TRAM } from './layout';
 
 const PALE = 0xd8d4cb;
 const EDGE = 0xa9a59b;
@@ -29,7 +29,7 @@ const TO_CAMP: Rect = { minX: CAMP_GAP.from - 0.4, maxX: CAMP_GAP.to + 0.4, minZ
 const SOUTH: Rect = { minX: 39.2, maxX: 65.8, minZ: STREET.maxZ, maxZ: 78.5 };
 /** the path past the west end of the main building; its other half is paved with the court */
 const PAST: Rect = { minX: PASS.from, maxX: PASS.to, minZ: AREA.minZ, maxZ: STOP.minZ };
-const RECTS: Rect[] = [STOP, TO_HOTEL, TO_CAMP, SOUTH, PAST, AVENUE, COURT];
+const RECTS = [STOP, TO_HOTEL, TO_CAMP, SOUTH, PAST, AVENUE];
 
 /** the pad the kiosk stands on: a rectangle in its own turn */
 const PAD = { w: 5.4, d: 5.6, ahead: 0.7 };
@@ -63,7 +63,6 @@ export function buildGround(b: Batches, colliders: THREE.BufferGeometry[]): void
   for (let i = 0; i <= steps; i++) b.slabs.add(rect({ minX: AVENUE.minX + 1.3, maxX: AVENUE.maxX - 1.3, minZ: v0 + i * long - (i ? 0.3 : 0), maxZ: v0 + i * long + (i ? 0 : 0.3) }, 0.02), 0x8f8b84);
   b.pavers.add(rect({ minX: AVENUE.minX + 1.3, maxX: AVENUE.maxX - 1.3, minZ: v0 + 0.3, maxZ: v1 - 0.3 }, 0.017), 0xffffff);
   b.pavers.add(rect(STOP, 0.016), 0xf4efe6);
-  b.pavers.add(rect(COURT, 0.016), 0xf4efe6);
   b.slabs.add(flat(PAD.w, PAD.d, KIOSK.x + Math.sin(KIOSK.yaw) * PAD.ahead, KIOSK.z + Math.cos(KIOSK.yaw) * PAD.ahead, 0.0125, KIOSK.yaw), PALE);
 
   // the round place: a dark ring, warm pavers, a second ring and pale slabs in the middle

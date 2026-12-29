@@ -1,22 +1,22 @@
-// The pressure of CO₂ in a cola bottle, from moving particles to pV = nRT, at the food stand (arrival plaza, station 3).
+// The pressure of CO₂ in a cola bottle, from moving particles to pV = nRT, at the food stand (fun fair, station 6).
 import { ringOf } from '../../../core/anchor';
-import { ANCHORS } from '../../../world/gate/layout';
+import { ANCHORS } from '../../../world/fair/layout';
 import type { Station } from '../../types';
 
 /** the space at the top of a 500 cm³ bottle */
 export const SPACE = { volume: 25, celsius: 20, kPa: 370 } as const;
 
 export const station: Station = {
-  id: 'gate-bottle',
-  hall: 'gate',
-  number: 3,
+  id: 'fair-bottle',
+  hall: 'fair',
+  number: 6,
   title: 'What makes the pressure inside a cola bottle?',
-  position: ringOf(ANCHORS['gate-bottle']),
+  position: ringOf(ANCHORS['fair-bottle']),
   syllabus: [
     { subject: 'Physics', code: 'K323', topic: 7, note: 'Kinetic particle model of matter: gas pressure from the motion of particles. The equation pV = nRT is A-Level' },
     { subject: 'Chemistry', code: 'K324', topic: 2, note: 'The particulate nature of matter: kinetic particle theory' },
   ],
-  sim: 'gate-bottle',
+  sim: 'fair-bottle',
   tryIt: 'The cylinder stands for the space over the cola in a bottle. Press the gas to half its volume, let in more CO₂, and warm it. Watch the molecules on the screen and the gauge. Which changes double the pressure?',
   explain: [
     'A sealed bottle of cola feels hard because CO₂ is packed into the small space at its top. At 20 °C the pressure there is about 370 kPa, more than three times that of the air outside. It comes from particles. The molecules move at some 400 m/s in all directions, and each time one hits a wall it pushes on it. Countless pushes in every moment add up to a steady pressure.',
@@ -28,7 +28,7 @@ export const station: Station = {
     'The temperature in kelvin measures the average kinetic energy of the molecules. For one mole of gas, ½M⟨c²⟩ = 3/2 RT. For CO₂, with M = 0.044 kg/mol, at 293 K this gives a typical speed of √(3 × 8.31 × 293 ÷ 0.044) = 407 m/s. From 20 °C to 40 °C the speed grows by only about 3%.',
     'Real gases differ from the ideal gas for two reasons. Their molecules attract each other, which lowers the pressure, and they take up some room, which raises it. In the cola bottle the attraction wins, and the real pressure is a little under 2% lower. The difference is largest at high pressure and low temperature, when the molecules are close together and slow. Then a gas can even turn into a liquid.',
   ],
-  diagram: 'gate-bottle.svg',
+  diagram: 'fair-bottle.svg',
   checks: [
     {
       kind: 'number',

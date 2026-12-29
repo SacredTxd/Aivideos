@@ -1,12 +1,12 @@
 // The bomb calorimeter: pellet in, oxygen in, bomb into the water, spark. The student reads the rise in temperature,
 // then weighs a whole burger, and the sum gives its energy.
 import * as THREE from 'three';
-import { BOMB, type BombRig, BUCKET, DISH, FRESH, SCALE, WHOLE } from '../../../world/exhibits/gate/gate-bomb';
+import { BOMB, type BombRig, BUCKET, DISH, FRESH, SCALE, WHOLE } from '../../../world/exhibits/fair/fair-bomb';
 import { fittedShot } from '../../arrows';
 import { Carried, towards } from '../../bench';
 import { Hands } from '../../hands';
 import type { SimContext, StationSim } from '../types';
-import { BombModel, BURGER, PER_GRAM, RISE, wholeKcal } from './gate-bomb.model';
+import { BombModel, BURGER, PER_GRAM, RISE, wholeKcal } from './fair-bomb.model';
 
 export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as BombRig;

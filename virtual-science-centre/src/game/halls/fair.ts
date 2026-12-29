@@ -14,6 +14,18 @@ export const characters: Character[] = [
       'The roller coaster is up the ramp behind the fence, and the drop tower is at the end of the path to the east. Both are free today.',
       'You do nothing on the rides but hold on. A chip on your screen shows your height and your speed all the way.',
       'If a ride is too much, there is a way to get off at any time. Nobody minds.',
+      'Through the arch in the west is the carnival: food, prize stalls and the big wheel.',
+    ],
+  },
+  {
+    id: 'fair-cook',
+    name: 'Uncle Osman',
+    role: 'Food stand',
+    idle: [
+      'Burgers and cola, and a question with every order.',
+      'Ice first, then pour slowly. Otherwise half of the cola ends up on the counter.',
+      'A good recipe is an equation. You only have to balance it once.',
+      'See the three prize stalls over there? They all promise the same. I have sold lunch to their customers for years, and I have my doubts about one of them.',
     ],
   },
 ];
@@ -83,16 +95,59 @@ export const quests: Quest[] = [
   },
 ];
 
+quests.push(
+  {
+    id: 'fair-science-lunch',
+    giver: 'fair-cook',
+    title: 'Science on the side',
+    summary: 'Uncle Osman sells burgers and cola at the carnival and wants to know what is going on in them. Five benches stand beside the food stand.',
+    badge: 'fair-science-lunch',
+    steps: [
+      { text: 'Find out why ice floats on cola', kind: 'station', targets: ['fair-ice'] },
+      { text: 'Find out why cola fizzes over, and what presses in a sealed bottle', kind: 'station', targets: ['fair-fizz', 'fair-bottle'] },
+      { text: 'Build burgers until something runs out', kind: 'station', targets: ['fair-burger'] },
+      { text: 'Measure how much energy is in a burger', kind: 'station', targets: ['fair-bomb'] },
+      { text: 'Go back to Uncle Osman at the food stand', kind: 'talk', targets: ['fair-cook'] },
+    ],
+    offer: [
+      'Welcome! Before you order, help me with something. Every day I drop ice into cola and it foams over. Every day I run out of cheese before I run out of buns. There must be a reason.',
+      'The five benches beside my stand are for finding out. Start with the ice and work your way down to the burger. Then come and explain it to me.',
+    ],
+    reminder: ['The five benches stand in a row beside my stand, along the edge of the square. Come back when you have tried all five.'],
+    thanks: ['So the ice only gives the bubbles a place to start, and the cheese is my limiting ingredient. I will buy more cheese. Thank you!'],
+  },
+  {
+    id: 'fair-rigged',
+    giver: 'fair-cook',
+    title: 'One stall cheats',
+    summary: 'Uncle Osman thinks that one of the three prize stalls is not honest. Learn how a fair wheel behaves, then find the one that is not.',
+    badge: 'fair-rigged',
+    steps: [
+      { text: 'Find out what a fair prize wheel does in many spins', kind: 'station', targets: ['fair-wheel'] },
+      { text: 'Play Which stall is rigged? at the post beside the prize stalls, and score', kind: 'visit', targets: ['mini-rigged-stall'] },
+      { text: 'Go back to Uncle Osman at the food stand', kind: 'talk', targets: ['fair-cook'] },
+    ],
+    offer: [
+      'My customers tell me things. Some come back from the prize stalls with a bear under each arm. Others never win, and they always say the same: just bad luck.',
+      'Is it? Try the big prize wheel west of the stalls first, so that you know what an honest wheel does. Then test the three stalls and tell me which one cheats.',
+    ],
+    reminder: ['The prize wheel stands at the north side of the square, and the three stalls are to the right of it. The game starts at the post beside them.'],
+    thanks: ['So you counted instead of guessing! A few losses prove nothing, but one win in fifteen when half should win is no accident. I will have a word with them.'],
+  },
+);
+
 /** what the rides report with `host.did`, and the Scream meter once it has a score: a quest's 'visit' step may name these */
-export const visits: string[] = ['fair-coaster', 'fair-drop-tower', 'mini-scream-meter'];
+export const visits: string[] = ['fair-coaster', 'fair-drop-tower', 'fair-big-wheel', 'mini-scream-meter', 'mini-rigged-stall'];
 
 export const badges: Badge[] = [
   {
     id: 'fairground-tester',
     title: 'Fairground tester',
-    text: 'Complete all three experiments at the Fun fair.',
+    text: 'Complete the three experiments on the lawn of the Fun fair.',
     stations: ['fair-drop-timer', 'fair-stopping-track', 'fair-high-striker'],
   },
+  { id: 'fair-science-lunch', title: 'Science on the side', text: 'Find out for Uncle Osman what goes on in cola and burgers, at the five benches by the food stand.' },
+  { id: 'fair-rigged', title: 'Not just bad luck', text: 'Test the three prize stalls for Uncle Osman and find the ones that cheat.' },
 ];
 
 export const minigames: MiniGame[] = [
@@ -122,5 +177,27 @@ export const minigames: MiniGame[] = [
     noScore: 'Scream on a drop to score.',
     medals: { bronze: 250, silver: 500, gold: 750 },
     maxScore: 1000,
+  },
+  {
+    id: 'rigged-stall',
+    title: 'Which stall is rigged?',
+    blurb: 'Three prize stalls promise the same chance, and one of them cheats. Find out which.',
+    rules: [
+      'All three wheels look the same and all three stalls say the same chance. One of them wins far less often.',
+      'You have 30 tokens in each round. A spin costs one. Try every stall at least once.',
+      'Name the rigged stall when you are sure enough. That is worth 200 points, and 4 more for every token you have left. A wrong name is worth nothing.',
+      'Three rounds. The chance goes from 1 in 2 to 1 in 3 and 1 in 4, and in every round another stall may be the one that cheats.',
+    ],
+    requires: 'fair-wheel',
+    open: true,
+    seconds: null,
+    rounds: 3,
+    round: 'Round',
+    length: 'Three rounds of 30 tokens',
+    ending: 'the third stall is named',
+    how: { touch: 'Tap a wheel to spin it, or use the buttons. Hold a button to spin again and again.', keys: 'Click a wheel, or press A, B or C to spin. Space names the cheat.' },
+    noScore: 'Spin each wheel several times and compare how many of the spins won.',
+    medals: { bronze: 400, silver: 600, gold: 740 },
+    maxScore: 924,
   },
 ];

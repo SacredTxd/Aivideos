@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { roundedBox } from '../../../core/geo';
 import { rng } from '../../../core/math';
 import type { Exhibit } from '../../../core/types';
-import { DENSEST, DENSITY, isIce, TEMP, under, volume } from '../../../stations/sims/gate/gate-ice.model';
+import { DENSEST, DENSITY, isIce, TEMP, under, volume } from '../../../stations/sims/fair/fair-ice.model';
 import { ball, type BenchRig, buildBench, INK, type Paint, plate, sheet, write } from '../../bench';
 import type { Piece } from '../../body/puppet';
 import type { ExhibitKit } from '../../hall';
@@ -153,7 +153,7 @@ export type IceRig = BenchRig & { pose(s: IceView, cube: THREE.Vector3): void };
 export function build(kit: ExhibitKit): Exhibit<BenchRig> {
   const idle: IceView = { t: TEMP.warm, solid: 0, dropped: false, time: 0 };
   const b = buildBench(kit, {
-    name: 'gate-ice',
+    name: 'fair-ice',
     width: 1.6,
     depth: 0.7,
     top: TOP,

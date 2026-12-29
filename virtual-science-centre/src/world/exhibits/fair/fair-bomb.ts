@@ -2,10 +2,10 @@
 // with the button for the spark, and a balance for a whole burger. The screen shows a cut through it, and the sum.
 import * as THREE from 'three';
 import type { Exhibit } from '../../../core/types';
-import { BURGER, CAPACITY, KJ_PER_KCAL, PELLET, PER_GRAM, RISE, START, wholeKJ, wholeKcal } from '../../../stations/sims/gate/gate-bomb.model';
+import { BURGER, CAPACITY, KJ_PER_KCAL, PELLET, PER_GRAM, RISE, START, wholeKJ, wholeKcal } from '../../../stations/sims/fair/fair-bomb.model';
 import { type BenchRig, buildBench, INK, type Paint, plate, sheet, write } from '../../bench';
 import type { Piece } from '../../body/puppet';
-import { burger } from '../../gate/stand';
+import { burger } from '../../fair/stand';
 import type { ExhibitKit } from '../../hall';
 
 const TOP = 0.92;
@@ -116,7 +116,7 @@ export type BombRig = BenchRig & { pose(s: BombView, at: { pellet: THREE.Vector3
 export function build(kit: ExhibitKit): Exhibit<BenchRig> {
   const knob = (colour: number): Piece[] => [[new THREE.CylinderGeometry(0.04, 0.04, 0.03, 22), colour], [new THREE.CylinderGeometry(0.014, 0.014, 0.06, 10).translate(0, -0.035, 0), 0x8c949e]];
   const b = buildBench(kit, {
-    name: 'gate-bomb',
+    name: 'fair-bomb',
     width: 1.6,
     depth: 0.7,
     top: TOP,

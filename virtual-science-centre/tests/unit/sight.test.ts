@@ -4,7 +4,7 @@ import { hiddenBehind, insideSolid, opensTo, outOfSight, seenThroughDoors, shutO
 // a hall like the Body hall: 34 m by 47 m, 10 m to the eaves, one doorway 6 m wide in the south wall
 const hall: Solid = { minX: -54, maxX: -20, minZ: -92, maxZ: -45, height: 10, doors: [{ ax: -40, az: -45, bx: -34, bz: -45 }] };
 // parts of the museum round it
-const fair = { minX: -20, maxX: 72, minZ: -177, maxZ: -107.8, maxY: 26 };
+const fair = { minX: -54, maxX: 72, minZ: -177, maxZ: -107.8, maxY: 26 };
 const west = { minX: -113, maxX: -57.6, minZ: -105, maxZ: -32.2, maxY: 9 };
 const east = { minX: -16, maxX: 22, minZ: -105, maxZ: -39.2, maxY: 19 };
 const south = { minX: -45, maxX: -25, minZ: -20, maxZ: 10, maxY: 8 };

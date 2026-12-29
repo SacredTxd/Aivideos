@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { roundedBox } from '../../../core/geo';
 import { rng } from '../../../core/math';
 import type { Exhibit } from '../../../core/types';
-import { CO2, holds, sealedPressure, TEMP, type Thing, THINGS, WATCH } from '../../../stations/sims/gate/gate-fizz.model';
+import { CO2, holds, sealedPressure, TEMP, type Thing, THINGS, WATCH } from '../../../stations/sims/fair/fair-fizz.model';
 import { ball, type BenchRig, buildBench, INK, type Paint, plate, sheet, write } from '../../bench';
 import type { Piece } from '../../body/puppet';
 import type { ExhibitKit } from '../../hall';
@@ -169,7 +169,7 @@ export function build(kit: ExhibitKit): Exhibit<BenchRig> {
   const grains = (n: number, w: number, h: number, size: number): Piece[] => Array.from({ length: n }, (): Piece => [new THREE.BoxGeometry(size, size, size).rotateY(r() * 3).translate((r() - 0.5) * w, (r() - 0.5) * h, (r() - 0.5) * w), 0xffffff]);
   const B = BOTTLE;
   const b = buildBench(kit, {
-    name: 'gate-fizz',
+    name: 'fair-fizz',
     width: 1.6,
     depth: 0.7,
     top: TOP,

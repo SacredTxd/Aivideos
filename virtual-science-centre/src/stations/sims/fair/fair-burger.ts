@@ -1,12 +1,12 @@
 // The burger station: the student builds burgers until one tray is empty, names the limiting ingredient, and then gives a
 // propane flame just as much oxygen as it needs.
 import * as THREE from 'three';
-import { type BurgerRig, RING, SHELF, SPATULA, TRAYS, TURN, view } from '../../../world/exhibits/gate/gate-burger';
+import { type BurgerRig, RING, SHELF, SPATULA, TRAYS, TURN, view } from '../../../world/exhibits/fair/fair-burger';
 import { fittedShot } from '../../arrows';
 import { Carried, wheel } from '../../bench';
 import { Hands } from '../../hands';
 import type { SimContext, StationSim } from '../types';
-import { AIR, BurgerModel, FUEL, type Item, ITEMS, STOCK } from './gate-burger.model';
+import { AIR, BurgerModel, FUEL, type Item, ITEMS, STOCK } from './fair-burger.model';
 
 export function createSim(ctx: SimContext): StationSim {
   const rig = ctx.rig as BurgerRig;

@@ -1,5 +1,15 @@
 # Changelog
 
+## Version 5, the carnival
+
+- The Fun fair is 34 m wider to the west and has a **carnival** there: a paved square behind an arch, with strings of lamps, a popcorn cart, two more stalls, three prize stalls and a big wheel (`src/world/fair/carnival.ts`, `stalls.ts`, `bigwheel.ts`).
+- The **big wheel** is a ride: twice round in 52 seconds, 22 m up from the cabin at the bottom to the one at the top. The chip on the screen shows the height and the push of the seat, 462 N at the top and 538 N at the bottom for a student who weighs 500 N.
+- **Moved here from the Arrival plaza: the food stand**, its five benches (now `fair-ice`, `fair-fizz`, `fair-bottle`, `fair-burger` and `fair-bomb`, stations 4 to 8), Uncle Osman and his quest. The plaza is as it was before the stand came.
+- **Is the prize wheel fair?** (station 9): spin a wheel once or fifty times and watch the share of wins settle near ¼, then play rounds of ten spins against the binomial distribution. This is the first station for probability, with an A-Level part.
+- **Which stall is rigged?**, a game in three rounds: three wheels that look the same and claim the same chance, 30 tokens to test them, and one that cheats. The tokens left over are points. After each round the game says how often an honest wheel would do as badly.
+- Uncle Osman has a second quest, One stall cheats, with a badge.
+- `src/stations/chance.ts` holds the binomial distribution, with tests.
+
 ## Version 5, into space
 
 - **Is there gravity in space?** (launch pad, station 8, beside a new spacesuit east of the rocket). The launch button really sends the student up: the count, the climb with the museum falling away below, the sky turning black, the empty stage left behind, and the float out of the capsule in a helmet with the Earth below. They let go of a ball that stays beside them, then move away from the Earth along a graph of its field and find where g is a quarter and one ninth. O-Level: field, field strength, W = mg, and why astronauts float. A-Level: F = GMm/r², g = GM/r² and circular orbits.

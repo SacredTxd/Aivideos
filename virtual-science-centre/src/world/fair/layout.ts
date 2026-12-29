@@ -1,6 +1,7 @@
 // Where everything in the Fun fair stands, in metres. Plain numbers only: station data files read the anchors.
 //
-// The fair is a lawn at the head of the avenue. The roller coaster fills the north of it; its
+// The fair is a lawn at the head of the avenue. West of the coaster lies the carnival: a paved square with the food
+// stand, the prize stalls and the big wheel. The roller coaster fills the north of the lawn; its
 // platform is on the south side of the track, facing the lawn. The drop tower stands in the south-east. The
 // three hands-on stalls are on the lawn between them. The track itself is laid out in rides.model.ts.
 import type { Anchor, Area } from '../../core/types';
@@ -60,12 +61,25 @@ export const BOARDS = {
 export const KEEPER = { x: 31.7, y: 0, z: -115.3, yaw: -1.0 };
 export const KIOSK = { x: 34.4, z: -117.2 };
 
+/** the carnival's paved square, and the way to it from the lawn through an arch */
+export const SQUARE = { minX: -53, maxX: -19.4, minZ: -138.4, maxZ: -111.4 } as const;
+export const WALK = { minX: SQUARE.maxX, maxX: 23, minZ: -117.4, maxZ: -114.8 } as const;
+export const ARCH = { x: SQUARE.maxX - 0.4, minZ: -119.4, maxZ: -112.8 } as const;
+/** the food stand at the north end of the five benches, and the cook before it */
+export const STAND = { x: -50.45, z: -134.2, yaw: Math.PI / 2, width: 3.3, depth: 1.9 } as const;
+export const COOK = { x: -48.2, z: -132.4, yaw: 1.2 } as const;
+/** the three prize stalls stand side by side, facing south: the middle one, and how far apart they are */
+export const PRIZES = { x: -28.6, z: -137.2, apart: 2.75 } as const;
+/** the big wheel: its hub, its size, and where the student gets on and off */
+export const BIG_WHEEL = { x: -35.4, z: -152, hub: 13.35, radius: 11, cabins: 10, stand: { x: -35.4, z: -148.6, yaw: 0 } } as const;
+
 /**
  * Where each exhibit stands, by station id. An exhibit's front faces the way `yaw` says (0 = south, +z) and
  * its ring lies 2.6 m in front unless `ring` says otherwise. The rings of the two tall exhibits are off to one
  * side, so that the student's own character does not stand in the close view of the parts they handle. The
  * sun shines from the south-east, so fronts that face south are lit.
  */
+const bench = (i: number): Anchor => ({ x: -51.2, y: 0, z: -130.1 + 1.85 * i, yaw: Math.PI / 2, ring: [0, 1.9] });
 export const ANCHORS: Record<string, Anchor> = {
   /** 1 Drop timer: a 6 m drop rig beside the drop tower, front facing south. */
   'fair-drop-timer': { x: 43.5, y: 0, z: -120.4, yaw: 0, ring: [-4, 2.2] },
@@ -73,9 +87,19 @@ export const ANCHORS: Record<string, Anchor> = {
   'fair-stopping-track': { x: -3.2, y: 0, z: -121, yaw: 0, ring: [0, 3.6] },
   /** 3 High striker: the strength tester beside the path, front facing south. */
   'fair-high-striker': { x: 16, y: 0, z: -121.2, yaw: 0, ring: [-3.3, 2.6] },
+  /** 4 to 8 The five benches of the food court: in a row along the west side of the carnival, facing east. */
+  'fair-ice': bench(0),
+  'fair-fizz': bench(1),
+  'fair-bottle': bench(2),
+  'fair-burger': bench(3),
+  'fair-bomb': bench(4),
+  /** 9 Prize wheel: at the north side of the carnival, west of the three prize stalls, front facing south. */
+  'fair-wheel': { x: -40.8, y: 0, z: -136.6, yaw: 0, ring: [0, 2.4] },
 };
 
 /** the challenge post of the Lamp striker mini-game: beside the high striker, on the side of the path */
 export const CHALLENGE = { id: 'lamp-striker', x: 21.6, z: -119.6, yaw: 0.5 } as const;
 /** the challenge post of the Scream meter: before the fence beside the way to the roller coaster's ramp */
 export const SCREAM = { id: 'scream-meter', x: 12.8, z: -124.5, yaw: 0 } as const;
+/** the challenge post of "Which stall is rigged?": beside the three prize stalls */
+export const RIGGED = { id: 'rigged-stall', x: -23.2, z: -134.6, yaw: -0.4 } as const;

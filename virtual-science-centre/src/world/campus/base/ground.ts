@@ -23,7 +23,7 @@ const FLATS = [
   { minX: -57, maxX: -30, minZ: 34, maxZ: 104 },
   { minX: -44, maxX: 46, minZ: 34, maxZ: 113 },
   { minX: -57, maxX: 121, minZ: -113, maxZ: -31 },
-  { minX: -28, maxX: 80, minZ: -185, maxZ: -105 },
+  { minX: -64, maxX: 80, minZ: -185, maxZ: -105 },
   { minX: 112, maxX: 178, minZ: -76, maxZ: 64 },
   { minX: -57, maxX: 46, minZ: 96, maxZ: 125 },
   { minX: -57, maxX: -38, minZ: 96, maxZ: 146 },

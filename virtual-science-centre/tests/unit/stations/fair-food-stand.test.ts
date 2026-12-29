@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { station as bomb } from '../../../src/stations/data/gate/gate-bomb';
-import { SPACE, station as bottle } from '../../../src/stations/data/gate/gate-bottle';
-import { station as burger } from '../../../src/stations/data/gate/gate-burger';
-import { station as fizz } from '../../../src/stations/data/gate/gate-fizz';
-import { BLOCK, station as ice } from '../../../src/stations/data/gate/gate-ice';
-import { BombModel, BURGER, CAPACITY, CHARRED, eatenKcal, KJ_PER_KCAL, PER_GRAM, RISE, START, wholeKcal, wholeKJ } from '../../../src/stations/sims/gate/gate-bomb.model';
-import { AMOUNT, BottleModel, DRAWN, kelvin, MAX, pressure, R, speed, TEMP as GAS, VOLUME } from '../../../src/stations/sims/gate/gate-bottle.model';
-import { AIR, burgersFrom, BurgerModel, burn, enough, FUEL, limiting, MASS, STOCK } from '../../../src/stations/sims/gate/gate-burger.model';
-import { CO2, FizzModel, holds, sealedPressure, TEMP as COLA, type Thing, WATCH } from '../../../src/stations/sims/gate/gate-fizz.model';
-import { DENSITY, IceModel, under, volume, waterDensity } from '../../../src/stations/sims/gate/gate-ice.model';
+import { station as bomb } from '../../../src/stations/data/fair/fair-bomb';
+import { SPACE, station as bottle } from '../../../src/stations/data/fair/fair-bottle';
+import { station as burger } from '../../../src/stations/data/fair/fair-burger';
+import { station as fizz } from '../../../src/stations/data/fair/fair-fizz';
+import { BLOCK, station as ice } from '../../../src/stations/data/fair/fair-ice';
+import { BombModel, BURGER, CAPACITY, CHARRED, eatenKcal, KJ_PER_KCAL, PER_GRAM, RISE, START, wholeKcal, wholeKJ } from '../../../src/stations/sims/fair/fair-bomb.model';
+import { AMOUNT, BottleModel, DRAWN, kelvin, MAX, pressure, R, speed, TEMP as GAS, VOLUME } from '../../../src/stations/sims/fair/fair-bottle.model';
+import { AIR, burgersFrom, BurgerModel, burn, enough, FUEL, limiting, MASS, STOCK } from '../../../src/stations/sims/fair/fair-burger.model';
+import { CO2, FizzModel, holds, sealedPressure, TEMP as COLA, type Thing, WATCH } from '../../../src/stations/sims/fair/fair-fizz.model';
+import { DENSITY, IceModel, under, volume, waterDensity } from '../../../src/stations/sims/fair/fair-ice.model';
 import type { Station } from '../../../src/stations/types';
 
 const run = (m: { update(dt: number): void }, seconds: number): void => {

@@ -1,18 +1,18 @@
-// Why cola fizzes when it is opened, and why ice and salt make it fizz more, at the food stand (arrival plaza, station 2).
+// Why cola fizzes when it is opened, and why ice and salt make it fizz more, at the food stand (fun fair, station 5).
 import { ringOf } from '../../../core/anchor';
-import { ANCHORS } from '../../../world/gate/layout';
+import { ANCHORS } from '../../../world/fair/layout';
 import type { Station } from '../../types';
 
 export const station: Station = {
-  id: 'gate-fizz',
-  hall: 'gate',
-  number: 2,
+  id: 'fair-fizz',
+  hall: 'fair',
+  number: 5,
   title: 'Why does cola fizz over when you add ice or salt?',
-  position: ringOf(ANCHORS['gate-fizz']),
+  position: ringOf(ANCHORS['fair-fizz']),
   syllabus: [
     { subject: 'Chemistry', code: 'K324', topic: 10, note: 'Rate of reactions: how fast a change goes is one question, how far it goes is another. Equilibria and Le Chatelier’s principle are A-Level' },
   ],
-  sim: 'gate-fizz',
+  sim: 'fair-fizz',
   tryIt: 'Take the cap off the bottle, then drop a smooth marble, ice and salt into fresh bottles. Compare the four curves. Which things change how fast the gas leaves, and which change how much of it can stay?',
   explain: [
     'In a sealed bottle, carbon dioxide leaves the cola and goes back into it at the same rate: CO₂(aq) ⇌ CO₂(g). This is a dynamic equilibrium. Le Chatelier’s principle says that when conditions change, the position of an equilibrium shifts so as to oppose the change.',
@@ -24,7 +24,7 @@ export const station: Station = {
     'The equilibrium constant of CO₂(aq) ⇌ CO₂(g) is Kc = [CO₂(g)] ÷ [CO₂(aq)]. Opening the bottle changes the concentrations and not Kc. As long as the temperature stays the same, gas leaves until the ratio is back at Kc. Warming is different. It changes Kc itself, because the change takes in heat: about 20 kJ for each mole of CO₂ that comes out of solution.',
     'A second equilibrium hangs on the first. A little of the dissolved gas reacts with water: CO₂(aq) + H₂O(l) ⇌ H⁺(aq) + HCO₃⁻(aq). When CO₂ leaves, this equilibrium shifts to the left and uses up hydrogen ions. So a sparkling water that has gone flat is less acidic and has a higher pH. Cola stays sour even when it is flat, because it also holds phosphoric acid.',
   ],
-  diagram: 'gate-fizz.svg',
+  diagram: 'fair-fizz.svg',
   checks: [
     {
       kind: 'mcq',

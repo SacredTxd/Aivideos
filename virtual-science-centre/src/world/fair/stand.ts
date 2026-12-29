@@ -1,9 +1,9 @@
-// The food stand beside the way to the camp: a small kitchen under a striped awning that sells burgers and cola, with
+// The food stand of the carnival: a small kitchen under a striped awning that sells burgers and cola, with
 // a big burger and a big glass on its roof, and two tables. The five benches beside it are exhibits of their own.
 import * as THREE from 'three';
 import { boxCollider, cylinderCollider, place } from '../../core/geo';
 import { BODY, FONT } from '../campus/base/signs';
-import { lampPost, type Batches } from '../hall';
+import type { Batches } from '../hall';
 import { STAND } from './layout';
 
 const RED = 0xc8372d;
@@ -36,7 +36,7 @@ export function burger(r: number): { geo: THREE.BufferGeometry; colour: number }
   ];
 }
 
-export function buildStand(b: Batches, colliders: THREE.BufferGeometry[], posts: THREE.Vector3[]): void {
+export function buildStand(b: Batches, colliders: THREE.BufferGeometry[]): void {
   const S = STAND;
   const m = new THREE.Matrix4().makeRotationY(S.yaw).setPosition(S.x, 0, S.z);
   const all = [b.stone, b.paint, b.steel, b.timber, b.glass, b.lamp, b.plates];
@@ -132,7 +132,6 @@ export function buildStand(b: Batches, colliders: THREE.BufferGeometry[], posts:
   put(0, 1.8, 0, W, 3.6, D);
   put(0, 0.55, D / 2 + 0.12, W, 1.1, 0.44);
   for (const s of [-1, 1]) put(s * (W / 2 + 0.08), 1.1, z1 - 0.06, 0.1, 2.2, 0.1);
-  lampPost(b, colliders, posts, 72.95, 74.95, Math.PI / 2);
 }
 
 /** a round table and two stools, for whoever has bought something */

@@ -11,7 +11,7 @@ const all = loadStations();
 const get = (id: string): Station => all.find((s) => s.id === id)!;
 const further = (id: string): string => get(id).further!.join(' ');
 const drawing = (id: string): string => readFileSync(join(__dirname, '../../src/stations/diagrams', get(id).diagram!), 'utf8');
-const NEW = ['gate-ice', 'gate-fizz', 'gate-bottle', 'gate-burger', 'gate-bomb', 'body-fluoride', 'body-whitening', 'body-floss'];
+const NEW = ['fair-ice', 'fair-fizz', 'fair-bottle', 'fair-burger', 'fair-bomb', 'body-fluoride', 'body-whitening', 'body-floss'];
 const R = 8.31;
 
 describe('the notes to read', () => {
@@ -39,8 +39,8 @@ describe('the notes to read', () => {
     expect(titles('body-floss')).toEqual(['Nutrition in Humans', 'Respiration in Humans', 'Infectious Diseases in Humans']);
   });
   it('a station gives O-Level notes first and A-Level after', () => {
-    expect(notesFor(get('gate-ice')).map((n) => `${n.title}, ${n.kind}`)).toEqual(['Pressure, O-Level Physics notes', 'Chemical Bonding and Structure, O-Level Chemistry notes', 'Chemical Bonding, A-Level Chemistry notes']);
-    expect(notesFor(get('gate-fizz')).map((n) => n.title)).toContain('Chemical Equilibria');
+    expect(notesFor(get('fair-ice')).map((n) => `${n.title}, ${n.kind}`)).toEqual(['Pressure, O-Level Physics notes', 'Chemical Bonding and Structure, O-Level Chemistry notes', 'Chemical Bonding, A-Level Chemistry notes']);
+    expect(notesFor(get('fair-fizz')).map((n) => n.title)).toContain('Chemical Equilibria');
     expect(notesFor(get('hotel-hilbert')).map((n) => n.title)).toEqual(['Sets', 'Sequences and Series']);
   });
 });
@@ -73,7 +73,7 @@ describe('going further', () => {
   it('gas: the speed of CO₂, and how far it is from ideal', () => {
     const speed = (t: number): number => Math.sqrt((3 * R * t) / 0.044);
     expect(Math.round(speed(293))).toBe(407);
-    expect(further('gate-bottle')).toContain('407 m/s');
+    expect(further('fair-bottle')).toContain('407 m/s');
     expect(Math.round((speed(313) / speed(293) - 1) * 100)).toBe(3);
     // van der Waals for CO₂: a = 0.364 Pa m⁶/mol², b = 0.0000427 m³/mol
     const vm = (R * 293) / 370_000;
@@ -81,7 +81,7 @@ describe('going further', () => {
     expect(less).toBeGreaterThan(0.012);
     expect(less).toBeLessThan(0.02);
     // the drawing: half the volume, twice the gas, 20 °C warmer
-    const d = drawing('gate-bottle');
+    const d = drawing('fair-bottle');
     expect(d.match(/740 kPa<\/text>/g)).toHaveLength(2);
     expect(Math.round((370 * 313) / 293)).toBe(395);
     expect(d).toContain('395 kPa');

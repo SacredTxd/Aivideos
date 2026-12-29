@@ -1,12 +1,12 @@
 // The floating ice station: the student cools a flask of water, watches its thread fall and turn round at 4 °C, freezes
 // it, and drops an ice cube into a glass of cola.
 import * as THREE from 'three';
-import { CUBE, FLASK, GLASS, type IceRig } from '../../../world/exhibits/gate/gate-ice';
+import { CUBE, FLASK, GLASS, type IceRig } from '../../../world/exhibits/fair/fair-ice';
 import { fittedShot } from '../../arrows';
 import { Carried, towards, wheel } from '../../bench';
 import { Hands } from '../../hands';
 import type { SimContext, StationSim } from '../types';
-import { DENSEST, DENSITY, IceModel, isIce, TEMP, under } from './gate-ice.model';
+import { DENSEST, DENSITY, IceModel, isIce, TEMP, under } from './fair-ice.model';
 
 const degrees = (t: number): string => `${(Math.round(t * 10) / 10).toFixed(1)} °C`.replace('-', '−');
 
