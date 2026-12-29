@@ -1,0 +1,1 @@
+import{Au as e,Gt as t,Qc as n,Xc as r,ku as i}from"./index-rBauWSUo.js";function a(a){let o=n(a.map(r));o.boundsTree=new t(o);let s=new i(o,new e({wireframe:!0,color:0xff00ff}));return s.visible=!1,s.name=`collision`,s}export{a as t};

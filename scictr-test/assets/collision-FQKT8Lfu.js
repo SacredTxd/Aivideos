@@ -1,1 +1,0 @@
-import{Bc as e,Du as t,Eu as n,Gt as r,Hc as i}from"./index-DuuhDjko.js";function a(a){let o=i(a.map(e));o.boundsTree=new r(o);let s=new n(o,new t({wireframe:!0,color:0xff00ff}));return s.visible=!1,s.name=`collision`,s}export{a as t};
