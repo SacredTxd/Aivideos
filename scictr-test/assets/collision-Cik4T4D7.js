@@ -1,0 +1,1 @@
+import{$c as e,Au as t,Gt as n,Zc as r,ju as i}from"./index-BFP93HH_.js";function a(a){let o=e(a.map(r));o.boundsTree=new n(o);let s=new t(o,new i({wireframe:!0,color:0xff00ff}));return s.visible=!1,s.name=`collision`,s}export{a as t};
