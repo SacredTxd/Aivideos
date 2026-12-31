@@ -14,7 +14,7 @@ import { TUNNEL_LENGTH, nearestOnTunnel, tunnelAt } from '../../src/world/aqua/t
 import { buildCollision } from '../../src/world/collision';
 
 const deg = (r: number): number => (r * 180) / Math.PI;
-const SPEEDS = [0.6, 1.1, 1.9, 2.6, 3.2, 5.6];
+const SPEEDS = [0.6, 1.1, 1.9, 2.6, 3.2, 5.6, 7.3, 9];
 
 /** one whole cycle at a steady speed, 240 pictures a second: what each picture shows of the left leg and foot */
 function cycle(speed: number, adult = false) {
@@ -360,8 +360,28 @@ describe('setting off, turning and stopping', () => {
     }
   });
 
+  it('the stick at its edge is a sprint of 9 m/s, but not in a race on foot, and never one through a wall', () => {
+    const p = stand();
+    go(p, 1.1, { moveY: 1, run: true, dash: 1 });
+    expect(p.speed).toBeCloseTo(9, 1);
+    // the wall 10 m off stops them, on a slow phone too
+    for (const fps of [60, 12]) {
+      const w = stand();
+      for (let t = 0; t < 3; t += 1 / fps) w.update(1 / fps, { ...still, moveY: 1, run: true, dash: 1 });
+      expect(w.position.z, `${fps} pictures a second`).toBeCloseTo(9.7, 1);
+    }
+    const r = stand();
+    r.sprints = false;
+    go(r, 1.1, { moveY: 1, run: true, dash: 1 });
+    expect(r.speed).toBeCloseTo(5.6, 1);
+    // Shift on a keyboard stays a run
+    const q = stand();
+    go(q, 1.1, { moveY: 1, run: true });
+    expect(q.speed).toBeCloseTo(5.6, 1);
+  });
+
   it('with a finger they run: from a third of the way out on the thumb stick, and to ground more than three metres off', () => {
-    expect(stickAt(0, 0)).toEqual({ x: 0, y: 0, run: false });
+    expect(stickAt(0, 0)).toEqual({ x: 0, y: 0, run: false, dash: 0 });
     // a small push is a walk, in the way the thumb went
     const little = stickAt(0, -10);
     expect(little.run).toBe(false);
@@ -375,9 +395,13 @@ describe('setting off, turning and stopping', () => {
       expect(s.x).toBeCloseTo(0.6, 9);
     }
     const p = stand();
+    // between a full run and the stick's edge, at 46 pixels, the run becomes a sprint
+    expect(stickAt(0, -32).dash).toBe(0);
+    expect(stickAt(0, -39).dash).toBeCloseTo(0.5, 1);
+    expect(stickAt(0, -60).dash).toBe(1);
     p.walkTo(new THREE.Vector3(0, 0, -14), true);
-    go(p, 1.2, {});
-    expect(p.speed).toBeCloseTo(5.6, 1);
+    go(p, 0.9, {});
+    expect(p.speed).toBeGreaterThan(8);
     go(p, 4, {});
     expect(Math.hypot(p.position.x, p.position.z + 14)).toBeLessThan(0.25);
     expect(p.speed).toBe(0);

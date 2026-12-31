@@ -2,7 +2,7 @@
 // Laptop: W A S D to move, Shift to run, Space to jump; drag to look, or turn and tilt the view with the arrow keys
 // (Q and R turn it too); wheel to zoom,
 // click the ground to walk there; E, M, L and Tab for the prompt, the map, the quest list and the passport.
-// Touch: left thumb joystick (the student runs; pushed only a little, they walk), drag elsewhere to look, pinch to zoom,
+// Touch: left thumb joystick (the student runs; pushed only a little, they walk, and pushed to its edge, they sprint), drag elsewhere to look, pinch to zoom,
 // tap the ground to go there.
 // At a station the picture stands still: there a drag beside the exhibit's parts, two fingers and the wheel look closer (see ViewHand).
 // Swimming adds Space to rise and C to sink; on touch the interface shows a button for each (see setRise).
@@ -16,6 +16,8 @@ export interface InputFrame {
   /** forward, -1 (back) .. 1 (ahead) */
   moveY: number;
   run: boolean;
+  /** how much of a sprint the run is, 0 to 1: the thumb stick pushed on to its edge */
+  dash?: number;
   /** look movement since the last frame, in CSS pixels */
   lookX: number;
   lookY: number;
@@ -63,11 +65,11 @@ const STICK_RADIUS = 46;
 const STICK_FULL = 0.7;
 const STICK_RUN = 0.4;
 
-/** How far the thumb stick is pushed, 0..1 each way, for a thumb that has moved this many pixels, and whether the student runs. */
-export function stickAt(dx: number, dy: number): { x: number; y: number; run: boolean } {
+/** How far the thumb stick is pushed, 0..1 each way, for a thumb that has moved this many pixels, whether the student runs, and from there to the stick's edge how much they sprint. */
+export function stickAt(dx: number, dy: number): { x: number; y: number; run: boolean; dash: number } {
   const m = Math.hypot(dx, dy);
   const push = Math.min(1, m / (STICK_RADIUS * STICK_FULL));
-  return { x: m ? (dx / m) * push : 0, y: m ? (dy / m) * push : 0, run: push > STICK_RUN };
+  return { x: m ? (dx / m) * push : 0, y: m ? (dy / m) * push : 0, run: push > STICK_RUN, dash: clamp((m / STICK_RADIUS - STICK_FULL) / (1 - STICK_FULL), 0, 1) };
 }
 
 export class Input {
@@ -91,7 +93,7 @@ export class Input {
 
   private keys = new Set<string>();
   private pointers = new Map<number, Pointer>();
-  private stick = { on: false, ox: 0, oy: 0, x: 0, y: 0, run: false };
+  private stick = { on: false, ox: 0, oy: 0, x: 0, y: 0, run: false, dash: 0 };
   /** two fingers on the picture: how far apart they are, and their middle */
   private pinch: { d: number; x: number; y: number } | null = null;
   private lookX = 0;
@@ -148,6 +150,7 @@ export class Input {
       moveX: on ? clamp((k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0) + this.stick.x, -1, 1) : 0,
       moveY: on ? clamp((k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0) - this.stick.y, -1, 1) : 0,
       run: on && (k.has('ShiftLeft') || k.has('ShiftRight') || this.stick.run),
+      dash: on ? this.stick.dash : 0,
       lookX: this.lookX,
       lookY: this.lookY,
       turn: on ? Math.max(k.has('KeyR') ? 1 : 0, arrow('ArrowRight')) - Math.max(k.has('KeyQ') ? 1 : 0, arrow('ArrowLeft')) : 0,
@@ -212,7 +215,7 @@ export class Input {
     }
     if (this.enabled && this.walks && e.pointerType === 'touch' && !this.stick.on && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.4) {
       p.stick = true;
-      Object.assign(this.stick, { on: true, ox: e.clientX, oy: e.clientY, x: 0, y: 0, run: false });
+      Object.assign(this.stick, { on: true, ox: e.clientX, oy: e.clientY, x: 0, y: 0, run: false, dash: 0 });
     }
     this.pointers.set(e.pointerId, p);
     this.pinch = null;
@@ -303,7 +306,7 @@ export class Input {
     this.pointers.delete(id);
     this.pinch = null;
     if (!p.stick) return;
-    Object.assign(this.stick, { on: false, x: 0, y: 0, run: false });
+    Object.assign(this.stick, { on: false, x: 0, y: 0, run: false, dash: 0 });
     if (this.stickEl) this.stickEl.hidden = true;
   }
 }

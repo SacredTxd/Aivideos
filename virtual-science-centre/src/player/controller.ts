@@ -9,10 +9,12 @@ import type { CameraLimit, CameraShot, SwimWater } from '../core/types';
 export const PLAYER_RADIUS = 0.3;
 export const PLAYER_HEIGHT = 1.7;
 const GRAVITY = -24;
-/** Setting off, the student walks; on a longer way the walk becomes an easy jog, and Shift is a run. All in m/s. */
+/** Setting off, the student walks; on a longer way the walk becomes an easy jog, and Shift is a run. On a phone, where
+ * the way across the museum is long for a thumb, the stick pushed to its edge is a sprint. All in m/s. */
 const STROLL_SPEED = 1.9;
 const WALK_SPEED = 3.2;
 const RUN_SPEED = 5.6;
+const SPRINT_SPEED = 9;
 /** seconds of walking after which the pace begins to pick up, and has picked up */
 const PICK_UP = [0.6, 1.5] as const;
 /** how fast the way and the speed can change, in m/s²: setting off or turning, gathering speed for a run, stopping, and off the ground */
@@ -25,6 +27,10 @@ const JUMP_SPEED = 6.4;
 const JUMP_WAITS = 0.15;
 /** a tap of a finger on ground further off than this, in metres, sends the student there at a run */
 const RUN_THERE = 3;
+/** and while it is still further off than this they sprint */
+const SPRINT_THERE = 6;
+/** the longest way made between two looks at what is in the way, in metres: well under the student's own radius */
+const STRIDE = 0.12;
 const LOOK_HEIGHT = 1.45;
 /** only what pushes up at least this much holds the student: at the top of a jump a wall is no floor to jump from again */
 const FLOOR = 0.35;
@@ -91,6 +97,8 @@ export class Player {
   gravityScale = 1;
   /** 1 on foot. A hall may slow the student down, e.g. wading under water. */
   speedScale = 1;
+  /** false in a race on foot, where a thumb must be no faster than a key */
+  sprints = true;
 
   /**
    * Looking through the student's own eyes, from a seat in the dome theatre: the height of the eyes over the feet and the
@@ -304,7 +312,8 @@ export class Player {
     const mag = Math.min(1, Math.hypot(input.moveX, input.moveY));
     const vel = this.velocity;
     const run = input.run || (this.hurry && !!this.goal && mag <= 0.12);
-    const pace = run ? RUN_SPEED : STROLL_SPEED + (WALK_SPEED - STROLL_SPEED) * smooth(PICK_UP[0], PICK_UP[1], this.going);
+    const dash = !this.sprints ? 0 : mag > 0.12 ? (input.dash ?? 0) : this.hurry && this.goal && this.goal.distanceTo(this.position) > SPRINT_THERE ? 1 : 0;
+    const pace = run ? RUN_SPEED + (SPRINT_SPEED - RUN_SPEED) * dash : STROLL_SPEED + (WALK_SPEED - STROLL_SPEED) * smooth(PICK_UP[0], PICK_UP[1], this.going);
     if (!this.frozen && mag > 0.12) {
       const fx = -Math.sin(this.camYaw);
       const fz = -Math.cos(this.camYaw);
@@ -366,10 +375,10 @@ export class Player {
       this.updateCamera(dt);
       return;
     }
-    const steps = 3;
+    const v = Math.hypot(vel.x, vel.z) * this.speedScale;
+    const steps = Math.max(3, Math.ceil((v * dt) / STRIDE));
     const h = dt / steps;
     const g = GRAVITY * this.gravityScale;
-    const v = Math.hypot(vel.x, vel.z) * this.speedScale;
     for (let i = 0; i < steps; i++) {
       this.vy = this.grounded && this.vy <= 0 ? g * h : this.vy + g * h;
       this.position.x += vel.x * this.speedScale * h;

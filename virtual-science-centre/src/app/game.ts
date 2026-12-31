@@ -1325,6 +1325,7 @@ export class Game {
       this.shotAspect = this.camera.aspect;
       this.player.setShot(staged.shot);
     }
+    this.player.sprints = !this.onFoot;
     this.player.update(dt, frame);
     // keep the camera's matrices fresh for anything that casts rays before the next drawn frame
     this.camera.updateMatrixWorld();

@@ -21,10 +21,10 @@ const KEYBOARD: [string[], string][] = [
 ];
 
 const TOUCH: [string, string][] = [
-  ['Left thumb', 'Drag on the lower left of the screen to run. Drag only a little to walk.'],
+  ['Left thumb', 'Drag on the lower left of the screen to run. Push further to sprint, or drag only a little to walk.'],
   ['Drag', 'Drag anywhere else to look around, all the way round and up at the sky.'],
   ['Pinch', 'Move the camera closer or further away.'],
-  ['Tap', 'Tap the ground to go there.'],
+  ['Tap', 'Tap the ground to go there. The student sprints if it is far.'],
   ['Buttons', 'Use the buttons on the screen to jump (also while you run), talk, start a station and open your passport, the map and the menu. Tap the word “Quests” to fold the quest list away or open it.'],
 ];
 

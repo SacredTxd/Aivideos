@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 5, faster on a phone
+
+- The thumb stick pushed to its edge is now a sprint of 9 m/s, against 5.6 m/s before. Pushed two thirds of the way it is the same run as before, and only a little, a walk. A tap on ground more than 6 m off is a sprint too.
+- The feet have a gait for it (`src/player/avatar/gait.ts`). A step is checked against the walls at least every 12 cm, so nobody gets through one, on a slow phone either.
+- Island dash, the race on foot, keeps its old top speed, so that a phone and a laptop run the same race. Swimming is unchanged.
+
 ## Version 5, three puzzle benches
 
 - **Which two metals make the voltage you need?** (Chemistry works, station 19): six half-cells, two leads and a safe with four bolts, each of which opens for one cell. The electrode potentials are on the screen, so the voltage can be worked out before the switch is closed.

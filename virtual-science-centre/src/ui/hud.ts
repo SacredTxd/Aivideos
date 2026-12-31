@@ -246,7 +246,7 @@ export function mount(shell: UiShell, { game, store, input, account }: UiDeps): 
     'div',
     { class: 'hud-hint vsc-glass', attrs: { 'data-test': 'hud-hint' } },
     ...(touch
-      ? [h('span', { text: 'Left thumb to run' }), h('span', { text: 'Drag to look around' }), h('span', { text: 'Tap the ground to go there' })]
+      ? [h('span', { text: 'Left thumb to run, further to sprint' }), h('span', { text: 'Drag to look around' }), h('span', { text: 'Tap the ground to go there' })]
       : [h('span', {}, key('W'), key('A'), key('S'), key('D'), ' walk'), h('span', {}, key('Shift'), ' run'), h('span', {}, key('Space'), ' jump'), h('span', {}, 'Drag, or ', key('Q'), key('R'), ' to look around'), h('span', {}, key('E'), ' interact')]),
   );
   const fresh = store.data.xp === 0 && !Object.keys(store.data.quests).length;

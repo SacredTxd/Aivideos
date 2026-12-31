@@ -48,6 +48,7 @@ const GAITS: Gait[] = [
   { v: 2.6, cadence: 1.42, stance: 0.42, front: 0.4, strike: -0.2, toeOff: 1.05, lift: 0.13, kick: 0.2, drop: 0.046, bob: 0.028, turn: 0.15, tip: 0.065, sway: 0.013, narrow: 0.05, chest: 0.32, lean: 0.08, arm: 0.48, elbow: 1.0, fold: 0.34, inward: 0.34, curl: 0.95 },
   { v: 3.5, cadence: 1.45, stance: 0.32, front: 0.38, strike: -0.14, toeOff: 1.05, lift: 0.2, kick: 0.3, drop: 0.05, bob: 0.036, turn: 0.16, tip: 0.06, sway: 0.012, narrow: 0.056, chest: 0.35, lean: 0.11, arm: 0.54, elbow: 1.3, fold: 0.3, inward: 0.44, curl: 1.15 },
   { v: 5.6, cadence: 1.7, stance: 0.225, front: 0.36, strike: -0.06, toeOff: 1.1, lift: 0.31, kick: 0.45, drop: 0.062, bob: 0.034, turn: 0.2, tip: 0.04, sway: 0.006, narrow: 0.062, chest: 0.42, lean: 0.17, arm: 0.84, elbow: 1.45, fold: 0.32, inward: 0.4, curl: 1.3 },
+  { v: 9, cadence: 2.2, stance: 0.18, front: 0.35, strike: -0.03, toeOff: 1.12, lift: 0.36, kick: 0.5, drop: 0.066, bob: 0.032, turn: 0.22, tip: 0.035, sway: 0.004, narrow: 0.064, chest: 0.46, lean: 0.24, arm: 1.0, elbow: 1.5, fold: 0.34, inward: 0.38, curl: 1.35 },
 ];
 const KEYS = Object.keys(GAITS[0]) as (keyof Gait)[];
 

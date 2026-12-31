@@ -44,7 +44,7 @@ const station = (): void => {
 
 describe('the thumb stick', () => {
   it('runs when it is pushed, and walks when it is only leaned on', () => {
-    expect(stickAt(0, 0)).toEqual({ x: 0, y: 0, run: false });
+    expect(stickAt(0, 0)).toEqual({ x: 0, y: 0, run: false, dash: 0 });
     expect(stickAt(0, -10).run).toBe(false);
     const full = stickAt(0, -40);
     expect(full.y).toBeCloseTo(-1, 6);
